@@ -14,6 +14,9 @@ class AbstractSearch:
     def __init__(self) -> None:
         pass
 
+    def available(self) -> bool:
+        return False
+
     def vector_search(self, query: str, top_k: int = 10) -> List[Dict]:
         return []
 

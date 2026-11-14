@@ -21,6 +21,13 @@ class AdapterUnavailable(RuntimeError):
     """The parsed format has no adapter yet."""
 
 
+def dsn_owner() -> str:
+    return (
+        os.environ.get("SCIPAL_PG_OWNER_DSN", "").strip()
+        or os.environ.get("SCIPAL_PG_CORPUS_DSN", "").strip()
+    )
+
+
 def _text(node: ET.Element | None) -> str:
     return " ".join("".join(node.itertext()).split()) if node is not None else ""
 
@@ -70,6 +77,38 @@ class PaperLaneAdapter:
     ) -> str:
         if not self.build:
             raise AdapterUnavailable("pdf adapter requires build=True")
+        if os.environ.get("SCIPAL_PDF_FAST", "1") != "0":
+            try:
+                from services.papers.pdf_fast import try_extract
+
+                fast = try_extract(path)
+            except Exception:  # noqa: BLE001 - extraction fallback must not fail import
+                fast = None
+            if fast:
+                paper_id = paper_id_for(item)
+                DEFAULT_REGISTRY.sink_for("paper").write(
+                    fast,
+                    {
+                        "paper_id": paper_id,
+                        "source_kind": "pdf",
+                        "source_uri": item.get("source_uri") or "",
+                    },
+                )
+                sentences = (
+                    build_for_paper(paper_id=paper_id, dsn=dsn_owner(), replace=True)
+                    if dsn_owner()
+                    else {}
+                )
+                from services.papers.review import ensure_review
+
+                ensure_review(paper_id, dsn_owner() or "")
+                payload = {
+                    "paper_id": paper_id,
+                    "fast": fast,
+                    "sentences": sentences,
+                }
+                session.set_item_parsed(item["import_id"], item["item_id"], payload)
+                return "built"
         result = parse_and_store(
             Path(DATABASE_PATH), path, path.name, grobid_mode="auto"
         )

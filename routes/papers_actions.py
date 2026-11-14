@@ -193,10 +193,13 @@ def build_papers_actions_blueprint(
             limit = int(request.args.get("limit") or 200)
         except ValueError:
             limit = 200
+        rows = paper_citations.list_references(paper_id, limit=limit)
         return jsonify(
             {
                 "paper_id": paper_id,
-                "references": paper_citations.list_references(paper_id, limit=limit),
+                "references": rows,
+                "total": len(rows),
+                "empty_message": "" if rows else "暂无参考文献数据",
             }
         )
 
@@ -206,10 +209,13 @@ def build_papers_actions_blueprint(
             limit = int(request.args.get("limit") or 200)
         except ValueError:
             limit = 200
+        rows = paper_citations.list_citations(paper_id, limit=limit)
         return jsonify(
             {
                 "paper_id": paper_id,
-                "citations": paper_citations.list_citations(paper_id, limit=limit),
+                "citations": rows,
+                "total": len(rows),
+                "empty_message": "" if rows else "暂无引用数据",
             }
         )
 
