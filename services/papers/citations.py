@@ -194,3 +194,75 @@ def reproject_all(*, dsn: str = "") -> dict[str, int]:
             )
         conn.commit()
     return {"edges": len(rows), "projected": projected}
+
+
+def list_references(paper_id: str, *, limit: int = 200, dsn: str = "") -> list[dict[str, Any]]:
+    return _list_edges("e.src_paper_id", paper_id, limit=limit, dsn=dsn)
+
+
+def list_citations(paper_id: str, *, limit: int = 200, dsn: str = "") -> list[dict[str, Any]]:
+    return _list_edges("e.dst_paper_id", paper_id, limit=limit, dsn=dsn)
+
+
+def _list_edges(
+    column: str, paper_id: str, *, limit: int = 200, dsn: str = ""
+) -> list[dict[str, Any]]:
+    dsn = dsn or _dsn()
+    with psycopg.connect(dsn) as conn:
+        rows = conn.execute(
+            f"SELECT {_COLUMNS} FROM paper_citation_edges e "
+            "LEFT JOIN cross_paper_index c ON c.link_id=e.edge_id "
+            f"WHERE {column}=%s ORDER BY e.created_at DESC LIMIT %s",
+            (paper_id, max(1, min(int(limit), 500))),
+        ).fetchall()
+    return [_row(row) for row in rows]
+
+
+def resolve_local_destinations(*, dsn: str = "") -> dict[str, int]:
+    """Fill dst_paper_id for edges whose DOI or external ID matches a local paper."""
+    dsn = dsn or _dsn()
+    resolved: set[str] = set()
+    with psycopg.connect(dsn) as conn:
+        rows = conn.execute(
+            "UPDATE paper_citation_edges e SET dst_paper_id=("
+            "  SELECT p.paper_id FROM papers p "
+            "  WHERE lower(p.doi)=lower(e.dst_doi) "
+            "  ORDER BY (p.duplicate_of IS NULL) DESC, p.paper_id LIMIT 1"
+            ") "
+            "WHERE e.dst_paper_id IS NULL AND e.dst_doi IS NOT NULL "
+            "AND EXISTS (SELECT 1 FROM papers p WHERE lower(p.doi)=lower(e.dst_doi)) "
+            "RETURNING e.edge_id"
+        ).fetchall()
+        resolved.update(row[0] for row in rows)
+        rows = conn.execute(
+            "UPDATE paper_citation_edges e SET dst_paper_id=("
+            "  SELECT x.paper_id FROM paper_external_ids x "
+            "  WHERE x.source=e.dst_external_source AND x.external_id=e.dst_external_id "
+            "  ORDER BY x.confidence DESC, x.paper_id LIMIT 1"
+            ") "
+            "WHERE e.dst_paper_id IS NULL AND e.dst_external_source IS NOT NULL "
+            "AND e.dst_external_id IS NOT NULL "
+            "AND EXISTS (SELECT 1 FROM paper_external_ids x "
+            "            WHERE x.source=e.dst_external_source "
+            "            AND x.external_id=e.dst_external_id) "
+            "RETURNING e.edge_id"
+        ).fetchall()
+        resolved.update(row[0] for row in rows)
+        for edge_id in resolved:
+            edge = conn.execute(
+                "SELECT edge_id,src_paper_id,dst_paper_id,relation "
+                "FROM paper_citation_edges WHERE edge_id=%s",
+                (edge_id,),
+            ).fetchone()
+            if edge:
+                _project(
+                    conn,
+                    {
+                        "edge_id": edge[0],
+                        "src_paper_id": edge[1],
+                        "dst_paper_id": edge[2],
+                        "relation": edge[3],
+                    },
+                )
+        conn.commit()
+    return {"resolved": len(resolved), "projected": len(resolved)}

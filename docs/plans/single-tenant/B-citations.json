@@ -67,7 +67,7 @@
       "id": "B2",
       "title": "Citation edge service",
       "file": "services/papers/citations.py",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "B3",
@@ -106,11 +106,12 @@
     "BibTeX/RIS export",
     "LLM summaries"
   ],
-  "current_phase": "B2",
+  "current_phase": "B3",
   "verification": {
     "b0": "tables+indexes+check+grants applied",
     "invalid_edge_no_dst": "rejected",
     "b0_5": "projected True; unresolved removes projection; delete removes projection",
-    "b1": "DOI normalized; upsert idempotent; resolve works; missing paper rejected"
+    "b1": "DOI normalized; upsert idempotent; resolve works; missing paper rejected",
+    "b2": "resolve deterministic; refs=1 cites=1; duplicate DOI handled"
   }
 }
