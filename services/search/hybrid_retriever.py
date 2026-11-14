@@ -398,40 +398,34 @@ class HybridRetriever:
             print(f"  🌐 在线论文中已在本地: {online_in_local} 篇")
             print(f"  🌐 在线新论文（不在本地）: {len(online_new)} 篇")
 
-        # 合并去重：先放本地（优先保留本地版本），再放在线新的
-        seen_identifiers = {"pmcid": set(), "pmid": set(), "doi": set()}
-        merged: List[Dict] = []
+        # D0: local and online are separate buckets. Scores are not comparable.
+        def _dedupe(rows: List[Dict]) -> List[Dict]:
+            seen = {"pmcid": set(), "pmid": set(), "doi": set()}
+            out: List[Dict] = []
+            for row in rows:
+                if not self._is_duplicate(row, seen):
+                    out.append(row)
+            return out
 
-        # 本地论文优先
-        for paper in local_results:
-            if not self._is_duplicate(paper, seen_identifiers):
-                merged.append(paper)
-
-        # 在线新论文（不在本地的）
-        for paper in online_new:
-            if not self._is_duplicate(paper, seen_identifiers):
-                merged.append(paper)
-
-        # 按相关性分数降序排序
-        merged.sort(key=lambda x: x.get("score", 0.0), reverse=True)
-
-        # 截取 top_k
-        merged = merged[:top_k]
-
+        local_bucket = _dedupe(local_results)
+        online_bucket = _dedupe(online_new)
         if self.verbose:
-            print(f"  ✅ 合并去重后: {len(merged)} 篇 (本地 {len(local_results)} + 在线新 {len(online_new)})")
-            if protocols_results:
-                print(f"  ✅ Protocols.io 实验方法: {len(protocols_results)} 条（独立返回，不与论文混合）")
+            print(
+                f"  local bucket {len(local_bucket)} / online bucket {len(online_bucket)}"
+            )
 
         return {
             "query": query,
-            "total": len(merged),
-            "local_count": len(local_results),
-            "online_count": len(online_new),
+            "total": len(local_bucket) + len(online_bucket),
+            "local_count": len(local_bucket),
+            "online_count": len(online_bucket),
+            "local_total": len(local_bucket),
+            "online_total": len(online_bucket),
             "online_in_local_count": online_in_local,
-            "papers": merged,
-            "local_papers": local_results,
-            "online_papers": online_new,
+            # Backward-compatible local-only list: never a cross-source ranking.
+            "papers": local_bucket,
+            "local_papers": local_bucket,
+            "online_papers": online_bucket,
             "protocols": protocols_results,
             "protocols_count": len(protocols_results),
         }

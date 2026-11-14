@@ -520,6 +520,7 @@ app 重启后需再验证 outline 归一化
 | [S1 召回基线](docs/plans/search/S1-recall-baseline.md) | 召回评测方案 |
 | [manuscript-polish skill](skills/manuscript-polish/SKILL.md) | 润色 skill v1 |
 | [D 在线双轨](docs/plans/search/D-online-dual-track.md) | 在线命中自动本地化 |
+| [实验-D0-双轨拆分](docs/实验-D0-双轨拆分.md) | D0 验收 |
 | [实验-Paper-Section-API](docs/实验-Paper-Section-API.md) | 按类型取整节 |
 | [实验-R-Parser-v1](docs/实验-R-Parser-v1.md) | R 解析与 ingest |
 | [实验-Paper-Module-Map](docs/实验-Paper-Module-Map.md) | 模块视图 |
