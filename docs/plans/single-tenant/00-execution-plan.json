@@ -3,8 +3,8 @@
   "title": "Single-Tenant Delivery Plan",
   "version": 1,
   "updated_at": "2026-11-14",
-  "status": "in_progress",
-  "current_phase": "N0",
+  "status": "done",
+  "current_phase": "DONE",
   "project_status": "tenant-ready-single-tenant",
   "phase2_status": "frozen",
   "principles": [
@@ -21,7 +21,7 @@
     {
       "id": "N0",
       "title": "Single-Tenant Import Pipeline",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "S0"
       ],
@@ -52,7 +52,7 @@
       "plan_files": {
         "md": "docs/plans/single-tenant/N1-review-publish.md",
         "json": "docs/plans/single-tenant/N1-review-publish.json",
-        "exists": false
+        "exists": true
       },
       "acceptance": [
         "quality checks",
@@ -71,7 +71,7 @@
       "plan_files": {
         "md": "docs/plans/single-tenant/N2-watch-auto-ingest.md",
         "json": "docs/plans/single-tenant/N2-watch-auto-ingest.json",
-        "exists": false
+        "exists": true
       },
       "acceptance": [
         "watch creates ImportSession",
@@ -90,7 +90,7 @@
       "plan_files": {
         "md": "docs/plans/single-tenant/N3-parser-adapters.md",
         "json": "docs/plans/single-tenant/N3-parser-adapters.json",
-        "exists": false
+        "exists": true
       },
       "acceptance": [
         "ParserAdapter interface",
