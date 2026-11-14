@@ -50,7 +50,7 @@
     {
       "id": "S1.1",
       "title": "Internal question set with gold sentence IDs",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "S1.2",
@@ -108,8 +108,9 @@
     "production tuning",
     "single-paper tuning"
   ],
-  "current_phase": "S1.1",
+  "current_phase": "S1.2",
   "verification": {
-    "s1_0": "docs/experiments/S1-path-map.md"
+    "s1_0": "docs/experiments/S1-path-map.md",
+    "s1_1": "50 questions; 20/10/10/5/5; gold sentences valid"
   }
 }
