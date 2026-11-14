@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 565 篇 · 2026-11-12
+> 共 566 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -266,6 +266,7 @@
 | 架构规范 | 实验记录：BioViz Recipe RAG Phase 0/1 | --- | [实验-BioViz-Recipe-RAG.md](../实验-BioViz-Recipe-RAG.md) |
 | 架构规范 | 实验记录：跨语言低置信边 | --- | [实验-Cross-Language-Edges.md](../实验-Cross-Language-Edges.md) |
 | 架构规范 | 实验记录：D0 双轨结果拆分 | --- | [实验-D0-双轨拆分.md](../实验-D0-双轨拆分.md) |
+| 架构规范 | 实验记录：D1 在线候选表 | --- | [实验-D1-候选表.md](../实验-D1-候选表.md) |
 | 安全复盘 | 实验记录：Embedding 输入审计与修复 | --- | [实验-Embedding输入审计.md](../实验-Embedding输入审计.md) |
 | 架构规范 | 实验记录：Federation 论文级视图 | --- | [实验-Federation.md](../实验-Federation.md) |
 | 架构规范 | 实验记录：HTML Native 来源层 | --- | [实验-HTML-Native.md](../实验-HTML-Native.md) |
