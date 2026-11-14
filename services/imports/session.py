@@ -31,7 +31,7 @@ def create_import(
         raise ImportSessionError("at least one item is required")
     if len(rows) > 1000:
         raise ImportSessionError("at most 1000 items per import session")
-    if origin not in {"manual", "dsh", "api"}:
+    if origin not in {"manual", "dsh", "api", "online"}:
         raise ImportSessionError(f"invalid origin: {origin}")
     if not tenant_id or not library_id:
         raise ImportSessionError("tenant_id and library_id are required")
