@@ -1,7 +1,7 @@
 # B 计划表：外部 ID 与引用网络
 
 > 阶段：B  
-> 状态：B0 已完成，B0.5 进行中  
+> 状态：B0.5 已完成，B1 进行中  
 > 依赖：N3  
 > 目标：补外部身份、references、citations；引用边带 source/provenance；不参与检索打分。
 
@@ -182,7 +182,15 @@ check rejects edge without dst identifier
 valid unresolved DOI edge ok
 ```
 
-## 9. 不在 B
+## 9. B0.5 验收结果
+
+```text
+edge with dst -> cross_paper_index 1
+edge changed to unresolved -> projection 0
+delete edge -> projection 0
+```
+
+## 10. 不在 B
 
 ```text
 Semantic Scholar 全量
