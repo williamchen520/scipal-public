@@ -83,7 +83,7 @@
     {
       "id": "N3",
       "title": "Thin Parser Adapter Layer",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "N0"
       ],
