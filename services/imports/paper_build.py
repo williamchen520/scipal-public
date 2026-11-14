@@ -27,6 +27,9 @@ def _dsn() -> str:
 
 
 def paper_id_for(item: dict[str, Any]) -> str:
+    override = str(item.get("paper_id_override") or "").strip()
+    if override:
+        return override
     key = f"{item.get('source_kind')}|{item.get('source_uri')}|{item.get('content_hash')}"
     return "paper_import_" + hashlib.sha1(key.encode()).hexdigest()[:12]
 
@@ -68,11 +71,12 @@ def build_paper(
             """
             INSERT INTO papers
               (paper_id,title,doi,abstract,journal,filename,parse_engine,total_paragraphs,acquisition)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'import')
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'fulltext')
             ON CONFLICT (paper_id) DO UPDATE SET
               title=EXCLUDED.title,
               abstract=EXCLUDED.abstract,
               parse_engine=EXCLUDED.parse_engine,
+              acquisition='fulltext',
               total_paragraphs=EXCLUDED.total_paragraphs
             """,
             (
@@ -127,9 +131,10 @@ def build_paper(
             )
         conn.commit()
     sentences = build_for_paper(paper_id=paper_id, dsn=dsn, replace=True)
-    from services.papers.review import ensure_review
+    from services.papers.review import ensure_review, reset_for_rebuild
 
     ensure_review(paper_id, dsn or "")
+    reset_for_rebuild(paper_id, dsn or "")
     return {
         "paper_id": paper_id,
         "paragraphs": len(rows),

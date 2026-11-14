@@ -10,13 +10,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+import psycopg
 import requests
 
 from services.db.pg_pool import core_connection
 from services.imports.orchestrator import process_import
 from services.imports.paper_lane import PaperLaneAdapter
 from services.imports.session import create_import
-from services.online import candidates, formats
+from services.online import abstract_paper, candidates, formats
 
 MAX_BYTES = 50 * 1024 * 1024
 SUFFIX = {"jats": ".xml", "html": ".html", "md": ".md", "pdf": ".pdf"}
@@ -95,6 +96,37 @@ def _format(candidate: dict[str, Any], content_type: str) -> str | None:
     ) or CONTENT_TYPE.get(content_type)
 
 
+def _local_acquisition(paper_id: str) -> str:
+    from services.imports.paper_build import _dsn
+
+    with psycopg.connect(_dsn()) as conn:
+        row = conn.execute(
+            "SELECT acquisition FROM papers WHERE paper_id=%s", (paper_id,)
+        ).fetchone()
+    return (row[0] or "") if row else ""
+
+
+def _local_by_doi(doi: str) -> str:
+    if not doi:
+        return ""
+    from services.imports.paper_build import _dsn
+
+    with psycopg.connect(_dsn()) as conn:
+        row = conn.execute(
+            "SELECT paper_id FROM papers WHERE lower(doi)=lower(%s) "
+            "ORDER BY (acquisition='fulltext') DESC,paper_id LIMIT 1",
+            (doi,),
+        ).fetchone()
+    return row[0] if row else ""
+
+
+def _abstract(candidate: dict[str, Any]) -> dict[str, Any]:
+    result = abstract_paper.ensure_abstract_paper(candidate)
+    return candidates.mark_status(
+        candidate["candidate_id"], "draft", local_paper_id=result["paper_id"]
+    )
+
+
 def claim_next() -> dict[str, Any] | None:
     with core_connection() as pg:
         row = pg.execute(
@@ -112,18 +144,20 @@ def claim_next() -> dict[str, Any] | None:
 
 def ingest(candidate: dict[str, Any]) -> dict[str, Any]:
     candidate_id = candidate["candidate_id"]
-    if candidate.get("local_paper_id"):
-        return candidates.mark_status(
-            candidate_id, "skipped", local_paper_id=candidate["local_paper_id"]
-        )
+    override = str(candidate.get("local_paper_id") or "").strip()
+    if not override:
+        override = _local_by_doi(str(candidate.get("doi") or ""))
+    acquisition = _local_acquisition(override) if override else ""
+    if acquisition == "fulltext":
+        return candidates.mark_status(candidate_id, "skipped", local_paper_id=override)
     url = str(candidate.get("url") or "").strip()
     if not url:
-        return candidates.mark_status(candidate_id, "skipped", error="no URL")
+        return _abstract(candidate)
     try:
         data, ctype = _fetch(url)
         kind = _format(candidate, ctype)
         if kind is None:
-            return candidates.mark_status(candidate_id, "skipped", error="unknown format")
+            return _abstract(candidate)
         suffix = SUFFIX[kind]
         root = _staging_root() / candidate_id
         root.mkdir(parents=True, exist_ok=True)
@@ -139,6 +173,7 @@ def ingest(candidate: dict[str, Any]) -> dict[str, Any]:
                     "uri": url,
                     "staged_path": str(path),
                     "content_hash": digest,
+                    "paper_id_override": override,
                 }
             ],
         )
@@ -152,6 +187,8 @@ def ingest(candidate: dict[str, Any]) -> dict[str, Any]:
                 candidate_id, "failed", error=str(item.get("error") or "build failed")
             )
         return candidates.mark_status(candidate_id, "draft", local_paper_id=paper_id)
+    except IngestError:
+        return _abstract(candidate)
     except Exception as exc:  # noqa: BLE001
         return candidates.mark_status(candidate_id, "failed", error=str(exc)[:500])
 

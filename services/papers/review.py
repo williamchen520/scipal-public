@@ -186,3 +186,17 @@ def publish(paper_id: str, *, dsn: str = "") -> dict[str, Any]:
         )
         conn.commit()
     return get_review(paper_id, dsn)
+
+
+def reset_for_rebuild(paper_id: str, dsn: str = "") -> None:
+    """A rebuilt paper must be reviewed again, even if it was published."""
+    dsn = dsn or _dsn()
+    if not dsn:
+        return
+    with psycopg.connect(dsn) as conn:
+        conn.execute(
+            "UPDATE paper_reviews SET status='draft',reviewed_at=NULL,published_at=NULL,"
+            "updated_at=now() WHERE paper_id=%s",
+            (paper_id,),
+        )
+        conn.commit()
