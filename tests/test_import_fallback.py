@@ -36,6 +36,8 @@ class FallbackTests(unittest.TestCase):
                 "services.imports.paper_lane.build_for_paper",
                 return_value={"sentences": 10},
             ), mock.patch(
+                "services.papers.review.ensure_review"
+            ), mock.patch(
                 "services.imports.paper_lane.session.set_item_parsed"
             ) as parsed:
                 status = PaperLaneAdapter(build=True).process(_item(html, pdf))

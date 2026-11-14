@@ -65,12 +65,8 @@ class UnifiedRetriever:
             self.graph = GraphTraverser()
         # V30.0: 摘要库检索
         if use_abstracts:
-            try:
-                self.abstract_searcher = AbstractSearch()
-                print("✅ 摘要库检索已加载")
-            except Exception as e:
-                print(f"⚠️  摘要库检索加载失败: {e}")
-                self.abstract_searcher = None
+            candidate = AbstractSearch()
+            self.abstract_searcher = candidate if candidate.available() else None
         else:
             self.abstract_searcher = None
         # V25.19: diagnostics

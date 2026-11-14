@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from services.db.pg_pool import core_connection
@@ -16,7 +17,13 @@ class QueueError(ValueError):
 
 
 def claim_next(import_id: str | None = None) -> str | None:
+    lease = max(60, int(os.environ.get("SCIPAL_IMPORT_LEASE_SECONDS", "7200") or 7200))
     with core_connection() as pg:
+        pg.execute(
+            "UPDATE import_sessions SET status='queued', updated_at=now() "
+            "WHERE status='running' AND updated_at < now() - (%s * interval '1 second')",
+            (lease,),
+        )
         if import_id:
             row = pg.execute(
                 "UPDATE import_sessions SET status='running', updated_at=now() "
