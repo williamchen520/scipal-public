@@ -62,7 +62,19 @@ def build_search_blueprint(
                 if item.get("source") != "local" or item.get("paper_id") in allowed
             ]
             result["local_count"] = len(result["local_papers"])
+            result["online_count"] = len(result.get("online_papers") or [])
+            result["online_total"] = result["online_count"]
             result["total"] = len(result["papers"])
+            result["combined_total"] = result["total"] + result["online_count"]
+            result["buckets"] = {
+                "local": {"papers": result["papers"], "total": result["local_count"]},
+                "online": {"papers": result["online_papers"], "total": result["online_count"]},
+            }
+            result["coverage"] = {
+                "local_sufficient": bool(result["papers"]),
+                "online_available": bool(result["online_papers"]),
+                "gaps": [] if result["papers"] else ["local"],
+            }
             return jsonify(result)
         except Exception as exc:  # noqa: BLE001
             log.exception("hybrid search failed")
