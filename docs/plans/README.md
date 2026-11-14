@@ -1,6 +1,6 @@
 # 阶段计划
 
-> 共 167 篇 · 分类索引，文件原路径不变
+> 共 168 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -60,6 +60,7 @@
 | H3 计划表：HTML 失败后 PDF Fallback | --- | [H3-pdf-fallback.md](single-tenant/H3-pdf-fallback.md) |
 | H4 计划表：Cell / JS 页面适配 | --- | [H4-cell-js-adapter.md](single-tenant/H4-cell-js-adapter.md) |
 | N0 计划表：单租户导入管线 | --- | [N0-import-pipeline.md](single-tenant/N0-import-pipeline.md) |
+| N1 计划表：审查与发布门禁 | --- | [N1-review-publish.md](single-tenant/N1-review-publish.md) |
 | U0 计划表：前端批量上传 staging | --- | [U0-upload-staging.md](single-tenant/U0-upload-staging.md) |
 | U1 计划表：Import Queue + Worker | --- | [U1-import-queue.md](single-tenant/U1-import-queue.md) |
 | U2 计划表：DSH 本地路径导入 | --- | [U2-dsh-local-import.md](single-tenant/U2-dsh-local-import.md) |

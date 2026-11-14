@@ -76,7 +76,7 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 
 ```mermaid
 flowchart TB
-    U["Browser / DSH / MCP"] --> API["Flask API<br/>281 route-method"]
+    U["Browser / DSH / MCP"] --> API["Flask API<br/>284 route-method"]
     API --> AUTH["Auth / Workspace / Role"]
     API --> CORE[("scipal_core<br/>users · projects · reviews · audit")]
     API --> CORPUS[("scipal_rebuild<br/>papers · sections · paragraphs · sentences")]
@@ -186,7 +186,7 @@ GET /api/papers/<paper_id>/paragraphs/<para_id>/sentences
 
 ```text
 reader service       PASS
-HTTP routes          PASS（281 route-method）
+HTTP routes          PASS（284 route-method）
 outline 归一化       PASS（服务层）
 scipal-paper MCP    9 tools（待 DSH 重启）
 ```
@@ -248,8 +248,8 @@ Language Provider
 `ARCHITECTURE.json` 是机器可读契约。当前校验：
 
 ```text
-json_routes=281
-app_routes=281
+json_routes=284
+app_routes=284
 OK
 ```
 
@@ -434,8 +434,8 @@ test_paper_reader       4 passed
 架构：
 
 ```text
-json_routes=281
-app_routes=281
+json_routes=284
+app_routes=284
 OK
 ```
 
@@ -502,6 +502,8 @@ app 重启后需再验证 outline 归一化
 | [U2 DSH 本地路径](docs/plans/single-tenant/U2-dsh-local-import.md) | DSH 路径导入 |
 | [实验-HTML批量验收](docs/实验-HTML批量验收.md) | 综合验收 |
 | [实验-N0-端到端](docs/实验-N0-端到端.md) | N0 端到端 |
+| [N1 审查发布](docs/plans/single-tenant/N1-review-publish.md) | Review/Publish 门禁 |
+| [实验-N1-审查发布](docs/实验-N1-审查发布.md) | N1 验收 |
 | [实验-Paper-Section-API](docs/实验-Paper-Section-API.md) | 按类型取整节 |
 | [实验-R-Parser-v1](docs/实验-R-Parser-v1.md) | R 解析与 ingest |
 | [实验-Paper-Module-Map](docs/实验-Paper-Module-Map.md) | 模块视图 |

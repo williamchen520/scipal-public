@@ -66,10 +66,11 @@ def build_paper(
         conn.execute(
             """
             INSERT INTO papers
-              (paper_id,title,doi,journal,filename,parse_engine,total_paragraphs,acquisition)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,'import')
+              (paper_id,title,doi,abstract,journal,filename,parse_engine,total_paragraphs,acquisition)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'import')
             ON CONFLICT (paper_id) DO UPDATE SET
               title=EXCLUDED.title,
+              abstract=EXCLUDED.abstract,
               parse_engine=EXCLUDED.parse_engine,
               total_paragraphs=EXCLUDED.total_paragraphs
             """,
@@ -77,6 +78,7 @@ def build_paper(
                 paper_id,
                 title,
                 str(payload.get("doi") or ""),
+                str(payload.get("abstract") or ""),
                 str(payload.get("journal") or ""),
                 source_uri,
                 f"import-{source_kind}",
@@ -124,6 +126,9 @@ def build_paper(
             )
         conn.commit()
     sentences = build_for_paper(paper_id=paper_id, dsn=dsn, replace=True)
+    from services.papers.review import ensure_review
+
+    ensure_review(paper_id, dsn or "")
     return {
         "paper_id": paper_id,
         "paragraphs": len(rows),

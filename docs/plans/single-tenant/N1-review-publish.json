@@ -1,0 +1,79 @@
+{
+  "plan_id": "N1",
+  "title": "Review and Publish Gate",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "N0"
+  ],
+  "objective": "Keep imported papers in draft, run quality checks, require human approval, and gate publication behind reviewed status.",
+  "states": [
+    "draft",
+    "reviewed",
+    "rejected",
+    "published"
+  ],
+  "decisions": [
+    "N1-1 separate paper_reviews table",
+    "N1-2 imports start as draft",
+    "N1-3 quality checks title/abstract/sections/paragraphs/sentences",
+    "N1-4 human approve/reject",
+    "N1-5 only reviewed can publish",
+    "N1-6 no auto publish",
+    "N1-7 validated code links are informational"
+  ],
+  "tasks": [
+    {
+      "id": "N1.1",
+      "title": "paper_reviews migration",
+      "file": "deploy/sql/049_paper_reviews.sql",
+      "status": "done"
+    },
+    {
+      "id": "N1.2",
+      "title": "Review service",
+      "file": "services/papers/review.py",
+      "status": "done"
+    },
+    {
+      "id": "N1.3",
+      "title": "Build hook and routes",
+      "file": "routes/papers_actions.py",
+      "status": "done"
+    },
+    {
+      "id": "N1.4",
+      "title": "Tests",
+      "file": "tests/test_paper_review.py",
+      "status": "done"
+    }
+  ],
+  "api": [
+    "GET /api/papers/<id>/review",
+    "POST /api/papers/<id>/review",
+    "POST /api/papers/<id>/publish"
+  ],
+  "acceptance": [
+    "import starts draft",
+    "quality metrics returned",
+    "approve moves to reviewed",
+    "reject moves to rejected",
+    "publish rejects draft",
+    "reviewed publishes",
+    "no auto publish"
+  ],
+  "out_of_scope": [
+    "multi-reviewer quorum",
+    "review history",
+    "review UI",
+    "auto publish"
+  ],
+  "verification": {
+    "tests": "3 passed",
+    "paper_id": "paper_import_7088af7ca658",
+    "draft_publish": "blocked",
+    "final": "published",
+    "sections": 18,
+    "abstract_chars": 1390
+  }
+}
