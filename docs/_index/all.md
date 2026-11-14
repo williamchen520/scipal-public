@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 556 篇 · 2026-11-12
+> 共 557 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -348,6 +348,7 @@
 | 安全复盘 | OpenAlex 低置信度校验清单 | 1. 先看 match=no | [审计-OpenAlex-低置信度28条.md](../审计-OpenAlex-低置信度28条.md) |
 | 安全复盘 | OpenAlex DOI Coverage Audit | papers sampled 200 | [审计-OpenAlex覆盖率.md](../审计-OpenAlex覆盖率.md) |
 | 安全复盘 | Full OpenAlex Enrichment and Domain Audit | papers 3,310 | [审计-全量OpenAlex与领域标签.md](../审计-全量OpenAlex与领域标签.md) |
+| 安全复盘 | 功能实现盘点（A/B 动手前） | --- | [审计-功能实现盘点.md](../审计-功能实现盘点.md) |
 | 安全复盘 | Domain Coverage Audit | domainlabels: missing | [审计-领域覆盖.md](../审计-领域覆盖.md) |
 | 架构规范 | 工作总结 — 2026-11-02 | This is the durable summary of the engineering work completed up to this point, | [工作总结-2026-11-02.md](../工作总结-2026-11-02.md) |
 | 阶段计划 | 2026年10月工作日志 | 改动文件：apiserver.py、services/review/taskmanager.py（仅 create/complete/fail）、 | [2026-10.md](../工作日志/2026-10.md) |

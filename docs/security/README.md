@@ -1,6 +1,6 @@
 # 安全复盘
 
-> 共 37 篇 · 分类索引，文件原路径不变
+> 共 38 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -23,6 +23,7 @@
 | OpenAlex 低置信度校验清单 | 1. 先看 match=no | [审计-OpenAlex-低置信度28条.md](../审计-OpenAlex-低置信度28条.md) |
 | OpenAlex DOI Coverage Audit | papers sampled 200 | [审计-OpenAlex覆盖率.md](../审计-OpenAlex覆盖率.md) |
 | Full OpenAlex Enrichment and Domain Audit | papers 3,310 | [审计-全量OpenAlex与领域标签.md](../审计-全量OpenAlex与领域标签.md) |
+| 功能实现盘点（A/B 动手前） | --- | [审计-功能实现盘点.md](../审计-功能实现盘点.md) |
 | Domain Coverage Audit | domainlabels: missing | [审计-领域覆盖.md](../审计-领域覆盖.md) |
 | 工作计划：多用户与数据隔离 | 实验室场景： | [工作计划-多用户与数据隔离.md](../工作计划-多用户与数据隔离.md) |
 | corpus 加密备份恢复演练记录 | --- | [恢复演练-20261112.md](../恢复演练-20261112.md) |
