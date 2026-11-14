@@ -81,6 +81,9 @@ class PaperLaneAdapter:
             if dsn
             else {}
         )
+        from services.papers.review import ensure_review
+
+        ensure_review(result["paper_id"], dsn or "")
         payload: dict[str, Any] = {
             "paper_id": result["paper_id"],
             "pdf": result,
