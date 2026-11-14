@@ -2,8 +2,10 @@
   "plan_id": "B",
   "title": "External IDs and Citation Network",
   "version": 1,
-  "status": "planned",
-  "depends_on": ["N3"],
+  "status": "in_progress",
+  "depends_on": [
+    "N3"
+  ],
   "objective": "Store external identities plus directed reference and citation edges with provenance, without affecting retrieval scores.",
   "decisions": [
     "B-1 paper_external_ids",
@@ -43,11 +45,42 @@
     ]
   },
   "tasks": [
-    {"id": "B0", "title": "Migration", "file": "deploy/sql/051_paper_citations.sql", "status": "pending"},
-    {"id": "B1", "title": "External ID service", "file": "services/papers/external_ids.py", "status": "pending"},
-    {"id": "B2", "title": "Citation edge service", "file": "services/papers/citations.py", "status": "pending"},
-    {"id": "B3", "title": "OpenAlex/Crossref enrichment", "file": "services/papers/enrich.py", "status": "pending"},
-    {"id": "B4", "title": "Routes and tests", "file": "routes/papers_actions.py", "status": "pending"}
+    {
+      "id": "B0",
+      "title": "Migration",
+      "file": "deploy/sql/051_paper_citations.sql",
+      "status": "done"
+    },
+    {
+      "id": "B0.5",
+      "title": "Citation projection to cross_paper_index",
+      "file": "services/papers/citations.py",
+      "status": "pending"
+    },
+    {
+      "id": "B1",
+      "title": "External ID service",
+      "file": "services/papers/external_ids.py",
+      "status": "pending"
+    },
+    {
+      "id": "B2",
+      "title": "Citation edge service",
+      "file": "services/papers/citations.py",
+      "status": "pending"
+    },
+    {
+      "id": "B3",
+      "title": "OpenAlex/Crossref enrichment",
+      "file": "services/papers/enrich.py",
+      "status": "pending"
+    },
+    {
+      "id": "B4",
+      "title": "Routes and tests",
+      "file": "routes/papers_actions.py",
+      "status": "pending"
+    }
   ],
   "api": [
     "GET /api/papers/<id>/external-ids",
@@ -65,5 +98,17 @@
     "repeat enrich does not duplicate edges",
     "papers rows unchanged"
   ],
-  "out_of_scope": ["full Semantic Scholar", "citation context", "citation graph UI", "related works", "BibTeX/RIS export", "LLM summaries"]
+  "out_of_scope": [
+    "full Semantic Scholar",
+    "citation context",
+    "citation graph UI",
+    "related works",
+    "BibTeX/RIS export",
+    "LLM summaries"
+  ],
+  "current_phase": "B0.5",
+  "verification": {
+    "b0": "tables+indexes+check+grants applied",
+    "invalid_edge_no_dst": "rejected"
+  }
 }

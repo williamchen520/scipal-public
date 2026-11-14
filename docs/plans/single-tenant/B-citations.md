@@ -1,7 +1,7 @@
 # B 计划表：外部 ID 与引用网络
 
 > 阶段：B  
-> 状态：规划中  
+> 状态：B0 已完成，B0.5 进行中  
 > 依赖：N3  
 > 目标：补外部身份、references、citations；引用边带 source/provenance；不参与检索打分。
 
@@ -150,6 +150,7 @@ POST enrich 返回：
 | 子任务 | 内容 | 产物 | 验收 |
 |---|---|---|---|
 | B0 | migrations | `deploy/sql/051_paper_citations.sql` | 表/索引 |
+| B0.5 | projection | `services/papers/citations.py` | 写 cross_paper_index |
 | B1 | external id service | `services/papers/external_ids.py` | upsert/list |
 | B2 | citation edge service | `services/papers/citations.py` | refs/cites |
 | B3 | enrichment service | `services/papers/enrich.py` | OpenAlex/Crossref |
@@ -172,7 +173,16 @@ POST enrich 返回：
 
 ---
 
-## 8. 不在 B
+## 8. B0 验收结果
+
+```text
+tables paper_external_ids / paper_citation_edges
+indexes 3
+check rejects edge without dst identifier
+valid unresolved DOI edge ok
+```
+
+## 9. 不在 B
 
 ```text
 Semantic Scholar 全量
