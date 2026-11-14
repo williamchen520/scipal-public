@@ -506,6 +506,8 @@ app 重启后需再验证 outline 归一化
 | [实验-N1-审查发布](docs/实验-N1-审查发布.md) | N1 验收 |
 | [N2 Watch 自动入库](docs/plans/single-tenant/N2-watch-auto-ingest.md) | Watch 并入 ImportSession |
 | [实验-N2-Watch](docs/实验-N2-watch.md) | N2 验收 |
+| [N3 薄插件层](docs/plans/single-tenant/N3-thin-adapters.md) | Parser/Review/Sink |
+| [实验-N3-适配器](docs/实验-N3-适配器.md) | N3 验收 |
 | [实验-Paper-Section-API](docs/实验-Paper-Section-API.md) | 按类型取整节 |
 | [实验-R-Parser-v1](docs/实验-R-Parser-v1.md) | R 解析与 ingest |
 | [实验-Paper-Module-Map](docs/实验-Paper-Module-Map.md) | 模块视图 |
