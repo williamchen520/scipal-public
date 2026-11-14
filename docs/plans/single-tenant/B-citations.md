@@ -1,7 +1,7 @@
 # B 计划表：外部 ID 与引用网络
 
 > 阶段：B  
-> 状态：B0.5 已完成，B1 进行中  
+> 状态：B1 已完成，B2 进行中  
 > 依赖：N3  
 > 目标：补外部身份、references、citations；引用边带 source/provenance；不参与检索打分。
 
@@ -190,7 +190,16 @@ edge changed to unresolved -> projection 0
 delete edge -> projection 0
 ```
 
-## 10. 不在 B
+## 10. B1 验收结果
+
+```text
+DOI normalized
+upsert idempotent (rows=1)
+resolve -> paper_import_8b2d5a83536d
+missing paper rejected
+```
+
+## 11. 不在 B
 
 ```text
 Semantic Scholar 全量
