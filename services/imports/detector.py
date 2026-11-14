@@ -43,6 +43,8 @@ def detect(uri: str, head: bytes = b"") -> Detection:
         return Detection("pdf", "paper", 0.7, "pdf extension")
     if suffix in {".html", ".htm"}:
         return Detection("html", "paper", 0.7, "html extension")
+    if suffix in {".md", ".markdown"}:
+        return Detection("md", "paper", 0.8, "markdown extension")
     if suffix == ".xml":
         return Detection("jats", "paper", 0.5, "xml extension; parser probe pending")
     if suffix == ".zip":

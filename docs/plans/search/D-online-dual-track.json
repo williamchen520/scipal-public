@@ -30,7 +30,7 @@
     {
       "id": "D2",
       "title": "Format resolver and Markdown paper parser",
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "D3",
@@ -137,5 +137,5 @@
     "cross-source score merge",
     "unbounded crawling"
   ],
-  "current_phase": "D2"
+  "current_phase": "D3"
 }
