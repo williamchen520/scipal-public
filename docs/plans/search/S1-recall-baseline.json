@@ -1,0 +1,58 @@
+{
+  "plan_id": "S1",
+  "title": "Recall Baseline Evaluation",
+  "version": 1,
+  "status": "planned",
+  "objective": "Map production retrieval paths, establish reproducible recall baselines, and decide whether sentence-window needs tuning before changing algorithms.",
+  "principles": [
+    "no production default changes during baseline",
+    "no tuning on a single paper",
+    "path mapping before parameter tuning",
+    "metrics must be reproducible"
+  ],
+  "paths": [
+    "/api/search",
+    "/api/evidence",
+    "/api/qa/ask",
+    "SentenceHybridRetriever",
+    "UnifiedRetriever"
+  ],
+  "datasets": {
+    "public": ["SciFact", "LitQA2"],
+    "internal": {"total": 50, "factoid": 20, "method": 10, "dataset": 10, "comparison": 5, "contradiction": 5}
+  },
+  "metrics": ["Evidence Recall@10", "Evidence Recall@20", "nDCG@10", "MRR", "citation_coverage", "answer_support_rate", "p50_latency", "p95_latency"],
+  "tasks": [
+    {"id": "S1.0", "title": "Path inventory", "status": "pending"},
+    {"id": "S1.1", "title": "Internal question set with gold sentence IDs", "status": "pending"},
+    {"id": "S1.2", "title": "Run public sets", "status": "pending"},
+    {"id": "S1.3", "title": "Run internal set", "status": "pending"},
+    {"id": "S1.4", "title": "Window ablation if sentence path is live", "status": "pending"},
+    {"id": "S1.5", "title": "Failure taxonomy", "status": "pending"},
+    {"id": "S1.6", "title": "Decision report", "status": "pending"}
+  ],
+  "experiments": [
+    "S1-A path baseline",
+    "S1-B window 0/1/2/3",
+    "S1-C OR vs AND/phrase",
+    "S1-D rerank pool 30/50/80",
+    "S1-E section routing",
+    "S1-F dedupe",
+    "S1-G query expansion"
+  ],
+  "outputs": [
+    "eval/results/s1_baseline.json",
+    "eval/results/s1_window_ablation.json",
+    "docs/experiments/S1-report.md",
+    "docs/experiments/S1-failure-taxonomy.md"
+  ],
+  "acceptance": [
+    "four paths have baselines",
+    "metrics reproducible",
+    "50 internal questions",
+    "failure taxonomy counted",
+    "sentence-window decision stated",
+    "no production default changed"
+  ],
+  "out_of_scope": ["new embedding model", "reranker rewrite", "new vector DB", "production tuning", "single-paper tuning"]
+}

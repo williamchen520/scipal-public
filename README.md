@@ -517,6 +517,8 @@ app 重启后需再验证 outline 归一化
 | [审计-A-B-收口](docs/审计-A-B-收口.md) | A+B 收口 |
 | [实验-后续1-5](docs/实验-后续1-5.md) | 补库/空态/前端/no-op |
 | [实验-后续6-worker-pdf](docs/实验-后续6-worker-pdf.md) | worker/PDF fast path |
+| [S1 召回基线](docs/plans/search/S1-recall-baseline.md) | 召回评测方案 |
+| [manuscript-polish skill](skills/manuscript-polish/SKILL.md) | 润色 skill v1 |
 | [实验-Paper-Section-API](docs/实验-Paper-Section-API.md) | 按类型取整节 |
 | [实验-R-Parser-v1](docs/实验-R-Parser-v1.md) | R 解析与 ingest |
 | [实验-Paper-Module-Map](docs/实验-Paper-Module-Map.md) | 模块视图 |
