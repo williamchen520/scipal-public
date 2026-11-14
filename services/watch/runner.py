@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from services.watch import discovery, pg_store, repo
+from services.watch.import_session import enabled as watch_import_sessions_enabled
 from services.watch.pg_writes import enabled as watch_pg_enabled, delete_paper_best_effort
 
 _TOKEN_RE = re.compile(r"[A-Za-z0-9]+|[\u4e00-\u9fff]")
@@ -160,6 +161,23 @@ def try_fulltext(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: st
             xml_dir.mkdir(parents=True, exist_ok=True)
             target = xml_dir / f"{pmcid.upper()}.xml"
             target.write_text(xml, encoding="utf-8")
+            if watch_import_sessions_enabled():
+                try:
+                    from services.watch.import_session import stage_jats
+
+                    staged = stage_jats(target, candidate)
+                    if abstract_paper_id and abstract_paper_id != staged["paper_id"]:
+                        from services.db.pg_pool import pg_connection
+
+                        pg = pg_connection()
+                        try:
+                            pg.execute("DELETE FROM papers WHERE paper_id=%s", (abstract_paper_id,))
+                            pg.commit()
+                        finally:
+                            pg.close()
+                    return staged["paper_id"]
+                except Exception:  # noqa: BLE001 - fall back to direct JATS import
+                    pass
             full_id = f"paper_watch_{pmcid.lower()}"
             return import_jats(target, full_id, abstract_paper_id)
         except Exception:  # noqa: BLE001
