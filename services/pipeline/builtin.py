@@ -8,6 +8,7 @@ from services.imports.code_build import build_code
 from services.imports.html_quality import QualityResult, evaluate_html
 from services.imports.paper_build import build_paper
 from services.papers.html_parser import parse_html
+from services.papers.md_parser import parse_markdown
 from services.pipeline.contracts import SourceRef
 
 
@@ -27,6 +28,14 @@ class JatsParserAdapter:
         from services.imports.paper_lane import parse_jats
 
         return parse_jats(source.path)
+
+
+class MarkdownParserAdapter:
+    name = "md"
+    source_kind = "md"
+
+    def parse(self, source: SourceRef) -> dict[str, Any]:
+        return parse_markdown(source.path, source_uri=source.source_uri)
 
 
 class HtmlQualityGate:
