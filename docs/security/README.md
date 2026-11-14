@@ -1,6 +1,6 @@
 # 安全复盘
 
-> 共 38 篇 · 分类索引，文件原路径不变
+> 共 39 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -17,6 +17,7 @@
 | 实验记录：R9 审计列表与 RO-Crate 导出 | --- | [实验-RAG控制面-R9-审计与RO-Crate.md](../实验-RAG控制面-R9-审计与RO-Crate.md) |
 | 实验记录：全库 Caption 审计 | --- | [实验-全库Caption审计.md](../实验-全库Caption审计.md) |
 | 实验系统层可行性审计：PaperQA2 / GraphRAG | --- | [实验-系统层可行性审计.md](../实验-系统层可行性审计.md) |
+| A+B 收口审计 | --- | [审计-A-B-收口.md](../审计-A-B-收口.md) |
 | ID / 向量契约审计结果（2026-11-03） | vectorresolutionrate = 0.9328 | [审计-ID与向量契约结果.md](../审计-ID与向量契约结果.md) |
 | ID / 向量契约审计设计 | --- | [审计-ID与向量契约设计.md](../审计-ID与向量契约设计.md) |
 | OpenAlex 100-Paper Human Validation Kit | sample rows 100 | [审计-OpenAlex-100篇人工校验.md](../审计-OpenAlex-100篇人工校验.md) |
