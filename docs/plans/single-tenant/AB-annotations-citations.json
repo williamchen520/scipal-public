@@ -3,8 +3,10 @@
   "title": "Annotations and Citation Network",
   "version": 1,
   "status": "planned",
-  "current_phase": "A0",
-  "depends_on": ["N3"],
+  "current_phase": "A1",
+  "depends_on": [
+    "N3"
+  ],
   "principles": [
     "do not modify canonical paragraphs or sentences",
     "do not overwrite publisher metadata",
@@ -16,13 +18,18 @@
     {
       "id": "A",
       "title": "Annotation Layer",
-      "status": "planned",
+      "status": "in_progress",
       "plan_files": {
         "md": "docs/plans/single-tenant/A-annotations.md",
         "json": "docs/plans/single-tenant/A-annotations.json",
         "exists": true
       },
-      "acceptance": ["CRUD", "target ownership validation", "soft delete", "canonical unchanged"]
+      "acceptance": [
+        "CRUD",
+        "target ownership validation",
+        "soft delete",
+        "canonical unchanged"
+      ]
     },
     {
       "id": "B",
@@ -33,9 +40,30 @@
         "json": "docs/plans/single-tenant/B-citations.json",
         "exists": true
       },
-      "acceptance": ["external IDs", "references", "citations", "offline tests"]
+      "acceptance": [
+        "external IDs",
+        "references",
+        "citations",
+        "offline tests"
+      ]
     }
   ],
-  "execution_order": ["A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "B4"],
-  "out_of_scope": ["frontend annotation UI", "BibTeX/RIS/CSL export", "claim-evidence labels", "citation graph UI", "multi-user collaboration"]
+  "execution_order": [
+    "A0",
+    "A1",
+    "A2",
+    "A3",
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "B4"
+  ],
+  "out_of_scope": [
+    "frontend annotation UI",
+    "BibTeX/RIS/CSL export",
+    "claim-evidence labels",
+    "citation graph UI",
+    "multi-user collaboration"
+  ]
 }

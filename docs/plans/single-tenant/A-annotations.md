@@ -1,7 +1,7 @@
 # A 计划表：标注层
 
 > 阶段：A  
-> 状态：规划中  
+> 状态：A0 已完成，A1 进行中  
 > 依赖：N3  
 > 目标：高亮/批注/问题作为独立对象挂到 paragraph 或 sentence，不改 canonical。
 
@@ -138,7 +138,17 @@ POST：
 
 ---
 
-## 7. 不在 A
+## 7. A0 验收结果
+
+```text
+table paper_annotations
+indexes 2
+check rejects highlight without target
+valid note insert/rollback ok
+grants writer/reader ok
+```
+
+## 8. 不在 A
 
 ```text
 前端高亮 UI

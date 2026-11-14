@@ -2,8 +2,10 @@
   "plan_id": "A",
   "title": "Annotation Layer",
   "version": 1,
-  "status": "planned",
-  "depends_on": ["N3"],
+  "status": "in_progress",
+  "depends_on": [
+    "N3"
+  ],
   "objective": "Store highlights, notes, and questions against paragraphs or sentences without modifying canonical rows.",
   "decisions": [
     "A-1 separate paper_annotations table",
@@ -33,10 +35,30 @@
     ]
   },
   "tasks": [
-    {"id": "A0", "title": "Migration", "file": "deploy/sql/050_paper_annotations.sql", "status": "pending"},
-    {"id": "A1", "title": "Annotation service", "file": "services/papers/annotations.py", "status": "pending"},
-    {"id": "A2", "title": "Annotation routes", "file": "routes/papers_actions.py", "status": "pending"},
-    {"id": "A3", "title": "Tests", "file": "tests/test_paper_annotations.py", "status": "pending"}
+    {
+      "id": "A0",
+      "title": "Migration",
+      "file": "deploy/sql/050_paper_annotations.sql",
+      "status": "done"
+    },
+    {
+      "id": "A1",
+      "title": "Annotation service",
+      "file": "services/papers/annotations.py",
+      "status": "pending"
+    },
+    {
+      "id": "A2",
+      "title": "Annotation routes",
+      "file": "routes/papers_actions.py",
+      "status": "pending"
+    },
+    {
+      "id": "A3",
+      "title": "Tests",
+      "file": "tests/test_paper_annotations.py",
+      "status": "pending"
+    }
   ],
   "api": [
     "GET /api/papers/<id>/annotations",
@@ -53,5 +75,17 @@
     "soft-deleted excluded",
     "canonical row counts unchanged"
   ],
-  "out_of_scope": ["frontend highlight UI", "PDF selection geometry", "annotation export", "claim citation", "multi-user sharing"]
+  "out_of_scope": [
+    "frontend highlight UI",
+    "PDF selection geometry",
+    "annotation export",
+    "claim citation",
+    "multi-user sharing"
+  ],
+  "current_phase": "A1",
+  "verification": {
+    "a0": "table+indexes+check+grants applied",
+    "invalid_highlight_no_target": "rejected",
+    "valid_note": "ok"
+  }
 }
