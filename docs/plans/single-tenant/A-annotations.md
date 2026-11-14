@@ -1,7 +1,7 @@
 # A 计划表：标注层
 
 > 阶段：A  
-> 状态：A1 已完成，A2 进行中  
+> 状态：A2 已完成，A3 进行中  
 > 依赖：N3  
 > 目标：高亮/批注/问题作为独立对象挂到 paragraph 或 sentence，不改 canonical。
 
@@ -76,7 +76,7 @@ CREATE INDEX idx_annotations_sentence ON paper_annotations(sentence_id)
 ## 4. API
 
 ```text
-GET    /api/papers/<paper_id>/annotations
+GET    /api/papers/<paper_id>/annotations?scope=paper
 POST   /api/papers/<paper_id>/annotations
 PATCH  /api/papers/<paper_id>/annotations/<annotation_id>
 DELETE /api/papers/<paper_id>/annotations/<annotation_id>
@@ -156,7 +156,17 @@ create/list/update/soft delete
 invalid paragraph rejected
 ```
 
-## 9. 不在 A
+## 9. A2 验收结果
+
+```text
+POST 201
+GET scope=paper total=1
+PATCH 200
+DELETE 200
+legacy PDF annotations route intact
+```
+
+## 10. 不在 A
 
 ```text
 前端高亮 UI

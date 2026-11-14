@@ -24,6 +24,10 @@ class AnnotationNotFound(AnnotationError):
     pass
 
 
+class AnnotationConflict(AnnotationError):
+    pass
+
+
 def _dsn() -> str:
     return (
         os.environ.get("SCIPAL_PAPER_DSN", "").strip()
@@ -85,7 +89,7 @@ def _validate_target(
         if not row:
             raise AnnotationNotFound("paragraph not found")
         if row[0] != paper_id:
-            raise AnnotationError("paragraph does not belong to paper")
+            raise AnnotationConflict("paragraph does not belong to paper")
     if sentence_id:
         row = conn.execute(
             "SELECT paper_id,para_id FROM sentences WHERE sentence_id=%s",
@@ -94,7 +98,7 @@ def _validate_target(
         if not row:
             raise AnnotationNotFound("sentence not found")
         if row[0] != paper_id:
-            raise AnnotationError("sentence does not belong to paper")
+            raise AnnotationConflict("sentence does not belong to paper")
         if para_id and row[1] and row[1] != para_id:
             raise AnnotationError("sentence does not belong to paragraph")
 
@@ -209,14 +213,19 @@ def update_annotation(
     color: str | None = None,
     comment: str | None = None,
     tags: Any = None,
+    paper_id: str = "",
     dsn: str = "",
 ) -> dict[str, Any]:
     dsn = dsn or _dsn()
+    where = "annotation_id=%s AND deleted_at IS NULL"
+    params: list[Any] = [annotation_id]
+    if paper_id:
+        where += " AND paper_id=%s"
+        params.append(paper_id)
     with psycopg.connect(dsn) as conn:
         row = conn.execute(
-            f"SELECT {_COLUMNS} FROM paper_annotations "
-            "WHERE annotation_id=%s AND deleted_at IS NULL",
-            (annotation_id,),
+            f"SELECT {_COLUMNS} FROM paper_annotations WHERE {where}",
+            tuple(params),
         ).fetchone()
         if not row:
             raise AnnotationNotFound("annotation not found")
@@ -250,13 +259,20 @@ def update_annotation(
     return _row(updated)
 
 
-def delete_annotation(annotation_id: str, *, dsn: str = "") -> dict[str, Any]:
+def delete_annotation(
+    annotation_id: str, *, paper_id: str = "", dsn: str = ""
+) -> dict[str, Any]:
     dsn = dsn or _dsn()
+    where = "annotation_id=%s AND deleted_at IS NULL"
+    params: list[Any] = [annotation_id]
+    if paper_id:
+        where += " AND paper_id=%s"
+        params.append(paper_id)
     with psycopg.connect(dsn) as conn:
         row = conn.execute(
-            "UPDATE paper_annotations SET deleted_at=now(),updated_at=now() "
-            "WHERE annotation_id=%s AND deleted_at IS NULL RETURNING annotation_id",
-            (annotation_id,),
+            f"UPDATE paper_annotations SET deleted_at=now(),updated_at=now() "
+            f"WHERE {where} RETURNING annotation_id",
+            tuple(params),
         ).fetchone()
         conn.commit()
     if not row:
