@@ -62,6 +62,7 @@ def build_paper(
     rows = _paragraph_rows(payload)
     dsn = dsn or _dsn()
     title = str(payload.get("title") or "")
+    parse_engine = str(payload.get("parse_engine") or f"import-{source_kind}")
     with psycopg.connect(dsn) as conn:
         conn.execute(
             """
@@ -81,7 +82,7 @@ def build_paper(
                 str(payload.get("abstract") or ""),
                 str(payload.get("journal") or ""),
                 source_uri,
-                f"import-{source_kind}",
+                parse_engine,
                 len(rows),
             ),
         )

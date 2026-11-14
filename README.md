@@ -516,6 +516,7 @@ app 重启后需再验证 outline 归一化
 | [实验-B-引用网络](docs/实验-B-引用网络.md) | B 验收 |
 | [审计-A-B-收口](docs/审计-A-B-收口.md) | A+B 收口 |
 | [实验-后续1-5](docs/实验-后续1-5.md) | 补库/空态/前端/no-op |
+| [实验-后续6-worker-pdf](docs/实验-后续6-worker-pdf.md) | worker/PDF fast path |
 | [实验-Paper-Section-API](docs/实验-Paper-Section-API.md) | 按类型取整节 |
 | [实验-R-Parser-v1](docs/实验-R-Parser-v1.md) | R 解析与 ingest |
 | [实验-Paper-Module-Map](docs/实验-Paper-Module-Map.md) | 模块视图 |
