@@ -35,7 +35,7 @@
     {
       "id": "D3",
       "title": "Async auto-ingest queue and worker",
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "D4",
@@ -137,5 +137,5 @@
     "cross-source score merge",
     "unbounded crawling"
   ],
-  "current_phase": "D3"
+  "current_phase": "D4"
 }
