@@ -52,6 +52,7 @@ def create_import(
                 "staged_path": str(item.get("staged_path") or ""),
                 "fallback_path": str(item.get("fallback_path") or ""),
                 "content_hash": str(item.get("content_hash") or ""),
+                "paper_id_override": str(item.get("paper_id_override") or ""),
                 "status": status,
                 "error": "" if status == "detected" else "format not recognized",
             }
@@ -67,8 +68,8 @@ def create_import(
         for row in prepared:
             pg.execute(
                 "INSERT INTO import_items "
-                "(import_id,item_id,kind,source_kind,source_uri,staged_path,fallback_path,content_hash,status,error) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                "(import_id,item_id,kind,source_kind,source_uri,staged_path,fallback_path,content_hash,paper_id_override,status,error) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                 (
                     import_id,
                     row["item_id"],
@@ -78,6 +79,7 @@ def create_import(
                     row["staged_path"],
                     row["fallback_path"],
                     row["content_hash"],
+                    row["paper_id_override"],
                     row["status"],
                     row["error"],
                 ),
