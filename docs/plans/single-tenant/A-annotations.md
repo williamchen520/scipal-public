@@ -1,7 +1,7 @@
 # A 计划表：标注层
 
 > 阶段：A  
-> 状态：A2 已完成，A3 进行中  
+> 状态：已完成  
 > 依赖：N3  
 > 目标：高亮/批注/问题作为独立对象挂到 paragraph 或 sentence，不改 canonical。
 
@@ -166,7 +166,15 @@ DELETE 200
 legacy PDF annotations route intact
 ```
 
-## 10. 不在 A
+## 10. A3 验收结果
+
+```text
+8 tests passed
+3 unit + 5 DB integration
+canonical counts unchanged
+```
+
+## 11. 不在 A
 
 ```text
 前端高亮 UI
