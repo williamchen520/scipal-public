@@ -13,7 +13,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable
 
-from flask import Blueprint, Response, jsonify, request, send_from_directory
+from flask import Blueprint, Response, jsonify, request, send_from_directory, session as flask_session
 
 from services.tenancy.web import ensure_workspace_scoping, resolve_workspace
 from services.papers.pg_writes import enabled as paper_pg_enabled, update_workspace as pg_update_workspace
@@ -23,6 +23,7 @@ from services.papers.bindings import bind_link, list_bindings
 from services.papers.flow import paper_data_flow
 from services.papers.modules import paper_modules
 from services.papers.replication import replication_plan
+from services.papers import review as paper_review
 from services.papers.sections import paper_section
 from services.papers.federation import federated_paper
 from services.papers.html_native import html_native
@@ -73,6 +74,37 @@ def build_papers_actions_blueprint(
     trace_payload: Callable[[str, str], Any] | None = None,
 ) -> Blueprint:
     bp = Blueprint("papers_actions", __name__)
+
+    @bp.get("/api/papers/<paper_id>/review")
+    def get_paper_review(paper_id: str):
+        try:
+            return jsonify(paper_review.get_review(paper_id))
+        except paper_review.ReviewError as exc:
+            return jsonify({"error": str(exc)}), 404
+
+    @bp.post("/api/papers/<paper_id>/review")
+    def post_paper_review(paper_id: str):
+        payload = request.get_json(silent=True) or {}
+        try:
+            return jsonify(
+                paper_review.set_decision(
+                    paper_id,
+                    str(payload.get("decision") or ""),
+                    reviewer=str(flask_session.get("username") or flask_session.get("user_id") or "authenticated"),
+                    notes=str(payload.get("notes") or ""),
+                    force=bool(payload.get("force")),
+                )
+            )
+        except paper_review.ReviewError as exc:
+            return jsonify({"error": str(exc)}), 409
+
+    @bp.post("/api/papers/<paper_id>/publish")
+    def post_paper_publish(paper_id: str):
+        try:
+            return jsonify(paper_review.publish(paper_id))
+        except paper_review.ReviewError as exc:
+            return jsonify({"error": str(exc)}), 409
+
     globals()["db_path_for_lookup"] = lambda: db_path
     globals()["DOCUMENTS_DIR"] = project_root / "documents"
     globals()["_lookup_override"] = lookup

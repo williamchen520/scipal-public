@@ -2885,6 +2885,30 @@
         ],
         "endpoint": "imports.import_local_paths",
         "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/review",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "papers_actions.get_paper_review",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/review",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "papers_actions.post_paper_review",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/publish",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "papers_actions.post_paper_publish",
+        "status": "implemented"
       }
     ]
   },
