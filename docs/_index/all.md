@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 553 篇 · 2026-11-12
+> 共 556 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -204,6 +204,9 @@
 | 架构规范 | Work Plan: Project Tracking and Experiment Records (ELN) | To be explicit: | [Project-Tracking-and-ELN.md](../en/plans/Project-Tracking-and-ELN.md) |
 | 架构规范 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
 | 阶段计划 | 单租户交付执行计划总表 | --- | [00-execution-plan.md](../plans/single-tenant/00-execution-plan.md) |
+| 阶段计划 | A 计划表：标注层 | --- | [A-annotations.md](../plans/single-tenant/A-annotations.md) |
+| 阶段计划 | 方案表：A 标注层 + B 引用网络 | --- | [AB-annotations-citations.md](../plans/single-tenant/AB-annotations-citations.md) |
+| 阶段计划 | B 计划表：外部 ID 与引用网络 | --- | [B-citations.md](../plans/single-tenant/B-citations.md) |
 | 阶段计划 | 方案表：HTML-first 批量入库 | --- | [H-html-batch.md](../plans/single-tenant/H-html-batch.md) |
 | 阶段计划 | H0 计划表：HTML Batch CLI | --- | [H0-html-batch.md](../plans/single-tenant/H0-html-batch.md) |
 | 阶段计划 | H1 计划表：Nature / PMC HTML Adapter | --- | [H1-nature-pmc-adapter.md](../plans/single-tenant/H1-nature-pmc-adapter.md) |

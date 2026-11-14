@@ -1,6 +1,6 @@
 # 阶段计划
 
-> 共 170 篇 · 分类索引，文件原路径不变
+> 共 173 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -53,6 +53,9 @@
 | P5 读路径 Canary | --- | [PostgreSQL迁移-P5-读路径Canary.md](../PostgreSQL迁移-P5-读路径Canary.md) |
 | PostgreSQL 迁移基线（P0） | --- | [PostgreSQL迁移-基线.md](../PostgreSQL迁移-基线.md) |
 | 单租户交付执行计划总表 | --- | [00-execution-plan.md](single-tenant/00-execution-plan.md) |
+| A 计划表：标注层 | --- | [A-annotations.md](single-tenant/A-annotations.md) |
+| 方案表：A 标注层 + B 引用网络 | --- | [AB-annotations-citations.md](single-tenant/AB-annotations-citations.md) |
+| B 计划表：外部 ID 与引用网络 | --- | [B-citations.md](single-tenant/B-citations.md) |
 | 方案表：HTML-first 批量入库 | --- | [H-html-batch.md](single-tenant/H-html-batch.md) |
 | H0 计划表：HTML Batch CLI | --- | [H0-html-batch.md](single-tenant/H0-html-batch.md) |
 | H1 计划表：Nature / PMC HTML Adapter | --- | [H1-nature-pmc-adapter.md](single-tenant/H1-nature-pmc-adapter.md) |
