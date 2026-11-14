@@ -2,7 +2,7 @@
   "plan_id": "D",
   "title": "Online Hit Auto-Localization (Dual Track)",
   "version": 1,
-  "status": "planned",
+  "status": "done",
   "objective": "Turn online hits into local draft papers automatically, while keeping online as a candidate layer and never auto-publishing.",
   "decisions": [
     "D-1 online results enter candidates, not canonical",
@@ -50,7 +50,7 @@
     {
       "id": "D6",
       "title": "Tests and acceptance",
-      "status": "planned"
+      "status": "done"
     }
   ],
   "hit_policy": {
@@ -137,5 +137,5 @@
     "cross-source score merge",
     "unbounded crawling"
   ],
-  "current_phase": "D6"
+  "current_phase": "DONE"
 }
