@@ -512,6 +512,7 @@ app 重启后需再验证 outline 归一化
 | [A 标注层](docs/plans/single-tenant/A-annotations.md) | 标注计划 |
 | [B 引用网络](docs/plans/single-tenant/B-citations.md) | 引用计划 |
 | [审计-功能实现盘点](docs/审计-功能实现盘点.md) | A/B 前盘点 |
+| [实验-A-标注](docs/实验-A-标注.md) | A 验收 |
 | [实验-Paper-Section-API](docs/实验-Paper-Section-API.md) | 按类型取整节 |
 | [实验-R-Parser-v1](docs/实验-R-Parser-v1.md) | R 解析与 ingest |
 | [实验-Paper-Module-Map](docs/实验-Paper-Module-Map.md) | 模块视图 |

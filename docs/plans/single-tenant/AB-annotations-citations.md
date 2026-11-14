@@ -2,7 +2,7 @@
 
 > 日期：2026-11-14  
 > 状态：规划中  
-> 当前阶段：A3  
+> 当前阶段：B0  
 > 依赖：N3 薄插件层  
 > 原则：不改 canonical，不覆盖出版元数据，不混入检索分数
 
@@ -27,7 +27,7 @@ B 引用网络
 
 | 阶段 | 目标 | 状态 | 计划表 | 验收 |
 |---|---|---|---|---|
-| A | 标注层 | in_progress | `A-annotations.md/.json` | 增删改查 + 目标校验 |
+| A | 标注层 | done | `A-annotations.md/.json` | 增删改查 + 目标校验 |
 | B | 外部 ID + 引用边 | planned | `B-citations.md/.json` | enrich + refs/cites |
 | A0 | `paper_annotations` migration | planned | 同上 | 表/索引 |
 | A1 | annotation service | planned | 同上 | 目标归属校验 |

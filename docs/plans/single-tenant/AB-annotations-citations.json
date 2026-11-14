@@ -3,7 +3,7 @@
   "title": "Annotations and Citation Network",
   "version": 1,
   "status": "planned",
-  "current_phase": "A3",
+  "current_phase": "B0",
   "depends_on": [
     "N3"
   ],
@@ -18,7 +18,7 @@
     {
       "id": "A",
       "title": "Annotation Layer",
-      "status": "in_progress",
+      "status": "done",
       "plan_files": {
         "md": "docs/plans/single-tenant/A-annotations.md",
         "json": "docs/plans/single-tenant/A-annotations.json",
