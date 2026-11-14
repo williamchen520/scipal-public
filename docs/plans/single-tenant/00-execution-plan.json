@@ -64,7 +64,7 @@
     {
       "id": "N2",
       "title": "Watch-Driven Auto Ingest",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "N1"
       ],
