@@ -1,8 +1,8 @@
 # 方案表：A 标注层 + B 引用网络
 
 > 日期：2026-11-14  
-> 状态：规划中  
-> 当前阶段：B4  
+> 状态：已完成  
+> 当前阶段：完成  
 > 依赖：N3 薄插件层  
 > 原则：不改 canonical，不覆盖出版元数据，不混入检索分数
 
@@ -28,7 +28,7 @@ B 引用网络
 | 阶段 | 目标 | 状态 | 计划表 | 验收 |
 |---|---|---|---|---|
 | A | 标注层 | done | `A-annotations.md/.json` | 增删改查 + 目标校验 |
-| B | 外部 ID + 引用边 | in_progress | `B-citations.md/.json` | enrich + refs/cites |
+| B | 外部 ID + 引用边 | done | `B-citations.md/.json` | enrich + refs/cites |
 | A0 | `paper_annotations` migration | planned | 同上 | 表/索引 |
 | A1 | annotation service | planned | 同上 | 目标归属校验 |
 | A2 | annotation API | planned | 同上 | CRUD |
