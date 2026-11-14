@@ -13,6 +13,15 @@
 tenant-ready 单租户架构
 ```
 
+单租户交付：
+
+```text
+N0 导入管线        done
+N1 审查发布        done
+N2 watch 入库      done
+N3 薄插件层        done
+```
+
 含义：
 
 ```text

@@ -2,8 +2,8 @@
 
 > 日期：2026-11-14  
 > 版本：v1  
-> 状态：执行中  
-> 当前阶段：N0  
+> 状态：已完成  
+> 当前阶段：N0–N3 已完成  
 > 项目状态：tenant-ready 单租户架构  
 > Phase 2：frozen
 
@@ -51,9 +51,9 @@
 | 阶段 | 目标 | 依赖 | 状态 | 计划表 | 主要验收 |
 |---|---|---|---|---|---|
 | N0 | 单租户导入管线 | S0 | in_progress | `N0-import-pipeline.md/.json` | XML/PDF/HTML/code 分流 |
-| N1 | 审查与发布门禁 | N0 | planned | `N1-review-publish.md/.json` | 质量门禁 + 人工批准 |
-| N2 | 文献监控自动入库 | N1 | planned | `N2-watch-auto-ingest.md/.json` | watch -> ImportSession |
-| N3 | 薄插件层 | N0 | planned | `N3-parser-adapters.md/.json` | Parser/Review/Sink 接口 |
+| N1 | 审查与发布门禁 | N0 | done | `N1-review-publish.md/.json` | 质量门禁 + 人工批准 |
+| N2 | 文献监控自动入库 | N1 | done | `N2-watch-auto-ingest.md/.json` | watch -> ImportSession |
+| N3 | 薄插件层 | N0 | done | `N3-thin-adapters.md/.json` | Parser/Review/Sink 接口 |
 
 Phase 2 冻结：
 
