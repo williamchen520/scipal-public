@@ -24,6 +24,7 @@ from services.papers.flow import paper_data_flow
 from services.papers.modules import paper_modules
 from services.papers.replication import replication_plan
 from services.papers import review as paper_review
+from services.papers import annotations as paper_annotations
 from services.papers.sections import paper_section
 from services.papers.federation import federated_paper
 from services.papers.html_native import html_native
@@ -104,6 +105,63 @@ def build_papers_actions_blueprint(
             return jsonify(paper_review.publish(paper_id))
         except paper_review.ReviewError as exc:
             return jsonify({"error": str(exc)}), 409
+
+    @bp.post("/api/papers/<paper_id>/annotations")
+    def create_paper_annotation(paper_id: str):
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = paper_annotations.create_annotation(
+                paper_id=paper_id,
+                para_id=str(payload.get("para_id") or ""),
+                sentence_id=str(payload.get("sentence_id") or ""),
+                kind=str(payload.get("kind") or "highlight"),
+                color=str(payload.get("color") or "yellow"),
+                comment=str(payload.get("comment") or ""),
+                tags=payload.get("tags"),
+                created_by=str(
+                    flask_session.get("username")
+                    or flask_session.get("user_id")
+                    or "authenticated"
+                ),
+            )
+        except paper_annotations.AnnotationNotFound as exc:
+            return jsonify({"error": str(exc)}), 404
+        except paper_annotations.AnnotationConflict as exc:
+            return jsonify({"error": str(exc)}), 409
+        except paper_annotations.AnnotationError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(row), 201
+
+    @bp.patch("/api/papers/<paper_id>/annotations/<annotation_id>")
+    def update_paper_annotation(paper_id: str, annotation_id: str):
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = paper_annotations.update_annotation(
+                annotation_id,
+                paper_id=paper_id,
+                kind=payload.get("kind"),
+                color=payload.get("color"),
+                comment=payload.get("comment") if "comment" in payload else None,
+                tags=payload.get("tags") if "tags" in payload else None,
+            )
+        except paper_annotations.AnnotationNotFound as exc:
+            return jsonify({"error": str(exc)}), 404
+        except paper_annotations.AnnotationConflict as exc:
+            return jsonify({"error": str(exc)}), 409
+        except paper_annotations.AnnotationError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(row)
+
+    @bp.delete("/api/papers/<paper_id>/annotations/<annotation_id>")
+    def delete_paper_annotation(paper_id: str, annotation_id: str):
+        try:
+            return jsonify(
+                paper_annotations.delete_annotation(
+                    annotation_id, paper_id=paper_id
+                )
+            )
+        except paper_annotations.AnnotationNotFound as exc:
+            return jsonify({"error": str(exc)}), 404
 
     globals()["db_path_for_lookup"] = lambda: db_path
     globals()["DOCUMENTS_DIR"] = project_root / "documents"
@@ -1005,6 +1063,20 @@ def build_papers_actions_blueprint(
         Query params:
           page: é¡µç ï¼ˆå¯é€‰ï¼Œä¸å¡«åˆ™åˆ—å‡ºæ‰€æœ‰é¡µï¼‰
         """
+        if str(request.args.get("scope") or "") == "paper":
+            try:
+                limit = int(request.args.get("limit") or 200)
+            except ValueError:
+                limit = 200
+            rows = paper_annotations.list_annotations(
+                paper_id,
+                kind=str(request.args.get("kind") or ""),
+                color=str(request.args.get("color") or ""),
+                tag=str(request.args.get("tag") or ""),
+                limit=limit,
+            )
+            return jsonify({"annotations": rows, "total": len(rows), "scope": "paper"})
+
         from services.pdf.annotator import PdfAnnotator
 
         page = request.args.get("page", type=int)

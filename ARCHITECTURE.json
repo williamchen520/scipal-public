@@ -2909,6 +2909,30 @@
         ],
         "endpoint": "papers_actions.post_paper_publish",
         "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/annotations",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "papers_actions.create_paper_annotation",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/annotations/<annotation_id>",
+        "methods": [
+          "PATCH"
+        ],
+        "endpoint": "papers_actions.update_paper_annotation",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/annotations/<annotation_id>",
+        "methods": [
+          "DELETE"
+        ],
+        "endpoint": "papers_actions.delete_paper_annotation",
+        "status": "implemented"
       }
     ]
   },

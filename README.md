@@ -76,7 +76,7 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 
 ```mermaid
 flowchart TB
-    U["Browser / DSH / MCP"] --> API["Flask API<br/>284 route-method"]
+    U["Browser / DSH / MCP"] --> API["Flask API<br/>287 route-method"]
     API --> AUTH["Auth / Workspace / Role"]
     API --> CORE[("scipal_core<br/>users · projects · reviews · audit")]
     API --> CORPUS[("scipal_rebuild<br/>papers · sections · paragraphs · sentences")]
@@ -186,7 +186,7 @@ GET /api/papers/<paper_id>/paragraphs/<para_id>/sentences
 
 ```text
 reader service       PASS
-HTTP routes          PASS（284 route-method）
+HTTP routes          PASS（287 route-method）
 outline 归一化       PASS（服务层）
 scipal-paper MCP    9 tools（待 DSH 重启）
 ```
@@ -248,8 +248,8 @@ Language Provider
 `ARCHITECTURE.json` 是机器可读契约。当前校验：
 
 ```text
-json_routes=284
-app_routes=284
+json_routes=287
+app_routes=287
 OK
 ```
 
@@ -434,8 +434,8 @@ test_paper_reader       4 passed
 架构：
 
 ```text
-json_routes=284
-app_routes=284
+json_routes=287
+app_routes=287
 OK
 ```
 

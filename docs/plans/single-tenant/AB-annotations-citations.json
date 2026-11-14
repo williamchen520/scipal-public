@@ -3,7 +3,7 @@
   "title": "Annotations and Citation Network",
   "version": 1,
   "status": "planned",
-  "current_phase": "A2",
+  "current_phase": "A3",
   "depends_on": [
     "N3"
   ],
