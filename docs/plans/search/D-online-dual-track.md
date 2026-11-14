@@ -1,7 +1,7 @@
 # 方案表：在线命中自动本地化（双轨制）
 
 > 日期：2026-11-14  
-> 状态：D4 已完成，D5 进行中  
+> 状态：D5 已完成，D6 进行中  
 > 依赖：ImportSession / N1 Review / N2 Watch / H1–H4 / U1 Worker  
 > 决策：在线轨只做候选；命中后自动入本地库；自动入库只到 draft，不自动 publish
 
@@ -301,7 +301,7 @@ online_papers 明确标注
 | D2 | 格式 resolver + Markdown parser | done | JATS/HTML/MD/PDF |
 | D3 | 自动入库队列/worker | done | top3 异步 |
 | D4 | abstract fallback + 全文升级 | done | 同 paper_id 升级 |
-| D5 | 搜索/前端双轨展示 | planned | 本地/在线分栏 |
+| D5 | 搜索/前端双轨展示 | done | 本地/在线分栏 |
 | D6 | 测试/验收 | planned | 无跨源分数/不自动发布 |
 
 ---
@@ -386,7 +386,16 @@ review reset draft
 6 tests passed
 ```
 
-## 17. 执行顺序
+## 17. D5 验收结果
+
+```text
+local/online buckets
+search auto-enqueue top N
+frontend/search.html 200
+bridge 2 tests
+```
+
+## 18. 执行顺序
 
 ```text
 D0 -> D1 -> D2 -> D3 -> D4 -> D5 -> D6

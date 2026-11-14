@@ -525,6 +525,7 @@ app 重启后需再验证 outline 归一化
 | [实验-D2-格式解析](docs/实验-D2-格式解析.md) | D2 验收 |
 | [实验-D3-自动入库](docs/实验-D3-自动入库.md) | D3 验收 |
 | [实验-D4-abstract升级](docs/实验-D4-abstract升级.md) | D4 验收 |
+| [实验-D5-双轨展示](docs/实验-D5-双轨展示.md) | D5 验收 |
 | [实验-Paper-Section-API](docs/实验-Paper-Section-API.md) | 按类型取整节 |
 | [实验-R-Parser-v1](docs/实验-R-Parser-v1.md) | R 解析与 ingest |
 | [实验-Paper-Module-Map](docs/实验-Paper-Module-Map.md) | 模块视图 |
