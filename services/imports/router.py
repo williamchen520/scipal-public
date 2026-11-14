@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-PAPER_KINDS = frozenset({"jats", "html", "pdf"})
+PAPER_KINDS = frozenset({"jats", "html", "md", "pdf"})
 CODE_KINDS = frozenset({"repo", "zip", "python", "r", "rmd"})
 
 

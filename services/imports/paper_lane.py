@@ -140,7 +140,7 @@ class PaperLaneAdapter:
             raise AdapterUnavailable("staged paper file not found")
         kind = item.get("source_kind")
         quality = None
-        if kind in {"jats", "html"}:
+        if kind in {"jats", "html", "md"}:
             try:
                 parser = DEFAULT_REGISTRY.parser_for(kind)
                 payload = parser.parse(
