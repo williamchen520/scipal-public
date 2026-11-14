@@ -1,7 +1,7 @@
 # B 计划表：外部 ID 与引用网络
 
 > 阶段：B  
-> 状态：B2 已完成，B3 进行中  
+> 状态：B3 已完成，B4 进行中  
 > 依赖：N3  
 > 目标：补外部身份、references、citations；引用边带 source/provenance；不参与检索打分。
 
@@ -207,7 +207,18 @@ refs=1 cites=1
 duplicate DOI -> one canonical choice
 ```
 
-## 12. 不在 B
+## 12. B3 验收结果
+
+```text
+real OpenAlex
+external ids 2
+references 69
+citations 0
+errors 0
+rerun references 69 (idempotent)
+```
+
+## 13. 不在 B
 
 ```text
 Semantic Scholar 全量
