@@ -61,7 +61,7 @@
       "id": "B1",
       "title": "External ID service",
       "file": "services/papers/external_ids.py",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "B2",
@@ -106,10 +106,11 @@
     "BibTeX/RIS export",
     "LLM summaries"
   ],
-  "current_phase": "B1",
+  "current_phase": "B2",
   "verification": {
     "b0": "tables+indexes+check+grants applied",
     "invalid_edge_no_dst": "rejected",
-    "b0_5": "projected True; unresolved removes projection; delete removes projection"
+    "b0_5": "projected True; unresolved removes projection; delete removes projection",
+    "b1": "DOI normalized; upsert idempotent; resolve works; missing paper rejected"
   }
 }
