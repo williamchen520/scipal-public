@@ -114,6 +114,56 @@ def openalex_resolve_ids(ids: List[str], per_page: int = 50) -> Dict[str, str]:
     return resolved
 
 
+def _reconstruct_abstract(inverted: Dict[str, Any] | None) -> str:
+    if not inverted:
+        return ""
+    positions: list[tuple[int, str]] = []
+    for word, indexes in inverted.items():
+        for index in indexes or []:
+            positions.append((int(index), word))
+    if not positions:
+        return ""
+    positions.sort()
+    return " ".join(word for _, word in positions)
+
+
+def openalex_works_by_ids(ids: List[str], per_page: int = 50) -> List[Dict[str, Any]]:
+    """Fetch OpenAlex work metadata for W... ids (batched, max 50)."""
+    clean = [str(i).rsplit("/", 1)[-1] for i in ids if i]
+    if not clean:
+        return []
+    data = _get(
+        "https://api.openalex.org/works",
+        params={
+            "filter": "openalex_id:" + "|".join(clean[:per_page]),
+            "per-page": min(per_page, 50),
+            "select": (
+                "id,doi,title,publication_year,primary_location,authorships,"
+                "abstract_inverted_index,cited_by_count"
+            ),
+        },
+    )
+    out: List[Dict[str, Any]] = []
+    for item in data.get("results") or []:
+        venue = (item.get("primary_location") or {}).get("source") or {}
+        out.append(
+            {
+                "openalex_id": (item.get("id") or "").rsplit("/", 1)[-1],
+                "doi": (item.get("doi") or "").replace("https://doi.org/", "").lower(),
+                "title": item.get("title") or "",
+                "year": item.get("publication_year"),
+                "journal": venue.get("display_name") or "",
+                "authors": [
+                    (authorship.get("author") or {}).get("display_name", "")
+                    for authorship in item.get("authorships", [])
+                ],
+                "abstract": _reconstruct_abstract(item.get("abstract_inverted_index")),
+                "cited_by_count": item.get("cited_by_count") or 0,
+            }
+        )
+    return out
+
+
 def openalex_cited_by(doi: str, per_page: int = 100) -> List[Dict[str, Any]]:
     """Works that cite the given DOI (OpenAlex ``cites:`` filter)."""
     work = openalex_work(doi)
