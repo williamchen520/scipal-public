@@ -1,7 +1,7 @@
 # S1 方案表：召回基线评测
 
 > 阶段：S1  
-> 状态：S1.0 已完成，S1.1 进行中  
+> 状态：S1.1 已完成，S1.2 进行中  
 > 目标：在改任何召回算法前，先确认生产路径、建立可复现基线、定位失败类型。  
 > 原则：没有基线的调参不算优化。
 
@@ -166,7 +166,16 @@ answer_hallucination
 sentence-window only in evidence
 ```
 
-## 10. 执行顺序
+## 10. S1.1 结果
+
+```text
+50 questions
+10 papers
+20 factoid / 10 method / 10 dataset / 5 comparison / 5 contradiction
+gold sentence validation: 0 bad
+```
+
+## 11. 执行顺序
 
 ```text
 S1.0 路径盘点

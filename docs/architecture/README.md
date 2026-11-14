@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 218 篇 · 分类索引，文件原路径不变
+> 共 219 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -43,6 +43,7 @@
 | Work Plan: SQLite → PostgreSQL Migration | --- | [PostgreSQL-Migration.md](../en/plans/PostgreSQL-Migration.md) |
 | Work Plan: Project Tracking and Experiment Records (ELN) | To be explicit: | [Project-Tracking-and-ELN.md](../en/plans/Project-Tracking-and-ELN.md) |
 | S1.0 召回路径盘点 | --- | [S1-path-map.md](../experiments/S1-path-map.md) |
+| S1.1 内部问题集 | --- | [S1-question-set.md](../experiments/S1-question-set.md) |
 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
 | research.db 读路径盘点 | --- | [research.db读路径盘点.md](../research.db读路径盘点.md) |
 | scipal-guard 质量评估 | 场景 B 的 3 个 unknown 全部是人为编造，没有把真基因误判；场景 C 里 CRISPR、Western blot、qPCR、flow cytometry 没有被判 unknown。 | [scipal-guard-评估.md](../scipal-guard-评估.md) |
