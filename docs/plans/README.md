@@ -1,6 +1,6 @@
 # 阶段计划
 
-> 共 174 篇 · 分类索引，文件原路径不变
+> 共 175 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -52,6 +52,7 @@
 | P4 元数据双写 | --- | [PostgreSQL迁移-P4-双写.md](../PostgreSQL迁移-P4-双写.md) |
 | P5 读路径 Canary | --- | [PostgreSQL迁移-P5-读路径Canary.md](../PostgreSQL迁移-P5-读路径Canary.md) |
 | PostgreSQL 迁移基线（P0） | --- | [PostgreSQL迁移-基线.md](../PostgreSQL迁移-基线.md) |
+| 方案表：在线命中自动本地化（双轨制） | --- | [D-online-dual-track.md](search/D-online-dual-track.md) |
 | S1 方案表：召回基线评测 | --- | [S1-recall-baseline.md](search/S1-recall-baseline.md) |
 | 单租户交付执行计划总表 | --- | [00-execution-plan.md](single-tenant/00-execution-plan.md) |
 | A 计划表：标注层 | --- | [A-annotations.md](single-tenant/A-annotations.md) |
