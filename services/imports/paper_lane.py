@@ -8,12 +8,13 @@ from typing import Any
 from xml.etree import ElementTree as ET
 
 from services.imports import session
-from services.imports.html_quality import QualityRejected, evaluate_html
-from services.imports.paper_build import build_paper, paper_id_for
+from services.imports.html_quality import QualityRejected
+from services.imports.paper_build import paper_id_for
 from build_db.parse_service import parse_and_store
 from config.settings import DATABASE_PATH
-from services.papers.html_parser import parse_html
 from services.papers.sentences import build_for_paper
+from services.pipeline.contracts import SourceRef
+from services.pipeline.registry import DEFAULT_REGISTRY
 
 
 class AdapterUnavailable(RuntimeError):
@@ -100,18 +101,23 @@ class PaperLaneAdapter:
             raise AdapterUnavailable("staged paper file not found")
         kind = item.get("source_kind")
         quality = None
-        if kind == "jats":
-            payload = parse_jats(path)
-        elif kind == "html":
+        if kind in {"jats", "html"}:
             try:
-                payload = parse_html(
-                    path.read_bytes(), source_url=item.get("source_uri") or ""
+                parser = DEFAULT_REGISTRY.parser_for(kind)
+                payload = parser.parse(
+                    SourceRef(
+                        path=path,
+                        source_kind=kind,
+                        source_uri=item.get("source_uri") or "",
+                    )
                 )
-                quality = evaluate_html(payload)
-                payload["quality"] = quality.as_dict()
-                session.set_item_parsed(item["import_id"], item["item_id"], payload)
-                if not quality.ok:
-                    raise QualityRejected("; ".join(quality.issues))
+                gate = DEFAULT_REGISTRY.gate_for(kind)
+                if gate is not None:
+                    quality = gate.evaluate(payload)
+                    payload["quality"] = quality.as_dict()
+                    session.set_item_parsed(item["import_id"], item["item_id"], payload)
+                    if not quality.ok:
+                        raise QualityRejected("; ".join(quality.issues))
             except Exception as exc:
                 fallback = str(item.get("fallback_path") or "").strip()
                 if self.build and fallback and Path(fallback).is_file():
@@ -126,11 +132,13 @@ class PaperLaneAdapter:
             raise QualityRejected("; ".join(quality.issues))
         if self.build:
             paper_id = paper_id_for(item)
-            build_paper(
-                paper_id,
+            DEFAULT_REGISTRY.sink_for("paper").write(
                 payload,
-                source_kind=kind,
-                source_uri=item.get("source_uri") or "",
+                {
+                    "paper_id": paper_id,
+                    "source_kind": kind,
+                    "source_uri": item.get("source_uri") or "",
+                },
             )
             payload["paper_id"] = paper_id
             session.set_item_parsed(item["import_id"], item["item_id"], payload)
