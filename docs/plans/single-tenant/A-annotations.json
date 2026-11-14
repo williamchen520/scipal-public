@@ -45,7 +45,7 @@
       "id": "A1",
       "title": "Annotation service",
       "file": "services/papers/annotations.py",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "A2",
@@ -82,10 +82,11 @@
     "claim citation",
     "multi-user sharing"
   ],
-  "current_phase": "A1",
+  "current_phase": "A2",
   "verification": {
     "a0": "table+indexes+check+grants applied",
     "invalid_highlight_no_target": "rejected",
-    "valid_note": "ok"
+    "valid_note": "ok",
+    "a1": "CRUD + tag filter + ownership rejection smoke passed"
   }
 }
