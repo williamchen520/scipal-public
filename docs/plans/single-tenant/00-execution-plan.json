@@ -45,7 +45,7 @@
     {
       "id": "N1",
       "title": "Review and Publish Gate",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "N0"
       ],

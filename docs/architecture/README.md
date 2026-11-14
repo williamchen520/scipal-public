@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 204 篇 · 分类索引，文件原路径不变
+> 共 205 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -65,6 +65,7 @@
 | 实验记录：HTML 论文解析器 | --- | [实验-HTML解析器.md](../实验-HTML解析器.md) |
 | 实验记录：JATS Native 原生层 | --- | [实验-JATS-Native.md](../实验-JATS-Native.md) |
 | 实验记录：N0 端到端验收 | --- | [实验-N0-端到端.md](../实验-N0-端到端.md) |
+| 实验记录：N1 审查与发布门禁 | --- | [实验-N1-审查发布.md](../实验-N1-审查发布.md) |
 | 实验记录：PDF Native 来源层 | --- | [实验-PDF-Native.md](../实验-PDF-Native.md) |
 | 实验记录：Paper Analysis 聚合入口 | --- | [实验-Paper-Analysis.md](../实验-Paper-Analysis.md) |
 | 实验记录：Paper ↔ Code Library 绑定 | --- | [实验-Paper-Code-Bindings.md](../实验-Paper-Code-Bindings.md) |
