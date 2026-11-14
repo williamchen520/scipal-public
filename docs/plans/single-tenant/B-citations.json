@@ -73,7 +73,7 @@
       "id": "B3",
       "title": "OpenAlex/Crossref enrichment",
       "file": "services/papers/enrich.py",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "B4",
@@ -106,12 +106,13 @@
     "BibTeX/RIS export",
     "LLM summaries"
   ],
-  "current_phase": "B3",
+  "current_phase": "B4",
   "verification": {
     "b0": "tables+indexes+check+grants applied",
     "invalid_edge_no_dst": "rejected",
     "b0_5": "projected True; unresolved removes projection; delete removes projection",
     "b1": "DOI normalized; upsert idempotent; resolve works; missing paper rejected",
-    "b2": "resolve deterministic; refs=1 cites=1; duplicate DOI handled"
+    "b2": "resolve deterministic; refs=1 cites=1; duplicate DOI handled",
+    "b3": "real OpenAlex: external_ids=2 references=69 citations=0; rerun keeps 69"
   }
 }
