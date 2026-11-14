@@ -17,13 +17,41 @@
     "D-10 store query_hash, not raw query"
   ],
   "phases": [
-    {"id": "D0", "title": "Split search response into local/online buckets", "status": "planned"},
-    {"id": "D1", "title": "online_search_runs, online_candidates, origin=online", "status": "planned"},
-    {"id": "D2", "title": "Format resolver and Markdown paper parser", "status": "planned"},
-    {"id": "D3", "title": "Async auto-ingest queue and worker", "status": "planned"},
-    {"id": "D4", "title": "Abstract fallback and full-text upgrade", "status": "planned"},
-    {"id": "D5", "title": "Dual-track search and frontend display", "status": "planned"},
-    {"id": "D6", "title": "Tests and acceptance", "status": "planned"}
+    {
+      "id": "D0",
+      "title": "Split search response into local/online buckets",
+      "status": "done"
+    },
+    {
+      "id": "D1",
+      "title": "online_search_runs, online_candidates, origin=online",
+      "status": "planned"
+    },
+    {
+      "id": "D2",
+      "title": "Format resolver and Markdown paper parser",
+      "status": "planned"
+    },
+    {
+      "id": "D3",
+      "title": "Async auto-ingest queue and worker",
+      "status": "planned"
+    },
+    {
+      "id": "D4",
+      "title": "Abstract fallback and full-text upgrade",
+      "status": "planned"
+    },
+    {
+      "id": "D5",
+      "title": "Dual-track search and frontend display",
+      "status": "planned"
+    },
+    {
+      "id": "D6",
+      "title": "Tests and acceptance",
+      "status": "planned"
+    }
   ],
   "hit_policy": {
     "auto_ingest_top_n": 3,
@@ -32,17 +60,64 @@
     "non_oa": "skip"
   },
   "formats": {
-    "priority": ["jats", "html", "md", "pdf"],
+    "priority": [
+      "jats",
+      "html",
+      "md",
+      "pdf"
+    ],
     "new_parser": "services/papers/md_parser.py",
     "unknown": "candidate_only"
   },
   "schema": {
-    "online_search_runs": ["run_id", "query_hash", "source", "status", "fetched_at", "expires_at", "counts_json"],
-    "online_candidates": ["candidate_id", "run_id", "source", "external_id", "doi", "pmid", "pmcid", "title", "abstract", "authors", "year", "journal", "url", "oa_status", "has_fulltext", "best_format", "local_paper_id", "ingest_status", "ingest_error", "fetched_at", "expires_at", "provenance"],
+    "online_search_runs": [
+      "run_id",
+      "query_hash",
+      "source",
+      "status",
+      "fetched_at",
+      "expires_at",
+      "counts_json"
+    ],
+    "online_candidates": [
+      "candidate_id",
+      "run_id",
+      "source",
+      "external_id",
+      "doi",
+      "pmid",
+      "pmcid",
+      "title",
+      "abstract",
+      "authors",
+      "year",
+      "journal",
+      "url",
+      "oa_status",
+      "has_fulltext",
+      "best_format",
+      "local_paper_id",
+      "ingest_status",
+      "ingest_error",
+      "fetched_at",
+      "expires_at",
+      "provenance"
+    ],
     "origin": "online",
-    "acquisition": ["fulltext", "abstract"]
+    "acquisition": [
+      "fulltext",
+      "abstract"
+    ]
   },
-  "candidate_states": ["queued", "fetching", "staged", "parsed", "draft", "failed", "skipped"],
+  "candidate_states": [
+    "queued",
+    "fetching",
+    "staged",
+    "parsed",
+    "draft",
+    "failed",
+    "skipped"
+  ],
   "acceptance": [
     "local and online scores never merged",
     "candidate idempotent",
@@ -54,5 +129,13 @@
     "auto-ingest never publishes",
     "network failure does not block search"
   ],
-  "out_of_scope": ["ingest every hit", "paywall bypass", "auto publish", "abstract as fulltext", "cross-source score merge", "unbounded crawling"]
+  "out_of_scope": [
+    "ingest every hit",
+    "paywall bypass",
+    "auto publish",
+    "abstract as fulltext",
+    "cross-source score merge",
+    "unbounded crawling"
+  ],
+  "current_phase": "D1"
 }

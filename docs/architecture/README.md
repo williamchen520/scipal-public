@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 211 篇 · 分类索引，文件原路径不变
+> 共 212 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -62,6 +62,7 @@
 | 实验记录：B 引用网络 | --- | [实验-B-引用网络.md](../实验-B-引用网络.md) |
 | 实验记录：BioViz Recipe RAG Phase 0/1 | --- | [实验-BioViz-Recipe-RAG.md](../实验-BioViz-Recipe-RAG.md) |
 | 实验记录：跨语言低置信边 | --- | [实验-Cross-Language-Edges.md](../实验-Cross-Language-Edges.md) |
+| 实验记录：D0 双轨结果拆分 | --- | [实验-D0-双轨拆分.md](../实验-D0-双轨拆分.md) |
 | 实验记录：Federation 论文级视图 | --- | [实验-Federation.md](../实验-Federation.md) |
 | 实验记录：HTML Native 来源层 | --- | [实验-HTML-Native.md](../实验-HTML-Native.md) |
 | 实验记录：HTML 论文解析器 | --- | [实验-HTML解析器.md](../实验-HTML解析器.md) |
