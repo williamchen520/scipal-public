@@ -2933,6 +2933,38 @@
         ],
         "endpoint": "papers_actions.delete_paper_annotation",
         "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/external-ids",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "papers_actions.get_paper_external_ids",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/enrich",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "papers_actions.post_paper_enrich",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/references",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "papers_actions.get_paper_references",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/papers/<paper_id>/citations",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "papers_actions.get_paper_citations",
+        "status": "implemented"
       }
     ]
   },
