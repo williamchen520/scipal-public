@@ -75,6 +75,15 @@ def build_search_blueprint(
                 "online_available": bool(result["online_papers"]),
                 "gaps": [] if result["papers"] else ["local"],
             }
+            if use_online and result["online_papers"]:
+                try:
+                    from services.online.search_bridge import enqueue_online_results
+
+                    result["online_ingest"] = enqueue_online_results(
+                        result["online_papers"], query=query
+                    )
+                except Exception as exc:  # noqa: BLE001 - search must not fail
+                    result["online_ingest"] = {"error": str(exc)[:200], "candidates": []}
             return jsonify(result)
         except Exception as exc:  # noqa: BLE001
             log.exception("hybrid search failed")

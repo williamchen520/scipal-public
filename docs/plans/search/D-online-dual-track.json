@@ -45,7 +45,7 @@
     {
       "id": "D5",
       "title": "Dual-track search and frontend display",
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "D6",
@@ -137,5 +137,5 @@
     "cross-source score merge",
     "unbounded crawling"
   ],
-  "current_phase": "D5"
+  "current_phase": "D6"
 }
