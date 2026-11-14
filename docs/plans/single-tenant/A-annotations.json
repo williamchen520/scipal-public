@@ -1,0 +1,57 @@
+{
+  "plan_id": "A",
+  "title": "Annotation Layer",
+  "version": 1,
+  "status": "planned",
+  "depends_on": ["N3"],
+  "objective": "Store highlights, notes, and questions against paragraphs or sentences without modifying canonical rows.",
+  "decisions": [
+    "A-1 separate paper_annotations table",
+    "A-2 target para_id or sentence_id",
+    "A-3 kinds highlight/note/question",
+    "A-4 color whitelist",
+    "A-5 tags as JSONB",
+    "A-6 soft delete via deleted_at",
+    "A-7 record created_by from login",
+    "A-8 canonical rows are read-only"
+  ],
+  "schema": {
+    "table": "paper_annotations",
+    "columns": [
+      "annotation_id",
+      "paper_id",
+      "para_id",
+      "sentence_id",
+      "kind",
+      "color",
+      "comment",
+      "tags",
+      "created_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ]
+  },
+  "tasks": [
+    {"id": "A0", "title": "Migration", "file": "deploy/sql/050_paper_annotations.sql", "status": "pending"},
+    {"id": "A1", "title": "Annotation service", "file": "services/papers/annotations.py", "status": "pending"},
+    {"id": "A2", "title": "Annotation routes", "file": "routes/papers_actions.py", "status": "pending"},
+    {"id": "A3", "title": "Tests", "file": "tests/test_paper_annotations.py", "status": "pending"}
+  ],
+  "api": [
+    "GET /api/papers/<id>/annotations",
+    "POST /api/papers/<id>/annotations",
+    "PATCH /api/papers/<id>/annotations/<annotation_id>",
+    "DELETE /api/papers/<id>/annotations/<annotation_id>"
+  ],
+  "acceptance": [
+    "sentence annotation",
+    "paragraph annotation",
+    "paper-level note",
+    "target ownership rejected",
+    "invalid kind/color rejected",
+    "soft-deleted excluded",
+    "canonical row counts unchanged"
+  ],
+  "out_of_scope": ["frontend highlight UI", "PDF selection geometry", "annotation export", "claim citation", "multi-user sharing"]
+}
