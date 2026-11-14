@@ -25,6 +25,9 @@ from services.papers.modules import paper_modules
 from services.papers.replication import replication_plan
 from services.papers import review as paper_review
 from services.papers import annotations as paper_annotations
+from services.papers import citations as paper_citations
+from services.papers import enrich as paper_enrich
+from services.papers import external_ids as paper_external_ids
 from services.papers.sections import paper_section
 from services.papers.federation import federated_paper
 from services.papers.html_native import html_native
@@ -162,6 +165,53 @@ def build_papers_actions_blueprint(
             )
         except paper_annotations.AnnotationNotFound as exc:
             return jsonify({"error": str(exc)}), 404
+
+    @bp.get("/api/papers/<paper_id>/external-ids")
+    def get_paper_external_ids(paper_id: str):
+        return jsonify(
+            {
+                "paper_id": paper_id,
+                "external_ids": paper_external_ids.list_external_ids(
+                    paper_id, source=str(request.args.get("source") or "")
+                ),
+            }
+        )
+
+    @bp.post("/api/papers/<paper_id>/enrich")
+    def post_paper_enrich(paper_id: str):
+        try:
+            return jsonify(paper_enrich.enrich_paper(paper_id))
+        except paper_enrich.EnrichError as exc:
+            status = 404 if "not found" in str(exc) else 400
+            return jsonify({"error": str(exc), "ok": False}), status
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)[:300], "ok": False}), 502
+
+    @bp.get("/api/papers/<paper_id>/references")
+    def get_paper_references(paper_id: str):
+        try:
+            limit = int(request.args.get("limit") or 200)
+        except ValueError:
+            limit = 200
+        return jsonify(
+            {
+                "paper_id": paper_id,
+                "references": paper_citations.list_references(paper_id, limit=limit),
+            }
+        )
+
+    @bp.get("/api/papers/<paper_id>/citations")
+    def get_paper_citations(paper_id: str):
+        try:
+            limit = int(request.args.get("limit") or 200)
+        except ValueError:
+            limit = 200
+        return jsonify(
+            {
+                "paper_id": paper_id,
+                "citations": paper_citations.list_citations(paper_id, limit=limit),
+            }
+        )
 
     globals()["db_path_for_lookup"] = lambda: db_path
     globals()["DOCUMENTS_DIR"] = project_root / "documents"

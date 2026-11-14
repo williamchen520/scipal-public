@@ -2,7 +2,7 @@
   "plan_id": "B",
   "title": "External IDs and Citation Network",
   "version": 1,
-  "status": "in_progress",
+  "status": "done",
   "depends_on": [
     "N3"
   ],
@@ -79,7 +79,7 @@
       "id": "B4",
       "title": "Routes and tests",
       "file": "routes/papers_actions.py",
-      "status": "pending"
+      "status": "done"
     }
   ],
   "api": [
@@ -106,13 +106,14 @@
     "BibTeX/RIS export",
     "LLM summaries"
   ],
-  "current_phase": "B4",
+  "current_phase": "DONE",
   "verification": {
     "b0": "tables+indexes+check+grants applied",
     "invalid_edge_no_dst": "rejected",
     "b0_5": "projected True; unresolved removes projection; delete removes projection",
     "b1": "DOI normalized; upsert idempotent; resolve works; missing paper rejected",
     "b2": "resolve deterministic; refs=1 cites=1; duplicate DOI handled",
-    "b3": "real OpenAlex: external_ids=2 references=69 citations=0; rerun keeps 69"
+    "b3": "real OpenAlex: external_ids=2 references=69 citations=0; rerun keeps 69",
+    "b4": "4 tests; GET 200; enrich 200 ok=true refs=69"
   }
 }
