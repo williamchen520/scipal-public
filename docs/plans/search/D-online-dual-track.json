@@ -25,7 +25,7 @@
     {
       "id": "D1",
       "title": "online_search_runs, online_candidates, origin=online",
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "D2",
@@ -137,5 +137,5 @@
     "cross-source score merge",
     "unbounded crawling"
   ],
-  "current_phase": "D1"
+  "current_phase": "D2"
 }
