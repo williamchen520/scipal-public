@@ -9,6 +9,7 @@ from services.pipeline.builtin import (
     HtmlParserAdapter,
     HtmlQualityGate,
     JatsParserAdapter,
+    MarkdownParserAdapter,
     PaperSink,
 )
 from services.pipeline.contracts import ParserAdapter, ReviewGate, Sink
@@ -49,7 +50,9 @@ def build_default_registry() -> AdapterRegistry:
     registry = AdapterRegistry()
     registry.register_parser(HtmlParserAdapter())
     registry.register_parser(JatsParserAdapter())
+    registry.register_parser(MarkdownParserAdapter())
     registry.register_gate("html", HtmlQualityGate())
+    registry.register_gate("md", HtmlQualityGate())
     registry.register_sink(PaperSink())
     registry.register_sink(CodeSink())
     return registry
