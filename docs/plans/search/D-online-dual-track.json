@@ -40,7 +40,7 @@
     {
       "id": "D4",
       "title": "Abstract fallback and full-text upgrade",
-      "status": "planned"
+      "status": "done"
     },
     {
       "id": "D5",
@@ -137,5 +137,5 @@
     "cross-source score merge",
     "unbounded crawling"
   ],
-  "current_phase": "D4"
+  "current_phase": "D5"
 }
