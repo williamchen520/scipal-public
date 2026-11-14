@@ -3,7 +3,7 @@
   "title": "Annotations and Citation Network",
   "version": 1,
   "status": "planned",
-  "current_phase": "B0",
+  "current_phase": "B0.5",
   "depends_on": [
     "N3"
   ],
@@ -34,7 +34,7 @@
     {
       "id": "B",
       "title": "External IDs and Citation Edges",
-      "status": "planned",
+      "status": "in_progress",
       "plan_files": {
         "md": "docs/plans/single-tenant/B-citations.md",
         "json": "docs/plans/single-tenant/B-citations.json",
