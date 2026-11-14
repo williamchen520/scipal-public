@@ -16,12 +16,25 @@ class OnlineIngestTests(unittest.TestCase):
             with self.assertRaises(ingest.IngestError):
                 ingest._safe_url(value)
 
-    def test_no_url_skips(self) -> None:
+    def test_no_url_uses_abstract(self) -> None:
         with mock.patch.object(
-            ingest.candidates, "mark_status", return_value={"ingest_status": "skipped"}
+            ingest.abstract_paper,
+            "ensure_abstract_paper",
+            return_value={"paper_id": "paper_abs"},
+        ), mock.patch.object(
+            ingest.candidates,
+            "mark_status",
+            return_value={"ingest_status": "draft"},
         ) as mark:
-            result = ingest.ingest({"candidate_id": "c1", "url": ""})
-        self.assertEqual(result["ingest_status"], "skipped")
+            result = ingest.ingest(
+                {
+                    "candidate_id": "c1",
+                    "url": "",
+                    "source": "pubmed",
+                    "external_id": "PMID:1",
+                }
+            )
+        self.assertEqual(result["ingest_status"], "draft")
         mark.assert_called_once()
 
     def test_html_success(self) -> None:
