@@ -2,7 +2,7 @@
   "id": "S2-retrieval-recall",
   "title": "S2 召回改进方案",
   "status": "in_progress",
-  "current_phase": "S2.2",
+  "current_phase": "S2.3",
   "updated": "2026-11-15",
   "goal": "先修 unified/QA 依赖，再做 paper 级召回，不调 sentence-window",
   "phases": [
@@ -21,7 +21,8 @@
     {
       "id": "S2.2",
       "title": "section-aware routing",
-      "status": "planned"
+      "status": "rejected",
+      "result": "dev R@10 0.6000->0.6333 (+3.33pt), below +5; latency 1.56x"
     },
     {
       "id": "S2.3",

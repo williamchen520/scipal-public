@@ -33,6 +33,7 @@ class PGVectorParagraphSearch:
         *,
         top_k: int = 10,
         paper_id: str = "",
+        section_terms: Optional[List[str]] = None,
     ) -> List[ParagraphHit]:
         if query_embedding is None or len(query_embedding) == 0:
             return []
@@ -42,6 +43,15 @@ class PGVectorParagraphSearch:
         if paper_id:
             where += " AND e.paper_id = %s"
             params.append(paper_id)
+        if section_terms:
+            clause = " OR ".join(
+                "(p.section_level1 ILIKE %s OR p.section_level2 ILIKE %s)"
+                for _ in section_terms
+            )
+            where += f" AND ({clause})"
+            for term in section_terms:
+                params.append(f"%{term}%")
+                params.append(f"%{term}%")
         params.extend([literal, top_k])
         sql = f"""
             SELECT e.para_id, e.paper_id, p.section_level1, p.section_level2,
