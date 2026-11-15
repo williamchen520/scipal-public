@@ -19,6 +19,10 @@ class SearchBridgeTests(unittest.TestCase):
             search_bridge.candidates, "create_run", return_value="run_1"
         ), mock.patch.object(
             search_bridge.candidates,
+            "count_created_today",
+            return_value=0,
+        ), mock.patch.object(
+            search_bridge.candidates,
             "upsert_candidate",
             side_effect=lambda **kwargs: {
                 "candidate_id": "cand_" + kwargs["external_id"],
@@ -35,6 +39,19 @@ class SearchBridgeTests(unittest.TestCase):
         pubmed = upsert.call_args_list[1].kwargs
         self.assertEqual(pubmed["source"], "pubmed")
         self.assertEqual(pubmed["url"], "")
+
+    def test_daily_budget_skips(self) -> None:
+        rows = [
+            {"source": "online_pmc", "pmcid": "PMC1", "title": "A", "in_local_db": False}
+        ]
+        with mock.patch.object(
+            search_bridge.candidates, "count_created_today", return_value=20
+        ), mock.patch.object(
+            search_bridge.candidates, "create_run"
+        ) as create:
+            result = search_bridge.enqueue_online_results(rows, query="q", top_n=3)
+        self.assertEqual(result["skipped"], "daily_budget")
+        create.assert_not_called()
 
     def test_no_new_hits(self) -> None:
         self.assertEqual(
