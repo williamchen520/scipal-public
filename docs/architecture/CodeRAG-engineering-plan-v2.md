@@ -270,3 +270,39 @@ BM25 是地基，不是临时 baseline
 codeRAG 保留为实验/图导航
 不做微调
 ```
+
+## 11. v4：1M + Zoekt
+
+用户决策：
+
+```text
+目标 1,000,000 units
+接受 Go 服务
+license 允许
+语义作为辅助
+```
+
+架构：
+
+```text
+L0a BM25 / ParadeDB
+L0b Zoekt regex/symbol
+L1  AST
+L2  graph
+L3  repo map
+L4  embedding 辅助
+```
+
+Pilot：
+
+```text
+10 库 / 7,533 files / 115.3MB shards
+regex ~92ms / symbol ~215ms
+```
+
+状态：
+
+```text
+Zoekt 可用于 regex/symbol
+1M 压测/独立盘/服务化未完成
+```
