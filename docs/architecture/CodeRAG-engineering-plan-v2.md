@@ -83,7 +83,7 @@ repo map file@1 0.65
 | W1 | 库基线 | 10 库可评测 | license/coverage/per-library gold | 10 库；coverage 100%；每库 20 条 | 完成 |
 | W2 | 索引完整性 | 符号/图可解释 | code_symbols、import/call、coverage health | index 可重建；图覆盖报告 | 部分完成 |
 | W3 | 结构上下文 | 跨文件上下文 | repo map、import/call expansion | 对 nDCG/MRR 有正贡献 | 部分完成（map 0.65） |
-| W4 | 检索管线 | 符号+词法+向量+图 | 候选、去重、上下文、延迟 | 标准指标相对 baseline 提升 | 部分完成 |
+| W4 | 检索管线 | BM25 默认 + 符号/图 | BM25 后端、同步、回退 | 生产后端=bm25；codeRAG 不主排序 | 完成 |
 | W5 | 决策 | 是否保留 codeRAG | 报告、Go/No-Go | 无提升则接受实验状态 | 完成（实验功能） |
 | W6 | 模型 | 不启动 | — | — | 不做 |
 
@@ -242,4 +242,31 @@ v2 不再追求自造 0.85
 主指标 pass@1（不是 pass@K）
 AST/CodeBLEU 仅诊断
 必须有真实测试 + 沙箱
+```
+
+## 10. v3 调整：BM25-first
+
+```text
+L0  BM25 / trigram / symbol   默认
+L1  AST 单元                  保留
+L2  import/call 图            保留
+L3  repo map                  辅助上下文
+L4  embedding                 仅补充召回
+L5  codeRAG 模型              实验，不主排序
+```
+
+工作流修订：
+
+| ID | 工作流 | 验收 | 状态 |
+|---|---|---|---|
+| W2 | 索引完整性 | BM25 同步 + 符号/图 | 进行中 |
+| W4 | 检索管线 | BM25 默认；codeRAG 不主排序 | 进行中 |
+| W6 | 模型 | 不做 | — |
+
+原则：
+
+```text
+BM25 是地基，不是临时 baseline
+codeRAG 保留为实验/图导航
+不做微调
 ```
