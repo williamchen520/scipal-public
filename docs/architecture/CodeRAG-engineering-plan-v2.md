@@ -79,7 +79,7 @@ repo map file@1 0.65
 
 | ID | 工作流 | 目标 | 交付 | 验收 | 状态 |
 |---|---|---|---|---|---|
-| W0 | 评测适配 | 接入公开 benchmark | CoIR/CodeSearchNet adapter、固定 split、baseline | 1,000 样本 baseline | 部分完成 |
+| W0 | 评测适配 | 接入公开 benchmark | CoIR/CodeSearchNet adapter、固定 split、baseline | ES 官方 14,918：nDCG@10 0.7757，90s | 完成 |
 | W1 | 库基线 | 10 库可评测 | license/coverage/per-library gold | 10 库；coverage 100%；每库 20 条 | 完成 |
 | W2 | 索引完整性 | 符号/图可解释 | code_symbols、import/call、coverage health | 内部 import 99.4%+；4 条例外 | 完成 |
 | W3 | 结构上下文 | 跨文件上下文 | repo map、import/call expansion | dev 0.855/holdout 0.819；P95 386ms | 完成 |
