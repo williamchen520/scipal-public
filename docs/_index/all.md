@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 606 篇 · 2026-11-12
+> 共 608 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -130,7 +130,9 @@
 | 阶段计划 | CodeRAG P2：query-aware repo map | --- | [CodeRAG-P2.md](../architecture/CodeRAG-P2.md) |
 | 架构规范 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](../architecture/CodeRAG-audit.md) |
 | 测试报告 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
+| 架构规范 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](../architecture/CodeRAG-finetune-survey.md) |
 | 架构规范 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](../architecture/CodeRAG-investigation-plan.md) |
+| 测试报告 | 方案 1 评估：代码领域训练 + 代码感知模型 | --- | [CodeRAG-option1-evaluation.md](../architecture/CodeRAG-option1-evaluation.md) |
 | 架构规范 | CodeRAG A：代码感知 reranker 负结果 | --- | [CodeRAG-reranker-A.md](../architecture/CodeRAG-reranker-A.md) |
 | 废弃历史 | 文档归档 | 这里是历史工单、阶段验收、旧计划与旧设计。 | [README.md](../archive/README.md) |
 | 废弃历史 | DSH × SciPal · MCP 通路验证（阶段零 A） | --- | [DSH-MCP通路验证.md](../archive/old_design/DSH-MCP通路验证.md) |
