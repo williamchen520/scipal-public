@@ -1,7 +1,7 @@
 # S2 召回改进方案
 
 > 日期：2026-11-15  
-> 状态：S2.1 rejected，S2.2 进行中  
+> 状态：S2.2 below threshold，S2.3 进行中  
 > 目标：先修依赖，再做 paper 级召回，不调 sentence-window
 
 ---
@@ -24,7 +24,7 @@ unified/QA 依赖未修
 |---|---|---|
 | S2.0 | UnifiedRetriever 的 Chroma/PG fallback | done |
 | S2.1 | query expansion / abbreviation | rejected |
-| S2.2 | section-aware routing | planned |
+| S2.2 | section-aware routing | below threshold |
 | S2.3 | paper-level candidate generation | planned |
 | S2.4 | 50 题复测 + held-out | planned |
 | S2.5 | window context utility | planned |
@@ -72,6 +72,18 @@ held-out confirm
 ---
 
 ## 3. S2.2 section-aware routing
+
+结果：
+
+```text
+dev R@10 0.6000 -> 0.6333 (+3.33pt)
+latency 1.56x
+below +5pt
+```
+
+默认关闭。
+
+## 4. S2.2 section-aware routing 原计划
 
 目标：
 

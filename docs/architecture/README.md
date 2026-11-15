@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 225 篇 · 分类索引，文件原路径不变
+> 共 226 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -50,6 +50,7 @@
 | S1.1 内部问题集 | --- | [S1-question-set.md](../experiments/S1-question-set.md) |
 | S2.0 UnifiedRetriever 的 PG fallback | --- | [S2.0-unified-pg.md](../experiments/S2.0-unified-pg.md) |
 | S2.1 Query Expansion 负结果 | --- | [S2.1-query-expansion.md](../experiments/S2.1-query-expansion.md) |
+| S2.2 Section-aware Routing | --- | [S2.2-section-routing.md](../experiments/S2.2-section-routing.md) |
 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
 | research.db 读路径盘点 | --- | [research.db读路径盘点.md](../research.db读路径盘点.md) |
 | scipal-guard 质量评估 | 场景 B 的 3 个 unknown 全部是人为编造，没有把真基因误判；场景 C 里 CRISPR、Western blot、qPCR、flow cytometry 没有被判 unknown。 | [scipal-guard-评估.md](../scipal-guard-评估.md) |
