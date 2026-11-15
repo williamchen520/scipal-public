@@ -1,6 +1,6 @@
 # 阶段计划
 
-> 共 176 篇 · 分类索引，文件原路径不变
+> 共 177 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -55,6 +55,7 @@
 | 方案表：在线命中自动本地化（双轨制） | --- | [D-online-dual-track.md](search/D-online-dual-track.md) |
 | S1 方案表：召回基线评测 | --- | [S1-recall-baseline.md](search/S1-recall-baseline.md) |
 | S2 召回改进方案 | --- | [S2-retrieval-recall.md](search/S2-retrieval-recall.md) |
+| S3 数据质量与产品收口 | --- | [S3-recall-product.md](search/S3-recall-product.md) |
 | 单租户交付执行计划总表 | --- | [00-execution-plan.md](single-tenant/00-execution-plan.md) |
 | A 计划表：标注层 | --- | [A-annotations.md](single-tenant/A-annotations.md) |
 | 方案表：A 标注层 + B 引用网络 | --- | [AB-annotations-citations.md](single-tenant/AB-annotations-citations.md) |
