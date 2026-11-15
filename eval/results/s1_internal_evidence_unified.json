@@ -1,0 +1,6 @@
+﻿{
+  "status": "blocked",
+  "backend": "unified",
+  "error": "chromadb.errors.NotFoundError: Collection [paragraphs] does not exist",
+  "note": "QA also uses UnifiedRetriever; same blocker"
+}
