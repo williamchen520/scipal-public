@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 240 篇 · 分类索引，文件原路径不变
+> 共 241 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -24,6 +24,7 @@
 | 无域名公网 HTTPS：Tailscale Funnel | --- | [TLS-公网Funnel.md](../TLS-公网Funnel.md) |
 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
+| CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](CodeRAG-audit.md) |
 | Claim–Evidence 图（试点） | claims(claimid, paperid, sentenceid, claimtext, claimtype, createdat) | [claim-evidence.md](../claim-evidence.md) |
 | Claim 试点反例标注 v1（AI 辅助，待人工复核） | --- | [claim-pilot-反例标注-01.md](../claim-pilot-反例标注-01.md) |
 | Claim 试点在线入库 v1 | --- | [claim-pilot-在线入库-01.md](../claim-pilot-在线入库-01.md) |
