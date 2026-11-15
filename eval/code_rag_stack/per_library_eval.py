@@ -17,7 +17,7 @@ def main() -> int:
     parser.add_argument("--cases", default="eval/code_rag_stack/per_library_10.json")
     parser.add_argument("--output", default="eval/code_rag_stack/per_library_10_result.json")
     parser.add_argument("--top-k", type=int, default=10)
-    parser.add_argument("--backend", choices=["hybrid", "bm25"], default="hybrid")
+    parser.add_argument("--backend", choices=["hybrid", "bm25", "coderag"], default="hybrid")
     args = parser.parse_args()
     cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))
     rows = []
@@ -26,6 +26,9 @@ def main() -> int:
         if args.backend == "bm25":
             from code_rag.bm25 import search_bm25
             hits = search_bm25(case["query"], library_id=case["library_id"], top_k=args.top_k)
+        elif args.backend == "hybrid":
+            from code_rag.hybrid import search_hybrid
+            hits = search_hybrid(case["query"], library_id=case["library_id"], top_k=args.top_k)
         else:
             hits = search(case["query"], library_id=case["library_id"], top_k=args.top_k)
         latency_ms = (time.perf_counter() - started) * 1000

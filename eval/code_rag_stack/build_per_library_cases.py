@@ -47,6 +47,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="eval/code_rag_stack/per_library_10.json")
     parser.add_argument("--per-library", type=int, default=10)
+    parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--dsn", default=os.environ.get("SCIPAL_CODE_READ_DSN", ""))
     args = parser.parse_args()
     if not args.dsn:
@@ -65,7 +66,7 @@ def main() -> int:
                 (library_id,),
             ).fetchall()
             chosen = []
-            for symbol, unit_type, text, path in rows:
+            for symbol, unit_type, text, path in rows[args.offset:]:
                 if symbol.startswith("_") or "__" in symbol:
                     continue
                 query = doc_query(text) if language == "python" else symbol_query(symbol)
