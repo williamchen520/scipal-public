@@ -23,6 +23,15 @@ def _dsn() -> str:
 
 
 
+def active_snapshot(conn, library_id: str) -> str:
+    row = conn.execute(
+        "SELECT snapshot_id FROM code_rag.code_snapshots "
+        "WHERE library_id=%s AND is_active ORDER BY created_at DESC LIMIT 1",
+        (library_id,),
+    ).fetchone()
+    return row[0] if row else ""
+
+
 def search(
     query: str,
     *,
@@ -36,6 +45,10 @@ def search(
     model = model or SentenceTransformer(MODEL, device=os.environ.get("SCIPAL_CODE_DEVICE", "cuda"))
     vector = json.dumps(model.encode([query], normalize_embeddings=True)[0].tolist())
     with psycopg.connect(dsn) as conn:
+        if not snapshot_id:
+            snapshot_id = active_snapshot(conn, library_id)
+            if not snapshot_id:
+                return []
         vec = conn.execute(
             """
             SELECT e.unit_id

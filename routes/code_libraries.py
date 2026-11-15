@@ -44,11 +44,15 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blue
 
     def _fetch(method: str, path: str, payload: dict[str, Any] | None = None):
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
+        headers = {"Content-Type": "application/json"} if data else {}
+        internal = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+        if internal:
+            headers["X-SCIPAL-Internal-Token"] = internal
         request_obj = urllib.request.Request(
             base + path,
             data=data,
             method=method,
-            headers={"Content-Type": "application/json"} if data else {},
+            headers=headers,
         )
         try:
             with urllib.request.urlopen(request_obj, timeout=60) as response:

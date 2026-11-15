@@ -95,11 +95,16 @@ def main() -> int:
             (source_id, args.library_id, args.repo_url, args.ref),
         )
         conn.execute(
+            "UPDATE code_rag.code_snapshots SET is_active=false WHERE library_id=%s",
+            (args.library_id,),
+        )
+        conn.execute(
             """
             INSERT INTO code_rag.code_snapshots
-              (snapshot_id, source_id, library_id, commit_sha, ref)
-            VALUES (%s,%s,%s,%s,%s)
-            ON CONFLICT (snapshot_id) DO NOTHING
+              (snapshot_id, source_id, library_id, commit_sha, ref, is_active)
+            VALUES (%s,%s,%s,%s,%s,true)
+            ON CONFLICT (snapshot_id) DO UPDATE SET is_active=true,
+              ref=EXCLUDED.ref
             """,
             (snapshot_id, source_id, args.library_id, commit, args.ref),
         )
