@@ -34,6 +34,10 @@ def _search(*args, **kwargs):
         from code_rag.hybrid import search_hybrid
 
         return search_hybrid(*args, **kwargs)
+    if backend == "bm25_map":
+        from code_rag.rerank import search_bm25_map
+
+        return search_bm25_map(*args, **kwargs)
     from code_rag.search import search
 
     return search(*args, **kwargs)

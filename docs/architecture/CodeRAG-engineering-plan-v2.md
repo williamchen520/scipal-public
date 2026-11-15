@@ -82,7 +82,7 @@ repo map file@1 0.65
 | W0 | 评测适配 | 接入公开 benchmark | CoIR/CodeSearchNet adapter、固定 split、baseline | 1,000 样本 baseline | 部分完成 |
 | W1 | 库基线 | 10 库可评测 | license/coverage/per-library gold | 10 库；coverage 100%；每库 20 条 | 完成 |
 | W2 | 索引完整性 | 符号/图可解释 | code_symbols、import/call、coverage health | index 可重建；图覆盖报告 | 部分完成 |
-| W3 | 结构上下文 | 跨文件上下文 | repo map、import/call expansion | 对 nDCG/MRR 有正贡献 | 部分完成（map 0.65） |
+| W3 | 结构上下文 | 跨文件上下文 | repo map、import/call expansion | dev 0.855/holdout 0.819；P95 386ms | 完成 |
 | W4 | 检索管线 | BM25 默认 + 符号/图 | BM25 后端、同步、回退 | 生产后端=bm25；hybrid 实验（冷启动问题） | 完成 |
 | W5 | 决策 | 是否保留 codeRAG | 报告、Go/No-Go | 无提升则接受实验状态 | 完成（实验功能） |
 | W6 | 模型 | 不启动 | — | — | 不做 |
