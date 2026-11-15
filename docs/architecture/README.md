@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 244 篇 · 分类索引，文件原路径不变
+> 共 245 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -27,6 +27,7 @@
 | CodeRAG C0：集成与隔离 | --- | [CodeRAG-C0-integration.md](CodeRAG-C0-integration.md) |
 | CodeRAG C1：隔离、增量、共享模型 | --- | [CodeRAG-C1.md](CodeRAG-C1.md) |
 | CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out | --- | [CodeRAG-C2.md](CodeRAG-C2.md) |
+| CodeRAG C3：检索质量冲刺 | --- | [CodeRAG-C3.md](CodeRAG-C3.md) |
 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](CodeRAG-audit.md) |
 | Claim–Evidence 图（试点） | claims(claimid, paperid, sentenceid, claimtext, claimtype, createdat) | [claim-evidence.md](../claim-evidence.md) |
 | Claim 试点反例标注 v1（AI 辅助，待人工复核） | --- | [claim-pilot-反例标注-01.md](../claim-pilot-反例标注-01.md) |
