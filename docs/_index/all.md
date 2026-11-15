@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 576 篇 · 2026-11-12
+> 共 577 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -202,6 +202,7 @@
 | 架构规范 | Work Plan: Plugin Ports and Comparative Benchmarking | --- | [Plugin-Ports-and-Benchmarks.md](../en/plans/Plugin-Ports-and-Benchmarks.md) |
 | 架构规范 | Work Plan: SQLite → PostgreSQL Migration | --- | [PostgreSQL-Migration.md](../en/plans/PostgreSQL-Migration.md) |
 | 架构规范 | Work Plan: Project Tracking and Experiment Records (ELN) | To be explicit: | [Project-Tracking-and-ELN.md](../en/plans/Project-Tracking-and-ELN.md) |
+| 架构规范 | S1.6 召回决策报告 | --- | [S1-decision.md](../experiments/S1-decision.md) |
 | 架构规范 | S1.5 失败分类 | --- | [S1-failure-taxonomy.md](../experiments/S1-failure-taxonomy.md) |
 | 架构规范 | S1.3 生产内部集基线 | --- | [S1-internal-baseline.md](../experiments/S1-internal-baseline.md) |
 | 架构规范 | S1.0 召回路径盘点 | --- | [S1-path-map.md](../experiments/S1-path-map.md) |
