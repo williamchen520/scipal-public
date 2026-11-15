@@ -21,7 +21,7 @@ class CitationTests(unittest.TestCase):
                 pass
 
         with mock.patch(
-            "services.qa.citations.pg_connection", return_value=FakePG()
+            "services.qa.citations.corpus_connection", return_value=FakePG()
         ):
             result = paragraph_citation("p1")
         self.assertEqual(result["paragraph_id"], "p1")
