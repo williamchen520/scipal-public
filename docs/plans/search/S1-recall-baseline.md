@@ -1,7 +1,7 @@
 # S1 方案表：召回基线评测
 
 > 阶段：S1  
-> 状态：S1.1 已完成，S1.2 进行中  
+> 状态：S1.2 部分完成（LitQA2 外部阻塞），S1.3 进行中  
 > 目标：在改任何召回算法前，先确认生产路径、建立可复现基线、定位失败类型。  
 > 原则：没有基线的调参不算优化。
 
@@ -175,7 +175,19 @@ sentence-window only in evidence
 gold sentence validation: 0 bad
 ```
 
-## 11. 执行顺序
+## 11. S1.2 结果
+
+```text
+SciFact 693
+  doc_recall@10 0.8283
+  sentence_recall@10 0.7951
+  mrr 0.6334
+
+LitQA2
+  blocked: Europe PMC timeout
+```
+
+## 12. 执行顺序
 
 ```text
 S1.0 路径盘点
