@@ -291,3 +291,14 @@ P50 4.4ms / P95 28.3ms
 
 Windows bind mount 是瓶颈，不是 Zoekt。  
 合成数据，不代表真实质量。
+
+## 16. 1M 真实函数
+
+```text
+1,000,000 CodeSearchNet functions
+5,001 files
+index 164.4s / 573.9MB / 3 shards
+P50 190.5ms / P95 1,475.9ms
+```
+
+宽正则 P95 接近 2s；真实仓库布局未测。
