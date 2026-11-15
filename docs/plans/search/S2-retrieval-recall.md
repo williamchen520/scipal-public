@@ -1,7 +1,7 @@
 # S2 召回改进方案
 
 > 日期：2026-11-15  
-> 状态：S2.3b rejected，S2.3c 进行中  
+> 状态：S2.3c failed，S2.3d 进行中  
 > 目标：先修依赖，再做 paper 级召回，不调 sentence-window
 
 ---
@@ -27,7 +27,8 @@ unified/QA 依赖未修
 | S2.2 | section-aware routing | below threshold |
 | S2.3 | paper-level candidate generation (FTS) | rejected |
 | S2.3b | paper title/abstract embeddings | rejected |
-| S2.3c | paper candidate fusion + quota | planned |
+| S2.3c | paper candidate fusion + quota | failed |
+| S2.3d | separate base/paper rerank | planned |
 | S2.4 | 50 题复测 + held-out | planned |
 | S2.5 | window context utility | planned |
 
@@ -125,7 +126,18 @@ top8 加入 sentence -> 挤掉 base
 rejected
 ```
 
-## 6. S2.3 paper-level candidates 原计划
+## 6. S2.3c fusion + quota
+
+结果：
+
+```text
+union paper recall 21/30
+quota 3-query smoke 0/3
+shared rerank pool 仍丢 base
+code reverted
+```
+
+## 7. S2.3 paper-level candidates 原计划
 
 目标：
 
