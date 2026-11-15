@@ -8,7 +8,7 @@ import os
 import socket
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import psycopg
 import requests
@@ -65,27 +65,38 @@ def _safe_url(url: str) -> str:
 
 
 def _fetch(url: str) -> tuple[bytes, str]:
-    _safe_url(url)
-    with requests.get(
-        url,
-        timeout=30,
-        stream=True,
-        headers={"User-Agent": "SciPal/1.0 (open-access ingest)"},
-        allow_redirects=True,
-    ) as response:
-        if response.status_code in {401, 402, 403}:
-            raise IngestError(f"access denied: {response.status_code}")
-        response.raise_for_status()
-        _safe_url(response.url)
-        ctype = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
-        chunks: list[bytes] = []
-        total = 0
-        for chunk in response.iter_content(1024 * 256):
-            total += len(chunk)
-            if total > MAX_BYTES:
-                raise IngestError("file too large")
-            chunks.append(chunk)
-    return b"".join(chunks), ctype
+    current = url
+    for _ in range(5):
+        _safe_url(current)
+        response = requests.get(
+            current,
+            timeout=30,
+            stream=True,
+            headers={"User-Agent": "SciPal/1.0 (open-access ingest)"},
+            allow_redirects=False,
+        )
+        try:
+            if response.status_code in {301, 302, 303, 307, 308}:
+                location = response.headers.get("Location", "")
+                if not location:
+                    raise IngestError("redirect without Location")
+                current = urljoin(current, location)
+                continue
+            if response.status_code in {401, 402, 403}:
+                raise IngestError(f"access denied: {response.status_code}")
+            response.raise_for_status()
+            ctype = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
+            chunks: list[bytes] = []
+            total = 0
+            for chunk in response.iter_content(1024 * 256):
+                total += len(chunk)
+                if total > MAX_BYTES:
+                    raise IngestError("file too large")
+                chunks.append(chunk)
+            return b"".join(chunks), ctype
+        finally:
+            response.close()
+    raise IngestError("too many redirects")
 
 
 def _format(candidate: dict[str, Any], content_type: str) -> str | None:

@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 595 篇 · 2026-11-12
+> 共 596 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -260,6 +260,7 @@
 | 架构规范 | research.db 读路径盘点 | --- | [research.db读路径盘点.md](../research.db读路径盘点.md) |
 | 阶段计划 | scipal-guard P1：实体词表校验 | --- | [scipal-guard-P1.md](../scipal-guard-P1.md) |
 | 架构规范 | scipal-guard 质量评估 | 场景 B 的 3 个 unknown 全部是人为编造，没有把真基因误判；场景 C 里 CRISPR、Western blot、qPCR、flow cytometry 没有被判 unknown。 | [scipal-guard-评估.md](../scipal-guard-评估.md) |
+| 架构规范 | S4 红队式发布审计 | --- | [S4-red-team-audit.md](../security/S4-red-team-audit.md) |
 | 架构规范 | 专家建议评审：架构防腐与暗病防呆 | --- | [专家建议评审-架构防腐.md](../专家建议评审-架构防腐.md) |
 | 测试报告 | 临时工作安排：corpus 加密备份索引重建演练 | --- | [临时工作安排-索引重建演练.md](../临时工作安排-索引重建演练.md) |
 | 架构规范 | 事故报告：测试建库误删主库表 | --- | [事故报告-主库误删-20261110.md](../事故报告-主库误删-20261110.md) |

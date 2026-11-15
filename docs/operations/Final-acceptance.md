@@ -107,7 +107,7 @@ search paper fallback
 ## 5. 全量测试
 
 ```text
-Ran 1275 tests
+Ran 1277 tests
 OK (skipped=20)
 ```
 
@@ -144,15 +144,27 @@ QA 依赖外部 LLM（DeepSeek）
 ## 8. 发布判断
 
 ```text
-核心检索/QA/在线 opt-in：通过
-全量测试：1275 OK，20 skipped
+功能/回归：通过
+文档/API：通过
+安全审计：阻断
 ```
 
-建议：
+S4 红队遗留：
 
 ```text
-可发布
-发布前确认外部 LLM key 与 provider 配置
+P0  默认 ui_admin 口令仍有效
+P1  旧明文备份
+P1  ParadeDB 对外暴露/弱口令
+P1  corpus 恢复演练
+```
+
+详见 `docs/security/S4-red-team-audit.md`。
+
+结论：
+
+```text
+不可发布
+先做安全整改，再重新验收
 ```
 
 ## 9. 文件
