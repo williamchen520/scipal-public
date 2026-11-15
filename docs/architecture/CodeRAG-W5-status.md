@@ -232,3 +232,19 @@ BM25 默认保留
 codeRAG 实验/图导航
 hybrid 未验证，不直接上线
 ```
+
+## 12. Hybrid 实验
+
+```text
+dev 200:
+  BM25 0.670 / codeRAG 0.675 / hybrid 0.690
+offset holdout 188:
+  BM25 0.670 / codeRAG 0.617 / hybrid 0.686
+```
+
+但生产首次 hybrid 查询 22.4s（模型冷启动），不做默认。
+
+```text
+生产默认 BM25
+hybrid 可选实验
+```
