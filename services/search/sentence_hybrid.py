@@ -397,6 +397,7 @@ class SentenceHybridRetriever:
             if row["sentence_id"] not in chosen:
                 pool.append(item)
                 chosen.add(row["sentence_id"])
+        pool.sort(key=lambda item: -item[0])
         pool = pool[:pool_limit]
         reranked = self.reranker.rerank(
             query,
