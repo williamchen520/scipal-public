@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 587 篇 · 2026-11-12
+> 共 589 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -217,10 +217,12 @@
 | 架构规范 | S2.3b Paper Title/Abstract Embeddings | --- | [S2.3b-paper-vector.md](../experiments/S2.3b-paper-vector.md) |
 | 架构规范 | S2.3c Paper Candidate Fusion + Quota | --- | [S2.3c-paper-quota.md](../experiments/S2.3c-paper-quota.md) |
 | 架构规范 | S2.3d Separate Base/Paper Rerank | --- | [S2.3d-paper-quota-separate.md](../experiments/S2.3d-paper-quota-separate.md) |
+| 架构规范 | S3.A Paper → Sentence Selector | --- | [S3.A-paper-sentence-selector.md](../experiments/S3.A-paper-sentence-selector.md) |
 | 架构规范 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
 | 阶段计划 | 方案表：在线命中自动本地化（双轨制） | --- | [D-online-dual-track.md](../plans/search/D-online-dual-track.md) |
 | 阶段计划 | S1 方案表：召回基线评测 | --- | [S1-recall-baseline.md](../plans/search/S1-recall-baseline.md) |
 | 阶段计划 | S2 召回改进方案 | --- | [S2-retrieval-recall.md](../plans/search/S2-retrieval-recall.md) |
+| 阶段计划 | S3 数据质量与产品收口 | --- | [S3-recall-product.md](../plans/search/S3-recall-product.md) |
 | 阶段计划 | 单租户交付执行计划总表 | --- | [00-execution-plan.md](../plans/single-tenant/00-execution-plan.md) |
 | 阶段计划 | A 计划表：标注层 | --- | [A-annotations.md](../plans/single-tenant/A-annotations.md) |
 | 阶段计划 | 方案表：A 标注层 + B 引用网络 | --- | [AB-annotations-citations.md](../plans/single-tenant/AB-annotations-citations.md) |
