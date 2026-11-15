@@ -23,7 +23,9 @@ def main() -> int:
         hits = search(case["query"], library_id=case["library_id"], top_k=args.top_k)
         paths = [hit["path"] for hit in hits]
         symbols = [hit["symbol_name"] for hit in hits]
-        file_rank = paths.index(case["expected_path"]) + 1 if case["expected_path"] in paths else None
+        expected_paths = case.get("expected_paths") or [case["expected_path"]]
+        ranks = [paths.index(path) + 1 for path in expected_paths if path in paths]
+        file_rank = min(ranks) if ranks else None
         symbol_rank = (
             symbols.index(case["expected_symbol"]) + 1
             if case["expected_symbol"] in symbols
