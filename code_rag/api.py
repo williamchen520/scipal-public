@@ -25,6 +25,10 @@ def _search(*args, **kwargs):
         from code_rag.bm25 import search_bm25
 
         return search_bm25(*args, **kwargs)
+    if backend == "hybrid":
+        from code_rag.hybrid import search_hybrid
+
+        return search_hybrid(*args, **kwargs)
     from code_rag.search import search
 
     return search(*args, **kwargs)
