@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 259 篇 · 分类索引，文件原路径不变
+> 共 260 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -34,6 +34,7 @@
 | CodeRAG S1 基线：10 库 / 100 条 per-library | --- | [CodeRAG-S1-baseline.md](CodeRAG-S1-baseline.md) |
 | CodeRAG 检索算法对比 | --- | [CodeRAG-algorithms.md](CodeRAG-algorithms.md) |
 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](CodeRAG-audit.md) |
+| CodeRAG 工程计划表 v2 | --- | [CodeRAG-engineering-plan-v2.md](CodeRAG-engineering-plan-v2.md) |
 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](CodeRAG-engineering-plan.md) |
 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](CodeRAG-finetune-survey.md) |
 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](CodeRAG-investigation-plan.md) |
