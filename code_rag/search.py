@@ -11,28 +11,11 @@ import threading
 import psycopg
 from sentence_transformers import SentenceTransformer
 
+from code_rag.aliases import expand_query
 from code_rag.ranking import path_weight
 from code_rag.symbols import normalize_symbol
 
 MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", r"G:/models/bge-small-zh-v1.5")
-QUERY_ALIASES = (
-    ("principal component", "pca"),
-    ("uniform manifold", "umap"),
-    ("t-distributed", "tsne"),
-    ("highly variable", "hvg"),
-    ("quality control", "qc"),
-    ("log transform", "log1p"),
-    ("dot plot", "dotplot"),
-    ("diffusion pseudotime", "dpt"),
-    ("diffusion map", "diffmap"),
-    ("read 10x mtx", "read_10x_mtx"),
-)
-
-
-def expand_query(query: str) -> str:
-    lower = query.lower()
-    additions = [alias for phrase, alias in QUERY_ALIASES if phrase in lower]
-    return query + (" " + " ".join(additions) if additions else "")
 _MODEL = None
 _MODEL_LOCK = threading.Lock()
 
