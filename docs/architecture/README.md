@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 220 篇 · 分类索引，文件原路径不变
+> 共 221 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -42,6 +42,7 @@
 | Work Plan: Plugin Ports and Comparative Benchmarking | --- | [Plugin-Ports-and-Benchmarks.md](../en/plans/Plugin-Ports-and-Benchmarks.md) |
 | Work Plan: SQLite → PostgreSQL Migration | --- | [PostgreSQL-Migration.md](../en/plans/PostgreSQL-Migration.md) |
 | Work Plan: Project Tracking and Experiment Records (ELN) | To be explicit: | [Project-Tracking-and-ELN.md](../en/plans/Project-Tracking-and-ELN.md) |
+| S1.3 生产内部集基线 | --- | [S1-internal-baseline.md](../experiments/S1-internal-baseline.md) |
 | S1.0 召回路径盘点 | --- | [S1-path-map.md](../experiments/S1-path-map.md) |
 | S1.2 公共集基线 | --- | [S1-public-baseline.md](../experiments/S1-public-baseline.md) |
 | S1.1 内部问题集 | --- | [S1-question-set.md](../experiments/S1-question-set.md) |
