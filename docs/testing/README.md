@@ -1,6 +1,6 @@
 # 测试报告
 
-> 共 58 篇 · 分类索引，文件原路径不变
+> 共 59 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -33,6 +33,7 @@
 | QA 答案级评测（异步） | 本地 7B 单题生成约 20–50 秒，同步 /api/qa/ask 容易超时。 | [QA答案级评测.md](../QA答案级评测.md) |
 | QA 预算评测（简单/复杂 × top10/top20） | services/qa/budget.py： | [QA预算评测.md](../QA预算评测.md) |
 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
+| 方案 1 评估：代码领域训练 + 代码感知模型 | --- | [CodeRAG-option1-evaluation.md](../architecture/CodeRAG-option1-evaluation.md) |
 | Benchmark PostgreSQL 策略（Route B） | --- | [benchmark-PostgreSQL策略.md](../benchmark-PostgreSQL策略.md) |
 | Data Card：LitQA2 | --- | [litqa2.md](../data-cards/litqa2.md) |
 | Data Card：QASPER | --- | [qasper.md](../data-cards/qasper.md) |
