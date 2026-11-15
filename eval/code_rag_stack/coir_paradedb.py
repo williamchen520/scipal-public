@@ -29,6 +29,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--output", default="eval/code_rag_stack/coir_csn_python_paradedb_1000.json")
     parser.add_argument("--keep", action="store_true")
+    parser.add_argument("--timeout-ms", type=int, default=5000)
     args = parser.parse_args()
     if not args.dsn:
         raise SystemExit("SCIPAL_PARADEDB_DSN is required")
@@ -56,16 +57,23 @@ def main() -> int:
         )
         conn.commit()
         load_seconds = time.perf_counter() - started
+        conn.execute(f"SET statement_timeout = {max(1, int(args.timeout_ms))}")
         metrics = {"ndcg@10": 0.0, "mrr@10": 0.0, "recall@100": 0.0}
         empty = 0
+        timeouts = 0
         qstarted = time.perf_counter()
         for qid in query_ids:
-            text = queries[qid]
-            rows = conn.execute(
-                f"SELECT doc_id FROM {TABLE} WHERE text @@@ pdb.match(%s, NULL, 0, false, false, false) "
-                "ORDER BY pdb.score(doc_id) DESC LIMIT 100",
-                (text,),
-            ).fetchall()
+            text = queries[qid][:1000]
+            try:
+                rows = conn.execute(
+                    f"SELECT doc_id FROM {TABLE} WHERE text @@@ pdb.match(%s, NULL, 0, false, false, false) "
+                    "ORDER BY pdb.score(doc_id) DESC LIMIT 100",
+                    (text,),
+                ).fetchall()
+            except psycopg.errors.QueryCanceled:
+                conn.rollback()
+                timeouts += 1
+                continue
             ranked = [row[0] for row in rows]
             if not ranked:
                 empty += 1
@@ -85,6 +93,7 @@ def main() -> int:
         "subset": {"queries": len(query_ids), "corpus": len(corpus), "seed": args.seed},
         "metrics": {key: round(value / count, 4) for key, value in metrics.items()},
         "empty_queries": empty,
+        "timeouts": timeouts,
         "load_seconds": round(load_seconds, 1),
         "query_seconds": round(query_seconds, 1),
         "note": "full corpus, fixed query sample; not official leaderboard",

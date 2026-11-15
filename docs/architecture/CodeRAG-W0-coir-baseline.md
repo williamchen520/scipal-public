@@ -209,3 +209,19 @@ ParadeDB 4 workers
 1,000 fixed sample 是当前上限
 不冒充官方 leaderboard
 ```
+
+## 12. query 截断 + 5s timeout
+
+```text
+1,000 query: 50.8s, 0 timeout
+14,918 query: >100min，停止
+```
+
+线性外推约 13 分钟，但实际失败：
+
+```text
+query 成本是重尾分布
+单条长 query 会拖死全量
+```
+
+GPU 对 BM25 无效；只对 embedding 有用。
