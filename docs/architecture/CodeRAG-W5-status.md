@@ -126,16 +126,26 @@ PARTIAL
 file@1 0.35
 ```
 
-CoIR codeRAG adapter A/B：
+CoIR codeRAG adapter A/B 尝试：
 
 ```text
-未完成
+5k corpus + 5k embeddings：索引成功
+查询：trigram/长代码搜索卡住
+未得到 A/B 指标
+已停止并清理临时库
 ```
 
 状态：
 
 ```text
-PARTIAL / BLOCKED
+BLOCKED
+```
+
+原因：
+
+```text
+codeRAG 的 trigram/查询路径不适合 CoIR 长代码
+需要先优化查询/索引，才能做标准 A/B
 ```
 
 不能把 BM25 baseline 当作 codeRAG adapter 结果。
