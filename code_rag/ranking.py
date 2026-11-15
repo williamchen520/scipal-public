@@ -28,4 +28,8 @@ def path_weight(query: str, path: str) -> float:
             )
         )
         return 1.10 if wants else 0.35
+    if "/plotting/" in lower and not any(
+        word in query.lower() for word in ("plot", "draw", "visual", "scatter", "dot")
+    ):
+        return 0.65
     return 1.0

@@ -1,15 +1,15 @@
 {
-  "run_id": "1550313d3453",
+  "run_id": "bb69a5efed4a",
   "summaries": {
     "code": {
       "cases": 20,
-      "file_hit@1": 0.8,
-      "file_hit@3": 0.85,
-      "file_hit@5": 0.85,
-      "symbol_hit@1": 0.8,
-      "symbol_hit@5": 0.85,
-      "mrr": 0.825,
-      "ndcg@10": 0.8315464876785729,
+      "file_hit@1": 0.95,
+      "file_hit@3": 0.95,
+      "file_hit@5": 1.0,
+      "symbol_hit@1": 0.9,
+      "symbol_hit@5": 1.0,
+      "mrr": 0.96,
+      "ndcg@10": 0.969342640361727,
       "p50_latency_ms": 729.37
     }
   },
@@ -22,11 +22,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 818.49,
+      "latency_ms": 857.02,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:46.869602+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:23.486641+00:00"
     },
     {
       "id": "h02",
@@ -36,11 +36,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 759.99,
+      "latency_ms": 791.68,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:47.629510+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:24.278555+00:00"
     },
     {
       "id": "h03",
@@ -50,11 +50,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 666.45,
+      "latency_ms": 680.04,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:48.295382+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:24.958379+00:00"
     },
     {
       "id": "h04",
@@ -64,25 +64,25 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 801.39,
+      "latency_ms": 780.39,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:49.097425+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:25.739135+00:00"
     },
     {
       "id": "h05",
       "category": "symbol",
       "query": "log transform expression",
       "arm": "C1_search",
-      "file_rank": null,
-      "symbol_rank": null,
-      "file_ndcg10": 0.0,
-      "latency_ms": 804.16,
+      "file_rank": 5,
+      "symbol_rank": 5,
+      "file_ndcg10": 0.38685280723454163,
+      "latency_ms": 774.08,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:49.901599+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:26.513407+00:00"
     },
     {
       "id": "h06",
@@ -92,11 +92,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 747.31,
+      "latency_ms": 754.81,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:50.648514+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:27.268417+00:00"
     },
     {
       "id": "h07",
@@ -106,11 +106,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 736.73,
+      "latency_ms": 747.56,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:51.385837+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:28.015760+00:00"
     },
     {
       "id": "h08",
@@ -120,25 +120,25 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 671.14,
+      "latency_ms": 685.52,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:52.057053+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:28.701393+00:00"
     },
     {
       "id": "h09",
       "category": "symbol",
       "query": "principal component analysis",
       "arm": "C1_search",
-      "file_rank": null,
-      "symbol_rank": null,
-      "file_ndcg10": 0.0,
-      "latency_ms": 721.13,
+      "file_rank": 1,
+      "symbol_rank": 1,
+      "file_ndcg10": 1.0,
+      "latency_ms": 751.97,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:52.778654+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:29.453628+00:00"
     },
     {
       "id": "h10",
@@ -148,25 +148,25 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 629.95,
+      "latency_ms": 639.44,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:53.408578+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:30.093116+00:00"
     },
     {
       "id": "h11",
       "category": "symbol",
       "query": "uniform manifold approximation",
       "arm": "C1_search",
-      "file_rank": null,
-      "symbol_rank": null,
-      "file_ndcg10": 0.0,
-      "latency_ms": 728.18,
+      "file_rank": 1,
+      "symbol_rank": 1,
+      "file_ndcg10": 1.0,
+      "latency_ms": 725.53,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:54.136820+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:30.818592+00:00"
     },
     {
       "id": "h12",
@@ -176,11 +176,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 625.39,
+      "latency_ms": 634.79,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:54.762005+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:31.453714+00:00"
     },
     {
       "id": "h13",
@@ -190,11 +190,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 728.67,
+      "latency_ms": 721.6,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:55.490805+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:32.174894+00:00"
     },
     {
       "id": "h14",
@@ -204,11 +204,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 670.98,
+      "latency_ms": 686.21,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:56.162124+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:32.860982+00:00"
     },
     {
       "id": "h15",
@@ -218,25 +218,25 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 764.15,
+      "latency_ms": 729.37,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:56.926146+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:33.591024+00:00"
     },
     {
       "id": "h16",
       "category": "symbol",
       "query": "dot plot marker genes",
       "arm": "C1_search",
-      "file_rank": 2,
-      "symbol_rank": 4,
-      "file_ndcg10": 0.6309297535714575,
-      "latency_ms": 762.84,
+      "file_rank": 1,
+      "symbol_rank": 2,
+      "file_ndcg10": 1.0,
+      "latency_ms": 813.61,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:57.689381+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:34.404950+00:00"
     },
     {
       "id": "h17",
@@ -246,11 +246,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 776.92,
+      "latency_ms": 831.17,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:58.466187+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:35.236264+00:00"
     },
     {
       "id": "h18",
@@ -260,11 +260,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 729.37,
+      "latency_ms": 707.28,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:59.195620+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:35.943035+00:00"
     },
     {
       "id": "h19",
@@ -274,11 +274,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 705.35,
+      "latency_ms": 709.76,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:30:59.900919+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:36.653307+00:00"
     },
     {
       "id": "h20",
@@ -288,11 +288,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 676.87,
+      "latency_ms": 637.33,
       "tool_calls": 1,
       "error": "",
-      "run_id": "1550313d3453",
-      "timestamp": "2026-11-15T09:31:00.577456+00:00"
+      "run_id": "bb69a5efed4a",
+      "timestamp": "2026-11-15T09:35:37.290754+00:00"
     }
   ]
 }
