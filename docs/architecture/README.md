@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 250 篇 · 分类索引，文件原路径不变
+> 共 251 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -33,6 +33,7 @@
 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](CodeRAG-engineering-plan.md) |
 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](CodeRAG-finetune-survey.md) |
 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](CodeRAG-investigation-plan.md) |
+| CodeRAG 代码入库策略 | --- | [CodeRAG-repo-onboarding.md](CodeRAG-repo-onboarding.md) |
 | CodeRAG A：代码感知 reranker 负结果 | --- | [CodeRAG-reranker-A.md](CodeRAG-reranker-A.md) |
 | Claim–Evidence 图（试点） | claims(claimid, paperid, sentenceid, claimtext, claimtype, createdat) | [claim-evidence.md](../claim-evidence.md) |
 | Claim 试点反例标注 v1（AI 辅助，待人工复核） | --- | [claim-pilot-反例标注-01.md](../claim-pilot-反例标注-01.md) |
