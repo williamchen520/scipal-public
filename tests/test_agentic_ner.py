@@ -37,7 +37,7 @@ class EntityExtractionTests(unittest.TestCase):
         original = agentic._extract_genes_with_ner
         agentic._extract_genes_with_ner = lambda text: calls.append(text) or ["IL6"]
         try:
-            with patch.dict(os.environ, {"SCIPAL_DISABLE_NER": ""}):
+            with patch.dict(os.environ, {"SCIPAL_ENABLE_NER": "1"}, clear=False):
                 entities = agentic.extract_key_entities("interferon signalling")
         finally:
             agentic._extract_genes_with_ner = original
