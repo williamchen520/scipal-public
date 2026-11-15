@@ -149,13 +149,15 @@ QA 依赖外部 LLM（DeepSeek）
 安全审计：阻断
 ```
 
-S4 红队遗留：
+S4 整改：
 
 ```text
-P0  默认 ui_admin 口令仍有效
-P1  旧明文备份
-P1  ParadeDB 对外暴露/弱口令
-P1  corpus 恢复演练
+P0 ui_admin 已轮换
+P0 signed URL 已修
+P1 旧备份已加密
+P1 ParadeDB 本机绑定 + 密码轮换
+P1 corpus 数据恢复演练通过
+P2 TLS/cookie/body limit 仍为风险
 ```
 
 详见 `docs/security/S4-red-team-audit.md`。
@@ -163,8 +165,8 @@ P1  corpus 恢复演练
 结论：
 
 ```text
-不可发布
-先做安全整改，再重新验收
+可进入发布候选
+P2 风险需发布说明
 ```
 
 ## 9. 文件
