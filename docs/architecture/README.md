@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 245 篇 · 分类索引，文件原路径不变
+> 共 246 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -29,6 +29,7 @@
 | CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out | --- | [CodeRAG-C2.md](CodeRAG-C2.md) |
 | CodeRAG C3：检索质量冲刺 | --- | [CodeRAG-C3.md](CodeRAG-C3.md) |
 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](CodeRAG-audit.md) |
+| CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](CodeRAG-investigation-plan.md) |
 | Claim–Evidence 图（试点） | claims(claimid, paperid, sentenceid, claimtext, claimtype, createdat) | [claim-evidence.md](../claim-evidence.md) |
 | Claim 试点反例标注 v1（AI 辅助，待人工复核） | --- | [claim-pilot-反例标注-01.md](../claim-pilot-反例标注-01.md) |
 | Claim 试点在线入库 v1 | --- | [claim-pilot-在线入库-01.md](../claim-pilot-在线入库-01.md) |

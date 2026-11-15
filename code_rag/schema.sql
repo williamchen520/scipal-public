@@ -61,6 +61,23 @@ CREATE TABLE IF NOT EXISTS code_rag.code_units (
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb
 );
 
+CREATE TABLE IF NOT EXISTS code_rag.code_symbols (
+  unit_id text PRIMARY KEY REFERENCES code_rag.code_units(unit_id) ON DELETE CASCADE,
+  library_id text NOT NULL,
+  snapshot_id text NOT NULL,
+  symbol_name text NOT NULL,
+  normalized_name text NOT NULL,
+  path text NOT NULL,
+  unit_type text NOT NULL DEFAULT 'code',
+  start_line integer NOT NULL DEFAULT 0,
+  end_line integer NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS code_symbols_lookup
+  ON code_rag.code_symbols (library_id, snapshot_id, normalized_name);
+CREATE INDEX IF NOT EXISTS code_symbols_trgm
+  ON code_rag.code_symbols USING GIN (normalized_name gin_trgm_ops);
+
 CREATE TABLE IF NOT EXISTS code_rag.code_edges (
   src_unit_id text NOT NULL,
   dst_unit_id text NOT NULL,
