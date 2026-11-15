@@ -1,0 +1,115 @@
+# CodeRAG W0：CoIR 基线
+
+> 日期：2026-11-15  
+> 状态：完成 200 query 子集；不是官方全量分数  
+> 结论：BM25 在该子集 nDCG@10 0.8796；0.85 不是 universal 门槛
+
+---
+
+## 1. 数据
+
+```text
+CoIR / CodeSearchNet-python
+license: CoIR Apache-2.0
+queries: 280,652
+corpus: 280,310
+test qrels: 14,918
+```
+
+本次：
+
+```text
+200 条 test query
+280,310 全量 corpus
+seed 17
+```
+
+不是官方全量 14,918 条分数。
+
+## 2. 结果
+
+| 指标 | 值 |
+|---|---|
+| nDCG@10 | 0.8796 |
+| MRR@10 | 0.8571 |
+| Recall@100 | 0.9700 |
+
+BM25：
+
+```text
+k1=1.5, b=0.75
+```
+
+## 3. 子集效应
+
+同一脚本用 20k 随机 corpus：
+
+```text
+nDCG@10 0.9507
+MRR@10  0.9425
+```
+
+说明：
+
+```text
+小 corpus 会虚高
+必须用全量 corpus 或固定 hard negatives
+```
+
+## 4. 这组数字怎么用
+
+```text
+可以：作为 W0 BM25 baseline
+不可以：当 CoIR 官方全量分数
+不可以：和 codeRAG 本地 PR 0.35 横比
+```
+
+任务不同：
+
+```text
+CoIR/CodeSearchNet-python：自然语言 -> 函数
+本地 PR body：开发任务 -> 仓库文件
+```
+
+## 5. 对 0.85 的意义
+
+```text
+BM25 在这个函数级子集已经 0.8796
+本地真实 PR 只有 0.35
+```
+
+所以：
+
+```text
+0.85 不是通用标准
+任务/数据集不同，数值不可比
+```
+
+## 6. 下一步
+
+```text
+1. 跑官方 14,918 test（或明确采样方案）
+2. 接入 codeRAG 检索器做同 corpus A/B
+3. 本地 per-library 用 nDCG/MRR/Recall，而不是 file@1
+4. 固定 split
+```
+
+## 7. 复现
+
+```text
+pip install datasets==5.2.0
+HF_HOME=G:/hf_cache python -m eval.code_rag_stack.coir_subset --corpus 300000
+```
+
+## 8. 文件
+
+```text
+eval/code_rag_stack/coir_subset.py
+eval/code_rag_stack/coir_csn_python_fullcorpus.json
+eval/code_rag_stack/coir_csn_python_subset.json
+```
+
+## 9. 参考
+
+- [CoIR](https://github.com/CoIR-team/coir)
+- [CodeSearchNet](https://arxiv.org/abs/1909.09436)
