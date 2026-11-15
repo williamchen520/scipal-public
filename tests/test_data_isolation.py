@@ -16,7 +16,7 @@ class ConnectionSplitTests(unittest.TestCase):
             "SCIPAL_PG_CORPUS_DSN": "postgresql://corpus",
             "SCIPAL_PG_DSN": "postgresql://core",
         }
-        with mock.patch.dict(os.environ, env, clear=False):
+        with mock.patch.dict(os.environ, env, clear=True):
             with mock.patch.object(pg_pool, "pg_connection", side_effect=lambda dsn: dsn):
                 self.assertEqual(pg_pool.core_connection(), "postgresql://core")
                 self.assertEqual(pg_pool.corpus_connection(), "postgresql://corpus")
@@ -29,7 +29,7 @@ class ConnectionSplitTests(unittest.TestCase):
             "SCIPAL_PG_ADMIN_DSN": "postgresql://core",
             "SCIPAL_PG_TENANT_WRITE_DSN": "postgresql://core",
         }
-        with mock.patch.dict(os.environ, env, clear=False):
+        with mock.patch.dict(os.environ, env, clear=True):
             with mock.patch.object(pg_pool, "pg_connection", side_effect=lambda dsn: dsn):
                 self.assertEqual(pg_pool.admin_connection(), "postgresql://core")
                 self.assertEqual(pg_pool.tenant_write_connection(), "postgresql://core")
@@ -47,11 +47,11 @@ class ConnectionSplitTests(unittest.TestCase):
             def execute(self, *args, **kwargs):
                 return self
 
-        with mock.patch.dict(os.environ, env, clear=False):
+        with mock.patch.dict(os.environ, env, clear=True):
             with mock.patch.object(pg_pool, "pg_connection", side_effect=lambda dsn: FakeConn(dsn)):
                 self.assertEqual(pg_pool.auth_connection().dsn, "postgresql://auth")
         env.pop("SCIPAL_AUTH_DSN")
-        with mock.patch.dict(os.environ, env, clear=False):
+        with mock.patch.dict(os.environ, env, clear=True):
             with mock.patch.object(pg_pool, "pg_connection", side_effect=lambda dsn: FakeConn(dsn)):
                 self.assertEqual(pg_pool.auth_connection().dsn, "postgresql://core")
 
@@ -62,7 +62,7 @@ class ConnectionSplitTests(unittest.TestCase):
             "SCIPAL_PG_INGEST_DSN": "postgresql://corpus",
             "SCIPAL_PG_OWNER_DSN": "postgresql://corpus",
         }
-        with mock.patch.dict(os.environ, env, clear=False):
+        with mock.patch.dict(os.environ, env, clear=True):
             with mock.patch.object(pg_pool, "pg_connection", side_effect=lambda dsn: dsn):
                 self.assertEqual(pg_pool.ingest_connection(), "postgresql://corpus")
                 self.assertEqual(pg_pool.owner_connection(), "postgresql://corpus")

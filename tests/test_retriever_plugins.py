@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import os
+import sqlite3
 import unittest
 from pathlib import Path
 
@@ -27,7 +28,23 @@ class _FakeHybridSearcher:
         }
 
 
-@unittest.skipUnless(os.environ.get("SCIPAL_PG_DSN"), "retriever plugins require PostgreSQL corpus")
+def _sqlite_fts_available() -> bool:
+    path = Path(os.environ.get("SCIPAL_DB", "data/research.db"))
+    if not path.exists():
+        return False
+    conn = sqlite3.connect(path)
+    try:
+        return bool(conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='paragraphs_fts'"
+        ).fetchone())
+    finally:
+        conn.close()
+
+
+@unittest.skipUnless(
+    os.environ.get("SCIPAL_PG_DSN") and _sqlite_fts_available(),
+    "BM25 plugin requires the legacy SQLite FTS index",
+)
 class RetrieverPluginTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
