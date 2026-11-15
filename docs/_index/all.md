@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 625 篇 · 2026-11-12
+> 共 626 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -151,6 +151,7 @@
 | 架构规范 | CodeRAG 真实 PR query 基线 | --- | [CodeRAG-real-pr-baseline.md](../architecture/CodeRAG-real-pr-baseline.md) |
 | 架构规范 | CodeRAG 代码入库策略 | --- | [CodeRAG-repo-onboarding.md](../architecture/CodeRAG-repo-onboarding.md) |
 | 架构规范 | CodeRAG A：代码感知 reranker 负结果 | --- | [CodeRAG-reranker-A.md](../architecture/CodeRAG-reranker-A.md) |
+| 架构规范 | CodeRAG 搜索引擎与索引加速调查报告 | --- | [CodeRAG-search-engine-tradeoffs.md](../architecture/CodeRAG-search-engine-tradeoffs.md) |
 | 废弃历史 | 文档归档 | 这里是历史工单、阶段验收、旧计划与旧设计。 | [README.md](../archive/README.md) |
 | 废弃历史 | DSH × SciPal · MCP 通路验证（阶段零 A） | --- | [DSH-MCP通路验证.md](../archive/old_design/DSH-MCP通路验证.md) |
 | 废弃历史 | DSH 定时文献监测（示例） | 在 DSH 中调用： | [DSH-定时监测任务.md](../archive/old_design/DSH-定时监测任务.md) |
