@@ -230,9 +230,9 @@ G:/models/bge-small-zh-v1.5
 模型名 + 维度版本化
 ```
 
-### P1-3 没有增量索引（C1 同 snapshot 增量）
+### P1-3 没有增量索引（C1/C2 已增量）
 
-`ingest` 每次全 repo 重解析，最后一次性 commit：
+C2 已加跨 snapshot 复用；同一 snapshot 仍按 content_hash 跳过。原问题：
 
 ```text
 大 repo 长事务
@@ -250,13 +250,14 @@ embeddings 需手动重跑 index
 ingest -> index 任务串联
 ```
 
-### P1-4 解析覆盖有限
+### P1-4 解析覆盖有限（C2 加 JS/TS）
 
 ```text
-Python   tree-sitter，最好
-Nextflow 正则块扫描
-R/Rmd    正则
-没有 JS/TS/Go/Java/C++/Rust/Shell/notebook
+Python     tree-sitter
+JS/TS      tree-sitter（C2）
+Nextflow   正则块扫描
+R/Rmd      正则
+仍没有 Go/Java/C++/Rust/Shell/notebook
 ```
 
 Python 调用解析 README 记录：
@@ -282,7 +283,7 @@ trace/context 的调用图不完整
 不要假装完整调用图
 ```
 
-### P1-5 trace 全量加载边
+### P1-5 trace 全量加载边（C2 已限制）
 
 ```text
 SELECT * FROM code_edges WHERE library_id=%s
@@ -298,7 +299,7 @@ SQL 递归/邻接查询
 限制每跳边数
 ```
 
-### P1-6 代码密钥与许可证
+### P1-6 代码密钥与许可证（C2 已加扫描）
 
 `code_files` 有 `is_generated/is_vendored`，但 ingest 从不设置；  
 `code_sources.license` 为空；没有 secret scan。
@@ -319,7 +320,7 @@ ingest 前 secret scan
 license 必填/可审计
 ```
 
-### P1-7 评估太小
+### P1-7 评估太小（C2 20 条 held-out）
 
 ```text
 10 条查询
