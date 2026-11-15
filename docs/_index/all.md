@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 629 篇 · 2026-11-12
+> 共 630 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -143,6 +143,7 @@
 | 架构规范 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](../architecture/CodeRAG-engineering-plan.md) |
 | 测试报告 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
 | 架构规范 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](../architecture/CodeRAG-finetune-survey.md) |
+| 架构规范 | CodeRAG Graph Coverage（W2） | --- | [CodeRAG-graph-coverage.md](../architecture/CodeRAG-graph-coverage.md) |
 | 架构规范 | CodeRAG Hybrid：BM25 + codeRAG | --- | [CodeRAG-hybrid.md](../architecture/CodeRAG-hybrid.md) |
 | 架构规范 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](../architecture/CodeRAG-investigation-plan.md) |
 | 测试报告 | 方案 1 评估：代码领域训练 + 代码感知模型 | --- | [CodeRAG-option1-evaluation.md](../architecture/CodeRAG-option1-evaluation.md) |
