@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 230 篇 · 分类索引，文件原路径不变
+> 共 231 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -45,6 +45,7 @@
 | S1.6 召回决策报告 | --- | [S1-decision.md](../experiments/S1-decision.md) |
 | S1.5 失败分类 | --- | [S1-failure-taxonomy.md](../experiments/S1-failure-taxonomy.md) |
 | S1.3 生产内部集基线 | --- | [S1-internal-baseline.md](../experiments/S1-internal-baseline.md) |
+| S1 评测标签与 Gold Sentence 对齐审计 | --- | [S1-label-audit.md](../experiments/S1-label-audit.md) |
 | S1.0 召回路径盘点 | --- | [S1-path-map.md](../experiments/S1-path-map.md) |
 | S1.2 公共集基线 | --- | [S1-public-baseline.md](../experiments/S1-public-baseline.md) |
 | S1.1 内部问题集 | --- | [S1-question-set.md](../experiments/S1-question-set.md) |
