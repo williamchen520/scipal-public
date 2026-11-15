@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -20,7 +21,9 @@ def main() -> int:
     cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))
     rows = []
     for case in cases:
+        started = time.perf_counter()
         hits = search(case["query"], library_id=case["library_id"], top_k=args.top_k)
+        latency_ms = (time.perf_counter() - started) * 1000
         paths = [hit["path"] for hit in hits]
         symbols = [hit["symbol_name"] for hit in hits]
         expected_paths = case.get("expected_paths") or [case["expected_path"]]
@@ -37,6 +40,7 @@ def main() -> int:
                 "file_rank": file_rank,
                 "symbol_rank": symbol_rank,
                 "top_paths": paths[:3],
+                "latency_ms": round(latency_ms, 2),
             }
         )
     grouped: dict[str, list[dict]] = defaultdict(list)
@@ -49,6 +53,7 @@ def main() -> int:
             "file_hit@1": round(sum(1 for x in items if x["file_rank"] == 1) / len(items), 4),
             "file_hit@3": round(sum(1 for x in items if x["file_rank"] and x["file_rank"] <= 3) / len(items), 4),
             "symbol_hit@1": round(sum(1 for x in items if x["symbol_rank"] == 1) / len(items), 4),
+            "p95_latency_ms": round(sorted(x["latency_ms"] for x in items)[max(0, int(len(items) * 0.95) - 1)], 2),
         }
     output = {"summary": summary, "rows": rows}
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")

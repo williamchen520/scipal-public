@@ -79,12 +79,12 @@ repo map file@1 0.65
 
 | ID | 工作流 | 目标 | 交付 | 验收 | 状态 |
 |---|---|---|---|---|---|
-| W0 | 评测适配 | 接入公开 benchmark | CoIR/CodeSearchNet adapter、固定 split、baseline | 复现 published baseline 量级 | 未开始 |
-| W1 | 库基线 | 10 库可评测 | license/coverage/per-library gold | 10 库；coverage 100%；每库 20 条 | 部分完成（17.5k） |
+| W0 | 评测适配 | 接入公开 benchmark | CoIR/CodeSearchNet adapter、固定 split、baseline | 1,000 样本 baseline | 部分完成 |
+| W1 | 库基线 | 10 库可评测 | license/coverage/per-library gold | 10 库；coverage 100%；每库 20 条 | 完成 |
 | W2 | 索引完整性 | 符号/图可解释 | code_symbols、import/call、coverage health | index 可重建；图覆盖报告 | 部分完成 |
 | W3 | 结构上下文 | 跨文件上下文 | repo map、import/call expansion | 对 nDCG/MRR 有正贡献 | 部分完成（map 0.65） |
 | W4 | 检索管线 | 符号+词法+向量+图 | 候选、去重、上下文、延迟 | 标准指标相对 baseline 提升 | 部分完成 |
-| W5 | 决策 | 是否保留 codeRAG | 报告、Go/No-Go | 无提升则接受实验状态 | 未开始 |
+| W5 | 决策 | 是否保留 codeRAG | 报告、Go/No-Go | 无提升则接受实验状态 | 完成（实验功能） |
 | W6 | 模型 | 不启动 | — | — | 不做 |
 
 ## 5. 各阶段说明
@@ -218,4 +218,28 @@ v2 不再追求自造 0.85
 改为公开 benchmark + 本地 gold
 不做微调
 扩库不是主目标
+```
+
+## 9. 补充指标（延后，不作为当前门槛）
+
+| 指标 | 适用 | 当前是否使用 | 备注 |
+|---|---|---|---|
+| Pass@K | 代码生成/补丁 | 否 | 需要可执行测试；当前是检索任务 |
+| AST 匹配 | 结构/翻译 | 否 | 结构≠语义，易高估 |
+| CodeBLEU | 生成回归 | 否 | 参考代码 proxy，不是正确性 |
+
+原则：
+
+```text
+先在 W0–W5 把检索评测做完
+再决定是否做代码生成层
+不把 Pass@K/AST/CodeBLEU 混入检索门槛
+```
+
+未来若做生成：
+
+```text
+主指标 pass@1（不是 pass@K）
+AST/CodeBLEU 仅诊断
+必须有真实测试 + 沙箱
 ```

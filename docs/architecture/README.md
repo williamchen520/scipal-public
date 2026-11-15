@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 261 篇 · 分类索引，文件原路径不变
+> 共 262 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -33,6 +33,7 @@
 | CodeRAG Python 手工 held-out | --- | [CodeRAG-Python-manual.md](CodeRAG-Python-manual.md) |
 | CodeRAG S1 基线：10 库 / 100 条 per-library | --- | [CodeRAG-S1-baseline.md](CodeRAG-S1-baseline.md) |
 | CodeRAG W0：CoIR 基线 | --- | [CodeRAG-W0-coir-baseline.md](CodeRAG-W0-coir-baseline.md) |
+| CodeRAG W0–W5 收口状态 | --- | [CodeRAG-W5-status.md](CodeRAG-W5-status.md) |
 | CodeRAG 检索算法对比 | --- | [CodeRAG-algorithms.md](CodeRAG-algorithms.md) |
 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](CodeRAG-audit.md) |
 | CodeRAG 工程计划表 v2 | --- | [CodeRAG-engineering-plan-v2.md](CodeRAG-engineering-plan-v2.md) |
