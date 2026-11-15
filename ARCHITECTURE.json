@@ -2319,6 +2319,14 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/code/libraries/<library_id>/map",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "code_libraries.repomap",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/code/libraries/<library_id>/trace",
         "methods": [
           "GET"

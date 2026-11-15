@@ -14,6 +14,7 @@ import psycopg
 from flask import Flask, jsonify, request
 
 from code_rag.authz import authorize_library
+from code_rag.repomap import build_repomap
 from code_rag.service import health
 from code_rag.trace import trace
 
@@ -94,6 +95,19 @@ def create_app() -> Flask:
                 snapshot_id=str(body.get("snapshot_id") or ""),
             )
             return jsonify({"query": query, "library_id": library_id, "hits": hits})
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)}), 503
+
+    @app.get("/libraries/<library_id>/map")
+    def map_route(library_id: str):
+        try:
+            result = build_repomap(
+                library_id=library_id,
+                snapshot_id=str(request.args.get("snapshot_id") or ""),
+                max_tokens=max(200, min(int(request.args.get("max_tokens") or 2000), 20000)),
+                dsn=_dsn(),
+            )
+            return jsonify(result)
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)}), 503
 

@@ -100,6 +100,19 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blue
             },
         )
 
+    @bp.get("/api/code/libraries/<library_id>/map")
+    def repomap(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        params = urllib.parse.urlencode(
+            {
+                "snapshot_id": request.args.get("snapshot_id") or "",
+                "max_tokens": request.args.get("max_tokens") or 2000,
+            }
+        )
+        return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/map?{params}")
+
     @bp.get("/api/code/libraries/<library_id>/trace")
     def trace(library_id: str):
         _, error = _library(library_id)

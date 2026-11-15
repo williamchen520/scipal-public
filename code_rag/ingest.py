@@ -23,6 +23,7 @@ from code_rag.parsers import (
     parse_typescript,
 )
 from code_rag.source_meta import detect_license, is_generated, is_vendored, scan_secrets
+from code_rag.symbols import normalize_symbol
 
 
 def stable(prefix: str, *parts: str) -> str:
@@ -87,6 +88,30 @@ def files_for(repo: Path, language: str, limit: int) -> list[Path]:
     return result
 
 
+
+def record_symbol(
+    conn,
+    *,
+    unit_id: str,
+    library_id: str,
+    snapshot_id: str,
+    symbol_name: str,
+    path: str,
+    unit_type: str,
+    start_line: int,
+    end_line: int,
+) -> None:
+    conn.execute(
+        "INSERT INTO code_rag.code_symbols "
+        "(unit_id,library_id,snapshot_id,symbol_name,normalized_name,path,unit_type,"
+        "start_line,end_line) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+        "ON CONFLICT (unit_id) DO UPDATE SET normalized_name=EXCLUDED.normalized_name",
+        (
+            unit_id, library_id, snapshot_id, symbol_name,
+            normalize_symbol(symbol_name), path, unit_type, start_line, end_line,
+        ),
+    )
+
 def copy_unchanged_file(
     conn,
     *,
@@ -125,6 +150,11 @@ def copy_unchanged_file(
             "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (unit_id) DO NOTHING",
             (new_id, snapshot_id, library_id, new_file_id, row[1], row[2], row[3],
              row[4], row[5], parent),
+        )
+        record_symbol(
+            conn, unit_id=new_id, library_id=library_id, snapshot_id=snapshot_id,
+            symbol_name=row[1], path=rel, unit_type=row[2],
+            start_line=row[4], end_line=row[5],
         )
     if id_map:
         old_ids = list(id_map)
@@ -365,6 +395,17 @@ def main() -> int:
                         unit.end_line,
                         unit_ids.get(unit.parent_unit_id, unit.parent_unit_id),
                     ),
+                )
+                record_symbol(
+                    conn,
+                    unit_id=unit_ids[unit.unit_id],
+                    library_id=args.library_id,
+                    snapshot_id=snapshot_id,
+                    symbol_name=unit.symbol_name,
+                    path=rel,
+                    unit_type=unit.unit_type,
+                    start_line=unit.start_line,
+                    end_line=unit.end_line,
                 )
                 total_units += 1
             for edge in edges:
