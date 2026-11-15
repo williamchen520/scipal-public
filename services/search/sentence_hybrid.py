@@ -38,6 +38,8 @@ class SentenceHybridRetriever:
         context_policy: Optional[WindowPolicy] = None,
         expand_queries: Optional[bool] = None,
         max_query_variants: int = 3,
+        section_routing: Optional[bool] = None,
+        section_boost: float = 0.0015,
     ) -> None:
         from sentence_transformers import SentenceTransformer
 
@@ -59,6 +61,12 @@ class SentenceHybridRetriever:
         self.expand_queries = bool(expand_queries)
         self.max_query_variants = max(1, int(max_query_variants))
         self.query_expander = None
+        if section_routing is None:
+            section_routing = os.environ.get(
+                "SCIPAL_SECTION_ROUTING", "0"
+            ).strip().lower() in {"1", "true", "on", "yes"}
+        self.section_routing = bool(section_routing)
+        self.section_boost = float(section_boost)
         if self.expand_queries:
             from services.search.query_expander import QueryExpander
 
@@ -80,22 +88,60 @@ class SentenceHybridRetriever:
                 break
         return out
 
+    @staticmethod
+    def _route_terms(query: str) -> List[str]:
+        q = (query or "").lower()
+        dataset_cues = (
+            "dataset", "data ", "sample", "cohort", "participant", "patient",
+            "mouse model", "cell line", "serum panel", "trial", "assay",
+        )
+        limitation_cues = (
+            "limitation", "conflict", "contradict", "concern", "difficult",
+            "risk", "safety", "why ", "unclear", "discrepan",
+        )
+        method_cues = (
+            "method", "statistical", "workflow", "staining", "culture",
+            "immunoblot", "microscopy",
+        )
+        if any(cue in q for cue in limitation_cues):
+            return ["discussion", "limitation", "conclusion"]
+        if any(cue in q for cue in dataset_cues):
+            return ["method", "materials", "data", "participant", "patient", "sample"]
+        if any(cue in q for cue in method_cues):
+            return ["method", "materials"]
+        return []
+
     def _pg(self):
         from services.db.pg_pool import corpus_connection
 
         return corpus_connection()
 
     @staticmethod
-    def _lexical_rows(pg, query: str, limit: int) -> List[Dict[str, Any]]:
+    def _lexical_rows(
+        pg, query: str, limit: int, section_terms: Optional[List[str]] = None
+    ) -> List[Dict[str, Any]]:
         ts_query = _ts_query(query)
         if not ts_query:
             return []
+        where = "s.search_vector @@ to_tsquery('english', %s)"
+        params: List[Any] = [ts_query]
+        if section_terms:
+            clause = " OR ".join(
+                "(p.section_level1 ILIKE %s OR p.section_level2 ILIKE %s)"
+                for _ in section_terms
+            )
+            where += f" AND ({clause})"
+            for term in section_terms:
+                params.extend([f"%{term}%", f"%{term}%"])
+        params.append(limit)
         rows = pg.execute(
-            "SELECT sentence_id, para_id, paper_id, text, sequence, "
-            "ts_rank(search_vector, to_tsquery('english', %s)) AS rank "
-            "FROM sentences WHERE search_vector @@ to_tsquery('english', %s) "
-            "ORDER BY rank DESC, sentence_id LIMIT %s",
-            (ts_query, ts_query, limit),
+            "SELECT s.sentence_id, s.para_id, s.paper_id, s.text, s.sequence, "
+            "p.section_level1 AS section_l1, p.section_level2 AS section_l2, "
+            "ts_rank(s.search_vector, to_tsquery('english', %s)) AS rank "
+            "FROM sentences s JOIN paragraphs p ON p.para_id=s.para_id "
+            f"WHERE {where} "
+            "ORDER BY rank DESC, s.sentence_id LIMIT %s",
+            (ts_query, *params),
         ).fetchall()
         return [dict(row) for row in rows]
 
@@ -107,8 +153,10 @@ class SentenceHybridRetriever:
         if not ids:
             return {}
         rows = pg.execute(
-            "SELECT sentence_id, para_id, paper_id, section_id, text, sequence "
-            "FROM sentences WHERE para_id = ANY(%s) ORDER BY para_id, sequence",
+            "SELECT s.sentence_id, s.para_id, s.paper_id, s.section_id, s.text, "
+            "s.sequence, p.section_level1 AS section_l1, p.section_level2 AS section_l2 "
+            "FROM sentences s JOIN paragraphs p ON p.para_id=s.para_id "
+            "WHERE s.para_id = ANY(%s) ORDER BY s.para_id, s.sequence",
             (ids,),
         ).fetchall()
         grouped: Dict[str, List[Dict[str, Any]]] = {}
@@ -121,9 +169,11 @@ class SentenceHybridRetriever:
         embeddings = self.model.encode(variants, normalize_embeddings=True)
         paragraph_hits = []
         paragraph_rank: Dict[str, int] = {}
+        section_hits = []
         lexical = []
         lexical_seen = set()
         lexical_rank: Dict[str, int] = {}
+        route_terms = self._route_terms(query) if self.section_routing else []
 
         pg = self._pg()
         try:
@@ -135,6 +185,26 @@ class SentenceHybridRetriever:
                         paragraph_hits.append(hit)
                 for rank, row in enumerate(
                     self._lexical_rows(pg, variant, self.sentence_top_k), start=1
+                ):
+                    if row["sentence_id"] not in lexical_seen:
+                        lexical_seen.add(row["sentence_id"])
+                        lexical.append(row)
+                    lexical_rank[row["sentence_id"]] = min(
+                        lexical_rank.get(row["sentence_id"], rank), rank
+                    )
+            if route_terms:
+                for hit in self.vector.search(
+                    embeddings[0], top_k=self.paragraph_top_k, section_terms=route_terms
+                ):
+                    if hit.para_id not in paragraph_rank:
+                        paragraph_rank[hit.para_id] = len(paragraph_rank)
+                        paragraph_hits.append(hit)
+                        section_hits.append(hit)
+                for rank, row in enumerate(
+                    self._lexical_rows(
+                        pg, query, self.sentence_top_k, section_terms=route_terms
+                    ),
+                    start=1,
                 ):
                     if row["sentence_id"] not in lexical_seen:
                         lexical_seen.add(row["sentence_id"])
@@ -160,7 +230,14 @@ class SentenceHybridRetriever:
             lex = self.lexical_weight / (60 + lexical_rank[sentence_id]) if sentence_id in lexical_rank else 0.0
             prior_rank = paragraph_rank.get(row["para_id"])
             prior = self.paragraph_weight / (60 + prior_rank) if prior_rank is not None else 0.0
-            scored.append((lex + prior, row, lex, prior, prior_rank))
+            section_bonus = 0.0
+            if route_terms:
+                section_text = (
+                    f"{row.get('section_l1') or ''} {row.get('section_l2') or ''}"
+                ).lower()
+                if any(term in section_text for term in route_terms):
+                    section_bonus = self.section_boost
+            scored.append((lex + prior + section_bonus, row, lex, prior, prior_rank))
         scored.sort(key=lambda item: (-item[0], item[1]["sentence_id"]))
 
         # Keep a few sentences from each top paragraph in the rerank pool.
@@ -169,7 +246,7 @@ class SentenceHybridRetriever:
         meta_by_id = {row["sentence_id"]: (score, row, lex, prior, prior_rank) for score, row, lex, prior, prior_rank in scored}
         pool = []
         chosen = set()
-        for hit in paragraph_hits[:15]:
+        for hit in (section_hits + paragraph_hits)[:15]:
             rows = sorted(by_paragraph.get(hit.para_id, []), key=lambda row: row.get("sequence") or 0)
             if not rows:
                 continue
