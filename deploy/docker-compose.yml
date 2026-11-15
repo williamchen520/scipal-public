@@ -44,6 +44,7 @@ services:
       SCIPAL_INTERNAL_TOKEN: "${SCIPAL_INTERNAL_TOKEN:?SCIPAL_INTERNAL_TOKEN is required}"
       SCIPAL_CODE_EMBED_MODEL: "/code-models/bge-small-zh-v1.5"
       SCIPAL_CODE_DEVICE: "cpu"
+      SCIPAL_CODE_WORKSPACE_REQUIRED: "1"
     volumes:
       - ../models:/code-models:ro
     expose:
