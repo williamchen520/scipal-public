@@ -94,6 +94,25 @@ W0 扩到 1000/全量 test 需要 Postgres FTS / ParadeDB / Lucene
 
 当前可信基线仍是 200 条全量 corpus。
 
+### Postgres FTS 尝试（也失败）
+
+```text
+280k corpus 载入 + GIN 索引：可行
+AND 8 词：20 条 query 全部空结果
+OR 32 词：约 12s/query
+1000 条 -> 数小时，不可接受
+```
+
+结论：
+
+```text
+不是 PostgreSQL 不行
+是当前 query 构造/评估器不适合长代码 query
+需要 ParadeDB BM25 / Lucene / 专用 IR
+```
+
+临时表已删除，未写入产品数据。
+
 ## 6. 对 0.85 的意义
 
 ```text
