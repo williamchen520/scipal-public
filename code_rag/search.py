@@ -12,6 +12,7 @@ import psycopg
 from sentence_transformers import SentenceTransformer
 
 from code_rag.ranking import path_weight
+from code_rag.symbols import normalize_symbol
 
 MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", r"G:/models/bge-small-zh-v1.5")
 QUERY_ALIASES = (
@@ -119,6 +120,21 @@ def search(
             """,
             (library_id, snapshot_id, snapshot_id, query, query, query, query, query, query),
         ).fetchall()
+        symbol_norm = normalize_symbol(query)
+        symbol_exact = []
+        symbol_prefix = []
+        if symbol_norm:
+            symbol_exact = conn.execute(
+                "SELECT unit_id FROM code_rag.code_symbols "
+                "WHERE library_id=%s AND snapshot_id=%s AND normalized_name=%s LIMIT 20",
+                (library_id, snapshot_id, symbol_norm),
+            ).fetchall()
+            symbol_prefix = conn.execute(
+                "SELECT unit_id FROM code_rag.code_symbols "
+                "WHERE library_id=%s AND snapshot_id=%s AND normalized_name LIKE %s "
+                "AND normalized_name <> %s LIMIT 50",
+                (library_id, snapshot_id, f"{symbol_norm}%", symbol_norm),
+            ).fetchall()
         exact = conn.execute(
             """
             SELECT unit_id FROM code_rag.code_units
@@ -160,6 +176,10 @@ def search(
             scores[unit_id] = scores.get(unit_id, 0.0) + 1.0 / (60 + rank)
         for unit_id, in exact:
             scores[unit_id] = scores.get(unit_id, 0.0) + 8.0 / 61
+        for unit_id, in symbol_exact:
+            scores[unit_id] = scores.get(unit_id, 0.0) + 12.0
+        for unit_id, in symbol_prefix:
+            scores[unit_id] = scores.get(unit_id, 0.0) + 4.0
         query_norm = expanded.strip().lower().replace(" ", "_")
         generic = {"read", "write", "get", "set", "run", "main", "test", "load", "save", "plot"}
         for unit_id, symbol in symbol_rows:
