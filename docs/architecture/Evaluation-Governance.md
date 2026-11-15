@@ -218,3 +218,22 @@ threshold 在结果之后新增的 eval
 - `PG-only迁移工作报告.md`
 - `CodeRAG-0.85-origin.md`
 - `CodeRAG-production-finetune-review.md`
+
+## 8. 可执行检查
+
+```text
+python -m eval.eval_spec eval/specs/<spec>.json --write-hash <hash-file>
+```
+
+缺 baseline / external_anchor / heldout / reviewer 会返回：
+
+```text
+EVAL_SPEC_INVALID ...
+```
+
+示例：
+
+```text
+eval/specs/coderag-bm25-map-holdout.json
+sha256 da611a8b...
+```
