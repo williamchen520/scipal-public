@@ -324,3 +324,14 @@ P95 385.9ms
 
 旧 525/2249 是外部依赖导致的假缺口。  
 W2 完成。
+
+## 19. W0 官方全量（ES BM25）
+
+```text
+Elasticsearch 8.15 / _msearch batch=200
+14,918 query
+90.0s
+nDCG@10 0.7757 / MRR 0.7580 / Recall@100 0.9053
+```
+
+W0 完成。ParadeDB 全量失败是执行路径问题。
