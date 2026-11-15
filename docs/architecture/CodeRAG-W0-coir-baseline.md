@@ -249,3 +249,32 @@ term_cap 不能救全量
 ParadeDB 对该 query 分布仍过慢
 需要换引擎或接受 1,000 样本
 ```
+
+## 14. Elasticsearch BM25 官方全量
+
+```text
+Elasticsearch 8.15
+280,310 corpus
+14,918 query
+_msearch batch=200
+load 22.4s
+query 90.0s
+```
+
+结果：
+
+```text
+nDCG@10    0.7757
+MRR@10     0.7580
+Recall@100 0.9053
+```
+
+结论：
+
+```text
+官方全量完成
+1.5h 约束满足
+W0 收口
+```
+
+之前 ParadeDB 全量失败是 per-query 执行路径问题，不是 BM25 本身。
