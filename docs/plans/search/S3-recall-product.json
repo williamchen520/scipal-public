@@ -2,7 +2,7 @@
   "id": "S3-recall-product",
   "title": "S3 数据质量与产品收口",
   "status": "in_progress",
-  "current_phase": "S3.B",
+  "current_phase": "S3.C",
   "updated": "2026-11-15",
   "phases": [
     {
@@ -14,7 +14,8 @@
     {
       "id": "S3.B",
       "title": "data/index quality audit",
-      "status": "next"
+      "status": "done",
+      "result": "index 100%; rerank max_items truncation fixed; v1.1 R@10 0.68->0.84"
     },
     {
       "id": "S3.C",
