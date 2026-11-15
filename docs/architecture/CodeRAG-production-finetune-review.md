@@ -441,3 +441,4 @@ hybrid:     0.686 / 冷启动 22s
 - `CodeRAG-repomap-rerank.md`
 - `CodeRAG-1M-pilot.md`
 - `CodeRAG-search-engine-tradeoffs.md`
+- `Evaluation-Governance.md`
