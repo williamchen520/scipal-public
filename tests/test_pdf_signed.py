@@ -12,10 +12,22 @@ from flask import Flask
 
 from routes.papers_actions import build_papers_actions_blueprint
 from tests.support_sqlite_paper_store import SqlitePaperStore
+import os
+
+os.environ.setdefault("SCIPAL_URL_SECRET", "test-signed-url-secret")
+
 from services.security.signed_url import sign_path, verify_path
 
 
 class SignedUrlTests(unittest.TestCase):
+    def test_requires_secret(self) -> None:
+        from unittest import mock
+
+        from services.security.signed_url import sign_path
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(RuntimeError):
+                sign_path("/api/papers/p1/pdf", 60)
     def test_sign_and_verify(self) -> None:
         url = sign_path("/api/papers/p1/pdf", 60)
         path, _, query = url.partition("?")

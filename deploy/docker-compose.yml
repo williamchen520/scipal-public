@@ -69,7 +69,7 @@ services:
       POSTGRES_DB: scipal_g0
       POSTGRES_PASSWORD: scipal_g0
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - paradedb_g0:/var/lib/postgresql
     healthcheck:
