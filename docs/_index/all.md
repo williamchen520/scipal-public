@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 615 篇 · 2026-11-12
+> 共 616 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -138,6 +138,7 @@
 | 架构规范 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](../architecture/CodeRAG-finetune-survey.md) |
 | 架构规范 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](../architecture/CodeRAG-investigation-plan.md) |
 | 测试报告 | 方案 1 评估：代码领域训练 + 代码感知模型 | --- | [CodeRAG-option1-evaluation.md](../architecture/CodeRAG-option1-evaluation.md) |
+| 架构规范 | CodeRAG PR body 真实 query 基线 | --- | [CodeRAG-pr-body-baseline.md](../architecture/CodeRAG-pr-body-baseline.md) |
 | 架构规范 | CodeRAG 真实 PR query 基线 | --- | [CodeRAG-real-pr-baseline.md](../architecture/CodeRAG-real-pr-baseline.md) |
 | 架构规范 | CodeRAG 代码入库策略 | --- | [CodeRAG-repo-onboarding.md](../architecture/CodeRAG-repo-onboarding.md) |
 | 架构规范 | CodeRAG A：代码感知 reranker 负结果 | --- | [CodeRAG-reranker-A.md](../architecture/CodeRAG-reranker-A.md) |
