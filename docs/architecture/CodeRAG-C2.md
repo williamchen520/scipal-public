@@ -1,8 +1,8 @@
 # CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out
 
 > 日期：2026-11-15  
-> 状态：C2 完成（resolver 覆盖与 s11/s12 仍是已知缺口）  
-> 结论：跨 snapshot 复用、secret/license、JS/TS、snapshot-scoped trace、20 条 held-out 通过
+> 状态：C2 部分完成；检索门槛未过  
+> 结论：跨 snapshot、secret/license、JS/TS、trace 已完成；独立 held-out file@1 0.80，未达 0.85
 
 ---
 
@@ -74,33 +74,53 @@ LIMIT 20000
 seen_edges 去重，避免 O(n^2)
 ```
 
-## 5. 20 条 held-out
+## 5. 检索评估（必须区分开发集与 held-out）
+
+开发集 `e3_20`：
 
 ```text
-cases         20
 file_hit@1    0.90
 file_hit@3    0.95
-file_hit@5    1.00
 symbol_hit@1  0.80
-symbol_hit@5  1.00
 MRR           0.9375
-nDCG@10       0.9531
-P50           704ms
 ```
 
-失败样本：
+这组已经用于错误分析/调权，**不再算 held-out**。
+
+独立 held-out `e3_holdout_20`（只跑一次，未用于调参）：
 
 ```text
-s11 read 10x mtx directory       file rank 4
-s12 read visium spatial data     file rank 2
+file_hit@1    0.80
+file_hit@3    0.85
+file_hit@5    0.85
+symbol_hit@1  0.80
+symbol_hit@5  0.85
+MRR           0.825
+nDCG@10       0.8315
+P50           729ms
 ```
 
-这两个是 readwrite 大类查询，仍是 C3 的检索质量项，不降低门槛。
+门槛：
+
+```text
+file_hit@1 >= 0.85   FAIL (0.80)
+file_hit@3 >= 0.95   FAIL (0.85)
+symbol_hit@1 >= 0.80 PASS
+```
+
+结论：
+
+```text
+C2 检索质量未过门
+不能把开发集 0.90 当 held-out
+```
 
 结果：
 
 ```text
 eval/code_rag_stack/e3_20_result.json
+eval/code_rag_stack/e3_holdout_20.json
+eval/code_rag_stack/e3_holdout_20_result.json
 ```
 
 ## 6. 剩余
