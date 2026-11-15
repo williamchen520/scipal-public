@@ -67,7 +67,7 @@ services:
     image: paradedb/paradedb:latest
     environment:
       POSTGRES_DB: scipal_g0
-      POSTGRES_PASSWORD: scipal_g0
+      POSTGRES_PASSWORD: "${PARADEDB_PASSWORD:?PARADEDB_PASSWORD is required}"
     ports:
       - "127.0.0.1:5434:5432"
     volumes:

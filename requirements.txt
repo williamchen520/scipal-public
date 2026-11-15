@@ -78,3 +78,5 @@ gunicorn>=22.0
 # 3. 不需要 CUDA / GPU，CPU 就能跑 embedding 和 rerank
 # 4. 不需要 Docker / GROBID，Docling 可以独立解析 PDF
 # ============================================================
+
+pysbd==0.3.4
