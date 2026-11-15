@@ -39,7 +39,7 @@ query-aware map  file@1 0.65
 | W2 | 建索引 | 符号/词法/图索引可扩展 | `code_symbols`、trigram、import/call 图 | 内部 import 解析 ≥70%；搜索 p95 <2s | W1 | 2 周 | 部分完成 |
 | W3 | Repo Map | 查询/入口感知的文件选择 | query-aware/entrypoint-aware map | map file@1 ≥0.80 | W2 | 2 周 | 部分完成 |
 | W4 | Hybrid 检索 | 符号+词法+向量+图 | 候选生成、文件级去重、上下文打包 | 跨库 file@1 ≥0.85 / file@3 ≥0.95 | W2/W3 | 3 周 | 部分完成 |
-| W5 | 评测 | 跨库/跨文件可信评估 | per-library held-out、CodeRAG-Bench 子集 | 分层指标 + 回归报告 | W0/W1 | 持续 | 待开始 |
+| W5 | 评测 | 跨库/跨文件可信评估 | per-library held-out、真实 PR 集 | 分层指标 + 回归报告 | W0/W1 | 持续 | 部分完成（PR 0.35） |
 | W6 | 条件性模型 | 只有真实日志才做 | 代码感知 reranker/embedding | 相对 W4 +5 点且 p95 <2s | W4/W5 + 1k 日志 | 另批 | 不启动 |
 
 ---
