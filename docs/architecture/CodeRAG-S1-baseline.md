@@ -103,3 +103,11 @@ eval/code_rag_stack/per_library_eval.py
 eval/code_rag_stack/per_library_10.json
 eval/code_rag_stack/per_library_10_result.json
 ```
+
+## 8. 后续尝试（否决）
+
+```text
+FTS AND/OR 均未提升 Python file@1
+仍为 0.30–0.50
+见 CodeRAG-Python-NL.md
+```
