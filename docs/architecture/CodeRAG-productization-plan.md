@@ -11,7 +11,7 @@
 | ID | 工作 | 验收 | 状态 |
 |---|---|---|---|
 | P0.1 | 接入清单 + 增量命令 | 一条命令完成 ingest→resolve→BM25 sync；可 dry-run | 完成 |
-| P0.2 | 索引健康检查 | active snapshot、units、BM25、图覆盖、过期检测 | 待开始 |
+| P0.2 | 索引健康检查 | active snapshot、units、BM25、图覆盖、过期检测 | 完成 |
 | P0.3 | Zoekt 自动重建 | 新 snapshot 后重建 shard；失败可回滚 | 待开始 |
 | P0.4 | 真实 1M 仓库 | 真实 repo 布局；索引/查询/磁盘报告 | 待开始 |
 | P1.1 | UI 过滤/跳转 | 库/语言/path/symbol、regex、源码行 | 待开始 |
@@ -70,3 +70,17 @@ BOM 兼容
 demo 库已清理。
 
 下一步 P0.2 健康检查。
+
+## 6. P0.2 结果
+
+```text
+scripts/code_health.py
+12 个 active snapshot 全 PASS
+BM25 units 与 code_units 一致
+发现并补齐 2 个 paper 库的 BM25 同步
+internal coverage 0.994–1.0
+```
+
+输出：`eval/code_rag_stack/health.json`
+
+下一步 P0.3 Zoekt 自动重建。
