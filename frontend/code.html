@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>代码检索 · SciPal</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f5f6f8; color: #202124; }
+    header { padding: 18px 24px; background: #fff; border-bottom: 1px solid #e3e5e8; }
+    header a { color: #1a5fb4; text-decoration: none; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 18px; }
+    .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input { padding: 9px 11px; border: 1px solid #cfd3d8; border-radius: 7px; font: inherit; }
+    #query { flex: 1; min-width: 260px; }
+    button { padding: 9px 16px; border: 0; border-radius: 7px; background: #1a5fb4; color: #fff; cursor: pointer; }
+    .muted { color: #6b7280; font-size: 13px; }
+    .error { color: #b42318; white-space: pre-wrap; }
+    .hit { border-top: 1px solid #eef0f3; padding: 12px 0; }
+    .pill { background: #eef2f8; color: #1a5fb4; border-radius: 99px; padding: 2px 8px; font-size: 12px; }
+    pre { white-space: pre-wrap; background: #f7f8fa; padding: 8px; border-radius: 6px; font-size: 12px; }
+  </style>
+</head>
+<body>
+<header><a href="/index.html">← SciPal</a> <strong>代码检索</strong></header>
+<main>
+  <section class="card">
+    <div class="row">
+      <input id="library" placeholder="library_id，例如 lib_2c5709b07c77" style="min-width:260px">
+      <input id="query" placeholder="例如 normalize total counts per cell">
+      <button id="go">检索</button>
+    </div>
+    <p class="muted">只读代码检索；按 library_id 隔离，返回 symbol / path / lines。</p>
+    <p class="error" id="error"></p>
+  </section>
+  <section class="card"><div id="hits" class="muted">尚未检索。</div></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('go').addEventListener('click', async () => {
+  const library = $('library').value.trim();
+  const query = $('query').value.trim();
+  if (!library || !query) { $('error').textContent = 'library_id 和 query 必填'; return; }
+  $('error').textContent = '';
+  try {
+    const res = await fetch(`/api/code/libraries/${encodeURIComponent(library)}/search`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query, top_k: 10})
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || body.detail || `HTTP ${res.status}`);
+    const hits = body.hits || [];
+    $('hits').innerHTML = hits.length ? hits.map((h) => `
+      <div class="hit">
+        <strong>${esc(h.symbol_name)}</strong> <span class="pill">${esc(h.unit_type)}</span>
+        <div class="muted">${esc(h.path)}:${esc(h.start_line)}-${esc(h.end_line)} · score ${Number(h.score || 0).toFixed(4)}</div>
+        <pre>${esc(h.snippet)}</pre>
+      </div>`).join('') : '无结果';
+  } catch (err) { $('error').textContent = err.message; }
+});
+</script>
+</body>
+</html>

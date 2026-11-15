@@ -7,6 +7,7 @@ Run separately from SciPal:
 from __future__ import annotations
 
 import argparse
+import hmac
 import os
 
 import psycopg
@@ -25,6 +26,16 @@ def _search(*args, **kwargs):
 def create_app() -> Flask:
     app = Flask(__name__)
 
+    @app.before_request
+    def _require_internal_token():
+        expected = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+        if not expected:
+            return None
+        supplied = request.headers.get("X-SCIPAL-Internal-Token", "")
+        if not hmac.compare_digest(expected, supplied):
+            return jsonify({"error": "unauthorized"}), 401
+        return None
+
     def _dsn() -> str:
         return os.environ.get("SCIPAL_CODE_READ_DSN") or os.environ.get("SCIPAL_CODE_DSN", "")
 
@@ -37,8 +48,14 @@ def create_app() -> Flask:
         try:
             result = health()
             with psycopg.connect(_dsn()) as conn:
+                active = conn.execute(
+                    "SELECT snapshot_id FROM code_rag.code_snapshots "
+                    "WHERE library_id=%s AND is_active LIMIT 1",
+                    (library_id,),
+                ).fetchone()
                 result["library"] = {
                     "library_id": library_id,
+                    "active_snapshot": active[0] if active else "",
                     "snapshots": conn.execute(
                         "SELECT count(*) FROM code_rag.code_snapshots WHERE library_id=%s",
                         (library_id,),
