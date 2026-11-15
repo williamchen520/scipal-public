@@ -78,6 +78,22 @@ def build_imports(files: dict[str, FileInfo]) -> dict[str, dict[str, tuple[str, 
     return out
 
 
+
+def resolve_import_target(
+    *, source_path: str, target: str, file_by_module: dict[str, str]
+) -> str | None:
+    name = (target or "").removeprefix("unresolved:").strip()
+    current = module_of(source_path)
+    match = IMPORT_FROM.match(name)
+    if match:
+        raw, _ = match.group(1), match.group(2)
+        module = _relative_module(current, raw) if raw.startswith(".") else raw
+        return file_by_module.get(module)
+    match = IMPORT_PLAIN.match(name)
+    if match:
+        return file_by_module.get(match.group(1))
+    return None
+
 def resolve_target(
     *,
     source_path: str,
@@ -115,8 +131,12 @@ def resolve_target(
                 return candidate, "high"
             if symbol:
                 candidate = symbols_by_path.get(module_path, {}).get(symbol)
-                if candidate:
+                if candidate and len(parts) == 1:
                     return candidate, "medium"
+                if candidate and len(parts) > 1 and class_methods:
+                    method = class_methods.get(candidate, {}).get(tail)
+                    if method:
+                        return method, "high"
         if len(parts) > 1:
             prefix = module + "."
             matches = [
@@ -160,6 +180,15 @@ def load(conn, library_id: str, snapshot_id: str):
 
 def resolve_library(conn, library_id: str, snapshot_id: str = "") -> dict[str, int]:
     files, units = load(conn, library_id, snapshot_id)
+    file_units = {
+        row[0]: row[1]
+        for row in conn.execute(
+            "SELECT f.path,u.unit_id FROM code_rag.code_files f "
+            "JOIN code_rag.code_units u ON u.file_id=f.file_id AND u.unit_type='file' "
+            "WHERE f.library_id=%s AND (%s='' OR f.snapshot_id=%s)",
+            (library_id, snapshot_id, snapshot_id),
+        ).fetchall()
+    }
     symbols_by_path: dict[str, dict[str, str]] = {}
     for unit in units:
         symbols_by_path.setdefault(unit.path, {})[unit.symbol] = unit.unit_id
@@ -171,11 +200,18 @@ def resolve_library(conn, library_id: str, snapshot_id: str = "") -> dict[str, i
         if unit.parent_unit_id in class_ids:
             class_methods.setdefault(unit.parent_unit_id, {})[unit.symbol] = unit.unit_id
     imports = build_imports(files)
+    total = conn.execute(
+        "SELECT count(*) FROM code_rag.code_edges e "
+        "JOIN code_rag.code_units su ON su.unit_id=e.src_unit_id "
+        "WHERE e.library_id=%s AND (%s='' OR su.snapshot_id=%s) AND e.relation='calls'",
+        (library_id, snapshot_id, snapshot_id),
+    ).fetchone()[0]
     rows = conn.execute(
-        "SELECT src_unit_id,dst_unit_id FROM code_rag.code_edges "
-        "WHERE library_id=%s AND (%s='' OR src_unit_id LIKE %s) AND relation='calls' "
-        "AND dst_unit_id LIKE 'unresolved:%%'",
-        (library_id, snapshot_id, "unit_%"),
+        "SELECT src_unit_id,dst_unit_id FROM code_rag.code_edges e "
+        "JOIN code_rag.code_units su ON su.unit_id=e.src_unit_id "
+        "WHERE e.library_id=%s AND (%s='' OR su.snapshot_id=%s) AND e.relation='calls' "
+        "AND e.dst_unit_id LIKE 'unresolved:%%'",
+        (library_id, snapshot_id, snapshot_id),
     ).fetchall()
     path_by_unit = {unit.unit_id: unit.path for unit in units}
     resolved = 0
@@ -208,7 +244,42 @@ def resolve_library(conn, library_id: str, snapshot_id: str = "") -> dict[str, i
             (src, unit_id, library_id, confidence),
         )
         resolved += 1
-    return {"candidates": len(rows), "resolved": resolved, "unresolved": len(rows) - resolved}
+    import_rows = conn.execute(
+        "SELECT e.src_unit_id,e.dst_unit_id,u.path FROM code_rag.code_edges e "
+        "JOIN code_rag.code_units su ON su.unit_id=e.src_unit_id "
+        "JOIN code_rag.code_files u ON u.file_id=su.file_id "
+        "WHERE e.library_id=%s AND (%s='' OR su.snapshot_id=%s) "
+        "AND e.relation='imports' AND e.dst_unit_id LIKE 'unresolved:%%'",
+        (library_id, snapshot_id, snapshot_id),
+    ).fetchall()
+    imports_resolved = 0
+    for src, dst, source_path in import_rows:
+        target_path = resolve_import_target(
+            source_path=source_path, target=dst, file_by_module=file_by_module
+        )
+        target_unit = file_units.get(target_path or "")
+        if not target_path or not target_unit or target_unit == src:
+            continue
+        conn.execute(
+            "DELETE FROM code_rag.code_edges WHERE src_unit_id=%s AND dst_unit_id=%s "
+            "AND relation='imports'",
+            (src, dst),
+        )
+        conn.execute(
+            "INSERT INTO code_rag.code_edges (src_unit_id,dst_unit_id,library_id,relation,source,confidence) "
+            "VALUES (%s,%s,%s,'imports','resolver','high') ON CONFLICT DO NOTHING",
+            (src, target_unit, library_id),
+        )
+        imports_resolved += 1
+    return {
+        "imports": len(import_rows),
+        "imports_resolved": imports_resolved,
+        "calls": total,
+        "candidates": len(rows),
+        "resolved": resolved,
+        "unresolved": len(rows) - resolved,
+        "resolved_ratio": round((total - len(rows) + resolved) / max(total, 1), 4),
+    }
 
 
 def main() -> int:
@@ -222,7 +293,12 @@ def main() -> int:
     with psycopg.connect(args.dsn) as conn:
         result = resolve_library(conn, args.library_id, args.snapshot_id)
         conn.commit()
-    print(f"CODE_RAG_RESOLVE_OK candidates={result['candidates']} resolved={result['resolved']} unresolved={result['unresolved']}")
+    print(
+        f"CODE_RAG_RESOLVE_OK calls={result['calls']} candidates={result['candidates']} "
+        f"resolved={result['resolved']} unresolved={result['unresolved']} "
+        f"imports={result['imports']} imports_resolved={result['imports_resolved']} "
+        f"resolved_ratio={result['resolved_ratio']}"
+    )
     return 0
 
 
