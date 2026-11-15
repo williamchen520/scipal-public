@@ -11,6 +11,8 @@ from typing import Any
 
 import psycopg
 
+from code_rag.symbols import normalize_symbol
+
 
 def _dsn() -> str:
     value = os.environ.get("SCIPAL_CODE_READ_DSN") or os.environ.get("SCIPAL_CODE_DSN", "")
@@ -22,6 +24,7 @@ def _dsn() -> str:
 def rollup_graph(
     units: list[tuple[str, str, str, str]],
     edges: list[tuple[str, str, str]],
+    seeds: dict[str, float] | None = None,
 ) -> tuple[dict[str, float], dict[str, list[str]]]:
     """Pure file-level graph rollup + PageRank. units=(unit_id,path,symbol,type)."""
     unit_path = {unit_id: path for unit_id, path, _, _ in units}
@@ -40,9 +43,14 @@ def rollup_graph(
     if not paths:
         return {}, {}
     n = len(paths)
-    rank = {path: 1.0 / n for path in paths}
+    base = {path: 1.0 / n for path in paths}
+    if seeds:
+        total_seed = sum(max(0.0, seed) for seed in seeds.values())
+        if total_seed > 0:
+            base = {path: max(0.0, seeds.get(path, 0.0)) / total_seed for path in paths}
+    rank = dict(base)
     for _ in range(20):
-        updated = {path: 0.15 / n for path in paths}
+        updated = {path: 0.15 * base[path] for path in paths}
         for source in paths:
             targets = graph.get(source, {})
             total = sum(targets.values())
@@ -60,6 +68,7 @@ def build_repomap(
     snapshot_id: str = "",
     max_tokens: int = 2000,
     max_symbols_per_file: int = 12,
+    query: str = "",
     dsn: str | None = None,
 ) -> dict[str, Any]:
     dsn = dsn or _dsn()
@@ -86,7 +95,29 @@ def build_repomap(
             "WHERE e.library_id=%s AND s.snapshot_id=%s AND d.snapshot_id=%s",
             (library_id, snapshot_id, snapshot_id),
         ).fetchall()
-    rank, symbols = rollup_graph([tuple(row) for row in units], [tuple(row) for row in edges])
+    seeds: dict[str, float] = {}
+    query_norm = normalize_symbol(query)
+    if query_norm:
+        query_terms = set(query_norm.split())
+        for _, path, symbol, _ in units:
+            symbol_norm = normalize_symbol(symbol)
+            score = 0.0
+            if symbol_norm == query_norm:
+                score += 6.0
+            elif query_norm and symbol_norm.startswith(query_norm):
+                score += 3.0
+            matched = len(query_terms & set(symbol_norm.split()))
+            if matched:
+                score += 1.5 * matched / max(len(query_terms), 1)
+            path_terms = set(normalize_symbol(path).split())
+            path_matched = len(query_terms & path_terms)
+            if path_matched:
+                score += 0.5 * path_matched / max(len(query_terms), 1)
+            if score:
+                seeds[path] = max(seeds.get(path, 0.0), score)
+    rank, symbols = rollup_graph(
+        [tuple(row) for row in units], [tuple(row) for row in edges], seeds or None
+    )
     ordered = sorted(
         rank,
         key=lambda path: (rank[path], len(symbols.get(path, []))),
@@ -119,6 +150,7 @@ def main() -> int:
     parser.add_argument("--library-id", required=True)
     parser.add_argument("--snapshot-id", default="")
     parser.add_argument("--max-tokens", type=int, default=2000)
+    parser.add_argument("--query", default="")
     parser.add_argument("--dsn", default="")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
@@ -126,6 +158,7 @@ def main() -> int:
         library_id=args.library_id,
         snapshot_id=args.snapshot_id,
         max_tokens=args.max_tokens,
+        query=args.query,
         dsn=args.dsn or None,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else result["text"])
