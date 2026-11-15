@@ -75,6 +75,7 @@ def main() -> int:
     parser.add_argument("--ref", default="")
     parser.add_argument("--language", choices=["python", "nextflow", "r", "rmd", "auto"], required=True)
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--full", action="store_true", help="reparse unchanged files")
     parser.add_argument("--dsn", default=os.environ.get("SCIPAL_CODE_DSN", ""))
     args = parser.parse_args()
     if not args.dsn:
@@ -108,23 +109,67 @@ def main() -> int:
             """,
             (snapshot_id, source_id, args.library_id, commit, args.ref),
         )
-        conn.execute(
-            "DELETE FROM code_rag.code_edges WHERE library_id=%s AND src_unit_id LIKE %s",
-            (args.library_id, f"unit_%"),
-        )
-        conn.execute(
-            "DELETE FROM code_rag.code_units WHERE snapshot_id=%s", (snapshot_id,)
-        )
+        existing = {
+            row[0]: (row[1], row[2])
+            for row in conn.execute(
+                "SELECT path,file_id,content_hash FROM code_rag.code_files "
+                "WHERE snapshot_id=%s",
+                (snapshot_id,),
+            ).fetchall()
+        }
+        prepared = []
+        for path in files:
+            rel = path.relative_to(repo).as_posix()
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            digest = hashlib.sha256(text.encode()).hexdigest()
+            prepared.append((path, rel, text, digest))
+        current_paths = {rel for _, rel, _, _ in prepared}
+        for rel, (old_file_id, _) in existing.items():
+            if rel in current_paths:
+                continue
+            old_units = [
+                row[0]
+                for row in conn.execute(
+                    "SELECT unit_id FROM code_rag.code_units WHERE file_id=%s",
+                    (old_file_id,),
+                ).fetchall()
+            ]
+            if old_units:
+                conn.execute(
+                    "DELETE FROM code_rag.code_edges WHERE src_unit_id = ANY(%s) "
+                    "OR dst_unit_id = ANY(%s)",
+                    (old_units, old_units),
+                )
+            conn.execute("DELETE FROM code_rag.code_units WHERE file_id=%s", (old_file_id,))
+            conn.execute("DELETE FROM code_rag.code_files WHERE file_id=%s", (old_file_id,))
         run = conn.execute(
             "INSERT INTO code_rag.code_ingest_runs (library_id,snapshot_id,status) "
             "VALUES (%s,%s,'running') RETURNING run_id",
             (args.library_id, snapshot_id),
         ).fetchone()[0]
 
-        total_units = total_edges = 0
-        for path in files:
-            rel = path.relative_to(repo).as_posix()
-            text = path.read_text(encoding="utf-8", errors="ignore")
+        total_units = total_edges = skipped = 0
+        for index, (path, rel, text, digest) in enumerate(prepared, start=1):
+            old = existing.get(rel)
+            if not args.full and old and old[1] == digest:
+                skipped += 1
+                continue
+            if old:
+                old_file_id = old[0]
+                old_units = [
+                    row[0]
+                    for row in conn.execute(
+                        "SELECT unit_id FROM code_rag.code_units WHERE file_id=%s",
+                        (old_file_id,),
+                    ).fetchall()
+                ]
+                if old_units:
+                    conn.execute(
+                        "DELETE FROM code_rag.code_edges WHERE src_unit_id = ANY(%s) "
+                        "OR dst_unit_id = ANY(%s)",
+                        (old_units, old_units),
+                    )
+                conn.execute("DELETE FROM code_rag.code_units WHERE file_id=%s", (old_file_id,))
             language = file_language(path) if args.language == "auto" else args.language
             if language == "python":
                 units, edges = parse_python(text, rel)
@@ -198,8 +243,8 @@ def main() -> int:
                     ),
                 )
                 total_edges += 1
-            if len(files) >= 100 and files.index(path) % 100 == 0:
-                print(f"progress files={files.index(path)} units={total_units}", flush=True)
+            if len(prepared) >= 100 and index % 100 == 0:
+                print(f"progress files={index} units={total_units}", flush=True)
         conn.execute(
             "UPDATE code_rag.code_ingest_runs SET status='completed', files=%s, units=%s, "
             "finished_at=now() WHERE run_id=%s",
@@ -208,7 +253,7 @@ def main() -> int:
         conn.commit()
     print(
         f"CODE_RAG_INGEST_OK language={args.language} files={len(files)} "
-        f"units={total_units} edges={total_edges} snapshot={snapshot_id}"
+        f"units={total_units} edges={total_edges} skipped={skipped} snapshot={snapshot_id}"
     )
     return 0
 

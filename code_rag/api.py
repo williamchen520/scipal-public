@@ -13,6 +13,7 @@ import os
 import psycopg
 from flask import Flask, jsonify, request
 
+from code_rag.authz import authorize_library
 from code_rag.service import health
 from code_rag.trace import trace
 
@@ -34,6 +35,16 @@ def create_app() -> Flask:
         supplied = request.headers.get("X-SCIPAL-Internal-Token", "")
         if not hmac.compare_digest(expected, supplied):
             return jsonify({"error": "unauthorized"}), 401
+        library_id = (request.view_args or {}).get("library_id", "")
+        if library_id:
+            workspace = request.headers.get("X-SCIPAL-Workspace-Id", "").strip()
+            required = os.environ.get(
+                "SCIPAL_CODE_WORKSPACE_REQUIRED", "0"
+            ).strip().lower() in {"1", "true", "yes"}
+            if required and not workspace:
+                return jsonify({"error": "workspace required"}), 403
+            if workspace and not authorize_library(library_id, workspace):
+                return jsonify({"error": "library access denied"}), 403
         return None
 
     def _dsn() -> str:
