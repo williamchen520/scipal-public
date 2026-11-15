@@ -8,11 +8,14 @@ import os
 import time
 from typing import Optional
 
-DEFAULT_SECRET = "scipal-dev-secret"
-
-
 def _secret() -> bytes:
-    return os.environ.get("SCIPAL_URL_SECRET", DEFAULT_SECRET).encode("utf-8")
+    value = (
+        os.environ.get("SCIPAL_URL_SECRET", "").strip()
+        or os.environ.get("SCIPAL_SECRET_KEY", "").strip()
+    )
+    if not value:
+        raise RuntimeError("SCIPAL_URL_SECRET or SCIPAL_SECRET_KEY is required")
+    return value.encode("utf-8")
 
 
 def sign_path(path: str, expires_in: int = 600) -> str:

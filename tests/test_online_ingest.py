@@ -16,6 +16,28 @@ class OnlineIngestTests(unittest.TestCase):
             with self.assertRaises(ingest.IngestError):
                 ingest._safe_url(value)
 
+    def test_redirect_revalidates_target(self) -> None:
+        calls = []
+
+        def safe(url):
+            calls.append(url)
+            if len(calls) > 1:
+                raise ingest.IngestError("blocked redirect target")
+
+        class Response:
+            status_code = 302
+            headers = {"Location": "http://127.0.0.1/secret"}
+
+            def close(self):
+                pass
+
+        with mock.patch.object(ingest, "_safe_url", side_effect=safe), mock.patch.object(
+            ingest.requests, "get", return_value=Response()
+        ):
+            with self.assertRaises(ingest.IngestError):
+                ingest._fetch("https://public.example/paper")
+        self.assertEqual(len(calls), 2)
+
     def test_no_url_uses_abstract(self) -> None:
         with mock.patch.object(
             ingest.abstract_paper,
