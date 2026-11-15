@@ -1,0 +1,58 @@
+"""Evaluate per-library retrieval on the generated smoke set."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from collections import defaultdict
+from pathlib import Path
+
+from code_rag.search import search
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cases", default="eval/code_rag_stack/per_library_10.json")
+    parser.add_argument("--output", default="eval/code_rag_stack/per_library_10_result.json")
+    parser.add_argument("--top-k", type=int, default=10)
+    args = parser.parse_args()
+    cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))
+    rows = []
+    for case in cases:
+        hits = search(case["query"], library_id=case["library_id"], top_k=args.top_k)
+        paths = [hit["path"] for hit in hits]
+        symbols = [hit["symbol_name"] for hit in hits]
+        file_rank = paths.index(case["expected_path"]) + 1 if case["expected_path"] in paths else None
+        symbol_rank = (
+            symbols.index(case["expected_symbol"]) + 1
+            if case["expected_symbol"] in symbols
+            else None
+        )
+        rows.append(
+            {
+                **case,
+                "file_rank": file_rank,
+                "symbol_rank": symbol_rank,
+                "top_paths": paths[:3],
+            }
+        )
+    grouped: dict[str, list[dict]] = defaultdict(list)
+    for row in rows:
+        grouped[row["library_id"]].append(row)
+    summary = {}
+    for library_id, items in grouped.items():
+        summary[library_id] = {
+            "cases": len(items),
+            "file_hit@1": round(sum(1 for x in items if x["file_rank"] == 1) / len(items), 4),
+            "file_hit@3": round(sum(1 for x in items if x["file_rank"] and x["file_rank"] <= 3) / len(items), 4),
+            "symbol_hit@1": round(sum(1 for x in items if x["symbol_rank"] == 1) / len(items), 4),
+        }
+    output = {"summary": summary, "rows": rows}
+    Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
