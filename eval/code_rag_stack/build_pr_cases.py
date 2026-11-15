@@ -31,6 +31,36 @@ SKIP = re.compile(
 CODE_SUFFIX = (".py", ".r", ".nf")
 
 
+def clean_body(body: str) -> str:
+    body = re.sub(r"<!--.*?-->", " ", body or "", flags=re.S)
+    body = re.sub(r"```.*?```", " ", body, flags=re.S)
+    body = re.sub(r"!\[[^]]*\]\([^)]*\)", " ", body)
+    body = re.sub(r"\[([^]]+)\]\([^)]*\)", r"\1", body)
+    candidates = []
+    for index, paragraph in enumerate(re.split(r"\n\s*\n", body)):
+        text = re.sub(r"\s+", " ", paragraph).strip(" #*-\t")
+        lower = text.lower()
+        if len(text) < 30 or len(text) > 300:
+            continue
+        if lower.startswith(("[x]", "[ ]", "checklist", "fixes #", "closes #", "close http")):
+            continue
+        if any(
+            phrase in lower
+            for phrase in ("i used ai", "ai assistance", "hey there", "addresses the review", "template update")
+        ):
+            continue
+        score = 0
+        if "`" in text:
+            score += 2
+        if any(word in lower for word in ("function", "method", "class", "module", "pipeline", "fix", "add", "error", "data")):
+            score += 1
+        if "http" in lower:
+            score -= 1
+        candidates.append((score, -index, text))
+    if not candidates:
+        return ""
+    return max(candidates)[2]
+
 def api(url: str) -> list:
     token = os.environ.get("GH_TOKEN", "")
     req = urllib.request.Request(
@@ -45,6 +75,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="eval/code_rag_stack/pr_real_20.json")
     parser.add_argument("--per-library", type=int, default=2)
+    parser.add_argument("--query-field", choices=["title", "body"], default="title")
     parser.add_argument("--dsn", default=os.environ.get("SCIPAL_CODE_READ_DSN", ""))
     args = parser.parse_args()
     if not os.environ.get("GH_TOKEN"):
@@ -72,6 +103,11 @@ def main() -> int:
                 title = re.sub(r"\s*\(#\d+\)\s*$", "", pull.get("title", "")).strip()
                 if len(title) < 12 or SKIP.search(title):
                     continue
+                query = title
+                if args.query_field == "body":
+                    query = clean_body(pull.get("body", "") or "")
+                    if not query:
+                        continue
                 try:
                     files = api(
                         f"https://api.github.com/repos/{repo}/pulls/{pull['number']}/files"
@@ -96,7 +132,7 @@ def main() -> int:
                         "id": f"{library_id.replace('lib_', '')}_{selected + 1:02d}",
                         "library_id": library_id,
                         "category": "pr-title",
-                        "query": title,
+                        "query": query,
                         "expected_path": target,
                         "expected_paths": targets,
                         "expected_symbol": "",
