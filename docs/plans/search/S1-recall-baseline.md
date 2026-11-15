@@ -232,3 +232,12 @@ S1.4 window 消融（条件）
 S1.5 failure taxonomy
 S1.6 决策报告
 ```
+
+## 15. S1.7 标签审计
+
+```text
+gold 结构 50/50
+20 misses: 16 true / 1 false negative / 3 ambiguous
+strict 0.60
+adjudicated max 0.6667 dev
+```

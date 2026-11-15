@@ -76,6 +76,11 @@
       "id": "S1.6",
       "title": "Decision report",
       "status": "done"
+    },
+    {
+      "id": "S1.7",
+      "title": "label/gold alignment audit",
+      "status": "done"
     }
   ],
   "experiments": [
@@ -116,6 +121,7 @@
     "s1_3": "sentence: R@10=0.6 R@20=0.62 MRR=0.4329 nDCG=0.6021; unified blocked Chroma missing",
     "s1_4": "skipped: window context_scored=False; cannot affect recall",
     "s1_5": "20 misses: retrieval 16, paper_sentence 2, ranking 1, context 1; window not implicated",
-    "s1_6": "decision: no window tuning; paper-level recall first; unified/QA blocked"
+    "s1_6": "decision: no window tuning; paper-level recall first; unified/QA blocked",
+    "s1_7": "50 gold structural valid; 20 misses: 16 true, 1 FN, 3 ambiguous; strict 0.60"
   }
 }
