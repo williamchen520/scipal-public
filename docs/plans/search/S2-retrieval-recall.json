@@ -2,7 +2,7 @@
   "id": "S2-retrieval-recall",
   "title": "S2 召回改进方案",
   "status": "in_progress",
-  "current_phase": "S2.1",
+  "current_phase": "S2.2",
   "updated": "2026-11-15",
   "goal": "先修 unified/QA 依赖，再做 paper 级召回，不调 sentence-window",
   "phases": [
@@ -15,7 +15,8 @@
     {
       "id": "S2.1",
       "title": "query expansion / abbreviation",
-      "status": "planned"
+      "status": "rejected",
+      "result": "dev R@10 0.60 unchanged; 0 hit changes; latency 1.94x"
     },
     {
       "id": "S2.2",

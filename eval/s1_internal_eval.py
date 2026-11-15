@@ -38,6 +38,7 @@ def main() -> int:
     parser.add_argument("--output", default=str(ROOT / "eval" / "results" / "s1_internal_evidence.json"))
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--split", choices=("", "dev", "held_out"), default="")
     args = parser.parse_args()
 
     import api_server
@@ -57,6 +58,10 @@ def main() -> int:
     ]
     if args.limit:
         questions = questions[: args.limit]
+    if args.split:
+        split = json.loads((ROOT / "eval" / "s1_split.json").read_text(encoding="utf-8"))
+        keep = set(split[args.split])
+        questions = [row for row in questions if row["question_id"] in keep]
 
     rows = []
     recall10 = recall20 = anchor10 = 0
