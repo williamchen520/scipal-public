@@ -128,3 +128,27 @@ query timeout/健康检查
 
 - [Zoekt](https://github.com/sourcegraph/zoekt)
 - [Sourcegraph code search](https://sourcegraph.com/docs/code-search)
+
+## 9. 接入状态（2026-11-16）
+
+```text
+zoekt 服务：compose 已加
+code-api：mode=regex/symbol -> Zoekt
+library_id -> repo 白名单
+查询：POST /api/code/libraries/<id>/search {"mode":"regex"}
+```
+
+生产验证：
+
+```text
+mode=regex normalize_total -> 200, ~0.64s
+```
+
+注意：
+
+```text
+Zoekt 返回 file matches，不是 unit-level 排序
+normalize_total 首命中 _recipes.py
+```
+
+1M 仍未压测，不能宣称已支持。
