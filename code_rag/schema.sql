@@ -32,6 +32,9 @@ CREATE TABLE IF NOT EXISTS code_rag.code_snapshots (
   UNIQUE (source_id, commit_sha)
 );
 
+ALTER TABLE code_rag.code_snapshots
+  ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT false;
+
 CREATE TABLE IF NOT EXISTS code_rag.code_files (
   file_id text PRIMARY KEY,
   snapshot_id text NOT NULL REFERENCES code_rag.code_snapshots(snapshot_id) ON DELETE CASCADE,
@@ -88,6 +91,10 @@ CREATE TABLE IF NOT EXISTS code_rag.code_ingest_runs (
   error text NOT NULL DEFAULT ''
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS code_snapshots_one_active
+  ON code_rag.code_snapshots (library_id)
+  WHERE is_active;
+
 CREATE INDEX IF NOT EXISTS code_units_library_idx
   ON code_rag.code_units (library_id, snapshot_id);
 CREATE INDEX IF NOT EXISTS code_units_trgm
@@ -103,6 +110,18 @@ CREATE INDEX IF NOT EXISTS code_unit_embeddings_hnsw
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA code_rag TO scipal_code_owner;
 GRANT SELECT ON ALL TABLES IN SCHEMA code_rag TO scipal_code_reader;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA code_rag TO scipal_code_owner;
+
+UPDATE code_rag.code_snapshots SET is_active = false;
+
+WITH latest AS (
+  SELECT DISTINCT ON (library_id) library_id, snapshot_id
+  FROM code_rag.code_snapshots
+  ORDER BY library_id, created_at DESC
+)
+UPDATE code_rag.code_snapshots s
+SET is_active = (s.snapshot_id = latest.snapshot_id)
+FROM latest
+WHERE s.library_id = latest.library_id;
 
 INSERT INTO code_rag.schema_version (version)
 VALUES (1)

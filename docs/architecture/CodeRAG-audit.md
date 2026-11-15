@@ -2,7 +2,7 @@
 
 > 日期：2026-11-15  
 > 范围：`code_rag/`、`mcp_server/code_server.py`、`routes/code_libraries.py`、`scipal_code`  
-> 结论：检索原型可用；**未集成进生产、缺少租户隔离、快照语义不完整，不可发布**
+> 结论：C0 已集成 code-api/token/active snapshot/最小 UI；workspace 级隔离与 C1-C3 仍未完成
 
 ---
 
@@ -82,9 +82,19 @@ Hit@5 1.00
 
 ## 4. P0：发布前必须解决
 
-### P0-1 没有集成进生产
+### P0-1 没有集成进生产（C0 已修复）
 
-证据：
+C0 已完成：
+
+```text
+compose code-api
+SCIPAL_CODE_API_URL
+内部 token
+frontend/code.html
+active snapshot
+```
+
+原证据：
 
 ```text
 docker-compose 没有 code_rag.api 服务
@@ -110,7 +120,7 @@ compose 增加 code-api service
 加一个最小 UI
 ```
 
-### P0-2 租户隔离不在 codeRAG 层
+### P0-2 租户隔离不在 codeRAG 层（部分修复）
 
 `code_rag/api.py` 没有认证；`mcp_server/code_server.py` 只靠 `library_id`。
 
@@ -120,7 +130,8 @@ compose 增加 code-api service
 就能查别的 workspace 的代码
 ```
 
-主应用代理有 workspace 校验，但绕过代理直接访问 5010 或 MCP 就没有。
+C0 已加内部 token；主应用代理仍有 workspace 校验。  
+但 code API 本身不校验 library -> workspace，MCP 仍可只凭 library_id 查询。
 
 必须：
 
@@ -131,7 +142,7 @@ MCP 只暴露当前 workspace 允许的 library
 或让 code API 只接受带签名的 internal 请求
 ```
 
-### P0-3 快照语义不完整
+### P0-3 快照语义不完整（C0 已修复）
 
 `search(snapshot_id="")` 查询同一 library 的**所有 snapshot**：
 
@@ -140,7 +151,7 @@ MCP 只暴露当前 workspace 允许的 library
 同一符号可能重复出现
 ```
 
-`code_snapshots` 没有 active/latest 标记。
+C0 已加 `is_active`、唯一 active 约束；search 默认 active。
 
 必须：
 
@@ -151,13 +162,13 @@ search 默认 latest
 旧 snapshot 可归档/删除
 ```
 
-### P0-4 数据污染与不完整索引
+### P0-4 数据污染与不完整索引（部分修复）
 
 ```text
 lib_default 来自临时路径：
   C:\Users\...\Temp\...\a.py
   G:\runs\n0_e2e.py
-4 个 R unit 没有 embedding
+4 个 R unit 仍没有 embedding（C1）
 ```
 
 影响：
