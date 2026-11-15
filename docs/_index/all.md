@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 586 篇 · 2026-11-12
+> 共 587 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -209,6 +209,7 @@
 | 架构规范 | S1.0 召回路径盘点 | --- | [S1-path-map.md](../experiments/S1-path-map.md) |
 | 架构规范 | S1.2 公共集基线 | --- | [S1-public-baseline.md](../experiments/S1-public-baseline.md) |
 | 架构规范 | S1.1 内部问题集 | --- | [S1-question-set.md](../experiments/S1-question-set.md) |
+| 架构规范 | S1 v1.1 标签修正 | --- | [S1-v1.1-labels.md](../experiments/S1-v1.1-labels.md) |
 | 架构规范 | S2.0 UnifiedRetriever 的 PG fallback | --- | [S2.0-unified-pg.md](../experiments/S2.0-unified-pg.md) |
 | 架构规范 | S2.1 Query Expansion 负结果 | --- | [S2.1-query-expansion.md](../experiments/S2.1-query-expansion.md) |
 | 架构规范 | S2.2 Section-aware Routing | --- | [S2.2-section-routing.md](../experiments/S2.2-section-routing.md) |
