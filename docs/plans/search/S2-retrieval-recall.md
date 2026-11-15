@@ -1,7 +1,7 @@
 # S2 召回改进方案
 
 > 日期：2026-11-15  
-> 状态：S2.0 完成，S2.1 进行中  
+> 状态：S2.1 rejected，S2.2 进行中  
 > 目标：先修依赖，再做 paper 级召回，不调 sentence-window
 
 ---
@@ -23,7 +23,7 @@ unified/QA 依赖未修
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | S2.0 | UnifiedRetriever 的 Chroma/PG fallback | done |
-| S2.1 | query expansion / abbreviation | planned |
+| S2.1 | query expansion / abbreviation | rejected |
 | S2.2 | section-aware routing | planned |
 | S2.3 | paper-level candidate generation | planned |
 | S2.4 | 50 题复测 + held-out | planned |
@@ -31,7 +31,19 @@ unified/QA 依赖未修
 
 ---
 
-## 2. S2.1 query expansion
+## 2. S2.1 query expansion（rejected）
+
+结果：
+
+```text
+dev R@10 0.60 -> 0.60
+0 hit changes
+latency 1.94x
+```
+
+不启用默认。
+
+## 3. S2.1 query expansion 原计划
 
 目标：
 
