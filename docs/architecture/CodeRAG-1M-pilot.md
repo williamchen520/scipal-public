@@ -125,3 +125,31 @@ Zoekt 1M units：可行
 BM25 仍默认
 真实质量未验证
 ```
+
+## 10. 1M 真实函数复测（CoIR CodeSearchNet 多语言）
+
+```text
+Python/Java/JavaScript/Go/Ruby/PHP
+1,000,000 个真实函数
+5,001 个文件
+源码 204.4 MB
+索引 164.4s
+3 shards / 573.9 MB
+```
+
+查询（50 条宽正则，平均 41 file matches）：
+
+```text
+P50 190.5 ms
+P95 1,475.9 ms
+```
+
+结论：
+
+```text
+1M 真实函数可以索引
+但宽正则 P95 已接近 2s
+“能索引”不等于“任意正则低延迟”
+```
+
+仍不是完整仓库布局；质量未评测。
