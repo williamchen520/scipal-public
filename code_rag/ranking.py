@@ -8,6 +8,10 @@ def path_weight(query: str, path: str) -> float:
     lower = (path or "").lower()
     if "benchmarks/" in lower:
         return 0.55
+    if "experimental/" in lower or "_deprecated/" in lower:
+        return 0.55
+    if lower.startswith("ci/") or "/ci/" in lower:
+        return 0.35
     if lower.startswith("tests/") or "/tests/" in lower:
         ask = query.lower()
         wants = any(
@@ -23,5 +27,5 @@ def path_weight(query: str, path: str) -> float:
                 "assert",
             )
         )
-        return 1.10 if wants else 0.55
+        return 1.10 if wants else 0.35
     return 1.0

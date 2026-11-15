@@ -31,10 +31,30 @@ def trace(
     max_nodes = max(1, min(int(max_nodes), 50))
     dsn = dsn or _dsn()
     with psycopg.connect(dsn) as conn:
+        start_row = conn.execute(
+            "SELECT snapshot_id FROM code_rag.code_units "
+            "WHERE unit_id=%s AND library_id=%s",
+            (unit_id, library_id),
+        ).fetchone()
+        if not start_row:
+            return {
+                "library_id": library_id,
+                "start": unit_id,
+                "max_hops": max_hops,
+                "nodes": [],
+                "edges": [],
+                "truncated": False,
+                "error": "unit not found",
+            }
+        snapshot_id = start_row[0]
         rows = conn.execute(
-            "SELECT src_unit_id, dst_unit_id, relation, confidence "
-            "FROM code_rag.code_edges WHERE library_id=%s",
-            (library_id,),
+            "SELECT e.src_unit_id, e.dst_unit_id, e.relation, e.confidence "
+            "FROM code_rag.code_edges e "
+            "JOIN code_rag.code_units s ON s.unit_id=e.src_unit_id "
+            "JOIN code_rag.code_units d ON d.unit_id=e.dst_unit_id "
+            "WHERE e.library_id=%s AND s.snapshot_id=%s AND d.snapshot_id=%s "
+            "LIMIT 20000",
+            (library_id, snapshot_id, snapshot_id),
         ).fetchall()
 
     adjacency: dict[str, list[tuple[str, str, str]]] = {}
@@ -46,6 +66,7 @@ def trace(
 
     visited = {unit_id}
     paths = []
+    seen_edges = set()
     queue = deque([(unit_id, [unit_id], [])])
     while queue and len(visited) < max_nodes:
         current, path, edges = queue.popleft()
@@ -57,7 +78,8 @@ def trace(
                 visited.add(neighbor)
                 paths.append(edge)
                 queue.append((neighbor, path + [neighbor], edges + [edge]))
-            elif edge not in paths:
+            elif (current, neighbor, relation, direction_value) not in seen_edges:
+                seen_edges.add((current, neighbor, relation, direction_value))
                 paths.append(edge)
             if len(visited) >= max_nodes:
                 break

@@ -172,8 +172,22 @@ def search(
             (ids,),
         ).fetchall()
         by_id = {row[0]: row for row in rows}
+        path_tokens = set(tokens)
         for unit_id, row in by_id.items():
-            scores[unit_id] *= path_weight(query, row[8] or "")
+            path = (row[8] or "").lower()
+            path_words = set(re.findall(r"[a-z0-9]+", path))
+            path_matches = sum(
+                1
+                for token in path_tokens
+                if token in path_words
+                or any(
+                    word.startswith(token[:5]) or token.startswith(word[:5])
+                    for word in path_words
+                    if len(word) >= 4
+                )
+            )
+            path_boost = 1.0 + 0.5 * path_matches / max(len(path_tokens), 1)
+            scores[unit_id] *= path_weight(query, path) * path_boost
         ordered = sorted(scores.items(), key=lambda item: item[1], reverse=True)[:top_k]
     result = []
     for unit_id, score in ordered:

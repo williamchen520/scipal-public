@@ -14,8 +14,18 @@ from dataclasses import dataclass
 from tree_sitter import Language, Parser
 import tree_sitter_python as tsp
 
+try:
+    import tree_sitter_javascript as tsjs
+    import tree_sitter_typescript as tsts
+except ImportError:  # optional until the deployment image installs them
+    tsjs = None
+    tsts = None
+
 PY_LANGUAGE = Language(tsp.language())
 PY_PARSER = Parser(PY_LANGUAGE)
+JS_PARSER = Parser(Language(tsjs.language())) if tsjs else None
+TS_PARSER = Parser(Language(tsts.language_typescript())) if tsts else None
+TSX_PARSER = Parser(Language(tsts.language_tsx())) if tsts else None
 
 NEXTFLOW_BLOCK = re.compile(r"\b(process|workflow)(?:\s+([A-Za-z_][A-Za-z0-9_]*))?\s*\{")
 NEXTFLOW_INCLUDE = re.compile(r"\binclude\s*\{([^}]*)\}\s*from\s*['\"]([^'\"]+)['\"]")
@@ -171,6 +181,78 @@ def _match_brace(text: str, start: int) -> int:
         i += 1
     return -1
 
+
+
+def _js_units(text: str, path: str, parser: Parser, source: str) -> tuple[list[ParsedUnit], list[ParsedEdge]]:
+    raw = text.encode("utf-8")
+    tree = parser.parse(raw)
+    file_id = _stable_id("unit", path, "file")
+    units: list[ParsedUnit] = [
+        ParsedUnit(file_id, path, path, "file", text, 1, text.count("\n") + 1)
+    ]
+    edges: list[ParsedEdge] = []
+
+    def visit(node, parent_id: str) -> None:
+        kind = node.type
+        if kind in {
+            "function_declaration", "generator_function_declaration",
+            "class_declaration", "method_definition", "interface_declaration",
+            "type_alias_declaration",
+        } or (kind == "arrow_function" and node.parent is not None
+              and node.parent.type in {"variable_declarator", "pair"}):
+            named = node.child_by_field_name("name")
+            if named is None and node.parent is not None:
+                named = node.parent.child_by_field_name("name")
+            if named is None and node.parent is not None:
+                named = node.parent.child_by_field_name("key")
+            name = _node_text(raw, named).strip() if named is not None else ""
+            if name:
+                uid = _stable_id(
+                    "unit", path, kind, name, str(node.start_byte), str(node.end_byte)
+                )
+                unit_type = (
+                    "class" if "class" in kind
+                    else "method" if kind == "method_definition"
+                    else "type" if "interface" in kind or "type_alias" in kind
+                    else "function"
+                )
+                units.append(
+                    ParsedUnit(
+                        unit_id=uid,
+                        file_path=path,
+                        symbol_name=name,
+                        unit_type=unit_type,
+                        text=_node_text(raw, node),
+                        start_line=node.start_point[0] + 1,
+                        end_line=node.end_point[0] + 1,
+                        parent_unit_id=parent_id,
+                    )
+                )
+                for child in node.children:
+                    visit(child, uid)
+                return
+        if kind in {"import_statement", "import_declaration"}:
+            edges.append(
+                ParsedEdge(file_id, f"unresolved:{_node_text(raw, node).strip()}", "imports", source, "high")
+            )
+        for child in node.children:
+            visit(child, parent_id)
+
+    visit(tree.root_node, file_id)
+    return units, edges
+
+
+def parse_javascript(text: str, path: str) -> tuple[list[ParsedUnit], list[ParsedEdge]]:
+    if JS_PARSER is None:
+        raise RuntimeError("tree-sitter-javascript is not installed")
+    return _js_units(text, path, JS_PARSER, "javascript")
+
+
+def parse_typescript(text: str, path: str) -> tuple[list[ParsedUnit], list[ParsedEdge]]:
+    parser = TSX_PARSER if path.endswith(".tsx") else TS_PARSER
+    if parser is None:
+        raise RuntimeError("tree-sitter-typescript is not installed")
+    return _js_units(text, path, parser, "typescript")
 
 def parse_nextflow(text: str, path: str) -> tuple[list[ParsedUnit], list[ParsedEdge]]:
     file_id = _stable_id("unit", path, "file")

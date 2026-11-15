@@ -15,6 +15,9 @@ class _Result:
     def fetchall(self):
         return self.rows
 
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
+
 
 class _Conn:
     def __enter__(self):
@@ -24,6 +27,8 @@ class _Conn:
         return False
 
     def execute(self, sql, params=None):
+        if "SELECT snapshot_id" in sql:
+            return _Result([("snap_1",)])
         if "code_edges" in sql:
             return _Result([("u1", "u2", "calls", "high"), ("u2", "u3", "calls", "medium")])
         return _Result([("u1", "a", "function", 1, 2, "a.py"), ("u2", "b", "function", 3, 4, "b.py")])

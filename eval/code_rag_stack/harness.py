@@ -185,7 +185,7 @@ def main() -> int:
         from sentence_transformers import SentenceTransformer
         from code_rag.search import MODEL
 
-        model = SentenceTransformer(MODEL, device="cuda")
+        model = SentenceTransformer(MODEL, device=os.environ.get("SCIPAL_CODE_DEVICE", "cuda"))
 
     files_by_library: dict[str, list[tuple[str, str]]] = {}
     with psycopg.connect(args.dsn) as conn:
