@@ -126,29 +126,35 @@ PARTIAL
 file@1 0.35
 ```
 
-CoIR codeRAG adapter A/B 尝试：
+CoIR codeRAG adapter A/B（小型，1k corpus / 50 query）：
 
 ```text
-5k corpus + 5k embeddings：索引成功
-查询：trigram/长代码搜索卡住
-未得到 A/B 指标
-已停止并清理临时库
+BM25     nDCG@10 0.8621  MRR 0.8357  Recall@100 1.00
+codeRAG  nDCG@10 0.6754  MRR 0.6456  Recall@100 0.92
+```
+
+结论：
+
+```text
+同 corpus 下 codeRAG 明显低于 BM25
+不是“没有跑”，是跑了但更差
+```
+
+规模限制：
+
+```text
+5k corpus 曾因长文本 trigram 卡住
+已把 query 截断到 1k、text 相似度截断到 2k
+小规模 A/B 可跑
 ```
 
 状态：
 
 ```text
-BLOCKED
+COMPLETE (NEGATIVE)
 ```
 
-原因：
-
-```text
-codeRAG 的 trigram/查询路径不适合 CoIR 长代码
-需要先优化查询/索引，才能做标准 A/B
-```
-
-不能把 BM25 baseline 当作 codeRAG adapter 结果。
+不能把 BM25 baseline 当作 codeRAG adapter 结果；反过来，codeRAG 也没有胜出。
 
 ## 7. W5 决策
 

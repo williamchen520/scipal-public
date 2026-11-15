@@ -83,7 +83,7 @@ repo map file@1 0.65
 | W1 | 库基线 | 10 库可评测 | license/coverage/per-library gold | 10 库；coverage 100%；每库 20 条 | 完成 |
 | W2 | 索引完整性 | 符号/图可解释 | code_symbols、import/call、coverage health | index 可重建；图覆盖报告 | 部分完成 |
 | W3 | 结构上下文 | 跨文件上下文 | repo map、import/call expansion | 对 nDCG/MRR 有正贡献 | 部分完成（map 0.65） |
-| W4 | 检索管线 | 符号+词法+向量+图 | 候选、去重、上下文、延迟 | 标准指标相对 baseline 提升 | 部分完成 |
+| W4 | 检索管线 | 符号+词法+向量+图 | 候选、去重、上下文、延迟 | 1k A/B：codeRAG 0.6754 < BM25 0.8621 | 完成（负结果） |
 | W5 | 决策 | 是否保留 codeRAG | 报告、Go/No-Go | 无提升则接受实验状态 | 完成（实验功能） |
 | W6 | 模型 | 不启动 | — | — | 不做 |
 
