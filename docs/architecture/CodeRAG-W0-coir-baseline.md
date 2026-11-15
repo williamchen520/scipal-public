@@ -192,3 +192,20 @@ eval/code_rag_stack/coir_paradedb.py
 eval/code_rag_stack/coir_csn_python_paradedb_1000.json
 eval/code_rag_stack/coir_csn_python_paradedb_20.json
 ```
+
+## 11. 官方全量 14,918（4 线程）
+
+```text
+ParadeDB 4 workers
+14,918 query
+35 分钟未完成
+已停止
+```
+
+结论：
+
+```text
+官方全量在当前实现下仍不可用
+1,000 fixed sample 是当前上限
+不冒充官方 leaderboard
+```
