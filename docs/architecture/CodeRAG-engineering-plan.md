@@ -1,3 +1,5 @@
+> 已被 v2 取代：见 `CodeRAG-engineering-plan-v2.md`。v1 的 0.85 门槛已废弃。
+
 # CodeRAG 工程计划表
 
 > 日期：2026-11-15  
