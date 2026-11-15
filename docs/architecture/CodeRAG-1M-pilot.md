@@ -1,0 +1,92 @@
+# CodeRAG 1M units Zoekt 压测
+
+> 日期：2026-11-16  
+> 结论：1M synthetic units 索引/查询可行；文件数仍是 I/O 瓶颈  
+> 不是质量数据，只是容量测试
+
+---
+
+## 1. 测试设计
+
+```text
+1,000 files
+每个文件 1,000 个函数
+合计 1,000,000 units
+源码 38.8 MB
+```
+
+为什么不是 100k files：
+
+```text
+100k files 通过 Windows bind mount
+30 分钟未出 shard
+瓶颈是逐文件 I/O，不是 unit 数
+```
+
+## 2. 索引
+
+```text
+zoekt-index，parallelism=4
+index_seconds 32.2s
+shards 1
+shard size 87.1 MB
+files_processed 1000
+```
+
+## 3. 查询
+
+30 条 regex：
+
+```text
+P50 19.6 ms
+P95 38.9 ms
+```
+
+查询：
+
+```text
+def\s+f_<i>_999
+```
+
+## 4. 结论
+
+```text
+1M units 的索引/查询本身可行
+但“1M units 分布在 100k+ 文件”时
+文件系统 I/O 会成为瓶颈
+```
+
+生产条件：
+
+```text
+Linux 本地盘
+不是 Windows bind mount
+按 repo 分 shard
+独立索引盘
+```
+
+## 5. 重要修正
+
+Zoekt 不接受 `re:` 前缀；接代码时已改为原始 query。
+
+```text
+regex:  直接 query
+symbol: 需要 Zoekt 的 sym: 语法/字段
+```
+
+## 6. 不算什么
+
+```text
+不是 1M 真实代码库
+不是质量评测
+不代表 BM25/codeRAG 效果
+```
+
+## 7. 下一步
+
+```text
+1. 在 Linux 本地盘重测 100k files
+2. 真实 1M units 代码库
+3. shard/索引时间/P95/磁盘
+4. 再决定是否服务化
+```
