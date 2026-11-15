@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 272 篇 · 分类索引，文件原路径不变
+> 共 273 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -49,6 +49,7 @@
 | CodeRAG PR body 真实 query 基线 | --- | [CodeRAG-pr-body-baseline.md](CodeRAG-pr-body-baseline.md) |
 | CodeRAG PR body 人工 held-out | --- | [CodeRAG-pr-body-manual.md](CodeRAG-pr-body-manual.md) |
 | CodeRAG 生产取舍、扩展预案与微调复审 | --- | [CodeRAG-production-finetune-review.md](CodeRAG-production-finetune-review.md) |
+| CodeRAG 产品化计划表（P0） | --- | [CodeRAG-productization-plan.md](CodeRAG-productization-plan.md) |
 | CodeRAG 真实日志 / 人工 gold / 代码感知模型方案 | --- | [CodeRAG-query-gold-model-plan.md](CodeRAG-query-gold-model-plan.md) |
 | CodeRAG 真实 PR query 基线 | --- | [CodeRAG-real-pr-baseline.md](CodeRAG-real-pr-baseline.md) |
 | CodeRAG 代码入库策略 | --- | [CodeRAG-repo-onboarding.md](CodeRAG-repo-onboarding.md) |
