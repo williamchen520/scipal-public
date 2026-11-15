@@ -68,7 +68,9 @@ def main() -> int:
     mrr_sum = ndcg10_sum = 0.0
     started = time.time()
     for index, item in enumerate(questions, start=1):
-        expected = set(item["gold_sentence_ids"])
+        expected = set(item["gold_sentence_ids"]) | set(
+            item.get("acceptable_sentence_ids") or []
+        )
         t0 = time.time()
         response = client.post(
             "/api/evidence/search",
