@@ -14,7 +14,15 @@ from pathlib import Path
 
 import psycopg
 
-from code_rag.parsers import parse_nextflow, parse_python, parse_r, parse_rmd
+from code_rag.parsers import (
+    parse_javascript,
+    parse_nextflow,
+    parse_python,
+    parse_r,
+    parse_rmd,
+    parse_typescript,
+)
+from code_rag.source_meta import detect_license, is_generated, is_vendored, scan_secrets
 
 
 def stable(prefix: str, *parts: str) -> str:
@@ -36,6 +44,10 @@ def file_language(path: Path) -> str:
         return "python"
     if suffix in {".r", ".rmd", ".qmd"}:
         return "rmd" if suffix in {".rmd", ".qmd"} else "r"
+    if suffix in {".js", ".jsx", ".mjs", ".cjs"}:
+        return "javascript"
+    if suffix in {".ts", ".tsx"}:
+        return "typescript"
     if suffix == ".nf" or path.name == "nextflow.config":
         return "nextflow"
     return "unknown"
@@ -43,13 +55,21 @@ def file_language(path: Path) -> str:
 
 def files_for(repo: Path, language: str, limit: int) -> list[Path]:
     if language == "auto":
-        patterns = ["**/*.py", "**/*.R", "**/*.r", "**/*.Rmd", "**/*.qmd", "**/*.nf", "**/nextflow.config"]
+        patterns = [
+            "**/*.py", "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs",
+            "**/*.ts", "**/*.tsx", "**/*.R", "**/*.r", "**/*.Rmd",
+            "**/*.qmd", "**/*.nf", "**/nextflow.config",
+        ]
     elif language == "python":
         patterns = ["**/*.py"]
     elif language == "nextflow":
         patterns = ["**/*.nf", "**/nextflow.config", "**/*.config"]
     elif language == "r":
         patterns = ["**/*.R", "**/*.r"]
+    elif language == "javascript":
+        patterns = ["**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs"]
+    elif language == "typescript":
+        patterns = ["**/*.ts", "**/*.tsx"]
     elif language == "rmd":
         patterns = ["**/*.Rmd", "**/*.qmd"]
     else:
@@ -67,13 +87,82 @@ def files_for(repo: Path, language: str, limit: int) -> list[Path]:
     return result
 
 
+def copy_unchanged_file(
+    conn,
+    *,
+    old_file_id: str,
+    new_file_id: str,
+    rel: str,
+    language: str,
+    digest: str,
+    library_id: str,
+    snapshot_id: str,
+    generated: bool = False,
+    vendored: bool = False,
+) -> int:
+    """Copy an unchanged file and its units/edges/embeddings to a new snapshot."""
+    conn.execute(
+        "INSERT INTO code_rag.code_files "
+        "(file_id,snapshot_id,library_id,path,language,content_hash,"
+        "is_generated,is_vendored) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (snapshot_id,path) DO NOTHING",
+        (new_file_id, snapshot_id, library_id, rel, language, digest, generated, vendored),
+    )
+    old_units = conn.execute(
+        "SELECT unit_id,symbol_name,unit_type,text,start_line,end_line,parent_unit_id "
+        "FROM code_rag.code_units WHERE file_id=%s",
+        (old_file_id,),
+    ).fetchall()
+    id_map = {}
+    for row in old_units:
+        new_id = scoped_unit_id(library_id, snapshot_id, row[0])
+        id_map[row[0]] = new_id
+        parent = id_map.get(row[6], row[6])
+        conn.execute(
+            "INSERT INTO code_rag.code_units "
+            "(unit_id,snapshot_id,library_id,file_id,symbol_name,unit_type,text,"
+            "start_line,end_line,parent_unit_id) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (unit_id) DO NOTHING",
+            (new_id, snapshot_id, library_id, new_file_id, row[1], row[2], row[3],
+             row[4], row[5], parent),
+        )
+    if id_map:
+        old_ids = list(id_map)
+        edges = conn.execute(
+            "SELECT src_unit_id,dst_unit_id,relation,source,confidence "
+            "FROM code_rag.code_edges WHERE src_unit_id = ANY(%s) OR dst_unit_id = ANY(%s)",
+            (old_ids, old_ids),
+        ).fetchall()
+        for src, dst, relation, source, confidence in edges:
+            if src not in id_map or dst not in id_map:
+                continue
+            conn.execute(
+                "INSERT INTO code_rag.code_edges "
+                "(src_unit_id,dst_unit_id,library_id,relation,source,confidence) "
+                "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                (id_map[src], id_map[dst], library_id, relation, source, confidence),
+            )
+        for old_id, new_id in id_map.items():
+            conn.execute(
+                "INSERT INTO code_rag.code_embeddings "
+                "(unit_id,library_id,model,embedding) "
+                "SELECT %s, library_id, model, embedding FROM code_rag.code_embeddings "
+                "WHERE unit_id=%s ON CONFLICT (unit_id) DO NOTHING",
+                (new_id, old_id),
+            )
+    return len(old_units)
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", required=True)
     parser.add_argument("--library-id", required=True)
     parser.add_argument("--repo-url", required=True)
     parser.add_argument("--ref", default="")
-    parser.add_argument("--language", choices=["python", "nextflow", "r", "rmd", "auto"], required=True)
+    parser.add_argument(
+        "--language",
+        choices=["python", "nextflow", "r", "rmd", "javascript", "typescript", "auto"],
+        required=True,
+    )
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--full", action="store_true", help="reparse unchanged files")
     parser.add_argument("--dsn", default=os.environ.get("SCIPAL_CODE_DSN", ""))
@@ -85,16 +174,23 @@ def main() -> int:
     source_id = stable("src", args.library_id, args.repo_url)
     snapshot_id = stable("snap", source_id, commit)
     files = files_for(repo, args.language, args.limit)
+    license_id = detect_license(repo)
 
     with psycopg.connect(args.dsn) as conn:
         conn.execute(
             """
             INSERT INTO code_rag.code_sources (source_id, library_id, repo_url, ref, license)
-            VALUES (%s,%s,%s,%s,'')
-            ON CONFLICT (source_id) DO UPDATE SET ref=EXCLUDED.ref
+            VALUES (%s,%s,%s,%s,%s)
+            ON CONFLICT (source_id) DO UPDATE SET ref=EXCLUDED.ref, license=EXCLUDED.license
             """,
-            (source_id, args.library_id, args.repo_url, args.ref),
+            (source_id, args.library_id, args.repo_url, args.ref, license_id),
         )
+        prev_row = conn.execute(
+            "SELECT snapshot_id FROM code_rag.code_snapshots "
+            "WHERE library_id=%s AND is_active LIMIT 1",
+            (args.library_id,),
+        ).fetchone()
+        prev_snapshot = prev_row[0] if prev_row else ""
         conn.execute(
             "UPDATE code_rag.code_snapshots SET is_active=false WHERE library_id=%s",
             (args.library_id,),
@@ -109,21 +205,40 @@ def main() -> int:
             """,
             (snapshot_id, source_id, args.library_id, commit, args.ref),
         )
-        existing = {
-            row[0]: (row[1], row[2])
-            for row in conn.execute(
-                "SELECT path,file_id,content_hash FROM code_rag.code_files "
-                "WHERE snapshot_id=%s",
-                (snapshot_id,),
-            ).fetchall()
-        }
+        same_snapshot = prev_snapshot == snapshot_id
+        existing = {}
+        prev_files = {}
+        if same_snapshot:
+            existing = {
+                row[0]: (row[1], row[2])
+                for row in conn.execute(
+                    "SELECT path,file_id,content_hash FROM code_rag.code_files "
+                    "WHERE snapshot_id=%s",
+                    (snapshot_id,),
+                ).fetchall()
+            }
+        elif prev_snapshot:
+            prev_files = {
+                row[0]: (row[1], row[2], row[3])
+                for row in conn.execute(
+                    "SELECT path,file_id,content_hash,language FROM code_rag.code_files "
+                    "WHERE snapshot_id=%s",
+                    (prev_snapshot,),
+                ).fetchall()
+            }
         prepared = []
+        secret_skipped = 0
         for path in files:
             rel = path.relative_to(repo).as_posix()
             text = path.read_text(encoding="utf-8", errors="ignore")
+            if scan_secrets(text):
+                secret_skipped += 1
+                continue
             digest = hashlib.sha256(text.encode()).hexdigest()
             prepared.append((path, rel, text, digest))
         current_paths = {rel for _, rel, _, _ in prepared}
+        if not same_snapshot:
+            existing = {}
         for rel, (old_file_id, _) in existing.items():
             if rel in current_paths:
                 continue
@@ -148,9 +263,26 @@ def main() -> int:
             (args.library_id, snapshot_id),
         ).fetchone()[0]
 
-        total_units = total_edges = skipped = 0
+        total_units = total_edges = skipped = copied = 0
         for index, (path, rel, text, digest) in enumerate(prepared, start=1):
             old = existing.get(rel)
+            previous = prev_files.get(rel)
+            if not args.full and previous and previous[1] == digest:
+                new_file_id = stable("file", snapshot_id, rel)
+                total_units += copy_unchanged_file(
+                    conn,
+                    old_file_id=previous[0],
+                    new_file_id=new_file_id,
+                    rel=rel,
+                    language=previous[2],
+                    digest=digest,
+                    library_id=args.library_id,
+                    snapshot_id=snapshot_id,
+                    generated=is_generated(rel),
+                    vendored=is_vendored(rel),
+                )
+                copied += 1
+                continue
             if not args.full and old and old[1] == digest:
                 skipped += 1
                 continue
@@ -179,15 +311,23 @@ def main() -> int:
                 units, edges = parse_rmd(text, rel)
             elif language == "nextflow":
                 units, edges = parse_nextflow(text, rel)
+            elif language == "javascript":
+                units, edges = parse_javascript(text, rel)
+            elif language == "typescript":
+                units, edges = parse_typescript(text, rel)
             else:
                 units, edges = parse_rmd(text, rel)
             file_id = stable("file", snapshot_id, rel)
             conn.execute(
                 """
                 INSERT INTO code_rag.code_files
-                  (file_id, snapshot_id, library_id, path, language, content_hash)
-                VALUES (%s,%s,%s,%s,%s,%s)
-                ON CONFLICT (snapshot_id, path) DO UPDATE SET content_hash=EXCLUDED.content_hash
+                  (file_id, snapshot_id, library_id, path, language, content_hash,
+                   is_generated, is_vendored)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                ON CONFLICT (snapshot_id, path) DO UPDATE SET
+                  content_hash=EXCLUDED.content_hash,
+                  is_generated=EXCLUDED.is_generated,
+                  is_vendored=EXCLUDED.is_vendored
                 """,
                 (
                     file_id,
@@ -196,6 +336,8 @@ def main() -> int:
                     rel,
                     language,
                     hashlib.sha256(text.encode()).hexdigest(),
+                    is_generated(rel),
+                    is_vendored(rel),
                 ),
             )
             unit_ids = {
@@ -253,7 +395,8 @@ def main() -> int:
         conn.commit()
     print(
         f"CODE_RAG_INGEST_OK language={args.language} files={len(files)} "
-        f"units={total_units} edges={total_edges} skipped={skipped} snapshot={snapshot_id}"
+        f"units={total_units} edges={total_edges} skipped={skipped} copied={copied} "
+        f"secrets_skipped={secret_skipped} license={license_id or 'unknown'} snapshot={snapshot_id}"
     )
     return 0
 
