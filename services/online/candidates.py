@@ -114,6 +114,15 @@ def upsert_candidate(
     }
 
 
+def count_created_today() -> int:
+    with core_connection() as pg:
+        row = pg.execute(
+            "SELECT count(*) AS n FROM online_candidates "
+            "WHERE created_at >= date_trunc('day', now())"
+        ).fetchone()
+    return int(row["n"] or 0)
+
+
 def list_candidates(
     *, run_id: str = "", status: str = "", limit: int = 100
 ) -> list[dict[str, Any]]:
