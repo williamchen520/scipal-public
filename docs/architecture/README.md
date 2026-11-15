@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 239 篇 · 分类索引，文件原路径不变
+> 共 240 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -67,6 +67,7 @@
 | 最终验收报告 | --- | [Final-acceptance.md](../operations/Final-acceptance.md) |
 | research.db 读路径盘点 | --- | [research.db读路径盘点.md](../research.db读路径盘点.md) |
 | scipal-guard 质量评估 | 场景 B 的 3 个 unknown 全部是人为编造，没有把真基因误判；场景 C 里 CRISPR、Western blot、qPCR、flow cytometry 没有被判 unknown。 | [scipal-guard-评估.md](../scipal-guard-评估.md) |
+| S4 红队式发布审计 | --- | [S4-red-team-audit.md](../security/S4-red-team-audit.md) |
 | 专家建议评审：架构防腐与暗病防呆 | --- | [专家建议评审-架构防腐.md](../专家建议评审-架构防腐.md) |
 | 事故报告：测试建库误删主库表 | --- | [事故报告-主库误删-20261110.md](../事故报告-主库误删-20261110.md) |
 | 主项目代码审查报告 | --- | [代码审查-20261112.md](../代码审查-20261112.md) |
