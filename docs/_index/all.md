@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 612 篇 · 2026-11-12
+> 共 613 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -128,6 +128,7 @@
 | 架构规范 | CodeRAG C3：检索质量冲刺 | --- | [CodeRAG-C3.md](../architecture/CodeRAG-C3.md) |
 | 阶段计划 | CodeRAG P1：resolver 与跨文件边 | --- | [CodeRAG-P1.md](../architecture/CodeRAG-P1.md) |
 | 阶段计划 | CodeRAG P2：query-aware repo map | --- | [CodeRAG-P2.md](../architecture/CodeRAG-P2.md) |
+| 架构规范 | CodeRAG Python 自然语言诊断 | --- | [CodeRAG-Python-NL.md](../architecture/CodeRAG-Python-NL.md) |
 | 架构规范 | CodeRAG S1 基线：10 库 / 100 条 per-library | --- | [CodeRAG-S1-baseline.md](../architecture/CodeRAG-S1-baseline.md) |
 | 架构规范 | CodeRAG 检索算法对比 | --- | [CodeRAG-algorithms.md](../architecture/CodeRAG-algorithms.md) |
 | 架构规范 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](../architecture/CodeRAG-audit.md) |
