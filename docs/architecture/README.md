@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 267 篇 · 分类索引，文件原路径不变
+> 共 268 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -48,6 +48,7 @@
 | CodeRAG 真实日志 / 人工 gold / 代码感知模型方案 | --- | [CodeRAG-query-gold-model-plan.md](CodeRAG-query-gold-model-plan.md) |
 | CodeRAG 真实 PR query 基线 | --- | [CodeRAG-real-pr-baseline.md](CodeRAG-real-pr-baseline.md) |
 | CodeRAG 代码入库策略 | --- | [CodeRAG-repo-onboarding.md](CodeRAG-repo-onboarding.md) |
+| CodeRAG Repo-map Rerank（W3） | --- | [CodeRAG-repomap-rerank.md](CodeRAG-repomap-rerank.md) |
 | CodeRAG A：代码感知 reranker 负结果 | --- | [CodeRAG-reranker-A.md](CodeRAG-reranker-A.md) |
 | CodeRAG 搜索引擎与索引加速调查报告 | --- | [CodeRAG-search-engine-tradeoffs.md](CodeRAG-search-engine-tradeoffs.md) |
 | CodeRAG Zoekt Pilot 与 1M 架构 | --- | [CodeRAG-zoekt-1m.md](CodeRAG-zoekt-1m.md) |
