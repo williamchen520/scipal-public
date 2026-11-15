@@ -1,16 +1,16 @@
 {
-  "run_id": "fd94df95e659",
+  "run_id": "70c78f513d51",
   "summaries": {
     "code": {
       "cases": 20,
-      "file_hit@1": 0.9,
-      "file_hit@3": 0.95,
+      "file_hit@1": 1.0,
+      "file_hit@3": 1.0,
       "file_hit@5": 1.0,
-      "symbol_hit@1": 0.8,
+      "symbol_hit@1": 0.9,
       "symbol_hit@5": 1.0,
-      "mrr": 0.9375,
-      "ndcg@10": 0.9530803155822426,
-      "p50_latency_ms": 704.49
+      "mrr": 1.0,
+      "ndcg@10": 1.0,
+      "p50_latency_ms": 709.74
     }
   },
   "rows": [
@@ -22,11 +22,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 886.16,
+      "latency_ms": 906.77,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:09.060249+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:52.777724+00:00"
     },
     {
       "id": "s02",
@@ -36,11 +36,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 672.23,
+      "latency_ms": 729.64,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:09.732387+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:53.507702+00:00"
     },
     {
       "id": "s03",
@@ -50,11 +50,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 704.72,
+      "latency_ms": 701.7,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:10.436821+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:54.209202+00:00"
     },
     {
       "id": "s04",
@@ -64,11 +64,11 @@
       "file_rank": 1,
       "symbol_rank": 2,
       "file_ndcg10": 1.0,
-      "latency_ms": 731.25,
+      "latency_ms": 792.93,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:11.168720+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:55.002448+00:00"
     },
     {
       "id": "s05",
@@ -78,11 +78,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 710.73,
+      "latency_ms": 668.2,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:11.879450+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:55.670582+00:00"
     },
     {
       "id": "s06",
@@ -92,11 +92,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 619.51,
+      "latency_ms": 620.27,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:12.499395+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:56.291080+00:00"
     },
     {
       "id": "s07",
@@ -106,11 +106,11 @@
       "file_rank": 1,
       "symbol_rank": 2,
       "file_ndcg10": 1.0,
-      "latency_ms": 760.06,
+      "latency_ms": 804.41,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:13.259356+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:57.095283+00:00"
     },
     {
       "id": "s08",
@@ -120,11 +120,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 736.22,
+      "latency_ms": 734.99,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:13.995815+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:57.830483+00:00"
     },
     {
       "id": "s09",
@@ -134,11 +134,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 762.59,
+      "latency_ms": 736.82,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:14.758270+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:58.567398+00:00"
     },
     {
       "id": "s10",
@@ -148,39 +148,39 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 704.49,
+      "latency_ms": 709.74,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:15.463260+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:59.277073+00:00"
     },
     {
       "id": "s11",
       "category": "api",
       "query": "read 10x mtx directory",
       "arm": "C1_search",
-      "file_rank": 4,
-      "symbol_rank": 4,
-      "file_ndcg10": 0.43067655807339306,
-      "latency_ms": 684.8,
+      "file_rank": 1,
+      "symbol_rank": 1,
+      "file_ndcg10": 1.0,
+      "latency_ms": 710.74,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:16.148091+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:29:59.988048+00:00"
     },
     {
       "id": "s12",
       "category": "api",
       "query": "read visium spatial data",
       "arm": "C1_search",
-      "file_rank": 2,
-      "symbol_rank": 2,
-      "file_ndcg10": 0.6309297535714575,
-      "latency_ms": 756.22,
+      "file_rank": 1,
+      "symbol_rank": 1,
+      "file_ndcg10": 1.0,
+      "latency_ms": 769.66,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:16.904218+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:30:00.757622+00:00"
     },
     {
       "id": "s13",
@@ -190,11 +190,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 611.89,
+      "latency_ms": 617.21,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:17.515739+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:30:01.375136+00:00"
     },
     {
       "id": "s14",
@@ -204,11 +204,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 730.93,
+      "latency_ms": 789.37,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:18.247385+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:30:02.164537+00:00"
     },
     {
       "id": "s15",
@@ -218,11 +218,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 636.18,
+      "latency_ms": 633.9,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:18.883202+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:30:02.798313+00:00"
     },
     {
       "id": "n01",
@@ -232,11 +232,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 391.64,
+      "latency_ms": 351.54,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:19.274956+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:30:03.149967+00:00"
     },
     {
       "id": "n02",
@@ -246,11 +246,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 380.37,
+      "latency_ms": 401.41,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:19.655387+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:30:03.551532+00:00"
     },
     {
       "id": "n03",
@@ -260,11 +260,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 358.34,
+      "latency_ms": 362.98,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:20.014051+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:30:03.914915+00:00"
     },
     {
       "id": "n04",
@@ -274,11 +274,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 332.97,
+      "latency_ms": 346.01,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:20.346911+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:30:04.260929+00:00"
     },
     {
       "id": "n05",
@@ -288,11 +288,11 @@
       "file_rank": 1,
       "symbol_rank": 1,
       "file_ndcg10": 1.0,
-      "latency_ms": 355.05,
+      "latency_ms": 355.45,
       "tool_calls": 1,
       "error": "",
-      "run_id": "fd94df95e659",
-      "timestamp": "2026-11-15T09:22:20.702416+00:00"
+      "run_id": "70c78f513d51",
+      "timestamp": "2026-11-15T09:30:04.616057+00:00"
     }
   ]
 }
