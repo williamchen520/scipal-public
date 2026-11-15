@@ -54,7 +54,7 @@ services:
       SCIPAL_CODE_EMBED_MODEL: "/code-models/bge-small-zh-v1.5"
       SCIPAL_CODE_DEVICE: "cpu"
       SCIPAL_CODE_WORKSPACE_REQUIRED: "1"
-      SCIPAL_CODE_SEARCH_BACKEND: "bm25"
+      SCIPAL_CODE_SEARCH_BACKEND: "bm25_map"
       SCIPAL_ZOekt_URL: "http://zoekt:6070"
       SCIPAL_ZOekt_REPO_MAP: '{"lib_2c5709b07c77":"scanpy-1.12.5","lib_anndata":"anndata","lib_squidpy":"squidpy","lib_scvi_tools":"scvi-tools","lib_snakemake":"snakemake","lib_ggplot2":"ggplot2","lib_dplyr":"dplyr","lib_12473817b941":"rnaseq-3.28.0","lib_nfcore_scrnaseq":"nf-core-scrnaseq","lib_nfcore_atacseq":"nf-core-atacseq"}' 
       SCIPAL_CODE_BM25_DSN: "${SCIPAL_PARADEDB_DSN:?SCIPAL_PARADEDB_DSN is required}"
