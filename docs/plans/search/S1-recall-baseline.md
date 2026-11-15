@@ -1,7 +1,7 @@
 # S1 方案表：召回基线评测
 
 > 阶段：S1  
-> 状态：S1.3 部分完成；S1.4 跳过；S1.5 进行中  
+> 状态：S1.5 完成；S1.6 进行中  
 > 目标：在改任何召回算法前，先确认生产路径、建立可复现基线、定位失败类型。  
 > 原则：没有基线的调参不算优化。
 
@@ -200,7 +200,18 @@ unified blocked: Chroma paragraphs missing
 S1.4 skipped: window cannot affect recall
 ```
 
-## 13. 执行顺序
+## 13. S1.5 结果
+
+```text
+20 misses
+retrieval_miss 16
+paper_sentence_miss 2
+ranking_miss 1
+context_miss 1
+window not implicated
+```
+
+## 14. 执行顺序
 
 ```text
 S1.0 路径盘点
