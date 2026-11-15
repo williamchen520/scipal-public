@@ -191,3 +191,26 @@ W3 未证明正贡献
 不做 Pass@K/AST/CodeBLEU
 不做微调
 ```
+
+## 10. BM25 默认后端（已部署）
+
+```text
+ParadeDB pg_search
+code_units_bm25 同步 10 个库
+SCIPAL_CODE_SEARCH_BACKEND=bm25
+code-api 生产已切换
+```
+
+验证：
+
+```text
+lib_anndata search 200
+生产 printenv -> bm25
+```
+
+定位：
+
+```text
+BM25 是默认 lexical 层
+codeRAG 仅保留实验/图导航
+```
