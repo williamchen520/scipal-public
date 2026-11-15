@@ -35,8 +35,7 @@ def search_zoekt(
     repo = _repo_map().get(library_id, "")
     if not repo:
         return []
-    prefix = "sym:" if mode == "symbol" else "re:"
-    q = f"repo:{repo} {prefix}{query}"
+    q = f"repo:{repo} {query}"
     url = _base_url() + "/search?" + urllib.parse.urlencode({"q": q, "format": "json"})
     with urllib.request.urlopen(url, timeout=20) as response:
         payload = json.loads(response.read())

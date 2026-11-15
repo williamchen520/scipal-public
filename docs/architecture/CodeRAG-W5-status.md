@@ -265,3 +265,17 @@ library->repo 白名单
 索引盘
 Zoekt 正则 P95
 ```
+
+## 14. 1M synthetic Zoekt 压测
+
+```text
+1,000 files × 1,000 functions = 1M units
+index 32.2s
+shard 87.1 MB
+regex P50 19.6ms / P95 38.9ms
+```
+
+100k files 通过 Windows bind mount 30min 未出 shard；  
+瓶颈是文件数 I/O，不是 unit 数。
+
+结论：1M units 索引/查询可行，但真实 1M 代码库/文件数未验证。
