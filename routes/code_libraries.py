@@ -48,6 +48,9 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blue
         internal = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
         if internal:
             headers["X-SCIPAL-Internal-Token"] = internal
+        workspace = _workspace()
+        if workspace:
+            headers["X-SCIPAL-Workspace-Id"] = workspace
         request_obj = urllib.request.Request(
             base + path,
             data=data,

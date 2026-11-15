@@ -120,7 +120,7 @@ compose 增加 code-api service
 加一个最小 UI
 ```
 
-### P0-2 租户隔离不在 codeRAG 层（部分修复）
+### P0-2 租户隔离不在 codeRAG 层（C1 已加校验）
 
 `code_rag/api.py` 没有认证；`mcp_server/code_server.py` 只靠 `library_id`。
 
@@ -130,8 +130,7 @@ compose 增加 code-api service
 就能查别的 workspace 的代码
 ```
 
-C0 已加内部 token；主应用代理仍有 workspace 校验。  
-但 code API 本身不校验 library -> workspace，MCP 仍可只凭 library_id 查询。
+C1 已加 `X-SCIPAL-Workspace-Id` + core.libraries 校验；MCP 通过 `SCIPAL_CODE_WORKSPACE_ID` 可选校验。
 
 必须：
 
@@ -162,13 +161,13 @@ search 默认 latest
 旧 snapshot 可归档/删除
 ```
 
-### P0-4 数据污染与不完整索引（部分修复）
+### P0-4 数据污染与不完整索引（C1 已清理）
 
 ```text
 lib_default 来自临时路径：
   C:\Users\...\Temp\...\a.py
   G:\runs\n0_e2e.py
-4 个 R unit 仍没有 embedding（C1）
+4 个 R unit 已补 embedding；coverage health 100%。
 ```
 
 影响：
@@ -191,7 +190,7 @@ health 报 coverage 与 stale
 
 ## 5. P1：工程化缺口
 
-### P1-1 每次搜索重新加载模型
+### P1-1 每次搜索重新加载模型（C1 已修复）
 
 `code_rag.search.search()` 内部 `SentenceTransformer(...)`；HTTP/API 每次调用都新建。
 
@@ -231,7 +230,7 @@ G:/models/bge-small-zh-v1.5
 模型名 + 维度版本化
 ```
 
-### P1-3 没有增量索引
+### P1-3 没有增量索引（C1 同 snapshot 增量）
 
 `ingest` 每次全 repo 重解析，最后一次性 commit：
 
