@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 268 篇 · 分类索引，文件原路径不变
+> 共 269 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -41,6 +41,7 @@
 | CodeRAG 工程计划表 v2 | --- | [CodeRAG-engineering-plan-v2.md](CodeRAG-engineering-plan-v2.md) |
 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](CodeRAG-engineering-plan.md) |
 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](CodeRAG-finetune-survey.md) |
+| CodeRAG Graph Coverage（W2） | --- | [CodeRAG-graph-coverage.md](CodeRAG-graph-coverage.md) |
 | CodeRAG Hybrid：BM25 + codeRAG | --- | [CodeRAG-hybrid.md](CodeRAG-hybrid.md) |
 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](CodeRAG-investigation-plan.md) |
 | CodeRAG PR body 真实 query 基线 | --- | [CodeRAG-pr-body-baseline.md](CodeRAG-pr-body-baseline.md) |
