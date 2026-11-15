@@ -155,3 +155,40 @@ eval/code_rag_stack/coir_csn_python_subset.json
 
 - [CoIR](https://github.com/CoIR-team/coir)
 - [CodeSearchNet](https://arxiv.org/abs/1909.09436)
+
+## 10. ParadeDB BM25
+
+```text
+CoIR / CodeSearchNet-python
+280,310 corpus
+1,000 query fixed sample
+```
+
+结果：
+
+```text
+nDCG@10   0.7714
+MRR@10    0.7511
+Recall@100 0.9050
+load      6.2s
+query     64.1s
+```
+
+完整 14,918 条跑 20 分钟未完成，已停止；不冒充官方全量。
+
+对比：
+
+```text
+Python BM25 200 query  nDCG@10 0.8796
+ParadeDB 1000 query    nDCG@10 0.7714
+```
+
+引擎/样本不同，不能直接横比；ParadeDB 是可扩展路径。
+
+### 文件
+
+```text
+eval/code_rag_stack/coir_paradedb.py
+eval/code_rag_stack/coir_csn_python_paradedb_1000.json
+eval/code_rag_stack/coir_csn_python_paradedb_20.json
+```
