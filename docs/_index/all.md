@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 601 篇 · 2026-11-12
+> 共 602 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -127,6 +127,7 @@
 | 架构规范 | CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out | --- | [CodeRAG-C2.md](../architecture/CodeRAG-C2.md) |
 | 架构规范 | CodeRAG C3：检索质量冲刺 | --- | [CodeRAG-C3.md](../architecture/CodeRAG-C3.md) |
 | 架构规范 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](../architecture/CodeRAG-audit.md) |
+| 测试报告 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
 | 废弃历史 | 文档归档 | 这里是历史工单、阶段验收、旧计划与旧设计。 | [README.md](../archive/README.md) |
 | 废弃历史 | DSH × SciPal · MCP 通路验证（阶段零 A） | --- | [DSH-MCP通路验证.md](../archive/old_design/DSH-MCP通路验证.md) |
 | 废弃历史 | DSH 定时文献监测（示例） | 在 DSH 中调用： | [DSH-定时监测任务.md](../archive/old_design/DSH-定时监测任务.md) |
