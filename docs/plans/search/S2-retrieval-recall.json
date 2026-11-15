@@ -1,0 +1,44 @@
+{
+  "id": "S2-retrieval-recall",
+  "title": "S2 召回改进方案",
+  "status": "in_progress",
+  "current_phase": "S2.1",
+  "updated": "2026-11-15",
+  "goal": "先修 unified/QA 依赖，再做 paper 级召回，不调 sentence-window",
+  "phases": [
+    {
+      "id": "S2.0",
+      "title": "UnifiedRetriever Chroma/PG fallback",
+      "status": "done",
+      "acceptance": "Chroma missing -> pgvector, no 500"
+    },
+    {
+      "id": "S2.1",
+      "title": "query expansion / abbreviation",
+      "status": "planned"
+    },
+    {
+      "id": "S2.2",
+      "title": "section-aware routing",
+      "status": "planned"
+    },
+    {
+      "id": "S2.3",
+      "title": "paper-level candidate generation",
+      "status": "planned"
+    },
+    {
+      "id": "S2.4",
+      "title": "50 dev + held-out retest",
+      "status": "planned"
+    },
+    {
+      "id": "S2.5",
+      "title": "window context utility",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "s2_0": "single unified query 200; fallback test passed; full 50 aborted"
+  }
+}
