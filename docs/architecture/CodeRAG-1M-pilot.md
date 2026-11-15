@@ -90,3 +90,38 @@ symbol: 需要 Zoekt 的 sym: 语法/字段
 3. shard/索引时间/P95/磁盘
 4. 再决定是否服务化
 ```
+
+## 8. 100k files / Linux volume 复测
+
+```text
+100,000 files
+每文件 10 个函数
+1,000,000 units
+源码生成 29s（容器 volume）
+索引 15.3s
+shard 85 MB
+regex P50 4.4ms / P95 28.3ms
+```
+
+结论修正：
+
+```text
+1M units + 100k files 在 Linux volume 上是可行的
+之前 30min 卡住是 Windows bind mount 的逐文件 I/O
+不是 Zoekt 的文件数上限
+```
+
+仍需：
+
+```text
+真实 1M 代码库（不是合成函数）
+Linux 本地盘/独立索引盘
+```
+
+## 9. 当前结论
+
+```text
+Zoekt 1M units：可行
+BM25 仍默认
+真实质量未验证
+```
