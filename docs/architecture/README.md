@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 249 篇 · 分类索引，文件原路径不变
+> 共 250 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -28,6 +28,7 @@
 | CodeRAG C1：隔离、增量、共享模型 | --- | [CodeRAG-C1.md](CodeRAG-C1.md) |
 | CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out | --- | [CodeRAG-C2.md](CodeRAG-C2.md) |
 | CodeRAG C3：检索质量冲刺 | --- | [CodeRAG-C3.md](CodeRAG-C3.md) |
+| CodeRAG 检索算法对比 | --- | [CodeRAG-algorithms.md](CodeRAG-algorithms.md) |
 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](CodeRAG-audit.md) |
 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](CodeRAG-engineering-plan.md) |
 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](CodeRAG-finetune-survey.md) |
