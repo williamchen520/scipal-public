@@ -41,7 +41,7 @@
 | P1-A | resolver 覆盖 | 边覆盖提升 | 完成（import 525 / cross-file 1388） |
 | P1-B | 跨库 held-out | file@1 ≥0.85 / file@3 ≥0.95 | 未过（0.75） |
 | P2-A | query-aware repo map | 查询相关文件置顶 | 完成（map 0.65） |
-| P2-B | 代码感知 reranker | 相对基线提升 | 未做（通用 reranker 已否决） |
+| P2-B | 代码感知 reranker | 相对基线提升 | 否决（hard set 0.40 < 0.45） |
 | P2-B | 持续索引 | 新 commit 自动 active | 后续 |
 
 ### 本轮 P0 验收
