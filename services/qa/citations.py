@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from typing import Dict, List
 
-from services.db.pg_pool import pg_connection
+from services.db.pg_pool import corpus_connection
 
 
 def paragraph_citation(para_id: str, db_path=None) -> Dict[str, object]:
     if not para_id:
         return {}
-    pg = pg_connection()
+    pg = corpus_connection()
     try:
         rows = pg.execute(
             "SELECT sentence_id FROM sentences WHERE para_id = %s ORDER BY sequence",

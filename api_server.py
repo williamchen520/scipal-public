@@ -131,7 +131,26 @@ _graph = None
 _review_generator = None
 _llm_client = None
 _qa_service = None
+_qa_retriever = None
 _hybrid_retriever = None  # V33.1: 混合检索器（本地+在线NCBI/PMC）
+
+
+def get_qa_retriever():
+    global _qa_retriever
+    if _qa_retriever is None:
+        backend = os.environ.get("SCIPAL_QA_RETRIEVER", "sentence").strip().lower()
+        if backend in {"sentence", "evidence", "default"}:
+            from services.qa.sentence_retriever import SentenceQARetriever
+
+            base = get_evidence_retriever()
+            if not hasattr(base, "search"):
+                from services.search.sentence_hybrid import SentenceHybridRetriever
+
+                base = SentenceHybridRetriever()
+            _qa_retriever = SentenceQARetriever(base=base)
+        else:
+            _qa_retriever = get_retriever()
+    return _qa_retriever
 
 
 def get_qa_service():
@@ -140,7 +159,7 @@ def get_qa_service():
     if _qa_service is None:
         from services.qa.qa_service import QAService
         # V33.17 C-3: 复用全局检索器单例，不再让 QAService 自建一套
-        _qa_service = QAService(retriever=get_retriever())
+        _qa_service = QAService(retriever=get_qa_retriever())
     return _qa_service
 
 
