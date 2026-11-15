@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 604 篇 · 2026-11-12
+> 共 605 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -127,6 +127,7 @@
 | 架构规范 | CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out | --- | [CodeRAG-C2.md](../architecture/CodeRAG-C2.md) |
 | 架构规范 | CodeRAG C3：检索质量冲刺 | --- | [CodeRAG-C3.md](../architecture/CodeRAG-C3.md) |
 | 阶段计划 | CodeRAG P1：resolver 与跨文件边 | --- | [CodeRAG-P1.md](../architecture/CodeRAG-P1.md) |
+| 阶段计划 | CodeRAG P2：query-aware repo map | --- | [CodeRAG-P2.md](../architecture/CodeRAG-P2.md) |
 | 架构规范 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](../architecture/CodeRAG-audit.md) |
 | 测试报告 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
 | 架构规范 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](../architecture/CodeRAG-investigation-plan.md) |

@@ -105,6 +105,7 @@ def create_app() -> Flask:
                 library_id=library_id,
                 snapshot_id=str(request.args.get("snapshot_id") or ""),
                 max_tokens=max(200, min(int(request.args.get("max_tokens") or 2000), 20000)),
+                query=str(request.args.get("query") or ""),
                 dsn=_dsn(),
             )
             return jsonify(result)
