@@ -279,3 +279,15 @@ regex P50 19.6ms / P95 38.9ms
 瓶颈是文件数 I/O，不是 unit 数。
 
 结论：1M units 索引/查询可行，但真实 1M 代码库/文件数未验证。
+
+## 15. 1M / 100k files Linux volume
+
+```text
+100k files / 1M units
+index 15.3s
+85 MB
+P50 4.4ms / P95 28.3ms
+```
+
+Windows bind mount 是瓶颈，不是 Zoekt。  
+合成数据，不代表真实质量。
