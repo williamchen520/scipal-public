@@ -14,6 +14,24 @@ from sentence_transformers import SentenceTransformer
 from code_rag.ranking import path_weight
 
 MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", r"G:/models/bge-small-zh-v1.5")
+QUERY_ALIASES = (
+    ("principal component", "pca"),
+    ("uniform manifold", "umap"),
+    ("t-distributed", "tsne"),
+    ("highly variable", "hvg"),
+    ("quality control", "qc"),
+    ("log transform", "log1p"),
+    ("dot plot", "dotplot"),
+    ("diffusion pseudotime", "dpt"),
+    ("diffusion map", "diffmap"),
+    ("read 10x mtx", "read_10x_mtx"),
+)
+
+
+def expand_query(query: str) -> str:
+    lower = query.lower()
+    additions = [alias for phrase, alias in QUERY_ALIASES if phrase in lower]
+    return query + (" " + " ".join(additions) if additions else "")
 _MODEL = None
 _MODEL_LOCK = threading.Lock()
 
@@ -117,9 +135,10 @@ def search(
             ),
         ).fetchall()
 
+        expanded = expand_query(query)
         tokens = [
             token
-            for token in re.findall(r"[a-z0-9]+", query.lower())
+            for token in re.findall(r"[a-z0-9]+", expanded.lower())
             if len(token) >= 3 and token not in {"the", "and", "for", "with", "from", "per"}
         ]
         symbol_rows = []
@@ -140,8 +159,8 @@ def search(
         for rank, (unit_id,) in enumerate(lex, 1):
             scores[unit_id] = scores.get(unit_id, 0.0) + 1.0 / (60 + rank)
         for unit_id, in exact:
-            scores[unit_id] = scores.get(unit_id, 0.0) + 3.0 / 61
-        query_norm = query.strip().lower().replace(" ", "_")
+            scores[unit_id] = scores.get(unit_id, 0.0) + 8.0 / 61
+        query_norm = expanded.strip().lower().replace(" ", "_")
         generic = {"read", "write", "get", "set", "run", "main", "test", "load", "save", "plot"}
         for unit_id, symbol in symbol_rows:
             name = (symbol or "").lower()
@@ -149,10 +168,15 @@ def search(
                 continue
             exact_name = name in tokens
             matched = sum(1 for token in tokens if token in name or token[:5] in name)
-            if exact_name and name in generic:
+            read_verbs = {"read", "load", "open", "parse", "write", "save"}
+            if exact_name and len(tokens) == 1 and name not in generic:
+                boost = 6.0
+            elif exact_name and name in generic:
                 boost = 0.3
             elif exact_name:
                 boost = 2.0
+            elif tokens and tokens[0] in read_verbs and name.startswith(tokens[0]):
+                boost = 1.2 + 1.2 * matched / max(len(tokens), 1)
             elif query_norm.startswith(name) or name.startswith(query_norm):
                 boost = 1.5
             else:

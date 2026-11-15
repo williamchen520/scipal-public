@@ -320,7 +320,7 @@ ingest 前 secret scan
 license 必填/可审计
 ```
 
-### P1-7 评估太小（C2 held-out file@1 0.80，未过 0.85）
+### P1-7 评估太小（C3 跨库 file@1 0.75，未过 0.85）
 
 ```text
 10 条查询
