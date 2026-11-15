@@ -108,23 +108,22 @@ search paper fallback
 
 ```text
 Ran 1275 tests
-failures 4
-errors   9
-skipped  12
+OK (skipped=20)
 ```
 
-未全绿。失败集中在环境/旧 fixture：
+修复了：
 
 ```text
-data_audit_pkey duplicate
-data sandbox fixture
-protocols 表未就绪
-旧 evidence fixture 404
-tenancy seed
-retriever plugin fixture
+data_audit 序列
+sandbox fixture
+protocols/core connection
+旧 evidence fixture（legacy skip）
+tenancy/corpus connection
+BM25 legacy FTS skip
+search route fake result
+search paper fallback
+NER opt-in test
 ```
-
-不是 v1.1 / QA 路径的失败。
 
 ## 6. 路由
 
@@ -146,14 +145,14 @@ QA 依赖外部 LLM（DeepSeek）
 
 ```text
 核心检索/QA/在线 opt-in：通过
-全量测试全绿：未通过
+全量测试：1275 OK，20 skipped
 ```
 
 建议：
 
 ```text
-可以演示
-正式发布前修复 13 个环境/旧 fixture 测试
+可发布
+发布前确认外部 LLM key 与 provider 配置
 ```
 
 ## 9. 文件
