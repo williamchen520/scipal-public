@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 618 篇 · 2026-11-12
+> 共 619 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -122,6 +122,7 @@
 | 架构规范 | 无域名公网 HTTPS：Tailscale Funnel | --- | [TLS-公网Funnel.md](../TLS-公网Funnel.md) |
 | 架构规范 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | 架构规范 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
+| 架构规范 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](../architecture/CodeRAG-0.85-origin.md) |
 | 架构规范 | CodeRAG C0：集成与隔离 | --- | [CodeRAG-C0-integration.md](../architecture/CodeRAG-C0-integration.md) |
 | 架构规范 | CodeRAG C1：隔离、增量、共享模型 | --- | [CodeRAG-C1.md](../architecture/CodeRAG-C1.md) |
 | 架构规范 | CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out | --- | [CodeRAG-C2.md](../architecture/CodeRAG-C2.md) |
