@@ -7,6 +7,7 @@ import json
 import math
 import os
 import random
+import re
 import time
 from pathlib import Path
 
@@ -14,6 +15,7 @@ import psycopg
 from datasets import load_dataset
 
 TABLE = "public.coir_csn_python_bm25"
+TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|\d+")
 
 
 def ndcg(ranked: list[str], relevant: set[str], k: int) -> float:
@@ -30,6 +32,8 @@ def main() -> int:
     parser.add_argument("--output", default="eval/code_rag_stack/coir_csn_python_paradedb_1000.json")
     parser.add_argument("--keep", action="store_true")
     parser.add_argument("--timeout-ms", type=int, default=5000)
+    parser.add_argument("--term-cap", type=int, default=64)
+    parser.add_argument("--slow-log", default="")
     args = parser.parse_args()
     if not args.dsn:
         raise SystemExit("SCIPAL_PARADEDB_DSN is required")
@@ -61,9 +65,13 @@ def main() -> int:
         metrics = {"ndcg@10": 0.0, "mrr@10": 0.0, "recall@100": 0.0}
         empty = 0
         timeouts = 0
+        slow = []
         qstarted = time.perf_counter()
         for qid in query_ids:
-            text = queries[qid][:1000]
+            raw = queries[qid][:1000]
+            terms = list(dict.fromkeys(TOKEN.findall(raw)))
+            text = " ".join(terms[: max(1, int(args.term_cap))])
+            t0 = time.perf_counter()
             try:
                 rows = conn.execute(
                     f"SELECT doc_id FROM {TABLE} WHERE text @@@ pdb.match(%s, NULL, 0, false, false, false) "
@@ -74,6 +82,9 @@ def main() -> int:
                 conn.rollback()
                 timeouts += 1
                 continue
+            elapsed = time.perf_counter() - t0
+            if elapsed > 1.0:
+                slow.append({"query_id": qid, "chars": len(raw), "terms": len(terms), "seconds": round(elapsed, 3)})
             ranked = [row[0] for row in rows]
             if not ranked:
                 empty += 1
@@ -94,10 +105,13 @@ def main() -> int:
         "metrics": {key: round(value / count, 4) for key, value in metrics.items()},
         "empty_queries": empty,
         "timeouts": timeouts,
+        "slow_queries": sorted(slow, key=lambda item: item["seconds"], reverse=True)[:20],
         "load_seconds": round(load_seconds, 1),
         "query_seconds": round(query_seconds, 1),
         "note": "full corpus, fixed query sample; not official leaderboard",
     }
+    if args.slow_log:
+        Path(args.slow_log).write_text(json.dumps(result.get("slow_queries", []), ensure_ascii=False, indent=2), encoding="utf-8")
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
