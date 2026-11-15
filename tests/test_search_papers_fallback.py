@@ -39,6 +39,7 @@ class PaperFallbackTests(unittest.TestCase):
     def test_fallback_returns_empty_on_search_error(self) -> None:
         search = make_search()
         search.vector_search = lambda **kwargs: (_ for _ in ()).throw(RuntimeError("boom"))
+        search.fts_search = lambda **kwargs: (_ for _ in ()).throw(RuntimeError("boom"))
         self.assertEqual(search.search_papers("anything", top_k=2), [])
 
 

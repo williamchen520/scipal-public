@@ -919,6 +919,8 @@ class HybridSearch:
             # Only ids present in the active corpus are valid local papers.
             if not paper:
                 continue
+            if not isinstance(paper, dict):
+                paper = dict(paper)
             results.append(
                 {
                     "paper_id": paper_id,
