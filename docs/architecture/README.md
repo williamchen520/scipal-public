@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 234 篇 · 分类索引，文件原路径不变
+> 共 235 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -59,6 +59,7 @@
 | S2.3d Separate Base/Paper Rerank | --- | [S2.3d-paper-quota-separate.md](../experiments/S2.3d-paper-quota-separate.md) |
 | S3.A Paper → Sentence Selector | --- | [S3.A-paper-sentence-selector.md](../experiments/S3.A-paper-sentence-selector.md) |
 | S3.B 数据/索引质量审计 | --- | [S3.B-index-quality.md](../experiments/S3.B-index-quality.md) |
+| S3.C 产品收口 | --- | [S3.C-product-closeout.md](../experiments/S3.C-product-closeout.md) |
 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
 | research.db 读路径盘点 | --- | [research.db读路径盘点.md](../research.db读路径盘点.md) |
 | scipal-guard 质量评估 | 场景 B 的 3 个 unknown 全部是人为编造，没有把真基因误判；场景 C 里 CRISPR、Western blot、qPCR、flow cytometry 没有被判 unknown。 | [scipal-guard-评估.md](../scipal-guard-评估.md) |
