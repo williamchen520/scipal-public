@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from code_rag.resolve import FileInfo, build_imports, module_of, resolve_target
+from code_rag.resolve import FileInfo, build_imports, module_of, resolve_import_target, resolve_target
 
 
 class ResolverTests(unittest.TestCase):
@@ -44,6 +44,25 @@ class ResolverTests(unittest.TestCase):
             class_methods={"unit_class": {"helper": "unit_helper"}},
         )
         self.assertEqual(hit, ("unit_helper", "high"))
+
+    def test_imported_class_method(self) -> None:
+        hit = resolve_target(
+            source_path="src/pkg/a.py",
+            target="unresolved:Box.run",
+            imports={"src/pkg/a.py": {"Box": ("pkg.b", "Box")}},
+            file_by_module={"pkg.b": "src/pkg/b.py"},
+            symbols_by_path={"src/pkg/b.py": {"Box": "unit_box"}},
+            class_methods={"unit_box": {"run": "unit_run"}},
+        )
+        self.assertEqual(hit, ("unit_run", "high"))
+
+    def test_import_target_resolves_relative_module(self) -> None:
+        target = resolve_import_target(
+            source_path="src/pkg/a.py",
+            target="unresolved:from .b import helper",
+            file_by_module={"pkg.a": "src/pkg/a.py", "pkg.b": "src/pkg/b.py"},
+        )
+        self.assertEqual(target, "src/pkg/b.py")
 
     def test_unresolved_external_is_left_alone(self) -> None:
         hit = resolve_target(
