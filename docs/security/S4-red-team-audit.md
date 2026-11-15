@@ -38,42 +38,26 @@ P2 TLS / body limit / CSRF 仍需处理
 
 ## 2. P0
 
-### P0-1 默认管理员口令仍可登录（未修复）
+### P0-1 默认管理员口令（已轮换）
 
-验证：
-
-```text
-POST /api/auth/login
-username=ui_admin
-password=仓库脚本/文档中的默认值
--> 200
-```
-
-影响：
+原验证：
 
 ```text
-任何拿到仓库或文档的人可直接登录管理端
+POST /api/auth/login username=ui_admin + 仓库默认口令 -> 200
 ```
 
-仓库中仍有：
+整改：
 
 ```text
-eval/s1_internal_eval.py
-eval/s1_failure_taxonomy.py
-docs/实验-代码RAG-A-UI.md
+scripts/rotate_admin_password.py --username ui_admin
+新口令 -> G:/sciPal_deploy/secrets/ui_admin.password
+旧默认口令 -> 401
+新口令 -> 200
 ```
 
-默认口令明文。
+仓库脚本和文档中的明文默认口令已移除/替换。
 
-必须：
-
-```text
-python scripts/rotate_admin_password.py --username ui_admin
-```
-
-然后把新口令放入部署 secret，不要写回仓库。
-
-### P0-2 签名 PDF URL 使用硬编码默认密钥（已修）
+### P0-2 签名 PDF URL 使用硬编码默认密钥（已修并部署）
 
 原代码：
 
@@ -103,53 +87,44 @@ tests.test_pdf_signed 6 passed
 
 ## 3. P1
 
-### P1-1 旧明文备份仍在（未修复）
+### P1-1 旧明文备份（已加密）
 
 ```text
-G:/sciPal_deploy/backups/scipal-db-20261106-*.tar.gz
-约 426 MB/份
+3 个 tar.gz + corpus dump
+-> AES-256-CBC 加密
+-> 逐份解密 SHA256 校验
+-> 已删除明文
 ```
 
-当前备份脚本已要求 `SCIPAL_BACKUP_PASSPHRASE`，但旧文件没有加密。
-
-必须：
+口令：
 
 ```text
-删除或迁移到加密归档
-确认没有 password_hash / 用户数据暴露
+G:/sciPal_deploy/secrets/backup.passphrase
 ```
 
-### P1-2 ParadeDB 对外暴露 + 弱口令（部分修复）
+注意：备份目录仍应限制 ACL。
 
-当前：
+### P1-2 ParadeDB 暴露 + 弱口令（已修复）
 
 ```text
-0.0.0.0:5434 -> 5432
-POSTGRES_PASSWORD: scipal_g0
+127.0.0.1:5434 -> 5432
+POSTGRES_PASSWORD 改为部署 secret
+密码已轮换
+容器已重建
 ```
 
-已改 compose：
+### P1-3 备份恢复演练（数据恢复通过）
 
 ```text
-127.0.0.1:5434
+corpus 数据恢复：
+  papers      13,201
+  paragraphs 410,270
+  sentences  1,780,306
+
+临时库恢复后已删除
 ```
 
-但仍需：
-
-```text
-重建容器使绑定生效
-轮换 ParadeDB 密码
-不要使用 scipal_g0
-```
-
-### P1-3 备份恢复未演练
-
-```text
-core 恢复通过
-corpus 全量恢复曾中断
-```
-
-发布前必须做一次完整恢复演练，并记录 RTO/RPO。
+未计时 HNSW 索引重建；这是剩余 RTO 风险。
 
 ### P1-4 SSRF 重定向（已修）
 
@@ -171,7 +146,23 @@ tests.test_online_ingest 5 passed
 
 ---
 
-## 4. P2
+## 4. 部署漂移（已修）
+
+生产 compose 原来：
+
+```text
+build.context: ..
+-> G:/sciPal_deploy 旧源码
+```
+
+镜像曾运行旧代码。已：
+
+```text
+build.context: D:/sciPal
+部署当前 dev 增量镜像
+```
+
+## 5. P2
 
 ```text
 Caddy :80 仍直接反代，无 HSTS/强制 HTTPS
@@ -182,7 +173,7 @@ session cookie 未强制 Secure
 
 ---
 
-## 5. 已确认修复
+## 6. 已确认修复
 
 ```text
 POST /api/ingest 无 token -> 401
@@ -210,7 +201,7 @@ corpus_writer
 
 ---
 
-## 6. 回归
+## 7. 回归
 
 ```text
 Ran 1277 tests
@@ -219,21 +210,24 @@ OK (skipped=20)
 
 ---
 
-## 7. 发布门禁
+## 8. 发布门禁
 
 ```text
-BLOCK: 轮换 ui_admin 口令
-BLOCK: 迁移/删除旧明文备份
-BLOCK: 重建 ParadeDB 本机绑定并轮换密码
-BLOCK: 完成 corpus 恢复演练
-WARN:  TLS / cookie Secure / body limit
+PASS: ui_admin 已轮换
+PASS: 旧明文备份已加密
+PASS: ParadeDB 本机绑定 + 密码轮换
+PASS: corpus 数据恢复演练
+PASS: 签名 URL / SSRF
+PASS: 部署镜像来自当前 dev
+WARN:  TLS / cookie Secure / body limit / HNSW 索引 RTO
 ```
 
 结论：
 
 ```text
-代码层 P0-2、P1-4 已修
-发布仍被 P0-1 和 P1-1/P1-2/P1-3 阻断
+P0/P1 整改完成
+可进入发布候选
+P2 作为已知风险接受或继续修
 ```
 
 ---

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import math
 import time
 from pathlib import Path
@@ -44,9 +45,12 @@ def main() -> int:
     import api_server
 
     client = api_server.app.test_client()
+    password = os.environ.get("SCIPAL_UI_ADMIN_PASSWORD", "").strip()
+    if not password:
+        raise SystemExit("SCIPAL_UI_ADMIN_PASSWORD is required")
     login = client.post(
         "/api/auth/login",
-        json={"username": "ui_admin", "password": "UiAdmin-2026!"},
+        json={"username": "ui_admin", "password": password},
     )
     if login.status_code != 200:
         raise SystemExit(f"login failed: {login.status_code}")
