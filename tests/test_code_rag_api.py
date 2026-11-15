@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import unittest
 from unittest import mock
 
@@ -11,6 +12,17 @@ from code_rag.api import create_app
 class CodeRagApiTests(unittest.TestCase):
     def setUp(self) -> None:
         self.client = create_app().test_client()
+
+    def test_internal_token_required_when_configured(self) -> None:
+        with mock.patch.dict(os.environ, {"SCIPAL_INTERNAL_TOKEN": "t"}):
+            with mock.patch("code_rag.api.health", return_value={"ok": True}):
+                self.assertEqual(self.client.get("/health").status_code, 401)
+                self.assertEqual(
+                    self.client.get(
+                        "/health", headers={"X-SCIPAL-Internal-Token": "t"}
+                    ).status_code,
+                    200,
+                )
 
     def test_health(self) -> None:
         with mock.patch("code_rag.api.health", return_value={"ok": True, "units": 1}):
