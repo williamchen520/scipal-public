@@ -74,6 +74,16 @@ from services.db.env_guard import check_env
 check_env()
 app.secret_key = os.environ.get("SCIPAL_SECRET_KEY") or os.urandom(32)
 try:
+    _max_body_mb = max(1, int(os.environ.get("SCIPAL_MAX_CONTENT_LENGTH_MB", "128")))
+except ValueError:
+    _max_body_mb = 128
+app.config.update(
+    MAX_CONTENT_LENGTH=_max_body_mb * 1024 * 1024,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SCIPAL_SESSION_COOKIE_SECURE", "0") == "1",
+)
+try:
     bootstrap_default_workspace(db_path=DB_PATH)
 except Exception:
     app.logger.exception("tenancy bootstrap failed")
