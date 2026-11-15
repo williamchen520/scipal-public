@@ -36,6 +36,8 @@ class SentenceHybridRetriever:
         lexical_weight: float = 0.7,
         paragraph_weight: float = 0.3,
         context_policy: Optional[WindowPolicy] = None,
+        expand_queries: Optional[bool] = None,
+        max_query_variants: int = 3,
     ) -> None:
         from sentence_transformers import SentenceTransformer
 
@@ -50,6 +52,33 @@ class SentenceHybridRetriever:
         self.lexical_weight = lexical_weight
         self.paragraph_weight = paragraph_weight
         self.context_policy = context_policy or WindowPolicy.from_config()
+        if expand_queries is None:
+            expand_queries = os.environ.get(
+                "SCIPAL_SENTENCE_EXPANSION", "0"
+            ).strip().lower() in {"1", "true", "on", "yes"}
+        self.expand_queries = bool(expand_queries)
+        self.max_query_variants = max(1, int(max_query_variants))
+        self.query_expander = None
+        if self.expand_queries:
+            from services.search.query_expander import QueryExpander
+
+            self.query_expander = QueryExpander(max_variants=self.max_query_variants)
+
+    def _query_variants(self, query: str) -> List[str]:
+        if not self.expand_queries or self.query_expander is None:
+            return [query]
+        try:
+            variants = self.query_expander.expand(query)
+        except Exception:
+            return [query]
+        out = [query]
+        for variant in variants:
+            variant = (variant or "").strip()
+            if variant and variant not in out:
+                out.append(variant)
+            if len(out) >= self.max_query_variants:
+                break
+        return out
 
     def _pg(self):
         from services.db.pg_pool import corpus_connection
@@ -88,24 +117,36 @@ class SentenceHybridRetriever:
         return grouped
 
     def search(self, query: str, top_k: int = 10) -> List[Dict[str, Any]]:
-        query_vec = self.model.encode([query], normalize_embeddings=True)[0]
-        paragraph_hits = self.vector.search(query_vec, top_k=self.paragraph_top_k)
-        paragraph_rank = {
-            hit.para_id: index for index, hit in enumerate(paragraph_hits)
-        }
+        variants = self._query_variants(query)
+        embeddings = self.model.encode(variants, normalize_embeddings=True)
+        paragraph_hits = []
+        paragraph_rank: Dict[str, int] = {}
+        lexical = []
+        lexical_seen = set()
+        lexical_rank: Dict[str, int] = {}
 
         pg = self._pg()
         try:
-            lexical = self._lexical_rows(pg, query, self.sentence_top_k)
+            for variant_index, variant in enumerate(variants):
+                hits = self.vector.search(embeddings[variant_index], top_k=self.paragraph_top_k)
+                for hit in hits:
+                    if hit.para_id not in paragraph_rank:
+                        paragraph_rank[hit.para_id] = len(paragraph_rank)
+                        paragraph_hits.append(hit)
+                for rank, row in enumerate(
+                    self._lexical_rows(pg, variant, self.sentence_top_k), start=1
+                ):
+                    if row["sentence_id"] not in lexical_seen:
+                        lexical_seen.add(row["sentence_id"])
+                        lexical.append(row)
+                    lexical_rank[row["sentence_id"]] = min(
+                        lexical_rank.get(row["sentence_id"], rank), rank
+                    )
             by_paragraph = self._sentences_for_paragraphs(
                 pg, [hit.para_id for hit in paragraph_hits]
             )
         finally:
             pg.close()
-
-        lexical_rank = {
-            row["sentence_id"]: index for index, row in enumerate(lexical, start=1)
-        }
 
         candidates: Dict[str, Dict[str, Any]] = {}
         for row in lexical:
