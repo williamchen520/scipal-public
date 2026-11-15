@@ -2,7 +2,7 @@
   "id": "S2-retrieval-recall",
   "title": "S2 召回改进方案",
   "status": "in_progress",
-  "current_phase": "S2.3c",
+  "current_phase": "S2.3d",
   "updated": "2026-11-15",
   "goal": "先修 unified/QA 依赖，再做 paper 级召回，不调 sentence-window",
   "phases": [
@@ -49,6 +49,12 @@
     {
       "id": "S2.3c",
       "title": "paper candidate fusion + quota",
+      "status": "failed",
+      "result": "quota shared pool; 3-query smoke 0/3; code reverted"
+    },
+    {
+      "id": "S2.3d",
+      "title": "separate base/paper rerank",
       "status": "planned"
     }
   ],
