@@ -2,7 +2,7 @@
   "id": "S2-retrieval-recall",
   "title": "S2 召回改进方案",
   "status": "in_progress",
-  "current_phase": "S2.3b",
+  "current_phase": "S2.3c",
   "updated": "2026-11-15",
   "goal": "先修 unified/QA 依赖，再做 paper 级召回，不调 sentence-window",
   "phases": [
@@ -43,6 +43,12 @@
     {
       "id": "S2.3b",
       "title": "paper title/abstract embeddings",
+      "status": "rejected",
+      "result": "paper vec R@8 14/30, R@50 20/30; union 21/30; top8 hurts sentence"
+    },
+    {
+      "id": "S2.3c",
+      "title": "paper candidate fusion + quota",
       "status": "planned"
     }
   ],

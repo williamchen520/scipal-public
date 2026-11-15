@@ -44,6 +44,8 @@ class SentenceHybridRetriever:
         paper_candidates: Optional[bool] = None,
         paper_candidates_top_k: int = 20,
         paper_paragraphs_per_paper: int = 3,
+        paper_vector: Optional[bool] = None,
+        paper_vector_top_k: int = 8,
     ) -> None:
         from sentence_transformers import SentenceTransformer
 
@@ -78,6 +80,17 @@ class SentenceHybridRetriever:
         self.paper_candidates = bool(paper_candidates)
         self.paper_candidates_top_k = max(1, int(paper_candidates_top_k))
         self.paper_paragraphs_per_paper = max(1, int(paper_paragraphs_per_paper))
+        if paper_vector is None:
+            paper_vector = os.environ.get(
+                "SCIPAL_PAPER_VECTOR", "0"
+            ).strip().lower() in {"1", "true", "on", "yes"}
+        self.paper_vector = bool(paper_vector)
+        self.paper_vector_top_k = max(1, int(paper_vector_top_k))
+        self.paper_vector_search = None
+        if self.paper_vector:
+            from services.search.paper_vector import PaperVectorSearch
+
+            self.paper_vector_search = PaperVectorSearch()
         if self.expand_queries:
             from services.search.query_expander import QueryExpander
 
@@ -253,7 +266,22 @@ class SentenceHybridRetriever:
                     lexical_rank[row["sentence_id"]] = min(
                         lexical_rank.get(row["sentence_id"], rank), rank
                     )
-            if self.paper_candidates:
+            if self.paper_vector and self.paper_vector_search is not None:
+                paper_rows = self.paper_vector_search.search(
+                    embeddings[0], top_k=self.paper_vector_top_k
+                )
+                for paper_row in paper_rows:
+                    paper_id = paper_row["paper_id"]
+                    for hit in self.vector.search(
+                        embeddings[0],
+                        top_k=self.paper_paragraphs_per_paper,
+                        paper_id=paper_id,
+                    ):
+                        if hit.para_id in paragraph_rank:
+                            continue
+                        paragraph_rank[hit.para_id] = len(paragraph_rank)
+                        paper_hits.append(hit)
+            elif self.paper_candidates:
                 paper_ids = self._paper_candidates(
                     pg, query, self.paper_candidates_top_k
                 )

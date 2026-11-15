@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 227 篇 · 分类索引，文件原路径不变
+> 共 228 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -52,6 +52,7 @@
 | S2.1 Query Expansion 负结果 | --- | [S2.1-query-expansion.md](../experiments/S2.1-query-expansion.md) |
 | S2.2 Section-aware Routing | --- | [S2.2-section-routing.md](../experiments/S2.2-section-routing.md) |
 | S2.3 Paper-level Candidate Generation | --- | [S2.3-paper-candidates.md](../experiments/S2.3-paper-candidates.md) |
+| S2.3b Paper Title/Abstract Embeddings | --- | [S2.3b-paper-vector.md](../experiments/S2.3b-paper-vector.md) |
 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
 | research.db 读路径盘点 | --- | [research.db读路径盘点.md](../research.db读路径盘点.md) |
 | scipal-guard 质量评估 | 场景 B 的 3 个 unknown 全部是人为编造，没有把真基因误判；场景 C 里 CRISPR、Western blot、qPCR、flow cytometry 没有被判 unknown。 | [scipal-guard-评估.md](../scipal-guard-评估.md) |
