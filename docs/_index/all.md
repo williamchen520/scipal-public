@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 619 篇 · 2026-11-12
+> 共 620 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -134,6 +134,7 @@
 | 架构规范 | CodeRAG S1 基线：10 库 / 100 条 per-library | --- | [CodeRAG-S1-baseline.md](../architecture/CodeRAG-S1-baseline.md) |
 | 架构规范 | CodeRAG 检索算法对比 | --- | [CodeRAG-algorithms.md](../architecture/CodeRAG-algorithms.md) |
 | 架构规范 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](../architecture/CodeRAG-audit.md) |
+| 测试报告 | CodeRAG 行业评测标准对照 | --- | [CodeRAG-benchmark-standards.md](../architecture/CodeRAG-benchmark-standards.md) |
 | 架构规范 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](../architecture/CodeRAG-engineering-plan.md) |
 | 测试报告 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
 | 架构规范 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](../architecture/CodeRAG-finetune-survey.md) |
