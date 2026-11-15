@@ -225,3 +225,27 @@ query 成本是重尾分布
 ```
 
 GPU 对 BM25 无效；只对 embedding 有用。
+
+## 13. term_cap=64 负结果
+
+```text
+1,000 query: 51.6s, 0 slow
+nDCG@10 0.9014
+```
+
+全量：
+
+```text
+50 分钟
+pg_stat_statements 仅 20 calls
+mean 6.1s/query
+停止
+```
+
+结论：
+
+```text
+term_cap 不能救全量
+ParadeDB 对该 query 分布仍过慢
+需要换引擎或接受 1,000 样本
+```
