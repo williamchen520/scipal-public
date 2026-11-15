@@ -81,6 +81,11 @@
       "id": "S1.7",
       "title": "label/gold alignment audit",
       "status": "done"
+    },
+    {
+      "id": "S1.8",
+      "title": "v1.1 corrected labels",
+      "status": "done"
     }
   ],
   "experiments": [
@@ -122,6 +127,7 @@
     "s1_4": "skipped: window context_scored=False; cannot affect recall",
     "s1_5": "20 misses: retrieval 16, paper_sentence 2, ranking 1, context 1; window not implicated",
     "s1_6": "decision: no window tuning; paper-level recall first; unified/QA blocked",
-    "s1_7": "50 gold structural valid; 20 misses: 16 true, 1 FN, 3 ambiguous; strict 0.60"
+    "s1_7": "50 gold structural valid; 20 misses: 16 true, 1 FN, 3 ambiguous; strict 0.60",
+    "s1_8": "v1 strict 0.60; v1.1 corrected 0.68; +8pt from 4 label fixes"
   }
 }

@@ -241,3 +241,11 @@ gold 结构 50/50
 strict 0.60
 adjudicated max 0.6667 dev
 ```
+
+## 16. S1.8 v1.1 标签修正
+
+```text
+v1 strict 0.6000
+v1.1 corrected 0.6800
++8pt 来自 4 个标签修正，不是模型提升
+```
