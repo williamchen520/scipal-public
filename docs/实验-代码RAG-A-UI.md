@@ -171,7 +171,7 @@ app pg_service 查询 role_id
 ```text
 POST /api/auth/login
 username: ui_admin
-password: UiAdmin-2026!
+password: <set SCIPAL_UI_ADMIN_PASSWORD>
 -> 200
 -> redirect /
 ```
@@ -210,7 +210,7 @@ authenticate('ui_admin', ...) -> 返回 user + ws_default owner
 
 ```text
 username: ui_admin
-password: UiAdmin-2026!
+password: <set SCIPAL_UI_ADMIN_PASSWORD>
 ```
 
 这是本地验证账号；生产使用前应改密码或删除。

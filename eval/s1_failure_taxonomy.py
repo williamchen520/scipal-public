@@ -45,9 +45,12 @@ def main() -> int:
     result = json.loads(Path(args.result).read_text(encoding="utf-8"))
     misses = [row for row in result["rows"] if not row["recall@10"]]
     client = api_server.app.test_client()
+    password = os.environ.get("SCIPAL_UI_ADMIN_PASSWORD", "").strip()
+    if not password:
+        raise SystemExit("SCIPAL_UI_ADMIN_PASSWORD is required")
     login = client.post(
         "/api/auth/login",
-        json={"username": "ui_admin", "password": "UiAdmin-2026!"},
+        json={"username": "ui_admin", "password": password},
     )
     if login.status_code != 200:
         raise SystemExit(f"login failed: {login.status_code}")
