@@ -39,7 +39,7 @@ class _ScopingPG:
 
 class ScopingTests(unittest.TestCase):
     def test_allowed_ids(self) -> None:
-        with mock.patch("services.db.pg_pool.main_read_connection", return_value=_ScopingPG()):
+        with mock.patch("services.db.pg_pool.corpus_connection", return_value=_ScopingPG()):
             self.assertEqual(allowed_paper_ids("ws_a", db_path=Path("unused.db")), {"p_a"})
         self.assertEqual(filter_retrieval_result(
             {
