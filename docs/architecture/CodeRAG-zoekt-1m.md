@@ -152,3 +152,15 @@ normalize_total 首命中 _recipes.py
 ```
 
 1M 仍未压测，不能宣称已支持。
+
+## 10. 1M synthetic 结果
+
+见 `CodeRAG-1M-pilot.md`。
+
+```text
+1M units / 1,000 files
+index 32.2s / 87.1MB
+regex P95 38.9ms
+```
+
+修正：Zoekt 不支持 `re:` 前缀，接入已改为原始 query。
