@@ -45,7 +45,13 @@ def _load_ner_model():
 def _ner_disabled() -> bool:
     import os
 
-    return os.environ.get("SCIPAL_DISABLE_NER", "").strip() in {"1", "true", "yes"}
+    if os.environ.get("SCIPAL_DISABLE_NER", "").strip() in {"1", "true", "yes"}:
+        return True
+    # scispacy model load costs ~30s on the hot path. Keep it opt-in; the
+    # regex pass still extracts gene/protein symbols for normal queries.
+    return os.environ.get("SCIPAL_ENABLE_NER", "").strip() not in {
+        "1", "true", "yes"
+    }
 
 
 def _extract_genes_with_ner(text: str) -> List[str]:
