@@ -64,6 +64,7 @@ def search(
     model: SentenceTransformer | None = None,
 ) -> list[dict]:
     dsn = dsn or _dsn()
+    query = (query or "").strip()[:1000]
     model = model or get_model()
     vector = json.dumps(model.encode([query], normalize_embeddings=True)[0].tolist())
     with psycopg.connect(dsn) as conn:
@@ -91,12 +92,12 @@ def search(
               AND unit_type <> 'file'
               AND GREATEST(
                 similarity(symbol_name, %s),
-                similarity(text, %s),
+                similarity(left(text, 2000), %s),
                 word_similarity(%s, symbol_name)
               ) > 0.02
             ORDER BY GREATEST(
               similarity(symbol_name, %s),
-              similarity(text, %s),
+              similarity(left(text, 2000), %s),
               word_similarity(%s, symbol_name)
             ) DESC
             LIMIT 40

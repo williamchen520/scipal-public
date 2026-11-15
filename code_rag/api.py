@@ -20,6 +20,11 @@ from code_rag.trace import trace
 
 
 def _search(*args, **kwargs):
+    backend = os.environ.get("SCIPAL_CODE_SEARCH_BACKEND", "hybrid").strip().lower()
+    if backend == "bm25":
+        from code_rag.bm25 import search_bm25
+
+        return search_bm25(*args, **kwargs)
     from code_rag.search import search
 
     return search(*args, **kwargs)
