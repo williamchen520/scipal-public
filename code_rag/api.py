@@ -20,6 +20,11 @@ from code_rag.trace import trace
 
 
 def _search(*args, **kwargs):
+    mode = str(kwargs.pop("mode", "") or "").lower()
+    if mode in {"regex", "symbol"}:
+        from code_rag.zoekt import search_zoekt
+
+        return search_zoekt(*args, mode=mode, **kwargs)
     backend = os.environ.get("SCIPAL_CODE_SEARCH_BACKEND", "hybrid").strip().lower()
     if backend == "bm25":
         from code_rag.bm25 import search_bm25
@@ -102,6 +107,7 @@ def create_app() -> Flask:
                 library_id=library_id,
                 top_k=max(1, min(int(body.get("top_k") or 10), 50)),
                 snapshot_id=str(body.get("snapshot_id") or ""),
+                mode=str(body.get("mode") or ""),
             )
             return jsonify({"query": query, "library_id": library_id, "hits": hits})
         except Exception as exc:  # noqa: BLE001

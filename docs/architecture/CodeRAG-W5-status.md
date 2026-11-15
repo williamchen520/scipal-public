@@ -248,3 +248,20 @@ offset holdout 188:
 生产默认 BM25
 hybrid 可选实验
 ```
+
+## 13. Zoekt 接入
+
+```text
+compose zoekt 服务
+code-api mode=regex/symbol
+library->repo 白名单
+生产 regex 200
+```
+
+仍待：
+
+```text
+1M 压测
+索引盘
+Zoekt 正则 P95
+```
