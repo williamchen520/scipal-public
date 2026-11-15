@@ -146,7 +146,27 @@ tests.test_online_ingest 5 passed
 
 ---
 
-## 4. 部署漂移（已修）
+## 4. P2 加固
+
+```text
+HSTS 头已加入 Caddy
+body limit = 128MB
+cookie HttpOnly + SameSite=Lax
+cookie Secure 由 SCIPAL_SESSION_COOKIE_SECURE 控制，默认 0（本地 HTTP）
+CSRF 仍依赖 SameSite，无 token
+HTTP :80 未强制跳转 HTTPS
+HNSW 索引重建 RTO 未计时
+```
+
+## 5. 干净全量构建（完成）
+
+```text
+scipal-app:clean 11.7GB
+最终 latest = clean + 当前代码/P2
+1278 tests OK (skipped=20)
+```
+
+## 6. 部署漂移（已修）
 
 生产 compose 原来：
 
@@ -162,18 +182,7 @@ build.context: D:/sciPal
 部署当前 dev 增量镜像
 ```
 
-## 5. P2
-
-```text
-Caddy :80 仍直接反代，无 HSTS/强制 HTTPS
-session cookie 未强制 Secure
-无全局请求体大小限制
-旧 evidence/P6 测试 fixture 仍带默认值
-```
-
----
-
-## 6. 已确认修复
+## 7. 已确认修复
 
 ```text
 POST /api/ingest 无 token -> 401
@@ -201,7 +210,7 @@ corpus_writer
 
 ---
 
-## 7. 回归
+## 8. 回归
 
 ```text
 Ran 1277 tests
@@ -210,7 +219,7 @@ OK (skipped=20)
 
 ---
 
-## 8. 发布门禁
+## 9. 发布门禁
 
 ```text
 PASS: ui_admin 已轮换
@@ -232,7 +241,7 @@ P2 作为已知风险接受或继续修
 
 ---
 
-## 8. 文件
+## 10. 文件
 
 ```text
 services/security/signed_url.py
