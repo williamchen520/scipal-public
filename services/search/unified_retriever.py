@@ -583,11 +583,10 @@ class UnifiedRetriever:
 
     def to_envelope(self, query: str, paper_id: Optional[str] = None,
                     **kwargs) -> str:
-        """
-        Render the retrieval results as a numbered text envelope for the LLM.
-        Each evidence item gets a stable ID the model must cite ([P1], [F1]...).
-        """
         env = self.retrieve(query, paper_id, **kwargs)
+        return self.envelope_from_result(query, env)
+
+    def envelope_from_result(self, query: str, env: Dict) -> str:
         route_tag = ""
         if env.get("route"):
             route_tag = f" [routed to: {', '.join(env['route']['channels'])}]"
