@@ -1,0 +1,72 @@
+# CodeRAG 产品化计划表（P0）
+
+> 日期：2026-11-16  
+> 前提：检索引擎已完成；以下只做“索引生命周期/产品化”  
+> 原则：一次只推进一个 P0，不并行铺开
+
+---
+
+## 1. 优先级
+
+| ID | 工作 | 验收 | 状态 |
+|---|---|---|---|
+| P0.1 | 接入清单 + 增量命令 | 一条命令完成 ingest→resolve→BM25 sync；可 dry-run | 完成 |
+| P0.2 | 索引健康检查 | active snapshot、units、BM25、图覆盖、过期检测 | 待开始 |
+| P0.3 | Zoekt 自动重建 | 新 snapshot 后重建 shard；失败可回滚 | 待开始 |
+| P0.4 | 真实 1M 仓库 | 真实 repo 布局；索引/查询/磁盘报告 | 待开始 |
+| P1.1 | UI 过滤/跳转 | 库/语言/path/symbol、regex、源码行 | 待开始 |
+| P1.2 | 反馈闭环 | query 日志、bad case、回归集 | 待开始 |
+
+## 2. P0.1 范围
+
+```text
+onboarding manifest
+  library_id / repo path / url / language / ref
+
+命令
+  code_onboard.py --manifest ... --dry-run
+  code_onboard.py --manifest ... --apply
+
+步骤
+  ingest
+  resolve
+  BM25 sync
+```
+
+不做：
+
+```text
+Zoekt 自动重建（P0.3）
+新模型
+微调
+```
+
+## 3. P0.1 验收
+
+```text
+1. 缺字段/路径不存在 -> 拒绝
+2. dry-run 打印完整命令，不写库
+3. apply 后 active snapshot 更新
+4. resolve 执行
+5. BM25 表 units 与 code_units 一致
+6. 失败停止，不继续下一个库
+```
+
+## 4. 后续
+
+P0.1 完成后再开 P0.2，不提前做 UI/1M。
+
+## 5. P0.1 结果
+
+```text
+scripts/code_onboard.py
+code_rag/onboarding.example.json
+--dry-run 通过
+--apply demo: 89 files / 179 units / BM25 90 non-file units
+DSN 脱敏
+BOM 兼容
+```
+
+demo 库已清理。
+
+下一步 P0.2 健康检查。
