@@ -24,11 +24,13 @@ class PaperQuotaRetriever:
         quota: Optional[int] = None,
         paper_pool: int = 20,
         paragraphs_per_paper: int = 3,
+        sentences_per_paper: int = 5,
     ) -> None:
         self.base = base or SentenceHybridRetriever()
         self.quota = max(0, int(quota if quota is not None else os.environ.get("SCIPAL_PAPER_QUOTA", "2")))
         self.paper_pool = max(1, int(paper_pool))
         self.paragraphs_per_paper = max(1, int(paragraphs_per_paper))
+        self.sentences_per_paper = max(1, int(sentences_per_paper))
         self.paper_vector = PaperVectorSearch()
 
     def _pg(self):
@@ -52,6 +54,20 @@ class PaperQuotaRetriever:
             pg.close()
         return [row["paper_id"] for row in rows]
 
+    def _paper_sentences(self, pg, paper_id: str, query: str, limit: int) -> List[Dict[str, Any]]:
+        ts_query = _ts_query(query)
+        if not ts_query:
+            return []
+        rows = pg.execute(
+            "SELECT s.sentence_id, s.para_id, s.paper_id, s.text, "
+            "ts_rank(s.search_vector, to_tsquery('english', %s)) AS rank "
+            "FROM sentences s WHERE s.paper_id=%s "
+            "AND s.search_vector @@ to_tsquery('english', %s) "
+            "ORDER BY rank DESC, s.sentence_id LIMIT %s",
+            (ts_query, paper_id, ts_query, limit),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
     def _paper_units(
         self, query: str, query_embedding, base_paper_ids: set[str], top_n: int
     ) -> List[Dict[str, Any]]:
@@ -70,25 +86,38 @@ class PaperQuotaRetriever:
         pg = self._pg()
         try:
             for paper_id in candidate_ids:
-                hits = self.base.vector.search(
-                    query_embedding,
-                    top_k=self.paragraphs_per_paper,
-                    paper_id=paper_id,
+                rows = self._paper_sentences(
+                    pg, paper_id, query, self.sentences_per_paper
                 )
-                para_ids = [hit.para_id for hit in hits]
-                if not para_ids:
-                    continue
-                grouped = self.base._sentences_for_paragraphs(pg, para_ids)
-                for hit in hits:
-                    rows = grouped.get(hit.para_id) or []
-                    for row in rows[:3]:
+                if not rows:
+                    # fallback: paragraph vector inside the candidate paper
+                    hits = self.base.vector.search(
+                        query_embedding,
+                        top_k=self.paragraphs_per_paper,
+                        paper_id=paper_id,
+                    )
+                    para_ids = [hit.para_id for hit in hits]
+                    grouped = self.base._sentences_for_paragraphs(pg, para_ids)
+                    for hit in hits:
+                        for row in (grouped.get(hit.para_id) or [])[:3]:
+                            anchors.append(
+                                {
+                                    "sentence_id": row["sentence_id"],
+                                    "para_id": row["para_id"],
+                                    "paper_id": row["paper_id"],
+                                    "text": row.get("text") or "",
+                                    "score": hit.rank,
+                                }
+                            )
+                else:
+                    for row in rows:
                         anchors.append(
                             {
                                 "sentence_id": row["sentence_id"],
                                 "para_id": row["para_id"],
                                 "paper_id": row["paper_id"],
                                 "text": row.get("text") or "",
-                                "score": hit.rank,
+                                "score": row.get("rank") or 0.0,
                             }
                         )
         finally:
