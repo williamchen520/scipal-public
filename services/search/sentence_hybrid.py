@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import re
+from types import SimpleNamespace
 from typing import Any, Dict, Iterable, List, Optional
 
 from config.paths import EMBEDDING_MODEL
@@ -40,6 +41,9 @@ class SentenceHybridRetriever:
         max_query_variants: int = 3,
         section_routing: Optional[bool] = None,
         section_boost: float = 0.0015,
+        paper_candidates: Optional[bool] = None,
+        paper_candidates_top_k: int = 20,
+        paper_paragraphs_per_paper: int = 3,
     ) -> None:
         from sentence_transformers import SentenceTransformer
 
@@ -67,6 +71,13 @@ class SentenceHybridRetriever:
             ).strip().lower() in {"1", "true", "on", "yes"}
         self.section_routing = bool(section_routing)
         self.section_boost = float(section_boost)
+        if paper_candidates is None:
+            paper_candidates = os.environ.get(
+                "SCIPAL_PAPER_CANDIDATES", "0"
+            ).strip().lower() in {"1", "true", "on", "yes"}
+        self.paper_candidates = bool(paper_candidates)
+        self.paper_candidates_top_k = max(1, int(paper_candidates_top_k))
+        self.paper_paragraphs_per_paper = max(1, int(paper_paragraphs_per_paper))
         if self.expand_queries:
             from services.search.query_expander import QueryExpander
 
@@ -110,6 +121,35 @@ class SentenceHybridRetriever:
         if any(cue in q for cue in method_cues):
             return ["method", "materials"]
         return []
+
+    @staticmethod
+    def _paper_candidates(pg, query: str, limit: int) -> List[str]:
+        ts_query = _ts_query(query)
+        if not ts_query:
+            return []
+        rows = pg.execute(
+            "SELECT paper_id, ts_rank(search_vector, plainto_tsquery('english', %s)) AS rank "
+            "FROM papers WHERE search_vector @@ plainto_tsquery('english', %s) "
+            "AND duplicate_of IS NULL ORDER BY rank DESC, paper_id LIMIT %s",
+            (query, query, limit),
+        ).fetchall()
+        return [row["paper_id"] for row in rows]
+
+    @staticmethod
+    def _paragraphs_for_paper(
+        pg, paper_id: str, query: str, limit: int
+    ) -> List[str]:
+        ts_query = _ts_query(query)
+        if not ts_query:
+            return []
+        rows = pg.execute(
+            "SELECT para_id, ts_rank(search_vector, plainto_tsquery('english', %s)) AS rank "
+            "FROM paragraphs WHERE paper_id=%s "
+            "AND search_vector @@ plainto_tsquery('english', %s) "
+            "ORDER BY rank DESC, para_id LIMIT %s",
+            (query, paper_id, query, limit),
+        ).fetchall()
+        return [row["para_id"] for row in rows]
 
     def _pg(self):
         from services.db.pg_pool import corpus_connection
@@ -170,6 +210,7 @@ class SentenceHybridRetriever:
         paragraph_hits = []
         paragraph_rank: Dict[str, int] = {}
         section_hits = []
+        paper_hits = []
         lexical = []
         lexical_seen = set()
         lexical_rank: Dict[str, int] = {}
@@ -212,8 +253,22 @@ class SentenceHybridRetriever:
                     lexical_rank[row["sentence_id"]] = min(
                         lexical_rank.get(row["sentence_id"], rank), rank
                     )
+            if self.paper_candidates:
+                paper_ids = self._paper_candidates(
+                    pg, query, self.paper_candidates_top_k
+                )
+                for paper_id in paper_ids:
+                    para_ids = self._paragraphs_for_paper(
+                        pg, paper_id, query, self.paper_paragraphs_per_paper
+                    )
+                    for para_id in para_ids:
+                        if para_id in paragraph_rank:
+                            continue
+                        paragraph_rank[para_id] = len(paragraph_rank)
+                        paper_hits.append(SimpleNamespace(para_id=para_id))
             by_paragraph = self._sentences_for_paragraphs(
                 pg, [hit.para_id for hit in paragraph_hits]
+                + [hit.para_id for hit in paper_hits]
             )
         finally:
             pg.close()
@@ -246,7 +301,10 @@ class SentenceHybridRetriever:
         meta_by_id = {row["sentence_id"]: (score, row, lex, prior, prior_rank) for score, row, lex, prior, prior_rank in scored}
         pool = []
         chosen = set()
-        for hit in (section_hits + paragraph_hits)[:15]:
+        pool_hits = (section_hits + paragraph_hits)[:15]
+        if paper_hits:
+            pool_hits = pool_hits + paper_hits[:5]
+        for hit in pool_hits:
             rows = sorted(by_paragraph.get(hit.para_id, []), key=lambda row: row.get("sequence") or 0)
             if not rows:
                 continue
@@ -260,14 +318,15 @@ class SentenceHybridRetriever:
                 if row["sentence_id"] not in chosen:
                     pool.append(meta_by_id[row["sentence_id"]])
                     chosen.add(row["sentence_id"])
+        pool_limit = max(self.rerank_pool, 65) if paper_hits else self.rerank_pool
         for item in scored:
-            if len(pool) >= self.rerank_pool:
+            if len(pool) >= pool_limit:
                 break
             row = item[1]
             if row["sentence_id"] not in chosen:
                 pool.append(item)
                 chosen.add(row["sentence_id"])
-        pool = pool[: self.rerank_pool]
+        pool = pool[:pool_limit]
         reranked = self.reranker.rerank(
             query,
             [

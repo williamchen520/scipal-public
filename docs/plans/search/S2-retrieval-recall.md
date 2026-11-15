@@ -1,7 +1,7 @@
 # S2 召回改进方案
 
 > 日期：2026-11-15  
-> 状态：S2.2 below threshold，S2.3 进行中  
+> 状态：S2.3 rejected，S2.3b 进行中  
 > 目标：先修依赖，再做 paper 级召回，不调 sentence-window
 
 ---
@@ -25,7 +25,8 @@ unified/QA 依赖未修
 | S2.0 | UnifiedRetriever 的 Chroma/PG fallback | done |
 | S2.1 | query expansion / abbreviation | rejected |
 | S2.2 | section-aware routing | below threshold |
-| S2.3 | paper-level candidate generation | planned |
+| S2.3 | paper-level candidate generation (FTS) | rejected |
+| S2.3b | paper title/abstract embeddings | planned |
 | S2.4 | 50 题复测 + held-out | planned |
 | S2.5 | window context utility | planned |
 
@@ -101,6 +102,17 @@ contradiction 问题 -> Discussion / Limitations
 ---
 
 ## 4. S2.3 paper-level candidates
+
+结果：
+
+```text
+paper FTS OR 10/30
+plainto 0/30
+sentence R@10 no gain
+rejected
+```
+
+## 5. S2.3 paper-level candidates 原计划
 
 目标：
 
