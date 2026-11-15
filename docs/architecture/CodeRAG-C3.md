@@ -1,7 +1,7 @@
 # CodeRAG C3：检索质量冲刺
 
 > 日期：2026-11-15  
-> 状态：未过门；不合并  
+> 状态：已合并（人类批准）；质量门未过  
 > 结论：exact symbol / alias / path 重排改善开发集，但跨库 held-out file@1 0.75，不达 0.85
 
 ---
@@ -77,7 +77,28 @@ C3 未通过
 不合并 C3
 ```
 
-## 4. 下一步
+## 4. 模型/reranker 负结果
+
+```text
+bge-reranker-base 重排 top30
+  file@1 0.35，P50 7.6s -> 否决
+
+bge-small-en-v1.5 直接 embedding
+  file@1 0.60 -> 否决
+
+bge-base-en-v1.5 直接 embedding
+  file@1 0.35 -> 否决
+```
+
+结论：
+
+```text
+换通用模型/reranker 没有解决跨库泛化
+下一步需要代码领域训练/微调，或更强的符号/调用图统计特征
+不能靠继续手写权重
+```
+
+## 5. 下一步
 
 ```text
 换代码检索模型/reranker，而不是继续手写权重
@@ -85,7 +106,7 @@ C3 未通过
 把 query alias 从手写表改成可审计词典
 ```
 
-## 5. 结果文件
+## 6. 结果文件
 
 ```text
 eval/code_rag_stack/e3_20_result.json
