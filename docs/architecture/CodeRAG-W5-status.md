@@ -214,3 +214,21 @@ lib_anndata search 200
 BM25 是默认 lexical 层
 codeRAG 仅保留实验/图导航
 ```
+
+## 11. BM25 vs codeRAG（200 条）
+
+```text
+codeRAG  file@1 0.675  P95 1,886ms
+BM25     file@1 0.670  P95 ~110ms
+```
+
+分库互补：Python BM25 强，R/NF codeRAG 强。  
+R/NF 是 symbol-smoke，不能代表自然语言。
+
+结论：
+
+```text
+BM25 默认保留
+codeRAG 实验/图导航
+hybrid 未验证，不直接上线
+```

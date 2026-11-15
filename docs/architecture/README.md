@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 262 篇 · 分类索引，文件原路径不变
+> 共 263 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -25,6 +25,7 @@
 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](CodeRAG-0.85-origin.md) |
+| CodeRAG BM25 vs codeRAG（200 条 per-library） | --- | [CodeRAG-BM25-vs-codeRAG.md](CodeRAG-BM25-vs-codeRAG.md) |
 | CodeRAG C0：集成与隔离 | --- | [CodeRAG-C0-integration.md](CodeRAG-C0-integration.md) |
 | CodeRAG C1：隔离、增量、共享模型 | --- | [CodeRAG-C1.md](CodeRAG-C1.md) |
 | CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out | --- | [CodeRAG-C2.md](CodeRAG-C2.md) |
