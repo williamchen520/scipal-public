@@ -38,8 +38,8 @@
 | P0-A | `code_symbols` schema + ingest/backfill | 精确/前缀符号查询 | 完成 |
 | P0-B | `repomap.py` 图排序 + token budget | CLI/API 输出 | 完成 |
 | P0-C | 符号层接入 search | 单 token 符号 Top1，不劣化现有 | 完成，指标未提升 |
-| P1-A | resolver 覆盖 | 边覆盖提升 | 下一轮 |
-| P1-B | 跨库 held-out | file@1 ≥0.85 / file@3 ≥0.95 | 下一轮 |
+| P1-A | resolver 覆盖 | 边覆盖提升 | 完成（import 525 / cross-file 1388） |
+| P1-B | 跨库 held-out | file@1 ≥0.85 / file@3 ≥0.95 | 未过（0.75） |
 | P2-A | 代码感知 reranker | 相对基线提升 | 后续 |
 | P2-B | 持续索引 | 新 commit 自动 active | 后续 |
 
