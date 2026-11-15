@@ -16,6 +16,14 @@ from services.tenancy.scoping import allowed_paper_ids, filter_items
 from services.tenancy.web import resolve_workspace
 
 
+def as_bool(value, default: bool = False) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in {"1", "true", "on", "yes"}
+
+
 def build_search_blueprint(
     *,
     get_task_manager: Callable[[], Any],
@@ -34,12 +42,12 @@ def build_search_blueprint(
             data = request.get_json(silent=True) or {}
             query = data.get("q", "").strip()
             top_k = int(data.get("top_k", 20))
-            use_online = bool(data.get("use_online", True))
+            use_online = as_bool(data.get("use_online"), default=False)
             online_max = int(data.get("online_max", 30))
         else:
             query = request.args.get("q", "").strip()
             top_k = int(request.args.get("top_k", 20))
-            use_online = request.args.get("use_online", "true").lower() == "true"
+            use_online = as_bool(request.args.get("use_online"), default=False)
             online_max = int(request.args.get("online_max", 30))
 
         if not query:

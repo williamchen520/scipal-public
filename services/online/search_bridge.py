@@ -16,6 +16,15 @@ def _top_n() -> int:
         return 3
 
 
+def _daily_budget() -> int:
+    raw = os.environ.get("SCIPAL_ONLINE_DAILY_INGEST_BUDGET", "20").strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        return 20
+    return max(0, value)
+
+
 def _source(row: dict[str, Any]) -> str:
     raw = str(row.get("source") or "")
     if "pmc" in raw:
@@ -34,6 +43,17 @@ def enqueue_online_results(
     ][:limit]
     if not selected:
         return {"run_id": "", "candidates": []}
+    budget = _daily_budget()
+    remaining = None if budget == 0 else max(0, budget - candidates.count_created_today())
+    if remaining is not None:
+        selected = selected[:remaining]
+        if not selected:
+            return {
+                "run_id": "",
+                "candidates": [],
+                "skipped": "daily_budget",
+                "budget": budget,
+            }
     query_hash = hashlib.sha256((query or "").encode("utf-8")).hexdigest()
     run_id = candidates.create_run(
         query_hash=query_hash,
@@ -80,4 +100,4 @@ def enqueue_online_results(
                 "title": str(row.get("title") or ""),
             }
         )
-    return {"run_id": run_id, "candidates": out}
+    return {"run_id": run_id, "candidates": out, "budget": budget, "remaining": remaining}
