@@ -111,3 +111,10 @@ FTS AND/OR 均未提升 Python file@1
 仍为 0.30–0.50
 见 CodeRAG-Python-NL.md
 ```
+
+## 9. 手工 Python 后续
+
+```text
+20 条手工集：file@1 0.35 -> 0.50
+见 CodeRAG-Python-manual.md
+```
