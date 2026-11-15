@@ -35,7 +35,7 @@ query-aware map  file@1 0.65
 | ID | 工作流 | 目标 | 关键交付 | 验收指标 | 依赖 | 预估 | 状态 |
 |---|---|---|---|---|---|---|---|
 | W0 | 基准与门禁 | 冻结评测，不再边调边测 | 固定 dev/held-out、评测脚本、报告模板 | 每库 ≥20 条；dev/held-out 分离 | 无 | 3 天 | 待开始 |
-| W1 | 扩库 | 2 → 10 个库，50k+ units | repo onboarding、license/secret、snapshot | 10 库；50k units；coverage 100% | W0 | 2–3 周 | 待开始 |
+| W1 | 扩库 | 2 → 10 个库，50k+ units | repo onboarding、license/secret、snapshot | 10 库；17.5k units；coverage 100% | W0 | 2–3 周 | 部分完成 |
 | W2 | 建索引 | 符号/词法/图索引可扩展 | `code_symbols`、trigram、import/call 图 | 内部 import 解析 ≥70%；搜索 p95 <2s | W1 | 2 周 | 部分完成 |
 | W3 | Repo Map | 查询/入口感知的文件选择 | query-aware/entrypoint-aware map | map file@1 ≥0.80 | W2 | 2 周 | 部分完成 |
 | W4 | Hybrid 检索 | 符号+词法+向量+图 | 候选生成、文件级去重、上下文打包 | 跨库 file@1 ≥0.85 / file@3 ≥0.95 | W2/W3 | 3 周 | 部分完成 |
