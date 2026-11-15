@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 271 篇 · 分类索引，文件原路径不变
+> 共 273 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -42,12 +42,14 @@
 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](CodeRAG-engineering-plan.md) |
 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](CodeRAG-finetune-survey.md) |
 | CodeRAG Graph Coverage（W2） | --- | [CodeRAG-graph-coverage.md](CodeRAG-graph-coverage.md) |
+| Held-out 独立复核包（bm25_map / offset 40） | --- | [CodeRAG-holdout40-review-packet.md](CodeRAG-holdout40-review-packet.md) |
 | 正式 Held-out 复验：bm25_map / offset 40 | --- | [CodeRAG-holdout40-validation.md](CodeRAG-holdout40-validation.md) |
 | CodeRAG Hybrid：BM25 + codeRAG | --- | [CodeRAG-hybrid.md](CodeRAG-hybrid.md) |
 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](CodeRAG-investigation-plan.md) |
 | CodeRAG PR body 真实 query 基线 | --- | [CodeRAG-pr-body-baseline.md](CodeRAG-pr-body-baseline.md) |
 | CodeRAG PR body 人工 held-out | --- | [CodeRAG-pr-body-manual.md](CodeRAG-pr-body-manual.md) |
 | CodeRAG 生产取舍、扩展预案与微调复审 | --- | [CodeRAG-production-finetune-review.md](CodeRAG-production-finetune-review.md) |
+| CodeRAG 产品化计划表（P0） | --- | [CodeRAG-productization-plan.md](CodeRAG-productization-plan.md) |
 | CodeRAG 真实日志 / 人工 gold / 代码感知模型方案 | --- | [CodeRAG-query-gold-model-plan.md](CodeRAG-query-gold-model-plan.md) |
 | CodeRAG 真实 PR query 基线 | --- | [CodeRAG-real-pr-baseline.md](CodeRAG-real-pr-baseline.md) |
 | CodeRAG 代码入库策略 | --- | [CodeRAG-repo-onboarding.md](CodeRAG-repo-onboarding.md) |

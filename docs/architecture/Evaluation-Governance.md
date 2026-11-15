@@ -248,3 +248,12 @@ delta CI [0.0726, 0.2011]
 ```
 
 PASS；但 reviewer 仍待独立复核。
+
+## 10. 独立复核包
+
+```text
+CodeRAG-holdout40-review-packet.md
+```
+
+包含 hash、复跑命令、检查表、结论模板。  
+owner 不能自审。

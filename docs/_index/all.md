@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 633 篇 · 2026-11-12
+> 共 635 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -144,6 +144,7 @@
 | 测试报告 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
 | 架构规范 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](../architecture/CodeRAG-finetune-survey.md) |
 | 架构规范 | CodeRAG Graph Coverage（W2） | --- | [CodeRAG-graph-coverage.md](../architecture/CodeRAG-graph-coverage.md) |
+| 架构规范 | Held-out 独立复核包（bm25_map / offset 40） | --- | [CodeRAG-holdout40-review-packet.md](../architecture/CodeRAG-holdout40-review-packet.md) |
 | 架构规范 | 正式 Held-out 复验：bm25_map / offset 40 | --- | [CodeRAG-holdout40-validation.md](../architecture/CodeRAG-holdout40-validation.md) |
 | 架构规范 | CodeRAG Hybrid：BM25 + codeRAG | --- | [CodeRAG-hybrid.md](../architecture/CodeRAG-hybrid.md) |
 | 架构规范 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](../architecture/CodeRAG-investigation-plan.md) |
@@ -151,6 +152,7 @@
 | 架构规范 | CodeRAG PR body 真实 query 基线 | --- | [CodeRAG-pr-body-baseline.md](../architecture/CodeRAG-pr-body-baseline.md) |
 | 架构规范 | CodeRAG PR body 人工 held-out | --- | [CodeRAG-pr-body-manual.md](../architecture/CodeRAG-pr-body-manual.md) |
 | 架构规范 | CodeRAG 生产取舍、扩展预案与微调复审 | --- | [CodeRAG-production-finetune-review.md](../architecture/CodeRAG-production-finetune-review.md) |
+| 架构规范 | CodeRAG 产品化计划表（P0） | --- | [CodeRAG-productization-plan.md](../architecture/CodeRAG-productization-plan.md) |
 | 架构规范 | CodeRAG 真实日志 / 人工 gold / 代码感知模型方案 | --- | [CodeRAG-query-gold-model-plan.md](../architecture/CodeRAG-query-gold-model-plan.md) |
 | 架构规范 | CodeRAG 真实 PR query 基线 | --- | [CodeRAG-real-pr-baseline.md](../architecture/CodeRAG-real-pr-baseline.md) |
 | 架构规范 | CodeRAG 代码入库策略 | --- | [CodeRAG-repo-onboarding.md](../architecture/CodeRAG-repo-onboarding.md) |
