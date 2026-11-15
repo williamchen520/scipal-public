@@ -71,7 +71,30 @@ CoIR/CodeSearchNet-python：自然语言 -> 函数
 本地 PR body：开发任务 -> 仓库文件
 ```
 
-## 5. 对 0.85 的意义
+## 5. 1,000 条尝试（未完成）
+
+尝试：
+
+```text
+1000 queries / 280,310 corpus / naive Python BM25
+```
+
+结果：
+
+```text
+25 分钟未完成，已停止
+```
+
+结论：
+
+```text
+naive Python BM25 不可扩展
+W0 扩到 1000/全量 test 需要 Postgres FTS / ParadeDB / Lucene
+```
+
+当前可信基线仍是 200 条全量 corpus。
+
+## 6. 对 0.85 的意义
 
 ```text
 BM25 在这个函数级子集已经 0.8796
@@ -85,7 +108,7 @@ BM25 在这个函数级子集已经 0.8796
 任务/数据集不同，数值不可比
 ```
 
-## 6. 下一步
+## 7. 下一步
 
 ```text
 1. 跑官方 14,918 test（或明确采样方案）
