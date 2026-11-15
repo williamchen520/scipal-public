@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 599 篇 · 2026-11-12
+> 共 600 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -124,6 +124,7 @@
 | 架构规范 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | 架构规范 | CodeRAG C0：集成与隔离 | --- | [CodeRAG-C0-integration.md](../architecture/CodeRAG-C0-integration.md) |
 | 架构规范 | CodeRAG C1：隔离、增量、共享模型 | --- | [CodeRAG-C1.md](../architecture/CodeRAG-C1.md) |
+| 架构规范 | CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out | --- | [CodeRAG-C2.md](../architecture/CodeRAG-C2.md) |
 | 架构规范 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](../architecture/CodeRAG-audit.md) |
 | 废弃历史 | 文档归档 | 这里是历史工单、阶段验收、旧计划与旧设计。 | [README.md](../archive/README.md) |
 | 废弃历史 | DSH × SciPal · MCP 通路验证（阶段零 A） | --- | [DSH-MCP通路验证.md](../archive/old_design/DSH-MCP通路验证.md) |
