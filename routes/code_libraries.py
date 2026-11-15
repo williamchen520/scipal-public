@@ -109,6 +109,7 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blue
             {
                 "snapshot_id": request.args.get("snapshot_id") or "",
                 "max_tokens": request.args.get("max_tokens") or 2000,
+                "query": request.args.get("query") or "",
             }
         )
         return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/map?{params}")

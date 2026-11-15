@@ -29,6 +29,14 @@ class RepoMapTests(unittest.TestCase):
         self.assertIn("alpha", symbols["a.py"])
         self.assertGreater(rank["b.py"], rank["a.py"])
 
+    def test_personalized_seed(self) -> None:
+        units = [
+            ("u1", "a.py", "alpha", "function"),
+            ("u2", "b.py", "beta", "function"),
+        ]
+        rank, _ = rollup_graph(units, [("u1", "u2", "calls")], {"a.py": 1.0})
+        self.assertGreater(rank["a.py"], rank["b.py"])
+
 
 if __name__ == "__main__":
     unittest.main()
