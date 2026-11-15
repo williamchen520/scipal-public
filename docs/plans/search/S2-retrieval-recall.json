@@ -1,8 +1,8 @@
 {
   "id": "S2-retrieval-recall",
   "title": "S2 召回改进方案",
-  "status": "in_progress",
-  "current_phase": "S2.3d",
+  "status": "closed",
+  "current_phase": "DONE",
   "updated": "2026-11-15",
   "goal": "先修 unified/QA 依赖，再做 paper 级召回，不调 sentence-window",
   "phases": [
@@ -33,12 +33,14 @@
     {
       "id": "S2.4",
       "title": "50 dev + held-out retest",
-      "status": "planned"
+      "status": "skipped",
+      "result": "no accepted retrieval change to retest"
     },
     {
       "id": "S2.5",
       "title": "window context utility",
-      "status": "planned"
+      "status": "blocked",
+      "result": "QA/unified latency too high"
     },
     {
       "id": "S2.3b",
@@ -55,7 +57,8 @@
     {
       "id": "S2.3d",
       "title": "separate base/paper rerank",
-      "status": "planned"
+      "status": "rejected",
+      "result": "R@10 0.6 unchanged; nDCG 0.6268; latency 3.56x"
     }
   ],
   "verification": {

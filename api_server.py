@@ -221,9 +221,18 @@ def get_evidence_retriever():
     if backend in {"unified", "legacy", "old"}:
         return get_retriever()
     if _evidence_retriever is None:
-        from services.search.sentence_hybrid import SentenceHybridRetriever
+        try:
+            quota = int(os.environ.get("SCIPAL_PAPER_QUOTA", "0") or 0)
+        except ValueError:
+            quota = 0
+        if quota > 0:
+            from services.search.paper_quota import PaperQuotaRetriever
 
-        _evidence_retriever = SentenceHybridRetriever()
+            _evidence_retriever = PaperQuotaRetriever(quota=quota)
+        else:
+            from services.search.sentence_hybrid import SentenceHybridRetriever
+
+            _evidence_retriever = SentenceHybridRetriever()
     return _evidence_retriever
 
 
