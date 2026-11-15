@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 630 篇 · 2026-11-12
+> 共 631 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -149,6 +149,7 @@
 | 测试报告 | 方案 1 评估：代码领域训练 + 代码感知模型 | --- | [CodeRAG-option1-evaluation.md](../architecture/CodeRAG-option1-evaluation.md) |
 | 架构规范 | CodeRAG PR body 真实 query 基线 | --- | [CodeRAG-pr-body-baseline.md](../architecture/CodeRAG-pr-body-baseline.md) |
 | 架构规范 | CodeRAG PR body 人工 held-out | --- | [CodeRAG-pr-body-manual.md](../architecture/CodeRAG-pr-body-manual.md) |
+| 架构规范 | CodeRAG 生产取舍、扩展预案与微调复审 | --- | [CodeRAG-production-finetune-review.md](../architecture/CodeRAG-production-finetune-review.md) |
 | 架构规范 | CodeRAG 真实日志 / 人工 gold / 代码感知模型方案 | --- | [CodeRAG-query-gold-model-plan.md](../architecture/CodeRAG-query-gold-model-plan.md) |
 | 架构规范 | CodeRAG 真实 PR query 基线 | --- | [CodeRAG-real-pr-baseline.md](../architecture/CodeRAG-real-pr-baseline.md) |
 | 架构规范 | CodeRAG 代码入库策略 | --- | [CodeRAG-repo-onboarding.md](../architecture/CodeRAG-repo-onboarding.md) |
