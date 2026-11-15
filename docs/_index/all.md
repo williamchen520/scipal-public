@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 573 篇 · 2026-11-12
+> 共 574 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -203,6 +203,7 @@
 | 架构规范 | Work Plan: SQLite → PostgreSQL Migration | --- | [PostgreSQL-Migration.md](../en/plans/PostgreSQL-Migration.md) |
 | 架构规范 | Work Plan: Project Tracking and Experiment Records (ELN) | To be explicit: | [Project-Tracking-and-ELN.md](../en/plans/Project-Tracking-and-ELN.md) |
 | 架构规范 | S1.0 召回路径盘点 | --- | [S1-path-map.md](../experiments/S1-path-map.md) |
+| 架构规范 | S1.2 公共集基线 | --- | [S1-public-baseline.md](../experiments/S1-public-baseline.md) |
 | 架构规范 | S1.1 内部问题集 | --- | [S1-question-set.md](../experiments/S1-question-set.md) |
 | 架构规范 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
 | 阶段计划 | 方案表：在线命中自动本地化（双轨制） | --- | [D-online-dual-track.md](../plans/search/D-online-dual-track.md) |

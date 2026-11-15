@@ -55,7 +55,7 @@
     {
       "id": "S1.2",
       "title": "Run public sets",
-      "status": "pending"
+      "status": "blocked"
     },
     {
       "id": "S1.3",
@@ -108,9 +108,10 @@
     "production tuning",
     "single-paper tuning"
   ],
-  "current_phase": "S1.2",
+  "current_phase": "S1.3",
   "verification": {
     "s1_0": "docs/experiments/S1-path-map.md",
-    "s1_1": "50 questions; 20/10/10/5/5; gold sentences valid"
+    "s1_1": "50 questions; 20/10/10/5/5; gold sentences valid",
+    "s1_2": "SciFact 693: doc_recall=0.8283 sentence_recall=0.7951 mrr=0.6334; LitQA2 blocked by Europe PMC timeout"
   }
 }
