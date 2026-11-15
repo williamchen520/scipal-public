@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 231 篇 · 分类索引，文件原路径不变
+> 共 232 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -49,6 +49,7 @@
 | S1.0 召回路径盘点 | --- | [S1-path-map.md](../experiments/S1-path-map.md) |
 | S1.2 公共集基线 | --- | [S1-public-baseline.md](../experiments/S1-public-baseline.md) |
 | S1.1 内部问题集 | --- | [S1-question-set.md](../experiments/S1-question-set.md) |
+| S1 v1.1 标签修正 | --- | [S1-v1.1-labels.md](../experiments/S1-v1.1-labels.md) |
 | S2.0 UnifiedRetriever 的 PG fallback | --- | [S2.0-unified-pg.md](../experiments/S2.0-unified-pg.md) |
 | S2.1 Query Expansion 负结果 | --- | [S2.1-query-expansion.md](../experiments/S2.1-query-expansion.md) |
 | S2.2 Section-aware Routing | --- | [S2.2-section-routing.md](../experiments/S2.2-section-routing.md) |
