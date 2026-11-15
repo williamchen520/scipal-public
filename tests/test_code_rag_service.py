@@ -25,6 +25,12 @@ class _Conn:
         self.calls += 1
         if "schema_version" in sql:
             return _Result((SCHEMA_VERSION,))
+        if "code_embeddings" in sql:
+            return _Result((0,))
+        if "unit_type <> 'file'" in sql:
+            return _Result((10,))
+        if "is_active" in sql:
+            return _Result((2,))
         if "code_units" in sql:
             return _Result((11,))
         if "code_snapshots" in sql:
@@ -40,7 +46,7 @@ class CodeRagServiceTests(unittest.TestCase):
         self.assertEqual(result["units"], 11)
         self.assertEqual(result["snapshots"], 2)
         self.assertEqual(result["libraries"], 1)
-        self.assertEqual(conn.calls, 4)
+        self.assertEqual(conn.calls, 7)
 
     def test_manifest_is_independent_module(self) -> None:
         manifest = json.loads(

@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import threading
 
 import psycopg
 from sentence_transformers import SentenceTransformer
@@ -13,6 +14,25 @@ from sentence_transformers import SentenceTransformer
 from code_rag.ranking import path_weight
 
 MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", r"G:/models/bge-small-zh-v1.5")
+_MODEL = None
+_MODEL_LOCK = threading.Lock()
+
+
+def get_model():
+    global _MODEL
+    if _MODEL is None:
+        with _MODEL_LOCK:
+            if _MODEL is None:
+                _MODEL = SentenceTransformer(
+                    MODEL, device=os.environ.get("SCIPAL_CODE_DEVICE", "cuda")
+                )
+    return _MODEL
+
+
+def reset_model() -> None:
+    global _MODEL
+    with _MODEL_LOCK:
+        _MODEL = None
 
 
 def _dsn() -> str:
@@ -42,7 +62,7 @@ def search(
     model: SentenceTransformer | None = None,
 ) -> list[dict]:
     dsn = dsn or _dsn()
-    model = model or SentenceTransformer(MODEL, device=os.environ.get("SCIPAL_CODE_DEVICE", "cuda"))
+    model = model or get_model()
     vector = json.dumps(model.encode([query], normalize_embeddings=True)[0].tolist())
     with psycopg.connect(dsn) as conn:
         if not snapshot_id:

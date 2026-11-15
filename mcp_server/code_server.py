@@ -19,6 +19,7 @@ import urllib.request  # noqa: E402
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
 
+from code_rag.authz import authorize_library  # noqa: E402
 from code_rag.context import build_context as rag_context  # noqa: E402
 from code_rag.search import search as rag_search  # noqa: E402
 from code_rag.service import health as rag_health  # noqa: E402
@@ -38,6 +39,19 @@ def _load_env_file() -> None:
 
 
 _load_env_file()
+
+def _workspace_id() -> str:
+    return (
+        os.environ.get("SCIPAL_CODE_WORKSPACE_ID", "").strip()
+        or os.environ.get("SCIPAL_WORKSPACE_ID", "").strip()
+    )
+
+
+def _check_library(library_id: str) -> None:
+    workspace = _workspace_id()
+    if workspace and not authorize_library(library_id, workspace):
+        raise ToolError("library access denied")
+
 
 SERVER_NAME = "scipal-code"
 mcp = MCPServer(
@@ -60,6 +74,7 @@ mcp = MCPServer(
 )
 def code_search(query: str, library_id: str, top_k: int = 10, snapshot_id: str = "") -> str:
     try:
+        _check_library(library_id)
         hits = rag_search(
             query,
             library_id=library_id,
@@ -79,6 +94,8 @@ def code_search(query: str, library_id: str, top_k: int = 10, snapshot_id: str =
 )
 def code_status(library_id: str = "") -> str:
     try:
+        if library_id:
+            _check_library(library_id)
         result = rag_health()
         if library_id:
             import psycopg
@@ -109,6 +126,7 @@ def code_status(library_id: str = "") -> str:
 )
 def code_context(unit_id: str, library_id: str, max_neighbors: int = 10, direction: str = "out") -> str:
     try:
+        _check_library(library_id)
         result = rag_context(
             unit_id=unit_id,
             library_id=library_id,
@@ -133,6 +151,7 @@ def code_trace(
     max_nodes: int = 30,
 ) -> str:
     try:
+        _check_library(library_id)
         result = rag_trace(
             unit_id=unit_id,
             library_id=library_id,
