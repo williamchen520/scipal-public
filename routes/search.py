@@ -69,26 +69,26 @@ def build_search_blueprint(
                 for item in result.get("papers") or []
                 if item.get("source") != "local" or item.get("paper_id") in allowed
             ]
-            result["local_count"] = len(result["local_papers"])
+            result["local_count"] = len(result.get("local_papers") or [])
             result["online_count"] = len(result.get("online_papers") or [])
             result["online_total"] = result["online_count"]
             result["total"] = len(result["papers"])
             result["combined_total"] = result["total"] + result["online_count"]
             result["buckets"] = {
                 "local": {"papers": result["papers"], "total": result["local_count"]},
-                "online": {"papers": result["online_papers"], "total": result["online_count"]},
+                "online": {"papers": result.get("online_papers") or [], "total": result["online_count"]},
             }
             result["coverage"] = {
                 "local_sufficient": bool(result["papers"]),
-                "online_available": bool(result["online_papers"]),
+                "online_available": bool(result.get("online_papers")),
                 "gaps": [] if result["papers"] else ["local"],
             }
-            if use_online and result["online_papers"]:
+            if use_online and result.get("online_papers"):
                 try:
                     from services.online.search_bridge import enqueue_online_results
 
                     result["online_ingest"] = enqueue_online_results(
-                        result["online_papers"], query=query
+                        result.get("online_papers") or [], query=query
                     )
                 except Exception as exc:  # noqa: BLE001 - search must not fail
                     result["online_ingest"] = {"error": str(exc)[:200], "candidates": []}
