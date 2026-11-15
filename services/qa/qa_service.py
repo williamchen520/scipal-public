@@ -269,15 +269,18 @@ class QAService:
                     "llm_model": self.llm.model,
                 }
 
-        # Step 2: 构建上下文信封（to_envelope 内部会调用 retrieve）
+        # Step 2: build envelope from the retrieval already done in Step 1.
         print("📦 Step 2: Building evidence envelope...")
-        envelope = self.retriever.to_envelope(
-            question,
-            paper_id=paper_id,
-            top_paragraphs=top_paragraphs,
-            top_figures=self.top_figures,
-            allowed_paper_ids=allowed,
-        )
+        if hasattr(self.retriever, "envelope_from_result"):
+            envelope = self.retriever.envelope_from_result(question, retrieval_result)
+        else:
+            envelope = self.retriever.to_envelope(
+                question,
+                paper_id=paper_id,
+                top_paragraphs=top_paragraphs,
+                top_figures=self.top_figures,
+                allowed_paper_ids=allowed,
+            )
 
         # Step 3: 调用 LLM（英文优先，与文献语言一致，准确性更高）
         print("🧠 Step 3: Generating answer with LLM (English-first)...")
