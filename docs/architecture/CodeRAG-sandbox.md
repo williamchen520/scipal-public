@@ -266,3 +266,25 @@ total=17.44s
 ```
 
 测试事件已清理。
+
+## 14. 24h 配额框架
+
+```text
+SCIPAL_SANDBOX_24H_LIMIT=0   默认关闭
+>0                          按 library 滚动 24h 计数
+```
+
+计数来源：
+
+```text
+execution_events 最近 24h
+```
+
+行为：
+
+```text
+达到限额 -> 429 quota exceeded
+统计不可用 -> 503 fail closed
+```
+
+没有默认数字；配额阈值是产品策略，不是代码常量。
