@@ -20,7 +20,7 @@
 | ID | 工作 | 产出 | 状态 |
 |---|---|---|---|
 | D0 | 领域所有权 + 公开契约 | `domain-ownership.md` | 完成 |
-| D1 | staging + 迁移/回滚 | staging compose + migration gate | 待开始 |
+| D1 | staging + 迁移/回滚 | staging compose + migration gate | 骨架完成，待独立库 |
 | D2 | 一任务一 worktree + merge queue | 脚本/流程 | 待开始 |
 | D3 | 契约级变更影响 | impact analysis v2 | 待开始 |
 | D4 | 指标 | lead time / 失败率 / 回滚时间 | 待开始 |
@@ -137,3 +137,28 @@ tests/test_domains.py
 ```
 
 下一步 D1 staging。
+
+## 10. D1 骨架
+
+```text
+deploy/docker-compose.staging.yml
+deploy/.env.staging.example
+scripts/staging.ps1
+deploy/migrations.lock.json
+scripts/migration_status.py
+```
+
+验证：
+
+```text
+docker compose config OK
+migrate: migrations=59 errors=0
+```
+
+未完成：
+
+```text
+独立 staging 库
+自动 apply
+staging smoke
+```
