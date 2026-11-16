@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 643 篇 · 2026-11-12
+> 共 644 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -156,6 +156,7 @@
 | 架构规范 | CodeRAG Hybrid：BM25 + codeRAG | --- | [CodeRAG-hybrid.md](../architecture/CodeRAG-hybrid.md) |
 | 架构规范 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](../architecture/CodeRAG-investigation-plan.md) |
 | 架构规范 | CodeRAG 物理隔离与 workspace 审计 | --- | [CodeRAG-isolation-audit.md](../architecture/CodeRAG-isolation-audit.md) |
+| 安全复盘 | CodeRAG 多租户冻结计划 | --- | [CodeRAG-multitenancy-freeze.md](../architecture/CodeRAG-multitenancy-freeze.md) |
 | 测试报告 | 方案 1 评估：代码领域训练 + 代码感知模型 | --- | [CodeRAG-option1-evaluation.md](../architecture/CodeRAG-option1-evaluation.md) |
 | 架构规范 | CodeRAG PR body 真实 query 基线 | --- | [CodeRAG-pr-body-baseline.md](../architecture/CodeRAG-pr-body-baseline.md) |
 | 架构规范 | CodeRAG PR body 人工 held-out | --- | [CodeRAG-pr-body-manual.md](../architecture/CodeRAG-pr-body-manual.md) |

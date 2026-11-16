@@ -166,3 +166,12 @@ scipal_core_reader 只 SELECT libraries
 ```
 
 详见 `CodeRAG-isolation-audit.md`。
+
+## 10. 多租户冻结
+
+```text
+当前不做绝对零跨库
+记录解冻条件/迁移/回滚
+```
+
+详见 `CodeRAG-multitenancy-freeze.md`。
