@@ -1,12 +1,12 @@
 # SciPal
 
 > 本地可部署的科研 RAG 工作台：文献、代码、证据链、综述与控制面。  
-> 项目状态：**【 tenant-ready 单租户架构】**；Phase 2 多租户控制面冻结；单租户 N0–N3 已完成。  
+> 项目状态：**【tenant-ready 单租户架构】**；Phase 2 多租户控制面冻结；CodeRAG 检索/上下文/回答/版本/反馈已闭环；执行沙箱暂缓。  
 > 不用于临床或受监管决策。
 
 ---
 
-## 1. 今天完成了什么（2026-11-13）
+## 1. 当前状态（2026-11-16）
 
 ```text
 PDF 获取与解析
@@ -76,11 +76,14 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 
 ```mermaid
 flowchart TB
-    U["Browser / DSH / MCP"] --> API["Flask API<br/>291 route-method"]
+    U["Browser / DSH / MCP"] --> API["Flask API<br/>286 route-method"]
     API --> AUTH["Auth / Workspace / Role"]
     API --> CORE[("scipal_core<br/>users · projects · reviews · audit")]
     API --> CORPUS[("scipal_rebuild<br/>papers · sections · paragraphs · sentences")]
-    API --> CODE[("scipal_code<br/>libraries · snapshots · units · edges")]
+    API --> CODEAPI["code-api<br/>retrieval service"]
+    CODEAPI --> CODE[("scipal_code<br/>libraries · snapshots · units · edges")]
+    CODEAPI --> BM25[("ParadeDB scipal_g0<br/>code_units_bm25")]
+    CODEAPI --> ZOEKT["Zoekt<br/>regex/symbol shards"]
     API --> DOCS[("scipal_docs<br/>document libraries")]
 
     API --> CP["RAG Control Plane<br/>plans · approvals · jobs · evidence · artifacts"]
@@ -100,7 +103,8 @@ flowchart TB
 ```text
 scipal_core     业务 / 用户 / 项目 / 审计
 scipal_rebuild  论文 / 段落 / 句子 / embedding
-scipal_code     代码库 / snapshot / code units
+scipal_code     代码库 / snapshot / code units / feedback / environments
+scipal_g0       ParadeDB BM25（code_units_bm25）
 scipal_docs     文档 RAG
 ```
 
@@ -186,70 +190,102 @@ GET /api/papers/<paper_id>/paragraphs/<para_id>/sentences
 
 ```text
 reader service       PASS
-HTTP routes          PASS（291 route-method）
+HTTP routes          PASS（286 route-method）
 outline 归一化       PASS（服务层）
 scipal-paper MCP    9 tools（待 DSH 重启）
 ```
 
 ---
 
-## 6. 代码 RAG
+## 6. 代码 RAG（CodeRAG）
 
 ```text
 repo
   -> library_id
-  -> snapshot / commit
+  -> snapshot / commit / ref
   -> file
   -> unit / function / class
   -> import / call / edge
 ```
 
-能力：
+检索层：
 
 ```text
-code_search
-code_context
-code_trace
-per-library / per-commit
-evidence / artifact
+BM25 + bm25_map       默认（ParadeDB）
+Zoekt                 regex / symbol（文件级）
+repo-map rerank       文件先验
+embedding             辅助/实验
+ES BM25               仅离线评测
 ```
 
-解析器现状：
+当前能力：
 
 ```text
-Python      支持
-Nextflow    支持
-R v1        支持（file/function/library/source）
-Rmd/Quarto v1 chunk
-混合仓库    v1 auto detect
-跨语言调用  v1 低置信边
+库列表 / 文件树 / 符号大纲
+源码跳转
+上下文包（target/imports/neighbors/token）
+带证据回答（引用校验/无证据拒答）
+版本元数据（ref/commit/package_version/environment）
+查询日志 / 反馈 / bad case 导出 / gate
+增量同步 / Zoekt 原子重建 / BM25 回滚 / 健康检查
 ```
 
-所以：
+版本元数据：
 
 ```text
-不能声称“生信代码都能入库”
+pyproject / requirements / environment.yml
+DESCRIPTION / renv.lock
+nextflow.config
+  -> code_rag.code_environments
+  -> search/context/answer/UI 显示 version
 ```
 
-设计已明确：
+边界：
 
 ```text
-Language Provider
-  detect
-  parse
-  resolve edges
-  fixtures
+CodeRAG 目前不是代码执行平台
+执行沙箱暂缓，等“生成可执行代码”阶段再上
 ```
 
----
+公开评测：
+
+```text
+CoIR / CodeSearchNet-python
+14,918 query
+ES BM25 nDCG@10 0.7757
+```
+
+本地回归：
+
+```text
+200 cases
+bm25      file@1 0.670
+bm25_map  file@1 0.835
+```
+
+明确不宣称：
+
+```text
+1M 文件树低延迟
+1M 文件树生产就绪
+执行沙箱
+```
+
+详见：
+
+```text
+docs/architecture/CodeRAG-final-report.md
+docs/architecture/CodeRAG-P0-execution-plan.md
+docs/architecture/CodeRAG-capability-roadmap.md
+```
 
 ## 7. 路由总览
 
 `ARCHITECTURE.json` 是机器可读契约。当前校验：
 
 ```text
-json_routes=291
-app_routes=291
+json_routes=286
+app_routes=286
 OK
 ```
 
@@ -271,7 +307,7 @@ OK
 | `search` | 6 | 混合检索 |
 | `ingest_tracking` | 6 | 入库跟踪 |
 | `qa` | 5 | 问答 |
-| `code_libraries` | 3 | 代码库 |
+| `code_libraries` | 10 | 代码库/树/大纲/上下文/回答/反馈 |
 | 其他 | 60 | auth、libraries、notes、tasks、references 等 |
 
 完整路由：
@@ -334,40 +370,28 @@ timestamp_source = local_clock
 
 ---
 
-## 9. 多租户
+## 9. 多租户与冻结
 
 ```text
-workspace
-  -> library
-  -> object
+当前：tenant-ready 单租户
+平台冻结：T-001（Phase 2 E3–E8 frozen）
+CodeRAG 冻结：C-001（绝对零跨库暂缓）
 ```
 
-scope：
+边界：
 
 ```text
-private / main / both
+一个 tenant + main
+不做 tenant -> tenant
+code-api 只读 core.libraries 做 workspace 校验
 ```
 
-规则：
+解冻条件与迁移：
 
 ```text
-A 可查自己的私有库
-A 可联合查主库
-A 不能读 B
-普通用户不能写主库
-主库 curator/admin 才能写
+docs/architecture/Tenant-Freeze-Register.md
+docs/architecture/CodeRAG-multitenancy-freeze.md
 ```
-
-所有入口必须带：
-
-```text
-workspace_id
-scope
-```
-
-缓存/任务/evidence/export 都必须带租户上下文。
-
----
 
 ## 10. 快速开始
 
@@ -426,16 +450,14 @@ python scripts/audit_embedding_inputs.py --paper-id <id>
 当前相关测试：
 
 ```text
-test_html_parser        3 passed
-test_sentence_tree      3 passed
-test_paper_reader       4 passed
+1328 tests OK (skipped=20)
 ```
 
 架构：
 
 ```text
-json_routes=291
-app_routes=291
+json_routes=286
+app_routes=286
 OK
 ```
 
@@ -453,6 +475,12 @@ sentence evidence 链未接
 Results/Methods 有启发式 fallback（body_headings）
 app 重启后需再验证 outline 归一化
 全库低质量 embedding 只修了 HCC 一篇
+
+CodeRAG：
+  1M 文件树 P95 不合格（过滤后仍 1.2–4.2s）
+  可执行代码生成未开始
+  执行沙箱暂缓
+  旧 snapshot 的环境元数据只有 ref fallback
 ```
 
 ---
@@ -471,6 +499,8 @@ app 重启后需再验证 outline 归一化
 | [实验-Paper-Code-Links](docs/实验-Paper-Code-Links.md) | 论文代码链接 |
 | [实验-Paper-Code-Bindings](docs/实验-Paper-Code-Bindings.md) | paper ↔ code library |
 | [实验-Scipal-Paper-MCP](docs/实验-Scipal-Paper-MCP.md) | MCP 插件 |
+| [CodeRAG 总结报告](docs/architecture/CodeRAG-final-report.md) | 检索/评测/边界 |
+| [CodeRAG 能力路线](docs/architecture/CodeRAG-capability-roadmap.md) | L0–L8/沙箱冻结 |
 | [实验-Replication-Plan](docs/实验-Replication-Plan.md) | 复刻计划 |
 | [实验-证据质量修复](docs/实验-证据质量修复.md) | caption/首段/句内图注 |
 | [实验-全库Caption审计](docs/实验-全库Caption审计.md) | 全库 caption 审计 |
