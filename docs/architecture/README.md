@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 282 篇 · 分类索引，文件原路径不变
+> 共 284 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -68,8 +68,10 @@
 | CodeRAG 版本元数据计划表（E0/E1） | --- | [CodeRAG-version-metadata-plan.md](CodeRAG-version-metadata-plan.md) |
 | CodeRAG Zoekt Pilot 与 1M 架构 | --- | [CodeRAG-zoekt-1m.md](CodeRAG-zoekt-1m.md) |
 | Codebase Intelligence 计划表 | --- | [Codebase-Intelligence-Plan.md](Codebase-Intelligence-Plan.md) |
+| Development Model v2 | --- | [Development-Model-v2.md](Development-Model-v2.md) |
 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](Large-File-Split-Analysis.md) |
 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](Tenant-Freeze-Register.md) |
+| 领域所有权与公开契约 | --- | [domain-ownership.md](domain-ownership.md) |
 | Generated Route Manifest |  | [routes.md](generated/routes.md) |
 | Codebase Module Map | --- | [module-map.md](module-map.md) |
 | Claim–Evidence 图（试点） | claims(claimid, paperid, sentenceid, claimtext, claimtype, createdat) | [claim-evidence.md](../claim-evidence.md) |
