@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 645 篇 · 2026-11-12
+> 共 646 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -174,6 +174,7 @@
 | 架构规范 | CodeRAG Zoekt Pilot 与 1M 架构 | --- | [CodeRAG-zoekt-1m.md](../architecture/CodeRAG-zoekt-1m.md) |
 | 架构规范 | Codebase Intelligence 计划表 | --- | [Codebase-Intelligence-Plan.md](../architecture/Codebase-Intelligence-Plan.md) |
 | 测试报告 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
+| 架构规范 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](../architecture/Large-File-Split-Analysis.md) |
 | 架构规范 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](../architecture/Tenant-Freeze-Register.md) |
 | 架构规范 | Generated Route Manifest |  | [routes.md](../architecture/generated/routes.md) |
 | 架构规范 | Codebase Module Map | --- | [module-map.md](../architecture/module-map.md) |
