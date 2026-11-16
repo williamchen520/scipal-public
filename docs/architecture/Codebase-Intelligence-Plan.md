@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | papers_actions 优先 | P3.1b 完成 |
+| P3 | 大文件拆分 | P3.2 完成 |
 
 ---
 
@@ -374,3 +374,19 @@ violations=0
 ```
 
 下一步 P3.2：review_generator 特性测试。
+
+## 21. P3.2 review_generator 特性测试
+
+```text
+tests/test_review_generator_characterization.py
+7 tests:
+  2-gram
+  ref ranges
+  short id remap
+  per-paper evidence limit
+  split/link unknown ids
+  auto-cite overlap
+  assign papers/outline
+```
+
+不初始化 LLM，不碰 DB。
