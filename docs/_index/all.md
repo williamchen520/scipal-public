@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 656 篇 · 2026-11-12
+> 共 657 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -183,6 +183,7 @@
 | 架构规范 | Development Model v2 | --- | [Development-Model-v2.md](../architecture/Development-Model-v2.md) |
 | 测试报告 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
 | 架构规范 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](../architecture/Large-File-Split-Analysis.md) |
+| 架构规范 | Solo Lite 执行手册（新手版） | --- | [Solo-Lite-Execution-Guide.md](../architecture/Solo-Lite-Execution-Guide.md) |
 | 架构规范 | SciPal 系统健康检查报告 | --- | [System-Health-Report-2026-11-17.md](../architecture/System-Health-Report-2026-11-17.md) |
 | 架构规范 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](../architecture/Tenant-Freeze-Register.md) |
 | 架构规范 | 领域所有权与公开契约 | --- | [domain-ownership.md](../architecture/domain-ownership.md) |

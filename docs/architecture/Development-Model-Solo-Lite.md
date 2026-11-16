@@ -3,7 +3,8 @@
 > 日期：2026-11-17  
 > 适用：1 人，100k–200k 行，多个领域但仍单 owner  
 > 来源：**裁剪自 `Development-Model-v2-Advanced.md`**（团队版）  
-> 定位：不是团队版，不能假装有独立 review / merge queue
+> 定位：不是团队版，不能假装有独立 review / merge queue  
+> 执行手册：[Solo Lite 执行手册](Solo-Lite-Execution-Guide.md)
 
 ---
 
