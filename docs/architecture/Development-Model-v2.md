@@ -1,0 +1,139 @@
+# Development Model v2
+
+> 日期：2026-11-16  
+> 触发点：>100k 行，人脑无法同时掌握全局与细节  
+> 原则：人审决策/风险，机器验契约/影响/测试
+
+---
+
+## 1. 目标
+
+```text
+从“任务 -> 代码 -> 人逐 PR 审”
+到“领域 -> 契约 -> 变更 -> 证据 -> 合并”
+```
+
+---
+
+## 2. 计划表
+
+| ID | 工作 | 产出 | 状态 |
+|---|---|---|---|
+| D0 | 领域所有权 + 公开契约 | `domain-ownership.md` | 完成 |
+| D1 | staging + 迁移/回滚 | staging compose + migration gate | 待开始 |
+| D2 | 一任务一 worktree + merge queue | 脚本/流程 | 待开始 |
+| D3 | 契约级变更影响 | impact analysis v2 | 待开始 |
+| D4 | 指标 | lead time / 失败率 / 回滚时间 | 待开始 |
+
+---
+
+## 3. D0 领域
+
+```text
+platform
+literature
+code_rag
+review
+data
+frontend
+```
+
+每个领域必须有：
+
+```text
+owner
+公开契约
+允许依赖
+禁止依赖
+验收测试
+失败模式
+```
+
+详见 `domain-ownership.md`。
+
+---
+
+## 4. D1 staging
+
+最小要求：
+
+```text
+独立 compose 项目名
+独立数据库/索引
+迁移版本可查询
+一键回滚
+不接触生产数据
+```
+
+不追求完整 K8s。
+
+---
+
+## 5. D2 并行
+
+```text
+一个任务一个 worktree
+一个领域一个分支
+禁止两个 agent 改同一文件
+merge queue 串行合并
+```
+
+---
+
+## 6. D3 影响分析
+
+从：
+
+```text
+changed files -> modules/tests/routes
+```
+
+扩到：
+
+```text
+changed contract -> affected domains -> required tests
+```
+
+---
+
+## 7. D4 指标
+
+```text
+lead time
+PR size
+change failure rate
+rollback time
+test duration
+```
+
+不看 LOC。
+
+---
+
+## 8. 非目标
+
+```text
+不加大型会议流程
+不追求 100% 覆盖率
+不让 agent 自由重构
+不并行改同一模块
+```
+
+## 9. D0 结果
+
+```text
+6 domains
+docs/architecture/domains.json
+scripts/check_domains.py --strict
+domains=6 errors=0
+```
+
+接入：
+
+```text
+local_gate.ps1
+arch-guard.yml
+tests/test_domains.py
+```
+
+下一步 D1 staging。
