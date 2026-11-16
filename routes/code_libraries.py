@@ -98,6 +98,8 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blue
                 "top_k": int(body.get("top_k") or 10),
                 "snapshot_id": str(body.get("snapshot_id") or ""),
                 "mode": str(body.get("mode") or ""),
+                "language": str(body.get("language") or ""),
+                "path_filter": str(body.get("path_filter") or ""),
             },
         )
 

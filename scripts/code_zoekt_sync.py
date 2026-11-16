@@ -37,7 +37,7 @@ def main() -> int:
             "--entrypoint",
             "/usr/local/bin/zoekt-index",
             "-v",
-            f"{repo}:/src:ro",
+            f"{repo}:/repos/{args.name}:ro",
             "-v",
             f"{staging}:/index",
             args.image,
@@ -45,9 +45,7 @@ def main() -> int:
             "/index",
             "-parallelism",
             str(args.parallelism),
-            "-shard_prefix_override",
-            args.name,
-            "/src",
+            "/repos/" + args.name,
         ]
         result = subprocess.run(command)
         if result.returncode != 0:
