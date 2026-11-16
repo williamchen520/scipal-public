@@ -92,3 +92,5 @@ tests/backups/
 
 
 deploy/.env.staging
+
+.worktrees/
