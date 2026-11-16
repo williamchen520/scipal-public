@@ -96,3 +96,5 @@ deploy/.env.staging
 .worktrees/
 
 logs/deploy-events.jsonl
+
+logs/sandbox-events.jsonl
