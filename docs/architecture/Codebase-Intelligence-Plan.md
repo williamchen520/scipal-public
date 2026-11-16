@@ -1,0 +1,190 @@
+# Codebase Intelligence 计划表
+
+> 日期：2026-11-16  
+> 目的：让 125k 行 / 298 路由的代码库可验证、可查询、可追责  
+> 原则：不先大重构；先让结构可检查
+
+---
+
+## 1. 问题
+
+```text
+Python 文件      1102
+Python 行数      125,923
+route+method     298
+blueprint 注册   31
+文档             642
+```
+
+人脑无法同时掌握全局与细节。  
+当前主要风险不是 Git，而是：
+
+```text
+路由清单靠手写 -> 漂移
+跨层 import 无检查 -> 边界腐化
+模块职责靠文档 -> 过期
+```
+
+---
+
+## 2. 分层计划
+
+| 阶段 | 工作 | 产出 | 状态 |
+|---|---|---|---|
+| P0.1 | 路由清单自动生成 | `generated/routes.json/md` | 完成 |
+| P0.2 | import 边界检查 | `check_import_boundaries.py` | 完成 |
+| P0.3 | 模块地图/所有权 | `module-map.md` | 完成 |
+| P0.4 | CI/本地门禁 | 命令接入 | 待开始 |
+| P1 | SciPal 自索引 | code library | 待开始 |
+| P2 | 变更影响分析 | changed files -> tests | 待开始 |
+| P3 | 大文件拆分 | review_generator 等 | 待开始 |
+
+---
+
+## 3. P0.1 路由清单
+
+目标：
+
+```text
+Flask url_map -> routes.json + routes.md
+不再靠人抄 298 条
+```
+
+命令：
+
+```bash
+python scripts/export_routes.py --write
+python scripts/export_routes.py --check
+```
+
+验收：
+
+```text
+routes.json 覆盖所有非 static 路由
+--check 与 ARCHITECTURE.json 一致
+新路由未登记 -> check 失败
+```
+
+---
+
+## 4. P0.2 import 边界
+
+规则：
+
+```text
+code_rag/*   不得 import routes / services / api_server
+services/*   不得 import routes / api_server
+routes/*     可以 import services / code_rag
+build_db/*   不得 import routes / services
+```
+
+命令：
+
+```bash
+python scripts/check_import_boundaries.py
+```
+
+验收：
+
+```text
+0 violation
+有 allowlist 时逐条注明原因
+新增违规 -> 失败
+```
+
+---
+
+## 5. P0.3 模块地图
+
+```text
+模块 | 职责 | 入口 | 允许依赖 | 禁止依赖 | owner
+```
+
+不写实现细节，只写边界。
+
+---
+
+## 6. P1 自索引
+
+```text
+SciPal repo -> code library
+问：路由在哪注册
+问：谁调用这个 service
+问：改这个函数影响哪些测试
+```
+
+---
+
+## 7. P2 变更影响
+
+```text
+changed files
+  -> import graph
+  -> affected modules
+  -> affected routes
+  -> selected tests
+```
+
+先报告，不强制。
+
+---
+
+## 8. P3 拆分
+
+候选：
+
+```text
+review_generator.py   121 KB
+papers_actions.py      62 KB
+build_database.py      56 KB
+```
+
+原则：
+
+```text
+先有边界检查
+再拆
+不改变行为
+```
+
+---
+
+## 9. 非目标
+
+```text
+不做全库重写
+不做形式化架构证明
+不追求 100% 测试覆盖
+```
+
+---
+
+## 10. 验收总表
+
+```text
+[ ] routes.json/md 可重建
+[ ] export --check 通过
+[ ] import 0 violation
+[ ] module-map 有 owner
+[ ] 命令写进开发流程
+```
+
+## 11. P0 实施结果
+
+```text
+routes.json/md: 298 route+method
+export_routes --check: OK
+import boundaries --strict: 0 violation
+module-map: 7 层边界
+tests: 3 passed
+```
+
+使用：
+
+```bash
+python scripts/export_routes.py --write
+python scripts/export_routes.py --check
+python scripts/check_import_boundaries.py --strict
+```
+
+下一步：P0.4 把这两条命令接进本地/CI 门禁。
