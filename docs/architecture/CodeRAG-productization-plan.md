@@ -14,7 +14,7 @@
 | P0.2 | 索引健康检查 | active snapshot、units、BM25、图覆盖、过期检测 | 完成 |
 | P0.3 | Zoekt 自动重建 | 新 snapshot 后重建 shard；失败可回滚 | 完成 |
 | P0.4 | 真实 1M 仓库 | 真实 repo 布局；索引/查询/磁盘报告 | repo 级完成；文件级阻塞 |
-| P1.1 | UI 过滤/跳转 | 库/语言/path/symbol、regex、源码行 | 部分完成（无源码跳转） |
+| P1.1 | UI 过滤/跳转 | 库/语言/path/symbol、regex、源码行 | 完成 |
 | P1.2 | 反馈闭环 | query 日志、bad case、回归集 | 待开始 |
 
 ## 2. P0.1 范围
@@ -157,3 +157,19 @@ path 过滤
 ```text
 源码跳转：API 没有 repo URL 字段
 ```
+
+## 11. P1.1 源码跳转补齐
+
+```text
+search 返回 repo_url / commit_sha / source_url
+UI 显示“源码”链接
+```
+
+验证：
+
+```text
+read_h5ad
+https://github.com/scverse/anndata/blob/<commit>/src/anndata/_io/h5ad.py#L241-L343
+```
+
+Zoekt file-level hits 不生成 source_url（路径含 repo 前缀）。

@@ -78,7 +78,7 @@ const renderHits = (hits) => {
   $('hits').innerHTML = `<p class="muted">${hits.length} 条</p>` + hits.map((h) => `
       <div class="hit">
         <strong>${esc(h.symbol_name)}</strong> <span class="pill">${esc(h.unit_type)}</span>
-        <div class="muted">${esc(h.path)}:${esc(h.start_line)}-${esc(h.end_line)} · score ${Number(h.score || 0).toFixed(4)}</div>
+        <div class="muted">${esc(h.path)}:${esc(h.start_line)}-${esc(h.end_line)} · score ${Number(h.score || 0).toFixed(4)}${h.source_url ? ` · <a href="${esc(h.source_url)}" target="_blank" rel="noopener">源码</a>` : ''}</div>
         <pre>${esc(h.snippet)}</pre>
       </div>`).join('');
 };
