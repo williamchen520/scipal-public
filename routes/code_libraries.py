@@ -146,6 +146,19 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blue
             },
         )
 
+    @bp.get("/api/code/libraries/<library_id>/context")
+    def context(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        params = urllib.parse.urlencode({
+            "unit_id": request.args.get("unit_id") or "",
+            "max_neighbors": request.args.get("max_neighbors") or 10,
+            "direction": request.args.get("direction") or "out",
+            "max_tokens": request.args.get("max_tokens") or 4000,
+        })
+        return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/context?{params}")
+
     @bp.get("/api/code/libraries/<library_id>/map")
     def repomap(library_id: str):
         _, error = _library(library_id)
