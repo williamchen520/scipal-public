@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | papers_actions 优先 | 进行中（P3.1 10/45） |
+| P3 | 大文件拆分 | papers_actions 优先 | 进行中（P3.1 31/45） |
 
 ---
 
@@ -291,3 +291,24 @@ json_routes=298 app_routes=298
 ```
 
 剩余 35 条按 reader/parse/native/PDF 分组继续。
+
+## 17. P3.1 第二刀
+
+```text
+routes/papers_actions_reader.py
+迁出 21 条：
+  outline/paragraphs/sentences
+  code links/libraries
+  data-flow/modules/replication
+  section/federated/html/pdf/jats/sources
+  analysis/evidence
+```
+
+```text
+papers_actions.py 1141 -> 927
+papers_actions_reader.py 241
+json_routes=298 app_routes=298
+1334 tests OK
+```
+
+剩余 14 条：parse/PDF/import/supplementary/trace。
