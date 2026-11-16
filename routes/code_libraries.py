@@ -70,6 +70,32 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blue
         data, status_code = _fetch(method, path, payload)
         return jsonify(data), status_code
 
+    @bp.get("/api/code/libraries")
+    def libraries():
+        return _call("GET", "/libraries")
+
+    @bp.get("/api/code/libraries/<library_id>/tree")
+    def tree(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        params = urllib.parse.urlencode({
+            "path": request.args.get("path") or "",
+            "snapshot_id": request.args.get("snapshot_id") or "",
+        })
+        return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/tree?{params}")
+
+    @bp.get("/api/code/libraries/<library_id>/outline")
+    def outline(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        params = urllib.parse.urlencode({
+            "path": request.args.get("path") or "",
+            "snapshot_id": request.args.get("snapshot_id") or "",
+        })
+        return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/outline?{params}")
+
     @bp.get("/api/code/libraries/<library_id>/status")
     def status(library_id: str):
         library, error = _library(library_id)

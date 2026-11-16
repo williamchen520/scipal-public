@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 641 篇 · 2026-11-12
+> 共 642 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -133,6 +133,7 @@
 | 架构规范 | CodeRAG C1：隔离、增量、共享模型 | --- | [CodeRAG-C1.md](../architecture/CodeRAG-C1.md) |
 | 架构规范 | CodeRAG C2：跨快照、源卫生、JS/TS 与 held-out | --- | [CodeRAG-C2.md](../architecture/CodeRAG-C2.md) |
 | 架构规范 | CodeRAG C3：检索质量冲刺 | --- | [CodeRAG-C3.md](../architecture/CodeRAG-C3.md) |
+| 阶段计划 | CodeRAG P0 执行计划 | --- | [CodeRAG-P0-execution-plan.md](../architecture/CodeRAG-P0-execution-plan.md) |
 | 阶段计划 | CodeRAG P1：resolver 与跨文件边 | --- | [CodeRAG-P1.md](../architecture/CodeRAG-P1.md) |
 | 阶段计划 | CodeRAG P2：query-aware repo map | --- | [CodeRAG-P2.md](../architecture/CodeRAG-P2.md) |
 | 架构规范 | CodeRAG Python 自然语言诊断 | --- | [CodeRAG-Python-NL.md](../architecture/CodeRAG-Python-NL.md) |
