@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 646 篇 · 2026-11-12
+> 共 648 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -144,6 +144,7 @@
 | 架构规范 | CodeRAG 检索算法对比 | --- | [CodeRAG-algorithms.md](../architecture/CodeRAG-algorithms.md) |
 | 架构规范 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](../architecture/CodeRAG-audit.md) |
 | 测试报告 | CodeRAG 行业评测标准对照 | --- | [CodeRAG-benchmark-standards.md](../architecture/CodeRAG-benchmark-standards.md) |
+| 架构规范 | CodeRAG 能力总表与执行沙箱冻结 | --- | [CodeRAG-capability-roadmap.md](../architecture/CodeRAG-capability-roadmap.md) |
 | 架构规范 | CodeRAG 工程计划表 v2 | --- | [CodeRAG-engineering-plan-v2.md](../architecture/CodeRAG-engineering-plan-v2.md) |
 | 架构规范 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](../architecture/CodeRAG-engineering-plan.md) |
 | 架构规范 | CodeRAG 版本与环境能力审计 | --- | [CodeRAG-environment-capabilities.md](../architecture/CodeRAG-environment-capabilities.md) |
@@ -169,6 +170,7 @@
 | 架构规范 | CodeRAG Repo-map Rerank（W3） | --- | [CodeRAG-repomap-rerank.md](../architecture/CodeRAG-repomap-rerank.md) |
 | 架构规范 | CodeRAG A：代码感知 reranker 负结果 | --- | [CodeRAG-reranker-A.md](../architecture/CodeRAG-reranker-A.md) |
 | 架构规范 | CodeRAG 搜索引擎与索引加速调查报告 | --- | [CodeRAG-search-engine-tradeoffs.md](../architecture/CodeRAG-search-engine-tradeoffs.md) |
+| 架构规范 | CodeRAG 版本元数据计划表（E0/E1） | --- | [CodeRAG-version-metadata-plan.md](../architecture/CodeRAG-version-metadata-plan.md) |
 | 架构规范 | CodeRAG Zoekt Pilot 与 1M 架构 | --- | [CodeRAG-zoekt-1m.md](../architecture/CodeRAG-zoekt-1m.md) |
 | 测试报告 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
 | 架构规范 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](../architecture/Tenant-Freeze-Register.md) |
