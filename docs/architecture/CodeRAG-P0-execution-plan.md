@@ -14,7 +14,7 @@
 | P0.1.2 | 文件树 API | 按 library/snapshot 返回 paths | 完成 |
 | P0.1.3 | 符号大纲 API | 按 path 返回 symbols/lines | 完成 |
 | P0.1.4 | UI 文件树/大纲 | 选库→树→符号→检索 | 完成 |
-| P0.2 | context pack API | unit 上下文/预算/邻接 | 待开始 |
+| P0.2 | context pack API | unit 上下文/预算/邻接 | 完成 |
 | P0.3 | Git 自动同步 | commit→index→health→回滚 | 待开始 |
 | P0.4 | query parser | re/path/lang/sym 路由 | 待开始 |
 | P1.1 | 回答层 | 证据引用/拒答 | 待开始 |
@@ -66,4 +66,23 @@ UI 库下拉/文件树/符号大纲
 anndata 118 文件
 h5ad.py 15 符号
 点击符号回填 query
+```
+
+## 5. P0.2 结果
+
+```text
+GET /api/code/libraries/<id>/context
+target_text / imports / neighbors / edges
+source_url
+max_tokens 预算
+```
+
+验证：
+
+```text
+read_h5ad
+target_text 有
+imports 23
+neighbors 3
+max_tokens=200 -> tokens_est 78
 ```

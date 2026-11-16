@@ -33,6 +33,7 @@ def build_context(
     dsn: str | None = None,
     max_neighbors: int = 10,
     direction: str = "out",
+    max_tokens: int = 4000,
 ) -> dict[str, Any]:
     if direction not in {"out", "in", "both"}:
         raise ValueError("direction must be out, in, or both")
@@ -84,15 +85,15 @@ def build_context(
         neighbors = []
         if neighbor_ids:
             for n in conn.execute(
-                "SELECT u.unit_id,u.symbol_name,u.unit_type,f.path,u.start_line,u.end_line "
+                "SELECT u.unit_id,u.symbol_name,u.unit_type,f.path,u.start_line,u.end_line,u.text "
                 "FROM code_rag.code_units u JOIN code_rag.code_files f ON f.file_id=u.file_id "
                 "WHERE u.unit_id = ANY(%s) AND u.library_id=%s",
                 (neighbor_ids, library_id),
             ).fetchall():
                 neighbors.append(
-                    {"unit_id": n[0], "symbol_name": n[1], "unit_type": n[2], "path": n[3], "start_line": n[4], "end_line": n[5]}
+                    {"unit_id": n[0], "symbol_name": n[1], "unit_type": n[2], "path": n[3], "start_line": n[4], "end_line": n[5], "snippet": (n[6] or "")[:1000]}
                 )
-    return {
+    result = {
         "library_id": library_id,
         "unit": {
             "unit_id": row[0],
@@ -104,10 +105,26 @@ def build_context(
             "ref": row[6] or row[7] or "",
         },
         "direction": direction,
+        "max_tokens": max(200, min(int(max_tokens), 20000)),
         "imports": imports,
         "neighbors": neighbors,
+        "target_text": (row[8] or "")[:4000],
         "edges": [{"src": s, "dst": d, "relation": r} for s, d, r in edges],
     }
+    def estimate() -> int:
+        payload = json.dumps(result, ensure_ascii=False)
+        return max(1, len(payload) // 4)
+    while result["neighbors"] and estimate() > result["max_tokens"]:
+        result["neighbors"].pop()
+    if estimate() > result["max_tokens"]:
+        result["target_text"] = result["target_text"][: max(200, result["max_tokens"] * 3)]
+    while result["imports"] and estimate() > result["max_tokens"]:
+        result["imports"].pop()
+    if estimate() > result["max_tokens"]:
+        result["target_text"] = ""
+        result["edges"] = []
+    result["tokens_est"] = estimate()
+    return result
 
 
 def main() -> int:
