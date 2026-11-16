@@ -40,9 +40,10 @@ def main() -> int:
         expected_paths = case.get("expected_paths") or [case["expected_path"]]
         ranks = [paths.index(path) + 1 for path in expected_paths if path in paths]
         file_rank = min(ranks) if ranks else None
+        expected_symbol = str(case.get("expected_symbol") or "")
         symbol_rank = (
-            symbols.index(case["expected_symbol"]) + 1
-            if case["expected_symbol"] in symbols
+            symbols.index(expected_symbol) + 1
+            if expected_symbol and expected_symbol in symbols
             else None
         )
         rows.append(
@@ -63,7 +64,13 @@ def main() -> int:
             "cases": len(items),
             "file_hit@1": round(sum(1 for x in items if x["file_rank"] == 1) / len(items), 4),
             "file_hit@3": round(sum(1 for x in items if x["file_rank"] and x["file_rank"] <= 3) / len(items), 4),
-            "symbol_hit@1": round(sum(1 for x in items if x["symbol_rank"] == 1) / len(items), 4),
+            "symbol_hit@1": round(
+                sum(1 for x in items if x["symbol_rank"] == 1)
+                / max(1, sum(1 for x in items if str(x.get("expected_symbol") or ""))),
+                4,
+            )
+            if any(str(x.get("expected_symbol") or "") for x in items)
+            else None,
             "p95_latency_ms": round(sorted(x["latency_ms"] for x in items)[max(0, int(len(items) * 0.95) - 1)], 2),
         }
     output = {"summary": summary, "rows": rows}
