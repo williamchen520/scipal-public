@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 635 篇 · 2026-11-12
+> 共 636 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -124,6 +124,7 @@
 | 架构规范 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | 架构规范 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](../architecture/CodeRAG-0.85-origin.md) |
 | 架构规范 | CodeRAG 1M units Zoekt 压测 | --- | [CodeRAG-1M-pilot.md](../architecture/CodeRAG-1M-pilot.md) |
+| 架构规范 | P0.4 真实 Repo 级 1M 压测 | --- | [CodeRAG-1M-repo-pilot.md](../architecture/CodeRAG-1M-repo-pilot.md) |
 | 架构规范 | CodeRAG BM25 vs codeRAG（200 条 per-library） | --- | [CodeRAG-BM25-vs-codeRAG.md](../architecture/CodeRAG-BM25-vs-codeRAG.md) |
 | 架构规范 | CodeRAG C0：集成与隔离 | --- | [CodeRAG-C0-integration.md](../architecture/CodeRAG-C0-integration.md) |
 | 架构规范 | CodeRAG C1：隔离、增量、共享模型 | --- | [CodeRAG-C1.md](../architecture/CodeRAG-C1.md) |

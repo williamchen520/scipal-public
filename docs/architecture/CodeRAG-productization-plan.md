@@ -13,7 +13,7 @@
 | P0.1 | 接入清单 + 增量命令 | 一条命令完成 ingest→resolve→BM25 sync；可 dry-run | 完成 |
 | P0.2 | 索引健康检查 | active snapshot、units、BM25、图覆盖、过期检测 | 完成 |
 | P0.3 | Zoekt 自动重建 | 新 snapshot 后重建 shard；失败可回滚 | 完成 |
-| P0.4 | 真实 1M 仓库 | 真实 repo 布局；索引/查询/磁盘报告 | 待开始 |
+| P0.4 | 真实 1M 仓库 | 真实 repo 布局；索引/查询/磁盘报告 | 部分完成（repo 级） |
 | P1.1 | UI 过滤/跳转 | 库/语言/path/symbol、regex、源码行 | 待开始 |
 | P1.2 | 反馈闭环 | query 日志、bad case、回归集 | 待开始 |
 
@@ -105,3 +105,21 @@ regex 查询 200
 修正：容器内 basename 是 src，必须 `-shard_prefix_override`。
 
 注意：P0.3 是 CLI，尚未自动挂进 onboarding。
+
+## 8. P0.4 结果
+
+```text
+CodeSearchNet 1M 真实函数
+32,357 repos / 32,356 repo files
+index 38.3s / 1,926MB
+P50 233.8ms / P95 1,791.8ms
+```
+
+限制：
+
+```text
+repo 级布局，不是完整文件树
+没有真实 qrels
+```
+
+P0.4 只算部分完成；完整文件树另开 P0.4b。
