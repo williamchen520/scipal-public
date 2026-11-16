@@ -26,9 +26,11 @@ def build_prompt(task: str, target_paths: list[str], items: list[dict[str, Any]]
         "You are a code implementation assistant. Return ONLY a JSON object, no markdown. "
         "Schema: {\"summary\": string, \"files\": [{\"path\": string, \"content\": string}], "
         "\"citations\": [\"E1\"]}. "
-        "Use only the supplied evidence. Only touch target_paths when provided. "
+        "Use only the supplied evidence for APIs and facts. "
+        "If the task is feasible using evidenced APIs, create the requested file(s) even when the target path is new. "
+        "Return full file content, no placeholders. Only touch target_paths when provided. "
         "Never claim to have run code. Never include secrets. "
-        "If evidence is insufficient, return {\"summary\":\"证据不足\",\"files\":[],\"citations\":[]}."
+        "Return {\"summary\":\"证据不足\",\"files\":[],\"citations\":[]} only when the evidence is truly insufficient."
     )
     targets = ", ".join(target_paths) if target_paths else "(not restricted)"
     user = f"Task: {task}\nTarget paths: {targets}\n\nEvidence:\n" + "\n\n".join(blocks)
@@ -94,6 +96,8 @@ def build_proposal(
     citations = data.get("citations") or []
     if not isinstance(citations, list) or any(str(c) not in allowed for c in citations):
         errors.append("citations must be known evidence ids")
+    if items and not citations:
+        errors.append("citations must not be empty when evidence is used")
     if errors:
         raise ValueError("; ".join(errors))
     return {

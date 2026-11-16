@@ -502,7 +502,7 @@ CodeRAG：
 | [实验-Paper-Code-Bindings](docs/实验-Paper-Code-Bindings.md) | paper ↔ code library |
 | [实验-Scipal-Paper-MCP](docs/实验-Scipal-Paper-MCP.md) | MCP 插件 |
 | [CodeRAG 总结报告](docs/architecture/CodeRAG-final-report.md) | 检索/评测/边界 |
-| [CodeRAG 代码实现](docs/architecture/CodeRAG-implementation-plan.md) | L6.1 proposal/不执行 |
+| [CodeRAG 代码实现](docs/architecture/CodeRAG-implementation-plan.md) | L6.1 proposal + 客户端 apply |
 | [系统健康报告](docs/architecture/System-Health-Report-2026-11-17.md) | D0–D4 问题/证据 |
 | [开发模式 v2](docs/architecture/Development-Model-v2.md) | 团队版 Advanced |
 | [Solo Lite](docs/architecture/Development-Model-Solo-Lite.md) | 单人 10–20 万行裁剪版 |
