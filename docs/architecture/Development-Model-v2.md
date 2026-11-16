@@ -21,7 +21,7 @@
 |---|---|---|---|
 | D0 | 领域所有权 + 公开契约 | `domain-ownership.md` | 完成 |
 | D1 | staging + 迁移/回滚 | staging compose + migration gate | 本地 staging + 登录 smoke 完成 |
-| D2 | 一任务一 worktree + merge queue | 脚本/流程 | 待开始 |
+| D2 | 一任务一 worktree + merge queue | 脚本/工作流完成，仓库设置待开 |
 | D3 | 契约级变更影响 | impact analysis v2 | 待开始 |
 | D4 | 指标 | lead time / 失败率 / 回滚时间 | 待开始 |
 
@@ -161,4 +161,25 @@ migrate: migrations=59 errors=0
 独立 staging 库
 自动 apply
 staging smoke
+```
+
+## 11. D2 结果
+
+```text
+scripts/worktree.py new/list/remove
+.github/workflows/merge-queue.yml
+merge_group -> local_gate
+```
+
+实测：
+
+```text
+new d2-smoke -> worktree + task/d2-smoke
+remove --branch -> 清理成功
+```
+
+未完成：
+
+```text
+GitHub branch protection 开 merge queue
 ```
