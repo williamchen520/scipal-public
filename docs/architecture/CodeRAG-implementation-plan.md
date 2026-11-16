@@ -191,3 +191,20 @@ WROTE <tmp>/src/example_norm.py
 L6.1 生成 + 引用 + 人工 apply 已闭环
 仍不执行代码；L7 未开始
 ```
+
+## 10. L7 sandbox
+
+```text
+scripts/code_sandbox.py
+  Docker --network none / read-only / limits / nonroot
+  临时 workspace
+  unittest 运行
+```
+
+实测：
+
+```text
+status=passed, exit=0, 7.31s
+```
+
+未接公开 API。
