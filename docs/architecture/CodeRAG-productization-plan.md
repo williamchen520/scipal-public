@@ -199,3 +199,21 @@ bad case 导出
 schema.sql 已加两张表
 生产表已建，reader 仅授 INSERT/SELECT 这两张
 ```
+
+## 13. 反馈回归闭环
+
+```text
+bad case export
+-> code_feedback_to_cases.py
+-> feedback_cases.json
+-> per_library_eval
+```
+
+反馈 case 没有 expected_symbol 时：
+
+```text
+symbol_hit@1 = null
+不伪造 symbol 指标
+```
+
+当前导出 0 条（测试数据已清理）。
