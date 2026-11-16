@@ -136,3 +136,13 @@ review 156 / reader 241 / local 844
 ```
 
 local 仍大，下一刀按 parse vs PDF/supplementary 再拆。
+
+## 8. P3.1b parse 段
+
+```text
+parse/list 313 行迁出
+local 844 -> 507
+context 独立
+路由仍 298
+测试 1334 OK
+```
