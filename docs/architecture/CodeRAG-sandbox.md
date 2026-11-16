@@ -217,3 +217,18 @@ scipal_code_reader 只额外拥有 execution_events 的 SELECT/INSERT
 ```
 
 这是审计事件，不是执行授权。
+
+## 11. 部署环境实测（2026-11-17）
+
+```text
+app/code-api rebuilt
+worker started
+/implement/execute:
+  status=passed
+  execution_id=7bb2e2b98a0e4824bfda1ec7bc784624
+  duration=2.62s
+DB:
+  execution_events row present
+```
+
+测试事件已清理。
