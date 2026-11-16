@@ -232,3 +232,14 @@ DB:
 ```
 
 测试事件已清理。
+
+## 12. 执行统计
+
+```text
+GET /api/code/libraries/<id>/executions/stats?days=30
+  executions / passed / failed / timeouts
+  pass_rate
+  median_duration / p95_duration / total_duration
+```
+
+不设配额阈值；先有数据再定策略。

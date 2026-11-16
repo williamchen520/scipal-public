@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 303,
+  "count": 304,
   "routes": [
     {
       "rule": "/",
@@ -156,6 +156,12 @@
       "rule": "/api/code/libraries/<library_id>/executions",
       "method": "POST",
       "endpoint": "code_libraries.execution_create",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/executions/stats",
+      "method": "GET",
+      "endpoint": "code_libraries.execution_stats",
       "blueprint": "code_libraries"
     },
     {
