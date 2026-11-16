@@ -2367,6 +2367,14 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/code/libraries/<library_id>/implement/execute",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "code_libraries.implement_execute",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/code/libraries/<library_id>/context",
         "methods": [
           "GET"

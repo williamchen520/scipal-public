@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -17,7 +18,7 @@ from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
 from code_rag.answer import build_prompt, evidence, extractive_answer, validate_citations
 from code_rag.implement import build_prompt as build_implementation_prompt
-from code_rag.implement import build_proposal, parse_response
+from code_rag.implement import build_proposal, parse_response, validate_files
 
 
 def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm=None) -> Blueprint:
@@ -239,6 +240,47 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
             return jsonify({"error": str(exc)[:500], "status": "rejected"}), 422
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)[:300], "status": "error"}), 502
+
+    @bp.post("/api/code/libraries/<library_id>/implement/execute")
+    def implement_execute(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        body = request.get_json(silent=True) or {}
+        if body.get("approve") is not True:
+            return jsonify({"error": "explicit approve=true is required"}), 403
+        proposal = body.get("proposal")
+        if not isinstance(proposal, dict):
+            return jsonify({"error": "proposal is required"}), 400
+        errors = validate_files(proposal.get("files"))
+        if errors:
+            return jsonify({"error": "; ".join(errors), "status": "rejected"}), 422
+        test_module = str(body.get("test_module") or "").strip()
+        if not re.match(r"^[A-Za-z_][A-Za-z0-9_.]*$", test_module):
+            return jsonify({"error": "invalid test_module"}), 400
+        sandbox_url = os.environ.get("SCIPAL_SANDBOX_URL", "").rstrip("/")
+        token = os.environ.get("SCIPAL_SANDBOX_TOKEN", "").strip()
+        if not sandbox_url or not token:
+            return jsonify({"error": "sandbox worker is not configured"}), 503
+        payload = json.dumps({
+            "proposal": proposal,
+            "test_module": test_module,
+            "timeout": max(1, min(int(body.get("timeout") or 60), 60)),
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            sandbox_url + "/execute",
+            data=payload,
+            headers={"Content-Type": "application/json", "X-SCIPAL-Sandbox-Token": token},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=75) as response:
+                return jsonify(json.loads(response.read().decode("utf-8"))), response.status
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            return jsonify({"error": "sandbox rejected request", "detail": detail}), exc.code
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": f"sandbox unavailable: {exc}"}), 502
 
     @bp.get("/api/code/libraries/<library_id>/context")
     def context(library_id: str):
