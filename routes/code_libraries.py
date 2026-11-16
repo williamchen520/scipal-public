@@ -16,6 +16,8 @@ from services.platform.libraries import get_library, set_status
 from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
 from code_rag.answer import build_prompt, evidence, extractive_answer, validate_citations
+from code_rag.implement import build_prompt as build_implementation_prompt
+from code_rag.implement import build_proposal, parse_response
 
 
 def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm=None) -> Blueprint:
@@ -194,6 +196,49 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
             "citations": items,
             "answer_mode": mode,
         })
+
+    @bp.post("/api/code/libraries/<library_id>/implement")
+    def implement(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        body = request.get_json(silent=True) or {}
+        task = str(body.get("task") or "").strip()
+        if not task:
+            return jsonify({"error": "task is required"}), 400
+        raw_paths = body.get("target_paths") or []
+        if not isinstance(raw_paths, list):
+            return jsonify({"error": "target_paths must be a list"}), 400
+        target_paths = [str(path) for path in raw_paths if str(path).strip()]
+        data, status_code = _fetch(
+            "POST",
+            f"/libraries/{urllib.parse.quote(library_id)}/search",
+            {"query": task, "top_k": max(1, min(int(body.get("top_k") or 5), 10))},
+        )
+        if status_code != 200:
+            return jsonify(data), status_code
+        items = evidence(data.get("hits") or [], limit=5)
+        if not items:
+            return jsonify({"error": "evidence insufficient", "status": "refusal"}), 422
+        client = get_llm() if get_llm else None
+        if client is None:
+            return jsonify({"error": "LLM unavailable", "status": "unavailable"}), 503
+        try:
+            system, user = build_implementation_prompt(task, target_paths, items)
+            candidate = client.chat(system, user)
+            parsed = parse_response(candidate)
+            proposal = build_proposal(
+                task=task,
+                data=parsed,
+                items=items,
+                target_paths=target_paths or None,
+            )
+            proposal["citations_detail"] = items
+            return jsonify(proposal), 200
+        except ValueError as exc:
+            return jsonify({"error": str(exc)[:500], "status": "rejected"}), 422
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)[:300], "status": "error"}), 502
 
     @bp.get("/api/code/libraries/<library_id>/context")
     def context(library_id: str):
