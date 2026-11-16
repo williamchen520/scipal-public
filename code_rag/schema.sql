@@ -143,3 +143,28 @@ WHERE s.library_id = latest.library_id;
 INSERT INTO code_rag.schema_version (version)
 VALUES (1)
 ON CONFLICT (version) DO NOTHING;
+
+-- search feedback loop
+CREATE TABLE IF NOT EXISTS code_rag.search_events (
+  event_id text PRIMARY KEY,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  library_id text NOT NULL,
+  query text NOT NULL,
+  mode text NOT NULL DEFAULT '',
+  backend text NOT NULL DEFAULT '',
+  top_k integer NOT NULL DEFAULT 0,
+  latency_ms double precision NOT NULL DEFAULT 0,
+  hit_count integer NOT NULL DEFAULT 0,
+  top_unit_id text NOT NULL DEFAULT '',
+  top_path text NOT NULL DEFAULT '',
+  workspace_id text NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS code_rag.search_feedback (
+  feedback_id text PRIMARY KEY,
+  event_id text NOT NULL REFERENCES code_rag.search_events(event_id),
+  verdict text NOT NULL,
+  expected_path text NOT NULL DEFAULT '',
+  note text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
