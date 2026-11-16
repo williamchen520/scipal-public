@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 649 篇 · 2026-11-12
+> 共 650 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -174,6 +174,7 @@
 | 架构规范 | CodeRAG Zoekt Pilot 与 1M 架构 | --- | [CodeRAG-zoekt-1m.md](../architecture/CodeRAG-zoekt-1m.md) |
 | 架构规范 | Codebase Intelligence 计划表 | --- | [Codebase-Intelligence-Plan.md](../architecture/Codebase-Intelligence-Plan.md) |
 | 架构规范 | D1 Staging 运行手册 | --- | [D1-staging.md](../architecture/D1-staging.md) |
+| 架构规范 | D2 一任务一 worktree + merge queue | --- | [D2-worktrees.md](../architecture/D2-worktrees.md) |
 | 架构规范 | Development Model v2 | --- | [Development-Model-v2.md](../architecture/Development-Model-v2.md) |
 | 测试报告 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
 | 架构规范 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](../architecture/Large-File-Split-Analysis.md) |
