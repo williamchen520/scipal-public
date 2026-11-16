@@ -622,7 +622,7 @@ def extract_fig_refs(paragraph_text: str) -> list:
 # ============================================================
 # Main build function
 # ============================================================
-def build_database(input_dir: str = "documents", db_path: str = "data/research.db"):
+def build_database(input_dir: str = "documents", db_path: str = "data/research.db", device: str = ""):
     """Build the full database from PDFs"""
 
     db_full_path = project_root / db_path
@@ -658,8 +658,10 @@ def build_database(input_dir: str = "documents", db_path: str = "data/research.d
         bookmark_match_threshold=0.5  # Lowered from 0.6 to better match bookmarks
     )
     
+    device = (device or os.environ.get("SCIPAL_DOCLING_DEVICE", "cpu")).strip() or "cpu"
+    threads = max(1, int(os.environ.get("SCIPAL_DOCLING_THREADS", "4")))
     pipeline_options.accelerator_options = AcceleratorOptions(
-        num_threads=8, device="cuda"
+        num_threads=threads, device=device
     )
     print(f"  🔍 generate_picture_images = {pipeline_options.generate_picture_images}")
 
