@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | papers_actions 优先 | 分析完成，P3.1 待执行 |
+| P3 | 大文件拆分 | papers_actions 优先 | 进行中（P3.1 10/45） |
 
 ---
 
@@ -268,3 +268,26 @@ routes 只从 routes.* 推断，避免 code_rag.ingest 误报
 ```
 
 详见 `Large-File-Split-Analysis.md`。
+
+## 16. P3.1 第一刀
+
+```text
+routes/papers_actions.py -> routes/papers_actions_review.py
+迁出 10 条：
+  review GET/POST
+  publish POST
+  annotations POST/PATCH/DELETE
+  external-ids GET
+  enrich POST
+  references GET
+  citations GET
+```
+
+验证：
+
+```text
+json_routes=298 app_routes=298
+1334 tests OK
+```
+
+剩余 35 条按 reader/parse/native/PDF 分组继续。
