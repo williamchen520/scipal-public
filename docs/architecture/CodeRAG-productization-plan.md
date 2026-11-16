@@ -270,3 +270,14 @@ broad/lang/file 查询
 ```
 
 不把过滤正确当成性能恢复。
+
+## 17. P0.4d 100k 过滤校准
+
+```text
+100k Python functions / 21,586 files
+index 47.1s / 270MB
+broad: P50 3,073ms / P95 3,691ms
+file:src/: P50 210ms / P95 464ms
+```
+
+过滤有效，但只到 100k，不外推 1M。
