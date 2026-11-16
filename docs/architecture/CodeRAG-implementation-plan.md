@@ -167,3 +167,27 @@ tests/test_apply_proposal.py
 ```
 
 citations 现在必须非空（使用证据时）。
+
+## 9. 真实端到端结果（2026-11-17）
+
+```text
+/implement:
+  files = 1 (src/example_norm.py, 583 chars)
+  citations = ["E1"]
+  validation.ok = true
+  未写盘
+```
+
+客户端 apply：
+
+```text
+python scripts/apply_proposal.py --proposal proposal.json --root <tmp> --approve
+WROTE <tmp>/src/example_norm.py
+```
+
+结论：
+
+```text
+L6.1 生成 + 引用 + 人工 apply 已闭环
+仍不执行代码；L7 未开始
+```
