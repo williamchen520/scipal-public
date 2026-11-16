@@ -104,3 +104,13 @@ P3.4 再拆算法/入库
 代码未拆
 下一步 P3.1
 ```
+
+## 5. P3.1 进展
+
+```text
+已完成：review/annotations/enrich 等 10 条
+文件：routes/papers_actions.py 1282 -> 1141 行
+新文件：routes/papers_actions_review.py 156 行
+路由：仍 298
+测试：1334 OK
+```
