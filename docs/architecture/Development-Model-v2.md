@@ -22,7 +22,7 @@
 | D0 | 领域所有权 + 公开契约 | `domain-ownership.md` | 完成 |
 | D1 | staging + 迁移/回滚 | staging compose + migration gate | 本地 staging + 登录 smoke 完成 |
 | D2 | 一任务一 worktree + merge queue | 脚本/工作流完成，仓库设置待开 |
-| D3 | 契约级变更影响 | impact analysis v2 | 待开始 |
+| D3 | 契约级变更影响 | impact analysis v2 | 完成 |
 | D4 | 指标 | lead time / 失败率 / 回滚时间 | 待开始 |
 
 ---
@@ -183,3 +183,20 @@ remove --branch -> 清理成功
 ```text
 GitHub branch protection 开 merge queue
 ```
+
+## 12. D3 结果
+
+```text
+changed/affected domains
+contract surfaces: api/domain/schema/auth
+required tests
+```
+
+示例：
+
+```text
+tenancy -> platform + literature + code_rag
+domains.json -> 6 domains + all domain tests
+```
+
+下一步 D4 指标。
