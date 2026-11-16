@@ -12,6 +12,9 @@ on:
       - "scripts/export_routes.py"
       - "scripts/check_import_boundaries.py"
       - "scripts/check_domains.py"
+      - "scripts/migration_status.py"
+      - "deploy/migrations.lock.json"
+      - "deploy/sql/**"
       - "docs/architecture/domains.json"
       - "docs/architecture/generated/**"
       - "services/**"
@@ -33,5 +36,7 @@ jobs:
         run: python scripts/check_import_boundaries.py --strict
       - name: Check domain ownership
         run: python scripts/check_domains.py --strict
+      - name: Check migration lock
+        run: python scripts/migration_status.py --check
       - name: Run architecture guard
         run: python scripts/guard.py --json
