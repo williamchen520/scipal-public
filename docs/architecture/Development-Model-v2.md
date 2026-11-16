@@ -2,7 +2,9 @@
 
 > 日期：2026-11-16  
 > 触发点：>100k 行，人脑无法同时掌握全局与细节  
-> 原则：人审决策/风险，机器验契约/影响/测试
+> 原则：人审决策/风险，机器验契约/影响/测试  
+> 定位：**团队版（Advanced）**；单人请用 [Solo-Lite](Development-Model-Solo-Lite.md)  
+> 备份：[Advanced 备份](Development-Model-v2-Advanced.md)
 
 ---
 

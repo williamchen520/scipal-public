@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 288 篇 · 分类索引，文件原路径不变
+> 共 292 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -24,6 +24,7 @@
 | 无域名公网 HTTPS：Tailscale Funnel | --- | [TLS-公网Funnel.md](../TLS-公网Funnel.md) |
 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
+| AI 辅助开发的三个阶段 | --- | [AI-Assisted-Development-Stages.md](AI-Assisted-Development-Stages.md) |
 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](CodeRAG-0.85-origin.md) |
 | P0.4d 100k 文件树：过滤收益校准 | --- | [CodeRAG-100k-filter-calibration.md](CodeRAG-100k-filter-calibration.md) |
 | P0.4b 文件级 1M：阻塞记录 | --- | [CodeRAG-1M-filetree-blocker.md](CodeRAG-1M-filetree-blocker.md) |
@@ -72,8 +73,11 @@
 | D2 一任务一 worktree + merge queue | --- | [D2-worktrees.md](D2-worktrees.md) |
 | D3 契约级变更影响 | --- | [D3-impact.md](D3-impact.md) |
 | D4 开发指标 | --- | [D4-metrics.md](D4-metrics.md) |
+| Development Model — Solo Lite | --- | [Development-Model-Solo-Lite.md](Development-Model-Solo-Lite.md) |
+| Development Model v2 — Advanced（团队版备份） | --- | [Development-Model-v2-Advanced.md](Development-Model-v2-Advanced.md) |
 | Development Model v2 | --- | [Development-Model-v2.md](Development-Model-v2.md) |
 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](Large-File-Split-Analysis.md) |
+| SciPal 系统健康检查报告 | --- | [System-Health-Report-2026-11-17.md](System-Health-Report-2026-11-17.md) |
 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](Tenant-Freeze-Register.md) |
 | 领域所有权与公开契约 | --- | [domain-ownership.md](domain-ownership.md) |
 | Generated Route Manifest |  | [routes.md](generated/routes.md) |

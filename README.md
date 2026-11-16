@@ -502,6 +502,10 @@ CodeRAG：
 | [实验-Paper-Code-Bindings](docs/实验-Paper-Code-Bindings.md) | paper ↔ code library |
 | [实验-Scipal-Paper-MCP](docs/实验-Scipal-Paper-MCP.md) | MCP 插件 |
 | [CodeRAG 总结报告](docs/architecture/CodeRAG-final-report.md) | 检索/评测/边界 |
+| [系统健康报告](docs/architecture/System-Health-Report-2026-11-17.md) | D0–D4 问题/证据 |
+| [开发模式 v2](docs/architecture/Development-Model-v2.md) | 团队版 Advanced |
+| [Solo Lite](docs/architecture/Development-Model-Solo-Lite.md) | 单人 10–20 万行裁剪版 |
+| [AI 开发三阶段](docs/architecture/AI-Assisted-Development-Stages.md) | vibe/计划/工业化 |
 | [CodeRAG 能力路线](docs/architecture/CodeRAG-capability-roadmap.md) | L0–L8/沙箱冻结 |
 | [实验-Replication-Plan](docs/实验-Replication-Plan.md) | 复刻计划 |
 | [实验-证据质量修复](docs/实验-证据质量修复.md) | caption/首段/句内图注 |
