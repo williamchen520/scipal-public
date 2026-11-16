@@ -1,6 +1,6 @@
 # 阶段计划
 
-> 共 179 篇 · 分类索引，文件原路径不变
+> 共 180 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -52,6 +52,7 @@
 | P4 元数据双写 | --- | [PostgreSQL迁移-P4-双写.md](../PostgreSQL迁移-P4-双写.md) |
 | P5 读路径 Canary | --- | [PostgreSQL迁移-P5-读路径Canary.md](../PostgreSQL迁移-P5-读路径Canary.md) |
 | PostgreSQL 迁移基线（P0） | --- | [PostgreSQL迁移-基线.md](../PostgreSQL迁移-基线.md) |
+| CodeRAG P0 执行计划 | --- | [CodeRAG-P0-execution-plan.md](../architecture/CodeRAG-P0-execution-plan.md) |
 | CodeRAG P1：resolver 与跨文件边 | --- | [CodeRAG-P1.md](../architecture/CodeRAG-P1.md) |
 | CodeRAG P2：query-aware repo map | --- | [CodeRAG-P2.md](../architecture/CodeRAG-P2.md) |
 | 方案表：在线命中自动本地化（双轨制） | --- | [D-online-dual-track.md](search/D-online-dual-track.md) |

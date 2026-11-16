@@ -2303,6 +2303,30 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/code/libraries",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "code_libraries.libraries",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/code/libraries/<library_id>/tree",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "code_libraries.tree",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/code/libraries/<library_id>/outline",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "code_libraries.outline",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/code/libraries/<library_id>/status",
         "methods": [
           "GET"

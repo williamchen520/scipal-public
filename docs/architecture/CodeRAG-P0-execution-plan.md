@@ -1,0 +1,69 @@
+# CodeRAG P0 执行计划
+
+> 日期：2026-11-16  
+> 依据：`CodeRAG-gap-audit.md`  
+> 原则：一次只做一个 P0；先 API 后 UI；不改排序模型
+
+---
+
+## 1. 计划表
+
+| ID | 工作 | 验收 | 状态 |
+|---|---|---|---|
+| P0.1.1 | 库列表 API | 返回 active snapshot/units/coverage | 完成 |
+| P0.1.2 | 文件树 API | 按 library/snapshot 返回 paths | 完成 |
+| P0.1.3 | 符号大纲 API | 按 path 返回 symbols/lines | 完成 |
+| P0.1.4 | UI 文件树/大纲 | 选库→树→符号→检索 | 完成 |
+| P0.2 | context pack API | unit 上下文/预算/邻接 | 待开始 |
+| P0.3 | Git 自动同步 | commit→index→health→回滚 | 待开始 |
+| P0.4 | query parser | re/path/lang/sym 路由 | 待开始 |
+| P1.1 | 回答层 | 证据引用/拒答 | 待开始 |
+| P1.2 | 反馈回归 gate | bad case 进 CI | 待开始 |
+| P2 | 1M/监控 | 未定 | 不做 |
+
+## 2. P0.1 范围
+
+```text
+GET /api/code/libraries
+GET /api/code/libraries/<id>/tree
+GET /api/code/libraries/<id>/outline
+UI 左侧文件树
+UI 右侧符号大纲
+```
+
+不做：
+
+```text
+context pack（P0.2）
+git 自动同步（P0.3）
+回答层
+```
+
+## 3. P0.1 验收
+
+```text
+1. 库列表能选库
+2. 文件树可展开
+3. 点击文件显示符号
+4. 点击符号填入 query 并检索
+5. 不跨库泄漏
+6. 1313+ tests OK
+```
+
+## 4. P0.1 结果
+
+```text
+GET /api/code/libraries
+GET /api/code/libraries/<id>/tree
+GET /api/code/libraries/<id>/outline
+UI 库下拉/文件树/符号大纲
+```
+
+验证：
+
+```text
+12 库
+anndata 118 文件
+h5ad.py 15 符号
+点击符号回填 query
+```
