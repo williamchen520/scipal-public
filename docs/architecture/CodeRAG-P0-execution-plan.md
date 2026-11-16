@@ -15,7 +15,7 @@
 | P0.1.3 | 符号大纲 API | 按 path 返回 symbols/lines | 完成 |
 | P0.1.4 | UI 文件树/大纲 | 选库→树→符号→检索 | 完成 |
 | P0.2 | context pack API | unit 上下文/预算/邻接 | 完成 |
-| P0.3 | Git 自动同步 | commit→index→health→回滚 | 部分完成（幂等验证） |
+| P0.3 | Git 自动同步 | commit→index→health→回滚 | 完成 |
 | P0.4 | query parser | re/path/lang/sym 路由 | 完成 |
 | P1.1 | 回答层 | 证据引用/拒答 | 完成 |
 | P1.2 | 反馈回归 gate | bad case 进 CI | 完成 |
@@ -193,3 +193,29 @@ candidate file@1 >= baseline
 ```
 
 真实反馈数据仍为 0；gate 机制已可用。
+
+## 12. P0.3 新 commit 全链路实测
+
+```text
+临时 git repo + 临时 library
+commit1: 1 function -> BM25 1
+commit2: 2 functions -> BM25 2, shard 替换
+commit3 + 故意坏 restart:
+  ingest/resolve/BM25 成功
+  Zoekt restart 失败
+  -> active 回 commit2
+  -> BM25 回 2
+  -> shard 恢复 2079 字节
+  -> health PASS
+```
+
+发现并修复：
+
+```text
+原回滚只恢复 snapshot/shard
+没有恢复 BM25 行
+-> 失败回滚后 health 0 != 2
+修复：rollback 时 sync prev snapshot BM25
+```
+
+demo 已清理。
