@@ -2389,6 +2389,12 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/code/libraries/<library_id>/executions/stats",
+        "methods": ["GET"],
+        "endpoint": "code_libraries.execution_stats",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/code/libraries/<library_id>/executions",
         "methods": ["GET"],
         "endpoint": "code_libraries.execution_list",
