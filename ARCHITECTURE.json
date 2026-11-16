@@ -2311,6 +2311,14 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/code/libraries/<library_id>/environment",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "code_libraries.environment",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/code/libraries/<library_id>/tree",
         "methods": [
           "GET"

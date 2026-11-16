@@ -100,6 +100,13 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         })
         return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/tree?{params}")
 
+    @bp.get("/api/code/libraries/<library_id>/environment")
+    def environment(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/environment")
+
     @bp.get("/api/code/libraries/<library_id>/outline")
     def outline(library_id: str):
         _, error = _library(library_id)
@@ -262,10 +269,21 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         token = os.environ.get("SCIPAL_SANDBOX_TOKEN", "").strip()
         if not sandbox_url or not token:
             return jsonify({"error": "sandbox worker is not configured"}), 503
+        image = str(body.get("image") or "").strip()
+        if not image and os.environ.get("SCIPAL_SANDBOX_USE_LIBRARY_IMAGE", "").strip().lower() in {"1", "true", "yes"}:
+            env_data, env_status = _fetch(
+                "GET", f"/libraries/{urllib.parse.quote(library_id)}/environment"
+            )
+            if env_status == 200:
+                image = str((env_data.get("environment") or {}).get("runtime_image") or "")
+        image = image or "scipal-app:latest"
+        if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._/-]*(?::[A-Za-z0-9._-]+)?$", image):
+            return jsonify({"error": "invalid image"}), 400
         payload = json.dumps({
             "proposal": proposal,
             "test_module": test_module,
             "timeout": max(1, min(int(body.get("timeout") or 60), 60)),
+            "image": image,
         }).encode("utf-8")
         req = urllib.request.Request(
             sandbox_url + "/execute",

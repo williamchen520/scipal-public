@@ -162,3 +162,32 @@ logs/sandbox-events.jsonl
 不记录 proposal 内容、源码、密钥。
 
 这不是数据库审计；只是 worker 本地事件日志。
+
+## 9. 按库镜像
+
+```text
+GET /api/code/libraries/<id>/environment
+  runtime_image / manager / base_version
+```
+
+execute 默认：
+
+```text
+scipal-app:latest
+```
+
+只有显式开启：
+
+```text
+SCIPAL_SANDBOX_USE_LIBRARY_IMAGE=1
+```
+
+才使用环境里的 runtime_image。
+
+原因：
+
+```text
+runtime_image=python:3.12 只是元数据
+本机不一定有该镜像/依赖
+自动使用会制造假失败
+```
