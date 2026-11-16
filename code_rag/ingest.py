@@ -80,8 +80,9 @@ def files_for(repo: Path, language: str, limit: int) -> list[Path]:
     for pattern in patterns:
         found.extend(repo.glob(pattern))
     result = []
+    skip_parts = {".git", "__pycache__", "site-packages", "node_modules", ".venv", "dist"}
     for path in sorted(set(found)):
-        if ".git" in path.parts or "__pycache__" in path.parts:
+        if any(part in skip_parts or part.startswith("venv") for part in path.parts):
             continue
         result.append(path)
         if limit and len(result) >= limit:

@@ -35,7 +35,7 @@ blueprint 注册   31
 | P0.2 | import 边界检查 | `check_import_boundaries.py` | 完成 |
 | P0.3 | 模块地图/所有权 | `module-map.md` | 完成 |
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
-| P1 | SciPal 自索引 | code library | 待开始 |
+| P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 待开始 |
 | P3 | 大文件拆分 | review_generator 等 | 待开始 |
 
@@ -209,3 +209,30 @@ scripts/local_gate.ps1
 ```powershell
 .\scripts\local_gate.ps1
 ```
+
+## 13. P1 自索引结果
+
+```text
+library_id: lib_scipal_self
+files:      1105
+units:      8219
+BM25 units: 7115
+edges:      61855
+health:     PASS coverage=0.9993
+```
+
+验证：
+
+```text
+tree/outline/search/context/answer 可查自己
+scripts/export_routes.py 可被定位
+```
+
+修复：
+
+```text
+files_for 未跳过 venv/site-packages/node_modules
+-> 自索引会扫整个虚拟环境
+```
+
+Zoekt 暂未接；BM25/bm25_map 足够 P1。
