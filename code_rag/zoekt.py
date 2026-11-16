@@ -30,12 +30,21 @@ def search_zoekt(
     *,
     library_id: str,
     top_k: int = 10,
+    snapshot_id: str = "",
     mode: str = "regex",
+    language: str = "",
+    path_filter: str = "",
 ) -> list[dict[str, Any]]:
     repo = _repo_map().get(library_id, "")
     if not repo:
         return []
-    q = f"repo:{repo} {query}"
+    clauses = [f"repo:{repo}"]
+    if language:
+        clauses.append(f"lang:{language}")
+    if path_filter:
+        clauses.append(f"file:{path_filter}")
+    clauses.append(query)
+    q = " ".join(clauses)
     url = _base_url() + "/search?" + urllib.parse.urlencode({"q": q, "format": "json"})
     with urllib.request.urlopen(url, timeout=20) as response:
         payload = json.loads(response.read())

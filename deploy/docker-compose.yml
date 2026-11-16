@@ -36,7 +36,7 @@ services:
 
   zoekt:
     image: scipal-zoekt:latest
-    command: ["-index", "/index", "-listen", ":6070", "-html=false"]
+    command: ["-index", "/index", "-listen", ":6070", ]
     volumes:
       - ../data/zoekt-index:/index:ro
     expose:

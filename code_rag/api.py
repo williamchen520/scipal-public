@@ -24,10 +24,14 @@ from code_rag.trace import trace
 
 def _search(*args, **kwargs):
     mode = str(kwargs.pop("mode", "") or "").lower()
+    language = str(kwargs.pop("language", "") or "")
+    path_filter = str(kwargs.pop("path_filter", "") or "")
     if mode in {"regex", "symbol"}:
         from code_rag.zoekt import search_zoekt
 
-        return search_zoekt(*args, mode=mode, **kwargs)
+        return search_zoekt(
+            *args, mode=mode, language=language, path_filter=path_filter, **kwargs
+        )
     backend = os.environ.get("SCIPAL_CODE_SEARCH_BACKEND", "hybrid").strip().lower()
     if backend == "bm25":
         from code_rag.bm25 import search_bm25
@@ -146,6 +150,8 @@ def create_app() -> Flask:
                 top_k=top_k,
                 snapshot_id=str(body.get("snapshot_id") or ""),
                 mode=mode,
+                language=str(body.get("language") or ""),
+                path_filter=str(body.get("path_filter") or ""),
             )
             hits = _enrich_sources(hits, library_id)
             event_id = record_event(
