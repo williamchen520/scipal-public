@@ -234,3 +234,27 @@ P50 1,507.5ms / P95 6,149.6ms
 ```
 
 详见 `CodeRAG-1M-filetree.md`。
+
+## 15. P0.4c 查询收窄
+
+```text
+Zoekt API: lang:/file: 下推
+code-api: language/path_filter
+UI: regex 模式自动带过滤
+```
+
+验证：
+
+```text
+path_filter=preprocessing
+-> 只返回 preprocessing 路径
+```
+
+修正：
+
+```text
+P0.3 repo 名必须是 /repos/<name> 挂载
+不能只改 shard 前缀
+```
+
+1M 文件树 P95 未复测；只证明过滤正确，不宣称性能恢复。
