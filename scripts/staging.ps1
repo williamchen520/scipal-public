@@ -36,6 +36,6 @@ switch ($Action) {
   }
   "status" {
     & docker compose @common ps
-    try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 http://127.0.0.1:5001/api/health).Content } catch { Write-Warning "staging app not healthy: $($_.Exception.Message)" }
+    try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 http://127.0.0.1:5002/api/health).Content } catch { Write-Warning "staging app not healthy: $($_.Exception.Message)" }
   }
 }
