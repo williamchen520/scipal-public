@@ -11,6 +11,8 @@ on:
       - "scripts/validate_arch.py"
       - "scripts/export_routes.py"
       - "scripts/check_import_boundaries.py"
+      - "scripts/check_domains.py"
+      - "docs/architecture/domains.json"
       - "docs/architecture/generated/**"
       - "services/**"
       - "code_rag/**"
@@ -29,5 +31,7 @@ jobs:
         run: python scripts/export_routes.py --check
       - name: Check import boundaries
         run: python scripts/check_import_boundaries.py --strict
+      - name: Check domain ownership
+        run: python scripts/check_domains.py --strict
       - name: Run architecture guard
         run: python scripts/guard.py --json
