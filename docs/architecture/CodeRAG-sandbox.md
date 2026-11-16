@@ -100,3 +100,46 @@ timeout 只杀 docker client + container name
 ```
 
 在接入 API 前，不能宣称“生成代码可在线验证”。
+
+## 7. 独立 worker + API
+
+```text
+scripts/sandbox_worker.py
+  POST /execute
+  GET  /health
+  X-SCIPAL-Sandbox-Token
+  单并发
+```
+
+app 代理：
+
+```text
+POST /api/code/libraries/<id>/implement/execute
+  approve=true 必须
+  proposal + test_module
+  SCIPAL_SANDBOX_URL / SCIPAL_SANDBOX_TOKEN
+```
+
+实测：
+
+```text
+worker direct: passed, 5.72s
+app proxy:    passed, 4.79s
+```
+
+安全：
+
+```text
+app 不持有 Docker socket
+只有 worker 持有
+worker 应绑定私网/本机并加防火墙
+token 只放 env
+```
+
+未完成：
+
+```text
+并发队列
+按库选镜像
+执行事件表
+```
