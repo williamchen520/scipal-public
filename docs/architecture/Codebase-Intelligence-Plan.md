@@ -34,7 +34,7 @@ blueprint 注册   31
 | P0.1 | 路由清单自动生成 | `generated/routes.json/md` | 完成 |
 | P0.2 | import 边界检查 | `check_import_boundaries.py` | 完成 |
 | P0.3 | 模块地图/所有权 | `module-map.md` | 完成 |
-| P0.4 | CI/本地门禁 | 命令接入 | 待开始 |
+| P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 待开始 |
 | P2 | 变更影响分析 | changed files -> tests | 待开始 |
 | P3 | 大文件拆分 | review_generator 等 | 待开始 |
@@ -188,3 +188,24 @@ python scripts/check_import_boundaries.py --strict
 ```
 
 下一步：P0.4 把这两条命令接进本地/CI 门禁。
+
+## 12. P0.4 门禁
+
+```text
+.github/workflows/arch-guard.yml
+  validate_arch
+  export_routes --check
+  check_import_boundaries --strict
+
+.github/workflows/pr.yml
+  check_import_boundaries --strict
+
+scripts/local_gate.ps1
+  boundaries + routes
+```
+
+本地：
+
+```powershell
+.\scripts\local_gate.ps1
+```

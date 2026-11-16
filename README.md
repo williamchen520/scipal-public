@@ -444,6 +444,8 @@ SCIPAL_PG_INGEST_DSN     -> scipal_rebuild（ingest）
 ```bash
 python -m unittest discover -s tests -p "test_*.py"
 python scripts/validate_arch.py
+python scripts/export_routes.py --check
+python scripts/check_import_boundaries.py --strict
 python scripts/audit_embedding_inputs.py --paper-id <id>
 ```
 
