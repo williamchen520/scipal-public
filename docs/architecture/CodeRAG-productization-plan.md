@@ -14,7 +14,7 @@
 | P0.2 | 索引健康检查 | active snapshot、units、BM25、图覆盖、过期检测 | 完成 |
 | P0.3 | Zoekt 自动重建 | 新 snapshot 后重建 shard；失败可回滚 | 完成 |
 | P0.4 | 真实 1M 仓库 | 真实 repo 布局；索引/查询/磁盘报告 | repo 级完成；文件级阻塞 |
-| P1.1 | UI 过滤/跳转 | 库/语言/path/symbol、regex、源码行 | 待开始 |
+| P1.1 | UI 过滤/跳转 | 库/语言/path/symbol、regex、源码行 | 部分完成（无源码跳转） |
 | P1.2 | 反馈闭环 | query 日志、bad case、回归集 | 待开始 |
 
 ## 2. P0.1 范围
@@ -133,3 +133,27 @@ P0.4 只算部分完成；完整文件树另开 P0.4b。
 
 原因：1M functions 分布数十万文件，逐文件写入成本过高。  
 详见 `CodeRAG-1M-filetree-blocker.md`。
+
+## 10. P1.1 结果
+
+```text
+frontend/code.html
+regex 模式
+top_k 10/20/50
+path 过滤
+语言过滤
+行号/score 展示
+```
+
+验证：
+
+```text
+/code.html 200
+页面包含 top_k 等控件
+```
+
+未做：
+
+```text
+源码跳转：API 没有 repo URL 字段
+```
