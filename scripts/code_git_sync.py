@@ -16,6 +16,8 @@ import psycopg
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from code_rag.bm25 import sync_library
+
 
 def git(path: Path, *args: str) -> str:
     result = subprocess.run(
@@ -110,6 +112,16 @@ def sync_repo(repo: dict, args, dsn: str, bm25_dsn: str) -> dict:
         return {"library_id": library_id, "status": "ok", "commit": commit, "previous": prev_commit}
     except Exception:
         set_active(dsn, library_id, prev_snapshot)
+        if prev_snapshot:
+            try:
+                sync_library(
+                    code_dsn=dsn,
+                    library_id=library_id,
+                    snapshot_id=prev_snapshot,
+                    bm25_dsn=bm25_dsn,
+                )
+            except Exception as rollback_error:  # noqa: BLE001
+                print(f"BM25_ROLLBACK_ERROR {rollback_error}", flush=True)
         if backup is not None:
             restore_shards(Path(args.zoekt_index_dir), name, backup)
             if args.restart_container:
