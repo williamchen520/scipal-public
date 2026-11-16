@@ -74,3 +74,49 @@ D4.1 CI 记录 test duration
 D4.2 部署/回滚事件表
 D4.3 排除自动化 PR 的开发者口径
 ```
+
+## 6. D4.1 CI test duration
+
+```text
+scripts/run_tests.py
+  unittest discover
+  artifacts/test-duration.json
+  duration_seconds/status/pattern
+```
+
+`.github/workflows/pr.yml`：
+
+```text
+Unit tests (timed)
+upload-artifact test-duration
+```
+
+`dev_metrics.py --test-duration-file ...` 读取。
+
+---
+
+## 7. D4.2 deploy/rollback events
+
+```text
+scripts/deploy_events.py
+logs/deploy-events.jsonl
+```
+
+记录：
+
+```bash
+python scripts/deploy_events.py record --env staging --event deploy --version v1
+python scripts/deploy_events.py record --env staging --event rollback --version v0
+```
+
+指标：
+
+```text
+deployments
+rollbacks
+unmatched_rollbacks
+median_rollback_hours
+p90_rollback_hours
+```
+
+没有事件就是 null，不是 0。
