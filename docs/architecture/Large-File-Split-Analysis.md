@@ -157,3 +157,17 @@ pdf 37 / supp 264 / annotations 89 / trace 125
 ```
 
 papers_actions 拆分完成；下一阶段 P3.2 不拆代码，先补 review_generator 特性测试。
+
+## 10. review_generator 拆分
+
+```text
+2513 -> 1343
+paper_assignment 626
+citation mixin 139
+render mixin 456
+```
+
+旧 import 保持：
+`review_generator.assign_papers_to_outline/search_and_assign_papers`
+
+1350 tests OK。

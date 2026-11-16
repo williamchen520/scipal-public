@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | P3.3 完成 |
+| P3 | 大文件拆分 | 完成 |
 
 ---
 
@@ -446,3 +446,20 @@ tests/test_build_database_pipeline.py
 ```text
 1350 tests OK (skipped=22)
 ```
+
+## 25. review_generator 拆分
+
+```text
+review_generator.py  2513 -> 1343
+paper_assignment.py   626
+review_citation.py    139
+review_render.py      456
+```
+
+```text
+ReviewGenerator(ReviewCitationMixin, ReviewRenderMixin)
+paper assignment re-exported for compatibility
+1334+ tests OK
+```
+
+剩余本体仍有 generate/outline/write_draft；下一刀可拆 draft，但先停。
