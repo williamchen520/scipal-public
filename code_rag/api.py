@@ -15,6 +15,7 @@ import psycopg
 from flask import Flask, jsonify, request
 
 from code_rag.authz import authorize_library
+from code_rag.context import build_context
 from code_rag.feedback import record_event, record_feedback
 from code_rag.repomap import build_repomap
 from code_rag.service import health
@@ -259,6 +260,28 @@ def create_app() -> Flask:
         if not ok:
             return jsonify({"error": error}), 400
         return jsonify({"ok": True})
+
+    @app.get("/libraries/<library_id>/context")
+    def context_route(library_id: str):
+        unit_id = str(request.args.get("unit_id") or "").strip()
+        if not unit_id:
+            return jsonify({"error": "unit_id is required"}), 400
+        try:
+            result = build_context(
+                unit_id=unit_id,
+                library_id=library_id,
+                dsn=_dsn(),
+                max_neighbors=max(1, min(int(request.args.get("max_neighbors") or 10), 50)),
+                direction=str(request.args.get("direction") or "out"),
+                max_tokens=max(200, min(int(request.args.get("max_tokens") or 4000), 20000)),
+            )
+            unit = dict(result.get("unit") or {})
+            unit["unit_type"] = unit.get("unit_type") or "code"
+            result["target"] = _enrich_sources([unit], library_id)[0]
+            result["source_url"] = result["target"].get("source_url", "")
+            return jsonify(result)
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)}), 503
 
     @app.get("/libraries/<library_id>/map")
     def map_route(library_id: str):
