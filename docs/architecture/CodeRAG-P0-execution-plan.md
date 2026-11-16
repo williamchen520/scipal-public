@@ -156,3 +156,13 @@ read h5ad -> llm mode / 3 citations
 只校验引用 ID
 不能证明每句都无幻觉
 ```
+
+## 9. 隔离修复
+
+```text
+/api/code/libraries 按 workspace 过滤
+code-api 移除 env_file，只注入 code/BM25/core-read
+scipal_core_reader 只 SELECT libraries
+```
+
+详见 `CodeRAG-isolation-audit.md`。
