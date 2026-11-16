@@ -186,6 +186,26 @@ def create_app() -> Flask:
         ).fetchone()
         return row[0] if row else ""
 
+    @app.get("/libraries/<library_id>/environment")
+    def environment_route(library_id: str):
+        try:
+            with psycopg.connect(_dsn()) as conn:
+                row = conn.execute(
+                    "SELECT e.environment_id,e.language,e.manager,e.manifest_path,"
+                    "e.base_version,e.runtime_image,e.project_name "
+                    "FROM code_rag.code_environments e "
+                    "JOIN code_rag.code_snapshots sn ON sn.snapshot_id=e.snapshot_id "
+                    "WHERE sn.library_id=%s AND sn.is_active LIMIT 1",
+                    (library_id,),
+                ).fetchone()
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)[:300]}), 500
+        if not row:
+            return jsonify({"library_id": library_id, "environment": None}), 404
+        keys = ("environment_id", "language", "manager", "manifest_path",
+                "base_version", "runtime_image", "project_name")
+        return jsonify({"library_id": library_id, "environment": dict(zip(keys, row))})
+
     @app.get("/libraries/<library_id>/tree")
     def tree_route(library_id: str):
         prefix = str(request.args.get("path") or "").strip()

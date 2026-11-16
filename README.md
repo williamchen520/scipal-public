@@ -76,7 +76,7 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 
 ```mermaid
 flowchart TB
-    U["Browser / DSH / MCP"] --> API["Flask API<br/>300 route-method"]
+    U["Browser / DSH / MCP"] --> API["Flask API<br/>301 route-method"]
     API --> AUTH["Auth / Workspace / Role"]
     API --> CORE[("scipal_core<br/>users · projects · reviews · audit")]
     API --> CORPUS[("scipal_rebuild<br/>papers · sections · paragraphs · sentences")]
@@ -190,7 +190,7 @@ GET /api/papers/<paper_id>/paragraphs/<para_id>/sentences
 
 ```text
 reader service       PASS
-HTTP routes          PASS（300 route-method）
+HTTP routes          PASS（301 route-method）
 outline 归一化       PASS（服务层）
 scipal-paper MCP    9 tools（待 DSH 重启）
 ```
@@ -284,8 +284,8 @@ docs/architecture/CodeRAG-capability-roadmap.md
 `ARCHITECTURE.json` 是机器可读契约。当前校验：
 
 ```text
-json_routes=300
-app_routes=300
+json_routes=301
+app_routes=301
 OK
 ```
 
@@ -458,8 +458,8 @@ python scripts/audit_embedding_inputs.py --paper-id <id>
 架构：
 
 ```text
-json_routes=300
-app_routes=300
+json_routes=301
+app_routes=301
 OK
 ```
 
