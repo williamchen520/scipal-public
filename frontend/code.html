@@ -21,6 +21,11 @@
     .hit { border-top: 1px solid #eef0f3; padding: 12px 0; }
     .pill { background: #eef2f8; color: #1a5fb4; border-radius: 99px; padding: 2px 8px; font-size: 12px; }
     pre { white-space: pre-wrap; background: #f7f8fa; padding: 8px; border-radius: 6px; font-size: 12px; }
+    .tree { max-height: 420px; overflow: auto; font-size: 13px; line-height: 1.7; }
+    .tree details { margin-left: 10px; }
+    .tree summary { cursor: pointer; color: #374151; }
+    .tree button { background: transparent; color: #1a5fb4; padding: 0 4px; text-align: left; border-radius: 4px; }
+    .tree button:hover { background: #eef2f8; }
   </style>
 </head>
 <body>
@@ -28,7 +33,7 @@
 <main>
   <section class="card">
     <div class="row">
-      <input id="library" placeholder="library_id，例如 lib_2c5709b07c77" style="min-width:260px">
+      <select id="library" style="min-width:260px"><option value="">加载库…</option></select>
       <input id="query" placeholder="自然语言，或 regex（如 def\s+normalize）">
       <select id="mode" title="检索模式">
         <option value="">默认 BM25 + 图</option>
@@ -49,6 +54,17 @@
     <p class="error" id="error"></p>
   </section>
   <section class="card"><div id="hits" class="muted">尚未检索。</div></section>
+  <section class="card">
+    <div class="row" style="margin-bottom:8px">
+      <strong>文件树</strong>
+      <input id="tree_filter" placeholder="过滤 path，例如 preprocessing">
+    </div>
+    <div id="tree" class="tree muted">选择库后加载。</div>
+  </section>
+  <section class="card">
+    <strong id="outline_title">符号大纲</strong>
+    <div id="outline" class="tree muted">点击文件查看符号。</div>
+  </section>
   <section class="card" id="feedback" style="display:none">
     <div class="row">
       <input id="expected_path" placeholder="正确 path（可选），例如 src/scanpy/preprocessing/_normalization.py">
@@ -133,6 +149,98 @@ async function sendFeedback(verdict) {
     $('feedback_status').textContent = '已记录';
   } catch (err) { $('feedback_status').textContent = err.message; }
 }
+async function loadLibraries() {
+  try {
+    const res = await fetch('/api/code/libraries');
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+    const select = $('library');
+    select.innerHTML = (body.libraries || []).map((item) =>
+      `<option value="${esc(item.library_id)}">${esc(item.library_id)} · ${esc(item.units)} units</option>`
+    ).join('') || '<option value="">无库</option>';
+    const first = (body.libraries || [])[0];
+    if (first) { select.value = first.library_id; loadTree(); }
+  } catch (err) { $('error').textContent = err.message; }
+}
+
+function renderTree(files) {
+  const needle = $('tree_filter').value.trim().toLowerCase();
+  const filtered = files.filter((file) => !needle || String(file.path).toLowerCase().includes(needle));
+  if (!filtered.length) { $('tree').innerHTML = '无文件'; return; }
+  const root = {};
+  for (const file of filtered) {
+    const parts = String(file.path).split('/');
+    let node = root;
+    parts.forEach((part, index) => {
+      node[part] = node[part] || (index === parts.length - 1 ? {__file: file} : {});
+      node = node[part];
+    });
+  }
+  const box = document.createElement('div');
+  const walk = (node, parent) => {
+    for (const key of Object.keys(node).sort()) {
+      const child = node[key];
+      if (child.__file) {
+        const button = document.createElement('button');
+        button.textContent = key;
+        button.dataset.path = child.__file.path;
+        button.addEventListener('click', () => loadOutline(child.__file.path));
+        parent.appendChild(button);
+      } else {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = key;
+        details.appendChild(summary);
+        walk(child, details);
+        parent.appendChild(details);
+      }
+    }
+  };
+  walk(root, box);
+  $('tree').innerHTML = '';
+  $('tree').appendChild(box);
+}
+
+async function loadTree() {
+  const library = $('library').value;
+  if (!library) return;
+  $('tree').textContent = '加载中…';
+  try {
+    const res = await fetch(`/api/code/libraries/${encodeURIComponent(library)}/tree`);
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+    renderTree(body.files || []);
+  } catch (err) { $('tree').textContent = err.message; }
+}
+
+async function loadOutline(path) {
+  const library = $('library').value;
+  $('outline_title').textContent = `符号大纲 · ${path}`;
+  $('outline').textContent = '加载中…';
+  try {
+    const res = await fetch(`/api/code/libraries/${encodeURIComponent(library)}/outline?path=${encodeURIComponent(path)}`);
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+    $('outline').innerHTML = '';
+    for (const symbol of body.symbols || []) {
+      const button = document.createElement('button');
+      button.textContent = `${symbol.symbol_name}  L${symbol.start_line}`;
+      button.addEventListener('click', () => {
+        $('query').value = symbol.symbol_name;
+        $('mode').value = '';
+        runSearch();
+      });
+      const row = document.createElement('div');
+      row.appendChild(button);
+      $('outline').appendChild(row);
+    }
+    if (!(body.symbols || []).length) $('outline').textContent = '无符号';
+  } catch (err) { $('outline').textContent = err.message; }
+}
+
+$('library').addEventListener('change', loadTree);
+$('tree_filter').addEventListener('input', loadTree);
+loadLibraries();
 $('go').addEventListener('click', runSearch);
 $('query').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
 $('path_filter').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
