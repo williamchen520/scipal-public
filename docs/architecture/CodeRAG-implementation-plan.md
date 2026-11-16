@@ -133,3 +133,37 @@ tests/test_code_implement.py
 ```
 
 在 L7 之前，不能宣称“能执行代码”。
+
+---
+
+## 8. 人工审批 + apply（客户端）
+
+服务端不写源码。
+
+```text
+1. /implement 返回 proposal JSON
+2. 人工审查 files/citations/validation
+3. 保存为 proposal.json
+4. 在目标 worktree 执行：
+
+python scripts/apply_proposal.py --proposal proposal.json --root . --approve
+```
+
+安全：
+
+```text
+必须 --approve
+路径必须在 --root 下
+先静态校验
+不执行
+原子写文件
+```
+
+新增：
+
+```text
+scripts/apply_proposal.py
+tests/test_apply_proposal.py
+```
+
+citations 现在必须非空（使用证据时）。
