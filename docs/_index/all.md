@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 640 篇 · 2026-11-12
+> 共 641 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -148,6 +148,7 @@
 | 测试报告 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
 | 架构规范 | CodeRAG 项目总结报告 | --- | [CodeRAG-final-report.md](../architecture/CodeRAG-final-report.md) |
 | 架构规范 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](../architecture/CodeRAG-finetune-survey.md) |
+| 架构规范 | CodeRAG 功能缺口审计 | --- | [CodeRAG-gap-audit.md](../architecture/CodeRAG-gap-audit.md) |
 | 架构规范 | CodeRAG Graph Coverage（W2） | --- | [CodeRAG-graph-coverage.md](../architecture/CodeRAG-graph-coverage.md) |
 | 架构规范 | Held-out 独立复核包（bm25_map / offset 40） | --- | [CodeRAG-holdout40-review-packet.md](../architecture/CodeRAG-holdout40-review-packet.md) |
 | 架构规范 | 正式 Held-out 复验：bm25_map / offset 40 | --- | [CodeRAG-holdout40-validation.md](../architecture/CodeRAG-holdout40-validation.md) |

@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 278 篇 · 分类索引，文件原路径不变
+> 共 279 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -46,6 +46,7 @@
 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](CodeRAG-engineering-plan.md) |
 | CodeRAG 项目总结报告 | --- | [CodeRAG-final-report.md](CodeRAG-final-report.md) |
 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](CodeRAG-finetune-survey.md) |
+| CodeRAG 功能缺口审计 | --- | [CodeRAG-gap-audit.md](CodeRAG-gap-audit.md) |
 | CodeRAG Graph Coverage（W2） | --- | [CodeRAG-graph-coverage.md](CodeRAG-graph-coverage.md) |
 | Held-out 独立复核包（bm25_map / offset 40） | --- | [CodeRAG-holdout40-review-packet.md](CodeRAG-holdout40-review-packet.md) |
 | 正式 Held-out 复验：bm25_map / offset 40 | --- | [CodeRAG-holdout40-validation.md](CodeRAG-holdout40-validation.md) |
