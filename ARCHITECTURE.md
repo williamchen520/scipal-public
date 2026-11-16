@@ -52,7 +52,7 @@ Browser / DSH / MCP
 Route count:
 
 ```text
-26 blueprints / 303 route+method
+26 blueprints / 304 route+method
 ```
 
 ---
