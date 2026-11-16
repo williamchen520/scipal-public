@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | P3.3 部分（纯函数 + opt-in docling） |
+| P3 | 大文件拆分 | P3.3 完成 |
 
 ---
 
@@ -424,3 +424,25 @@ SCIPAL_DOCLING_TEST=1 时运行
 ```
 
 主流程 `build_database()` 仍未测；它硬编码 cuda，需单独处理。
+
+## 24. P3.3 完成
+
+```text
+build_database(..., device="")
+  SCIPAL_DOCLING_DEVICE 默认 cpu
+  SCIPAL_DOCLING_THREADS 默认 4
+```
+
+```text
+tests/test_build_database_pipeline.py
+  opt-in
+  最小 PDF -> 整条 legacy 入库
+  papers=1, paragraphs>0
+  87s
+```
+
+默认测试：
+
+```text
+1350 tests OK (skipped=22)
+```
