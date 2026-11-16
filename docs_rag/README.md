@@ -155,7 +155,7 @@ vector 语义召回更稳，仍会漏表格/短查询
 
 ```text
 "当前总共有多少 route 和 method"
-  架构与路由全景图 在 vector-only 下偏低
+  旧架构总览 在 vector-only 下偏低
 "SQLite research.db 什么时候退役"
   需要 Changelog 的时间轴语义
 ```

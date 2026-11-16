@@ -18,8 +18,8 @@ This directory contains the English editions of SciPal's core architecture, rout
 | Topic | Document |
 |---|---|
 | Project overview, quick start, and feature list | [README](../../README.md) |
-| System layers, modules, and data flow | [Architecture Overview](Architecture-Overview.md) |
-| Routes, services, database, and end-to-end flows | [Architecture and Routes](Architecture-and-Routes.md) |
+| System layers, modules, and data flow | [ARCHITECTURE.md](../../ARCHITECTURE.md) |
+| Routes, services, database, and end-to-end flows | [ARCHITECTURE.md](../../ARCHITECTURE.md) |
 | Function signatures, parameters, and callers | [API Reference](API-Reference.md) |
 | PostgreSQL migration: ETL, dual-write, and read canary | [PostgreSQL Migration Plan](plans/PostgreSQL-Migration.md) |
 | Users, workspaces, roles, and data isolation | [Multi-User and Data Isolation](plans/Multi-User-and-Data-Isolation.md) |
@@ -50,8 +50,7 @@ When a core Chinese document changes:
 ## Chinese Editions
 
 - [Chinese documentation index](../README.md)
-- [Architecture overview](../架构总览.md)
-- [Architecture and routes](../架构与路由图.md)
+- [Canonical architecture](../../ARCHITECTURE.md)
 - [API reference](../接口明细.md)
 - [PostgreSQL migration plan](../工作计划-PostgreSQL迁移.md)
 - [Multi-user and data isolation](../工作计划-多用户与数据隔离.md)

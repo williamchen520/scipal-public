@@ -36,7 +36,7 @@ Default workflow: propose JSON change if needed → implement → run `validate_
 
 ## Before You Start
 
-- Read the [README](README.md) and the [architecture overview](docs/en/Architecture-Overview.md).
+- Read the [README](README.md) and the [architecture overview](ARCHITECTURE.md).
 - Search existing issues and pull requests first.
 - For a bug report, include a minimal reproduction, the expected result, the actual result, and your environment (OS, Python version, database backend, model provider).
 - For a feature request, describe the problem and the proposed behavior before proposing an implementation.

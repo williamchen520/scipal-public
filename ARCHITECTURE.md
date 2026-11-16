@@ -2,8 +2,7 @@
 
 > **Last updated:** 2026-11-16 · PG-only, physically separated core/corpus/code/BM25  
 > **Canonical machine-readable spec:** [ARCHITECTURE.json](ARCHITECTURE.json)  
-> **Chinese route map:** [docs/架构与路由全景图.md](docs/架构与路由全景图.md)  
-> **English route map:** [docs/en/Architecture-and-Routes.md](docs/en/Architecture-and-Routes.md)
+> **Canonical overview:** [README.md](README.md) · [ARCHITECTURE.json](ARCHITECTURE.json)
 
 This is the short architecture entry point. Detailed migration history lives in
 `docs/`; this file describes the current runtime.
@@ -155,8 +154,8 @@ Do not claim a backup is valid until a restore drill has passed.
 
 | Question | Document |
 |---|---|
-| Data flow, routing, storage | [docs/en/Architecture-and-Routes.md](docs/en/Architecture-and-Routes.md) |
-| Chinese route map | [docs/架构与路由全景图.md](docs/架构与路由全景图.md) |
+| Runtime overview | [README.md](README.md) |
+| Machine contract | [ARCHITECTURE.json](ARCHITECTURE.json) |
 | Module responsibilities | [docs/en/Modules-and-Routes.md](docs/en/Modules-and-Routes.md) |
 | Data ownership | [docs/数据层隔离审计.md](docs/数据层隔离审计.md) |
 | Backup/restore | [docs/备份策略-双库.md](docs/备份策略-双库.md) |

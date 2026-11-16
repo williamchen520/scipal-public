@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 648 篇 · 2026-11-12
+> 共 642 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -242,8 +242,6 @@
 | 测试报告 | Data Card：QASPER | --- | [qasper.md](../data-cards/qasper.md) |
 | 测试报告 | Data Card：SciFact | --- | [scifact.md](../data-cards/scifact.md) |
 | 架构规范 | API Reference | --- | [API-Reference.md](../en/API-Reference.md) |
-| 架构规范 | Architecture Overview | This is the short English entry point. For the machine contract see | [Architecture-Overview.md](../en/Architecture-Overview.md) |
-| 架构规范 | SciPal Architecture and Routes | This document covers the current cross-module flow and route groups. The | [Architecture-and-Routes.md](../en/Architecture-and-Routes.md) |
 | 架构规范 | Developer Guide: Modules and Routes | Start with the module index | [Modules-and-Routes.md](../en/Modules-and-Routes.md) |
 | 架构规范 | SciPal Documentation (English) | English | 简体中文(../../README.zh-CN.md) | [README.md](../en/README.md) |
 | 架构规范 | Work Plan: Adaptive Retrieval and Literature Intelligence | 1. Generate one literature digest per week for every user with profiles enabled; | [Adaptive-Retrieval-and-Literature-Intelligence.md](../en/plans/Adaptive-Retrieval-and-Literature-Intelligence.md) |
@@ -508,9 +506,6 @@
 | 阶段计划 | Phase 2：Watch Profile 写路径（第一片） | createprofile | [架构-Phase2-WatchProfile写路径.md](../架构-Phase2-WatchProfile写路径.md) |
 | 废弃历史 | 架构：SQLite 退役条件与当前数据权威源 | 过去几轮完成了： | [架构-SQLite退役条件.md](../架构-SQLite退役条件.md) |
 | 阶段计划 | 架构状态：tenant-ready 单租户架构与 Phase 2 Roadmap | --- | [架构-租户状态与Phase2Roadmap.md](../架构-租户状态与Phase2Roadmap.md) |
-| 架构规范 | 架构文档 | - 目标系统：Windows 10/11，Python 3.12（venv: venvsciPalpy312） | [架构.md](../架构.md) |
-| 架构规范 | SciPal 架构与路由全景图 | 配套： | [架构与路由全景图.md](../架构与路由全景图.md) |
-| 架构规范 | SciPal 架构与路由图 | --- | [架构与路由图.md](../架构与路由图.md) |
 | 阶段计划 | 架构变更授权：P0 数据层契约 | --- | [架构变更-P0-数据层契约.md](../架构变更-P0-数据层契约.md) |
 | 阶段计划 | 架构变更授权：P1 主库回填 | --- | [架构变更-P1-主库回填.md](../架构变更-P1-主库回填.md) |
 | 阶段计划 | 架构变更授权：P2 兼容视图与双写 | --- | [架构变更-P2-兼容视图与双写.md](../架构变更-P2-兼容视图与双写.md) |
@@ -528,7 +523,6 @@
 | 架构规范 | 架构变更授权：P7 客户端入库追踪 | --- | [架构变更-P7-客户端入库追踪.md](../架构变更-P7-客户端入库追踪.md) |
 | 安全复盘 | 架构变更：数据层物理隔离（scipal_core / scipal_rebuild） | --- | [架构变更-数据层物理隔离.md](../架构变更-数据层物理隔离.md) |
 | 安全复盘 | 架构变更：鉴权库物理隔离（auth schema / scipal_auth） | --- | [架构变更-鉴权库物理隔离.md](../架构变更-鉴权库物理隔离.md) |
-| 架构规范 | 环境约束（顶层设计，不可违反） | - 目标系统：Windows 10/11，Python 3.12（venv: venvsciPalpy312） | [架构总览.md](../架构总览.md) |
 | 架构规范 | 架构耦合检测规则 | --- | [架构耦合检测规则.md](../架构耦合检测规则.md) |
 | 架构规范 | 架构解耦评估 | --- | [架构解耦评估.md](../架构解耦评估.md) |
 | 阶段计划 | 架构防腐改造计划表 | --- | [架构防腐改造计划.md](../架构防腐改造计划.md) |
