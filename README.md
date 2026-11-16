@@ -505,6 +505,7 @@ CodeRAG：
 | [系统健康报告](docs/architecture/System-Health-Report-2026-11-17.md) | D0–D4 问题/证据 |
 | [开发模式 v2](docs/architecture/Development-Model-v2.md) | 团队版 Advanced |
 | [Solo Lite](docs/architecture/Development-Model-Solo-Lite.md) | 单人 10–20 万行裁剪版 |
+| [Solo Lite 执行手册](docs/architecture/Solo-Lite-Execution-Guide.md) | 每天照着做的步骤 |
 | [AI 开发三阶段](docs/architecture/AI-Assisted-Development-Stages.md) | vibe/计划/工业化 |
 | [CodeRAG 能力路线](docs/architecture/CodeRAG-capability-roadmap.md) | L0–L8/沙箱冻结 |
 | [实验-Replication-Plan](docs/实验-Replication-Plan.md) | 复刻计划 |
