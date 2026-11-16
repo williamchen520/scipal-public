@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 295 篇 · 分类索引，文件原路径不变
+> 共 296 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -55,6 +55,7 @@
 | Held-out 独立复核包（bm25_map / offset 40） | --- | [CodeRAG-holdout40-review-packet.md](CodeRAG-holdout40-review-packet.md) |
 | 正式 Held-out 复验：bm25_map / offset 40 | --- | [CodeRAG-holdout40-validation.md](CodeRAG-holdout40-validation.md) |
 | CodeRAG Hybrid：BM25 + codeRAG | --- | [CodeRAG-hybrid.md](CodeRAG-hybrid.md) |
+| CodeRAG 代码实现能力计划（L6.1） | --- | [CodeRAG-implementation-plan.md](CodeRAG-implementation-plan.md) |
 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](CodeRAG-investigation-plan.md) |
 | CodeRAG 物理隔离与 workspace 审计 | --- | [CodeRAG-isolation-audit.md](CodeRAG-isolation-audit.md) |
 | CodeRAG PR body 真实 query 基线 | --- | [CodeRAG-pr-body-baseline.md](CodeRAG-pr-body-baseline.md) |
