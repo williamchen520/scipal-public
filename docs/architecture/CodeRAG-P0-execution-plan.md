@@ -16,7 +16,7 @@
 | P0.1.4 | UI 文件树/大纲 | 选库→树→符号→检索 | 完成 |
 | P0.2 | context pack API | unit 上下文/预算/邻接 | 完成 |
 | P0.3 | Git 自动同步 | commit→index→health→回滚 | 部分完成（幂等验证） |
-| P0.4 | query parser | re/path/lang/sym 路由 | 待开始 |
+| P0.4 | query parser | re/path/lang/sym 路由 | 完成 |
 | P1.1 | 回答层 | 证据引用/拒答 | 待开始 |
 | P1.2 | 反馈回归 gate | bad case 进 CI | 待开始 |
 | P2 | 1M/监控 | 未定 | 不做 |
@@ -110,3 +110,24 @@ apply: skip same commit
 新 commit 全链路
 失败回滚实跑
 ```
+
+## 7. P0.4 结果
+
+```text
+re:   -> Zoekt regex
+path: -> path filter
+lang: -> language filter
+sym:  -> content regex（不是精确符号索引）
+默认  -> BM25 + map
+```
+
+验证：
+
+```text
+lang:python read h5ad
+path:preprocessing ... (无匹配时为空)
+re:...
+sym:read_h5ad
+```
+
+注意：Zoekt 当前版本不支持 sym: 字段，sym: 只是内容匹配。
