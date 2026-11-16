@@ -1,6 +1,6 @@
 # SciPal Architecture
 
-> **Last updated:** 2026-11-12 · PG-only, physically separated core/corpus  
+> **Last updated:** 2026-11-16 · PG-only, physically separated core/corpus/code/BM25  
 > **Canonical machine-readable spec:** [ARCHITECTURE.json](ARCHITECTURE.json)  
 > **Chinese route map:** [docs/架构与路由全景图.md](docs/架构与路由全景图.md)  
 > **English route map:** [docs/en/Architecture-and-Routes.md](docs/en/Architecture-and-Routes.md)
@@ -16,9 +16,10 @@ This is the short architecture entry point. Detailed migration history lives in
 Python 3.12
 Flask 3
 PostgreSQL 16 + pgvector
-PostgreSQL FTS (GIN tsvector; optional ParadeDB)
+ParadeDB BM25 (code_units_bm25)
+Zoekt (regex/symbol shards, code-api only)
 Vanilla HTML/CSS/JS + PDF.js
-Docker Compose: app + pg-backup + watch-cron + Caddy + PostgreSQL
+Docker Compose: app + code-api + zoekt + paradedb + pg-backup + watch-cron + Caddy + PostgreSQL
 Caddy: HTTPS, security headers
 ```
 
@@ -39,6 +40,11 @@ Browser / DSH / MCP
     -> Flask API
        -> scipal_core
        -> scipal_rebuild
+       -> scipal_docs
+       -> code-api (internal token + workspace)
+          -> scipal_code
+          -> ParadeDB BM25 (scipal_g0)
+          -> Zoekt
        -> services/search, review, claims, projects, watch, ...
        -> build_db/* parsing and corpus writes
     -> documents/ + packs/
@@ -47,13 +53,12 @@ Browser / DSH / MCP
 Route count:
 
 ```text
-26 blueprints / 204 route+method by default
-27 blueprints / 210 route+method with SCIPAL_INGEST_TRACKING=1
+26 blueprints / 286 route+method
 ```
 
 ---
 
-## Two-database contract
+## Data stores and boundaries
 
 ```text
 scipal_core
@@ -64,33 +69,35 @@ scipal_core
 scipal_rebuild
   papers / sections / paragraphs / sentences
   paragraph_embeddings / citations / figures / tables
+
+scipal_code
+  code_sources / snapshots / files / units / edges / symbols
+  code_environments / search_events / search_feedback
+
+scipal_g0 (ParadeDB)
+  code_units_bm25 (derived lexical index)
+
+scipal_docs
+  document libraries
 ```
 
 Rules:
 
 ```text
 no cross-database foreign keys
-logical IDs only (paper_id / user_id)
+logical IDs only (paper_id / user_id / library_id)
 core connections never query corpus tables
 corpus connections never query business tables
-business reads do not hit scipal_rebuild
-corpus reads do not hit scipal_core
+code-api never writes core/corpus
+BM25/Zoekt are derived indexes, never source of truth
 ```
 
-Connection factories:
+Known exception:
 
 ```text
-core_connection()          business reads/writes
-auth_connection()          auth schema, search_path=auth,public
-corpus_connection()        corpus reads
-main_read_connection()     corpus reads
-owner_connection()         corpus writes (no DDL)
-ingest_connection()        corpus ingest writes
+code-api reads scipal_core.libraries (SELECT only)
+for workspace authorization
 ```
-
-`pg_connection()` remains only as a compatibility default to the core DSN.
-
----
 
 ## Security model
 
@@ -99,6 +106,8 @@ global API auth         session / bearer / internal token
 internal endpoints      /api/ingest, /api/embed require X-SCIPAL-Internal-Token
 database roles          core_app / corpus_reader / corpus_writer
                         no DDL for the application role
+code-api                 internal token + workspace header
+                         read-only code/core DSNs; no host port
 environment guard       production rejects loopback and wrong-database DSNs
 secrets                 environment only; never commit real credentials
 ```
@@ -108,7 +117,9 @@ DDL is a migration/owner responsibility:
 ```text
 app startup must not CREATE/ALTER tables
 missing plugin schema returns 503
-migration script: scripts/migrate_ingest_tracking.py
+migration scripts:
+  scripts/migrate_ingest_tracking.py
+  code_rag/schema.sql (code DB + environments/feedback)
 ```
 
 ---
@@ -135,6 +146,8 @@ Do not claim a backup is valid until a restore drill has passed.
 4. PostgreSQL is the only production store; do not reintroduce SQLite or Chroma into runtime paths.
 5. External capabilities are plugins and must be removable without changing the core.
 6. High-risk changes pass the governance gate and human approval.
+7. Code answers must cite unit/path/commit; no evidence, no answer.
+8. Do not merge scores across literature/code/docs RAG.
 
 ---
 
@@ -151,3 +164,7 @@ Do not claim a backup is valid until a restore drill has passed.
 | Code review findings | [docs/代码审查-20261112.md](docs/代码审查-20261112.md) |
 | Governance gate | [docs/工程治理门禁规范.md](docs/工程治理门禁规范.md) |
 | Machine-readable architecture | [ARCHITECTURE.json](ARCHITECTURE.json) |
+| CodeRAG final report | [docs/architecture/CodeRAG-final-report.md](docs/architecture/CodeRAG-final-report.md) |
+| CodeRAG P0 plan | [docs/architecture/CodeRAG-P0-execution-plan.md](docs/architecture/CodeRAG-P0-execution-plan.md) |
+| CodeRAG roadmap | [docs/architecture/CodeRAG-capability-roadmap.md](docs/architecture/CodeRAG-capability-roadmap.md) |
+| CodeRAG isolation | [docs/architecture/CodeRAG-isolation-audit.md](docs/architecture/CodeRAG-isolation-audit.md) |
