@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 659 篇 · 2026-11-12
+> 共 660 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -158,6 +158,7 @@
 | 架构规范 | Held-out 独立复核包（bm25_map / offset 40） | --- | [CodeRAG-holdout40-review-packet.md](../architecture/CodeRAG-holdout40-review-packet.md) |
 | 架构规范 | 正式 Held-out 复验：bm25_map / offset 40 | --- | [CodeRAG-holdout40-validation.md](../architecture/CodeRAG-holdout40-validation.md) |
 | 架构规范 | CodeRAG Hybrid：BM25 + codeRAG | --- | [CodeRAG-hybrid.md](../architecture/CodeRAG-hybrid.md) |
+| 架构规范 | CodeRAG 代码实现能力计划（L6.1） | --- | [CodeRAG-implementation-plan.md](../architecture/CodeRAG-implementation-plan.md) |
 | 架构规范 | CodeRAG 调查表与执行计划 | --- | [CodeRAG-investigation-plan.md](../architecture/CodeRAG-investigation-plan.md) |
 | 架构规范 | CodeRAG 物理隔离与 workspace 审计 | --- | [CodeRAG-isolation-audit.md](../architecture/CodeRAG-isolation-audit.md) |
 | 安全复盘 | CodeRAG 多租户冻结计划 | --- | [CodeRAG-multitenancy-freeze.md](../architecture/CodeRAG-multitenancy-freeze.md) |

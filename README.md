@@ -76,7 +76,7 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 
 ```mermaid
 flowchart TB
-    U["Browser / DSH / MCP"] --> API["Flask API<br/>298 route-method"]
+    U["Browser / DSH / MCP"] --> API["Flask API<br/>299 route-method"]
     API --> AUTH["Auth / Workspace / Role"]
     API --> CORE[("scipal_core<br/>users · projects · reviews · audit")]
     API --> CORPUS[("scipal_rebuild<br/>papers · sections · paragraphs · sentences")]
@@ -190,7 +190,7 @@ GET /api/papers/<paper_id>/paragraphs/<para_id>/sentences
 
 ```text
 reader service       PASS
-HTTP routes          PASS（298 route-method）
+HTTP routes          PASS（299 route-method）
 outline 归一化       PASS（服务层）
 scipal-paper MCP    9 tools（待 DSH 重启）
 ```
@@ -284,8 +284,8 @@ docs/architecture/CodeRAG-capability-roadmap.md
 `ARCHITECTURE.json` 是机器可读契约。当前校验：
 
 ```text
-json_routes=298
-app_routes=298
+json_routes=299
+app_routes=299
 OK
 ```
 
@@ -458,8 +458,8 @@ python scripts/audit_embedding_inputs.py --paper-id <id>
 架构：
 
 ```text
-json_routes=298
-app_routes=298
+json_routes=299
+app_routes=299
 OK
 ```
 
@@ -502,6 +502,7 @@ CodeRAG：
 | [实验-Paper-Code-Bindings](docs/实验-Paper-Code-Bindings.md) | paper ↔ code library |
 | [实验-Scipal-Paper-MCP](docs/实验-Scipal-Paper-MCP.md) | MCP 插件 |
 | [CodeRAG 总结报告](docs/architecture/CodeRAG-final-report.md) | 检索/评测/边界 |
+| [CodeRAG 代码实现](docs/architecture/CodeRAG-implementation-plan.md) | L6.1 proposal/不执行 |
 | [系统健康报告](docs/architecture/System-Health-Report-2026-11-17.md) | D0–D4 问题/证据 |
 | [开发模式 v2](docs/architecture/Development-Model-v2.md) | 团队版 Advanced |
 | [Solo Lite](docs/architecture/Development-Model-Solo-Lite.md) | 单人 10–20 万行裁剪版 |
