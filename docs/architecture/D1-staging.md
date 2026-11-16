@@ -156,16 +156,21 @@ auth.memberships=1
 app healthy @5002
 ```
 
-仍未验证：
+D1.3 smoke：
 
 ```text
-staging 登录 / 业务 smoke
+login            200
+/api/libraries   200
+/api/code/libraries 200
+/api/health      200
 ```
+
+数据为空；验证的是认证/路由/空列表，不是业务数据量。
 
 ## 8. 当前状态
 
 ```text
 D1.1 独立库        完成（本地）
 D1.2 apply 自动化  部分（lock/check）
-D1.3 staging smoke 待登录验证
+D1.3 staging smoke 完成（空库）
 ```
