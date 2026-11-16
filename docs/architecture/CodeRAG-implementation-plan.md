@@ -208,3 +208,18 @@ status=passed, exit=0, 7.31s
 ```
 
 未接公开 API。
+
+## 11. L7.1 worker 接入
+
+```text
+scripts/sandbox_worker.py
+POST /execute
+POST /api/code/libraries/<id>/implement/execute (approve=true)
+```
+
+实测：
+
+```text
+worker 5.72s passed
+app proxy 4.79s passed
+```
