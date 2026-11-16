@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | P3.2 完成 |
+| P3 | 大文件拆分 | P3.3 部分（纯函数） |
 
 ---
 
@@ -390,3 +390,20 @@ tests/test_review_generator_characterization.py
 ```
 
 不初始化 LLM，不碰 DB。
+
+## 22. P3.3 build_database 回归
+
+```text
+tests/test_build_database_characterization.py
+7 tests: section/paragraph/title/ID/DOI/filename/journal/fig refs
+```
+
+发现并修复：
+
+```text
+extract_doi_from_filename 年份 023 是三位
+suffix 含连字符
+旧 regex 返回 None
+```
+
+主流程 `build_database()` 仍未测；需 docling/输入 PDF，下一步再补。
