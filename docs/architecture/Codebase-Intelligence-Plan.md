@@ -36,7 +36,7 @@ blueprint 注册   31
 | P0.3 | 模块地图/所有权 | `module-map.md` | 完成 |
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
-| P2 | 变更影响分析 | changed files -> tests | 待开始 |
+| P2 | 变更影响分析 | changed files -> tests | 完成 |
 | P3 | 大文件拆分 | review_generator 等 | 待开始 |
 
 ---
@@ -236,3 +236,25 @@ files_for 未跳过 venv/site-packages/node_modules
 ```
 
 Zoekt 暂未接；BM25/bm25_map 足够 P1。
+
+## 14. P2 变更影响
+
+```text
+scripts/impact_analysis.py
+git diff -> AST import graph -> reverse dependents
+-> affected modules/tests/routes
+```
+
+实测：
+
+```text
+base 9098864
+changed=4 modules=4 tests=3 routes=0
+```
+
+规则：
+
+```text
+只报告，不强制
+routes 只从 routes.* 推断，避免 code_rag.ingest 误报
+```
