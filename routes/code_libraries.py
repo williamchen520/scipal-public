@@ -101,6 +101,23 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blue
             },
         )
 
+    @bp.post("/api/code/libraries/<library_id>/feedback")
+    def feedback(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        body = request.get_json(silent=True) or {}
+        return _call(
+            "POST",
+            f"/libraries/{urllib.parse.quote(library_id)}/feedback",
+            {
+                "event_id": str(body.get("event_id") or ""),
+                "verdict": str(body.get("verdict") or ""),
+                "expected_path": str(body.get("expected_path") or ""),
+                "note": str(body.get("note") or ""),
+            },
+        )
+
     @bp.get("/api/code/libraries/<library_id>/map")
     def repomap(library_id: str):
         _, error = _library(library_id)
