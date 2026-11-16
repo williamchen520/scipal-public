@@ -191,3 +191,29 @@ runtime_image=python:3.12 只是元数据
 本机不一定有该镜像/依赖
 自动使用会制造假失败
 ```
+
+## 10. 执行事件审计
+
+```text
+code_rag.execution_events
+  execution_id / library_id / proposal_id
+  status / exit_code / duration_seconds
+  test_module / image / workspace_id / error
+```
+
+API：
+
+```text
+POST /api/code/libraries/<id>/executions
+GET  /api/code/libraries/<id>/executions?limit=50
+```
+
+`/implement/execute` 成功后自动记录，返回 `execution_id`。
+
+权限：
+
+```text
+scipal_code_reader 只额外拥有 execution_events 的 SELECT/INSERT
+```
+
+这是审计事件，不是执行授权。

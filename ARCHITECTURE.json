@@ -2383,6 +2383,18 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/code/libraries/<library_id>/executions",
+        "methods": ["POST"],
+        "endpoint": "code_libraries.execution_create",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/code/libraries/<library_id>/executions",
+        "methods": ["GET"],
+        "endpoint": "code_libraries.execution_list",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/code/libraries/<library_id>/context",
         "methods": [
           "GET"
