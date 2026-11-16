@@ -13,7 +13,7 @@
 | P0.1 | 接入清单 + 增量命令 | 一条命令完成 ingest→resolve→BM25 sync；可 dry-run | 完成 |
 | P0.2 | 索引健康检查 | active snapshot、units、BM25、图覆盖、过期检测 | 完成 |
 | P0.3 | Zoekt 自动重建 | 新 snapshot 后重建 shard；失败可回滚 | 完成 |
-| P0.4 | 真实 1M 仓库 | 真实 repo 布局；索引/查询/磁盘报告 | 部分完成（repo 级） |
+| P0.4 | 真实 1M 仓库 | 真实 repo 布局；索引/查询/磁盘报告 | repo 级完成；文件级阻塞 |
 | P1.1 | UI 过滤/跳转 | 库/语言/path/symbol、regex、源码行 | 待开始 |
 | P1.2 | 反馈闭环 | query 日志、bad case、回归集 | 待开始 |
 
@@ -123,3 +123,13 @@ repo 级布局，不是完整文件树
 ```
 
 P0.4 只算部分完成；完整文件树另开 P0.4b。
+
+## 9. P0.4b 文件级阻塞
+
+```text
+166,715 files / 1,630 MB 后停止
+未索引
+```
+
+原因：1M functions 分布数十万文件，逐文件写入成本过高。  
+详见 `CodeRAG-1M-filetree-blocker.md`。
