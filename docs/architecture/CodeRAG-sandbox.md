@@ -143,3 +143,22 @@ token 只放 env
 按库选镜像
 执行事件表
 ```
+
+## 8. 队列与事件
+
+```text
+worker 单并发
+SCIPAL_SANDBOX_QUEUE_WAIT=30  有界等待
+超时 -> 429 busy
+```
+
+每次执行追加：
+
+```text
+logs/sandbox-events.jsonl
+  timestamp / status / exit_code / duration / test_module / image
+```
+
+不记录 proposal 内容、源码、密钥。
+
+这不是数据库审计；只是 worker 本地事件日志。
