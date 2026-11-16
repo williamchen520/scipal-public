@@ -22,6 +22,7 @@ from code_rag.parsers import (
     parse_rmd,
     parse_typescript,
 )
+from code_rag.environments import record as record_environment
 from code_rag.source_meta import detect_license, is_generated, is_vendored, scan_secrets
 from code_rag.symbols import normalize_symbol
 
@@ -234,6 +235,14 @@ def main() -> int:
               ref=EXCLUDED.ref
             """,
             (snapshot_id, source_id, args.library_id, commit, args.ref),
+        )
+        environment = record_environment(
+            conn,
+            library_id=args.library_id,
+            snapshot_id=snapshot_id,
+            repo=repo,
+            language=args.language,
+            ref=commit,
         )
         same_snapshot = prev_snapshot == snapshot_id
         existing = {}
