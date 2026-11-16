@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 293 篇 · 分类索引，文件原路径不变
+> 共 295 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -25,6 +25,7 @@
 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | AI 辅助开发的三个阶段 | --- | [AI-Assisted-Development-Stages.md](AI-Assisted-Development-Stages.md) |
+| ADR：生产代码预算 150k | --- | [Code-Budget-ADR.md](Code-Budget-ADR.md) |
 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](CodeRAG-0.85-origin.md) |
 | P0.4d 100k 文件树：过滤收益校准 | --- | [CodeRAG-100k-filter-calibration.md](CodeRAG-100k-filter-calibration.md) |
 | P0.4b 文件级 1M：阻塞记录 | --- | [CodeRAG-1M-filetree-blocker.md](CodeRAG-1M-filetree-blocker.md) |
@@ -77,6 +78,7 @@
 | Development Model v2 — Advanced（团队版备份） | --- | [Development-Model-v2-Advanced.md](Development-Model-v2-Advanced.md) |
 | Development Model v2 | --- | [Development-Model-v2.md](Development-Model-v2.md) |
 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](Large-File-Split-Analysis.md) |
+| 插件契约（最小版） | --- | [Plugin-Contract.md](Plugin-Contract.md) |
 | Solo Lite 执行手册（新手版） | --- | [Solo-Lite-Execution-Guide.md](Solo-Lite-Execution-Guide.md) |
 | SciPal 系统健康检查报告 | --- | [System-Health-Report-2026-11-17.md](System-Health-Report-2026-11-17.md) |
 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](Tenant-Freeze-Register.md) |

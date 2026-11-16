@@ -508,6 +508,13 @@ def get_guard():
 # B4c: guard 实体校验（/api/guard/check、/stats、/term/<t>）
 app.register_blueprint(build_guard_blueprint(get_guard=get_guard, log=app.logger))
 
+# Optional plugins are loaded only when SCIPAL_PLUGINS is set.
+from plugins.registry import load_enabled as _load_plugins  # noqa: E402
+
+_loaded_plugins = _load_plugins(app)
+if _loaded_plugins:
+    print(f"PLUGINS_LOADED {','.join(_loaded_plugins)}")
+
 _reference_library = None
 
 

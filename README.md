@@ -507,6 +507,7 @@ CodeRAG：
 | [Solo Lite](docs/architecture/Development-Model-Solo-Lite.md) | 单人 10–20 万行裁剪版 |
 | [Solo Lite 执行手册](docs/architecture/Solo-Lite-Execution-Guide.md) | 每天照着做的步骤 |
 | [生产代码预算](docs/architecture/Code-Budget-ADR.md) | 150k 上限/口径/门禁 |
+| [插件契约](docs/architecture/Plugin-Contract.md) | manifest/生命周期/卸载 |
 | [AI 开发三阶段](docs/architecture/AI-Assisted-Development-Stages.md) | vibe/计划/工业化 |
 | [CodeRAG 能力路线](docs/architecture/CodeRAG-capability-roadmap.md) | L0–L8/沙箱冻结 |
 | [实验-Replication-Plan](docs/实验-Replication-Plan.md) | 复刻计划 |
