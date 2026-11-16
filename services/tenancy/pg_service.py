@@ -157,7 +157,7 @@ def bootstrap_default_workspace(*, db_path=DATABASE_PATH):
             role = "owner" if item["user_id"] == owner else "member"
             pg.execute(
                 "INSERT INTO memberships (workspace_id,user_id,role_id) VALUES (%s,%s,%s) "
-                "ON CONFLICT (workspace_id,user_id) DO UPDATE SET role=EXCLUDED.role",
+                "ON CONFLICT (workspace_id,user_id) DO UPDATE SET role_id=EXCLUDED.role_id",
                 (DEFAULT_WORKSPACE_ID, item["user_id"], role),
             )
         pg.commit()

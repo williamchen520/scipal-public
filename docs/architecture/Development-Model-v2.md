@@ -20,7 +20,7 @@
 | ID | 工作 | 产出 | 状态 |
 |---|---|---|---|
 | D0 | 领域所有权 + 公开契约 | `domain-ownership.md` | 完成 |
-| D1 | staging + 迁移/回滚 | staging compose + migration gate | 本地 staging 已验证，parity 待修 |
+| D1 | staging + 迁移/回滚 | staging compose + migration gate | 本地 staging 已启动，登录 smoke 待做 |
 | D2 | 一任务一 worktree + merge queue | 脚本/流程 | 待开始 |
 | D3 | 契约级变更影响 | impact analysis v2 | 待开始 |
 | D4 | 指标 | lead time / 失败率 / 回滚时间 | 待开始 |
