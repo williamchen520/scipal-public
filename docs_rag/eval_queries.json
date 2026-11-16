@@ -37,7 +37,7 @@
   },
   {
     "query": "当前总共有多少 route 和 method",
-    "expected": "架构与路由全景图.md"
+    "expected": "README.md"
   },
   {
     "query": "句子窗口的 context 会不会进入 Recall",

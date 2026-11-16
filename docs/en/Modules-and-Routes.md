@@ -14,7 +14,7 @@ Start with the module index
 
 Related docs:
 
-- [Architecture and Routes](Architecture-and-Routes.md) — system-wide data flow
+- [ARCHITECTURE.md](../../ARCHITECTURE.md) — system-wide data flow
 - [Research Logs Index](../Research_Logs_Index.md) — why the code changed
 - [Collaboration rules](../协作规范.md) — commit and merge conventions
 
