@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 282 篇 · 分类索引，文件原路径不变
+> 共 284 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -42,6 +42,7 @@
 | CodeRAG W0–W5 收口状态 | --- | [CodeRAG-W5-status.md](CodeRAG-W5-status.md) |
 | CodeRAG 检索算法对比 | --- | [CodeRAG-algorithms.md](CodeRAG-algorithms.md) |
 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](CodeRAG-audit.md) |
+| CodeRAG 能力总表与执行沙箱冻结 | --- | [CodeRAG-capability-roadmap.md](CodeRAG-capability-roadmap.md) |
 | CodeRAG 工程计划表 v2 | --- | [CodeRAG-engineering-plan-v2.md](CodeRAG-engineering-plan-v2.md) |
 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](CodeRAG-engineering-plan.md) |
 | CodeRAG 版本与环境能力审计 | --- | [CodeRAG-environment-capabilities.md](CodeRAG-environment-capabilities.md) |
@@ -64,6 +65,7 @@
 | CodeRAG Repo-map Rerank（W3） | --- | [CodeRAG-repomap-rerank.md](CodeRAG-repomap-rerank.md) |
 | CodeRAG A：代码感知 reranker 负结果 | --- | [CodeRAG-reranker-A.md](CodeRAG-reranker-A.md) |
 | CodeRAG 搜索引擎与索引加速调查报告 | --- | [CodeRAG-search-engine-tradeoffs.md](CodeRAG-search-engine-tradeoffs.md) |
+| CodeRAG 版本元数据计划表（E0/E1） | --- | [CodeRAG-version-metadata-plan.md](CodeRAG-version-metadata-plan.md) |
 | CodeRAG Zoekt Pilot 与 1M 架构 | --- | [CodeRAG-zoekt-1m.md](CodeRAG-zoekt-1m.md) |
 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](Tenant-Freeze-Register.md) |
 | Claim–Evidence 图（试点） | claims(claimid, paperid, sentenceid, claimtext, claimtype, createdat) | [claim-evidence.md](../claim-evidence.md) |

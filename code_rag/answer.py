@@ -21,6 +21,9 @@ def evidence(hits: list[dict[str, Any]], limit: int = 5) -> list[dict[str, Any]]
                 "end_line": int(hit.get("end_line") or 0),
                 "snippet": str(hit.get("snippet") or "")[:1200],
                 "source_url": str(hit.get("source_url") or ""),
+                "ref": str(hit.get("ref") or ""),
+                "package_version": str(hit.get("package_version") or ""),
+                "environment_id": str(hit.get("environment_id") or ""),
             }
         )
     return items

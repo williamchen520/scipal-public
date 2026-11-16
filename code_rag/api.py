@@ -125,8 +125,10 @@ def create_app() -> Flask:
         try:
             with psycopg.connect(_dsn()) as conn:
                 row = conn.execute(
-                    "SELECT s.repo_url, sn.commit_sha FROM code_rag.code_sources s "
+                    "SELECT s.repo_url, sn.commit_sha, sn.ref, sn.package_version, "
+                    "e.environment_id, e.manager, e.base_version FROM code_rag.code_sources s "
                     "JOIN code_rag.code_snapshots sn ON sn.source_id=s.source_id "
+                    "LEFT JOIN code_rag.code_environments e ON e.snapshot_id=sn.snapshot_id "
                     "WHERE sn.library_id=%s AND sn.is_active LIMIT 1",
                     (library_id,),
                 ).fetchone()
@@ -134,12 +136,17 @@ def create_app() -> Flask:
             row = None
         if not row:
             return hits
-        repo_url, commit = row
+        repo_url, commit, ref, package_version, environment_id, manager, base_version = row
         for hit in hits:
             if str(hit.get("unit_type")) == "match":
                 continue
             hit["repo_url"] = repo_url
             hit["commit_sha"] = commit
+            hit["ref"] = ref or ""
+            hit["package_version"] = package_version or ref or ""
+            hit["environment_id"] = environment_id or ""
+            hit["environment_manager"] = manager or ""
+            hit["environment_base_version"] = base_version or ""
             hit["source_url"] = source_url(
                 repo_url,
                 commit,
