@@ -250,3 +250,11 @@ E3-E8  frozen（Phase 2 Roadmap）；恢复条件见决策记录
   -> E3-E8 保持 deferred
   -> 满足恢复条件再启动
 ```
+
+## 冻结登记
+
+平台 T-001 与 CodeRAG C-001 的边界与解冻条件：
+
+```text
+docs/architecture/Tenant-Freeze-Register.md
+```
