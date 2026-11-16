@@ -9,11 +9,13 @@ from __future__ import annotations
 import argparse
 import hmac
 import os
+import time
 
 import psycopg
 from flask import Flask, jsonify, request
 
 from code_rag.authz import authorize_library
+from code_rag.feedback import record_event, record_feedback
 from code_rag.repomap import build_repomap
 from code_rag.service import health
 from code_rag.source_link import source_url
@@ -135,16 +137,46 @@ def create_app() -> Flask:
         if not query:
             return jsonify({"error": "query is required"}), 400
         try:
+            started = time.perf_counter()
+            top_k = max(1, min(int(body.get("top_k") or 10), 50))
+            mode = str(body.get("mode") or "")
             hits = _search(
                 query,
                 library_id=library_id,
-                top_k=max(1, min(int(body.get("top_k") or 10), 50)),
+                top_k=top_k,
                 snapshot_id=str(body.get("snapshot_id") or ""),
-                mode=str(body.get("mode") or ""),
+                mode=mode,
             )
-            return jsonify({"query": query, "library_id": library_id, "hits": _enrich_sources(hits, library_id)})
+            hits = _enrich_sources(hits, library_id)
+            event_id = record_event(
+                dsn=_dsn(),
+                library_id=library_id,
+                query=query,
+                mode=mode,
+                backend=os.environ.get("SCIPAL_CODE_SEARCH_BACKEND", "hybrid"),
+                top_k=top_k,
+                latency_ms=(time.perf_counter() - started) * 1000,
+                hits=hits,
+                workspace_id=request.headers.get("X-SCIPAL-Workspace-Id", ""),
+            )
+            return jsonify({"query": query, "library_id": library_id, "event_id": event_id, "hits": hits})
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)}), 503
+
+    @app.post("/libraries/<library_id>/feedback")
+    def feedback_route(library_id: str):
+        body = request.get_json(silent=True) or {}
+        ok, error = record_feedback(
+            dsn=_dsn(),
+            library_id=library_id,
+            event_id=str(body.get("event_id") or ""),
+            verdict=str(body.get("verdict") or ""),
+            expected_path=str(body.get("expected_path") or ""),
+            note=str(body.get("note") or ""),
+        )
+        if not ok:
+            return jsonify({"error": error}), 400
+        return jsonify({"ok": True})
 
     @app.get("/libraries/<library_id>/map")
     def map_route(library_id: str):

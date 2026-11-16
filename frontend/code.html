@@ -49,6 +49,15 @@
     <p class="error" id="error"></p>
   </section>
   <section class="card"><div id="hits" class="muted">尚未检索。</div></section>
+  <section class="card" id="feedback" style="display:none">
+    <div class="row">
+      <input id="expected_path" placeholder="正确 path（可选），例如 src/scanpy/preprocessing/_normalization.py">
+      <button data-verdict="wrong">结果不对</button>
+      <button data-verdict="missing">没找到</button>
+      <button data-verdict="good">结果正确</button>
+    </div>
+    <p class="muted" id="feedback_status"></p>
+  </section>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -95,12 +104,38 @@ async function runSearch() {
     });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || body.detail || `HTTP ${res.status}`);
+    currentEvent = body.event_id || '';
+    currentLibrary = library;
+    $('feedback').style.display = currentEvent ? '' : 'none';
+    $('feedback_status').textContent = '';
     renderHits(filteredHits(body.hits || []));
   } catch (err) { $('error').textContent = err.message; }
+}
+let currentEvent = '';
+let currentLibrary = '';
+async function sendFeedback(verdict) {
+  if (!currentEvent || !currentLibrary) return;
+  $('feedback_status').textContent = '提交中…';
+  try {
+    const res = await fetch(`/api/code/libraries/${encodeURIComponent(currentLibrary)}/feedback`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        event_id: currentEvent,
+        verdict,
+        expected_path: $('expected_path').value.trim()
+      })
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+    $('feedback_status').textContent = '已记录';
+  } catch (err) { $('feedback_status').textContent = err.message; }
 }
 $('go').addEventListener('click', runSearch);
 $('query').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
 $('path_filter').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
+document.querySelectorAll('[data-verdict]').forEach((button) => {
+  button.addEventListener('click', () => sendFeedback(button.dataset.verdict));
+});
 </script>
 </body>
 </html>
