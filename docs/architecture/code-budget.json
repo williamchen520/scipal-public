@@ -1,0 +1,40 @@
+{
+  "limit": 150000,
+  "warning": 140000,
+  "python_roots": [
+    "services",
+    "build_db",
+    "routes",
+    "code_rag",
+    "mcp_server",
+    "plugins",
+    "docs_rag",
+    "bio_viz",
+    "data",
+    "database",
+    "contracts",
+    "config",
+    "api_server.py"
+  ],
+  "python_globs": [
+    "download_*.py",
+    "fetch_*.py",
+    "import_*.py",
+    "batch_*.py",
+    "build_abstracts_db.py"
+  ],
+  "frontend_roots": ["frontend"],
+  "frontend_extensions": [".js", ".jsx", ".ts", ".tsx", ".html", ".css"],
+  "exclude_parts": [
+    "__pycache__",
+    "vendor",
+    "venv_sciPal_py312",
+    "site-packages",
+    "node_modules",
+    ".git",
+    ".worktrees"
+  ],
+  "exclude_files": [
+    "self_check.py"
+  ]
+}
