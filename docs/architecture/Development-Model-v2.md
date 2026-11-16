@@ -23,7 +23,7 @@
 | D1 | staging + 迁移/回滚 | staging compose + migration gate | 本地 staging + 登录 smoke 完成 |
 | D2 | 一任务一 worktree + merge queue | 脚本/工作流完成，仓库设置待开 |
 | D3 | 契约级变更影响 | impact analysis v2 | 完成 |
-| D4 | 指标 | lead time / 失败率 / 回滚时间 | 工具完成，遥测待接 |
+| D4 | 指标 | lead time / 失败率 / 回滚时间 | 工具完成，事件待接 |
 
 ---
 
@@ -219,3 +219,13 @@ size_sample=20 median=223
 median_lead_time=0.04h
 failure_rate=0.0 (label only)
 ```
+
+## 14. D4.1/D4.2
+
+```text
+run_tests.py -> artifacts/test-duration.json
+deploy_events.py -> logs/deploy-events.jsonl
+dev_metrics.py -> duration + rollback metrics
+```
+
+CI 已接入 timed tests；部署/回滚事件仍需实际记录。
