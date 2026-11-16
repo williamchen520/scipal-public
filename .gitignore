@@ -90,3 +90,5 @@ tests/backups/
 # architecture.json codegen 产物
 /generated/
 
+
+deploy/.env.staging
