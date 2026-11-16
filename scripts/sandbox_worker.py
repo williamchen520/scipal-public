@@ -12,6 +12,8 @@ import os
 import sys
 import tempfile
 import threading
+import time
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -23,6 +25,8 @@ from scripts.code_sandbox import run_sandbox
 
 TOKEN = os.environ.get("SCIPAL_SANDBOX_TOKEN", "").strip()
 SEMAPHORE = threading.Semaphore(1)
+QUEUE_WAIT = max(0, int(os.environ.get("SCIPAL_SANDBOX_QUEUE_WAIT", "30")))
+EVENTS = Path(os.environ.get("SCIPAL_SANDBOX_EVENTS", "logs/sandbox-events.jsonl"))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -64,8 +68,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(400, {"error": "invalid test_module"})
                 return
             timeout = max(1, min(int(body.get("timeout") or 60), 60))
-            if not SEMAPHORE.acquire(blocking=False):
-                self._json(429, {"error": "sandbox busy"})
+            if not SEMAPHORE.acquire(timeout=QUEUE_WAIT):
+                self._json(429, {"error": "sandbox busy", "queue_wait_seconds": QUEUE_WAIT})
                 return
             try:
                 with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
@@ -82,6 +86,16 @@ class Handler(BaseHTTPRequestHandler):
                     path.unlink(missing_ok=True)
             finally:
                 SEMAPHORE.release()
+            EVENTS.parent.mkdir(parents=True, exist_ok=True)
+            with EVENTS.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps({
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "status": result.get("status"),
+                    "exit_code": result.get("exit_code"),
+                    "duration_seconds": result.get("duration_seconds"),
+                    "test_module": result.get("test_module"),
+                    "image": result.get("image"),
+                }, ensure_ascii=False) + "\n")
             self._json(200, result)
         except Exception as exc:  # noqa: BLE001
             self._json(500, {"error": str(exc)[:500]})
