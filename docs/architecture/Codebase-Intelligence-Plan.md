@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | papers_actions 优先 | P3.1b 进行中 |
+| P3 | 大文件拆分 | papers_actions 优先 | P3.1b 完成 |
 
 ---
 
@@ -352,3 +352,25 @@ json_routes=298 app_routes=298
 ```
 
 local 剩余 PDF/supplementary/trace，下一刀继续。
+
+## 20. P3.1b 完成
+
+```text
+papers_actions.py               108  组装
+papers_actions_local.py          21  组合
+papers_actions_parse.py         313
+papers_actions_pdf.py            37
+papers_actions_supplementary.py 264
+papers_actions_annotations.py    89
+papers_actions_trace.py         125
+papers_actions_context.py        22
+```
+
+```text
+45/45 路由
+json_routes=298 app_routes=298
+violations=0
+1334 tests OK
+```
+
+下一步 P3.2：review_generator 特性测试。

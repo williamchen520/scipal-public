@@ -146,3 +146,14 @@ context 独立
 路由仍 298
 测试 1334 OK
 ```
+
+## 9. P3.1b 完成
+
+```text
+local.py 507 -> 21（组合）
+pdf 37 / supp 264 / annotations 89 / trace 125
+45/45 路由，298 不变
+1334 tests OK
+```
+
+papers_actions 拆分完成；下一阶段 P3.2 不拆代码，先补 review_generator 特性测试。
