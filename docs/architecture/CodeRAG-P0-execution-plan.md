@@ -231,3 +231,13 @@ status: PASS
 
 不是空集 SKIP。  
 输出：`eval/code_rag_stack/per_library_20_gate.json`
+
+## 14. 1M 过滤复测
+
+```text
+broad P50 4234ms
+lang:python P50 3101ms
+file:src/ P50 1240ms
+```
+
+过滤有效，但仍 >1s；1M 文件树不生产就绪。
