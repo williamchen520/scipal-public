@@ -114,3 +114,13 @@ P3.4 再拆算法/入库
 路由：仍 298
 测试：1334 OK
 ```
+
+## 6. P3.1 第二刀
+
+```text
+routes/papers_actions_reader.py 241 行
+迁出 21 条 reader/native/analysis 路由
+papers_actions.py 1141 -> 927
+路由仍 298
+测试 1334 OK
+```
