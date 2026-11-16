@@ -15,7 +15,7 @@
 | P0.3 | Zoekt 自动重建 | 新 snapshot 后重建 shard；失败可回滚 | 完成 |
 | P0.4 | 真实 1M 仓库 | 真实 repo 布局；索引/查询/磁盘报告 | repo 级完成；文件级阻塞 |
 | P1.1 | UI 过滤/跳转 | 库/语言/path/symbol、regex、源码行 | 完成 |
-| P1.2 | 反馈闭环 | query 日志、bad case、回归集 | 待开始 |
+| P1.2 | 反馈闭环 | query 日志、bad case、回归集 | 完成 |
 
 ## 2. P0.1 范围
 
@@ -173,3 +173,29 @@ https://github.com/scverse/anndata/blob/<commit>/src/anndata/_io/h5ad.py#L241-L3
 ```
 
 Zoekt file-level hits 不生成 source_url（路径含 repo 前缀）。
+
+## 12. P1.2 结果
+
+```text
+code_rag/search_events
+code_rag/search_feedback
+search 返回 event_id
+POST feedback
+UI 结果不对/没找到/正确
+scripts/code_feedback_export.py
+```
+
+验证：
+
+```text
+event_id 返回
+feedback 200
+bad case 导出
+```
+
+迁移：
+
+```text
+schema.sql 已加两张表
+生产表已建，reader 仅授 INSERT/SELECT 这两张
+```

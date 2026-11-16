@@ -2319,6 +2319,14 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/code/libraries/<library_id>/feedback",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "code_libraries.feedback",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/code/libraries/<library_id>/map",
         "methods": [
           "GET"
