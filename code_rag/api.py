@@ -16,6 +16,7 @@ from flask import Flask, jsonify, request
 
 from code_rag.authz import authorize_library
 from code_rag.context import build_context
+from code_rag.query import parse_query
 from code_rag.feedback import record_event, record_feedback
 from code_rag.repomap import build_repomap
 from code_rag.service import health
@@ -106,6 +107,19 @@ def create_app() -> Flask:
             return jsonify(result)
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)}), 503
+
+    def _filter_hits(hits: list[dict], *, language: str = "", path_filter: str = "") -> list[dict]:
+        if not language and not path_filter:
+            return hits
+        extensions = {"python": (".py",), "r": (".r",), "rmd": (".rmd",),
+                      "nextflow": (".nf",), "javascript": (".js",), "typescript": (".ts",)}
+        allowed = extensions.get(language.lower(), ()) if language else ()
+        needle = path_filter.lower()
+        return [
+            hit for hit in hits
+            if (not needle or needle in str(hit.get("path") or "").lower())
+            and (not allowed or str(hit.get("path") or "").lower().endswith(allowed))
+        ]
 
     def _enrich_sources(hits: list[dict], library_id: str) -> list[dict]:
         try:
@@ -214,22 +228,29 @@ def create_app() -> Flask:
     @app.post("/libraries/<library_id>/search")
     def search_route(library_id: str):
         body = request.get_json(silent=True) or {}
-        query = str(body.get("query") or "").strip()
+        raw_query = str(body.get("query") or "").strip()
+        if not raw_query:
+            return jsonify({"error": "query is required"}), 400
+        parsed = parse_query(raw_query)
+        query = parsed.query
         if not query:
             return jsonify({"error": "query is required"}), 400
         try:
             started = time.perf_counter()
             top_k = max(1, min(int(body.get("top_k") or 10), 50))
-            mode = str(body.get("mode") or "")
+            mode = str(body.get("mode") or parsed.mode or "")
+            language = str(body.get("language") or parsed.language or "")
+            path_filter = str(body.get("path_filter") or parsed.path_filter or "")
             hits = _search(
                 query,
                 library_id=library_id,
                 top_k=top_k,
                 snapshot_id=str(body.get("snapshot_id") or ""),
                 mode=mode,
-                language=str(body.get("language") or ""),
-                path_filter=str(body.get("path_filter") or ""),
+                language=language,
+                path_filter=path_filter,
             )
+            hits = _filter_hits(hits, language=language, path_filter=path_filter)
             hits = _enrich_sources(hits, library_id)
             event_id = record_event(
                 dsn=_dsn(),
