@@ -413,8 +413,8 @@ Partitioning:
 ```text
 1. .dsh_rules
 2. README.md
-3. docs/en/Architecture-Overview.md
-4. docs/en/Architecture-and-Routes.md
+3. ARCHITECTURE.md
+4. README.md
 5. docs/数据重建-schema-v2-按源类型建模.md
 6. docs/Research_Logs_Index.md
 7. docs/en/plans/PostgreSQL-Migration.md
