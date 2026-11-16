@@ -30,6 +30,7 @@ def build_prompt(task: str, target_paths: list[str], items: list[dict[str, Any]]
         "If the task is feasible using evidenced APIs, create the requested file(s) even when the target path is new. "
         "Return full file content, no placeholders. Only touch target_paths when provided. "
         "Never claim to have run code. Never include secrets. "
+        "The citations array MUST be non-empty whenever files are returned: list every evidence id actually used (for example [\"E1\"]). "
         "Return {\"summary\":\"证据不足\",\"files\":[],\"citations\":[]} only when the evidence is truly insufficient."
     )
     targets = ", ".join(target_paths) if target_paths else "(not restricted)"
