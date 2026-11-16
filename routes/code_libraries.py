@@ -293,12 +293,47 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         )
         try:
             with urllib.request.urlopen(req, timeout=75) as response:
-                return jsonify(json.loads(response.read().decode("utf-8"))), response.status
+                result = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
             return jsonify({"error": "sandbox rejected request", "detail": detail}), exc.code
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": f"sandbox unavailable: {exc}"}), 502
+        execution_id = ""
+        try:
+            recorded, code = _fetch("POST", f"/libraries/{urllib.parse.quote(library_id)}/executions", {
+                "proposal_id": str(proposal.get("proposal_id") or ""),
+                "status": str(result.get("status") or ""),
+                "exit_code": result.get("exit_code"),
+                "duration_seconds": result.get("duration_seconds"),
+                "test_module": test_module,
+                "image": image,
+                "workspace_id": _workspace() or "",
+                "error": str(result.get("stderr") or "")[:500] if result.get("status") != "passed" else "",
+            })
+            if code == 201:
+                execution_id = str(recorded.get("execution_id") or "")
+        except Exception:  # noqa: BLE001
+            pass
+        if execution_id:
+            result["execution_id"] = execution_id
+        return jsonify(result), 200
+
+    @bp.post("/api/code/libraries/<library_id>/executions")
+    def execution_create(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        body = request.get_json(silent=True) or {}
+        return _call("POST", f"/libraries/{urllib.parse.quote(library_id)}/executions", body)
+
+    @bp.get("/api/code/libraries/<library_id>/executions")
+    def execution_list(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        params = urllib.parse.urlencode({"limit": request.args.get("limit") or 50})
+        return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/executions?{params}")
 
     @bp.get("/api/code/libraries/<library_id>/context")
     def context(library_id: str):

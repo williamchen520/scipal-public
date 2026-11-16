@@ -183,3 +183,19 @@ CREATE TABLE IF NOT EXISTS code_rag.code_environments (
   runtime_image text NOT NULL DEFAULT '',
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS code_rag.execution_events (
+  execution_id text PRIMARY KEY,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  library_id text NOT NULL,
+  proposal_id text NOT NULL DEFAULT '',
+  status text NOT NULL DEFAULT '',
+  exit_code integer,
+  duration_seconds double precision,
+  test_module text NOT NULL DEFAULT '',
+  image text NOT NULL DEFAULT '',
+  workspace_id text NOT NULL DEFAULT '',
+  error text NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS execution_events_library_time
+  ON code_rag.execution_events (library_id, created_at DESC);

@@ -1,5 +1,5 @@
 {
-  "schema_version": "2026-11-16",
+  "schema_version": "2026-11-17",
   "generated_by": "scripts/migration_status.py",
   "migrations": [
     {
@@ -285,7 +285,7 @@
     {
       "version": "schema",
       "file": "code_rag/schema.sql",
-      "sha256": "ed511ccd7b1ad04eb6ba71bf3a8f84518c589a16edd021ec1a70480efc9b5875"
+      "sha256": "e3b35008c483c89872aa5a80985702f8607a725bd4bc53908e8048fe8887cacc"
     },
     {
       "version": "postgres_schema_v2",

@@ -223,3 +223,12 @@ POST /api/code/libraries/<id>/implement/execute (approve=true)
 worker 5.72s passed
 app proxy 4.79s passed
 ```
+
+## 12. 执行审计
+
+```text
+code_rag.execution_events
+POST/GET /libraries/<id>/executions
+```
+
+`/implement/execute` 自动记录。

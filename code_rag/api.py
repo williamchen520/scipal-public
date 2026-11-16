@@ -18,6 +18,7 @@ from code_rag.authz import authorize_library
 from code_rag.context import build_context
 from code_rag.query import parse_query
 from code_rag.feedback import record_event, record_feedback
+from code_rag.executions import list_executions, record_execution
 from code_rag.repomap import build_repomap
 from code_rag.service import health
 from code_rag.source_link import source_url
@@ -308,6 +309,38 @@ def create_app() -> Flask:
         if not ok:
             return jsonify({"error": error}), 400
         return jsonify({"ok": True})
+
+    @app.post("/libraries/<library_id>/executions")
+    def execution_create(library_id: str):
+        body = request.get_json(silent=True) or {}
+        try:
+            execution_id = record_execution(
+                dsn=_dsn(),
+                library_id=library_id,
+                proposal_id=str(body.get("proposal_id") or ""),
+                status=str(body.get("status") or ""),
+                exit_code=body.get("exit_code"),
+                duration_seconds=body.get("duration_seconds"),
+                test_module=str(body.get("test_module") or ""),
+                image=str(body.get("image") or ""),
+                workspace_id=str(body.get("workspace_id") or ""),
+                error=str(body.get("error") or ""),
+            )
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)[:500]}), 500
+        return jsonify({"execution_id": execution_id}), 201
+
+    @app.get("/libraries/<library_id>/executions")
+    def execution_list(library_id: str):
+        try:
+            limit = int(request.args.get("limit") or 50)
+        except ValueError:
+            limit = 50
+        try:
+            rows = list_executions(dsn=_dsn(), library_id=library_id, limit=limit)
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)[:500]}), 500
+        return jsonify({"library_id": library_id, "executions": rows})
 
     @app.get("/libraries/<library_id>/context")
     def context_route(library_id: str):
