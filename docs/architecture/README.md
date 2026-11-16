@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 292 篇 · 分类索引，文件原路径不变
+> 共 293 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -77,6 +77,7 @@
 | Development Model v2 — Advanced（团队版备份） | --- | [Development-Model-v2-Advanced.md](Development-Model-v2-Advanced.md) |
 | Development Model v2 | --- | [Development-Model-v2.md](Development-Model-v2.md) |
 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](Large-File-Split-Analysis.md) |
+| Solo Lite 执行手册（新手版） | --- | [Solo-Lite-Execution-Guide.md](Solo-Lite-Execution-Guide.md) |
 | SciPal 系统健康检查报告 | --- | [System-Health-Report-2026-11-17.md](System-Health-Report-2026-11-17.md) |
 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](Tenant-Freeze-Register.md) |
 | 领域所有权与公开契约 | --- | [domain-ownership.md](domain-ownership.md) |
