@@ -1,6 +1,6 @@
 # 安全复盘
 
-> 共 40 篇 · 分类索引，文件原路径不变
+> 共 41 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -12,6 +12,7 @@
 | P6 红队安全审计与防御计划（v2） | --- | [P6-红队审计.md](../P6-红队审计.md) |
 | PostgreSQL SQL 提取与方言解析 | --- | [PostgreSQL方言审计-SQL提取.md](../PostgreSQL方言审计-SQL提取.md) |
 | PostgreSQL 方言审计清单 | --- | [PostgreSQL方言审计-清单.md](../PostgreSQL方言审计-清单.md) |
+| CodeRAG 多租户冻结计划 | --- | [CodeRAG-multitenancy-freeze.md](../architecture/CodeRAG-multitenancy-freeze.md) |
 | 双库备份策略 | --- | [备份策略-双库.md](../备份策略-双库.md) |
 | 实验记录：Embedding 输入审计与修复 | --- | [实验-Embedding输入审计.md](../实验-Embedding输入审计.md) |
 | 实验记录：R9 审计列表与 RO-Crate 导出 | --- | [实验-RAG控制面-R9-审计与RO-Crate.md](../实验-RAG控制面-R9-审计与RO-Crate.md) |
