@@ -16,6 +16,7 @@ from flask import Flask, jsonify, request
 from code_rag.authz import authorize_library
 from code_rag.repomap import build_repomap
 from code_rag.service import health
+from code_rag.source_link import source_url
 from code_rag.trace import trace
 
 
@@ -99,6 +100,34 @@ def create_app() -> Flask:
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)}), 503
 
+    def _enrich_sources(hits: list[dict], library_id: str) -> list[dict]:
+        try:
+            with psycopg.connect(_dsn()) as conn:
+                row = conn.execute(
+                    "SELECT s.repo_url, sn.commit_sha FROM code_rag.code_sources s "
+                    "JOIN code_rag.code_snapshots sn ON sn.source_id=s.source_id "
+                    "WHERE sn.library_id=%s AND sn.is_active LIMIT 1",
+                    (library_id,),
+                ).fetchone()
+        except Exception:
+            row = None
+        if not row:
+            return hits
+        repo_url, commit = row
+        for hit in hits:
+            if str(hit.get("unit_type")) == "match":
+                continue
+            hit["repo_url"] = repo_url
+            hit["commit_sha"] = commit
+            hit["source_url"] = source_url(
+                repo_url,
+                commit,
+                str(hit.get("path") or ""),
+                int(hit.get("start_line") or 0),
+                int(hit.get("end_line") or 0),
+            )
+        return hits
+
     @app.post("/libraries/<library_id>/search")
     def search_route(library_id: str):
         body = request.get_json(silent=True) or {}
@@ -113,7 +142,7 @@ def create_app() -> Flask:
                 snapshot_id=str(body.get("snapshot_id") or ""),
                 mode=str(body.get("mode") or ""),
             )
-            return jsonify({"query": query, "library_id": library_id, "hits": hits})
+            return jsonify({"query": query, "library_id": library_id, "hits": _enrich_sources(hits, library_id)})
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)}), 503
 
