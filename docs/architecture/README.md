@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 287 篇 · 分类索引，文件原路径不变
+> 共 288 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -71,6 +71,7 @@
 | D1 Staging 运行手册 | --- | [D1-staging.md](D1-staging.md) |
 | D2 一任务一 worktree + merge queue | --- | [D2-worktrees.md](D2-worktrees.md) |
 | D3 契约级变更影响 | --- | [D3-impact.md](D3-impact.md) |
+| D4 开发指标 | --- | [D4-metrics.md](D4-metrics.md) |
 | Development Model v2 | --- | [Development-Model-v2.md](Development-Model-v2.md) |
 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](Large-File-Split-Analysis.md) |
 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](Tenant-Freeze-Register.md) |
