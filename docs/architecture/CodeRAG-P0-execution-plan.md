@@ -15,7 +15,7 @@
 | P0.1.3 | 符号大纲 API | 按 path 返回 symbols/lines | 完成 |
 | P0.1.4 | UI 文件树/大纲 | 选库→树→符号→检索 | 完成 |
 | P0.2 | context pack API | unit 上下文/预算/邻接 | 完成 |
-| P0.3 | Git 自动同步 | commit→index→health→回滚 | 待开始 |
+| P0.3 | Git 自动同步 | commit→index→health→回滚 | 部分完成（幂等验证） |
 | P0.4 | query parser | re/path/lang/sym 路由 | 待开始 |
 | P1.1 | 回答层 | 证据引用/拒答 | 待开始 |
 | P1.2 | 反馈回归 gate | bad case 进 CI | 待开始 |
@@ -85,4 +85,28 @@ target_text 有
 imports 23
 neighbors 3
 max_tokens=200 -> tokens_est 78
+```
+
+## 6. P0.3 结果
+
+```text
+scripts/code_git_sync.py
+fetch -> commit compare -> ingest -> resolve
+-> BM25 sync -> Zoekt atomic -> health
+失败恢复旧 shard + active snapshot
+```
+
+验证：
+
+```text
+scanpy 当前 commit
+dry-run: skip same commit
+apply: skip same commit
+```
+
+未验证：
+
+```text
+新 commit 全链路
+失败回滚实跑
 ```
