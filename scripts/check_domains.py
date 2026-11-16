@@ -39,6 +39,9 @@ def check(path: Path = DEFAULT, root: Path = ROOT) -> list[str]:
             paths.add(rel)
             if not (root / rel).exists():
                 errors.append(f"domain {domain_id} path missing: {rel}")
+        for rel in domain.get("tests") or []:
+            if not (root / str(rel)).exists():
+                errors.append(f"domain {domain_id} test missing: {rel}")
     for domain_id, domain in ids.items():
         for dep in domain.get("depends_on") or []:
             if dep not in ids:
