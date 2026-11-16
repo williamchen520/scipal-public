@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | P3.3 部分（纯函数） |
+| P3 | 大文件拆分 | P3.3 部分（纯函数 + opt-in docling） |
 
 ---
 
@@ -407,3 +407,20 @@ suffix 含连字符
 ```
 
 主流程 `build_database()` 仍未测；需 docling/输入 PDF，下一步再补。
+
+## 23. Docling 最小 PDF 回归
+
+```text
+tests/test_docling_minimal_pdf.py
+默认 skip
+SCIPAL_DOCLING_TEST=1 时运行
+生成最小文本 PDF -> docling -> markdown 含 STAT1
+```
+
+实测：
+
+```text
+1 test OK, 125s
+```
+
+主流程 `build_database()` 仍未测；它硬编码 cuda，需单独处理。
