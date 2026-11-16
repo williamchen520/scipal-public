@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 642 篇 · 2026-11-12
+> 共 645 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -172,8 +172,11 @@
 | 架构规范 | CodeRAG 搜索引擎与索引加速调查报告 | --- | [CodeRAG-search-engine-tradeoffs.md](../architecture/CodeRAG-search-engine-tradeoffs.md) |
 | 架构规范 | CodeRAG 版本元数据计划表（E0/E1） | --- | [CodeRAG-version-metadata-plan.md](../architecture/CodeRAG-version-metadata-plan.md) |
 | 架构规范 | CodeRAG Zoekt Pilot 与 1M 架构 | --- | [CodeRAG-zoekt-1m.md](../architecture/CodeRAG-zoekt-1m.md) |
+| 架构规范 | Codebase Intelligence 计划表 | --- | [Codebase-Intelligence-Plan.md](../architecture/Codebase-Intelligence-Plan.md) |
 | 测试报告 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
 | 架构规范 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](../architecture/Tenant-Freeze-Register.md) |
+| 架构规范 | Generated Route Manifest |  | [routes.md](../architecture/generated/routes.md) |
+| 架构规范 | Codebase Module Map | --- | [module-map.md](../architecture/module-map.md) |
 | 废弃历史 | 文档归档 | 这里是历史工单、阶段验收、旧计划与旧设计。 | [README.md](../archive/README.md) |
 | 废弃历史 | DSH × SciPal · MCP 通路验证（阶段零 A） | --- | [DSH-MCP通路验证.md](../archive/old_design/DSH-MCP通路验证.md) |
 | 废弃历史 | DSH 定时文献监测（示例） | 在 DSH 中调用： | [DSH-定时监测任务.md](../archive/old_design/DSH-定时监测任务.md) |
