@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | papers_actions 优先 | 进行中（P3.1 31/45） |
+| P3 | 大文件拆分 | papers_actions 优先 | P3.1 完成（45/45） |
 
 ---
 
@@ -312,3 +312,28 @@ json_routes=298 app_routes=298
 ```
 
 剩余 14 条：parse/PDF/import/supplementary/trace。
+
+## 18. P3.1 完成
+
+```text
+45/45 路由已分组
+routes/papers_actions.py        107 行（组装）
+routes/papers_actions_review.py 156
+routes/papers_actions_reader.py 241
+routes/papers_actions_local.py  844（parse/PDF，后续 P3.1b）
+```
+
+验证：
+
+```text
+json_routes=298 app_routes=298
+violations=0
+1334 tests OK
+```
+
+下一步：
+
+```text
+P3.1b 继续拆 local（parse vs PDF/supplementary）
+P3.2 review_generator 特性测试
+```

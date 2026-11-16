@@ -124,3 +124,15 @@ papers_actions.py 1141 -> 927
 路由仍 298
 测试 1334 OK
 ```
+
+## 7. P3.1 完成
+
+```text
+papers_actions.py 927 -> 107
+review 156 / reader 241 / local 844
+45/45 路由迁出
+298 路由不变
+1334 tests OK
+```
+
+local 仍大，下一刀按 parse vs PDF/supplementary 再拆。
