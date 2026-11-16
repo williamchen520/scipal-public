@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | papers_actions 优先 | P3.1 完成（45/45） |
+| P3 | 大文件拆分 | papers_actions 优先 | P3.1b 进行中 |
 
 ---
 
@@ -337,3 +337,18 @@ violations=0
 P3.1b 继续拆 local（parse vs PDF/supplementary）
 P3.2 review_generator 特性测试
 ```
+
+## 19. P3.1b parse 段
+
+```text
+routes/papers_actions_parse.py 313 行
+routes/papers_actions_context.py 共享上下文
+papers_actions_local.py 844 -> 507
+```
+
+```text
+json_routes=298 app_routes=298
+1334 tests OK
+```
+
+local 剩余 PDF/supplementary/trace，下一刀继续。

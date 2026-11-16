@@ -81,7 +81,8 @@ def build_papers_actions_blueprint(
     def _supplementary_counts() -> dict:
         return store.supplementary_counts()
 
-    from routes.papers_actions_local import PaperActionsContext, register as register_paper_local_routes
+    from routes.papers_actions_context import PaperActionsContext
+    from routes.papers_actions_local import register as register_paper_local_routes
 
     paper_ctx = PaperActionsContext(
         db_path=db_path,
