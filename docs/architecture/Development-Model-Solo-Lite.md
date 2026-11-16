@@ -5,7 +5,8 @@
 > 来源：**裁剪自 `Development-Model-v2-Advanced.md`**（团队版）  
 > 定位：不是团队版，不能假装有独立 review / merge queue  
 > 执行手册：[Solo Lite 执行手册](Solo-Lite-Execution-Guide.md)  
-> 代码预算：[150k ADR](Code-Budget-ADR.md)
+> 代码预算：[150k ADR](Code-Budget-ADR.md)  
+> 插件契约：[Plugin Contract](Plugin-Contract.md)
 
 ---
 
