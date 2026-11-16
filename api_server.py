@@ -356,7 +356,7 @@ app.register_blueprint(build_claims_blueprint(db_path=DB_PATH, log=app.logger, g
 app.register_blueprint(build_domain_packs_blueprint(log=app.logger))
 app.register_blueprint(build_tenancy_blueprint(db_path=DB_PATH, log=app.logger))
 app.register_blueprint(build_libraries_blueprint(db_path=str(DB_PATH)))
-app.register_blueprint(build_code_libraries_blueprint(db_path=str(DB_PATH)))
+app.register_blueprint(build_code_libraries_blueprint(db_path=str(DB_PATH), get_llm=get_llm_client))
 app.register_blueprint(build_rag_control_blueprint())
 app.register_blueprint(build_notes_blueprint(db_path=DB_PATH, log=app.logger))
 app.register_blueprint(build_projects_blueprint(db_path=DB_PATH, log=app.logger))
