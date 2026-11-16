@@ -92,6 +92,44 @@ def affected(start: set[str], graph: dict[str, set[str]]) -> set[str]:
     return seen
 
 
+
+
+def load_domains(root: Path = ROOT) -> list[dict]:
+    path = root / "docs/architecture/domains.json"
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf-8")).get("domains", [])
+
+
+def domain_for_path(rel: str, domains: list[dict]) -> str:
+    rel = rel.replace("\\", "/").lstrip("./")
+    best = ""
+    best_len = -1
+    for domain in domains:
+        for prefix in domain.get("paths") or []:
+            prefix = str(prefix).rstrip("/")
+            if rel == prefix or rel.startswith(prefix + "/"):
+                if len(prefix) > best_len:
+                    best = str(domain.get("id") or "")
+                    best_len = len(prefix)
+    return best
+
+
+def contract_surfaces(changed: list[str]) -> list[str]:
+    surfaces = set()
+    for path in changed:
+        path = path.replace("\\", "/")
+        if path in {"ARCHITECTURE.json", "ARCH_CONTRACT.json"} or path.startswith("docs/architecture/generated/"):
+            surfaces.add("api")
+        if path == "docs/architecture/domains.json":
+            surfaces.add("domain")
+        if path.startswith("deploy/sql/") or path in {"deploy/migrations.lock.json"}:
+            surfaces.add("schema")
+        if path.startswith("services/tenancy/") or path.startswith("contracts/"):
+            surfaces.add("auth")
+    return sorted(surfaces)
+
+
 def route_candidates(modules: set[str], route_manifest: Path) -> list[dict]:
     if not route_manifest.exists():
         return []
@@ -110,6 +148,7 @@ def main() -> int:
     parser.add_argument("--files", default="", help="comma-separated paths; overrides git diff")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--root", default=str(ROOT))
+    parser.add_argument("--domains", default="docs/architecture/domains.json")
     args = parser.parse_args()
     root = Path(args.root)
     if args.files:
@@ -128,17 +167,35 @@ def main() -> int:
     impacted = affected(changed_modules, graph)
     tests = sorted(module for module in impacted if module == "tests" or module.startswith("tests."))
     routes = route_candidates(impacted, root / "docs/architecture/generated/routes.json")
+    domains = load_domains(root)
+    changed_domains = sorted({d for p in changed if (d := domain_for_path(p, domains))})
+    affected_domains = sorted({d for p in changed if (d := domain_for_path(p, domains))} | {
+        d for m in impacted if (d := domain_for_path(file_of.get(m, ""), domains))
+    })
+    surfaces = contract_surfaces(changed)
+    if "domain" in surfaces or "api" in surfaces:
+        affected_domains = sorted({str(d.get("id")) for d in domains})
+    domain_tests = {
+        "tests." + Path(test).stem
+        for d in affected_domains
+        for test in (next((x.get("tests") or [] for x in domains if x.get("id") == d), []))
+    }
     result = {
         "changed": changed,
         "changed_modules": sorted(changed_modules),
         "affected_modules": sorted(impacted),
         "affected_tests": tests,
         "route_candidates": routes,
+        "changed_domains": changed_domains,
+        "affected_domains": affected_domains,
+        "contract_surfaces": surfaces,
+        "required_tests": sorted(set(tests) | domain_tests),
         "counts": {
             "changed": len(changed),
             "modules": len(impacted),
             "tests": len(tests),
             "routes": len(routes),
+            "domains": len(affected_domains),
         },
     }
     if args.json:
@@ -151,6 +208,10 @@ def main() -> int:
             print(f"TEST {module}")
         for route in routes:
             print(f"ROUTE {route['method']} {route['rule']}")
+        for domain in affected_domains:
+            print(f"DOMAIN {domain}")
+        for surface in contract_surfaces(changed):
+            print(f"CONTRACT {surface}")
     return 0
 
 
