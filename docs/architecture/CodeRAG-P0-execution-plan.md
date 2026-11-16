@@ -219,3 +219,15 @@ commit3 + 故意坏 restart:
 ```
 
 demo 已清理。
+
+## 13. P1.2 真实 gate（200 cases）
+
+```text
+cases: 200
+baseline bm25:      file@1 0.670 / file@3 0.790
+candidate bm25_map: file@1 0.835 / file@3 0.900
+status: PASS
+```
+
+不是空集 SKIP。  
+输出：`eval/code_rag_stack/per_library_20_gate.json`
