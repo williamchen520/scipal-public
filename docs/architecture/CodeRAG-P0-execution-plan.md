@@ -18,7 +18,7 @@
 | P0.3 | Git 自动同步 | commit→index→health→回滚 | 部分完成（幂等验证） |
 | P0.4 | query parser | re/path/lang/sym 路由 | 完成 |
 | P1.1 | 回答层 | 证据引用/拒答 | 完成 |
-| P1.2 | 反馈回归 gate | bad case 进 CI | 待开始 |
+| P1.2 | 反馈回归 gate | bad case 进 CI | 完成 |
 | P2 | 1M/监控 | 未定 | 不做 |
 
 ## 2. P0.1 范围
@@ -175,3 +175,21 @@ scipal_core_reader 只 SELECT libraries
 ```
 
 详见 `CodeRAG-multitenancy-freeze.md`。
+
+## 11. P1.2 反馈 gate
+
+```text
+scripts/code_feedback_gate.py
+bm25 vs bm25_map 同批 bad case
+candidate file@1 >= baseline
+空集 -> SKIP，不算 PASS
+```
+
+验证：
+
+```text
+空集: SKIP
+1 条样例: baseline 0.0 -> candidate 1.0
+```
+
+真实反馈数据仍为 0；gate 机制已可用。
