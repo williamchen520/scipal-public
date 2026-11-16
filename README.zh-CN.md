@@ -1,6 +1,6 @@
 # SciPal — 检索增强的科研工作台
 
-> **状态：开发中 / PG-only。** 尚无稳定版本。  
+> **状态：开发中 / PG-only。** 尚无稳定版本；CodeRAG 检索/上下文/回答/版本/反馈已闭环，执行沙箱暂缓。  
 > 不要用于临床或受监管决策。
 
 [English](README.md) | **简体中文**
@@ -20,15 +20,20 @@ SciPal 是一个可本地部署的科研系统，用于文献检索、结构化�
       Caddy
         │  HTTPS、安全头
         ▼
-   Flask API（26 蓝图，204 route+method；开启 ingest-tracking 后 210）
+   Flask API（26 蓝图，286 route+method）
         │
         ├── scipal_core
         │     用户 / 鉴权 / 工作区 / 项目 / 实验
         │     笔记 / 任务 / claim / 综述 / 审计
         │
-        └── scipal_rebuild
-              论文 / 章节 / 段落 / 句子
-              向量 / 引用 / 图 / 表
+        ├── scipal_rebuild
+        │     论文 / 章节 / 段落 / 句子
+        │     向量 / 引用 / 图 / 表
+        │
+        ├── code-api
+        │     scipal_code（代码库/上下文/版本/反馈）
+        │     ParadeDB BM25（scipal_g0）
+        │     Zoekt（regex/symbol）
 ```
 
 检索：
@@ -50,11 +55,11 @@ watch-cron      文献监测
 数据归属是物理隔离，不是命名约定：
 
 ```text
-core 与 corpus 是两个独立 PostgreSQL 数据库
+core / corpus / code / BM25 是独立存储
 没有跨库外键
-只用逻辑 ID（paper_id / user_id）
+只用逻辑 ID（paper_id / user_id / library_id）
 业务读路径不碰语料库
-语料读路径不碰业务库
+code-api 只读 core.libraries 做 workspace 校验
 ```
 
 ---
@@ -89,6 +94,7 @@ core 与 corpus 是两个独立 PostgreSQL 数据库
 | 文献监测 | profile、期刊、运行、简报 |
 | 多用户隔离 | 用户、工作区、角色、最小权限 DSN |
 | 领域包 | 分类、章节类型、证据 schema |
+| CodeRAG | BM25 + bm25_map、Zoekt regex、文件树/符号/上下文/回答/版本/反馈 |
 | 可选插件 | ingest tracking、实验性 GraphRAG/RAPTOR |
 
 ---
@@ -98,7 +104,8 @@ core 与 corpus 是两个独立 PostgreSQL 数据库
 ```text
 全局 API 鉴权         session / bearer / 内部服务 token
 内部端点              /api/ingest、/api/embed 需要内部 token
-数据库角色            core_app / corpus_reader / corpus_writer（无 DDL）
+数据库角色            core_app / corpus_reader / corpus_writer / code_reader（无 DDL）
+code-api              内部 token + workspace；只读 code/core DSN
 环境守卫              生产拒绝 loopback / 错库 DSN
 备份                  core 每 6h（保留 7d），corpus 每 7d（保留 28d）
 备份加密              AES-256-CBC + PBKDF2，文件 600
