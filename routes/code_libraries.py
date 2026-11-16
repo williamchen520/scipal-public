@@ -327,6 +327,14 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         body = request.get_json(silent=True) or {}
         return _call("POST", f"/libraries/{urllib.parse.quote(library_id)}/executions", body)
 
+    @bp.get("/api/code/libraries/<library_id>/executions/stats")
+    def execution_stats(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        params = urllib.parse.urlencode({"days": request.args.get("days") or 30})
+        return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/executions/stats?{params}")
+
     @bp.get("/api/code/libraries/<library_id>/executions")
     def execution_list(library_id: str):
         _, error = _library(library_id)

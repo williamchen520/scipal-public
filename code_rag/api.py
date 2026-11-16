@@ -18,7 +18,7 @@ from code_rag.authz import authorize_library
 from code_rag.context import build_context
 from code_rag.query import parse_query
 from code_rag.feedback import record_event, record_feedback
-from code_rag.executions import list_executions, record_execution
+from code_rag.executions import execution_stats, list_executions, record_execution
 from code_rag.repomap import build_repomap
 from code_rag.service import health
 from code_rag.source_link import source_url
@@ -329,6 +329,17 @@ def create_app() -> Flask:
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)[:500]}), 500
         return jsonify({"execution_id": execution_id}), 201
+
+    @app.get("/libraries/<library_id>/executions/stats")
+    def execution_stats_route(library_id: str):
+        try:
+            days = int(request.args.get("days") or 30)
+        except ValueError:
+            days = 30
+        try:
+            return jsonify(execution_stats(dsn=_dsn(), library_id=library_id, days=days))
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)[:500]}), 500
 
     @app.get("/libraries/<library_id>/executions")
     def execution_list(library_id: str):

@@ -285,7 +285,7 @@
     {
       "version": "schema",
       "file": "code_rag/schema.sql",
-      "sha256": "e3b35008c483c89872aa5a80985702f8607a725bd4bc53908e8048fe8887cacc"
+      "sha256": "916fb538283f8bd374b367ef16c59bb5f03f1cb7e2a24e9240d6102fe9cc8d5b"
     },
     {
       "version": "postgres_schema_v2",
