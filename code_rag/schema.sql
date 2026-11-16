@@ -168,3 +168,18 @@ CREATE TABLE IF NOT EXISTS code_rag.search_feedback (
   note text NOT NULL DEFAULT '',
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- environment metadata (E0/E1)
+CREATE TABLE IF NOT EXISTS code_rag.code_environments (
+  environment_id text PRIMARY KEY,
+  library_id text NOT NULL,
+  snapshot_id text NOT NULL,
+  language text NOT NULL DEFAULT '',
+  manager text NOT NULL DEFAULT '',
+  manifest_path text NOT NULL DEFAULT '',
+  manifest_hash text NOT NULL DEFAULT '',
+  project_name text NOT NULL DEFAULT '',
+  base_version text NOT NULL DEFAULT '',
+  runtime_image text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
