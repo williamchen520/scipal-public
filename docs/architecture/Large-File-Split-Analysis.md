@@ -171,3 +171,12 @@ render mixin 456
 `review_generator.assign_papers_to_outline/search_and_assign_papers`
 
 1350 tests OK。
+
+## 11. review_generator draft 拆分
+
+```text
+review_generator 1343 -> 730
+review_draft 501
+review_prompts 149
+1350 tests OK
+```

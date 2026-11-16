@@ -463,3 +463,21 @@ paper assignment re-exported for compatibility
 ```
 
 剩余本体仍有 generate/outline/write_draft；下一刀可拆 draft，但先停。
+
+## 26. review_generator draft 拆分
+
+```text
+review_generator.py  1343 -> 730
+review_draft.py       501
+review_prompts.py     149
+review_citation.py    139
+review_render.py      456
+paper_assignment.py   626
+```
+
+```text
+ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin)
+prompts 独立
+assignment re-export 保持
+1350 tests OK
+```
