@@ -47,10 +47,10 @@ services:
     image: scipal-app:latest
     entrypoint: []
     command: ["python", "-m", "code_rag.api", "--host", "0.0.0.0", "--port", "5010"]
-    env_file:
-      - .env
     environment:
       SCIPAL_INTERNAL_TOKEN: "${SCIPAL_INTERNAL_TOKEN:?SCIPAL_INTERNAL_TOKEN is required}"
+      SCIPAL_CODE_READ_DSN: "${SCIPAL_CODE_READ_DSN:?SCIPAL_CODE_READ_DSN is required}"
+      SCIPAL_CORE_DSN: "${SCIPAL_CORE_READ_DSN:?SCIPAL_CORE_READ_DSN is required}"
       SCIPAL_CODE_EMBED_MODEL: "/code-models/bge-small-zh-v1.5"
       SCIPAL_CODE_DEVICE: "cpu"
       SCIPAL_CODE_WORKSPACE_REQUIRED: "1"

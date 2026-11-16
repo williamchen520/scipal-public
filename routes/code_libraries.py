@@ -73,7 +73,18 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
 
     @bp.get("/api/code/libraries")
     def libraries():
-        return _call("GET", "/libraries")
+        workspace = _workspace()
+        if not workspace or not _can(workspace):
+            return jsonify({"libraries": []})
+        data, status_code = _fetch("GET", "/libraries")
+        if status_code != 200:
+            return jsonify(data), status_code
+        allowed = []
+        for item in data.get("libraries", []):
+            library = get_library(item.get("library_id", ""))
+            if library and library["workspace_id"] == workspace and library["kind"] == "code":
+                allowed.append(item)
+        return jsonify({"libraries": allowed})
 
     @bp.get("/api/code/libraries/<library_id>/tree")
     def tree(library_id: str):
