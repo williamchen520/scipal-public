@@ -6,13 +6,13 @@ services:
     env_file:
       - .env.staging
     environment:
-      APP_MODE: "STAGING"
+      APP_MODE: "PROD_MODE"
       SCIPAL_ENV: "staging"
       SCIPAL_AUTH_REQUIRED: "1"
       SCIPAL_HOST: "0.0.0.0"
       SCIPAL_CODE_API_URL: "http://code-api:5010"
     ports:
-      - "127.0.0.1:5001:5000"
+      - "127.0.0.1:5002:5000"
     volumes:
       - staging_data:/app/data
       - staging_documents:/app/documents

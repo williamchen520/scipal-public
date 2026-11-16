@@ -10,7 +10,7 @@
 
 ```text
 compose 项目名   scipal-staging
-app 端口         127.0.0.1:5001
+app 端口         127.0.0.1:5002
 paradedb 端口    127.0.0.1:5435
 卷               staging_*（独立）
 数据库名         scipal_staging_*
@@ -118,4 +118,45 @@ SCIPAL_ENV=staging
 D1.1 独立 staging DB
 D1.2 apply/migrate 自动化
 D1.3 staging smoke test
+```
+
+## 7. 本地 staging 验证（2026-11-16）
+
+已建独立 schema-only 库：
+
+```text
+scipal_staging_core     115 tables, 0 business rows
+scipal_staging_rebuild   74 tables
+scipal_staging_code      17 tables
+```
+
+启动：
+
+```text
+app        healthy @127.0.0.1:5002
+code-api   reachable (401 without auth)
+paradedb   healthy @5435
+zoekt      up
+```
+
+未通过：
+
+```text
+tenancy bootstrap: excluded.role 列错误
+staging 登录/业务 smoke 未验证
+```
+
+结论：
+
+```text
+staging 可独立启动
+schema parity 仍需修
+```
+
+## 8. 当前状态
+
+```text
+D1.1 独立库        完成（本地）
+D1.2 apply 自动化  待开始
+D1.3 staging smoke 待开始
 ```
