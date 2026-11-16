@@ -134,6 +134,82 @@ def create_app() -> Flask:
             )
         return hits
 
+    @app.get("/libraries")
+    def libraries_route():
+        try:
+            with psycopg.connect(_dsn()) as conn:
+                rows = conn.execute(
+                    "SELECT s.library_id,s.repo_url,s.license,sn.snapshot_id,sn.commit_sha,"
+                    "(SELECT count(*) FROM code_rag.code_units u WHERE u.library_id=s.library_id "
+                    " AND u.snapshot_id=sn.snapshot_id AND u.unit_type <> 'file') AS units,"
+                    "(SELECT count(*) FROM code_rag.code_files f WHERE f.library_id=s.library_id "
+                    " AND f.snapshot_id=sn.snapshot_id) AS files "
+                    "FROM code_rag.code_sources s JOIN code_rag.code_snapshots sn "
+                    "ON sn.library_id=s.library_id AND sn.is_active ORDER BY s.library_id"
+                ).fetchall()
+            return jsonify({"libraries": [
+                {"library_id": row[0], "repo_url": row[1], "license": row[2],
+                 "snapshot_id": row[3], "commit_sha": row[4], "units": row[5], "files": row[6]}
+                for row in rows
+            ]})
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)}), 503
+
+    def _active_snapshot(conn, library_id: str, snapshot_id: str) -> str:
+        if snapshot_id:
+            return snapshot_id
+        row = conn.execute(
+            "SELECT snapshot_id FROM code_rag.code_snapshots WHERE library_id=%s AND is_active LIMIT 1",
+            (library_id,),
+        ).fetchone()
+        return row[0] if row else ""
+
+    @app.get("/libraries/<library_id>/tree")
+    def tree_route(library_id: str):
+        prefix = str(request.args.get("path") or "").strip()
+        try:
+            with psycopg.connect(_dsn()) as conn:
+                snapshot_id = _active_snapshot(
+                    conn, library_id, str(request.args.get("snapshot_id") or "")
+                )
+                if not snapshot_id:
+                    return jsonify({"error": "no active snapshot"}), 404
+                rows = conn.execute(
+                    "SELECT path,language FROM code_rag.code_files "
+                    "WHERE library_id=%s AND snapshot_id=%s AND (%s='' OR path LIKE %s) "
+                    "ORDER BY path LIMIT 5000",
+                    (library_id, snapshot_id, prefix, prefix + "%"),
+                ).fetchall()
+            return jsonify({"library_id": library_id, "snapshot_id": snapshot_id,
+                            "files": [{"path": row[0], "language": row[1]} for row in rows]})
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)}), 503
+
+    @app.get("/libraries/<library_id>/outline")
+    def outline_route(library_id: str):
+        path = str(request.args.get("path") or "").strip()
+        if not path:
+            return jsonify({"error": "path is required"}), 400
+        try:
+            with psycopg.connect(_dsn()) as conn:
+                snapshot_id = _active_snapshot(
+                    conn, library_id, str(request.args.get("snapshot_id") or "")
+                )
+                if not snapshot_id:
+                    return jsonify({"error": "no active snapshot"}), 404
+                rows = conn.execute(
+                    "SELECT symbol_name,unit_type,start_line,end_line,unit_id "
+                    "FROM code_rag.code_symbols WHERE library_id=%s AND snapshot_id=%s AND path=%s "
+                    "ORDER BY start_line LIMIT 1000",
+                    (library_id, snapshot_id, path),
+                ).fetchall()
+            return jsonify({"library_id": library_id, "path": path,
+                            "symbols": [{"symbol_name": row[0], "unit_type": row[1],
+                                         "start_line": row[2], "end_line": row[3], "unit_id": row[4]}
+                                        for row in rows]})
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"error": str(exc)}), 503
+
     @app.post("/libraries/<library_id>/search")
     def search_route(library_id: str):
         body = request.get_json(silent=True) or {}
