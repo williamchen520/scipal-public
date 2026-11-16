@@ -100,7 +100,10 @@ async function runSearch() {
     const mode = $('mode').value;
     const res = await fetch(`/api/code/libraries/${encodeURIComponent(library)}/search`, {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({query, top_k: Number($('top_k').value), ...(mode ? {mode} : {})})
+      body: JSON.stringify({
+        query, top_k: Number($('top_k').value), ...(mode ? {mode} : {}),
+        ...(mode === 'regex' ? {language: $('lang_filter').value.trim(), path_filter: $('path_filter').value.trim()} : {})
+      })
     });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || body.detail || `HTTP ${res.status}`);
