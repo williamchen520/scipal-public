@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 281 篇 · 分类索引，文件原路径不变
+> 共 282 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -44,6 +44,7 @@
 | CodeRAG 实现盘点 | --- | [CodeRAG-audit.md](CodeRAG-audit.md) |
 | CodeRAG 工程计划表 v2 | --- | [CodeRAG-engineering-plan-v2.md](CodeRAG-engineering-plan-v2.md) |
 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](CodeRAG-engineering-plan.md) |
+| CodeRAG 版本与环境能力审计 | --- | [CodeRAG-environment-capabilities.md](CodeRAG-environment-capabilities.md) |
 | CodeRAG 项目总结报告 | --- | [CodeRAG-final-report.md](CodeRAG-final-report.md) |
 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](CodeRAG-finetune-survey.md) |
 | CodeRAG 功能缺口审计 | --- | [CodeRAG-gap-audit.md](CodeRAG-gap-audit.md) |
