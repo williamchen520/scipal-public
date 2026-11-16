@@ -243,3 +243,26 @@ GET /api/code/libraries/<id>/executions/stats?days=30
 ```
 
 不设配额阈值；先有数据再定策略。
+
+## 13. 3 次执行样本（2026-11-17）
+
+```text
+executions=3
+passed=1
+failed=1
+timeouts=1
+pass_rate=0.3333
+median=6.11s
+p95=6.33s
+total=17.44s
+```
+
+结论：
+
+```text
+样本太小，不设配额
+先观察真实执行分布
+超过 30 次/周再定策略
+```
+
+测试事件已清理。
