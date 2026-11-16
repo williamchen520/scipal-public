@@ -15,9 +15,10 @@ from config.settings import DATABASE_PATH
 from services.platform.libraries import get_library, set_status
 from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
+from code_rag.answer import build_prompt, evidence, extractive_answer, validate_citations
 
 
-def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blueprint:
+def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm=None) -> Blueprint:
     bp = Blueprint("code_libraries", __name__)
     db = str(db_path)
     base = os.environ.get("SCIPAL_CODE_API_URL", "http://127.0.0.1:5010").rstrip("/")
@@ -145,6 +146,43 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blue
                 "note": str(body.get("note") or ""),
             },
         )
+
+    @bp.post("/api/code/libraries/<library_id>/answer")
+    def answer(library_id: str):
+        _, error = _library(library_id)
+        if error:
+            return error
+        body = request.get_json(silent=True) or {}
+        query = str(body.get("query") or "").strip()
+        if not query:
+            return jsonify({"error": "query is required"}), 400
+        data, status_code = _fetch(
+            "POST",
+            f"/libraries/{urllib.parse.quote(library_id)}/search",
+            {"query": query, "top_k": max(1, min(int(body.get("top_k") or 5), 10))},
+        )
+        if status_code != 200:
+            return jsonify(data), status_code
+        items = evidence(data.get("hits") or [])
+        if not items:
+            return jsonify({"answer": "证据不足。", "citations": [], "answer_mode": "refusal"})
+        answer_text = extractive_answer(query, items)
+        mode = "extractive"
+        client = get_llm() if get_llm else None
+        if client is not None:
+            try:
+                system, user = build_prompt(query, items)
+                candidate = client.chat(system, user)
+                if validate_citations(candidate, items):
+                    answer_text = candidate
+                    mode = "llm"
+            except Exception:  # noqa: BLE001
+                pass
+        return jsonify({
+            "answer": answer_text,
+            "citations": items,
+            "answer_mode": mode,
+        })
 
     @bp.get("/api/code/libraries/<library_id>/context")
     def context(library_id: str):

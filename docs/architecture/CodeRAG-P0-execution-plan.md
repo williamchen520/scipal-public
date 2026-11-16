@@ -17,7 +17,7 @@
 | P0.2 | context pack API | unit 上下文/预算/邻接 | 完成 |
 | P0.3 | Git 自动同步 | commit→index→health→回滚 | 部分完成（幂等验证） |
 | P0.4 | query parser | re/path/lang/sym 路由 | 完成 |
-| P1.1 | 回答层 | 证据引用/拒答 | 待开始 |
+| P1.1 | 回答层 | 证据引用/拒答 | 完成 |
 | P1.2 | 反馈回归 gate | bad case 进 CI | 待开始 |
 | P2 | 1M/监控 | 未定 | 不做 |
 
@@ -131,3 +131,28 @@ sym:read_h5ad
 ```
 
 注意：Zoekt 当前版本不支持 sym: 字段，sym: 只是内容匹配。
+
+## 8. P1.1 回答层
+
+```text
+POST /api/code/libraries/<id>/answer
+检索 top-k
+-> evidence E1..En
+-> LLM 仅基于证据
+-> 引用校验
+-> 不合法则抽取式
+-> 无证据拒答
+```
+
+验证：
+
+```text
+read h5ad -> llm mode / 3 citations
+```
+
+边界：
+
+```text
+只校验引用 ID
+不能证明每句都无幻觉
+```

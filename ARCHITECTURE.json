@@ -2351,6 +2351,14 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/code/libraries/<library_id>/answer",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "code_libraries.answer",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/code/libraries/<library_id>/context",
         "methods": [
           "GET"

@@ -45,6 +45,7 @@
         <option value="50">50 条</option>
       </select>
       <button id="go">检索</button>
+      <button id="answer_btn">问答</button>
     </div>
     <div class="row" style="margin-top:10px">
       <input id="path_filter" placeholder="path 过滤，例如 preprocessing">
@@ -54,6 +55,10 @@
     <p class="error" id="error"></p>
   </section>
   <section class="card"><div id="hits" class="muted">尚未检索。</div></section>
+  <section class="card" id="answer_card" style="display:none">
+    <strong>回答</strong>
+    <div id="answer" class="muted"></div>
+  </section>
   <section class="card" id="context_card" style="display:none">
     <strong>上下文</strong>
     <div id="context" class="muted"></div>
@@ -276,6 +281,27 @@ async function loadOutline(path) {
 $('library').addEventListener('change', loadTree);
 $('tree_filter').addEventListener('input', loadTree);
 loadLibraries();
+async function askQuestion() {
+  const library = $('library').value;
+  const query = $('query').value.trim();
+  if (!library || !query) { $('error').textContent = 'library 和 query 必填'; return; }
+  $('answer_card').style.display = '';
+  $('answer').textContent = '生成中…';
+  try {
+    const res = await fetch(`/api/code/libraries/${encodeURIComponent(library)}/answer`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query, top_k: 5})
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || body.detail || `HTTP ${res.status}`);
+    const cites = (body.citations || []).map((c) =>
+      `<div>[${esc(c.id)}] ${esc(c.symbol_name)} — ${esc(c.path)}:${esc(c.start_line)}-${esc(c.end_line)}${c.source_url ? ` · <a href="${esc(c.source_url)}" target="_blank" rel="noopener">源码</a>` : ''}</div>`
+    ).join('');
+    $('answer').innerHTML = `<pre>${esc(body.answer)}</pre><div class="muted">mode=${esc(body.answer_mode)}</div>${cites}`;
+  } catch (err) { $('answer').textContent = err.message; }
+}
+
+$('answer_btn').addEventListener('click', askQuestion);
 $('go').addEventListener('click', runSearch);
 $('query').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
 $('path_filter').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
