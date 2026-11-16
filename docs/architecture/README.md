@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 284 篇 · 分类索引，文件原路径不变
+> 共 278 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -74,8 +74,6 @@
 | Claim 试点第一轮审讯记录（AI 预审） | --- | [claim-pilot-审讯记录-01.md](../claim-pilot-审讯记录-01.md) |
 | Claim 试点语料扩展 v1 | --- | [claim-pilot-语料扩展-01.md](../claim-pilot-语料扩展-01.md) |
 | API Reference | --- | [API-Reference.md](../en/API-Reference.md) |
-| Architecture Overview | This is the short English entry point. For the machine contract see | [Architecture-Overview.md](../en/Architecture-Overview.md) |
-| SciPal Architecture and Routes | This document covers the current cross-module flow and route groups. The | [Architecture-and-Routes.md](../en/Architecture-and-Routes.md) |
 | Developer Guide: Modules and Routes | Start with the module index | [Modules-and-Routes.md](../en/Modules-and-Routes.md) |
 | SciPal Documentation (English) | English | 简体中文(../../README.zh-CN.md) | [README.md](../en/README.md) |
 | Work Plan: Adaptive Retrieval and Literature Intelligence | 1. Generate one literature digest per week for every user with profiles enabled; | [Adaptive-Retrieval-and-Literature-Intelligence.md](../en/plans/Adaptive-Retrieval-and-Literature-Intelligence.md) |
@@ -236,9 +234,6 @@
 | Papers 相关 Outbox 阻塞 | papers | [架构-Outbox-Papers阻塞.md](../架构-Outbox-Papers阻塞.md) |
 | Outbox 收口状态 | watch 表： | [架构-Outbox收口状态.md](../架构-Outbox收口状态.md) |
 | SciPal PostgreSQL 单栈架构（G2 决策） | pgvector 是目标主引擎 | [架构-PG单栈架构.md](../架构-PG单栈架构.md) |
-| 架构文档 | - 目标系统：Windows 10/11，Python 3.12（venv: venvsciPalpy312） | [架构.md](../架构.md) |
-| SciPal 架构与路由全景图 | 配套： | [架构与路由全景图.md](../架构与路由全景图.md) |
-| SciPal 架构与路由图 | --- | [架构与路由图.md](../架构与路由图.md) |
 | 架构变更授权：P3b library_bench | --- | [架构变更-P3b-bench-library.md](../架构变更-P3b-bench-library.md) |
 | 架构变更授权：P4 最终切换 | --- | [架构变更-P4-最终切换.md](../架构变更-P4-最终切换.md) |
 | 架构变更授权：P4b 应用连接拆分 | --- | [架构变更-P4b-连接拆分.md](../架构变更-P4b-连接拆分.md) |
@@ -249,7 +244,6 @@
 | 架构变更授权：P4c 撤销 public 写权限 | --- | [架构变更-P4c-撤销public写.md](../架构变更-P4c-撤销public写.md) |
 | 架构变更授权：P6 联邦检索 API / MCP | --- | [架构变更-P6-联邦检索API.md](../架构变更-P6-联邦检索API.md) |
 | 架构变更授权：P7 客户端入库追踪 | --- | [架构变更-P7-客户端入库追踪.md](../架构变更-P7-客户端入库追踪.md) |
-| 环境约束（顶层设计，不可违反） | - 目标系统：Windows 10/11，Python 3.12（venv: venvsciPalpy312） | [架构总览.md](../架构总览.md) |
 | 架构耦合检测规则 | --- | [架构耦合检测规则.md](../架构耦合检测规则.md) |
 | 架构解耦评估 | --- | [架构解耦评估.md](../架构解耦评估.md) |
 | HybridSearch + Rerank: 20-Query Evaluation | HybridSearch candidate path: vector + FTS5 + RRF | [检索-HybridSearch-Rerank-20query.md](../检索-HybridSearch-Rerank-20query.md) |

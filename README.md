@@ -314,7 +314,7 @@ OK
 
 ```text
 ARCHITECTURE.json
-docs/en/Architecture-and-Routes.md
+ARCHITECTURE.md
 ```
 
 ---
