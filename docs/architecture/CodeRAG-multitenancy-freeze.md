@@ -190,6 +190,7 @@ feature flag: SCIPAL_CODE_AUTHZ_SOURCE=code_db|core
 
 ## 8. 相关
 
+- `Tenant-Freeze-Register.md`
 - `CodeRAG-isolation-audit.md`
 - `CodeRAG-P0-execution-plan.md`
 - `code_rag/authz.py`
