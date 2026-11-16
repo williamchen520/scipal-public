@@ -37,7 +37,7 @@ blueprint 注册   31
 | P0.4 | CI/本地门禁 | 命令接入 | 完成 |
 | P1 | SciPal 自索引 | code library | 完成 |
 | P2 | 变更影响分析 | changed files -> tests | 完成 |
-| P3 | 大文件拆分 | review_generator 等 | 待开始 |
+| P3 | 大文件拆分 | papers_actions 优先 | 分析完成，P3.1 待执行 |
 
 ---
 
@@ -258,3 +258,13 @@ changed=4 modules=4 tests=3 routes=0
 只报告，不强制
 routes 只从 routes.* 推断，避免 code_rag.ingest 误报
 ```
+
+## 15. P3 拆分分析
+
+```text
+先拆 routes/papers_actions.py
+暂不拆 review_generator.py
+暂不拆 build_database.py
+```
+
+详见 `Large-File-Split-Analysis.md`。
