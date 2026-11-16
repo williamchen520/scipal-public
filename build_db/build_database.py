@@ -451,7 +451,7 @@ def extract_doi_from_filename(filename: str) -> str:
     # Nature/Springer pattern: sXXXX-YY-YYYY
     # s41xxx → Nature family (10.1038/)
     # s1xxxx → Springer family (10.1007/)
-    m = re.match(r'^s(\d+)-(\d{2})-(\w+)$', base)
+    m = re.match(r'^s(\d+)-(\d{2,4})-([\w-]+)$', base)
     if m:
         journal_num, year, suffix = m.groups()
         if journal_num.startswith('41'):
