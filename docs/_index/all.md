@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 638 篇 · 2026-11-12
+> 共 639 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -123,6 +123,7 @@
 | 架构规范 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | 架构规范 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | 架构规范 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](../architecture/CodeRAG-0.85-origin.md) |
+| 架构规范 | P0.4d 100k 文件树：过滤收益校准 | --- | [CodeRAG-100k-filter-calibration.md](../architecture/CodeRAG-100k-filter-calibration.md) |
 | 架构规范 | P0.4b 文件级 1M：阻塞记录 | --- | [CodeRAG-1M-filetree-blocker.md](../architecture/CodeRAG-1M-filetree-blocker.md) |
 | 架构规范 | P0.4b 1M 文件树：完成但性能不合格 | --- | [CodeRAG-1M-filetree.md](../architecture/CodeRAG-1M-filetree.md) |
 | 架构规范 | CodeRAG 1M units Zoekt 压测 | --- | [CodeRAG-1M-pilot.md](../architecture/CodeRAG-1M-pilot.md) |
