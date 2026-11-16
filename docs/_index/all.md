@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 645 篇 · 2026-11-12
+> 共 646 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -146,6 +146,7 @@
 | 测试报告 | CodeRAG 行业评测标准对照 | --- | [CodeRAG-benchmark-standards.md](../architecture/CodeRAG-benchmark-standards.md) |
 | 架构规范 | CodeRAG 工程计划表 v2 | --- | [CodeRAG-engineering-plan-v2.md](../architecture/CodeRAG-engineering-plan-v2.md) |
 | 架构规范 | CodeRAG 工程计划表 | --- | [CodeRAG-engineering-plan.md](../architecture/CodeRAG-engineering-plan.md) |
+| 架构规范 | CodeRAG 版本与环境能力审计 | --- | [CodeRAG-environment-capabilities.md](../architecture/CodeRAG-environment-capabilities.md) |
 | 测试报告 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
 | 架构规范 | CodeRAG 项目总结报告 | --- | [CodeRAG-final-report.md](../architecture/CodeRAG-final-report.md) |
 | 架构规范 | CodeRAG：大厂/开源是否微调检索模型 | --- | [CodeRAG-finetune-survey.md](../architecture/CodeRAG-finetune-survey.md) |

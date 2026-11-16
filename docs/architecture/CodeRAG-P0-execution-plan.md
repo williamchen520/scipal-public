@@ -231,3 +231,26 @@ status: PASS
 
 不是空集 SKIP。  
 输出：`eval/code_rag_stack/per_library_20_gate.json`
+
+## 14. 1M 过滤复测
+
+```text
+broad P50 4234ms
+lang:python P50 3101ms
+file:src/ P50 1240ms
+```
+
+过滤有效，但仍 >1s；1M 文件树不生产就绪。
+
+## 15. 版本/环境能力（待排期）
+
+```text
+E0 采集 Python/R/NF manifest
+E1 search/answer 带 version/ref
+E2 Python 沙箱 pytest
+E3 R renv 沙箱
+E4 Nextflow 容器
+E5 多版本矩阵
+```
+
+现在只做 E0/E1；执行沙箱等真正生成代码再上。
