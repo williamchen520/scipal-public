@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.impact_analysis import affected, build_graph, route_candidates
+from scripts.impact_analysis import affected, build_graph, contract_surfaces, domain_for_path, route_candidates
 
 
 class ImpactAnalysisTest(unittest.TestCase):
@@ -23,6 +23,18 @@ class ImpactAnalysisTest(unittest.TestCase):
             self.assertIn("services.a", impacted)
             self.assertIn("routes.r", impacted)
             self.assertIn("tests.test_r", impacted)
+
+    def test_domain_and_contract(self):
+        domains = [
+            {"id": "platform", "paths": ["services/tenancy"]},
+            {"id": "literature", "paths": ["services/papers"]},
+        ]
+        self.assertEqual(domain_for_path("services/tenancy/pg_service.py", domains), "platform")
+        self.assertEqual(domain_for_path("services/papers/x.py", domains), "literature")
+        self.assertEqual(domain_for_path("docs/x.md", domains), "")
+        self.assertEqual(contract_surfaces(["ARCHITECTURE.json"]), ["api"])
+        self.assertEqual(contract_surfaces(["docs/architecture/domains.json"]), ["domain"])
+        self.assertEqual(contract_surfaces(["deploy/sql/001.sql"]), ["schema"])
 
     def test_route_candidates(self):
         with tempfile.TemporaryDirectory() as tmp:
