@@ -12,12 +12,15 @@ import json
 import os
 import statistics
 import subprocess
+import sys
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 def percentile(values: list[float], p: float) -> float | None:
@@ -109,6 +112,8 @@ def main() -> int:
     parser.add_argument("--since-days", type=int, default=30)
     parser.add_argument("--test-duration", type=float, default=None)
     parser.add_argument("--sample-size", type=int, default=30)
+    parser.add_argument("--test-duration-file", default="")
+    parser.add_argument("--events", default="logs/deploy-events.jsonl")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     since = datetime.now(timezone.utc) - timedelta(days=args.since_days)
@@ -121,11 +126,23 @@ def main() -> int:
     else:
         result["github"] = None
         result["note"] = "GH_TOKEN/GITHUB_TOKEN missing; PR metrics not collected"
-    result["test_duration_seconds"] = args.test_duration
-    if args.test_duration is None:
-        result["test_duration_note"] = "pass --test-duration or measure in CI; not inferred"
-    result["rollback_time_hours"] = None
-    result["rollback_note"] = "no deploy/incident telemetry; not inferred"
+    duration = args.test_duration
+    duration_source = "argument" if duration is not None else None
+    if duration is None and args.test_duration_file:
+        duration_path = Path(args.test_duration_file)
+        if duration_path.exists():
+            payload = json.loads(duration_path.read_text(encoding="utf-8"))
+            duration = payload.get("duration_seconds")
+            duration_source = str(duration_path)
+    result["test_duration_seconds"] = duration
+    result["test_duration_source"] = duration_source
+    if duration is None:
+        result["test_duration_note"] = "run scripts/run_tests.py and pass --test-duration-file; not inferred"
+    from scripts.deploy_events import read_events, rollback_metrics
+    rollback = rollback_metrics(read_events(Path(args.events)))
+    result["rollback"] = rollback
+    result["rollback_time_hours"] = rollback["median_rollback_hours"]
+    result["rollback_note"] = rollback["note"]
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
@@ -135,8 +152,8 @@ def main() -> int:
                 print(f"{key}={value}")
         else:
             print(result.get("note"))
-        print(f"test_duration_seconds={args.test_duration}")
-        print("rollback_time_hours=unknown")
+        print(f"test_duration_seconds={duration}")
+        print(f"rollback_time_hours={result['rollback_time_hours']}")
     return 0
 
 

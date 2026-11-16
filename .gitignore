@@ -94,3 +94,5 @@ tests/backups/
 deploy/.env.staging
 
 .worktrees/
+
+logs/deploy-events.jsonl
