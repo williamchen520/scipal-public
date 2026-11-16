@@ -139,24 +139,33 @@ paradedb   healthy @5435
 zoekt      up
 ```
 
-未通过：
+已修复：
 
 ```text
-tenancy bootstrap: excluded.role 列错误
-staging 登录/业务 smoke 未验证
+auth.memberships 用 role_id（public 是 role）
+bootstrap 的 ON CONFLICT 误写成 role
+-> 改为 role_id=EXCLUDED.role_id
 ```
 
-结论：
+复测：
 
 ```text
-staging 可独立启动
-schema parity 仍需修
+auth.users=1
+auth.workspaces=1
+auth.memberships=1
+app healthy @5002
+```
+
+仍未验证：
+
+```text
+staging 登录 / 业务 smoke
 ```
 
 ## 8. 当前状态
 
 ```text
 D1.1 独立库        完成（本地）
-D1.2 apply 自动化  待开始
-D1.3 staging smoke 待开始
+D1.2 apply 自动化  部分（lock/check）
+D1.3 staging smoke 待登录验证
 ```
