@@ -3064,7 +3064,7 @@
   ],
   "docs": {
     "final_report": "docs/PG-only迁移总报告-2026-11-08.md",
-    "architecture": "docs/架构与路由图.md",
+    "architecture": "ARCHITECTURE.md",
     "modules": "docs/开发-模块手册.md",
     "smoke_plan": "docs/全站端点分层烟测计划.md",
     "migration_memo": "docs/PG-only架构迁移备忘录.md"
