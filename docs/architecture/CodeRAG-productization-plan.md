@@ -217,3 +217,20 @@ symbol_hit@1 = null
 ```
 
 当前导出 0 条（测试数据已清理）。
+
+## 14. P0.4b 文件级 1M 结果
+
+```text
+248,921 files / 1M functions / 2,366MB
+index 322.2s / 9 shards / 2,347MB
+P50 1,507.5ms / P95 6,149.6ms
+```
+
+结论：
+
+```text
+布局完成
+性能不合格
+```
+
+详见 `CodeRAG-1M-filetree.md`。
