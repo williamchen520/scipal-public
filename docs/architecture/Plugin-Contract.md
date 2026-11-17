@@ -204,3 +204,7 @@ arch-guard
 ```
 
 这样“可卸载”不是口头承诺，而是 CI 检查。
+
+---
+
+作者指南：[Plugin-Authoring.md](Plugin-Authoring.md)

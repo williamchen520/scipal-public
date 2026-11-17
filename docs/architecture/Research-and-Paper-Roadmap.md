@@ -73,9 +73,9 @@ BO 插件只是“可选工具”，不是默认链路
 
 | ID | 事项 | 状态 | 依赖 | 产出 |
 |---|---|---|---|---|
-| W3.1 | 双层 MCP 图 | DONE | 无 | 北向/南向/内部 SDK 图 |
-| W3.2 | 插件隔离实验 | DONE | data_sandbox | 启用/禁用/删除 |
-| W3.3 | 外部插件模板 | NEXT | 无 | plugin template |
+| W3.1 | 双层 MCP 图 | NEXT | 无 | 北向/南向/内部 SDK 图 |
+| W3.2 | 插件隔离实验 | NEXT | data_sandbox | 启用/禁用/删除 |
+| W3.3 | 外部插件模板 | DONE | 无 | scripts/new_plugin.py + 指南 |
 | W3.4 | 平台对照实验 | BLOCKED | W3.2 | MCP vs in-process |
 | W3.5 | 预印本初稿 | BLOCKED | W3.4 | arXiv draft |
 
@@ -91,7 +91,7 @@ BO 插件只是“可选工具”，不是默认链路
 
 | ID | 事项 | 状态 | 依赖 | 产出 |
 |---|---|---|---|---|
-| W4.1 | 代码任务 benchmark | NEXT | 无 | patch/test 任务集 |
+| W4.1 | 代码任务 benchmark | PARTIAL | 无 | 设计完成，任务集未建 |
 | W4.2 | proposal→apply→sandbox 指标 | NEXT | 已有链路 | 成功率/安全/失败类型 |
 | W4.3 | 失败分类 | NEXT | W4.2 | 错误 taxonomy |
 | W4.4 | 预印本初稿 | BLOCKED | W4.2/W4.3 | arXiv draft |
