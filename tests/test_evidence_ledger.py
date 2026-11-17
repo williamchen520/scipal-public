@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from services.audit.evidence_ledger import build_ledger, validate_ledger
+from services.audit.evidence_ledger import build_ledger, claims_from_claim_audit, validate_ledger
 
 
 class EvidenceLedgerTest(unittest.TestCase):
@@ -44,3 +44,10 @@ class EvidenceLedgerTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ClaimAuditMapTest(unittest.TestCase):
+    def test_marker_to_sentence(self):
+        evidence = [{"sentence_id": "s1"}, {"sentence_id": "s2"}]
+        claims = claims_from_claim_audit({"claims": [{"claim": "c", "citations": ["[P2]"]}]}, evidence)
+        self.assertEqual(claims[0]["cited_sentence_ids"], ["s2"])

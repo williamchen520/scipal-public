@@ -518,6 +518,34 @@ class QAService:
                 source="qa",
             )
 
+        if os.environ.get("SCIPAL_EVIDENCE_LEDGER", "").strip().lower() in {"1", "true", "yes", "on"}:
+            from services.audit.evidence_ledger import build_ledger, claims_from_claim_audit
+
+            paragraphs = retrieval_result.get("paragraphs") or []
+            evidence = [
+                {
+                    "sentence_id": item.get("sentence_id") or item.get("para_id") or "",
+                    "paper_id": item.get("paper_id") or "",
+                    "para_id": item.get("para_id") or "",
+                    "title": item.get("paper_title") or item.get("title") or "",
+                    "section": item.get("section_l1") or item.get("section") or "",
+                    "page": item.get("page"),
+                    "text": item.get("text") or "",
+                    "retrieval_score": item.get("retrieval_score", item.get("score")),
+                    "rerank_score": item.get("rerank_score"),
+                    "rank": item.get("rank"),
+                }
+                for item in paragraphs
+            ]
+            result["ledger"] = build_ledger(
+                query=question,
+                answer=answer,
+                evidence=evidence,
+                claims=claims_from_claim_audit(result.get("claim_audit"), evidence),
+                corpus_snapshot_id=os.environ.get("SCIPAL_CORPUS_SNAPSHOT_ID", ""),
+                config_id=os.environ.get("SCIPAL_RETRIEVAL_CONFIG_ID", ""),
+            )
+
         if include_diagnostics:
             result["diagnostics"] = retrieval_result.get("diagnostics", {})
 
