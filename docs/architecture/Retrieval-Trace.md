@@ -238,3 +238,37 @@ held_out 只有 20 题
 决定是否在独立 PR 中把该后置参数写入基座
 不做自动热更新
 ```
+
+## 10. Held-out 误差审阅（2026-11-17）
+
+20 题：
+
+```text
+改善 8
+不变 11
+变差 1
+```
+
+变差样例：
+
+```text
+Which serum panel was used for the first sample panel?
+gold rank: baseline 3 -> fixed 5
+gold lexical_score = 0.0
+```
+
+原因：
+
+```text
+lexical boost 抬高了有词面匹配但非 gold 的候选
+后置融合不是普遍安全
+```
+
+判断：
+
+```text
+λ=0.1/μ=0 是候选，不是默认值
+需要人工复核错误样例和领域分层
+```
+
+不接基座。
