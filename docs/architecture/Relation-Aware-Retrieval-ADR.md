@@ -253,3 +253,66 @@ co-citation/bibliographic coupling 对“最后一篇引用”不敏感
 ```
 
 在任何一项有正结果前，保持 scripts-only。
+
+## 9. 作为基座搜索的微调参数（实验）
+
+不替换基座排序，只做有界先验：
+
+```text
+final = base_norm + min(
+    max_boost,
+    lambda * coverage * recency * stratum * relation_norm
+)
+```
+
+门控：
+
+```text
+coverage  = min(1, citation_count / min_citations)
+recency   = 0 if age_days < min_age_days else 1
+stratum   = 领域/子领域密度权重，默认 1
+max_boost = 0.10，防止关系信号反客为主
+```
+
+默认：
+
+```text
+lambda = 0.05
+min_citations = 3
+min_age_days = 180
+```
+
+为什么不是全局 lambda：
+
+```text
+新论文引用少 -> coverage/recency 直接归零
+领域集中 -> stratum 降低
+领域分散 -> 关系信号更稀疏，不能给高权重
+```
+
+评测：
+
+```text
+base retrieval gold
+lambda grid
+按 age bucket / field density 分层
+看 nDCG@10 / Recall@10 是否真的提升
+```
+
+代码：
+
+```text
+scripts/relation_prior.py
+tests/test_relation_prior.py
+```
+
+边界：
+
+```text
+仍在 scripts/
+不接 core 搜索
+不注册 API
+不改 schema
+```
+
+没有真实分层评测结果前，lambda 只能叫“实验参数”，不能叫“已验证参数”。
