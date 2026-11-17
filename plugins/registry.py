@@ -21,16 +21,22 @@ def discover(root: Path = DEFAULT_DIR) -> dict[str, PluginManifest]:
     return manifests
 
 
-def enabled_plugins() -> set[str]:
-    raw = os.environ.get("SCIPAL_PLUGINS", "")
+def enabled_plugins() -> set[str] | None:
+    raw = os.environ.get("SCIPAL_PLUGINS")
+    if raw is None:
+        return None
+    if raw.strip().lower() in {"", "none", "off", "0"}:
+        return set()
     return {item.strip() for item in raw.split(",") if item.strip()}
 
 
 def load_enabled(app: Any, *, root: Path = DEFAULT_DIR, enabled: set[str] | None = None) -> list[str]:
     requested = enabled if enabled is not None else enabled_plugins()
+    manifests = discover(root)
+    if requested is None:
+        requested = {plugin_id for plugin_id, manifest in manifests.items() if manifest.enabled}
     if not requested:
         return []
-    manifests = discover(root)
     missing = sorted(requested - set(manifests))
     if missing:
         raise PluginError(f"enabled plugins not found: {', '.join(missing)}")

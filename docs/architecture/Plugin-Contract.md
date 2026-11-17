@@ -1,7 +1,7 @@
 # 插件契约（最小版）
 
 > 日期：2026-11-17  
-> 状态：SDK v1，默认不加载插件  
+> 状态：SDK v1，data_sandbox 已迁入；manifest enabled=true 的插件默认加载  
 > 实现：`plugins/sdk.py` / `plugins/registry.py`
 
 ---
@@ -37,6 +37,7 @@ id = "data_sandbox"
 version = "0.1.0"
 core_api = "1"
 entrypoint = "plugins.data_sandbox.plugin:register"
+enabled = true
 description = "local data profile/aggregate/cloud gate"
 ```
 
@@ -80,8 +81,8 @@ None       -> 插件自己处理注册
 ## 5. 生命周期
 
 ```text
-启用   SCIPAL_PLUGINS=data_sandbox
-禁用   从 SCIPAL_PLUGINS 移除
+启用   manifest enabled=true，或 SCIPAL_PLUGINS 显式包含
+禁用   SCIPAL_PLUGINS=none；或从列表移除
 卸载   删除 plugins/<id> + 重启
 ```
 
@@ -135,35 +136,28 @@ manifest 校验
 
 ---
 
-## 8. 第一个真实验证
+## 8. 第一个真实验证：data_sandbox
 
-候选：
+已完成：
 
 ```text
-data_sandbox
+plugins/data_sandbox/
+  plugin.toml
+  plugin.py
+  routes.py
+  audit.py / policy.py / session.py / store.py
 ```
 
-原因：
+已验证：
 
 ```text
-已有独立 services/data_sandbox
-路由集中在 routes/data.py
-无跨领域深依赖
+默认加载 -> /api/data 可用，304 routes
+SCIPAL_PLUGINS=none -> 274 routes，/api/data 不在 url_map
+api_server 不再 import routes.data
 ```
 
-步骤：
+删除目录后的启动验证：
 
 ```text
-1. 移入 plugins/data_sandbox
-2. 保留 /api/data 路由与响应
-3. 从 api_server 移除直接注册
-4. 开启/禁用各测一次
-5. 删除目录后核心启动
-```
-
-在完成这一步之前：
-
-```text
-不宣称“已插件化 data”
-只说“SDK 可加载插件”
+见 PR 记录；核心不依赖插件实现
 ```
