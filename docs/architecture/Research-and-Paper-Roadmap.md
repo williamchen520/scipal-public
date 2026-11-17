@@ -42,7 +42,7 @@ post-rerank λ=0.1             CANDIDATE，未接基座
 | W1.1 | BO 独立插件契约 | DONE | 本文档 | plugin.toml + 纯 BO 服务 + 测试 |
 | W1.2 | BO 插件默认关闭 | DONE | W1.1 | 不加载时核心仍启动 |
 | W1.3 | BO 建议/观测审计 | DONE | W1.2 | 每次 suggest/observe 有记录 |
-| W1.4 | 离线小实验 | BLOCKED | dev≥100 | 只跑 2–3 个连续参数 |
+| W1.4 | 离线小实验 | BLOCKED | dev≥100 | 比较 review_burden / miss rate，不只看 recall |
 | W1.5 | 检索线冻结 | GATE | W1.3 | 不再改检索排序/参数 |
 
 规则：
@@ -59,7 +59,7 @@ BO 插件只是“可选工具”，不是默认链路
 | W2.1 | 固定研究问题 | DONE | 无 | audit-first vs recall-only |
 | W2.2 | S1 / gold 整理 | DONE | 无 | 50 题 + 分层 |
 | W2.3 | 负结果整理 | DONE | 无 | 关系图谱/曝光偏差/锚点缺失 |
-| W2.4 | 对照实验 | PARTIAL | W2.2 | E1 done；E2 anchor 标注 blocked |
+| W2.4 | 证据账本对照 | NEXT | W2.2 | E1 done；E2 改为账本分析，不做 anchor 标注 |
 | W2.5 | 预印本初稿 | BLOCKED | W2.3/W2.4 | arXiv draft |
 
 主张边界：

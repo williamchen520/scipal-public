@@ -285,77 +285,60 @@ high recall 阈值 0.8 是探索性设定
 facet coverage 等于答案正确
 ```
 
-## 12. E2 分析入口（待标注）
+## 12. E2 撤销：不再做领域/锚点标注（2026-11-18）
 
-先填：
+E2 的原始设计依赖人工 `anchor_type`。该设计撤销。
 
-```text
-artifacts/s1-failure-taxonomy.csv
-  anchor_type:
-    entity / paper / measurement / method / overview
-```
-
-再运行：
-
-```bash
-python scripts/analyze_anchor_split.py --json
-```
-
-行为：
+原因：
 
 ```text
-未标完 -> ready=false, 返回 1
-有非法值 -> invalid, 返回 1
-标完 -> 按 anchor_type 输出
-  n / baseline_ndcg / fixed_ndcg / delta_ndcg
+20 题可标，200/2000 题不可维护
+anchor 本身不稳定
+overview 题没有唯一锚点
+标注不产生审计能力
+生产系统不能依赖人工 taxonomy
 ```
 
-注意：
+因此：
 
 ```text
-脚本不会自动生成 anchor_type
-也不判断语义
+不再要求 query_type
+不再要求 anchor_type
+不再要求 failure_type
+不再做 anchored vs overview 人工分层
 ```
 
-## 13. E2 AI 预标注结果（2026-11-17，待人工复核）
+之前所有 `ai_prelabel` 数值作废，不作为论文结果。
 
-标注来源：
+### 替代方案
+
+用**答案级证据账本**：
 
 ```text
-anchor_type_source = ai_prelabel
-不是人工 gold
+query
+retrieved sentences
+paper / section / page
+retrieval_score / rerank_score / rank
+cited by LLM
+claim -> citation
+review_priority
 ```
 
-分组：
+详见：
+
+[Audit-Review-Plan.md](../architecture/Audit-Review-Plan.md)
+
+新的 E2 改为：
 
 ```text
-entity       6  base 0.6667  fixed 0.7500  delta +0.0833
-measurement  5  base 0.4864  fixed 0.4702  delta -0.0162
-method       5  base 0.5928  fixed 0.7352  delta +0.1423
-overview     4  base 0.5744  fixed 0.7654  delta +0.1910
+RQ2：账本字段能否自动暴露高 recall 下的失败
+按 facet_status / provenance / claim_status / verification 分组
+不按领域或 anchor 分组
 ```
 
-观察：
+状态：
 
 ```text
-measurement 组 λ 为负
-method / overview 组为正
+E2 = replaced by evidence-ledger analysis
+not run yet
 ```
-
-但不能写：
-
-```text
-λ 对 method/overview 有效
-λ 伤害 measurement
-```
-
-因为：
-
-```text
-每组只有 4–6 例
-anchor 是 AI 预标注
-held_out 只 20 题
-没有第二标注者
-```
-
-状态：`EXPLORATORY`，等人工复核。
