@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from typing import Any, Dict
 
-from services.data_sandbox import policy
+from plugins.data_sandbox import policy
 
 
 def open_session(data_class: str) -> Dict[str, Any]:

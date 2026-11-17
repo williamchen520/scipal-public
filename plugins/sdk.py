@@ -24,6 +24,7 @@ class PluginManifest:
     core_api: str
     entrypoint: str
     description: str = ""
+    enabled: bool = False
     directory: Path | None = None
 
 
@@ -54,6 +55,7 @@ def load_manifest(path: Path) -> PluginManifest:
         core_api=core_api,
         entrypoint=entrypoint,
         description=str(data.get("description") or ""),
+        enabled=bool(data.get("enabled", False)),
         directory=path.parent,
     )
 

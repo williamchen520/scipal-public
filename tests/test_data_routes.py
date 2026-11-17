@@ -10,7 +10,7 @@ from pathlib import Path
 
 from flask import Flask
 
-from routes.data import build_data_blueprint
+from plugins.data_sandbox.routes import build_data_blueprint
 
 
 @unittest.skipUnless(os.environ.get("SCIPAL_PG_DSN"), "data routes require PostgreSQL sandbox")
