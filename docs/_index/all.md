@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 677 篇 · 2026-11-12
+> 共 678 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -189,6 +189,7 @@
 | 架构规范 | Development Model v2 — Advanced（团队版备份） | --- | [Development-Model-v2-Advanced.md](../architecture/Development-Model-v2-Advanced.md) |
 | 架构规范 | Development Model v2 | --- | [Development-Model-v2.md](../architecture/Development-Model-v2.md) |
 | 测试报告 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
+| 架构规范 | 证据账本 Schema v1 | --- | [Evidence-Ledger-Schema.md](../architecture/Evidence-Ledger-Schema.md) |
 | 架构规范 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](../architecture/Large-File-Split-Analysis.md) |
 | 安全复盘 | 插件作者指南（外部） | --- | [Plugin-Authoring.md](../architecture/Plugin-Authoring.md) |
 | 架构规范 | 插件契约（最小版） | --- | [Plugin-Contract.md](../architecture/Plugin-Contract.md) |
