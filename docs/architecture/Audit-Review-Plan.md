@@ -1,0 +1,218 @@
+# 审计复核回路计划书
+
+> 日期：2026-11-18  
+> 状态：计划，不写代码  
+> 目的：用“答案级证据账本”替代领域/锚点人工分类
+
+---
+
+## 1. 核心模型
+
+```text
+问题
+  -> 召回句子集合
+  -> 每句的来源、文章、页码、得分
+  -> 大模型实际引用了哪些句子
+  -> 证据账本
+  -> 人类按账本审核/修改
+```
+
+不是：
+
+```text
+先判断 query 属于哪个领域/锚点
+再决定怎么审
+```
+
+---
+
+## 2. 账本字段
+
+每条答案必须能展开：
+
+| 字段 | 含义 |
+|---|---|
+| `query` | 用户问题 |
+| `answer_id` | 本次回答 |
+| `claim` | 回答中的一条陈述 |
+| `cited_sentence_ids` | 该 claim 实际引用的句子 |
+| `retrieved_sentence_ids` | 本次召回的全部句子 |
+| `sentence_text` | 句子原文 |
+| `paper_id / title` | 出处 |
+| `section / page / bbox` | 定位 |
+| `retrieval_score` | 召回得分 |
+| `rerank_score` | 重排得分 |
+| `rank` | 最终排名 |
+| `cited` | 是否被大模型引用 |
+| `support_status` | 引用/验证状态 |
+| `review_priority` | 人工优先看哪条 |
+
+---
+
+## 3. 人类看到什么
+
+默认按**可疑程度**排序，而不是按领域分类：
+
+```text
+高优先：
+  高召回得分但未被引用
+  被引用但得分很低
+  claim 没有 citation
+  citation 指向不存在的句子
+  facet 缺失
+  provenance 不完整
+
+普通：
+  已引用且得分中高
+  claim 有 citation
+  来源完整
+```
+
+人类动作：
+
+```text
+accept        接受
+add_evidence  补证据
+remove_claim  删除无证据 claim
+flag_missing  标记可能漏召回
+rerun         要求重新检索
+```
+
+每个动作写入审计日志。
+
+---
+
+## 4. 评级
+
+不是给整个 query 一个“召回率等级”，而是给**每条证据**一个状态：
+
+```text
+supported      被引用 + 验证通过
+weak           被引用 + 验证失败/低分
+uncited_high   高分但未被引用
+uncited_low    低分且未被引用
+missing        应有但没有
+```
+
+聚合只用于监控：
+
+```text
+audit_coverage
+review_burden
+missed_evidence_rate
+human_correction_rate
+claim_support_rate
+```
+
+---
+
+## 5. BO 的位置
+
+BO 只做一件事：
+
+```text
+在固定审计覆盖下，减少需要人工复核的条目
+```
+
+不是：
+
+```text
+提高 recall -> 取消审计
+```
+
+评估 BO 时看：
+
+```text
+recall 是否上升
+review_burden 是否下降
+missed_evidence_rate 是否不上升
+claim_support_rate 是否不下降
+```
+
+BO 仍然：
+
+```text
+独立插件
+默认关闭
+只读实验
+不自动上线
+```
+
+---
+
+## 6. 与 P2 论文的关系
+
+P2 不再需要：
+
+```text
+domain 标注
+anchor_type 标注
+query_type 人工分类
+```
+
+P2 的主线：
+
+```text
+RQ1 高 recall 时，账本是否仍暴露问题
+RQ2 账本字段能否让人快速定位错误
+RQ3 BO 是否在保持审计覆盖的同时降低 review burden
+```
+
+---
+
+## 7. 实施阶段
+
+### P0 计划与 schema
+
+```text
+[ ] 账本 schema
+[ ] review_priority 规则
+[ ] 人类动作定义
+```
+
+### P1 账本生成
+
+```text
+[ ] 从 evidence bundle 生成账本
+[ ] claim -> citation -> sentence 连接
+[ ] 缺失/未知 citation 标记
+```
+
+### P2 审核界面
+
+```text
+[ ] 按 review_priority 排序
+[ ] 展开句子/文章/得分
+[ ] accept / add_evidence / remove_claim
+[ ] 审计日志
+```
+
+### P3 BO 离线实验
+
+```text
+[ ] 固定审计覆盖
+[ ] 比较 review_burden
+[ ] 不自动接基座
+```
+
+---
+
+## 8. 不做
+
+```text
+不做领域标注
+不做 anchor_type 标注
+不做 query_type 人工分层
+不因为 recall 高就跳过账本
+不让 BO 改审计字段
+```
+
+---
+
+## 9. 一句话
+
+```text
+审计不是“给问题分类”
+审计是“把每条证据和每条 claim 摊开给人看”
+BO 只是让摊开的东西少一点，不是把账本合上
+```
