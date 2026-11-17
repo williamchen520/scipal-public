@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 674 篇 · 2026-11-12
+> 共 676 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -189,6 +189,7 @@
 | 架构规范 | Development Model v2 | --- | [Development-Model-v2.md](../architecture/Development-Model-v2.md) |
 | 测试报告 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
 | 架构规范 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](../architecture/Large-File-Split-Analysis.md) |
+| 安全复盘 | 插件作者指南（外部） | --- | [Plugin-Authoring.md](../architecture/Plugin-Authoring.md) |
 | 架构规范 | 插件契约（最小版） | --- | [Plugin-Contract.md](../architecture/Plugin-Contract.md) |
 | 测试报告 | 关系感知检索 ADR | --- | [Relation-Aware-Retrieval-ADR.md](../architecture/Relation-Aware-Retrieval-ADR.md) |
 | 架构规范 | 研究与论文路线图 | --- | [Research-and-Paper-Roadmap.md](../architecture/Research-and-Paper-Roadmap.md) |
@@ -307,6 +308,7 @@
 | 架构规范 | 负结果索引 | --- | [Negative-Results-Index.md](../papers/Negative-Results-Index.md) |
 | 阶段计划 | P1 论文工作底稿：可审计科研 Agent 平台 | --- | [P1-Platform-MCP-SDK.md](../papers/P1-Platform-MCP-SDK.md) |
 | 测试报告 | P2 论文工作底稿：Audit-First Scientific Retrieval | --- | [P2-Audit-First-Retrieval.md](../papers/P2-Audit-First-Retrieval.md) |
+| 测试报告 | P3 论文工作底稿：CodeRAG 证据约束代码实现 | --- | [P3-CodeRAG-Benchmark.md](../papers/P3-CodeRAG-Benchmark.md) |
 | 阶段计划 | 方案表：在线命中自动本地化（双轨制） | --- | [D-online-dual-track.md](../plans/search/D-online-dual-track.md) |
 | 阶段计划 | S1 方案表：召回基线评测 | --- | [S1-recall-baseline.md](../plans/search/S1-recall-baseline.md) |
 | 阶段计划 | S2 召回改进方案 | --- | [S2-retrieval-recall.md](../plans/search/S2-retrieval-recall.md) |

@@ -1,6 +1,6 @@
 # SciPal 文档索引
 
-> 更新：2026-11-16 · 共 674 篇 Markdown  
+> 更新：2026-11-16 · 共 676 篇 Markdown  
 > 分类是索引视图，不移动原文件；原路径与既有链接保持不变。
 
 ## 五大分类
@@ -9,8 +9,8 @@
 |---|---:|---|
 | 架构规范 | 302 | [architecture/README.md](architecture/README.md) |
 | 阶段计划 | 181 | [plans/README.md](plans/README.md) |
-| 安全复盘 | 41 | [security/README.md](security/README.md) |
-| 测试报告 | 68 | [testing/README.md](testing/README.md) |
+| 安全复盘 | 42 | [security/README.md](security/README.md) |
+| 测试报告 | 69 | [testing/README.md](testing/README.md) |
 | 废弃历史 | 82 | [legacy/README.md](legacy/README.md) |
 
 完整清单：[_index/all.md](_index/all.md)

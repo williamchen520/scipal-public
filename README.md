@@ -510,6 +510,7 @@ CodeRAG：
 | [Solo Lite 执行手册](docs/architecture/Solo-Lite-Execution-Guide.md) | 每天照着做的步骤 |
 | [生产代码预算](docs/architecture/Code-Budget-ADR.md) | 150k 上限/口径/门禁 |
 | [插件契约](docs/architecture/Plugin-Contract.md) | manifest/生命周期/卸载 |
+| [插件作者指南](docs/architecture/Plugin-Authoring.md) | 脚手架/边界/测试 |
 | [引用完整性插件](docs/architecture/Citation-Integrity-Plugin.md) | DOI/PMID/撤稿核验 |
 | [SciNet-lite Pilot](docs/architecture/SciNet-Lite-Pilot.md) | citation context 抽取 |
 | [关系感知检索 ADR](docs/architecture/Relation-Aware-Retrieval-ADR.md) | RRF/链接预测/不做情感 accuracy |
