@@ -412,3 +412,19 @@ UI 只读 + 人工标记
 不能改审计原因
 不能删除事件
 ```
+
+## 14. 审计 UI 实测（2026-11-17）
+
+```text
+/audit.html contains audit-queue
+GET /api/audit/queue -> 1 event
+POST /api/audit/queue/<id> reviewed -> 200
+GET again -> status=reviewed
+```
+
+结论：
+
+```text
+审计队列 UI/API 可用
+人工标记可回写
+```
