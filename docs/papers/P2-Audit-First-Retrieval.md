@@ -285,77 +285,95 @@ high recall 阈值 0.8 是探索性设定
 facet coverage 等于答案正确
 ```
 
-## 12. E2 分析入口（待标注）
+## 12. E2 标注流程修正（2026-11-18）
 
-先填：
+之前把 `anchor_type` 填在 `artifacts/s1-failure-taxonomy.csv` 里是错的：
 
 ```text
-artifacts/s1-failure-taxonomy.csv
-  anchor_type:
-    entity / paper / measurement / method / overview
+这张表带 baseline/fixed/delta/gold rank
+标注者会看到实验结果
+产生锚定偏差
 ```
 
-再运行：
+更严重的是：
+
+```text
+同一 20 行既定义 anchor 分组，又评估 λ
+属于循环
+```
+
+所以撤回之前所有 `ai_prelabel` 数值，不作为 E2 结果。
+
+### 正确流程
+
+盲标表：
+
+```text
+eval/annotations/s1_anchor_sheet.csv
+  question_id
+  question
+  anchor_type
+  anchor_type_source
+  annotator
+  notes
+```
+
+只含问题，不含任何指标。
+
+生成：
 
 ```bash
-python scripts/analyze_anchor_split.py --json
+python scripts/make_anchor_sheet.py
+```
+
+标注：
+
+```text
+1. 不打开 failure taxonomy / trace / 指标
+2. 只按问题语义填 anchor_type
+3. anchor_type_source 填 human
+4. annotator 填标识
+5. 冻结表，不再改
+```
+
+分析：
+
+```bash
+python scripts/analyze_anchor_split.py \
+  --metrics artifacts/s1-failure-taxonomy.csv \
+  --labels eval/annotations/s1_anchor_sheet.csv \
+  --require-human
 ```
 
 行为：
 
 ```text
 未标完 -> ready=false, 返回 1
+非 human -> ready=false, 返回 1
 有非法值 -> invalid, 返回 1
 标完 -> 按 anchor_type 输出
-  n / baseline_ndcg / fixed_ndcg / delta_ndcg
 ```
 
-注意：
+当前：
 
 ```text
-脚本不会自动生成 anchor_type
-也不判断语义
+50 行盲标表已生成，全部空白
+failure taxonomy 的 anchor 字段已清空
+E2 没有可用结果
 ```
 
-## 13. E2 AI 预标注结果（2026-11-17，待人工复核）
-
-标注来源：
+### 仍需补
 
 ```text
-anchor_type_source = ai_prelabel
-不是人工 gold
+[ ] 人工标 50 行（至少 20 行 held_out 子集）
+[ ] 第二标注者复核子集
+[ ] 计算 agreement
+[ ] 冻结 label 版本
+[ ] 再跑 E2
 ```
 
-分组：
+在此之前，E2 只能写：
 
 ```text
-entity       6  base 0.6667  fixed 0.7500  delta +0.0833
-measurement  5  base 0.4864  fixed 0.4702  delta -0.0162
-method       5  base 0.5928  fixed 0.7352  delta +0.1423
-overview     4  base 0.5744  fixed 0.7654  delta +0.1910
+not run
 ```
-
-观察：
-
-```text
-measurement 组 λ 为负
-method / overview 组为正
-```
-
-但不能写：
-
-```text
-λ 对 method/overview 有效
-λ 伤害 measurement
-```
-
-因为：
-
-```text
-每组只有 4–6 例
-anchor 是 AI 预标注
-held_out 只 20 题
-没有第二标注者
-```
-
-状态：`EXPLORATORY`，等人工复核。
