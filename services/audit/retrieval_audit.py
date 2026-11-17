@@ -43,9 +43,11 @@ def build_audit_record(
     refs = _refs(bundle)
     missing = [
         ref for ref in refs
-        if not ref["paper_id"] or not ref["sentence_id"]
+        if not ref["paper_id"] or not ref["para_id"] or not ref["sentence_id"]
     ]
-    provenance_complete = bool(refs) and not missing and all(ref["paper_id"] and ref["sentence_id"] for ref in refs)
+    provenance_complete = bool(refs) and not missing and all(
+        ref["paper_id"] and ref["para_id"] and ref["sentence_id"] for ref in refs
+    )
     covered_facets = [facet for facet in (facets or []) if facet]
     if not refs:
         status = "empty"
@@ -95,6 +97,6 @@ def validate_audit_record(record: dict[str, Any]) -> list[str]:
     if not record.get("query"):
         errors.append("query is required")
     for index, ref in enumerate(record.get("evidence") or []):
-        if not ref.get("paper_id") or not ref.get("sentence_id"):
-            errors.append(f"evidence[{index}] missing paper_id/sentence_id")
+        if not ref.get("paper_id") or not ref.get("para_id") or not ref.get("sentence_id"):
+            errors.append(f"evidence[{index}] missing paper_id/para_id/sentence_id")
     return errors

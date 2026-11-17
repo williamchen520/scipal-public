@@ -192,3 +192,27 @@ P5  反馈/BO 候选必须通过 audit 硬约束
 审计让系统不能乱说
 优化只能发生在“不破坏证据链”的可行域里
 ```
+
+## 7. P2：默认审计与全量 provenance
+
+```text
+SCIPAL_EVIDENCE_AUDIT=on
+```
+
+行为：
+
+```text
+未传 audit -> 自动带 audit
+audit=false -> 显式关闭
+SCIPAL_EVIDENCE_AUDIT=required -> provenance 不完整返回 503
+```
+
+provenance 最低要求：
+
+```text
+paper_id
+para_id
+sentence_id
+```
+
+page/bbox 可以缺失，但会保留字段。

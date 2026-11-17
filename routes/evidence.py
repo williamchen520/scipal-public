@@ -137,14 +137,24 @@ def build_evidence_blueprint(
                 except Exception as fts_exc:  # noqa: BLE001
                     log.exception("evidence FTS fallback failed")
                     return jsonify({"error": str(fts_exc)[:300]}), 503
-        if str(data.get("audit") or "").strip().lower() in {"1", "true", "yes", "on"}:
-            from services.audit.retrieval_audit import build_audit_record
+        raw_audit = data.get("audit")
+        requested = "" if raw_audit is None else str(raw_audit).strip().lower()
+        audit_mode = os.environ.get("SCIPAL_EVIDENCE_AUDIT", "").strip().lower()
+        enabled = requested in {"1", "true", "yes", "on"} or (
+            requested not in {"0", "false", "no", "off"} and audit_mode in {"1", "true", "yes", "on", "required"}
+        )
+        if enabled:
+            from services.audit.retrieval_audit import build_audit_record, validate_audit_record
 
-            bundle["audit"] = build_audit_record(
+            audit = build_audit_record(
                 query=query,
                 bundle=bundle,
                 config_id=os.environ.get("SCIPAL_RETRIEVAL_CONFIG_ID", ""),
             )
+            errors = validate_audit_record(audit)
+            bundle["audit"] = audit
+            if errors and audit_mode == "required":
+                return jsonify({"error": "audit validation failed", "audit": audit}), 503
         return jsonify(bundle)
 
     @bp.route("/evidence/context", methods=["GET"])
