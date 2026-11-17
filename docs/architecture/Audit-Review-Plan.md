@@ -281,17 +281,17 @@ RQ3 BO 是否在保持审计覆盖的同时降低 review burden
 ### P0 计划与 schema
 
 ```text
-[ ] 账本 schema
-[ ] review_priority 规则
+[x] 账本 schema
+[x] review_priority 规则
 [ ] 人类动作定义
 ```
 
 ### P1 账本生成
 
 ```text
-[ ] 从 evidence bundle 生成账本
-[ ] claim -> citation -> sentence 连接
-[ ] 缺失/未知 citation 标记
+[x] 从 evidence bundle 生成账本（纯 builder）
+[x] claim -> citation -> sentence 连接
+[x] 缺失/未知 citation 标记
 ```
 
 ### P2 审核界面
