@@ -244,3 +244,70 @@ SCIPAL_RETRIEVAL_CONFIG_ID=baseline-v1
 ```
 
 进入 audit.retrieval.config_id。
+
+## 9. P4：claim audit
+
+```text
+services/audit/claim_audit.py
+```
+
+只做结构检查：
+
+```text
+split_claims
+每条 claim 是否有 [P1]/[F2]/[T3] 引用
+unknown_citations（来自 verification）
+verification_ok
+grounding 原样透传
+```
+
+状态：
+
+```text
+covered      所有 claim 有引用
+partial      部分 claim 有引用
+uncovered    没有 claim 有引用
+not_computed 没有可检查的 claim
+```
+
+启用：
+
+```text
+SCIPAL_CLAIM_AUDIT=on
+```
+
+边界：
+
+```text
+不判断证据是否语义支持 claim
+语义检查仍由 grounding / semantic_grounding / LLM grounding 负责
+```
+
+## 10. 真实 QA 审计结果（2026-11-17）
+
+```text
+question: How many neurons does the mouse brain contain?
+answer_len: 2339
+claim_status: covered
+claims: 7
+cited: 7
+citation_coverage: 1.0
+verification_ok: false
+```
+
+解释：
+
+```text
+每条 claim 都有 citation
+不等于 citation 真的支持 claim
+```
+
+所以必须同时看：
+
+```text
+claim_audit.citation_coverage
+claim_audit.verification_ok
+grounding
+```
+
+不能只看 coverage 就宣布“可审计通过”。
