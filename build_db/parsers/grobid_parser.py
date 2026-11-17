@@ -26,7 +26,7 @@ TEI_NS = {
 }
 
 # DOI regex (handles dx.doi.org / doi: / bare 10.xxxx prefixes, spaced-out text)
-_DOI_RE = re.compile(r'10\.\d{4,9}/[^\s;,\]\)\"<>]+', re.IGNORECASE)
+_DOI_RE = re.compile(r'10\.\d{4,9}/[^\s;,\]\"<>]+', re.IGNORECASE)
 
 
 def find_doi_in_text(text: Optional[str]) -> Optional[str]:
