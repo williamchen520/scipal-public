@@ -285,95 +285,60 @@ high recall 阈值 0.8 是探索性设定
 facet coverage 等于答案正确
 ```
 
-## 12. E2 标注流程修正（2026-11-18）
+## 12. E2 撤销：不再做领域/锚点标注（2026-11-18）
 
-之前把 `anchor_type` 填在 `artifacts/s1-failure-taxonomy.csv` 里是错的：
+E2 的原始设计依赖人工 `anchor_type`。该设计撤销。
 
-```text
-这张表带 baseline/fixed/delta/gold rank
-标注者会看到实验结果
-产生锚定偏差
-```
-
-更严重的是：
+原因：
 
 ```text
-同一 20 行既定义 anchor 分组，又评估 λ
-属于循环
+20 题可标，200/2000 题不可维护
+anchor 本身不稳定
+overview 题没有唯一锚点
+标注不产生审计能力
+生产系统不能依赖人工 taxonomy
 ```
 
-所以撤回之前所有 `ai_prelabel` 数值，不作为 E2 结果。
-
-### 正确流程
-
-盲标表：
+因此：
 
 ```text
-eval/annotations/s1_anchor_sheet.csv
-  question_id
-  question
-  anchor_type
-  anchor_type_source
-  annotator
-  notes
+不再要求 query_type
+不再要求 anchor_type
+不再要求 failure_type
+不再做 anchored vs overview 人工分层
 ```
 
-只含问题，不含任何指标。
+之前所有 `ai_prelabel` 数值作废，不作为论文结果。
 
-生成：
+### 替代方案
 
-```bash
-python scripts/make_anchor_sheet.py
-```
-
-标注：
+用**答案级证据账本**：
 
 ```text
-1. 不打开 failure taxonomy / trace / 指标
-2. 只按问题语义填 anchor_type
-3. anchor_type_source 填 human
-4. annotator 填标识
-5. 冻结表，不再改
+query
+retrieved sentences
+paper / section / page
+retrieval_score / rerank_score / rank
+cited by LLM
+claim -> citation
+review_priority
 ```
 
-分析：
+详见：
 
-```bash
-python scripts/analyze_anchor_split.py \
-  --metrics artifacts/s1-failure-taxonomy.csv \
-  --labels eval/annotations/s1_anchor_sheet.csv \
-  --require-human
-```
+[Audit-Review-Plan.md](../architecture/Audit-Review-Plan.md)
 
-行为：
+新的 E2 改为：
 
 ```text
-未标完 -> ready=false, 返回 1
-非 human -> ready=false, 返回 1
-有非法值 -> invalid, 返回 1
-标完 -> 按 anchor_type 输出
+RQ2：账本字段能否自动暴露高 recall 下的失败
+按 facet_status / provenance / claim_status / verification 分组
+不按领域或 anchor 分组
 ```
 
-当前：
+状态：
 
 ```text
-50 行盲标表已生成，全部空白
-failure taxonomy 的 anchor 字段已清空
-E2 没有可用结果
-```
-
-### 仍需补
-
-```text
-[ ] 人工标 50 行（至少 20 行 held_out 子集）
-[ ] 第二标注者复核子集
-[ ] 计算 agreement
-[ ] 冻结 label 版本
-[ ] 再跑 E2
-```
-
-在此之前，E2 只能写：
-
-```text
-not run
+E2 = replaced by evidence-ledger analysis
+not run yet
 ```
