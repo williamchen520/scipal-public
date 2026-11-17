@@ -101,3 +101,39 @@ python scripts/retrieval_lab.py --trace logs/retrieval-traces.jsonl
 ```
 
 在真实 parity 通过前，不调参、不接基座。
+
+## 7. 真实 parity（2026-11-17）
+
+```text
+app rebuilt with SCIPAL_RETRIEVAL_TRACE=1
+5 evidence queries
+5 traces
+```
+
+结果：
+
+```text
+traces=5
+parity_ok=5
+parity_rate=1.0
+```
+
+结论：
+
+```text
+Lab replay 能复现基座 final order
+可以进入参数消融
+```
+
+仍未做：
+
+```text
+评测集指标
+参数搜索
+候选上线
+```
+
+```text
+trace 目前是采样/实验状态，不保证长期开启
+生产开启前要加轮转和保留策略
+```

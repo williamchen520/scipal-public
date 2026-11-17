@@ -15,6 +15,7 @@ services:
       SCIPAL_RERANK_MODEL: "/models/models/BAAI--bge-reranker-base"
       SCIPAL_CODE_API_URL: "http://code-api:5010"
       SCIPAL_PLUGINS: "${SCIPAL_PLUGINS:-}"
+      SCIPAL_RETRIEVAL_TRACE: "${SCIPAL_RETRIEVAL_TRACE:-0}"
       SCIPAL_SANDBOX_URL: "${SCIPAL_SANDBOX_URL:-}"
       SCIPAL_SANDBOX_TOKEN: "${SCIPAL_SANDBOX_TOKEN:-}"
     volumes:
