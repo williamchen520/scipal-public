@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 299 篇 · 分类索引，文件原路径不变
+> 共 301 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -25,6 +25,7 @@
 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | AI 辅助开发的三个阶段 | --- | [AI-Assisted-Development-Stages.md](AI-Assisted-Development-Stages.md) |
+| BO Lab 插件（W1） | --- | [Bayes-Lab-Plugin.md](Bayes-Lab-Plugin.md) |
 | 引用完整性插件 | --- | [Citation-Integrity-Plugin.md](Citation-Integrity-Plugin.md) |
 | ADR：生产代码预算 150k | --- | [Code-Budget-ADR.md](Code-Budget-ADR.md) |
 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](CodeRAG-0.85-origin.md) |
@@ -82,6 +83,7 @@
 | Development Model v2 | --- | [Development-Model-v2.md](Development-Model-v2.md) |
 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](Large-File-Split-Analysis.md) |
 | 插件契约（最小版） | --- | [Plugin-Contract.md](Plugin-Contract.md) |
+| 研究与论文路线图 | --- | [Research-and-Paper-Roadmap.md](Research-and-Paper-Roadmap.md) |
 | SciNet-lite 本地 pilot | --- | [SciNet-Lite-Pilot.md](SciNet-Lite-Pilot.md) |
 | Solo Lite 执行手册（新手版） | --- | [Solo-Lite-Execution-Guide.md](Solo-Lite-Execution-Guide.md) |
 | SciPal 系统健康检查报告 | --- | [System-Health-Report-2026-11-17.md](System-Health-Report-2026-11-17.md) |

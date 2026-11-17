@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 669 篇 · 2026-11-12
+> 共 671 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -124,6 +124,7 @@
 | 架构规范 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | 架构规范 | AI 辅助开发的三个阶段 | --- | [AI-Assisted-Development-Stages.md](../architecture/AI-Assisted-Development-Stages.md) |
 | 测试报告 | 审计优先的检索：原则与契约 | --- | [Audit-First-Retrieval.md](../architecture/Audit-First-Retrieval.md) |
+| 架构规范 | BO Lab 插件（W1） | --- | [Bayes-Lab-Plugin.md](../architecture/Bayes-Lab-Plugin.md) |
 | 架构规范 | 引用完整性插件 | --- | [Citation-Integrity-Plugin.md](../architecture/Citation-Integrity-Plugin.md) |
 | 架构规范 | ADR：生产代码预算 150k | --- | [Code-Budget-ADR.md](../architecture/Code-Budget-ADR.md) |
 | 架构规范 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](../architecture/CodeRAG-0.85-origin.md) |
@@ -190,6 +191,7 @@
 | 架构规范 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](../architecture/Large-File-Split-Analysis.md) |
 | 架构规范 | 插件契约（最小版） | --- | [Plugin-Contract.md](../architecture/Plugin-Contract.md) |
 | 测试报告 | 关系感知检索 ADR | --- | [Relation-Aware-Retrieval-ADR.md](../architecture/Relation-Aware-Retrieval-ADR.md) |
+| 架构规范 | 研究与论文路线图 | --- | [Research-and-Paper-Roadmap.md](../architecture/Research-and-Paper-Roadmap.md) |
 | 测试报告 | 检索配置优化：LLM 诊断 vs 贝叶斯优化 | --- | [Retrieval-Config-Optimization-Evaluation.md](../architecture/Retrieval-Config-Optimization-Evaluation.md) |
 | 测试报告 | 检索失败分类工作表（S1 held-out） | --- | [Retrieval-Failure-Taxonomy.md](../architecture/Retrieval-Failure-Taxonomy.md) |
 | 测试报告 | 检索研究：决策与执行计划表 | --- | [Retrieval-Research-Decision-Plan.md](../architecture/Retrieval-Research-Decision-Plan.md) |
