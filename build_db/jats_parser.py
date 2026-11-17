@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 from xml.etree import ElementTree as ET
 
-DOI_RE = re.compile(r"10\.\d{4,9}/[^\s;,\]\)\"<>]+")
+DOI_RE = re.compile(r"10\.\d{4,9}/[^\s;,\]\"<>]+")
 SKIP_TAGS = {"title", "label", "caption", "table", "graphic", "alternatives"}
 
 
