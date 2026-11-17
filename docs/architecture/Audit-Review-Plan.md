@@ -325,7 +325,98 @@ RQ3 BO 是否在保持审计覆盖的同时降低 review burden
 
 ---
 
-## 10. 一句话
+## 10. 范围控制、入库与快照
+
+科研人员可以指定：
+
+```text
+paper_ids / collection
+时间范围
+section 类型
+纳入 / 排除
+指定句子或段落
+```
+
+也可以：
+
+```text
+上传缺失论文
+填 DOI/PMID
+加入指定 collection
+重新解析/索引
+```
+
+然后：
+
+```text
+按新范围重新检索
+生成新版本
+对比旧版本
+```
+
+### 10.1 数据库“活”了，但必须可复现
+
+每次检索记录：
+
+```text
+corpus_snapshot_id
+scope
+added_paper_ids
+excluded_paper_ids
+indexed_at
+```
+
+规则：
+
+```text
+新论文入库 -> 新 snapshot
+旧回答仍绑定旧 snapshot
+重跑 -> 新 answer_id + 新 snapshot
+```
+
+不能：
+
+```text
+入库后静默改变旧回答的引用
+不记录 scope
+不记录 snapshot
+```
+
+### 10.2 人类补充文献
+
+```text
+发现缺某篇
+  -> 上传/填 DOI
+  -> 解析
+  -> 入库
+  -> 新 snapshot
+  -> 限定该篇/该 collection 重跑
+  -> 新旧证据对比
+```
+
+### 10.3 范围偏置
+
+限定范围会改变结论：
+
+```text
+只选支持某观点的论文
+只选某时间段
+只选某期刊
+```
+
+所以必须记录：
+
+```text
+scope
+selection_reason
+actor
+```
+
+审计时能看到“结论是在什么范围内得出的”。
+
+---
+
+## 11. 一句话
 
 ```text
 审计不是“给问题分类”
