@@ -411,33 +411,11 @@ def generate_id(prefix: str, paper_id: str, num: int) -> str:
 
 
 def extract_doi(text: str) -> str:
-    """Extract DOI from text - handles ALL formats and normalizes to plain DOI"""
-    if not text:
-        return None
+    """Extract and normalize a DOI; delegates to the single corpus parser."""
+    from build_db.doi import extract_doi as _extract
 
-    # 1. Try old URL format: http://dx.doi.org/10.xxxx/xxxxx
-    url_match = re.search(r'https?://dx\.doi\.org/(10\.\d{4,}/[A-Za-z0-9\-._()]+)', text, re.IGNORECASE)
-    if url_match:
-        return url_match.group(1).rstrip('.,;)]')
-
-    # 2. Try new URL format: https://doi.org/10.xxxx/xxxxx
-    url_match = re.search(r'https?://doi\.org/(10\.\d{4,}/[A-Za-z0-9\-._()]+)', text, re.IGNORECASE)
-    if url_match:
-        return url_match.group(1).rstrip('.,;)]')
-
-    # 3. Try "doi:" or "DOI:" prefix format
-    doi_label_match = re.search(r'doi:\s*(10\.\d{4,}/[A-Za-z0-9\-._()]+)', text, re.IGNORECASE)
-    if doi_label_match:
-        return doi_label_match.group(1).rstrip('.,;)]')
-
-    # 4. Try plain DOI format: 10.xxxx/xxxxx (make sure it's not part of a number)
-    plain_match = re.search(r'(?<![\w.])(10\.\d{4,}/[A-Za-z0-9\-._()]+)', text)
-    if plain_match:
-        return plain_match.group(1).rstrip('.,;)]')
-
-    return None
-
-
+    value = _extract(text or "")
+    return value or None
 def extract_doi_from_filename(filename: str) -> str:
     """Extract DOI from common academic filename patterns.
     
