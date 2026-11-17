@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 667 篇 · 2026-11-12
+> 共 668 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -191,6 +191,7 @@
 | 测试报告 | 关系感知检索 ADR | --- | [Relation-Aware-Retrieval-ADR.md](../architecture/Relation-Aware-Retrieval-ADR.md) |
 | 测试报告 | 检索配置优化：LLM 诊断 vs 贝叶斯优化 | --- | [Retrieval-Config-Optimization-Evaluation.md](../architecture/Retrieval-Config-Optimization-Evaluation.md) |
 | 测试报告 | 检索失败分类工作表（S1 held-out） | --- | [Retrieval-Failure-Taxonomy.md](../architecture/Retrieval-Failure-Taxonomy.md) |
+| 测试报告 | 检索研究：决策与执行计划表 | --- | [Retrieval-Research-Decision-Plan.md](../architecture/Retrieval-Research-Decision-Plan.md) |
 | 测试报告 | 检索 Trace（P1） | --- | [Retrieval-Trace.md](../architecture/Retrieval-Trace.md) |
 | 架构规范 | SciNet-lite 本地 pilot | --- | [SciNet-Lite-Pilot.md](../architecture/SciNet-Lite-Pilot.md) |
 | 架构规范 | Solo Lite 执行手册（新手版） | --- | [Solo-Lite-Execution-Guide.md](../architecture/Solo-Lite-Execution-Guide.md) |
