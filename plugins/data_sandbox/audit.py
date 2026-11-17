@@ -26,7 +26,7 @@ def log_event(
     detail: str = "",
 ) -> None:
     """Append one metadata event; never store file contents."""
-    from services.db.pg_pool import pg_connection
+    from plugins.api import pg_connection
 
     size = path.stat().st_size if path and path.exists() else 0
     digest = file_digest(path) if path and path.exists() else ""
@@ -49,7 +49,7 @@ def log_event(
 def list_events(
     owner: str, project_id: Optional[str] = None, limit: int = 100
 ) -> List[Dict[str, Any]]:
-    from services.db.pg_pool import pg_connection
+    from plugins.api import pg_connection
 
     pg = pg_connection()
     try:

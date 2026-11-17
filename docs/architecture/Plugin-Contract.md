@@ -179,3 +179,28 @@ PLUGINS_LOADED data_sandbox
 插件默认加载在部署环境生效
 不是只在测试进程生效
 ```
+
+## 10. 边界门禁
+
+```text
+scripts/check_plugins.py
+  manifest 可解析
+  entrypoint 文件存在
+  禁止 import services / routes / build_db / code_rag / mcp_server
+```
+
+插件唯一可依赖的核心适配层：
+
+```text
+plugins.api
+  pg_connection
+```
+
+接入：
+
+```text
+local_gate
+arch-guard
+```
+
+这样“可卸载”不是口头承诺，而是 CI 检查。
