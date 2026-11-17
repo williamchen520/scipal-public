@@ -350,3 +350,34 @@ python scripts/audit_queue.py --limit 50
 无 UI
 无自动分派
 ```
+
+## 12. 真实队列结果（2026-11-17）
+
+QA：
+
+```text
+claims: 3
+cited: 2
+claim_status: partial
+verification_ok: false
+```
+
+入队：
+
+```text
+source: qa
+reasons: ["claim_partial", "verification_failed"]
+```
+
+查看：
+
+```bash
+SCIPAL_AUDIT_QUEUE_PATH=artifacts/audit-queue.jsonl python scripts/audit_queue.py
+```
+
+注意：
+
+```text
+容器内 queue 与宿主机 logs/ 不是同一文件
+docker cp 后要显式指定 SCIPAL_AUDIT_QUEUE_PATH
+```
