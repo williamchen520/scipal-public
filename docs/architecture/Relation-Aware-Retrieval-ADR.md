@@ -370,3 +370,54 @@ lambda 只保留实验默认值
 ```
 
 这不是算法失败，是**评测数据还不成立**。
+
+## 11. DOI 修复结果（2026-11-17）
+
+dry-run：
+
+```text
+scanned=392,982
+would_update=32,101
+```
+
+apply：
+
+```text
+updated=32,101
+```
+
+审计前后：
+
+```text
+                 before   after
+exact DOI join       63      62
+prefix DOI hits     175   2,898
+```
+
+解释：
+
+```text
+修复了截断 DOI
+但本地只有 13,262 篇论文
+大部分引用指向外部文献
+本地图仍然稀疏
+```
+
+所以：
+
+```text
+可以继续用外部节点做图实验
+但仍不能建足够的 seed-based 本地评测集
+λ 网格仍不跑
+```
+
+残余：
+
+```text
+doi like '%(%'        9,144
+unbalanced            3,541
+```
+
+这些 citation 的 raw_text 本身也缺右括号，无法从现有文本修复；需要重新抓取/解析原始 PDF。
+
+所以当前 repair 只能修“raw_text 完整但 DOI 被旧解析器截断”的部分。
