@@ -165,3 +165,39 @@ claim_audit.claims
 账本不是给 query 打分
 账本是把 claim、句子、文章、得分、引用状态摊开
 ```
+
+## 8. API / UI
+
+```text
+GET /api/audit/ledgers?limit=100
+GET /api/audit/ledgers/<answer_id>
+frontend/ledger.html
+```
+
+页面：
+
+```text
+账本列表
+claim / evidence
+high priority 高亮
+sentence / paper / section / page / score
+```
+
+实测：
+
+```text
+QA ledger saved
+answer_id = ans_b9c05f549432
+snapshot = corpus-2026-11-18
+claims 7
+evidence 10
+uncited_claims 1
+```
+
+仍未做：
+
+```text
+accept / add_evidence / remove_claim
+review action 持久化
+error lifecycle
+```
