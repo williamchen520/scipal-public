@@ -416,7 +416,107 @@ actor
 
 ---
 
-## 11. 一句话
+## 11. 错误闭环
+
+发现问题不是终点。每条错误必须有状态和动作：
+
+```text
+detected
+  -> triaged
+  -> repair_proposed
+  -> repaired
+  -> verified
+  -> closed
+```
+
+或：
+
+```text
+unresolved（当前语料无法解决）
+```
+
+### 11.1 错误记录
+
+```text
+error_id
+answer_id
+claim_id
+evidence_id
+error_type
+severity
+detected_by
+status
+owner
+created_at
+```
+
+### 11.2 修复动作
+
+```text
+re_retrieve       重新检索
+expand_scope      扩大范围
+add_paper         补文献
+exclude_source    排除来源
+reject_citation   打回引用
+rewrite_claim     重写 claim
+rewrite_paragraph 重写段落
+re_verify         重新验证
+```
+
+### 11.3 AI 的角色
+
+```text
+定位：claim -> evidence -> source
+提议：候选修复动作
+执行：重检索/重写
+验证：citation / claim / provenance
+```
+
+人：
+
+```text
+判断错误是否真实
+选择修复动作
+接受/拒绝新版本
+```
+
+### 11.4 关闭条件
+
+不能只点“已读”。关闭必须满足：
+
+```text
+有新版本或明确 unresolved
+新版本有 claim -> evidence
+verification 重新跑过
+diff 可见
+审计日志完整
+```
+
+### 11.5 错误变成回归测试
+
+人工修复后：
+
+```text
+把该 case 加入 regression set
+记录预期证据/结论
+下次版本必须通过
+```
+
+这不是自动训练，是**审计驱动的回归**。
+
+### 11.6 不允许
+
+```text
+错误标记为已读但没有动作
+修复后不重跑验证
+新版本覆盖旧版本
+unresolved 被隐藏
+人工修复静默变成模型训练
+```
+
+---
+
+## 12. 一句话
 
 ```text
 审计不是“给问题分类”
