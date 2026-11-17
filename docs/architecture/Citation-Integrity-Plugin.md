@@ -199,3 +199,29 @@ Crossref 未返回 update-to
 ```
 
 所以 API 不再用单一 `retracted=false` 表示安全。
+
+## 9. 部署环境批量核验（2026-11-17）
+
+```text
+SCIPAL_PLUGINS=data_sandbox,citation_integrity
+PLUGINS_LOADED citation_integrity,data_sandbox
+```
+
+HTTP：
+
+```text
+login 200
+/api/citation-integrity/health 200
+check-batch 200, 4.46s
+```
+
+4 条结果：
+
+```text
+NumPy DOI                  verified / not_flagged
+NumPy DOI, year=1999       mismatch / not_flagged
+10.1007/s11277...          retracted / flagged
+PMID 33301246              verified / unknown
+```
+
+插件路由不计入 core 的 304 route+method manifest；启用后由插件动态注册。
