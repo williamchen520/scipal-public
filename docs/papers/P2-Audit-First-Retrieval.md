@@ -284,3 +284,35 @@ high recall 阈值 0.8 是探索性设定
 审计已经解决漏检
 facet coverage 等于答案正确
 ```
+
+## 12. E2 分析入口（待标注）
+
+先填：
+
+```text
+artifacts/s1-failure-taxonomy.csv
+  anchor_type:
+    entity / paper / measurement / method / overview
+```
+
+再运行：
+
+```bash
+python scripts/analyze_anchor_split.py --json
+```
+
+行为：
+
+```text
+未标完 -> ready=false, 返回 1
+有非法值 -> invalid, 返回 1
+标完 -> 按 anchor_type 输出
+  n / baseline_ndcg / fixed_ndcg / delta_ndcg
+```
+
+注意：
+
+```text
+脚本不会自动生成 anchor_type
+也不判断语义
+```
