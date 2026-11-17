@@ -515,6 +515,7 @@ CodeRAG：
 | [关系感知检索 ADR](docs/architecture/Relation-Aware-Retrieval-ADR.md) | RRF/链接预测/不做情感 accuracy |
 | [检索 Trace](docs/architecture/Retrieval-Trace.md) | P1 旁路 trace / 配置 hash |
 | [配置优化评估](docs/architecture/Retrieval-Config-Optimization-Evaluation.md) | LLM vs BO，DEFERRED |
+| [检索失败分类](docs/architecture/Retrieval-Failure-Taxonomy.md) | S1 held-out 人工标注 |
 | [AI 开发三阶段](docs/architecture/AI-Assisted-Development-Stages.md) | vibe/计划/工业化 |
 | [CodeRAG 能力路线](docs/architecture/CodeRAG-capability-roadmap.md) | L0–L8/沙箱冻结 |
 | [实验-Replication-Plan](docs/实验-Replication-Plan.md) | 复刻计划 |
