@@ -1,0 +1,175 @@
+# 审计优先的检索：原则与契约
+
+> 日期：2026-11-17  
+> 状态：Audit Record v1 契约 / 未挂默认路由  
+> 目的：把“调参提召回”转成“每次检索都可审计”
+
+---
+
+## 1. 讨论收敛
+
+### 1.1 基座召回不低
+
+S1 aligned gold：
+
+```text
+dev      Recall@10 0.7333
+held_out Recall@10 0.8500
+```
+
+所以：
+
+```text
+基座不是主要瓶颈
+继续靠反馈调参提召回，边际收益低
+```
+
+### 1.2 反馈 / BO 是灵活性，不是审计替代
+
+```text
+反馈 / BO 改的是策略
+审计要求的是证据链
+```
+
+不能因为：
+
+```text
+nDCG 更高
+recall 更高
+```
+
+就取消：
+
+```text
+来源
+页码
+版本
+claim -> evidence
+缺失证据
+回滚
+```
+
+### 1.3 两类退化
+
+```text
+第一层：曝光偏差
+  只反馈被看见的结果
+  没召回的永远没有反馈
+
+第二层：锚点缺失
+  宽泛题没有唯一 gold
+  排序在多个有效证据之间移动
+  指标却按单句 gold 判好坏
+```
+
+### 1.4 人工分类不能扩展
+
+```text
+20 题可以
+200 题勉强
+2000 题不可维护
+```
+
+所以：
+
+```text
+20–50 条人工标签只用于校准
+生产审计靠自动 Audit Record + 异常队列
+```
+
+---
+
+## 2. 硬约束 vs 软目标
+
+```text
+软目标：
+  nDCG
+  recall
+  latency
+  noise rate
+
+硬约束：
+  每次检索有 audit record
+  每条证据有 provenance
+  每条 claim 有 evidence
+  配置有版本
+  可回滚
+  缺失/不确定显式报告
+```
+
+优化器只能在可行域内优化软目标。
+
+---
+
+## 3. Audit Record v1
+
+代码：
+
+```text
+services/audit/retrieval_audit.py
+```
+
+字段：
+
+```text
+schema_version
+audit_id
+created_at
+query
+retrieval
+  config_id / trace_id / snapshot_id
+  backend / evidence_count / unique_papers
+evidence[]
+  paper_id / para_id / sentence_id
+  page / bbox / text
+coverage
+  status: covered | partial | empty
+  provenance_complete
+  missing_provenance
+  facets
+  facet_coverage: not_computed
+```
+
+状态：
+
+```text
+covered  有证据且 paper_id + sentence_id 齐全
+partial  有证据但 provenance 不完整
+empty    没有证据
+```
+
+---
+
+## 4. 当前没有做什么
+
+```text
+没有挂默认路由
+没有自动 facet 覆盖
+没有 claim -> evidence 映射
+没有审计队列/UI
+没有替代现有 eval
+```
+
+这是契约，不是完整审计系统。
+
+---
+
+## 5. 下一步
+
+```text
+P1  evidence/search?audit=1 可选返回 audit
+P2  全量 provenance 校验
+P3  facet / claim coverage
+P4  审计异常队列
+P5  反馈/BO 候选必须通过 audit 硬约束
+```
+
+---
+
+## 6. 一句话
+
+```text
+反馈让系统更会找
+审计让系统不能乱说
+优化只能发生在“不破坏证据链”的可行域里
+```

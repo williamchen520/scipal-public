@@ -141,3 +141,29 @@ LLM 诊断 / BO 保持 DEFERRED
   宽泛题没有唯一锚点
   所以先拆任务，再谈调参
 ```
+
+---
+
+## 9. 审计优先（2026-11-17 追加）
+
+```text
+主目标从“提高召回”转为“每次检索可审计”
+反馈/BO 只增加策略灵活性
+不能取消 provenance / claim-evidence / 版本 / 回滚
+```
+
+新增：
+
+```text
+services/audit/retrieval_audit.py
+docs/architecture/Audit-First-Retrieval.md
+```
+
+下一步：
+
+```text
+P1 evidence/search?audit=1 可选返回 audit
+P2 全量 provenance 校验
+P3 facet / claim coverage
+P4 审计异常队列
+```
