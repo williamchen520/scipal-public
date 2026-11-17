@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 663 篇 · 2026-11-12
+> 共 664 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -188,6 +188,7 @@
 | 测试报告 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
 | 架构规范 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](../architecture/Large-File-Split-Analysis.md) |
 | 架构规范 | 插件契约（最小版） | --- | [Plugin-Contract.md](../architecture/Plugin-Contract.md) |
+| 测试报告 | 关系感知检索 ADR | --- | [Relation-Aware-Retrieval-ADR.md](../architecture/Relation-Aware-Retrieval-ADR.md) |
 | 架构规范 | SciNet-lite 本地 pilot | --- | [SciNet-Lite-Pilot.md](../architecture/SciNet-Lite-Pilot.md) |
 | 架构规范 | Solo Lite 执行手册（新手版） | --- | [Solo-Lite-Execution-Guide.md](../architecture/Solo-Lite-Execution-Guide.md) |
 | 架构规范 | SciPal 系统健康检查报告 | --- | [System-Health-Report-2026-11-17.md](../architecture/System-Health-Report-2026-11-17.md) |

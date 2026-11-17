@@ -1,0 +1,163 @@
+# 关系感知检索 ADR
+
+> 日期：2026-11-17  
+> 状态：v0 排序器 + 评测协议  
+> 替代：不采用 SciNet 的“引用情感准确率”口径
+
+---
+
+## 1. 决定
+
+```text
+不做 citation sentiment accuracy
+做 relation-aware retrieval / link prediction
+```
+
+原因：
+
+```text
+情感三分类主观、易被多数类吃掉
+SciNet 公开脚本的 positive accuracy 混用了结构引用和 LLM 判断
+```
+
+---
+
+## 2. 任务定义
+
+给定 seed paper，返回与它存在某种关系的论文：
+
+```text
+out_citation            它引用了谁
+in_citation             谁引用了它
+co_citation             谁和它被同一篇论文共同引用
+bibliographic_coupling  谁和它共享参考文献
+co_mention              谁和它出现在同一引用上下文（后续）
+lineage                 有向、按时间的引用路径（后续）
+```
+
+输出：
+
+```text
+paper_id
+score
+per-channel evidence
+```
+
+---
+
+## 3. 排序算法
+
+候选生成：
+
+```text
+seed 的 1-hop 出边 / 入边
+共被引：seed 的 citer 还引用了谁
+文献耦合：seed 的 reference 还被谁引用
+```
+
+融合：
+
+```text
+Reciprocal Rank Fusion
+score = sum(1 / (k + rank_channel))
+k = 60
+```
+
+为什么不用手调权重：
+
+```text
+没有标注数据时，权重是拍脑袋
+RRF 只依赖各通道内部排序
+```
+
+后续可接语义通道：
+
+```text
+semantic / BM25 / vector
+与图通道做 RRF
+```
+
+---
+
+## 4. 评测
+
+### 4.1 链接预测
+
+```text
+从 citing paper 的 reference list 隐藏一条边
+用其余边构造候选
+看被隐藏的 cited paper 是否进 top-k
+```
+
+指标：
+
+```text
+Recall@k
+MRR
+nDCG@k
+```
+
+切分：
+
+```text
+按 citing paper 切分
+不按边随机切
+```
+
+### 4.2 共被引 / 耦合
+
+```text
+隐藏一个共被引或耦合候选
+评 top-k 命中
+```
+
+### 4.3 谱系
+
+```text
+只评有向、时间递增的路径
+不随机打乱顺序
+不把“任意连通”当正确
+```
+
+指标：
+
+```text
+Path Exact Match
+Ordered Edge Accuracy
+```
+
+---
+
+## 5. 不做什么
+
+```text
+不评估 citation sentiment accuracy
+不把 LLM 当 gold
+不把 novelty/disruption 当科学价值
+不把任意连通当谱系正确
+```
+
+---
+
+## 6. 当前实现
+
+```text
+scripts/relation_retrieval.py
+  build_channels
+  rrf
+  rank_related
+```
+
+测试：
+
+```text
+tests/test_relation_retrieval.py
+```
+
+下一步：
+
+```text
+从 scipal_rebuild 导出真实 citation edges
+跑 held-out link prediction
+再决定是否加语义通道
+```
