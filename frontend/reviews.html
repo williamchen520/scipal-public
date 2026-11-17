@@ -107,11 +107,12 @@
           <div class="row">
             <button class="secondary small" id="download-btn">下载 Markdown</button>
             <button class="secondary small" id="copy-btn">复制</button>
+            <button class="secondary small" id="verify-refs-btn">核验引用</button>
           </div>
         </div>
         <pre class="markdown" id="markdown"></pre>
         <h3>参考文献</h3>
-        <table><thead><tr><th>#</th><th>标题</th><th>年份</th><th>DOI</th></tr></thead><tbody id="references"></tbody></table>
+        <table><thead><tr><th>#</th><th>标题</th><th>年份</th><th>DOI</th><th>核验</th></tr></thead><tbody id="references"></tbody></table>
       </div>
     </section>
   </div>
@@ -254,11 +255,52 @@ function renderReview(result) {
   $("review-panel").classList.remove("hidden");
   $("markdown").textContent = result.markdown || "";
   const refs = result.references || [];
+  state.refs = refs;
+  $("verify-refs-btn").disabled = !refs.length;
+  $("verify-refs-btn").onclick = verifyReferences;
   $("references").innerHTML = refs.length
-    ? refs.map((ref, index) => `<tr><td>${index + 1}</td><td>${esc(ref.title || ref.paper_id || "")}</td><td>${esc(ref.year || "")}</td><td>${esc(ref.doi || "")}</td></tr>`).join("")
-    : '<tr><td colspan="4" class="muted">无参考文献</td></tr>';
+    ? refs.map((ref, index) => `<tr><td>${index + 1}</td><td>${esc(ref.title || ref.paper_id || "")}</td><td>${esc(ref.year || "")}</td><td>${esc(ref.doi || "")}</td><td data-ref-check="${index}">未核验</td></tr>`).join("")
+    : '<tr><td colspan="5" class="muted">无参考文献</td></tr>';
   const stats = result.stats || {};
   setStatus(`综述完成：${stats.total_citations ?? refs.length} 条引用`, "done");
+}
+
+async function verifyReferences() {
+  const refs = state.refs || [];
+  if (!refs.length) return;
+  const button = $("verify-refs-btn");
+  button.disabled = true;
+  setStatus("核验引用中…", "running");
+  try {
+    const references = refs.map((ref) => ({
+      doi: ref.doi || "",
+      pmid: ref.pmid || ref.paper_id || "",
+      title: ref.title || "",
+      year: ref.year || "",
+      authors: ref.authors || [],
+      journal: ref.journal || "",
+    }));
+    const body = await api("/api/citation-integrity/check-batch", {
+      method: "POST",
+      body: JSON.stringify({ references }),
+    });
+    for (const item of body.results || []) {
+      const cell = document.querySelector(`[data-ref-check="${item.index}"]`);
+      if (!cell) continue;
+      const status = item.status || "error";
+      cell.textContent = status;
+      cell.title = (item.issues || []).map((issue) => `${issue.field}: ${issue.expected} -> ${issue.actual}`).join("; ");
+    }
+    const counts = (body.results || []).reduce((acc, item) => {
+      acc[item.status] = (acc[item.status] || 0) + 1;
+      return acc;
+    }, {});
+    setStatus(`引用核验完成：${JSON.stringify(counts)}`, "done");
+  } catch (error) {
+    setStatus(`引用核验不可用：${error.message}`, "failed");
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function cancelTask() {
