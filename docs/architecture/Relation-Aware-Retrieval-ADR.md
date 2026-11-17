@@ -161,3 +161,27 @@ tests/test_relation_retrieval.py
 跑 held-out link prediction
 再决定是否加语义通道
 ```
+
+## 7. 隔离规则
+
+```text
+只允许在 scripts/ 和 tests/ 出现
+不得进入 routes / services / code_rag / plugins / schema
+不得注册 API
+不得改 core 数据模型
+```
+
+门禁：
+
+```text
+tests/test_relation_boundary.py
+```
+
+升级路径只能是：
+
+```text
+scripts 实验
+-> 独立 satellite / 可选插件
+-> 有真实指标 + 人工验收
+-> 才讨论是否进入主链路
+```
