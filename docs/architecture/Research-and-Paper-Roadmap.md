@@ -91,7 +91,7 @@ BO 插件只是“可选工具”，不是默认链路
 
 | ID | 事项 | 状态 | 依赖 | 产出 |
 |---|---|---|---|---|
-| W4.1 | 代码任务 benchmark | NEXT | 无 | patch/test 任务集 |
+| W4.1 | 代码任务 benchmark | PARTIAL | 无 | 设计完成，任务集未建 |
 | W4.2 | proposal→apply→sandbox 指标 | NEXT | 已有链路 | 成功率/安全/失败类型 |
 | W4.3 | 失败分类 | NEXT | W4.2 | 错误 taxonomy |
 | W4.4 | 预印本初稿 | BLOCKED | W4.2/W4.3 | arXiv draft |
