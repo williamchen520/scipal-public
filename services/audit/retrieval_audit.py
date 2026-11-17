@@ -6,12 +6,33 @@ any retrieval bundle without changing retrieval behavior.
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any
 
 SCHEMA_VERSION = "1"
 REQUIRED = ("schema_version", "audit_id", "created_at", "query", "retrieval", "evidence", "coverage")
+STOPWORDS = {
+    "the", "and", "for", "with", "what", "which", "how", "does", "did", "was",
+    "were", "are", "is", "of", "in", "to", "on", "by", "a", "an", "that", "this",
+    "from", "as", "at", "or", "be", "been", "between", "into", "about", "when",
+}
+
+
+def extract_facets(query: str, limit: int = 12) -> list[str]:
+    terms = re.findall(r"[A-Za-z][A-Za-z0-9-]{2,}", query or "")
+    facets = []
+    seen = set()
+    for term in terms:
+        key = term.lower()
+        if key in STOPWORDS or key in seen:
+            continue
+        seen.add(key)
+        facets.append(key)
+        if len(facets) >= limit:
+            break
+    return facets
 
 
 def _refs(bundle: dict[str, Any]) -> list[dict[str, Any]]:
@@ -48,13 +69,23 @@ def build_audit_record(
     provenance_complete = bool(refs) and not missing and all(
         ref["paper_id"] and ref["para_id"] and ref["sentence_id"] for ref in refs
     )
-    covered_facets = [facet for facet in (facets or []) if facet]
+    facet_terms = [facet for facet in (facets if facets is not None else extract_facets(query)) if facet]
+    evidence_text = " ".join(ref.get("text") or "" for ref in refs).casefold()
+    facet_details = [
+        {"facet": facet, "covered": facet.casefold() in evidence_text}
+        for facet in facet_terms
+    ]
+    covered_facets = [row["facet"] for row in facet_details if row["covered"]]
+    missing_facets = [row["facet"] for row in facet_details if not row["covered"]]
     if not refs:
         status = "empty"
+        facet_status = "uncovered" if facet_terms else "not_computed"
     elif not provenance_complete:
         status = "partial"
+        facet_status = "partial" if covered_facets else "uncovered"
     else:
         status = "covered"
+        facet_status = "covered" if not missing_facets else ("partial" if covered_facets else "uncovered")
     return {
         "schema_version": SCHEMA_VERSION,
         "audit_id": f"aud_{uuid.uuid4().hex[:16]}",
@@ -72,9 +103,11 @@ def build_audit_record(
         "coverage": {
             "status": status,
             "facets": covered_facets,
-            "missing_facet_count": 0 if refs else len(covered_facets),
+            "facet_details": facet_details,
+            "facet_status": facet_status,
+            "missing_facet_count": len(missing_facets),
             "provenance_complete": provenance_complete,
-            "facet_coverage": "not_computed",
+            "claim_coverage": "not_computed",
             "missing_provenance": [
                 {"paper_id": ref["paper_id"], "sentence_id": ref["sentence_id"]}
                 for ref in missing
