@@ -137,3 +137,39 @@ Lab replay 能复现基座 final order
 trace 目前是采样/实验状态，不保证长期开启
 生产开启前要加轮转和保留策略
 ```
+
+## 8. P3 被评测集卡住（2026-11-17）
+
+真实 trace：
+
+```text
+30 gold queries
+30 traces
+parity 30/30 = 1.0
+```
+
+但指标为 0，原因不是检索：
+
+```text
+gold evidence:  para_paper_..._sent_...
+trace anchor:   paper_..._sent_...
+overlap queries: 0
+```
+
+这是**评测集 ID 与当前语料不一致**，不是排序差。  
+Lab 现在显式返回：
+
+```text
+aligned=false
+queries_with_id_overlap=0
+```
+
+并拒绝输出指标。
+
+结论：
+
+```text
+P3 参数消融被阻塞
+先重建 gold 与当前语料的 ID 对齐
+不能把 0 分当算法结论
+```
