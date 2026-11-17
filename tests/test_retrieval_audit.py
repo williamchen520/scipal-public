@@ -39,3 +39,25 @@ class RetrievalAuditTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FacetCoverageTest(unittest.TestCase):
+    def test_facet_partial(self):
+        bundle = {"evidence": [{
+            "paper_id": "p", "para_id": "para",
+            "highlight": [{"sentence_id": "s", "text": "ICI response study"}],
+        }]}
+        record = build_audit_record(query="ICI rechallenge", bundle=bundle)
+        self.assertEqual(record["coverage"]["facet_status"], "partial")
+        self.assertEqual(record["coverage"]["missing_facet_count"], 1)
+        missing = [row["facet"] for row in record["coverage"]["facet_details"] if not row["covered"]]
+        self.assertEqual(missing, ["rechallenge"])
+        self.assertEqual(record["coverage"]["claim_coverage"], "not_computed")
+
+    def test_facet_covered(self):
+        bundle = {"evidence": [{
+            "paper_id": "p", "para_id": "para",
+            "highlight": [{"sentence_id": "s", "text": "ICI rechallenge improves response"}],
+        }]}
+        record = build_audit_record(query="ICI rechallenge", bundle=bundle)
+        self.assertEqual(record["coverage"]["facet_status"], "covered")

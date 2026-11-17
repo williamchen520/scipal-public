@@ -216,3 +216,31 @@ sentence_id
 ```
 
 page/bbox 可以缺失，但会保留字段。
+
+## 8. P3：facet coverage（词项基线）
+
+```text
+query -> 词项 facets（去停用词）
+evidence text -> 词项是否出现
+coverage.facet_status:
+  covered / partial / uncovered / not_computed
+coverage.facet_details:
+  [{facet, covered}]
+```
+
+边界：
+
+```text
+这是 lexical facet baseline
+不是语义 facet 分解
+不是 claim -> evidence
+claim_coverage = not_computed
+```
+
+配置版本：
+
+```text
+SCIPAL_RETRIEVAL_CONFIG_ID=baseline-v1
+```
+
+进入 audit.retrieval.config_id。
