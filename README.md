@@ -521,6 +521,7 @@ CodeRAG：
 | [审计优先检索](docs/architecture/Audit-First-Retrieval.md) | Audit Record v1 / 硬约束 |
 | [BO Lab 插件](docs/architecture/Bayes-Lab-Plugin.md) | GP-UCB，默认关闭 |
 | [P2 论文底稿](docs/papers/P2-Audit-First-Retrieval.md) | audit-first RQ/证据边界 |
+| [P1 论文底稿](docs/papers/P1-Platform-MCP-SDK.md) | 双层 MCP/SDK/审计 |
 | [负结果索引](docs/papers/Negative-Results-Index.md) | 失败实验记录 |
 | [AI 开发三阶段](docs/architecture/AI-Assisted-Development-Stages.md) | vibe/计划/工业化 |
 | [CodeRAG 能力路线](docs/architecture/CodeRAG-capability-roadmap.md) | L0–L8/沙箱冻结 |
