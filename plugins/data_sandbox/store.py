@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
-from services.data_sandbox import audit, policy
+from plugins.data_sandbox import audit, policy
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent.parent / "data_sandbox"
 
