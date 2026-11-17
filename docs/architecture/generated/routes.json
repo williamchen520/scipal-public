@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 304,
+  "count": 306,
   "routes": [
     {
       "rule": "/",
@@ -43,6 +43,18 @@
       "method": "POST",
       "endpoint": "qa.agentic_search_async",
       "blueprint": "qa"
+    },
+    {
+      "rule": "/api/audit/queue",
+      "method": "GET",
+      "endpoint": "audit_queue.audit_queue",
+      "blueprint": "audit_queue"
+    },
+    {
+      "rule": "/api/audit/queue/<queue_id>",
+      "method": "POST",
+      "endpoint": "audit_queue.audit_mark",
+      "blueprint": "audit_queue"
     },
     {
       "rule": "/api/auth/login",
