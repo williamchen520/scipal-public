@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 671 篇 · 2026-11-12
+> 共 673 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -304,6 +304,8 @@
 | 架构规范 | S3.F QA 答案路径对齐 | --- | [S3.F-qa-answer-path.md](../experiments/S3.F-qa-answer-path.md) |
 | 架构规范 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
 | 架构规范 | 最终验收报告 | --- | [Final-acceptance.md](../operations/Final-acceptance.md) |
+| 架构规范 | 负结果索引 | --- | [Negative-Results-Index.md](../papers/Negative-Results-Index.md) |
+| 测试报告 | P2 论文工作底稿：Audit-First Scientific Retrieval | --- | [P2-Audit-First-Retrieval.md](../papers/P2-Audit-First-Retrieval.md) |
 | 阶段计划 | 方案表：在线命中自动本地化（双轨制） | --- | [D-online-dual-track.md](../plans/search/D-online-dual-track.md) |
 | 阶段计划 | S1 方案表：召回基线评测 | --- | [S1-recall-baseline.md](../plans/search/S1-recall-baseline.md) |
 | 阶段计划 | S2 召回改进方案 | --- | [S2-retrieval-recall.md](../plans/search/S2-retrieval-recall.md) |

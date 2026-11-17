@@ -55,9 +55,9 @@ BO 插件只是“可选工具”，不是默认链路
 
 | ID | 事项 | 状态 | 依赖 | 产出 |
 |---|---|---|---|---|
-| W2.1 | 固定研究问题 | NEXT | 无 | audit-first vs recall-only |
-| W2.2 | S1 / gold 整理 | NEXT | 无 | 50 题 + 分层 |
-| W2.3 | 负结果整理 | NEXT | 无 | 关系图谱/曝光偏差/锚点缺失 |
+| W2.1 | 固定研究问题 | DONE | 无 | audit-first vs recall-only |
+| W2.2 | S1 / gold 整理 | DONE | 无 | 50 题 + 分层 |
+| W2.3 | 负结果整理 | DONE | 无 | 关系图谱/曝光偏差/锚点缺失 |
 | W2.4 | 对照实验 | BLOCKED | W2.2 | recall-only vs audit |
 | W2.5 | 预印本初稿 | BLOCKED | W2.3/W2.4 | arXiv draft |
 
