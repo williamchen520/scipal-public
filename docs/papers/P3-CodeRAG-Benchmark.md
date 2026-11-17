@@ -171,3 +171,46 @@ sandbox 镜像与真实项目不一致
 P3 的核心不是“能生成代码”
 而是“生成的代码是否被证据约束、被人批准、被沙箱验证”
 ```
+
+## 11. 最小任务夹具（2026-11-17）
+
+```text
+eval/fixtures/tiny_py_repo
+eval/code_rag_tasks.jsonl
+scripts/check_code_rag_tasks.py
+```
+
+3 个 seed task：
+
+```text
+tiny-001  新增 mul + 测试
+tiny-002  给 add 加 docstring
+tiny-003  增加负数边界测试
+```
+
+schema：
+
+```json
+{
+  "task_id": "...",
+  "repo": "...",
+  "task": "...",
+  "target_paths": ["..."],
+  "test_module": "...",
+  "tags": ["..."]
+}
+```
+
+校验：
+
+```bash
+python scripts/check_code_rag_tasks.py
+```
+
+边界：
+
+```text
+这是 fixture，不是 benchmark 结果
+没有 gold patch
+没有模型生成
+```
