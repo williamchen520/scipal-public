@@ -1,7 +1,7 @@
 const errorBox = document.getElementById("error");
 
-async function api(path) {
-  const response = await fetch(path, { credentials: "same-origin" });
+async function api(path, options = {}) {
+  const response = await fetch(path, { credentials: "same-origin", ...options });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error || `请求失败 (${response.status})`);
   return body;
@@ -40,9 +40,10 @@ function runLink(multiRunId) {
 async function load() {
   errorBox.textContent = "";
   try {
-    const [adjudications, conflicts] = await Promise.all([
+    const [adjudications, conflicts, queue] = await Promise.all([
       api("/api/rag/audit/adjudications?limit=200"),
       api("/api/rag/audit/conflicts?limit=200"),
+      api("/api/audit/queue?limit=200"),
     ]);
     const aBox = document.getElementById("adjudications");
     const cBox = document.getElementById("conflicts");
@@ -79,6 +80,23 @@ async function load() {
           ])
         )
       );
+    const qBox = document.getElementById("audit-queue");
+    qBox.replaceChildren();
+    if (!queue.events.length) qBox.appendChild(el("div", "empty", "还没有审计异常。"));
+    else
+      qBox.appendChild(
+        table(
+          ["时间", "source", "status", "reasons", "query", "操作"],
+          queue.events.map((item) => [
+            item.created_at,
+            item.source,
+            item.status,
+            (item.reasons || []).join(", "),
+            item.query,
+            actionButtons(item.queue_id),
+          ])
+        )
+      );
   } catch (error) {
     if (String(error.message).includes("401")) {
       window.location.replace("/login.html");
@@ -86,6 +104,24 @@ async function load() {
     }
     errorBox.textContent = error.message;
   }
+}
+
+function actionButtons(queueId) {
+  const box = el("span");
+  for (const status of ["reviewed", "dismissed"]) {
+    const button = el("button", status);
+    button.style.marginRight = "6px";
+    button.addEventListener("click", async () => {
+      await api(`/api/audit/queue/${encodeURIComponent(queueId)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      await load();
+    });
+    box.appendChild(button);
+  }
+  return box;
 }
 
 load();
