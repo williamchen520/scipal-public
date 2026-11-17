@@ -230,3 +230,57 @@ held_out 只 20 题
 这篇论文的核心不是“我们的召回率更高”
 而是“我们让检索错误变得可见、可追溯、可审计”
 ```
+
+## 11. E1 初步结果（2026-11-17）
+
+数据：
+
+```text
+S1 50 题
+现有 50 条 trace
+base ranking, top-10
+facet coverage = 词项基线
+```
+
+结果：
+
+```text
+mean recall@10 0.7800
+mean nDCG@10   0.5831
+facet covered  30
+facet partial  19
+facet uncovered 1
+high recall (>=0.8) but facet partial 14
+```
+
+分层：
+
+```text
+dev      30 题  mean recall 0.7333
+held_out 20 题  mean recall 0.8500
+```
+
+解释：
+
+```text
+recall 高不等于 facet 覆盖完整
+14/50 题在 recall>=0.8 时仍有缺失 facet
+```
+
+限制：
+
+```text
+facet 是 lexical baseline
+只检查 final anchors
+high recall 阈值 0.8 是探索性设定
+没有 anchor_type 人工标签
+```
+
+所以 E2（anchored vs overview）仍 blocked。
+
+不要写：
+
+```text
+审计已经解决漏检
+facet coverage 等于答案正确
+```
