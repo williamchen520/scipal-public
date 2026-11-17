@@ -152,6 +152,9 @@ def build_evidence_blueprint(
                 config_id=os.environ.get("SCIPAL_RETRIEVAL_CONFIG_ID", ""),
             )
             errors = validate_audit_record(audit)
+            from services.audit.queue import enqueue
+
+            enqueue(audit=audit, source="evidence")
             bundle["audit"] = audit
             if errors and audit_mode == "required":
                 return jsonify({"error": "audit validation failed", "audit": audit}), 503

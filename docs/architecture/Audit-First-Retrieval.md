@@ -311,3 +311,42 @@ grounding
 ```
 
 不能只看 coverage 就宣布“可审计通过”。
+
+## 11. P5：审计异常队列
+
+```text
+services/audit/queue.py
+SCIPAL_AUDIT_QUEUE_PATH=logs/audit-queue.jsonl
+```
+
+入队条件：
+
+```text
+facet_partial / facet_uncovered
+no_evidence
+provenance_incomplete
+claim_partial / claim_uncovered
+unknown_citations
+verification_failed
+```
+
+不存：
+
+```text
+完整回答
+完整证据文本
+```
+
+查看：
+
+```bash
+python scripts/audit_queue.py --limit 50
+```
+
+边界：
+
+```text
+只写本地 JSONL
+无 UI
+无自动分派
+```
