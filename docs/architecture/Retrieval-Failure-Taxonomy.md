@@ -1,0 +1,129 @@
+# 检索失败分类工作表（S1 held-out）
+
+> 日期：2026-11-17  
+> 状态：待人工标注  
+> 数据：S1 held-out 20 题  
+> 文件：`artifacts/s1-failure-taxonomy.csv`
+
+---
+
+## 1. 为什么要这张表
+
+调参之前必须先知道：
+
+```text
+失败发生在哪一层
+是 query 类型问题，还是索引/过滤/排序问题
+```
+
+没有 failure taxonomy，LLM 诊断只能编根因，BO 只能对着数字过拟合。
+
+---
+
+## 2. 列
+
+```text
+question_id / question
+query_type      待填
+failure_type    待填
+baseline_ndcg / fixed_ndcg / delta
+gold_rank_base / gold_rank_fixed
+gold_in_pool
+gold_lexical_rank
+gold_paragraph_rank
+gold_rerank_score
+notes
+```
+
+`query_type` 和 `failure_type` 必须人工填，不自动生成。
+
+---
+
+## 3. query_type 可选值
+
+```text
+factoid
+comparative
+mechanistic
+methods
+refutation
+recent
+```
+
+定义：
+
+```text
+factoid      单点事实
+comparative  两个对象/方法比较
+mechanistic  机制/通路解释
+methods      实验步骤、材料、参数
+refutation   反驳/局限/争议
+recent       新文献、时间敏感
+```
+
+---
+
+## 4. failure_type 可选值
+
+```text
+lexical_miss
+vector_miss
+filter_too_strict
+rerank_miss
+domain_shift
+index_missing
+```
+
+判定：
+
+```text
+lexical_miss      gold 不在 lexical top-k
+vector_miss       gold 不在候选池
+filter_too_strict gold 被过滤规则排除
+rerank_miss       gold 在 pool 但被 rerank 排到 top-k 外
+domain_shift      query 与语料领域不匹配
+index_missing     gold 根本不在当前库
+```
+
+可组合，用 `+`，如：
+
+```text
+vector_miss+index_missing
+```
+
+---
+
+## 5. 当前分布
+
+```text
+20 题
+8 改善
+11 不变
+1 变差
+```
+
+零变化也要标：
+
+```text
+零变化不代表没失败
+可能 baseline 和 fixed 都没召回 gold
+```
+
+---
+
+## 6. 标注后做什么
+
+```text
+1. 统计 failure_type 分布
+2. 看每类对应的参数方向
+3. 只对样本足够的类别生成候选
+4. 不足 5 例的类别不调参
+```
+
+在此之前：
+
+```text
+不写 LLM 诊断 prompt
+不跑 BO
+不接基座
+```
