@@ -381,3 +381,34 @@ SCIPAL_AUDIT_QUEUE_PATH=artifacts/audit-queue.jsonl python scripts/audit_queue.p
 容器内 queue 与宿主机 logs/ 不是同一文件
 docker cp 后要显式指定 SCIPAL_AUDIT_QUEUE_PATH
 ```
+
+## 13. 审计队列 UI
+
+```text
+GET  /api/audit/queue?limit=100
+POST /api/audit/queue/<queue_id>
+     {"status":"reviewed"|"dismissed","note":"..."}
+```
+
+页面：
+
+```text
+frontend/audit.html
+  检索审计异常
+```
+
+操作：
+
+```text
+reviewed   已复核
+dismissed  忽略
+```
+
+边界：
+
+```text
+UI 只读 + 人工标记
+不能改检索参数
+不能改审计原因
+不能删除事件
+```
