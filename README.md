@@ -517,6 +517,7 @@ CodeRAG：
 | [配置优化评估](docs/architecture/Retrieval-Config-Optimization-Evaluation.md) | LLM vs BO，DEFERRED |
 | [检索失败分类](docs/architecture/Retrieval-Failure-Taxonomy.md) | S1 held-out 人工标注 |
 | [检索研究计划表](docs/architecture/Retrieval-Research-Decision-Plan.md) | 决策/冻结/下一步 |
+| [审计优先检索](docs/architecture/Audit-First-Retrieval.md) | Audit Record v1 / 硬约束 |
 | [AI 开发三阶段](docs/architecture/AI-Assisted-Development-Stages.md) | vibe/计划/工业化 |
 | [CodeRAG 能力路线](docs/architecture/CodeRAG-capability-roadmap.md) | L0–L8/沙箱冻结 |
 | [实验-Replication-Plan](docs/实验-Replication-Plan.md) | 复刻计划 |
