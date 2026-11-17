@@ -510,6 +510,13 @@ class QAService:
                 verification=verification,
                 grounding=grounding,
             )
+            from services.audit.queue import enqueue
+
+            enqueue(
+                audit={"query": question, "coverage": {}},
+                claim_audit=result["claim_audit"],
+                source="qa",
+            )
 
         if include_diagnostics:
             result["diagnostics"] = retrieval_result.get("diagnostics", {})
