@@ -520,6 +520,7 @@ CodeRAG：
 | [检索研究计划表](docs/architecture/Retrieval-Research-Decision-Plan.md) | 决策/冻结/下一步 |
 | [审计优先检索](docs/architecture/Audit-First-Retrieval.md) | Audit Record v1 / 硬约束 |
 | [审计复核回路](docs/architecture/Audit-Review-Plan.md) | 证据账本 / BO 减少复核量 |
+| [证据账本 Schema](docs/architecture/Evidence-Ledger-Schema.md) | claim/evidence/priority v1 |
 | [BO Lab 插件](docs/architecture/Bayes-Lab-Plugin.md) | GP-UCB，默认关闭 |
 | [P2 论文底稿](docs/papers/P2-Audit-First-Retrieval.md) | audit-first RQ/证据边界 |
 | [P1 论文底稿](docs/papers/P1-Platform-MCP-SDK.md) | 双层 MCP/SDK/审计 |

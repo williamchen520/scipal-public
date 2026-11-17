@@ -1,0 +1,149 @@
+# 证据账本 Schema v1
+
+> 日期：2026-11-18  
+> 状态：P0/P1，纯 builder，未接 UI  
+> 代码：`services/audit/evidence_ledger.py`
+
+---
+
+## 1. 输入
+
+```text
+query
+answer
+evidence[]
+claims[]
+corpus_snapshot_id
+scope
+config_id
+```
+
+`evidence[]`：
+
+```text
+sentence_id
+paper_id
+para_id
+title
+section
+page
+text
+retrieval_score
+rerank_score
+rank
+```
+
+`claims[]`：
+
+```text
+claim_id
+text
+cited_sentence_ids
+```
+
+---
+
+## 2. 输出
+
+```text
+schema_version
+answer_id
+created_at
+query
+answer
+config_id
+corpus_snapshot_id
+scope
+claims[]
+evidence[]
+summary
+```
+
+`claims[]` 状态：
+
+```text
+cited             引用都存在于 evidence
+uncited           没有引用
+unknown_evidence  引用了不存在的句子
+```
+
+`evidence[]` 状态：
+
+```text
+cited
+review_priority: low | medium | high
+```
+
+---
+
+## 3. review_priority
+
+```text
+high:
+  cited 但 provenance 不完整
+  cited 但 score < 0.3
+  uncited 但 score >= 0.8
+  provenance 不完整
+
+medium:
+  uncited 但 score >= 0.5
+
+low:
+  其余
+```
+
+规则是策略，不是科学结论；后续可调，但必须留版本。
+
+---
+
+## 4. summary
+
+```text
+claims
+uncited_claims
+unknown_evidence_claims
+evidence
+cited_evidence
+high_priority
+```
+
+---
+
+## 5. 版本与范围
+
+账本必须绑定：
+
+```text
+config_id
+corpus_snapshot_id
+scope
+```
+
+数据库新增论文：
+
+```text
+新 snapshot
+旧账本不重写
+重跑生成新 answer_id
+```
+
+---
+
+## 6. 当前未做
+
+```text
+没有从 QA 结果自动构建
+没有 UI
+没有 review action 持久化
+没有 error lifecycle
+没有 BO 对照
+```
+
+---
+
+## 7. 一句话
+
+```text
+账本不是给 query 打分
+账本是把 claim、句子、文章、得分、引用状态摊开
+```
