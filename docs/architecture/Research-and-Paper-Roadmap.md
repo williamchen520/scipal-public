@@ -10,6 +10,7 @@
 
 ```text
 DONE        已完成
+PARTIAL     部分完成，剩余被阻塞
 NEXT        下一步
 BLOCKED     等待前置条件
 FROZEN      冻结，不继续投入
@@ -58,7 +59,7 @@ BO 插件只是“可选工具”，不是默认链路
 | W2.1 | 固定研究问题 | DONE | 无 | audit-first vs recall-only |
 | W2.2 | S1 / gold 整理 | DONE | 无 | 50 题 + 分层 |
 | W2.3 | 负结果整理 | DONE | 无 | 关系图谱/曝光偏差/锚点缺失 |
-| W2.4 | 对照实验 | BLOCKED | W2.2 | recall-only vs audit |
+| W2.4 | 对照实验 | PARTIAL | W2.2 | E1 done；E2 anchor 标注 blocked |
 | W2.5 | 预印本初稿 | BLOCKED | W2.3/W2.4 | arXiv draft |
 
 主张边界：
