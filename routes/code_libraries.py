@@ -279,6 +279,22 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         image = image or "scipal-app:latest"
         if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._/-]*(?::[A-Za-z0-9._-]+)?$", image):
             return jsonify({"error": "invalid image"}), 400
+        try:
+            limit = int(os.environ.get("SCIPAL_SANDBOX_24H_LIMIT", "0") or 0)
+        except ValueError:
+            limit = 0
+        if limit > 0:
+            stats, stats_code = _fetch(
+                "GET", f"/libraries/{urllib.parse.quote(library_id)}/executions/stats?days=1"
+            )
+            if stats_code != 200:
+                return jsonify({"error": "quota check unavailable"}), 503
+            if int(stats.get("executions") or 0) >= limit:
+                return jsonify({
+                    "error": "sandbox 24h quota exceeded",
+                    "limit": limit,
+                    "executions": int(stats.get("executions") or 0),
+                }), 429
         payload = json.dumps({
             "proposal": proposal,
             "test_module": test_module,
