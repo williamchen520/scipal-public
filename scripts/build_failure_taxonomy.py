@@ -18,6 +18,7 @@ FIELDS = [
     "question",
     "query_type",
     "anchor_type",
+    "anchor_type_source",
     "gold_cardinality",
     "failure_type",
     "baseline_ndcg",

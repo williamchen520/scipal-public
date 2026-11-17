@@ -169,3 +169,43 @@ AI 预标注 -> ai_prelabel
 ```
 
 只有 `human` 才能作为论文金标准。
+
+## 11. 标注表必须与结果表分离
+
+不要在这个 failure taxonomy 表上做 anchor 标注：
+
+```text
+它含 baseline/fixed/delta/gold rank
+标注者会看到实验结果
+```
+
+正确入口：
+
+```text
+eval/annotations/s1_anchor_sheet.csv
+```
+
+只含：
+
+```text
+question_id
+question
+anchor_type
+anchor_type_source
+annotator
+notes
+```
+
+生成：
+
+```bash
+python scripts/make_anchor_sheet.py
+```
+
+分析：
+
+```bash
+python scripts/analyze_anchor_split.py --require-human
+```
+
+`failure taxonomy` 只作为 metrics 输入，按 `question_id` join。
