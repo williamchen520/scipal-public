@@ -140,10 +140,29 @@ empty    没有证据
 
 ---
 
-## 4. 当前没有做什么
+## 4. P1：可选返回 audit
 
 ```text
-没有挂默认路由
+POST /api/evidence/search {"query":"...","audit":true}
+GET  /api/evidence/search?query=...&audit=1
+```
+
+默认：
+
+```text
+audit=false
+响应结构不变
+```
+
+审计配置：
+
+```text
+SCIPAL_RETRIEVAL_CONFIG_ID
+```
+
+仍未做：
+
+```text
 没有自动 facet 覆盖
 没有 claim -> evidence 映射
 没有审计队列/UI

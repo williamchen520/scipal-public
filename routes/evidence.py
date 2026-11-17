@@ -7,6 +7,7 @@ and its answer must pass a deterministic verifier before it becomes formal.
 
 from __future__ import annotations
 
+import os
 from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
@@ -136,6 +137,14 @@ def build_evidence_blueprint(
                 except Exception as fts_exc:  # noqa: BLE001
                     log.exception("evidence FTS fallback failed")
                     return jsonify({"error": str(fts_exc)[:300]}), 503
+        if str(data.get("audit") or "").strip().lower() in {"1", "true", "yes", "on"}:
+            from services.audit.retrieval_audit import build_audit_record
+
+            bundle["audit"] = build_audit_record(
+                query=query,
+                bundle=bundle,
+                config_id=os.environ.get("SCIPAL_RETRIEVAL_CONFIG_ID", ""),
+            )
         return jsonify(bundle)
 
     @bp.route("/evidence/context", methods=["GET"])
