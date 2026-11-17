@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 661 篇 · 2026-11-12
+> 共 662 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -123,6 +123,7 @@
 | 架构规范 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | 架构规范 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | 架构规范 | AI 辅助开发的三个阶段 | --- | [AI-Assisted-Development-Stages.md](../architecture/AI-Assisted-Development-Stages.md) |
+| 架构规范 | 引用完整性插件 | --- | [Citation-Integrity-Plugin.md](../architecture/Citation-Integrity-Plugin.md) |
 | 架构规范 | ADR：生产代码预算 150k | --- | [Code-Budget-ADR.md](../architecture/Code-Budget-ADR.md) |
 | 架构规范 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](../architecture/CodeRAG-0.85-origin.md) |
 | 架构规范 | P0.4d 100k 文件树：过滤收益校准 | --- | [CodeRAG-100k-filter-calibration.md](../architecture/CodeRAG-100k-filter-calibration.md) |
