@@ -82,6 +82,10 @@ def resolve_crossref(doi: str, fetcher: Fetcher = fetch_json) -> dict[str, Any]:
     message = payload.get("message") or {}
     if not message.get("DOI"):
         raise NotFound(doi)
+    retracted = any(
+        str(item.get("type") or "").lower() == "retraction"
+        for item in (message.get("update-to") or [])
+    )
     return {
         "source": "crossref",
         "doi": normalize_doi(message.get("DOI")),
@@ -92,10 +96,9 @@ def resolve_crossref(doi: str, fetcher: Fetcher = fetch_json) -> dict[str, Any]:
         ],
         "year": _year((((message.get("issued") or {}).get("date-parts") or [[""]])[0] or [""])[0]),
         "journal": _text(message.get("container-title")),
-        "retracted": any(
-            str(item.get("type") or "").lower() == "retraction"
-            for item in (message.get("update-to") or [])
-        ),
+        "retracted": retracted,
+        "retraction_status": "flagged" if retracted else "not_flagged",
+        "retraction_source": "crossref-update-to",
     }
 
 
@@ -117,7 +120,9 @@ def resolve_pubmed(pmid: str, fetcher: Fetcher = fetch_json) -> dict[str, Any]:
         "authors": [{"family": _family(item), "given": ""} for item in (result.get("authors") or [])],
         "year": _year(result.get("pubdate")),
         "journal": _text(result.get("fulljournalname")),
-        "retracted": False,
+        "retracted": None,
+        "retraction_status": "unknown",
+        "retraction_source": "pubmed",
     }
 
 
