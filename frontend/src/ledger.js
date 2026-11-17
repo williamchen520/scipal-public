@@ -2,8 +2,8 @@ const errorBox = document.getElementById("error");
 const listBox = document.getElementById("list");
 const detailBox = document.getElementById("detail");
 
-async function api(path) {
-  const response = await fetch(path, { credentials: "same-origin" });
+async function api(path, options = {}) {
+  const response = await fetch(path, { credentials: "same-origin", ...options });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error || `请求失败 (${response.status})`);
   return body;
@@ -86,11 +86,12 @@ async function loadDetail(answerId) {
     detailBox.appendChild(el("h2", "Claims"));
     detailBox.appendChild(
       table(
-        ["status", "claim", "cited sentence ids"],
+        ["status", "claim", "cited sentence ids", "操作"],
         claims.map((claim) => [
           claim.support_status,
           claim.text,
           (claim.cited_sentence_ids || []).join(", "),
+          claimActions(ledger.answer_id, claim.claim_id),
         ])
       )
     );
@@ -98,7 +99,7 @@ async function loadDetail(answerId) {
 
   detailBox.appendChild(el("h2", "Evidence"));
   const evidenceTable = table(
-    ["priority", "cited", "score", "sentence", "paper", "section / page", "text"],
+    ["priority", "cited", "score", "sentence", "paper", "section / page", "text", "操作"],
     (ledger.evidence || []).map((item) => {
       const priority = el("span", item.review_priority);
       priority.className = `badge ${item.review_priority}`;
@@ -110,6 +111,7 @@ async function loadDetail(answerId) {
         item.title || item.paper_id,
         `${item.section || ""} / ${item.page ?? ""}`,
         item.text,
+        actionButton("accept", () => postAction(ledger.answer_id, { action: "accept", target_id: item.sentence_id })),
       ];
     })
   );
@@ -118,6 +120,46 @@ async function loadDetail(answerId) {
     if (item.review_priority === "high") evidenceRows[index + 1]?.classList.add("high");
   });
   detailBox.appendChild(evidenceTable);
+
+  const actions = (await api(`/api/audit/ledgers/${encodeURIComponent(ledger.answer_id)}/actions`)).actions || [];
+  if (actions.length) {
+    detailBox.appendChild(el("h2", "Review actions"));
+    detailBox.appendChild(
+      table(
+        ["时间", "actor", "action", "target", "note"],
+        actions.map((row) => [row.created_at, row.actor, row.action, row.target_id, row.note])
+      )
+    );
+  }
+}
+
+function actionButton(label, onClick) {
+  const button = el("button", label);
+  button.style.marginRight = "6px";
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function claimActions(answerId, claimId) {
+  const box = el("span");
+  box.appendChild(actionButton("accept", () => postAction(answerId, { action: "accept", target_id: claimId })));
+  box.appendChild(actionButton("remove_claim", () => postAction(answerId, { action: "remove_claim", target_id: claimId })));
+  box.appendChild(actionButton("flag_missing", () => postAction(answerId, { action: "flag_missing", target_id: claimId })));
+  box.appendChild(actionButton("add_evidence", async () => {
+    const sentenceId = window.prompt("要补充的 sentence_id");
+    if (!sentenceId) return;
+    await postAction(answerId, { action: "add_evidence", target_id: sentenceId, note: claimId });
+  }));
+  return box;
+}
+
+async function postAction(answerId, body) {
+  await api(`/api/audit/ledgers/${encodeURIComponent(answerId)}/actions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  await loadDetail(answerId);
 }
 
 async function load() {
