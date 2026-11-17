@@ -31,3 +31,11 @@ class RetrievalLabTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AlignmentTest(unittest.TestCase):
+    def test_unaligned_gold_is_explicit(self):
+        from scripts.retrieval_lab import evaluate
+        row = trace(["s2", "s3"])
+        result = evaluate([row], {"q": {"para_other_sent_1"}}, lam=0.0, mu=0.0)
+        self.assertFalse(result["aligned"])
