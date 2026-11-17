@@ -511,6 +511,7 @@ CodeRAG：
 | [生产代码预算](docs/architecture/Code-Budget-ADR.md) | 150k 上限/口径/门禁 |
 | [插件契约](docs/architecture/Plugin-Contract.md) | manifest/生命周期/卸载 |
 | [引用完整性插件](docs/architecture/Citation-Integrity-Plugin.md) | DOI/PMID/撤稿核验 |
+| [SciNet-lite Pilot](docs/architecture/SciNet-Lite-Pilot.md) | citation context 抽取 |
 | [AI 开发三阶段](docs/architecture/AI-Assisted-Development-Stages.md) | vibe/计划/工业化 |
 | [CodeRAG 能力路线](docs/architecture/CodeRAG-capability-roadmap.md) | L0–L8/沙箱冻结 |
 | [实验-Replication-Plan](docs/实验-Replication-Plan.md) | 复刻计划 |
