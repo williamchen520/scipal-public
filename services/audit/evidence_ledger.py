@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -127,3 +128,26 @@ def validate_ledger(ledger: dict[str, Any]) -> list[str]:
         if not ref.get("paper_id") or not ref.get("sentence_id"):
             errors.append(f"evidence[{index}] missing paper_id/sentence_id")
     return errors
+
+
+_MARKER = re.compile(r"\[P(\d+)\]")
+
+
+def claims_from_claim_audit(claim_audit: dict[str, Any] | None, evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    ids = [ref.get("sentence_id") or ref.get("para_id") or "" for ref in evidence]
+    claims = []
+    for index, row in enumerate((claim_audit or {}).get("claims") or [], 1):
+        cited = []
+        for marker in row.get("citations") or []:
+            match = _MARKER.fullmatch(str(marker))
+            if not match:
+                continue
+            position = int(match.group(1)) - 1
+            if 0 <= position < len(ids) and ids[position]:
+                cited.append(ids[position])
+        claims.append({
+            "claim_id": row.get("claim_id") or f"cl_{index}",
+            "text": row.get("claim") or "",
+            "cited_sentence_ids": cited,
+        })
+    return claims
