@@ -232,3 +232,33 @@ UI：
 claim: accept / remove_claim / flag_missing / add_evidence
 evidence: accept
 ```
+
+## 10. New ledger version
+
+```text
+POST /api/audit/ledgers/<answer_id>/revisions
+     {"action":"remove_claim|add_evidence|flag_missing",
+      "target_id":"...", "note":"...", "evidence":{...}}
+```
+
+规则：
+
+```text
+不修改旧账本
+新 answer_id
+parent_answer_id
+revision = old + 1
+source_action
+```
+
+`add_evidence` 需要：
+
+```text
+sentence_id / paper_id / text
+```
+
+`flag_missing` 写入：
+
+```text
+unresolved[]
+```

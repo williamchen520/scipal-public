@@ -302,6 +302,7 @@ RQ3 BO 是否在保持审计覆盖的同时降低 review burden
 [x] 展开句子/文章/得分
 [x] accept / add_evidence / remove_claim
 [x] 审计日志（append-only action log）
+[x] 动作生成新账本版本（不改旧版）
 ```
 
 ### P3 BO 离线实验

@@ -151,3 +151,35 @@ def claims_from_claim_audit(claim_audit: dict[str, Any] | None, evidence: list[d
             "cited_sentence_ids": cited,
         })
     return claims
+
+
+def refresh(ledger: dict[str, Any]) -> dict[str, Any]:
+    cited = {
+        sid
+        for claim in ledger.get("claims") or []
+        for sid in (claim.get("known_sentence_ids") or claim.get("cited_sentence_ids") or [])
+    }
+    by_id = {ref.get("sentence_id"): ref for ref in ledger.get("evidence") or []}
+    for ref in ledger.get("evidence") or []:
+        ref["cited"] = ref.get("sentence_id") in cited
+        ref["review_priority"] = _priority(ref, ref["cited"])
+    for claim in ledger.get("claims") or []:
+        known = [sid for sid in claim.get("cited_sentence_ids") or [] if sid in by_id]
+        unknown = [sid for sid in claim.get("cited_sentence_ids") or [] if sid not in by_id]
+        claim["known_sentence_ids"] = known
+        claim["unknown_sentence_ids"] = unknown
+        if not claim.get("cited_sentence_ids"):
+            claim["support_status"] = "uncited"
+        elif unknown:
+            claim["support_status"] = "unknown_evidence"
+        else:
+            claim["support_status"] = "cited"
+    ledger["summary"] = {
+        "claims": len(ledger.get("claims") or []),
+        "uncited_claims": sum(1 for row in ledger.get("claims") or [] if row.get("support_status") == "uncited"),
+        "unknown_evidence_claims": sum(1 for row in ledger.get("claims") or [] if row.get("support_status") == "unknown_evidence"),
+        "evidence": len(ledger.get("evidence") or []),
+        "cited_evidence": sum(1 for ref in ledger.get("evidence") or [] if ref.get("cited")),
+        "high_priority": sum(1 for ref in ledger.get("evidence") or [] if ref.get("review_priority") == "high"),
+    }
+    return ledger
