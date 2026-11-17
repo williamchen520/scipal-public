@@ -159,3 +159,13 @@ vector_miss+index_missing
 不跑 BO
 不接基座
 ```
+
+## 10. anchor_type_source
+
+```text
+人工 -> human
+AI 预标注 -> ai_prelabel
+未标 -> 空
+```
+
+只有 `human` 才能作为论文金标准。
