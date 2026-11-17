@@ -1,0 +1,170 @@
+# 引用完整性插件
+
+> 日期：2026-11-17  
+> 状态：v0.1，默认关闭  
+> 类型：可选插件，不进入 core
+
+---
+
+## 1. 解决什么
+
+```text
+DOI 是否存在
+PMID 是否存在
+标题/年份/第一作者/期刊是否与本地元数据一致
+Crossref 是否标记撤稿
+```
+
+不做：
+
+```text
+不判断论文结论真假
+不替代同行评审
+不自动修改参考文献
+不完全覆盖 Retraction Watch
+```
+
+---
+
+## 2. 启用
+
+```text
+SCIPAL_PLUGINS=data_sandbox,citation_integrity
+```
+
+只启用引用插件：
+
+```text
+SCIPAL_PLUGINS=citation_integrity
+```
+
+这会关闭默认的 data_sandbox。
+
+---
+
+## 3. API
+
+```text
+GET  /api/citation-integrity/health
+POST /api/citation-integrity/check
+POST /api/citation-integrity/check-batch
+```
+
+单条：
+
+```json
+{
+  "doi": "10.1000/abc",
+  "title": "A study",
+  "year": 2020,
+  "authors": ["Jane Smith"],
+  "journal": "Journal of Tests"
+}
+```
+
+返回：
+
+```json
+{
+  "status": "verified",
+  "issues": [],
+  "resolved": {
+    "source": "crossref",
+    "doi": "10.1000/abc",
+    "title": "A study",
+    "year": "2020",
+    "journal": "Journal of Tests",
+    "retracted": false
+  }
+}
+```
+
+状态：
+
+```text
+verified     有 DOI/PMID，元数据一致，未标记撤稿
+mismatch     有差异
+retracted    Crossref update-to 标记撤稿
+not_found    两个源都找不到
+error        网络/接口错误
+unverifiable 没有 DOI/PMID
+```
+
+---
+
+## 4. 数据源
+
+```text
+Crossref REST API
+NCBI PubMed E-utilities
+```
+
+撤稿判断只使用 Crossref `update-to` 的 `retraction` 类型。
+
+限制：
+
+```text
+不是完整 Retraction Watch
+不覆盖所有出版商更正
+没有缓存/速率配额
+批量最多 20 条
+```
+
+---
+
+## 5. 边界
+
+```text
+不调用 LLM
+不写数据库
+不自动改引用
+不访问用户提供的任意 URL
+只拼 Crossref/PubMed 固定地址
+```
+
+插件只依赖：
+
+```text
+flask
+plugins.citation_integrity.*
+```
+
+`check_plugins.py` 已验证无 core 内部 import。
+
+---
+
+## 6. 测试
+
+```text
+tests/test_citation_integrity.py
+  DOI 规范化
+  verified
+  mismatch
+  retracted
+  PubMed fallback
+  unverifiable
+  route
+```
+
+---
+
+## 7. 后续
+
+```text
+1. 接 review 的 references 批量核验
+2. 加磁盘缓存/限速
+3. 加 OpenAlex/Retraction Watch
+4. 加 MCP tool
+```
+
+现在不能宣称：
+
+```text
+“所有引用都已核实”
+```
+
+只能宣称：
+
+```text
+“对 DOI/PMID 做了可复现的元数据核验”
+```
