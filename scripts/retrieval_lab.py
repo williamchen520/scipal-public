@@ -181,10 +181,24 @@ def main() -> int:
     baseline = evaluate(selected, gold, lam=0.0, mu=0.0)
     if args.fixed_lambda is not None:
         fixed = evaluate(selected, gold, lam=args.fixed_lambda, mu=args.fixed_mu)
-        result = {"split": args.split, "selected_queries": len(selected), "baseline": baseline, "fixed": fixed}
+        base_rows = per_query(selected, gold, lam=0.0, mu=0.0)
+        fixed_rows = per_query(selected, gold, lam=args.fixed_lambda, mu=args.fixed_mu)
+        result = {
+            "split": args.split,
+            "selected_queries": len(selected),
+            "baseline": baseline,
+            "fixed": fixed,
+            "per_query": [
+                {
+                    "query": a["query"],
+                    "baseline_ndcg": round(a["ndcg@10"], 4),
+                    "fixed_ndcg": round(b["ndcg@10"], 4),
+                    "delta_ndcg": round(b["ndcg@10"] - a["ndcg@10"], 4),
+                }
+                for a, b in zip(base_rows, fixed_rows)
+            ],
+        }
         if args.bootstrap > 0:
-            base_rows = per_query(selected, gold, lam=0.0, mu=0.0)
-            fixed_rows = per_query(selected, gold, lam=args.fixed_lambda, mu=args.fixed_mu)
             deltas = [b["ndcg@10"] - a["ndcg@10"] for a, b in zip(base_rows, fixed_rows)]
             rng = random.Random(42)
             samples = []
