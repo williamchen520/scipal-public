@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 from pathlib import Path
 from typing import Any
 
@@ -98,12 +99,43 @@ def evaluate(
     }
 
 
+def per_query(
+    traces: list[dict[str, Any]],
+    gold: dict[str, set[str]],
+    *,
+    lam: float,
+    mu: float,
+    top_k: int = 10,
+) -> list[dict[str, Any]]:
+    rows = []
+    for trace in traces:
+        expected = gold.get(trace.get("query") or "")
+        if not expected:
+            continue
+        ranked = rank_blend(trace, lam=lam, mu=mu, top_k=top_k)
+        hits = set(ranked) & expected
+        first = next((index for index, sid in enumerate(ranked) if sid in expected), None)
+        gains = [1 if sid in expected else 0 for sid in ranked]
+        ideal = [1] * min(len(expected), top_k)
+        rows.append({
+            "query": trace.get("query"),
+            "recall@10": len(hits) / len(expected),
+            "mrr": 1.0 / (first + 1) if first is not None else 0.0,
+            "ndcg@10": _dcg(gains) / _dcg(ideal) if _dcg(ideal) else 0.0,
+        })
+    return rows
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--trace", default="logs/retrieval-traces.jsonl")
     parser.add_argument("--gold", default="eval/gold/seed_100.jsonl")
-    parser.add_argument("--split", choices=("val", "test", "all"), default="val")
+    parser.add_argument("--split", choices=("val", "test", "dev", "held_out", "all"), default="val")
+    parser.add_argument("--split-file", default="")
     parser.add_argument("--parity", action="store_true")
+    parser.add_argument("--fixed-lambda", type=float, default=None)
+    parser.add_argument("--fixed-mu", type=float, default=0.0)
+    parser.add_argument("--bootstrap", type=int, default=0)
     args = parser.parse_args()
     traces = [
         json.loads(line)
@@ -115,7 +147,12 @@ def main() -> int:
         for line in Path(args.gold).read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    gold = {row["question"]: set(row.get("evidence") or []) for row in gold_rows}
+    gold = {}
+    id_by_question = {}
+    for row in gold_rows:
+        evidence = set(row.get("evidence") or []) | set(row.get("gold_sentence_ids") or []) | set(row.get("acceptable_sentence_ids") or [])
+        gold[row["question"]] = evidence
+        id_by_question[row["question"]] = row.get("id") or row.get("question_id") or ""
     matched = [trace for trace in traces if trace.get("query") in gold]
     if args.parity:
         results = [parity(trace) for trace in matched]
@@ -126,14 +163,45 @@ def main() -> int:
         }
         print(json.dumps({"summary": summary, "results": results}, ensure_ascii=False, indent=2))
         return 0 if all(row["ok"] for row in results) else 1
-    cutoff = max(1, int(len(matched) * 0.7))
-    if args.split == "val":
-        selected = matched[:cutoff]
-    elif args.split == "test":
-        selected = matched[cutoff:]
+    if args.split_file:
+        split = json.loads(Path(args.split_file).read_text(encoding="utf-8"))
+        if args.split in {"dev", "held_out"}:
+            keep = set(split.get(args.split) or [])
+            selected = [trace for trace in matched if id_by_question.get(trace.get("query")) in keep]
+        else:
+            selected = matched
     else:
-        selected = matched
+        cutoff = max(1, int(len(matched) * 0.7))
+        if args.split == "val":
+            selected = matched[:cutoff]
+        elif args.split == "test":
+            selected = matched[cutoff:]
+        else:
+            selected = matched
     baseline = evaluate(selected, gold, lam=0.0, mu=0.0)
+    if args.fixed_lambda is not None:
+        fixed = evaluate(selected, gold, lam=args.fixed_lambda, mu=args.fixed_mu)
+        result = {"split": args.split, "selected_queries": len(selected), "baseline": baseline, "fixed": fixed}
+        if args.bootstrap > 0:
+            base_rows = per_query(selected, gold, lam=0.0, mu=0.0)
+            fixed_rows = per_query(selected, gold, lam=args.fixed_lambda, mu=args.fixed_mu)
+            deltas = [b["ndcg@10"] - a["ndcg@10"] for a, b in zip(base_rows, fixed_rows)]
+            rng = random.Random(42)
+            samples = []
+            for _ in range(args.bootstrap):
+                draw = [rng.choice(deltas) for _ in deltas]
+                samples.append(sum(draw) / len(draw))
+            samples.sort()
+            lo = samples[int(0.025 * len(samples))]
+            hi = samples[int(0.975 * len(samples)) - 1]
+            result["bootstrap"] = {
+                "metric": "ndcg@10",
+                "mean_delta": round(sum(deltas) / len(deltas), 4),
+                "ci95": [round(lo, 4), round(hi, 4)],
+                "positive_rate": round(sum(1 for d in deltas if d > 0) / len(deltas), 4),
+            }
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     if not baseline.get("aligned"):
         print(json.dumps({
             "split": args.split,
