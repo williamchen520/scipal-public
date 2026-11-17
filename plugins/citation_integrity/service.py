@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,6 +18,33 @@ PUBMED = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&
 USER_AGENT = "SciPal-CitationIntegrity/0.1 (mailto:local@scipal.invalid)"
 
 Fetcher = Callable[[str], dict[str, Any]]
+
+_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+_CACHE_LOCK = threading.Lock()
+_CACHE_TTL = int(os.environ.get("SCIPAL_CITATION_CACHE_TTL", "3600"))
+_CACHE_MAX = 1000
+
+
+def _cache_get(key: str) -> dict[str, Any] | None:
+    if _CACHE_TTL <= 0:
+        return None
+    with _CACHE_LOCK:
+        item = _CACHE.get(key)
+        if not item:
+            return None
+        if time.time() - item[0] > _CACHE_TTL:
+            _CACHE.pop(key, None)
+            return None
+        return item[1]
+
+
+def _cache_set(key: str, value: dict[str, Any]) -> None:
+    if _CACHE_TTL <= 0:
+        return
+    with _CACHE_LOCK:
+        if len(_CACHE) >= _CACHE_MAX:
+            _CACHE.pop(next(iter(_CACHE)))
+        _CACHE[key] = (time.time(), value)
 
 
 class NotFound(LookupError):
@@ -78,6 +108,10 @@ def fetch_json(url: str) -> dict[str, Any]:
 
 
 def resolve_crossref(doi: str, fetcher: Fetcher = fetch_json) -> dict[str, Any]:
+    cache_key = f"crossref:{doi}"
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return dict(cached)
     payload = fetcher(CROSSREF + urllib.parse.quote(doi, safe=""))
     message = payload.get("message") or {}
     if not message.get("DOI"):
@@ -86,7 +120,7 @@ def resolve_crossref(doi: str, fetcher: Fetcher = fetch_json) -> dict[str, Any]:
         str(item.get("type") or "").lower() == "retraction"
         for item in (message.get("update-to") or [])
     )
-    return {
+    result = {
         "source": "crossref",
         "doi": normalize_doi(message.get("DOI")),
         "title": _text(message.get("title")),
@@ -100,9 +134,15 @@ def resolve_crossref(doi: str, fetcher: Fetcher = fetch_json) -> dict[str, Any]:
         "retraction_status": "flagged" if retracted else "not_flagged",
         "retraction_source": "crossref-update-to",
     }
+    _cache_set(cache_key, result)
+    return dict(result)
 
 
 def resolve_pubmed(pmid: str, fetcher: Fetcher = fetch_json) -> dict[str, Any]:
+    cache_key = f"pubmed:{pmid}"
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return dict(cached)
     payload = fetcher(PUBMED + urllib.parse.quote(pmid, safe=""))
     result = (payload.get("result") or {}).get(pmid) or {}
     if not result or result.get("error"):
@@ -112,7 +152,7 @@ def resolve_pubmed(pmid: str, fetcher: Fetcher = fetch_json) -> dict[str, Any]:
         if str(item.get("idtype") or "").lower() == "doi":
             doi = normalize_doi(item.get("value"))
             break
-    return {
+    result = {
         "source": "pubmed",
         "doi": doi,
         "pmid": pmid,
@@ -124,6 +164,8 @@ def resolve_pubmed(pmid: str, fetcher: Fetcher = fetch_json) -> dict[str, Any]:
         "retraction_status": "unknown",
         "retraction_source": "pubmed",
     }
+    _cache_set(cache_key, result)
+    return dict(result)
 
 
 def compare_reference(reference: dict[str, Any], remote: dict[str, Any]) -> list[dict[str, str]]:

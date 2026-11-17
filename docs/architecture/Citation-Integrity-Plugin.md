@@ -225,3 +225,15 @@ PMID 33301246              verified / unknown
 ```
 
 插件路由不计入 core 的 304 route+method manifest；启用后由插件动态注册。
+
+## 10. 缓存
+
+```text
+内存 TTL cache
+SCIPAL_CITATION_CACHE_TTL=3600
+最多 1000 条
+只缓存成功解析
+不缓存 not_found/error
+```
+
+没有 Redis/跨进程共享；多 worker 各自缓存。
