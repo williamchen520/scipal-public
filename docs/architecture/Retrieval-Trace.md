@@ -173,3 +173,68 @@ P3 参数消融被阻塞
 先重建 gold 与当前语料的 ID 对齐
 不能把 0 分当算法结论
 ```
+
+## 9. P3 首个真实结果（S1，2026-11-17）
+
+评测集：
+
+```text
+eval/s1_internal_questions.jsonl
+50 questions
+30 dev / 20 held_out
+gold ID 覆盖当前语料 49/50
+```
+
+参数量：
+
+```text
+lambda = 0.1
+mu     = 0.0
+post-rerank blend only
+```
+
+### dev
+
+```text
+baseline: nDCG@10 0.5820  MRR 0.5337  Recall@10 0.7333
+fixed:    nDCG@10 0.6252  MRR 0.5909  Recall@10 0.7333
+delta:    +0.0432
+95% CI:   [0.0087, 0.0862]
+positive queries: 20%
+```
+
+### held_out（只用一次）
+
+```text
+baseline: nDCG@10 0.5847  MRR 0.5020  Recall@10 0.8500
+fixed:    nDCG@10 0.6794  MRR 0.6113  Recall@10 0.9000
+delta:    +0.0947
+95% CI:   [0.0241, 0.1683]
+positive queries: 40%
+```
+
+结论：
+
+```text
+候选配置值得人工评审
+不是“已验证可上线”
+```
+
+限制：
+
+```text
+held_out 只有 20 题
+18/20 有 ID overlap
+只验证 post-rerank blend
+没有测 pre-rerank 融合权重
+没有延迟/成本对比
+收益集中在少数 query
+```
+
+下一步：
+
+```text
+人工复核 held_out 错误样例
+决定是否在独立 PR 中把该后置参数写入基座
+不做自动热更新
+```
