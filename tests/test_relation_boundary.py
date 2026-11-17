@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 CORE_DIRS = ["routes", "services", "code_rag", "build_db", "contracts", "mcp_server", "plugins"]
-FORBIDDEN = ("relation_retrieval", "co_citation", "bibliographic_coupling")
+FORBIDDEN = ("relation_retrieval", "relation_prior", "co_citation", "bibliographic_coupling")
 
 
 class RelationBoundaryTest(unittest.TestCase):
