@@ -25,6 +25,8 @@
 ```text
 question_id / question
 query_type      待填
+anchor_type     待填
+gold_cardinality 自动 single/multi
 failure_type    待填
 baseline_ndcg / fixed_ndcg / delta
 gold_rank_base / gold_rank_fixed
@@ -39,7 +41,37 @@ notes
 
 ---
 
-## 3. query_type 可选值
+## 3. anchor_type 可选值
+
+```text
+entity
+paper
+measurement
+method
+overview
+```
+
+定义：
+
+```text
+entity       具体基因/蛋白/疾病/材料
+paper        具体论文
+measurement  具体指标/数值/panel
+method       具体步骤/参数/材料
+overview     机制综述、领域总览、总体判断
+```
+
+## 4. gold_cardinality
+
+```text
+single       只有一个 gold evidence
+multi        多个 gold evidence
+facet-set    需要按方面覆盖（人工改成这个值）
+```
+
+脚本只自动填 `single/multi`；`facet-set` 需要人工改。
+
+## 5. query_type 可选值
 
 ```text
 factoid
@@ -63,7 +95,7 @@ recent       新文献、时间敏感
 
 ---
 
-## 4. failure_type 可选值
+## 6. failure_type 可选值
 
 ```text
 lexical_miss
@@ -93,7 +125,7 @@ vector_miss+index_missing
 
 ---
 
-## 5. 当前分布
+## 7. 当前分布
 
 ```text
 20 题
@@ -111,7 +143,7 @@ vector_miss+index_missing
 
 ---
 
-## 6. 标注后做什么
+## 8. 标注后做什么
 
 ```text
 1. 统计 failure_type 分布
