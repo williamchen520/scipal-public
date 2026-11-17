@@ -51,49 +51,53 @@ latency_ms
 
 ---
 
-## 4. 为什么 P2 还不能直接跑
+## 4. P2a 已完成
 
-当前 trace 只有：
-
-```text
-rerank 后的 top-k 分数
-```
-
-没有：
+现在 trace 的 pool 包含：
 
 ```text
-候选池全量 rerank 分数
+rerank_score for every pooled candidate
 ```
 
-所以 Lab 目前只能：
+实现方式：
 
 ```text
-对 top-k 做后置重排
+reranker.rerank(... top_k=len(pool))
 ```
 
-不能真正重算：
+只多记录分数，不改变 top-k 输出。
+
+## 5. P2b parity
 
 ```text
-pre-rerank fusion weights
+scripts/retrieval_lab.py
+  replay: pool + rerank_score -> final order
+  parity: replay == trace.final
 ```
 
-要做完整 parity，下一步必须补：
+边界：
 
 ```text
-pool -> reranker scores for all candidates
+不调用 DB / embedding / reranker
+只读 trace
 ```
 
-或者复制“决策层”而不是整个引擎。
+命令：
+
+```bash
+python scripts/retrieval_lab.py --trace logs/retrieval-traces.jsonl
+```
+
+当前测试是 synthetic trace；还没有真实 trace parity。
 
 ---
 
-## 5. 下一步
+## 6. 下一步
 
 ```text
-P1  完成 trace + config hash
-P2a 补 pool 全量 rerank 分数
-P2b baseline parity
-P3  参数消融
+1. 用真实检索跑一批 trace
+2. 跑 parity，必须 100% 通过
+3. 再做参数消融
 ```
 
-在 P2b 通过前，不调参、不接基座。
+在真实 parity 通过前，不调参、不接基座。
