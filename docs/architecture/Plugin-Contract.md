@@ -161,3 +161,21 @@ api_server 不再 import routes.data
 ```text
 见 PR 记录；核心不依赖插件实现
 ```
+
+## 9. 部署验证（2026-11-17）
+
+```text
+app rebuilt
+PLUGINS_LOADED data_sandbox
+/login 200
+/api/data/session 200
+/api/data/projects 200
+/api/code/libraries 200
+```
+
+结论：
+
+```text
+插件默认加载在部署环境生效
+不是只在测试进程生效
+```
