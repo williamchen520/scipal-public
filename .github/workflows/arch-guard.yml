@@ -12,6 +12,7 @@ on:
       - "scripts/export_routes.py"
       - "scripts/check_import_boundaries.py"
       - "scripts/code_budget.py"
+      - "scripts/check_plugins.py"
       - "docs/architecture/code-budget.json"
       - "scripts/check_domains.py"
       - "scripts/migration_status.py"
@@ -36,6 +37,8 @@ jobs:
         run: python scripts/export_routes.py --check
       - name: Check production code budget
         run: python scripts/code_budget.py --strict
+      - name: Check plugin boundary
+        run: python scripts/check_plugins.py
       - name: Check import boundaries
         run: python scripts/check_import_boundaries.py --strict
       - name: Check domain ownership

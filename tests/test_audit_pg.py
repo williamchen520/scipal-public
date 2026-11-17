@@ -31,7 +31,7 @@ class AuditPGBackendTests(unittest.TestCase):
     def test_log_uses_pg(self):
         pg = _FakePG()
         with mock.patch.dict(os.environ, {"SCIPAL_AUDIT_BACKEND": "postgres"}):
-            with mock.patch("services.db.pg_pool.pg_connection", return_value=pg):
+            with mock.patch("plugins.api.pg_connection", return_value=pg):
                 audit.log_event(owner="o", project_id="p", action="a")
         self.assertIn("INSERT INTO data_audit", pg.sql)
         self.assertEqual(pg.params[0], "o")
@@ -39,7 +39,7 @@ class AuditPGBackendTests(unittest.TestCase):
     def test_list_uses_pg(self):
         pg = _FakePG()
         with mock.patch.dict(os.environ, {"SCIPAL_AUDIT_BACKEND": "postgres"}):
-            with mock.patch("services.db.pg_pool.pg_connection", return_value=pg):
+            with mock.patch("plugins.api.pg_connection", return_value=pg):
                 rows = audit.list_events("o")
         self.assertEqual(rows[0]["id"], 1)
 
