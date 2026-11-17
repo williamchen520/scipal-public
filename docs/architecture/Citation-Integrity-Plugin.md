@@ -256,3 +256,35 @@ frontend/reviews.html
 ```
 
 core 不 import 插件；前端只走 HTTP API。
+
+## 12. 部署验证（2026-11-17）
+
+```text
+app rebuilt
+/reviews.html contains verify-refs-btn
+contains /api/citation-integrity/check-batch
+contains data-ref-check
+```
+
+HTTP：
+
+```text
+login 200
+check-batch 200
+[verified, retracted]
+```
+
+未完成：
+
+```text
+没有真实浏览器点击
+没有生成一篇新综述后点核验
+插件关闭时的 UI 降级只有静态代码路径
+```
+
+所以只能说：
+
+```text
+页面入口和 API 已部署
+完整浏览器交互待验收
+```
