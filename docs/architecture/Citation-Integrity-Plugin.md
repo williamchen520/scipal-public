@@ -74,7 +74,9 @@ POST /api/citation-integrity/check-batch
     "title": "A study",
     "year": "2020",
     "journal": "Journal of Tests",
-    "retracted": false
+    "retracted": false,
+    "retraction_status": "not_flagged",
+    "retraction_source": "crossref-update-to"
   }
 }
 ```
@@ -82,9 +84,9 @@ POST /api/citation-integrity/check-batch
 状态：
 
 ```text
-verified     有 DOI/PMID，元数据一致，未标记撤稿
+verified     有 DOI/PMID，元数据一致，Crossref 未标记撤稿
 mismatch     有差异
-retracted    Crossref update-to 标记撤稿
+retracted    Crossref update-to 明确标记撤稿
 not_found    两个源都找不到
 error        网络/接口错误
 unverifiable 没有 DOI/PMID
@@ -100,6 +102,14 @@ NCBI PubMed E-utilities
 ```
 
 撤稿判断只使用 Crossref `update-to` 的 `retraction` 类型。
+
+语义：
+
+```text
+flagged      Crossref 明确标记撤稿
+not_flagged  Crossref 没有标记；不等于“确认未撤稿”
+unknown      PubMed fallback，未做撤稿检查
+```
 
 限制：
 
@@ -168,3 +178,24 @@ tests/test_citation_integrity.py
 ```text
 “对 DOI/PMID 做了可复现的元数据核验”
 ```
+
+## 8. 真实网络核验（2026-11-17）
+
+```text
+10.1038/s41586-020-2649-2  verified   crossref  2.09s
+same DOI, year 1999       mismatch   1 issue
+10.1007/s11277-021-09072-0 retracted  retraction-watch + publisher
+PMID 33301246             verified   pubmed
+10.9999/does-not-exist    not_found
+```
+
+重要限制：
+
+```text
+Wakefield DOI 10.1016/S0140-6736(97)11096-0
+Crossref 未返回 update-to
+-> verified + retraction_status=not_flagged
+不是“确认未撤稿”
+```
+
+所以 API 不再用单一 `retracted=false` 表示安全。
