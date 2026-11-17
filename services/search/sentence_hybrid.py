@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from types import SimpleNamespace
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -261,6 +262,7 @@ class SentenceHybridRetriever:
         return grouped
 
     def search(self, query: str, top_k: int = 10) -> List[Dict[str, Any]]:
+        _trace_started = time.perf_counter()
         variants = self._query_variants(query)
         embeddings = self.model.encode(variants, normalize_embeddings=True)
         paragraph_hits = []
@@ -429,6 +431,40 @@ class SentenceHybridRetriever:
                     "paragraph_prior": prior,
                 }
             )
+
+        from services.search import retrieval_trace
+
+        if retrieval_trace.enabled():
+            try:
+                retrieval_trace.record(
+                    query=query,
+                    config={
+                        "backend": "sentence_hybrid",
+                        "lexical_weight": self.lexical_weight,
+                        "paragraph_weight": self.paragraph_weight,
+                        "section_boost": self.section_boost,
+                        "top_k": top_k,
+                        "paragraph_top_k": self.paragraph_top_k,
+                        "sentence_top_k": self.sentence_top_k,
+                        "rerank_pool": self.rerank_pool,
+                    },
+                    pool=[
+                        {
+                            "sentence_id": row["sentence_id"],
+                            "para_id": row["para_id"],
+                            "paper_id": row["paper_id"],
+                            "lexical_score": lex,
+                            "paragraph_prior": prior,
+                            "lexical_rank": lexical_rank.get(row["sentence_id"]),
+                            "paragraph_rank": prior_rank,
+                        }
+                        for _, row, lex, prior, prior_rank in pool
+                    ],
+                    final=anchors,
+                    latency_ms=(time.perf_counter() - _trace_started) * 1000,
+                )
+            except Exception:
+                pass
 
         pg = self._pg()
         try:
