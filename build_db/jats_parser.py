@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 from xml.etree import ElementTree as ET
 
-DOI_RE = re.compile(r"10\.\d{4,9}/[^\s;,\]\"<>]+")
+
 SKIP_TAGS = {"title", "label", "caption", "table", "graphic", "alternatives"}
 
 
@@ -248,12 +248,12 @@ def parse_jats(xml_text: str) -> Dict[str, Any]:
         rid = ref.get("id", "")
         mixed = ref.find("mixed-citation")
         text = _text(mixed) if mixed is not None else _text(ref)
-        doi_match = DOI_RE.search(text or "")
+        from build_db.doi import extract_doi
         result["references"].append(
             {
                 "id": rid,
                 "text": text[:1000],
-                "doi": doi_match.group(0).rstrip(".,;") if doi_match else None,
+                "doi": extract_doi(text) or None,
                 "title": _text(ref.find(".//article-title")),
                 "year": _text(ref.find(".//year")) or None,
             }
