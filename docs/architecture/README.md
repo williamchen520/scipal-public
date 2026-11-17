@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 303 篇 · 分类索引，文件原路径不变
+> 共 304 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -82,6 +82,7 @@
 | Development Model — Solo Lite | --- | [Development-Model-Solo-Lite.md](Development-Model-Solo-Lite.md) |
 | Development Model v2 — Advanced（团队版备份） | --- | [Development-Model-v2-Advanced.md](Development-Model-v2-Advanced.md) |
 | Development Model v2 | --- | [Development-Model-v2.md](Development-Model-v2.md) |
+| 证据账本 Schema v1 | --- | [Evidence-Ledger-Schema.md](Evidence-Ledger-Schema.md) |
 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](Large-File-Split-Analysis.md) |
 | 插件契约（最小版） | --- | [Plugin-Contract.md](Plugin-Contract.md) |
 | 研究与论文路线图 | --- | [Research-and-Paper-Roadmap.md](Research-and-Paper-Roadmap.md) |
