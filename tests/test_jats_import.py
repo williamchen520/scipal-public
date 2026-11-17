@@ -148,4 +148,4 @@ if __name__ == "__main__":
 class JatsDoiParenthesesTest(unittest.TestCase):
     def test_parentheses_doi_is_not_truncated(self):
         xml = '''<article><body><ref-list><ref id="R1"><mixed-citation>Mol Cell 2002. 10.1016/S1097-2765(02)00470-7</mixed-citation></ref></ref-list></body></article>'''
-        self.assertEqual(parse_jats(xml)["references"][0]["doi"], "10.1016/S1097-2765(02)00470-7")
+        self.assertEqual(parse_jats(xml)["references"][0]["doi"], "10.1016/s1097-2765(02)00470-7")

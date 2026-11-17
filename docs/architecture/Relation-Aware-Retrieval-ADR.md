@@ -1,7 +1,8 @@
 # 关系感知检索 ADR
 
 > 日期：2026-11-17  
-> 状态：v0 排序器 + 评测协议  
+> 状态：FROZEN（2026-11-17）
+> 冻结原因：单机语料规模不支持 seed-based 图评测  
 > 替代：不采用 SciNet 的“引用情感准确率”口径
 
 ---
@@ -465,4 +466,68 @@ prefix DOI hits 2,804
 ```text
 λ 不跑
 关系先验不接基座
+```
+
+## 13. 全量重解析结论（2026-11-17）
+
+```text
+affected papers        3,488
+scanned with XML       1,549
+missing XML            1,939
+misaligned            73,391 (including per-ref title mismatches)
+DOI updates           16,301
+exact DOI join            63
+prefix DOI hits        2,324
+```
+
+结论：
+
+```text
+解析器修好了
+DOI 也修了
+本地图仍然不够
+```
+
+原因不是解析，是语料覆盖：
+
+```text
+本地 papers      13,262
+citations       392,982
+大部分引用指向外部文献
+```
+
+决策：
+
+```text
+停止重解析
+不跑 seed-based λ 网格
+关系先验保持 scripts-only
+除非扩充本地语料/接受外部节点图
+```
+
+## 14. 冻结决定
+
+```text
+关系图谱方案冻结
+保留 scripts/ 作为实验记录
+不接基座搜索
+不注册 API
+不改 schema
+```
+
+四个结构性原因：
+
+```text
+1. 5 个大领域混杂，引用边稀疏，跨域连通分量碎片化
+2. 没有亿级库的冗余样本做火力覆盖
+3. 引用图是慢信号，新文献/领域隔离下天然稀薄
+4. 补全引文只能把图拼完整，解决不了信噪比先天不足
+```
+
+引用解析 bug 不属于冻结范围：
+
+```text
+JATS/GROBID 括号截断已修
+统一到 build_db/doi.py
+持续回归测试
 ```
