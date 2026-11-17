@@ -545,6 +545,9 @@ class QAService:
                 corpus_snapshot_id=os.environ.get("SCIPAL_CORPUS_SNAPSHOT_ID", ""),
                 config_id=os.environ.get("SCIPAL_RETRIEVAL_CONFIG_ID", ""),
             )
+            from services.audit.ledger_store import save as save_ledger
+
+            save_ledger(result["ledger"])
 
         if include_diagnostics:
             result["diagnostics"] = retrieval_result.get("diagnostics", {})

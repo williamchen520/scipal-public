@@ -20,7 +20,7 @@ SciPal 是一个可本地部署的科研系统，用于文献检索、结构化�
       Caddy
         │  HTTPS、安全头
         ▼
-   Flask API（26 蓝图，308 route+method）
+   Flask API（26 蓝图，310 route+method）
         │
         ├── scipal_core
         │     用户 / 鉴权 / 工作区 / 项目 / 实验

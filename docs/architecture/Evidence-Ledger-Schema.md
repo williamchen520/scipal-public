@@ -201,3 +201,34 @@ accept / add_evidence / remove_claim
 review action 持久化
 error lifecycle
 ```
+
+## 9. Review actions
+
+```text
+GET  /api/audit/ledgers/<id>/actions
+POST /api/audit/ledgers/<id>/actions
+     {"action":"accept|add_evidence|remove_claim|flag_missing",
+      "target_id":"...", "note":"..."}
+```
+
+存储：
+
+```text
+logs/ledger-review-actions.jsonl
+SCIPAL_LEDGER_ACTIONS_PATH
+```
+
+规则：
+
+```text
+append-only
+不改写原账本
+actor 来自 session
+```
+
+UI：
+
+```text
+claim: accept / remove_claim / flag_missing / add_evidence
+evidence: accept
+```

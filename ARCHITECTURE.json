@@ -728,6 +728,18 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/audit/ledgers/<answer_id>/actions",
+        "methods": ["GET"],
+        "endpoint": "ledger.ledger_actions",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/audit/ledgers/<answer_id>/actions",
+        "methods": ["POST"],
+        "endpoint": "ledger.ledger_action",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/audit/queue",
         "methods": ["GET"],
         "endpoint": "audit_queue.audit_queue",
