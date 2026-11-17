@@ -401,7 +401,7 @@ class SentenceHybridRetriever:
                 chosen.add(row["sentence_id"])
         pool.sort(key=lambda item: -item[0])
         pool = pool[:pool_limit]
-        reranked = self.reranker.rerank(
+        reranked_all = self.reranker.rerank(
             query,
             [
                 {
@@ -410,9 +410,13 @@ class SentenceHybridRetriever:
                 }
                 for _, row, _, _, _ in pool
             ],
-            top_k=top_k,
+            top_k=len(pool),
             batch_size=16,
         )
+        rerank_scores = {
+            hit["sentence_id"]: hit.get("rerank_score") for hit in reranked_all
+        }
+        reranked = reranked_all[:top_k]
         by_id = {row["sentence_id"]: (score, row, lex, prior, prior_rank) for score, row, lex, prior, prior_rank in pool}
 
         anchors = []
@@ -457,6 +461,7 @@ class SentenceHybridRetriever:
                             "paragraph_prior": prior,
                             "lexical_rank": lexical_rank.get(row["sentence_id"]),
                             "paragraph_rank": prior_rank,
+                            "rerank_score": rerank_scores.get(row["sentence_id"]),
                         }
                         for _, row, lex, prior, prior_rank in pool
                     ],
