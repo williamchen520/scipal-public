@@ -143,9 +143,19 @@ Ordered Edge Accuracy
 
 ```text
 scripts/relation_retrieval.py
-  build_channels
+  build_channels / channels_from_adjacency
   rrf
-  rank_related
+  rank_related / rank_from_adjacency
+
+scripts/build_relation_edges.py
+scripts/eval_relation_retrieval.py
+```
+
+真实图扩展有上限：
+
+```text
+max_expand=200
+避免高被引论文的 co-citation 展开爆炸
 ```
 
 测试：
@@ -185,3 +195,61 @@ scripts 实验
 -> 有真实指标 + 人工验收
 -> 才讨论是否进入主链路
 ```
+
+## 8. 真实链接预测结果（2026-11-17）
+
+数据：
+
+```text
+citations=392,982
+edges=338,581
+```
+
+评测：
+
+```text
+papers=20
+negatives/query=50
+held-out = citing paper 的最后一条 reference
+通道扩展上限 max_expand=200
+```
+
+结果：
+
+```text
+Recall@10 = 0.0000
+MRR       = 0.0246
+```
+
+随机基线大约：
+
+```text
+1 / (observed + held + negatives) ≈ 0.01–0.02
+```
+
+结论：
+
+```text
+v0 在 held-out citation link prediction 上接近随机
+没有证据表明关系通道能恢复被隐藏的引用
+不接主链路
+```
+
+原因（待验证）：
+
+```text
+held-out 边被移除后，图通道没有信号
+外部 DOI 节点没有语义/元数据
+co-citation/bibliographic coupling 对“最后一篇引用”不敏感
+候选集含大量零分节点
+```
+
+下一步只能三选一：
+
+```text
+1. 加语义通道（但这就不是纯图算法）
+2. 改任务为 closed-world 关系候选（co-citation / coupling）
+3. 改任务为 lineage，不再做任意 citation link prediction
+```
+
+在任何一项有正结果前，保持 scripts-only。
