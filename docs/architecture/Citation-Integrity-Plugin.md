@@ -237,3 +237,22 @@ SCIPAL_CITATION_CACHE_TTL=3600
 ```
 
 没有 Redis/跨进程共享；多 worker 各自缓存。
+
+## 11. Review 页面接入
+
+```text
+frontend/reviews.html
+  参考文献表新增“核验”列
+  “核验引用”按钮
+  POST /api/citation-integrity/check-batch
+```
+
+插件未启用时：
+
+```text
+按钮请求 404/503
+页面提示“引用核验不可用”
+不影响综述生成和下载
+```
+
+core 不 import 插件；前端只走 HTTP API。
