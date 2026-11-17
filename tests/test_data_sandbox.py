@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from services.data_sandbox import policy, session, store
+from plugins.data_sandbox import policy, session, store
 
 
 def _make_csv(path: Path, rows: list[dict]) -> Path:

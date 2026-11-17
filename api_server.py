@@ -33,7 +33,6 @@ from contracts import InternalError, fail, ok
 from routes.abstracts import build_abstracts_blueprint
 from routes.core import build_core_blueprint
 from routes.claims import build_claims_blueprint
-from routes.data import build_data_blueprint
 from routes.domain_packs import build_domain_packs_blueprint
 from routes.evidence import build_evidence_blueprint
 from routes.guard import build_guard_blueprint
@@ -362,7 +361,6 @@ app.register_blueprint(build_notes_blueprint(db_path=DB_PATH, log=app.logger))
 app.register_blueprint(build_projects_blueprint(db_path=DB_PATH, log=app.logger))
 app.register_blueprint(build_experiments_blueprint(db_path=DB_PATH, log=app.logger))
 app.register_blueprint(build_runs_blueprint(db_path=DB_PATH, log=app.logger))
-app.register_blueprint(build_data_blueprint(db_path=DB_PATH, log=app.logger))
 app.register_blueprint(build_systematic_review_blueprint(db_path=DB_PATH, log=app.logger))
 
 # B3e: RAG 问答 + agentic 检索已移入 routes/qa.py
@@ -508,7 +506,7 @@ def get_guard():
 # B4c: guard 实体校验（/api/guard/check、/stats、/term/<t>）
 app.register_blueprint(build_guard_blueprint(get_guard=get_guard, log=app.logger))
 
-# Optional plugins are loaded only when SCIPAL_PLUGINS is set.
+# Plugins enabled by manifest load by default; SCIPAL_PLUGINS overrides.
 from plugins.registry import load_enabled as _load_plugins  # noqa: E402
 
 _loaded_plugins = _load_plugins(app)

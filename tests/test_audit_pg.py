@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest import mock
 
-from services.data_sandbox import audit
+from plugins.data_sandbox import audit
 
 
 class _FakePG:

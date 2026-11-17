@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, g, jsonify, request
 
-from services.data_sandbox import audit, policy, session, store
+from plugins.data_sandbox import audit, policy, session, store
 
 
 def build_data_blueprint(*, db_path, log) -> Blueprint:

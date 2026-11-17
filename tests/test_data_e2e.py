@@ -10,7 +10,7 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
-from services.data_sandbox import audit, store
+from plugins.data_sandbox import audit, store
 
 
 class DataE2ETests(unittest.TestCase):
@@ -29,7 +29,7 @@ class DataE2ETests(unittest.TestCase):
                 writer.writerow(["F", f"P{index}", 40 + index])
             for index in range(5):
                 writer.writerow(["M", f"Q{index}", 60 + index])
-        from services.data_sandbox import policy
+        from plugins.data_sandbox import policy
 
         self.frame = policy.load_table(self.csv)
         self.audit_events = []
@@ -49,8 +49,8 @@ class DataE2ETests(unittest.TestCase):
             ]
             return list(reversed(rows))[:limit]
 
-        self.log_patch = mock.patch("services.data_sandbox.audit.log_event", side_effect=_log)
-        self.list_patch = mock.patch("services.data_sandbox.audit.list_events", side_effect=_list)
+        self.log_patch = mock.patch("plugins.data_sandbox.audit.log_event", side_effect=_log)
+        self.list_patch = mock.patch("plugins.data_sandbox.audit.list_events", side_effect=_list)
         self.log_patch.start()
         self.list_patch.start()
         self.addCleanup(self.log_patch.stop)
