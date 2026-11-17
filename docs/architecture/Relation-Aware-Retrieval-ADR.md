@@ -421,3 +421,48 @@ unbalanced            3,541
 这些 citation 的 raw_text 本身也缺右括号，无法从现有文本修复；需要重新抓取/解析原始 PDF。
 
 所以当前 repair 只能修“raw_text 完整但 DOI 被旧解析器截断”的部分。
+
+## 12. JATS 正则修复与抽样重解析（2026-11-17）
+
+根因：
+
+```text
+build_db/jats_parser.py DOI_RE 排除了 ")"
+build_db/parsers/grobid_parser.py 同样排除 ")"
+```
+
+修复：
+
+```text
+DOI_RE 不再排除 ")"
+新增括号 DOI 测试
+```
+
+抽样：
+
+```text
+papers scanned 100
+DOI updates 7,019
+```
+
+审计：
+
+```text
+exact DOI join 62
+prefix DOI hits 2,804
+```
+
+结论：
+
+```text
+解析器根因已修
+但本地 13k 论文覆盖仍不足
+全量重解析不会自动产生 seed-based 评测集
+```
+
+所以仍然：
+
+```text
+λ 不跑
+关系先验不接基座
+```
