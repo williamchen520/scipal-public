@@ -18,33 +18,9 @@ def clean_doi(raw: str) -> str:
 
 
 def extract_doi_from_text(text: str) -> str:
-    """Extract DOI from text, handling spaces in URLs"""
-    if not text:
-        return None
-    
-    # First try standard patterns
-    patterns = [
-        r'https?://doi\.org/(10\.\d{4,}/[A-Za-z0-9\-._()]+)',
-        r'https?://dx\.doi\.org/(10\.\d{4,}/[A-Za-z0-9\-._()]+)',
-        r'doi:\s*(10\.\d{4,}/[A-Za-z0-9\-._()]+)',
-        r'(?<![\w.])(10\.\d{4,}/[A-Za-z0-9\-._()]+)',
-    ]
-    
-    for pattern in patterns:
-        m = re.search(pattern, text, re.IGNORECASE)
-        if m:
-            return clean_doi(m.group(1))
-    
-    # Try handling spaced DOI: remove spaces and try again
-    no_spaces = re.sub(r'\s+', '', text)
-    for pattern in patterns:
-        m = re.search(pattern, no_spaces, re.IGNORECASE)
-        if m:
-            return clean_doi(m.group(1))
-    
-    return None
+    from build_db.doi import extract_doi
 
-
+    return extract_doi(text)
 def find_references_bounds(cur, paper_id: str) -> tuple:
     """Find the start and end sequence numbers of the references section.
     

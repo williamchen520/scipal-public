@@ -26,7 +26,6 @@ TEI_NS = {
 }
 
 # DOI regex (handles dx.doi.org / doi: / bare 10.xxxx prefixes, spaced-out text)
-_DOI_RE = re.compile(r'10\.\d{4,9}/[^\s;,\]\"<>]+', re.IGNORECASE)
 
 
 def find_doi_in_text(text: Optional[str]) -> Optional[str]:
@@ -34,20 +33,13 @@ def find_doi_in_text(text: Optional[str]) -> Optional[str]:
     if not text:
         return None
 
-    def _clean(m: str) -> str:
-        return m.rstrip('.,;:').lower()
+    from build_db.doi import extract_doi
 
-    # 1) Normal text: a DOI contains no spaces, regex stops at whitespace,
-    #    so trailing words like "for details" are naturally excluded.
-    m = _DOI_RE.search(text)
-    if m:
-        return _clean(m.group(0))
-    # 2) Fallback for spaced-out DOIs ("1 0 . 1 0 1 6 / ..."): strip spaces.
-    compact = re.sub(r'\s+', '', text)
-    m = _DOI_RE.search(compact)
-    if m:
-        return _clean(m.group(0))
-    return None
+    value = extract_doi(text)
+    if value:
+        return value
+    # Fallback for spaced-out DOIs ("1 0 . 1 0 1 6 / ..."): strip spaces.
+    return extract_doi(re.sub(r'\s+', '', text)) or None
 
 
 class GrobidParser:
