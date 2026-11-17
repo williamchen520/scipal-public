@@ -124,3 +124,37 @@ superscript 编号还没覆盖
 只能说“抽到了上下文”
 不能说“能判断引用情感”
 ```
+
+## 6. 人工标注工作表
+
+```text
+python scripts/sample_citation_contexts.py --limit 50
+-> artifacts/scinet-lite-labeling.csv
+```
+
+当前：
+
+```text
+input=140
+sampled=50
+```
+
+列：
+
+```text
+citation_id / sentence / context / section
+sentiment（待填）
+notes（待填）
+```
+
+标注值只能是：
+
+```text
+supportive
+critical
+neutral
+```
+
+不要修改 context/sentence；那是证据。
+
+标注完成前不跑“准确率”。
