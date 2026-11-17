@@ -82,7 +82,123 @@ rerun         要求重新检索
 
 ---
 
-## 4. 评级
+## 4. 人机复核与重写回路
+
+科研人员不是只能“接受/拒绝”，而是可以：
+
+```text
+打回
+  claim / citation / paper 不对
+  -> 机器重新选证据
+  -> 新草稿，不覆盖旧稿
+
+挑选
+  从召回句子/段落里勾选真正相关的证据
+  -> 派发给大模型
+  -> 只重写指定段落
+  -> 新草稿 + 新 citation
+
+复核
+  新稿逐条 claim -> evidence
+  -> 人工接受 / 继续打回
+```
+
+### 4.1 状态机
+
+```text
+draft_v1
+  -> review
+     -> reject_citation -> retrieve_alternatives -> draft_v2
+     -> select_evidence  -> rewrite_scope       -> draft_v2
+     -> request_more     -> retrieve_more       -> draft_v2
+  -> verify
+     -> accept
+     -> reject -> draft_v3
+```
+
+任何一步都不覆盖旧版本。
+
+### 4.2 打回
+
+输入：
+
+```text
+answer_id
+claim_id
+evidence_id
+reason
+```
+
+行为：
+
+```text
+不改写原稿
+标记该 evidence 为 rejected
+按 claim 重新检索/重排
+返回 alternatives（带来源/得分）
+```
+
+人类确认后才生成新稿。
+
+### 4.3 挑选后重写
+
+输入：
+
+```text
+answer_id
+claim_ids 或 paragraph_id
+selected_sentence_ids
+rewrite_instruction
+```
+
+行为：
+
+```text
+只允许使用 selected_sentence_ids + 明确允许的新检索
+生成 draft_v2
+列出每条 claim 使用的 evidence
+```
+
+如果新稿引用了未选中的句子：
+
+```text
+flag: out_of_scope_evidence
+不自动接受
+```
+
+### 4.4 版本与审计
+
+每个版本：
+
+```text
+version_id
+parent_version_id
+actor
+action
+reason
+selected_evidence_ids
+used_evidence_ids
+claim -> evidence
+created_at
+```
+
+原稿、打回记录、被拒证据都保留。
+
+### 4.5 不允许
+
+```text
+不允许打回后静默重写
+不允许删除被拒证据
+不允许新稿引用未展示的来源
+不允许人工修改后不留版本
+不允许人工修改自动变成模型训练
+```
+
+人工修改是审计数据，不是自动反馈训练集。
+
+---
+
+## 5. 评级
 
 不是给整个 query 一个“召回率等级”，而是给**每条证据**一个状态：
 
@@ -106,7 +222,7 @@ claim_support_rate
 
 ---
 
-## 5. BO 的位置
+## 6. BO 的位置
 
 BO 只做一件事：
 
@@ -140,7 +256,7 @@ BO 仍然：
 
 ---
 
-## 6. 与 P2 论文的关系
+## 7. 与 P2 论文的关系
 
 P2 不再需要：
 
@@ -160,7 +276,7 @@ RQ3 BO 是否在保持审计覆盖的同时降低 review burden
 
 ---
 
-## 7. 实施阶段
+## 8. 实施阶段
 
 ### P0 计划与 schema
 
@@ -197,7 +313,7 @@ RQ3 BO 是否在保持审计覆盖的同时降低 review burden
 
 ---
 
-## 8. 不做
+## 9. 不做
 
 ```text
 不做领域标注
@@ -209,7 +325,7 @@ RQ3 BO 是否在保持审计覆盖的同时降低 review burden
 
 ---
 
-## 9. 一句话
+## 10. 一句话
 
 ```text
 审计不是“给问题分类”
