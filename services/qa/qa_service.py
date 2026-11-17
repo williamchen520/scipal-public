@@ -501,6 +501,16 @@ class QAService:
             "answer_status": "formal" if verification["ok"] else "draft",
         }
 
+        if os.environ.get("SCIPAL_CLAIM_AUDIT", "").strip().lower() in {"1", "true", "yes", "on"}:
+            from services.audit.claim_audit import build_claim_audit
+
+            result["claim_audit"] = build_claim_audit(
+                answer=answer,
+                citations=citations,
+                verification=verification,
+                grounding=grounding,
+            )
+
         if include_diagnostics:
             result["diagnostics"] = retrieval_result.get("diagnostics", {})
 
