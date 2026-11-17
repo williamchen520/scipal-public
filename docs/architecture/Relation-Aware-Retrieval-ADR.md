@@ -466,3 +466,40 @@ prefix DOI hits 2,804
 λ 不跑
 关系先验不接基座
 ```
+
+## 13. 全量重解析结论（2026-11-17）
+
+```text
+affected papers        3,488
+scanned with XML       1,549
+missing XML            1,939
+misaligned            73,391 (including per-ref title mismatches)
+DOI updates           16,301
+exact DOI join            63
+prefix DOI hits        2,324
+```
+
+结论：
+
+```text
+解析器修好了
+DOI 也修了
+本地图仍然不够
+```
+
+原因不是解析，是语料覆盖：
+
+```text
+本地 papers      13,262
+citations       392,982
+大部分引用指向外部文献
+```
+
+决策：
+
+```text
+停止重解析
+不跑 seed-based λ 网格
+关系先验保持 scripts-only
+除非扩充本地语料/接受外部节点图
+```
