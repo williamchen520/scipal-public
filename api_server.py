@@ -36,6 +36,7 @@ from routes.claims import build_claims_blueprint
 from routes.domain_packs import build_domain_packs_blueprint
 from routes.evidence import build_evidence_blueprint
 from routes.audit_queue import build_audit_queue_blueprint
+from routes.ledger import build_ledger_blueprint
 from routes.guard import build_guard_blueprint
 from routes.ingest import build_ingest_blueprint
 from routes.papers import build_papers_blueprint
@@ -507,6 +508,7 @@ def get_guard():
 # B4c: guard 实体校验（/api/guard/check、/stats、/term/<t>）
 app.register_blueprint(build_guard_blueprint(get_guard=get_guard, log=app.logger))
 app.register_blueprint(build_audit_queue_blueprint())
+app.register_blueprint(build_ledger_blueprint())
 
 # Plugins enabled by manifest load by default; SCIPAL_PLUGINS overrides.
 from plugins.registry import load_enabled as _load_plugins  # noqa: E402
