@@ -6,7 +6,7 @@ from unittest import mock
 from flask import Flask
 
 from plugins.citation_integrity.routes import build_citation_integrity_blueprint
-from plugins.citation_integrity.service import NotFound, check_reference, normalize_doi
+from plugins.citation_integrity import service
 
 
 def crossref(title="A study", year=2020, retracted=False):
@@ -37,12 +37,15 @@ def pubmed():
 
 
 class CitationIntegrityTest(unittest.TestCase):
+    def setUp(self):
+        service._CACHE.clear()
+
     def test_normalize_doi(self):
-        self.assertEqual(normalize_doi("https://doi.org/10.1000/ABC"), "10.1000/abc")
-        self.assertEqual(normalize_doi("doi:10.1000/abc"), "10.1000/abc")
+        self.assertEqual(service.normalize_doi("https://doi.org/10.1000/ABC"), "10.1000/abc")
+        self.assertEqual(service.normalize_doi("doi:10.1000/abc"), "10.1000/abc")
 
     def test_verified(self):
-        result = check_reference(
+        result = service.check_reference(
             {"doi": "10.1000/abc", "title": "A study", "year": 2020, "authors": ["Jane Smith"]},
             lambda url: crossref(),
         )
@@ -50,7 +53,7 @@ class CitationIntegrityTest(unittest.TestCase):
         self.assertEqual(result["issues"], [])
 
     def test_mismatch(self):
-        result = check_reference(
+        result = service.check_reference(
             {"doi": "10.1000/abc", "title": "A different title", "year": 2019},
             lambda url: crossref(),
         )
@@ -60,22 +63,32 @@ class CitationIntegrityTest(unittest.TestCase):
         self.assertIn("title", fields)
 
     def test_retracted(self):
-        result = check_reference({"doi": "10.1000/abc"}, lambda url: crossref(retracted=True))
+        result = service.check_reference({"doi": "10.1000/abc"}, lambda url: crossref(retracted=True))
         self.assertEqual(result["status"], "retracted")
 
     def test_pubmed_fallback(self):
         def fetcher(url):
             if "crossref" in url:
-                raise NotFound(url)
+                raise service.NotFound(url)
             return pubmed()
 
-        result = check_reference({"doi": "10.1000/abc", "pmid": "123"}, fetcher)
+        result = service.check_reference({"doi": "10.1000/abc", "pmid": "123"}, fetcher)
         self.assertEqual(result["status"], "verified")
         self.assertEqual(result["resolved"]["source"], "pubmed")
 
     def test_unverifiable(self):
-        result = check_reference({"title": "No identifier"})
+        result = service.check_reference({"title": "No identifier"})
         self.assertEqual(result["status"], "unverifiable")
+
+    def test_cache_hits_once(self):
+        service._CACHE.clear()
+        calls = []
+        def fetcher(url):
+            calls.append(url)
+            return crossref()
+        service.resolve_crossref("10.1000/cache", fetcher)
+        service.resolve_crossref("10.1000/cache", fetcher)
+        self.assertEqual(len(calls), 1)
 
     def test_route(self):
         app = Flask(__name__)
