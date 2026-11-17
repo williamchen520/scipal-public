@@ -32,11 +32,12 @@ class SentenceQARetriever:
                 unit for unit in units if unit.get("paper_id") in allowed_paper_ids
             ]
         paragraphs = []
-        for unit in units:
+        for index, unit in enumerate(units, 1):
             paragraphs.append(
                 {
                     "para_id": unit.get("para_id"),
                     "paper_id": unit.get("paper_id"),
+                    "sentence_id": unit.get("sentence_id") or unit.get("anchor_sentence_id") or "",
                     "text": unit.get("text") or unit.get("anchor_text") or "",
                     "section_l1": (unit.get("section_path") or [""])[0]
                     if unit.get("section_path")
@@ -44,6 +45,9 @@ class SentenceQARetriever:
                     "section_path": unit.get("section_path") or [],
                     "page": unit.get("page"),
                     "score": unit.get("anchor_score"),
+                    "retrieval_score": unit.get("anchor_score"),
+                    "rerank_score": unit.get("rerank_score"),
+                    "rank": index,
                 }
             )
         return {

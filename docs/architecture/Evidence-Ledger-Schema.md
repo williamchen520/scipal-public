@@ -129,10 +129,28 @@ scope
 
 ---
 
-## 6. 当前未做
+## 6. QA 接入
 
 ```text
-没有从 QA 结果自动构建
+SCIPAL_EVIDENCE_LEDGER=on
+```
+
+QAService 在答案结果里追加：
+
+```text
+result["ledger"]
+```
+
+来源：
+
+```text
+retrieval_result.paragraphs
+claim_audit.claims
+```
+
+仍未做：
+
+```text
 没有 UI
 没有 review action 持久化
 没有 error lifecycle
