@@ -75,7 +75,7 @@ BO 插件只是“可选工具”，不是默认链路
 |---|---|---|---|---|
 | W3.1 | 双层 MCP 图 | NEXT | 无 | 北向/南向/内部 SDK 图 |
 | W3.2 | 插件隔离实验 | NEXT | data_sandbox | 启用/禁用/删除 |
-| W3.3 | 外部插件模板 | NEXT | 无 | plugin template |
+| W3.3 | 外部插件模板 | DONE | 无 | scripts/new_plugin.py + 指南 |
 | W3.4 | 平台对照实验 | BLOCKED | W3.2 | MCP vs in-process |
 | W3.5 | 预印本初稿 | BLOCKED | W3.4 | arXiv draft |
 
