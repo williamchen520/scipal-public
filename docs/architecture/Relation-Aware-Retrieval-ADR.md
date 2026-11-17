@@ -316,3 +316,57 @@ tests/test_relation_prior.py
 ```
 
 没有真实分层评测结果前，lambda 只能叫“实验参数”，不能叫“已验证参数”。
+
+## 10. 为什么暂时不能跑 λ 网格
+
+先说任务错配：
+
+```text
+eval/gold/seed_100.jsonl
+  问题 -> 证据句
+```
+
+关系先验需要：
+
+```text
+seed paper -> 相关论文
+```
+
+两者不是同一个任务，直接套 nDCG 是错的。
+
+再说数据：
+
+```text
+citations                 392,982
+citations_with_doi        326,335
+papers                     13,262
+exact DOI join                  63
+exact title join                80
+prefix DOI hits                175
+DOI length < 25             71,308
+```
+
+结论：
+
+```text
+本地引用图太稀疏，且 DOI 大量截断
+seed-based evaluation set 建不起来
+```
+
+先修：
+
+```text
+1. citation DOI 抽取/截断
+2. citation -> local paper 映射
+3. 20–50 篇人工关系集
+```
+
+在此之前：
+
+```text
+lambda 只保留实验默认值
+不跑“λ 提升 nDCG”的结论
+不接基座搜索
+```
+
+这不是算法失败，是**评测数据还不成立**。
