@@ -1,6 +1,6 @@
 # 测试报告
 
-> 共 61 篇 · 分类索引，文件原路径不变
+> 共 63 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -36,6 +36,8 @@
 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
 | 方案 1 评估：代码领域训练 + 代码感知模型 | --- | [CodeRAG-option1-evaluation.md](../architecture/CodeRAG-option1-evaluation.md) |
 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
+| 关系感知检索 ADR | --- | [Relation-Aware-Retrieval-ADR.md](../architecture/Relation-Aware-Retrieval-ADR.md) |
+| 检索 Trace（P1） | --- | [Retrieval-Trace.md](../architecture/Retrieval-Trace.md) |
 | Benchmark PostgreSQL 策略（Route B） | --- | [benchmark-PostgreSQL策略.md](../benchmark-PostgreSQL策略.md) |
 | Data Card：LitQA2 | --- | [litqa2.md](../data-cards/litqa2.md) |
 | Data Card：QASPER | --- | [qasper.md](../data-cards/qasper.md) |
