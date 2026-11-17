@@ -84,6 +84,7 @@ def main() -> int:
             "question": question["question"],
             "query_type": "",
             "anchor_type": "",
+            "anchor_type_source": "",
             "gold_cardinality": "single" if len(expected) == 1 else "multi",
             "failure_type": "",
             "baseline_ndcg": round(_ndcg(base, expected), 4),

@@ -316,3 +316,46 @@ python scripts/analyze_anchor_split.py --json
 脚本不会自动生成 anchor_type
 也不判断语义
 ```
+
+## 13. E2 AI 预标注结果（2026-11-17，待人工复核）
+
+标注来源：
+
+```text
+anchor_type_source = ai_prelabel
+不是人工 gold
+```
+
+分组：
+
+```text
+entity       6  base 0.6667  fixed 0.7500  delta +0.0833
+measurement  5  base 0.4864  fixed 0.4702  delta -0.0162
+method       5  base 0.5928  fixed 0.7352  delta +0.1423
+overview     4  base 0.5744  fixed 0.7654  delta +0.1910
+```
+
+观察：
+
+```text
+measurement 组 λ 为负
+method / overview 组为正
+```
+
+但不能写：
+
+```text
+λ 对 method/overview 有效
+λ 伤害 measurement
+```
+
+因为：
+
+```text
+每组只有 4–6 例
+anchor 是 AI 预标注
+held_out 只 20 题
+没有第二标注者
+```
+
+状态：`EXPLORATORY`，等人工复核。
