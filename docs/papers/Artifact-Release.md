@@ -163,7 +163,7 @@ CITATION.cff
 local_gate OK
 migrations 61 / 0 errors
 routes 316 / 316
-tests 1477 OK (22 skipped)
+tests 1478 OK (22 skipped)
 ```
 
 首次失败原因：
@@ -171,6 +171,7 @@ tests 1477 OK (22 skipped)
 ```text
 只设置了 core DSN
 缺少 SCIPAL_PG_CORPUS_DSN
+另有 1 个未提交测试
 ```
 
 结论：
