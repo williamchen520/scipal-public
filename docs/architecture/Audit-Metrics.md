@@ -143,3 +143,25 @@ worker 只重写目标 claim
 ```
 
 这是 smoke，不是有效性结论。
+
+## 7. 部署版闭环（2026-11-18）
+
+```text
+container worker job 7
+  -> new ledger ans_c583bd165636
+  -> error repaired
+  -> verified
+  -> closed 200 verification True
+
+errors 8
+  closed 2
+  unresolved 1
+closure_rate 0.6667
+```
+
+说明：
+
+```text
+部署镜像包含 verification gate
+worker 不是只在本地跑通
+```
