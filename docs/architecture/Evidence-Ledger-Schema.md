@@ -297,3 +297,29 @@ SCIPAL_ERRORS_PATH
 ```text
 新版本 + 验证 + diff + 日志
 ```
+
+## 12. Close gate
+
+`verified -> closed` 必须带：
+
+```json
+{
+  "status": "closed",
+  "revision_answer_id": "ans_...",
+  "verification_ok": true,
+  "diff": "..."
+}
+```
+
+API 额外检查：
+
+```text
+revision ledger exists
+revision.parent_answer_id == error.answer_id
+```
+
+缺任一项：
+
+```text
+400
+```

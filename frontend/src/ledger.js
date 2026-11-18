@@ -197,6 +197,10 @@ async function loadErrors() {
 function errorActions(errorId, status) {
   const box = el("span");
   for (const next of NEXT_STATUS[status] || []) {
+    if (next === "closed") {
+      box.appendChild(actionButton(next, () => closeError(errorId)));
+      continue;
+    }
     box.appendChild(actionButton(next, async () => {
       await api(`/api/audit/errors/${encodeURIComponent(errorId)}/transition`, {
         method: "POST",
@@ -207,6 +211,25 @@ function errorActions(errorId, status) {
     }));
   }
   return box;
+}
+
+async function closeError(errorId) {
+  const revisionAnswerId = window.prompt("新版本 answer_id");
+  if (!revisionAnswerId) return;
+  const diff = window.prompt("diff / 变更说明");
+  if (!diff) return;
+  if (!window.confirm("确认 verification 已通过？")) return;
+  await api(`/api/audit/errors/${encodeURIComponent(errorId)}/transition`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      status: "closed",
+      revision_answer_id: revisionAnswerId,
+      verification_ok: true,
+      diff,
+    }),
+  });
+  await loadErrors();
 }
 
 async function load() {
