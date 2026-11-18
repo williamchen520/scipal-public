@@ -7,6 +7,7 @@ from typing import Any
 from services.audit.error_lifecycle import get as get_error, transition as transition_error
 from services.audit.ledger_revision import revise
 from services.audit.ledger_store import get_ledger, save
+from services.audit.ledger_verification import verify_ledger
 from services.qa.evidence_rewrite import rewrite
 
 
@@ -53,6 +54,9 @@ def handle(job: dict[str, Any]) -> dict[str, Any]:
         evidence_ids=result.get("used_sentence_ids") or ids,
         note="outbox regeneration",
     )
+    verification = verify_ledger(new_ledger)
+    if not verification["ok"]:
+        raise ValueError(f"verification failed: {verification['errors']}")
     save(new_ledger)
     transition_error(error["error_id"], "triaged", actor="outbox")
     transition_error(error["error_id"], "repair_proposed", actor="outbox")
