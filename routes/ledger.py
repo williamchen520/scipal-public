@@ -88,6 +88,8 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
                 target_id=str(body.get("target_id") or ""),
                 note=str(body.get("note") or ""),
                 evidence=body.get("evidence"),
+                new_text=str(body.get("new_text") or ""),
+                evidence_ids=[str(item) for item in (body.get("evidence_ids") or [])],
             )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
