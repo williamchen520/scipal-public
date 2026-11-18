@@ -499,12 +499,19 @@ regen handler 已接
   -> worker 标 done
 ```
 
+可靠性：
+
+```text
+stale running -> pending
+attempts >= max_attempts -> unresolved
+worker --max-attempts / --stale-seconds
+```
+
 仍缺：
 
 ```text
-stale running 回收
-max_attempts
-超时任务
+workspace Merkle anchor
+PG 权限角色分离
 ```
 
 不假装：
