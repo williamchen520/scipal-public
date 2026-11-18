@@ -276,3 +276,7 @@ Response: "That changes causal strength, so I won't make that edit.
 I can instead make the surrounding sentence clearer while keeping
 'associated with'."
 ```
+
+---
+
+Example: [Manuscript-Polish-Example.md](../../docs/architecture/Manuscript-Polish-Example.md)
