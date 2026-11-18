@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import uuid
 from typing import Any
 
 from services.db.pg_pool import core_connection
+
+GENESIS = "0" * 64
 
 
 def _json(value: Any) -> str:
@@ -72,3 +76,106 @@ def get_ledger(answer_id: str) -> dict[str, Any] | None:
         return None
     payload = row["payload"]
     return payload if isinstance(payload, dict) else json.loads(payload)
+
+
+def _canonical(event: dict[str, Any]) -> str:
+    return json.dumps(event, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def record_action(event: dict[str, Any]) -> dict[str, Any]:
+    return append_chain(event.get("answer_id", ""), "action", event)
+
+
+def list_actions(answer_id: str) -> list[dict[str, Any]]:
+    with core_connection() as conn:
+        rows = conn.execute(
+            "SELECT payload FROM audit_event WHERE answer_id=%s AND event_type='action' ORDER BY created_at, event_id",
+            (answer_id,),
+        ).fetchall()
+    return [row["payload"] for row in rows]
+
+
+def append_chain(chain_id: str, event_type: str, payload: dict[str, Any]) -> dict[str, Any]:
+    with core_connection() as conn:
+        last = conn.execute(
+            "SELECT event_hash FROM audit_event WHERE chain_id=%s ORDER BY created_at DESC, event_id DESC LIMIT 1",
+            (chain_id,),
+        ).fetchone()
+        prev = last["event_hash"] if last else GENESIS
+        event = {
+            "event_id": f"evt_{uuid.uuid4().hex[:12]}",
+            "chain_id": chain_id,
+            "answer_id": payload.get("answer_id") or payload.get("answer", {}).get("answer_id", ""),
+            "event_type": event_type,
+            "payload": payload,
+            "created_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            "prev_event_hash": prev,
+        }
+        event["event_hash"] = hashlib.sha256((prev + _canonical(event)).encode("utf-8")).hexdigest()
+        conn.execute(
+            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+            (event["event_id"], chain_id, event["answer_id"], event_type, _json(payload), prev, event["event_hash"], event["created_at"]),
+        )
+    return event
+
+
+def verify_chain(chain_id: str) -> dict[str, Any]:
+    with core_connection() as conn:
+        rows = conn.execute(
+            "SELECT * FROM audit_event WHERE chain_id=%s ORDER BY created_at, event_id",
+            (chain_id,),
+        ).fetchall()
+    expected = GENESIS
+    for index, row in enumerate(rows):
+        body = {
+            "event_id": row["event_id"], "chain_id": row["chain_id"],
+            "answer_id": row["answer_id"], "event_type": row["event_type"],
+            "payload": row["payload"], "created_at": row["created_at"].isoformat(),
+            "prev_event_hash": expected,
+        }
+        actual = hashlib.sha256((expected + _canonical(body)).encode("utf-8")).hexdigest()
+        if row["prev_event_hash"] != expected or row["event_hash"] != actual:
+            return {"ok": False, "events": len(rows), "broken_at": index, "event_id": row["event_id"]}
+        expected = row["event_hash"]
+    return {"ok": True, "events": len(rows), "head": expected}
+
+
+def create_error(event: dict[str, Any]) -> dict[str, Any]:
+    with core_connection() as conn:
+        conn.execute(
+            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+            (event["error_id"], event["answer_id"], event["error_type"], event.get("target_id", ""), event["status"], event.get("revision_answer_id", ""), _json(event)),
+        )
+        conn.execute(
+            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s)",
+            (f"eev_{uuid.uuid4().hex[:12]}", event["error_id"], event["status"], _json(event)),
+        )
+    return event
+
+
+def get_error(error_id: str) -> dict[str, Any] | None:
+    with core_connection() as conn:
+        row = conn.execute("SELECT payload FROM audit_error WHERE error_id=%s", (error_id,)).fetchone()
+    return row["payload"] if row else None
+
+
+def transition_error(error_id: str, event: dict[str, Any]) -> dict[str, Any]:
+    with core_connection() as conn:
+        conn.execute(
+            "UPDATE audit_error SET status=%s, revision_answer_id=%s, payload=%s, updated_at=now() WHERE error_id=%s",
+            (event["status"], event.get("revision_answer_id", ""), _json(event), error_id),
+        )
+        conn.execute(
+            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s)",
+            (f"eev_{uuid.uuid4().hex[:12]}", error_id, event["status"], _json(event)),
+        )
+    return event
+
+
+def list_errors(limit: int = 100) -> list[dict[str, Any]]:
+    with core_connection() as conn:
+        rows = conn.execute(
+            "SELECT payload FROM audit_error ORDER BY updated_at DESC LIMIT %s",
+            (max(1, min(limit, 1000)),),
+        ).fetchall()
+    return [row["payload"] for row in rows]
