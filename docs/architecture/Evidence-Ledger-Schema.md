@@ -331,3 +331,39 @@ revision.parent_answer_id == error.answer_id
 ```text
 400
 ```
+
+## 13. 完整链路实测（2026-11-18）
+
+```text
+start ledger      ans_47185a901869
+remove_claim
+  -> new ledger   ans_1e24b3e30388
+  -> parent       ans_47185a901869
+  -> error        err_aefbf1867162
+  -> status       repaired
+
+verified
+  -> closed 200
+  -> revision_answer_id ans_1e24b3e30388
+```
+
+验证：
+
+```text
+GET /api/audit/ledgers/<new>  200
+error status                  closed
+```
+
+结论：
+
+```text
+发现 -> 修复 -> 验证 -> 关闭 已闭环
+```
+
+边界：
+
+```text
+remove_claim 是结构删除
+不是 LLM 重写
+重写仍需后续接入 rewrite
+```
