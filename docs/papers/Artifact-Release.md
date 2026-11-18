@@ -54,6 +54,16 @@ docker compose -f deploy/docker-compose.yml up -d --build
 curl http://127.0.0.1:5000/api/health
 ```
 
+至少配置：
+
+```text
+SCIPAL_CORE_DSN
+SCIPAL_AUTH_DSN
+SCIPAL_PG_CORPUS_DSN
+```
+
+否则测试会在 `corpus_connection()` 处失败，这是环境问题，不是代码失败。
+
 测试：
 
 ```bash
@@ -144,3 +154,29 @@ CITATION.cff
 ```
 
 版本 tag 在发布时创建。
+
+## 9. 干净树复现（2026-11-18）
+
+从 dev 创建临时 worktree，加载全部 DSN 后执行：
+
+```text
+local_gate OK
+migrations 61 / 0 errors
+routes 316 / 316
+tests 1478 OK (22 skipped)
+```
+
+首次失败原因：
+
+```text
+只设置了 core DSN
+缺少 SCIPAL_PG_CORPUS_DSN
+另有 1 个未提交测试
+```
+
+结论：
+
+```text
+artifact 可复现
+但 env 清单必须完整
+```
