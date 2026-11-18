@@ -11,11 +11,19 @@ from typing import Any
 _LOCK = threading.Lock()
 
 
+def _pg_enabled() -> bool:
+    return os.environ.get("SCIPAL_AUDIT_PG", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def ledger_path() -> Path:
     return Path(os.environ.get("SCIPAL_LEDGER_PATH", "logs/evidence-ledgers.jsonl"))
 
 
 def save(ledger: dict[str, Any]) -> None:
+    if _pg_enabled():
+        from services.audit.pg_store import save_ledger
+        save_ledger(ledger)
+        return
     path = ledger_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with _LOCK:
@@ -24,6 +32,9 @@ def save(ledger: dict[str, Any]) -> None:
 
 
 def list_ledgers(limit: int = 50) -> list[dict[str, Any]]:
+    if _pg_enabled():
+        from services.audit.pg_store import list_ledgers as pg_list
+        return pg_list(limit)
     path = ledger_path()
     if not path.exists():
         return []
@@ -43,6 +54,9 @@ def list_ledgers(limit: int = 50) -> list[dict[str, Any]]:
 
 
 def get_ledger(answer_id: str) -> dict[str, Any] | None:
+    if _pg_enabled():
+        from services.audit.pg_store import get_ledger as pg_get
+        return pg_get(answer_id)
     path = ledger_path()
     if not path.exists():
         return None
