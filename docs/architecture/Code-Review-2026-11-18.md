@@ -183,6 +183,33 @@ metrics: pending/running/unresolved
 
 ---
 
+## 3.1 CR-8 测试套件不可容器化全量运行
+
+现象：
+
+```text
+release image 内跑全量 unittest
+大量 SQLite 备份/路径 fixture 失败
+```
+
+原因：
+
+```text
+测试依赖 host fixture
+测试需要 SCIPAL_SQLITE_RUNTIME=1
+生产 env 关闭 SQLite
+```
+
+处理：
+
+```text
+发布验证用 clean host worktree
+容器只跑服务 smoke
+不把容器全量测试写成通过
+```
+
+---
+
 ## 4. 安全边界
 
 ```text
