@@ -14,6 +14,10 @@ ACTIONS = {"accept", "add_evidence", "remove_claim", "flag_missing"}
 _LOCK = threading.Lock()
 
 
+def _pg_enabled() -> bool:
+    return os.environ.get("SCIPAL_AUDIT_PG", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def actions_path() -> Path:
     return Path(os.environ.get("SCIPAL_LEDGER_ACTIONS_PATH", "logs/ledger-review-actions.jsonl"))
 
@@ -37,6 +41,9 @@ def record(
         "actor": actor,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
+    if _pg_enabled():
+        from services.audit.pg_store import record_action
+        return {**event, "chain_event": record_action(event)}
     path = actions_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with _LOCK:
@@ -46,6 +53,9 @@ def record(
 
 
 def list_actions(answer_id: str) -> list[dict[str, Any]]:
+    if _pg_enabled():
+        from services.audit.pg_store import list_actions as pg_list
+        return pg_list(answer_id)
     path = actions_path()
     if not path.exists():
         return []
