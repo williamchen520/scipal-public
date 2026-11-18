@@ -135,3 +135,28 @@ evidence 只给 2 条
 rewrite 返回 rejected
 API revision 也必须拒绝
 ```
+
+## 9. 合法路径实测（2026-11-18）
+
+```text
+ledger       ans_a128ff083ff1
+evidence     10
+selected     6
+rewrite      draft
+revision     ans_d24b7e5d2dc6
+error        repaired
+```
+
+说明：
+
+```text
+4 条证据时 LLM 越界 -> rejected
+6 条证据时 draft 合法 -> 接受成功
+```
+
+结论：
+
+```text
+证据范围越窄，越容易触发 out_of_scope
+这是约束生效，不是系统失败
+```
