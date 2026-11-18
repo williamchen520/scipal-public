@@ -111,3 +111,27 @@ claim 上点 rewrite
 parent_answer_id
 error status=repaired
 ```
+
+## 8. Revision gate
+
+接受 draft 时：
+
+```text
+rewrite_claim 必须带 evidence_ids
+draft 中 [P#] 不得超过 evidence_ids 数量
+```
+
+越界：
+
+```text
+400 rewrite cites out-of-scope evidence
+```
+
+实测：
+
+```text
+LLM draft 引用 [P3]
+evidence 只给 2 条
+rewrite 返回 rejected
+API revision 也必须拒绝
+```
