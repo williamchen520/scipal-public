@@ -75,6 +75,7 @@ flowchart LR
 - [Code Review](docs/architecture/Code-Review-2026-11-18.md)
 - [Preprint Readiness](docs/architecture/Preprint-Readiness.md)
 - [Audit Review Plan](docs/architecture/Audit-Review-Plan.md)
+- [Routing and Data Flow](docs/architecture/Routing-and-Data-Flow.md)
 
 ---
 

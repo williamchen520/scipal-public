@@ -566,6 +566,7 @@ CodeRAG：
 | [审计指标](docs/architecture/Audit-Metrics.md) | yield / burden / closure |
 | [预印本就绪清单](docs/architecture/Preprint-Readiness.md) | 可复现/可验证/可引用 |
 | [代码审查](docs/architecture/Code-Review-2026-11-18.md) | 审计/outbox/重写风险 |
+| [路由与数据流](docs/architecture/Routing-and-Data-Flow.md) | 人机位置/润色/审计 |
 | [Artifact 说明](docs/papers/Artifact-Release.md) | 版本/复现/样例 |
 | [BO Lab 插件](docs/architecture/Bayes-Lab-Plugin.md) | GP-UCB，默认关闭 |
 | [P2 论文底稿](docs/papers/P2-Audit-First-Retrieval.md) | audit-first RQ/证据边界 |
