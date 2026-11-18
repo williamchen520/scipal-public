@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 from services.audit.evidence_ledger import build_ledger, claims_from_claim_audit, validate_ledger
+from services.audit.ledger_contract import text_hash, validate_contract
 
 
 class EvidenceLedgerTest(unittest.TestCase):
@@ -51,3 +52,19 @@ class ClaimAuditMapTest(unittest.TestCase):
         evidence = [{"sentence_id": "s1"}, {"sentence_id": "s2"}]
         claims = claims_from_claim_audit({"claims": [{"claim": "c", "citations": ["[P2]"]}]}, evidence)
         self.assertEqual(claims[0]["cited_sentence_ids"], ["s2"])
+
+
+class LedgerContractTest(unittest.TestCase):
+    def test_contract(self):
+        ledger = build_ledger(
+            query="q", answer="a", evidence=[
+                {"sentence_id": "s1", "paper_id": "p1", "text": "evidence", "rerank_score": 0.8},
+            ],
+            claims=[{"text": "claim", "cited_sentence_ids": ["s1"]}],
+            corpus_snapshot_id="snap1",
+        )
+        self.assertEqual(validate_contract(ledger), [])
+        self.assertEqual(ledger["answer_text_hash"], text_hash("a"))
+        self.assertEqual(ledger["chain_id"], ledger["answer_id"])
+        self.assertEqual(ledger["claims"][0]["unit_role"], "answer_claim")
+        self.assertEqual(ledger["evidence"][0]["unit_role"], "evidence")
