@@ -525,6 +525,7 @@ CodeRAG：
 | [证据约束重写](docs/architecture/Evidence-Rewrite.md) | 只允许选中证据 |
 | [审计指标](docs/architecture/Audit-Metrics.md) | yield / burden / closure |
 | [预印本就绪清单](docs/architecture/Preprint-Readiness.md) | 可复现/可验证/可引用 |
+| [Artifact 说明](docs/papers/Artifact-Release.md) | 版本/复现/样例 |
 | [BO Lab 插件](docs/architecture/Bayes-Lab-Plugin.md) | GP-UCB，默认关闭 |
 | [P2 论文底稿](docs/papers/P2-Audit-First-Retrieval.md) | audit-first RQ/证据边界 |
 | [P1 论文底稿](docs/papers/P1-Platform-MCP-SDK.md) | 双层 MCP/SDK/审计 |

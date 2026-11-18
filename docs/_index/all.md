@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 682 篇 · 2026-11-12
+> 共 683 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -311,6 +311,7 @@
 | 架构规范 | S3.F QA 答案路径对齐 | --- | [S3.F-qa-answer-path.md](../experiments/S3.F-qa-answer-path.md) |
 | 架构规范 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
 | 架构规范 | 最终验收报告 | --- | [Final-acceptance.md](../operations/Final-acceptance.md) |
+| 架构规范 | 预印本 Artifact 说明 | --- | [Artifact-Release.md](../papers/Artifact-Release.md) |
 | 架构规范 | 负结果索引 | --- | [Negative-Results-Index.md](../papers/Negative-Results-Index.md) |
 | 阶段计划 | P1 论文工作底稿：可审计科研 Agent 平台 | --- | [P1-Platform-MCP-SDK.md](../papers/P1-Platform-MCP-SDK.md) |
 | 测试报告 | P2 论文工作底稿：Audit-First Scientific Retrieval | --- | [P2-Audit-First-Retrieval.md](../papers/P2-Audit-First-Retrieval.md) |
