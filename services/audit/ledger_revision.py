@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -10,6 +11,7 @@ from typing import Any
 from services.audit.evidence_ledger import refresh
 
 REVISION_ACTIONS = {"remove_claim", "add_evidence", "flag_missing", "rewrite_claim"}
+CITE_RE = re.compile(r"\[P(\d+)\]")
 
 
 def revise(
@@ -64,9 +66,13 @@ def revise(
         claim = next((row for row in new.get("claims") or [] if row.get("claim_id") == target_id), None)
         if claim is None:
             raise ValueError("claim not found")
+        labels = [int(match.group(1)) for match in CITE_RE.finditer(new_text)]
+        if not evidence_ids:
+            raise ValueError("evidence_ids required for rewrite_claim")
+        if any(label < 1 or label > len(evidence_ids) for label in labels):
+            raise ValueError("rewrite cites out-of-scope evidence")
         claim["text"] = new_text[:2000]
-        if evidence_ids:
-            claim["cited_sentence_ids"] = list(evidence_ids)
+        claim["cited_sentence_ids"] = list(evidence_ids)
     elif action == "flag_missing":
         new.setdefault("unresolved", []).append({"target_id": target_id, "note": note[:500]})
 
