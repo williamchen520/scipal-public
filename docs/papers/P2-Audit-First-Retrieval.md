@@ -342,3 +342,24 @@ RQ2：账本字段能否自动暴露高 recall 下的失败
 E2 = replaced by evidence-ledger analysis
 not run yet
 ```
+
+## 14. 审计指标（smoke）
+
+```text
+ledgers 12
+evidence 120
+high_priority 25
+uncited_claims 9
+errors 5
+audit_yield_per_100_ledgers 41.67
+review_burden_actions_per_ledger 0.17
+closure_rate 1.0
+```
+
+边界：
+
+```text
+smoke 数据
+不是真实使用
+不能写有效性结论
+```

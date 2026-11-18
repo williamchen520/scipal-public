@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 305 篇 · 分类索引，文件原路径不变
+> 共 306 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -25,6 +25,7 @@
 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | AI 辅助开发的三个阶段 | --- | [AI-Assisted-Development-Stages.md](AI-Assisted-Development-Stages.md) |
+| 审计指标 | --- | [Audit-Metrics.md](Audit-Metrics.md) |
 | 审计复核回路计划书 | --- | [Audit-Review-Plan.md](Audit-Review-Plan.md) |
 | BO Lab 插件（W1） | --- | [Bayes-Lab-Plugin.md](Bayes-Lab-Plugin.md) |
 | 引用完整性插件 | --- | [Citation-Integrity-Plugin.md](Citation-Integrity-Plugin.md) |

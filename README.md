@@ -522,6 +522,7 @@ CodeRAG：
 | [审计复核回路](docs/architecture/Audit-Review-Plan.md) | 证据账本 / BO 减少复核量 |
 | [证据账本 Schema](docs/architecture/Evidence-Ledger-Schema.md) | claim/evidence/priority v1 |
 | [证据约束重写](docs/architecture/Evidence-Rewrite.md) | 只允许选中证据 |
+| [审计指标](docs/architecture/Audit-Metrics.md) | yield / burden / closure |
 | [BO Lab 插件](docs/architecture/Bayes-Lab-Plugin.md) | GP-UCB，默认关闭 |
 | [P2 论文底稿](docs/papers/P2-Audit-First-Retrieval.md) | audit-first RQ/证据边界 |
 | [P1 论文底稿](docs/papers/P1-Platform-MCP-SDK.md) | 双层 MCP/SDK/审计 |
