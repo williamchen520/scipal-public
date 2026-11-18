@@ -1,6 +1,6 @@
 # 测试报告
 
-> 共 63 篇 · 分类索引，文件原路径不变
+> 共 69 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -32,16 +32,22 @@
 | PostgreSQL 迁移最终验收 | --- | [PostgreSQL迁移-最终验收.md](../PostgreSQL迁移-最终验收.md) |
 | QA 答案级评测（异步） | 本地 7B 单题生成约 20–50 秒，同步 /api/qa/ask 容易超时。 | [QA答案级评测.md](../QA答案级评测.md) |
 | QA 预算评测（简单/复杂 × top10/top20） | services/qa/budget.py： | [QA预算评测.md](../QA预算评测.md) |
+| 审计优先的检索：原则与契约 | --- | [Audit-First-Retrieval.md](../architecture/Audit-First-Retrieval.md) |
 | CodeRAG 行业评测标准对照 | --- | [CodeRAG-benchmark-standards.md](../architecture/CodeRAG-benchmark-standards.md) |
 | CodeRAG 外部方案对照 | --- | [CodeRAG-external-benchmark.md](../architecture/CodeRAG-external-benchmark.md) |
 | 方案 1 评估：代码领域训练 + 代码感知模型 | --- | [CodeRAG-option1-evaluation.md](../architecture/CodeRAG-option1-evaluation.md) |
 | 评测治理：两次阈值事件的制度化防复发 | --- | [Evaluation-Governance.md](../architecture/Evaluation-Governance.md) |
 | 关系感知检索 ADR | --- | [Relation-Aware-Retrieval-ADR.md](../architecture/Relation-Aware-Retrieval-ADR.md) |
+| 检索配置优化：LLM 诊断 vs 贝叶斯优化 | --- | [Retrieval-Config-Optimization-Evaluation.md](../architecture/Retrieval-Config-Optimization-Evaluation.md) |
+| 检索失败分类工作表（S1 held-out） | --- | [Retrieval-Failure-Taxonomy.md](../architecture/Retrieval-Failure-Taxonomy.md) |
+| 检索研究：决策与执行计划表 | --- | [Retrieval-Research-Decision-Plan.md](../architecture/Retrieval-Research-Decision-Plan.md) |
 | 检索 Trace（P1） | --- | [Retrieval-Trace.md](../architecture/Retrieval-Trace.md) |
 | Benchmark PostgreSQL 策略（Route B） | --- | [benchmark-PostgreSQL策略.md](../benchmark-PostgreSQL策略.md) |
 | Data Card：LitQA2 | --- | [litqa2.md](../data-cards/litqa2.md) |
 | Data Card：QASPER | --- | [qasper.md](../data-cards/qasper.md) |
 | Data Card：SciFact | --- | [scifact.md](../data-cards/scifact.md) |
+| P2 论文工作底稿：Audit-First Scientific Retrieval | --- | [P2-Audit-First-Retrieval.md](../papers/P2-Audit-First-Retrieval.md) |
+| P3 论文工作底稿：CodeRAG 证据约束代码实现 | --- | [P3-CodeRAG-Benchmark.md](../papers/P3-CodeRAG-Benchmark.md) |
 | 临时工作安排：corpus 加密备份索引重建演练 | --- | [临时工作安排-索引重建演练.md](../临时工作安排-索引重建演练.md) |
 | 1. 分工 | - query 归一化； | [云端模型评测.md](../云端模型评测.md) |
 | 全文测试集来源调查 | --- | [全文测试集来源调查.md](../全文测试集来源调查.md) |
