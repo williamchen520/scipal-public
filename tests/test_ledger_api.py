@@ -8,6 +8,15 @@ from pathlib import Path
 from flask import Flask
 
 from routes.ledger import build_ledger_blueprint
+
+
+class FakeLLM:
+    def chat(self, system_prompt, user_prompt, temperature=None):
+        return "Rewritten [P1]."
+
+
+class FakeQA:
+    llm = FakeLLM()
 from services.audit.ledger_store import save
 
 
@@ -21,11 +30,11 @@ class LedgerApiTest(unittest.TestCase):
         save({"answer_id": "a1", "query": "q", "created_at": "now", "summary": {"evidence": 1}})
         save({
             "answer_id": "a2", "query": "q", "claims": [{"claim_id": "cl_1", "cited_sentence_ids": ["s1"], "known_sentence_ids": ["s1"], "support_status": "cited"}],
-            "evidence": [{"sentence_id": "s1", "paper_id": "p1", "cited": True, "review_priority": "low"}], "summary": {},
+            "evidence": [{"sentence_id": "s1", "paper_id": "p1", "text": "evidence", "cited": True, "review_priority": "low"}], "summary": {},
         })
         app = Flask(__name__)
         app.secret_key = "test"
-        app.register_blueprint(build_ledger_blueprint())
+        app.register_blueprint(build_ledger_blueprint(get_qa_service=lambda: FakeQA()))
         self.client = app.test_client()
         with self.client.session_transaction() as session:
             session["user_id"] = "u"
@@ -51,6 +60,11 @@ class LedgerApiTest(unittest.TestCase):
         response = self.client.post("/api/audit/ledgers/a1/actions", json={"action": "accept", "target_id": "cl_1"})
         self.assertEqual(response.status_code, 201)
         self.assertEqual(self.client.get("/api/audit/ledgers/a1/actions").get_json()["actions"][0]["action"], "accept")
+
+    def test_rewrite_returns_draft(self):
+        response = self.client.post("/api/audit/ledgers/a2/rewrite", json={"claim_id": "cl_1", "evidence_ids": ["s1"]})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["draft"], "Rewritten [P1].")
 
     def test_revision_returns_repaired_error(self):
         response = self.client.post("/api/audit/ledgers/a2/revisions", json={"action": "remove_claim", "target_id": "cl_1"})

@@ -508,7 +508,7 @@ def get_guard():
 # B4c: guard 实体校验（/api/guard/check、/stats、/term/<t>）
 app.register_blueprint(build_guard_blueprint(get_guard=get_guard, log=app.logger))
 app.register_blueprint(build_audit_queue_blueprint())
-app.register_blueprint(build_ledger_blueprint())
+app.register_blueprint(build_ledger_blueprint(get_qa_service=get_qa_service))
 
 # Plugins enabled by manifest load by default; SCIPAL_PLUGINS overrides.
 from plugins.registry import load_enabled as _load_plugins  # noqa: E402
