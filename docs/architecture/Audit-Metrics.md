@@ -121,3 +121,25 @@ closure_rate null（尚无 closed/unresolved）
 ```
 
 边界同前：smoke，不是论文有效性证据。
+
+## 6. 首次真实 closure（2026-11-18）
+
+```text
+closed 200
+verification_ok True
+diff claims changed=['cl_1']; evidence 6->6
+
+closure_rate 0.5
+  closed 1
+  unresolved 1
+```
+
+说明：
+
+```text
+worker 只重写目标 claim
+其他 claim 未引用 -> 关闭被拒绝
+修正后单 claim 重写 -> verification ok -> closed
+```
+
+这是 smoke，不是有效性结论。

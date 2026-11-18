@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from services.audit.outbox import claim, complete, fail
+from services.audit.error_lifecycle import transition as transition_error
 from services.audit.regen_handler import handle
 
 
@@ -27,6 +28,10 @@ def main() -> int:
             complete(job["id"], status="done")
             print(f"done id={job['id']} new={result['ledger']['answer_id']}")
         except Exception as exc:  # noqa: BLE001
+            try:
+                transition_error(job["error_id"], "unresolved", note=str(exc)[:500], actor="outbox")
+            except Exception:
+                pass
             status = fail(job["id"], last_error=str(exc)[:1000], max_attempts=args.max_attempts)
             print(f"{status} id={job['id']} reason={exc}")
     print(f"claimed={len(jobs)}")
