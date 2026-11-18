@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from services.tenancy import context
@@ -17,7 +18,7 @@ class TenantContextTests(unittest.TestCase):
         self.assertTrue(ctx.main_federation_enabled)
         self.assertEqual(ctx.index_prefix, "tenant:default:")
         self.assertEqual(ctx.source_schemas, ("xml", "html", "pdf"))
-        self.assertTrue(ctx.storage_root.endswith("data\\tenants\\default"))
+        self.assertEqual(Path(ctx.storage_root).parts[-2:], ("tenants", "default"))
 
     def test_explicit_tenant_and_main_off(self) -> None:
         with mock.patch.dict(
