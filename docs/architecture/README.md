@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 311 篇 · 分类索引，文件原路径不变
+> 共 312 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -92,6 +92,7 @@
 | 插件契约（最小版） | --- | [Plugin-Contract.md](Plugin-Contract.md) |
 | 预印本就绪清单 | --- | [Preprint-Readiness.md](Preprint-Readiness.md) |
 | 研究与论文路线图 | --- | [Research-and-Paper-Roadmap.md](Research-and-Paper-Roadmap.md) |
+| 路由与数据流（含人的位置） | --- | [Routing-and-Data-Flow.md](Routing-and-Data-Flow.md) |
 | SciNet-lite 本地 pilot | --- | [SciNet-Lite-Pilot.md](SciNet-Lite-Pilot.md) |
 | Solo Lite 执行手册（新手版） | --- | [Solo-Lite-Execution-Guide.md](Solo-Lite-Execution-Guide.md) |
 | SciPal 系统健康检查报告 | --- | [System-Health-Report-2026-11-17.md](System-Health-Report-2026-11-17.md) |
