@@ -23,6 +23,10 @@ TRANSITIONS = {
 _LOCK = threading.Lock()
 
 
+def _pg_enabled() -> bool:
+    return os.environ.get("SCIPAL_AUDIT_PG", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def path() -> Path:
     return Path(os.environ.get("SCIPAL_ERRORS_PATH", "logs/audit-errors.jsonl"))
 
@@ -73,11 +77,17 @@ def create(
         "created_at": now,
         "updated_at": now,
     }
+    if _pg_enabled():
+        from services.audit.pg_store import create_error
+        return create_error(event)
     _append(event)
     return event
 
 
 def get(error_id: str) -> dict[str, Any] | None:
+    if _pg_enabled():
+        from services.audit.pg_store import get_error
+        return get_error(error_id)
     rows = [row for row in _events() if row.get("error_id") == error_id]
     return rows[-1] if rows else None
 
@@ -126,11 +136,17 @@ def transition(
         "created_at": current.get("created_at", now),
         "updated_at": now,
     }
+    if _pg_enabled():
+        from services.audit.pg_store import transition_error
+        return transition_error(error_id, event)
     _append(event)
     return event
 
 
 def list_errors(limit: int = 100) -> list[dict[str, Any]]:
+    if _pg_enabled():
+        from services.audit.pg_store import list_errors as pg_list
+        return pg_list(limit)
     latest: dict[str, dict[str, Any]] = {}
     for event in _events():
         latest[event["error_id"]] = event
