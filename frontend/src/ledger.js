@@ -269,20 +269,19 @@ function errorActions(errorId, status) {
 async function closeError(errorId) {
   const revisionAnswerId = window.prompt("新版本 answer_id");
   if (!revisionAnswerId) return;
-  const diff = window.prompt("diff / 变更说明");
-  if (!diff) return;
-  if (!window.confirm("确认 verification 已通过？")) return;
-  await api(`/api/audit/errors/${encodeURIComponent(errorId)}/transition`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      status: "closed",
-      revision_answer_id: revisionAnswerId,
-      verification_ok: true,
-      diff,
-    }),
-  });
-  await loadErrors();
+  try {
+    await api(`/api/audit/errors/${encodeURIComponent(errorId)}/transition`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        status: "closed",
+        revision_answer_id: revisionAnswerId,
+      }),
+    });
+    await loadErrors();
+  } catch (error) {
+    window.alert(error.message);
+  }
 }
 
 async function load() {
