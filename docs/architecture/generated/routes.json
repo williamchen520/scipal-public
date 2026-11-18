@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 310,
+  "count": 311,
   "routes": [
     {
       "rule": "/",
@@ -66,6 +66,12 @@
       "rule": "/api/audit/ledgers/<answer_id>/actions",
       "method": "POST",
       "endpoint": "ledger.ledger_action",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/ledgers/<answer_id>/revisions",
+      "method": "POST",
+      "endpoint": "ledger.ledger_revision",
       "blueprint": "ledger"
     },
     {
