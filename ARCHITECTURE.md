@@ -1,11 +1,80 @@
 # SciPal Architecture
 
-> **Last updated:** 2026-11-16 · PG-only, physically separated core/corpus/code/BM25  
+> **Last updated:** 2026-11-18 · PG-only audit ledger, human-in-the-loop, outbox worker  
 > **Canonical machine-readable spec:** [ARCHITECTURE.json](ARCHITECTURE.json)  
 > **Canonical overview:** [README.md](README.md) · [ARCHITECTURE.json](ARCHITECTURE.json)
 
 This is the short architecture entry point. Detailed migration history lives in
 `docs/`; this file describes the current runtime.
+
+---
+
+## Design principle: human is a runtime node
+
+SciPal 不是“机器给答案，人被动接受”。人是审计回路中的必要节点：
+
+```text
+人提出质疑
+  -> 系统缩小候选
+  -> 人选择/打回/补证据
+  -> 机器重写
+  -> 人复核
+  -> 系统验证并关闭
+```
+
+```mermaid
+flowchart LR
+    H["Researcher / Reviewer"]
+    A["AI Agent / DSH"]
+    API["Flask API"]
+    L["Evidence Ledger"]
+    R["Review Actions"]
+    O["Outbox Worker"]
+    V["Verification / Diff"]
+    DB[("PostgreSQL audit")]
+
+    H -->|query / reject / select| API
+    A -->|MCP tools| API
+    API --> L
+    L --> H
+    H -->|accept / remove / rewrite| R
+    R --> DB
+    R --> O
+    O --> A
+    A --> L
+    L --> V
+    V --> DB
+```
+
+三条底线：
+
+```text
+可定位到具体证据
+可修复且改完生效
+可出示证据链
+```
+
+人机分工：
+
+| 角色 | 负责 | 不负责 |
+|---|---|---|
+| Researcher | 提问题、判断证据、选择范围、接受/关闭 | 让系统替自己做价值判断 |
+| Reviewer / Auditor | 复核 claim/evidence、处理 unresolved | 伪造证据链 |
+| AI Agent | 检索、组织、重写、结构验证 | 决定科学结论是否成立 |
+| System | 账本、版本、哈希链、outbox、diff、复现 | 隐藏错误或跳过审计 |
+
+边界：
+
+```text
+格式润色 == 不进账本
+事实核查 / claim 修改 == 进账本
+```
+
+依据：
+
+- [Code Review](docs/architecture/Code-Review-2026-11-18.md)
+- [Preprint Readiness](docs/architecture/Preprint-Readiness.md)
+- [Audit Review Plan](docs/architecture/Audit-Review-Plan.md)
 
 ---
 
@@ -20,6 +89,7 @@ Zoekt (regex/symbol shards, code-api only)
 Vanilla HTML/CSS/JS + PDF.js
 Docker Compose: app + code-api + zoekt + paradedb + pg-backup + watch-cron + Caddy + PostgreSQL
 Caddy: HTTPS, security headers
+Audit: PostgreSQL audit_ledger / audit_event / audit_error / audit_outbox
 ```
 
 Retired:
