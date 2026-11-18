@@ -1,7 +1,7 @@
 # SciPal
 
 > 本地可部署的科研 RAG 工作台：文献、代码、证据链、综述与控制面。  
-> 当前发布：**v0.1.0-research-preview**（2026-11-18）。  
+> 当前发布：**v0.1.1-research-preview**（2026-11-18）。  
 > 1478 tests OK · 316 route+method · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。  
 > research preview，不是生产服务；不用于临床或受监管决策。
 
