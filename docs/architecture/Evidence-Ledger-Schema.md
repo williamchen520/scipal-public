@@ -439,18 +439,27 @@ SCIPAL_AUDIT_PG=1
   -> ledger save/list/get 走 audit_ledger
 ```
 
+已切换：
+
+```text
+ledger save/list/get
+actions record/list
+errors create/get/transition/list
+event chain append/verify
+```
+
 尚未切换：
 
 ```text
-actions
-errors
-event chain
 outbox worker
+workspace Merkle anchor
+PG 权限角色分离
 ```
 
-原因：
+验证：
 
 ```text
-先把 ledger 主存储落 PG
-其余按事务边界一起迁
+action accept -> PG
+error detected -> triaged -> PG
+chain verify ok=True
 ```

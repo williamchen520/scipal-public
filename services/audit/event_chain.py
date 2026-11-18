@@ -15,6 +15,10 @@ GENESIS = "0" * 64
 _LOCK = threading.Lock()
 
 
+def _pg_enabled() -> bool:
+    return os.environ.get("SCIPAL_AUDIT_PG", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def chain_path() -> Path:
     return Path(os.environ.get("SCIPAL_EVENT_CHAIN_PATH", "logs/ledger-event-chain.jsonl"))
 
@@ -31,6 +35,9 @@ def _rows() -> list[dict[str, Any]]:
 
 
 def append(chain_id: str, event_type: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if _pg_enabled():
+        from services.audit.pg_store import append_chain
+        return append_chain(chain_id, event_type, payload)
     events = [row for row in _rows() if row.get("chain_id") == chain_id]
     prev = events[-1]["event_hash"] if events else GENESIS
     event = {
@@ -51,6 +58,9 @@ def append(chain_id: str, event_type: str, payload: dict[str, Any]) -> dict[str,
 
 
 def verify(chain_id: str) -> dict[str, Any]:
+    if _pg_enabled():
+        from services.audit.pg_store import verify_chain
+        return verify_chain(chain_id)
     events = [row for row in _rows() if row.get("chain_id") == chain_id]
     expected_prev = GENESIS
     for index, event in enumerate(events):
