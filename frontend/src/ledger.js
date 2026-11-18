@@ -2,6 +2,7 @@ const errorBox = document.getElementById("error");
 const listBox = document.getElementById("list");
 const errorsBox = document.getElementById("errors");
 const detailBox = document.getElementById("detail");
+const draftBox = document.getElementById("draft");
 
 const NEXT_STATUS = {
   detected: ["triaged", "unresolved"],
@@ -109,11 +110,16 @@ async function loadDetail(answerId) {
 
   detailBox.appendChild(el("h2", "Evidence"));
   const evidenceTable = table(
-    ["priority", "cited", "score", "sentence", "paper", "section / page", "text", "操作"],
+    ["选", "priority", "cited", "score", "sentence", "paper", "section / page", "text", "操作"],
     (ledger.evidence || []).map((item) => {
       const priority = el("span", item.review_priority);
       priority.className = `badge ${item.review_priority}`;
+      const checkbox = el("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "evidence-select";
+      checkbox.value = item.sentence_id;
       return [
+        checkbox,
         priority,
         item.cited ? "yes" : "no",
         item.rerank_score ?? item.retrieval_score ?? "",
@@ -153,6 +159,7 @@ function actionButton(label, onClick) {
 function claimActions(answerId, claimId) {
   const box = el("span");
   box.appendChild(actionButton("accept", () => postAction(answerId, { action: "accept", target_id: claimId })));
+  box.appendChild(actionButton("rewrite", () => rewriteClaim(answerId, claimId)));
   box.appendChild(actionButton("remove_claim", () => postRevision(answerId, { action: "remove_claim", target_id: claimId })));
   box.appendChild(actionButton("flag_missing", () => postRevision(answerId, { action: "flag_missing", target_id: claimId })));
   box.appendChild(actionButton("add_evidence", async () => {
@@ -167,6 +174,36 @@ function claimActions(answerId, claimId) {
     });
   }));
   return box;
+}
+
+async function rewriteClaim(answerId, claimId) {
+  const ids = [...document.querySelectorAll(".evidence-select:checked")].map((node) => node.value);
+  if (!ids.length) {
+    window.alert("先勾选要作为依据的证据");
+    return;
+  }
+  const result = await api(`/api/audit/ledgers/${encodeURIComponent(answerId)}/rewrite`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ claim_id: claimId, evidence_ids: ids }),
+  });
+  draftBox.replaceChildren();
+  if (result.status === "rejected") {
+    draftBox.appendChild(el("div", "empty", `重写被拒绝：${result.reason || ""}`));
+    return;
+  }
+  const pre = el("pre", result.draft);
+  draftBox.appendChild(pre);
+  draftBox.appendChild(actionButton("接受并生成新版本", async () => {
+    await postRevision(answerId, {
+      action: "rewrite_claim",
+      target_id: claimId,
+      new_text: result.draft,
+      evidence_ids: result.used_sentence_ids || ids,
+    });
+    draftBox.replaceChildren();
+  }));
+  draftBox.appendChild(actionButton("丢弃", () => draftBox.replaceChildren()));
 }
 
 async function postRevision(answerId, body) {

@@ -93,3 +93,21 @@ POST /api/audit/ledgers/<id>/rewrite
 重写不是自由生成
 只能在使用者选中的证据范围内重组文字
 ```
+
+## 7. UI
+
+```text
+勾选 evidence
+claim 上点 rewrite
+显示 draft
+接受 -> rewrite_claim revision
+丢弃 -> 不落库
+```
+
+接受后：
+
+```text
+新 answer_id
+parent_answer_id
+error status=repaired
+```
