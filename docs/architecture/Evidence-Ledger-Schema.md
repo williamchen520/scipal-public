@@ -324,6 +324,19 @@ API 额外检查：
 ```text
 revision ledger exists
 revision.parent_answer_id == error.answer_id
+verify_ledger(revision).ok
+diff_ledgers(parent, revision)
+```
+
+客户端不再传 `verification_ok` / `diff`，服务端计算。
+
+验证失败示例：
+
+```text
+no_claims
+uncited
+unknown_evidence
+provenance
 ```
 
 缺任一项：
