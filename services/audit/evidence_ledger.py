@@ -7,6 +7,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
+from services.audit.ledger_contract import text_hash
+
 SCHEMA_VERSION = "1"
 PRIORITY_RULES = {
     "cited_low_score": 0.3,
@@ -54,6 +56,7 @@ def build_ledger(
     scope: dict[str, Any] | None = None,
     config_id: str = "",
 ) -> dict[str, Any]:
+    answer_id = f"ans_{uuid.uuid4().hex[:12]}"
     refs = []
     for rank, item in enumerate(evidence, 1):
         ref = {
@@ -67,6 +70,18 @@ def build_ledger(
             "retrieval_score": item.get("retrieval_score"),
             "rerank_score": item.get("rerank_score"),
             "rank": item.get("rank") or rank,
+            "unit_role": "evidence",
+            "source_ref": {
+                "kind": "literature",
+                "doc_id": item.get("paper_id") or "",
+                "version": corpus_snapshot_id,
+                "content_hash": text_hash(item.get("text") or ""),
+                "locator": {
+                    "paragraph": item.get("para_id") or "",
+                    "sentence": item.get("sentence_id") or "",
+                    "page": item.get("page"),
+                },
+            },
         }
         refs.append(ref)
     by_sentence = {ref["sentence_id"]: ref for ref in refs if ref["sentence_id"]}
@@ -88,6 +103,8 @@ def build_ledger(
             "known_sentence_ids": known,
             "unknown_sentence_ids": unknown,
             "support_status": status,
+            "unit_role": "answer_claim",
+            "answer_version_id": answer_id,
         })
     for claim in claim_rows:
         for sid in claim["known_sentence_ids"]:
@@ -97,7 +114,12 @@ def build_ledger(
         ref["review_priority"] = _priority(ref, ref["cited"])
     return {
         "schema_version": SCHEMA_VERSION,
-        "answer_id": f"ans_{uuid.uuid4().hex[:12]}",
+        "answer_id": answer_id,
+        "chain_id": answer_id,
+        "parent_answer_id": "",
+        "revision": 1,
+        "answer_text_hash": text_hash(answer),
+        "renderer_version": "ledger_v1",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "query": query,
         "answer": answer,

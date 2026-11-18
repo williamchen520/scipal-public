@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from services.audit.evidence_ledger import refresh
+from services.audit.ledger_contract import text_hash
 
 REVISION_ACTIONS = {"remove_claim", "add_evidence", "flag_missing", "rewrite_claim"}
 CITE_RE = re.compile(r"\[P(\d+)\]")
@@ -29,7 +30,9 @@ def revise(
     new = copy.deepcopy(ledger)
     new["answer_id"] = f"ans_{uuid.uuid4().hex[:12]}"
     new["parent_answer_id"] = ledger.get("answer_id", "")
+    new["chain_id"] = ledger.get("chain_id") or ledger.get("answer_id", "")
     new["revision"] = int(ledger.get("revision") or 1) + 1
+    new["answer_text_hash"] = text_hash(new.get("answer") or "")
     new["created_at"] = datetime.now(timezone.utc).isoformat()
     new["source_action"] = {"action": action, "target_id": target_id, "note": note}
 
