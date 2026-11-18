@@ -128,7 +128,7 @@ HTTP 内等 LLM
 ```text
 D1  unit_role 字段 + 校验        DONE（契约层）
 D2  answer_text_hash + manifest   DONE（契约层）
-D3  per-answer chain              PLANNED
+D3  per-answer chain              DONE（action/revision）
 D4  outbox                        PLANNED
 ```
 

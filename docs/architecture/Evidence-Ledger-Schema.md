@@ -380,3 +380,36 @@ remove_claim 是结构删除
 不是 LLM 重写
 重写仍需后续接入 rewrite
 ```
+
+## 14. Event hash chain
+
+```text
+GET /api/audit/ledgers/<answer_id>/chain
+```
+
+每条 answer 链：
+
+```text
+chain_id
+prev_event_hash
+event_hash
+```
+
+写入：
+
+```text
+action
+revision
+```
+
+校验：
+
+```text
+SHA256(prev_event_hash + canonical_json(event))
+```
+
+篡改任一条：
+
+```text
+verification.ok=false
+```
