@@ -1,6 +1,16 @@
 const errorBox = document.getElementById("error");
 const listBox = document.getElementById("list");
+const errorsBox = document.getElementById("errors");
 const detailBox = document.getElementById("detail");
+
+const NEXT_STATUS = {
+  detected: ["triaged", "unresolved"],
+  triaged: ["repair_proposed", "unresolved"],
+  repair_proposed: ["repaired", "unresolved"],
+  repaired: ["verified", "unresolved"],
+  verified: ["closed", "unresolved"],
+  unresolved: ["triaged"],
+};
 
 async function api(path, options = {}) {
   const response = await fetch(path, { credentials: "same-origin", ...options });
@@ -162,10 +172,47 @@ async function postAction(answerId, body) {
   await loadDetail(answerId);
 }
 
+async function loadErrors() {
+  errorsBox.replaceChildren();
+  const body = await api("/api/audit/errors?limit=100");
+  if (!body.errors.length) {
+    errorsBox.appendChild(el("div", "empty", "还没有错误记录。"));
+    return;
+  }
+  errorsBox.appendChild(
+    table(
+      ["updated", "answer", "type", "status", "target", "操作"],
+      body.errors.map((row) => [
+        row.updated_at,
+        answerLink(row.answer_id),
+        row.error_type,
+        row.status,
+        row.target_id,
+        errorActions(row.error_id, row.status),
+      ])
+    )
+  );
+}
+
+function errorActions(errorId, status) {
+  const box = el("span");
+  for (const next of NEXT_STATUS[status] || []) {
+    box.appendChild(actionButton(next, async () => {
+      await api(`/api/audit/errors/${encodeURIComponent(errorId)}/transition`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: next }),
+      });
+      await loadErrors();
+    }));
+  }
+  return box;
+}
+
 async function load() {
   errorBox.textContent = "";
   try {
-    await loadList();
+    await Promise.all([loadList(), loadErrors()]);
   } catch (error) {
     if (String(error.message).includes("401")) {
       window.location.replace("/login.html");
