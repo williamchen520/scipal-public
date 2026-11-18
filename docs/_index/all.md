@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 684 篇 · 2026-11-12
+> 共 685 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -195,6 +195,7 @@
 | 架构规范 | 证据账本 Schema v1 | --- | [Evidence-Ledger-Schema.md](../architecture/Evidence-Ledger-Schema.md) |
 | 架构规范 | 证据约束重写（v0） | --- | [Evidence-Rewrite.md](../architecture/Evidence-Rewrite.md) |
 | 架构规范 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](../architecture/Large-File-Split-Analysis.md) |
+| 架构规范 | 手稿润色 skill：端到端样例 | --- | [Manuscript-Polish-Example.md](../architecture/Manuscript-Polish-Example.md) |
 | 安全复盘 | 插件作者指南（外部） | --- | [Plugin-Authoring.md](../architecture/Plugin-Authoring.md) |
 | 架构规范 | 插件契约（最小版） | --- | [Plugin-Contract.md](../architecture/Plugin-Contract.md) |
 | 架构规范 | 预印本就绪清单 | --- | [Preprint-Readiness.md](../architecture/Preprint-Readiness.md) |

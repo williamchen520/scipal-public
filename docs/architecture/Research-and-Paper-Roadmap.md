@@ -211,3 +211,49 @@ research preview
 ---
 
 就绪闸门：[Preprint-Readiness.md](Preprint-Readiness.md)
+
+
+---
+
+## 10. 产品方向（2026-11-18 确认）
+
+选择 **B 线路**：
+
+```text
+SciPal = 可审计的科研自动化平台
+手稿润色 = 下游应用，不是核心
+```
+
+主线：
+
+```text
+evidence ledger
+审计优先检索
+human-in-the-loop
+error lifecycle
+MCP / plugin
+```
+
+非主线：
+
+```text
+论文润色工作台
+DOCX 批注编辑器
+通用写作助手
+```
+
+硬件策略：
+
+```text
+审计/检索：CPU + PostgreSQL，4060 足够
+润色 L1b：4B/7B 可选，不阻塞平台
+云端：不进入默认链路
+```
+
+判断标准：
+
+```text
+增加一个功能，是否让科研执行更可审计、更可复现？
+是 -> 主线
+否 -> 应用层，后置
+```
