@@ -126,6 +126,10 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
         try:
             action = str(body.get("action") or "")
             target_id = str(body.get("target_id") or "")
+            if action in {"remove_claim", "flag_missing"} and not any(
+                row.get("claim_id") == target_id for row in (ledger.get("claims") or [])
+            ):
+                return jsonify({"error": "claim not found"}), 404
             if os.environ.get("SCIPAL_AUDIT_PG", "").strip().lower() in {"1", "true", "yes", "on"} and action in {"remove_claim", "flag_missing"}:
                 from services.audit.pg_store import record_reject
 

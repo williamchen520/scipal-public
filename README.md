@@ -1,24 +1,34 @@
 # SciPal
 
 > 本地可部署的科研 RAG 工作台：文献、代码、证据链、综述与控制面。  
-> 项目状态：**【tenant-ready 单租户架构】**；Phase 2 多租户控制面冻结；CodeRAG 检索/上下文/回答/版本/反馈已闭环；执行沙箱暂缓。  
-> 不用于临床或受监管决策。
+> 当前发布：**v0.1.0-research-preview**（2026-11-18）。  
+> 1478 tests OK · 316 route+method · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。  
+> research preview，不是生产服务；不用于临床或受监管决策。
 
 ---
 
-## 1. 当前状态（2026-11-16）
+## 1. 当前状态（2026-11-18）
 
 ```text
-PDF 获取与解析
-HTML/JATS 优先的获取设计
-章-节-句树
-sentence FTS
-embedding 输入审计
-paper reader API
-scipal-paper MCP server（9 tools）
+审计优先检索
+  evidence ledger
+  claim -> evidence
+  provenance / facet / claim audit
+  人工 accept / reject / add_evidence / rewrite
+  新 ledger 版本 + 服务端 verification + diff
+  error lifecycle + outbox worker
+  PostgreSQL 审计存储
 ```
 
-当前真实数据：
+发布物：
+
+```text
+CITATION.cff
+examples/audit-ledger-sample.json
+docs/papers/Artifact-Release.md
+```
+
+当前真实数据仍以本地语料为准；示例审计账本为合成数据：
 
 ```text
 HCC LAM 论文
@@ -56,8 +66,28 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 核心原则：
 
 ```text
-机器负责召回与建议
-人负责批准与最终判断
+机器负责召回、组织、重写
+人负责判断、选择、批准与责任
+系统负责记录、验证、复现
+```
+
+三条底线：
+
+```text
+可定位到具体证据
+可修复且改完生效
+可出示完整证据链
+```
+
+人不是系统外面的“使用者”，而是审计回路的必要节点：
+
+```text
+人提出质疑
+  -> 系统缩小候选范围
+  -> 人选择/打回/补证据
+  -> 机器重写
+  -> 人复核
+  -> 系统验证并关闭
 ```
 
 ```text
@@ -76,27 +106,37 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 
 ```mermaid
 flowchart TB
-    U["Browser / DSH / MCP"] --> API["Flask API<br/>316 route-method"]
-    API --> AUTH["Auth / Workspace / Role"]
-    API --> CORE[("scipal_core<br/>users · projects · reviews · audit")]
-    API --> CORPUS[("scipal_rebuild<br/>papers · sections · paragraphs · sentences")]
-    API --> CODEAPI["code-api<br/>retrieval service"]
-    CODEAPI --> CODE[("scipal_code<br/>libraries · snapshots · units · edges")]
-    CODEAPI --> BM25[("ParadeDB scipal_g0<br/>code_units_bm25")]
-    CODEAPI --> ZOEKT["Zoekt<br/>regex/symbol shards"]
-    API --> DOCS[("scipal_docs<br/>document libraries")]
+    H["科研人员 / 审稿人<br/>判断 · 选择 · 打回 · 关闭"]
+    A["AI Agent / DSH<br/>检索 · 组织 · 重写"]
+    API["Flask API<br/>316 route-method"]
+    LEDGER["Evidence Ledger<br/>claim -> evidence<br/>provenance · scores · cited"]
+    ACT["Review Actions<br/>accept / reject / add_evidence / rewrite"]
+    OUT["Outbox + Worker<br/>异步重写"]
+    VER["Verification + Diff<br/>服务端关闭闸门"]
+    DB[("PostgreSQL<br/>ledger · event chain · errors · outbox")]
 
-    API --> CP["RAG Control Plane<br/>plans · approvals · jobs · evidence · artifacts"]
-    CP --> WORKER["Workers<br/>parse · ingest · embed · query"]
-    WORKER --> CORPUS
-    WORKER --> CODE
-    WORKER --> DOCS
-
-    API --> PROV["RAG Providers"]
-    PROV --> LIT["literature RAG"]
-    PROV --> CRAG["code RAG"]
-    PROV --> DRAG["docs RAG"]
+    H -->|问题 / 质疑 / 选择证据| API
+    A -->|MCP / API| API
+    API --> LEDGER
+    LEDGER --> H
+    H --> ACT
+    ACT --> DB
+    ACT --> OUT
+    OUT --> A
+    A --> LEDGER
+    LEDGER --> VER
+    VER --> DB
 ```
+
+人机分工：
+
+```text
+机器：召回、候选、重写、结构验证
+人：  判断证据是否成立、选择范围、决定接受/关闭
+系统：账本、版本、哈希链、outbox、diff、复现
+```
+
+格式润色是另一条通道：**润色不进证据账本**；事实核查和 claim 修改才进账本。
 
 ### 数据库边界
 
@@ -525,6 +565,7 @@ CodeRAG：
 | [证据约束重写](docs/architecture/Evidence-Rewrite.md) | 只允许选中证据 |
 | [审计指标](docs/architecture/Audit-Metrics.md) | yield / burden / closure |
 | [预印本就绪清单](docs/architecture/Preprint-Readiness.md) | 可复现/可验证/可引用 |
+| [代码审查](docs/architecture/Code-Review-2026-11-18.md) | 审计/outbox/重写风险 |
 | [Artifact 说明](docs/papers/Artifact-Release.md) | 版本/复现/样例 |
 | [BO Lab 插件](docs/architecture/Bayes-Lab-Plugin.md) | GP-UCB，默认关闭 |
 | [P2 论文底稿](docs/papers/P2-Audit-First-Retrieval.md) | audit-first RQ/证据边界 |
