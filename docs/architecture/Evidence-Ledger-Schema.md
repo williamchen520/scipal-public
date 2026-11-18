@@ -488,8 +488,23 @@ SELECT ... FOR UPDATE SKIP LOCKED
 ```text
 enqueue 原子
 claim 可用
-无 regen handler
-  -> unresolved: regeneration handler not configured
+regen handler 已接
+  -> evidence rewrite
+  -> 新 ledger
+  -> error repaired
+
+幂等：
+  error 已 repaired
+  -> already_repaired
+  -> worker 标 done
+```
+
+仍缺：
+
+```text
+stale running 回收
+max_attempts
+超时任务
 ```
 
 不假装：
