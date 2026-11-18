@@ -207,3 +207,7 @@ research preview
 先把基座变成别人能复现的实验平台
 自己保留审计、评测、负结果这三件最难外包的事
 ```
+
+---
+
+就绪闸门：[Preprint-Readiness.md](Preprint-Readiness.md)
