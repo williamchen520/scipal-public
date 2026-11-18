@@ -27,6 +27,8 @@ class LedgerApiTest(unittest.TestCase):
         self.old_actions = os.environ.get("SCIPAL_LEDGER_ACTIONS_PATH")
         os.environ["SCIPAL_LEDGER_PATH"] = str(Path(self.tmp.name) / "ledgers.jsonl")
         os.environ["SCIPAL_LEDGER_ACTIONS_PATH"] = str(Path(self.tmp.name) / "actions.jsonl")
+        self.old_chain = os.environ.get("SCIPAL_EVENT_CHAIN_PATH")
+        os.environ["SCIPAL_EVENT_CHAIN_PATH"] = str(Path(self.tmp.name) / "chain.jsonl")
         save({"answer_id": "a1", "query": "q", "created_at": "now", "summary": {"evidence": 1}})
         save({
             "answer_id": "a2", "query": "q", "claims": [{"claim_id": "cl_1", "cited_sentence_ids": ["s1"], "known_sentence_ids": ["s1"], "support_status": "cited"}],
@@ -48,6 +50,10 @@ class LedgerApiTest(unittest.TestCase):
             os.environ.pop("SCIPAL_LEDGER_ACTIONS_PATH", None)
         else:
             os.environ["SCIPAL_LEDGER_ACTIONS_PATH"] = self.old_actions
+        if self.old_chain is None:
+            os.environ.pop("SCIPAL_EVENT_CHAIN_PATH", None)
+        else:
+            os.environ["SCIPAL_EVENT_CHAIN_PATH"] = self.old_chain
         self.tmp.cleanup()
 
     def test_list_and_get(self):
@@ -60,6 +66,12 @@ class LedgerApiTest(unittest.TestCase):
         response = self.client.post("/api/audit/ledgers/a1/actions", json={"action": "accept", "target_id": "cl_1"})
         self.assertEqual(response.status_code, 201)
         self.assertEqual(self.client.get("/api/audit/ledgers/a1/actions").get_json()["actions"][0]["action"], "accept")
+
+    def test_chain_verification(self):
+        self.client.post("/api/audit/ledgers/a1/actions", json={"action": "accept", "target_id": "cl_1"})
+        body = self.client.get("/api/audit/ledgers/a1/chain").get_json()
+        self.assertTrue(body["verification"]["ok"])
+        self.assertEqual(body["verification"]["events"], 1)
 
     def test_close_computes_verification(self):
         rev = self.client.post("/api/audit/ledgers/a2/revisions", json={"action": "rewrite_claim", "target_id": "cl_1", "new_text": "new [P1]", "evidence_ids": ["s1"]}).get_json()
