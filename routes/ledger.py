@@ -5,6 +5,7 @@ from __future__ import annotations
 from flask import Blueprint, jsonify, request, session
 
 from services.audit.error_lifecycle import create as create_error, get as get_error, list_errors, transition as transition_error
+from services.audit.event_chain import append as append_chain, verify as verify_chain
 from services.audit.ledger_revision import revise
 from services.audit.ledger_verification import diff_ledgers, verify_ledger
 from services.audit.ledger_store import get_ledger, list_ledgers, save
@@ -95,6 +96,11 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
         save(new_ledger)
+        chain_event = append_chain(
+            str(new_ledger.get("chain_id") or new_ledger["answer_id"]),
+            "revision",
+            {"ledger": new_ledger, "action": str(body.get("action") or "")},
+        )
         error = create_error(
             answer_id=answer_id,
             error_type=str(body.get("action") or ""),
@@ -105,13 +111,14 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
             revision_answer_id=new_ledger["answer_id"],
             diff=str(body.get("diff") or body.get("note") or ""),
         )
-        return jsonify({"ledger": new_ledger, "error": error}), 201
+        return jsonify({"ledger": new_ledger, "error": error, "chain_event": chain_event}), 201
 
     @bp.post("/api/audit/ledgers/<answer_id>/actions")
     def ledger_action(answer_id: str):
         if not _user():
             return jsonify({"error": "authentication required"}), 401
-        if get_ledger(answer_id) is None:
+        ledger = get_ledger(answer_id)
+        if ledger is None:
             return jsonify({"error": "ledger not found"}), 404
         body = request.get_json(silent=True) or {}
         try:
@@ -133,9 +140,24 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
                     note=str(body.get("note") or ""),
                     actor=_user(),
                 )
+            chain_event = append_chain(
+                str(ledger.get("chain_id") or answer_id),
+                "action",
+                {"action": event, "error": error},
+            )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
-        return jsonify({"action": event, "error": error}), 201
+        return jsonify({"action": event, "error": error, "chain_event": chain_event}), 201
+
+    @bp.get("/api/audit/ledgers/<answer_id>/chain")
+    def ledger_chain(answer_id: str):
+        if not _user():
+            return jsonify({"error": "authentication required"}), 401
+        ledger = get_ledger(answer_id)
+        if ledger is None:
+            return jsonify({"error": "ledger not found"}), 404
+        chain_id = str(ledger.get("chain_id") or answer_id)
+        return jsonify({"chain_id": chain_id, "verification": verify_chain(chain_id)})
 
     @bp.get("/api/audit/errors")
     def error_list():
