@@ -19,6 +19,10 @@ class LedgerApiTest(unittest.TestCase):
         os.environ["SCIPAL_LEDGER_PATH"] = str(Path(self.tmp.name) / "ledgers.jsonl")
         os.environ["SCIPAL_LEDGER_ACTIONS_PATH"] = str(Path(self.tmp.name) / "actions.jsonl")
         save({"answer_id": "a1", "query": "q", "created_at": "now", "summary": {"evidence": 1}})
+        save({
+            "answer_id": "a2", "query": "q", "claims": [{"claim_id": "cl_1", "cited_sentence_ids": ["s1"], "known_sentence_ids": ["s1"], "support_status": "cited"}],
+            "evidence": [{"sentence_id": "s1", "paper_id": "p1", "cited": True, "review_priority": "low"}], "summary": {},
+        })
         app = Flask(__name__)
         app.secret_key = "test"
         app.register_blueprint(build_ledger_blueprint())
@@ -39,7 +43,7 @@ class LedgerApiTest(unittest.TestCase):
 
     def test_list_and_get(self):
         body = self.client.get("/api/audit/ledgers").get_json()
-        self.assertEqual(body["ledgers"][0]["answer_id"], "a1")
+        self.assertIn("a1", [row["answer_id"] for row in body["ledgers"]])
         self.assertEqual(self.client.get("/api/audit/ledgers/a1").status_code, 200)
         self.assertEqual(self.client.get("/api/audit/ledgers/missing").status_code, 404)
 
@@ -47,6 +51,14 @@ class LedgerApiTest(unittest.TestCase):
         response = self.client.post("/api/audit/ledgers/a1/actions", json={"action": "accept", "target_id": "cl_1"})
         self.assertEqual(response.status_code, 201)
         self.assertEqual(self.client.get("/api/audit/ledgers/a1/actions").get_json()["actions"][0]["action"], "accept")
+
+    def test_revision_returns_repaired_error(self):
+        response = self.client.post("/api/audit/ledgers/a2/revisions", json={"action": "remove_claim", "target_id": "cl_1"})
+        self.assertEqual(response.status_code, 201)
+        body = response.get_json()
+        self.assertEqual(body["ledger"]["parent_answer_id"], "a2")
+        self.assertEqual(body["error"]["status"], "repaired")
+        self.assertEqual(body["error"]["revision_answer_id"], body["ledger"]["answer_id"])
 
     def test_requires_login(self):
         client = Flask(__name__).test_client()
