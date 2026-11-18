@@ -9,7 +9,7 @@ from typing import Any
 
 from services.audit.evidence_ledger import refresh
 
-REVISION_ACTIONS = {"remove_claim", "add_evidence", "flag_missing"}
+REVISION_ACTIONS = {"remove_claim", "add_evidence", "flag_missing", "rewrite_claim"}
 
 
 def revise(
@@ -19,6 +19,8 @@ def revise(
     target_id: str,
     note: str = "",
     evidence: dict[str, Any] | None = None,
+    new_text: str = "",
+    evidence_ids: list[str] | None = None,
 ) -> dict[str, Any]:
     if action not in REVISION_ACTIONS:
         raise ValueError(f"action must be one of {sorted(REVISION_ACTIONS)}")
@@ -56,6 +58,15 @@ def revise(
             raise ValueError("claim not found")
         if ref["sentence_id"] not in (claim.get("cited_sentence_ids") or []):
             claim.setdefault("cited_sentence_ids", []).append(ref["sentence_id"])
+    elif action == "rewrite_claim":
+        if not new_text.strip():
+            raise ValueError("new_text required")
+        claim = next((row for row in new.get("claims") or [] if row.get("claim_id") == target_id), None)
+        if claim is None:
+            raise ValueError("claim not found")
+        claim["text"] = new_text[:2000]
+        if evidence_ids:
+            claim["cited_sentence_ids"] = list(evidence_ids)
     elif action == "flag_missing":
         new.setdefault("unresolved", []).append({"target_id": target_id, "note": note[:500]})
 
