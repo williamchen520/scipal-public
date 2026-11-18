@@ -40,6 +40,13 @@ class LedgerRevisionTest(unittest.TestCase):
         self.assertEqual(new["claims"][0]["text"], "rewritten [P1]")
         self.assertEqual(new["claims"][0]["cited_sentence_ids"], ["s1"])
 
+    def test_rewrite_out_of_scope_rejected(self):
+        with self.assertRaises(ValueError):
+            revise(
+                _ledger(), action="rewrite_claim", target_id="cl_1",
+                new_text="outside [P2]", evidence_ids=["s1"],
+            )
+
     def test_flag_missing(self):
         new = revise(_ledger(), action="flag_missing", target_id="cl_1", note="missing")
         self.assertEqual(new["unresolved"][0]["target_id"], "cl_1")
