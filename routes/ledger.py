@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, request, session
 
+from services.audit.error_lifecycle import create as create_error, list_errors, transition as transition_error
 from services.audit.ledger_revision import revise
 from services.audit.ledger_store import get_ledger, list_ledgers, save
 from services.audit.review_actions import list_actions, record
@@ -69,15 +70,65 @@ def build_ledger_blueprint() -> Blueprint:
             return jsonify({"error": "ledger not found"}), 404
         body = request.get_json(silent=True) or {}
         try:
+            action = str(body.get("action") or "")
+            target_id = str(body.get("target_id") or "")
             event = record(
                 answer_id=answer_id,
-                action=str(body.get("action") or ""),
-                target_id=str(body.get("target_id") or ""),
+                action=action,
+                target_id=target_id,
                 note=str(body.get("note") or ""),
                 actor=_user(),
             )
+            error = None
+            if action in {"remove_claim", "flag_missing"}:
+                error = create_error(
+                    answer_id=answer_id,
+                    error_type=action,
+                    target_id=target_id,
+                    note=str(body.get("note") or ""),
+                    actor=_user(),
+                )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
-        return jsonify(event), 201
+        return jsonify({"action": event, "error": error}), 201
+
+    @bp.get("/api/audit/errors")
+    def error_list():
+        if not _user():
+            return jsonify({"error": "authentication required"}), 401
+        return jsonify({"errors": list_errors()})
+
+    @bp.post("/api/audit/errors")
+    def error_create():
+        if not _user():
+            return jsonify({"error": "authentication required"}), 401
+        body = request.get_json(silent=True) or {}
+        error = create_error(
+            answer_id=str(body.get("answer_id") or ""),
+            error_type=str(body.get("error_type") or "manual"),
+            target_id=str(body.get("target_id") or ""),
+            note=str(body.get("note") or ""),
+            actor=_user(),
+            severity=str(body.get("severity") or "medium"),
+        )
+        return jsonify(error), 201
+
+    @bp.post("/api/audit/errors/<error_id>/transition")
+    def error_transition(error_id: str):
+        if not _user():
+            return jsonify({"error": "authentication required"}), 401
+        body = request.get_json(silent=True) or {}
+        try:
+            event = transition_error(
+                error_id,
+                str(body.get("status") or ""),
+                note=str(body.get("note") or ""),
+                actor=_user(),
+            )
+        except KeyError:
+            return jsonify({"error": "error not found"}), 404
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(event)
 
     return bp

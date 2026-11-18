@@ -746,6 +746,24 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/audit/errors",
+        "methods": ["GET"],
+        "endpoint": "ledger.error_list",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/audit/errors",
+        "methods": ["POST"],
+        "endpoint": "ledger.error_create",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/audit/errors/<error_id>/transition",
+        "methods": ["POST"],
+        "endpoint": "ledger.error_transition",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/audit/queue",
         "methods": ["GET"],
         "endpoint": "audit_queue.audit_queue",
