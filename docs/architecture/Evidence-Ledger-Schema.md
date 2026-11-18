@@ -263,6 +263,14 @@ sentence_id / paper_id / text
 unresolved[]
 ```
 
+返回：
+
+```json
+{"ledger": {...}, "error": {"status": "repaired", "revision_answer_id": "ans_..."}}
+```
+
+`error` 自动进入 `repaired`，关闭时可直接绑定该版本。
+
 ## 11. Error lifecycle
 
 ```text
