@@ -1,5 +1,5 @@
 {
-  "schema_version": "2026-11-17",
+  "schema_version": "2026-11-18",
   "generated_by": "scripts/migration_status.py",
   "migrations": [
     {
@@ -296,6 +296,11 @@
       "version": "20261102_phase0_parity",
       "file": "build_db/migrations/20261102_phase0_parity.sql",
       "sha256": "85755e06b9228c72fdcd544259aa448a0c1e97523879cab02d94999b4e96328e"
+    },
+    {
+      "version": "055_audit_ledger",
+      "file": "deploy/sql/055_audit_ledger.sql",
+      "sha256": "abc76592ae9adda599606dcae037b39a83979763b5e3c8849f0ff9f05064fdb6"
     }
   ]
 }

@@ -413,3 +413,44 @@ SHA256(prev_event_hash + canonical_json(event))
 ```text
 verification.ok=false
 ```
+
+## 15. PostgreSQL 存储（Q5 phase 1）
+
+迁移：
+
+```text
+deploy/sql/055_audit_ledger.sql
+```
+
+表：
+
+```text
+audit_ledger
+audit_event
+audit_error
+audit_error_event
+audit_outbox
+```
+
+当前切换：
+
+```text
+SCIPAL_AUDIT_PG=1
+  -> ledger save/list/get 走 audit_ledger
+```
+
+尚未切换：
+
+```text
+actions
+errors
+event chain
+outbox worker
+```
+
+原因：
+
+```text
+先把 ledger 主存储落 PG
+其余按事务边界一起迁
+```
