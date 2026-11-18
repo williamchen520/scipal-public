@@ -153,14 +153,30 @@ function actionButton(label, onClick) {
 function claimActions(answerId, claimId) {
   const box = el("span");
   box.appendChild(actionButton("accept", () => postAction(answerId, { action: "accept", target_id: claimId })));
-  box.appendChild(actionButton("remove_claim", () => postAction(answerId, { action: "remove_claim", target_id: claimId })));
-  box.appendChild(actionButton("flag_missing", () => postAction(answerId, { action: "flag_missing", target_id: claimId })));
+  box.appendChild(actionButton("remove_claim", () => postRevision(answerId, { action: "remove_claim", target_id: claimId })));
+  box.appendChild(actionButton("flag_missing", () => postRevision(answerId, { action: "flag_missing", target_id: claimId })));
   box.appendChild(actionButton("add_evidence", async () => {
     const sentenceId = window.prompt("要补充的 sentence_id");
     if (!sentenceId) return;
-    await postAction(answerId, { action: "add_evidence", target_id: sentenceId, note: claimId });
+    const paperId = window.prompt("paper_id（可空）") || "";
+    const text = window.prompt("证据文本（可空）") || "";
+    await postRevision(answerId, {
+      action: "add_evidence",
+      target_id: claimId,
+      evidence: { sentence_id: sentenceId, paper_id: paperId, text },
+    });
   }));
   return box;
+}
+
+async function postRevision(answerId, body) {
+  const result = await api(`/api/audit/ledgers/${encodeURIComponent(answerId)}/revisions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  await loadErrors();
+  if (result.ledger?.answer_id) await loadDetail(result.ledger.answer_id);
 }
 
 async function postAction(answerId, body) {

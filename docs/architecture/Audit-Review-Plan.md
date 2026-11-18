@@ -306,6 +306,7 @@ RQ3 BO 是否在保持审计覆盖的同时降低 review burden
 [x] error lifecycle（detected -> closed / unresolved）
 [x] 账本页面 error 队列 + transition
 [x] closed 闸门：revision + verification + diff
+[x] revision 自动生成 repaired error
 ```
 
 ### P3 BO 离线实验

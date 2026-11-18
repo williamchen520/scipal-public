@@ -60,7 +60,17 @@ def build_ledger_blueprint() -> Blueprint:
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
         save(new_ledger)
-        return jsonify(new_ledger), 201
+        error = create_error(
+            answer_id=answer_id,
+            error_type=str(body.get("action") or ""),
+            target_id=str(body.get("target_id") or ""),
+            note=str(body.get("note") or ""),
+            actor=_user(),
+            status="repaired",
+            revision_answer_id=new_ledger["answer_id"],
+            diff=str(body.get("diff") or body.get("note") or ""),
+        )
+        return jsonify({"ledger": new_ledger, "error": error}), 201
 
     @bp.post("/api/audit/ledgers/<answer_id>/actions")
     def ledger_action(answer_id: str):

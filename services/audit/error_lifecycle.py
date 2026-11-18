@@ -50,7 +50,12 @@ def create(
     note: str = "",
     actor: str = "",
     severity: str = "medium",
+    status: str = "detected",
+    revision_answer_id: str = "",
+    diff: str = "",
 ) -> dict[str, Any]:
+    if status not in {"detected", "repaired"}:
+        raise ValueError("initial status must be detected or repaired")
     error_id = f"err_{uuid.uuid4().hex[:12]}"
     now = datetime.now(timezone.utc).isoformat()
     event = {
@@ -60,9 +65,11 @@ def create(
         "error_type": error_type,
         "target_id": target_id,
         "severity": severity,
-        "status": "detected",
+        "status": status,
         "note": note[:500],
         "actor": actor,
+        "revision_answer_id": revision_answer_id,
+        "diff": diff[:2000],
         "created_at": now,
         "updated_at": now,
     }
