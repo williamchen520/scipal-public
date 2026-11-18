@@ -1,0 +1,146 @@
+# 预印本 Artifact 说明
+
+> 版本：`0.1.0-research-preview`  
+> 日期：2026-11-18  
+> 性质：research preview，不是生产服务
+
+---
+
+## 1. 包含什么
+
+```text
+SciPal 基座
+插件 SDK
+audit ledger（PostgreSQL）
+outbox + worker
+审计 UI
+合成审计样例
+测试与迁移
+```
+
+论文底稿：
+
+```text
+docs/papers/P1-Platform-MCP-SDK.md
+docs/papers/P2-Audit-First-Retrieval.md
+docs/papers/P3-CodeRAG-Benchmark.md
+docs/papers/Negative-Results-Index.md
+```
+
+---
+
+## 2. 不包含什么
+
+```text
+生产数据
+订阅论文全文
+模型权重
+API key / secrets
+私有 workspace
+```
+
+---
+
+## 3. 一键复现
+
+```bash
+cp deploy/.env.example deploy/.env
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+健康检查：
+
+```bash
+curl http://127.0.0.1:5000/api/health
+```
+
+测试：
+
+```bash
+python -m unittest discover -s tests -p "test_*.py"
+```
+
+迁移：
+
+```bash
+python scripts/migration_status.py --check
+```
+
+---
+
+## 4. 审计样例
+
+```text
+examples/audit-ledger-sample.json
+```
+
+内容：
+
+```text
+synthetic query / claims / evidence
+source_ref.version = demo-corpus-v1
+config_id = demo-config-v1
+```
+
+说明：
+
+```text
+全部为合成数据
+不含真实论文或患者信息
+```
+
+---
+
+## 5. 审计闭环演示
+
+```text
+QA -> ledger
+review action -> error/outbox
+worker -> evidence-constrained rewrite
+new ledger -> repaired
+verified -> closed
+```
+
+关闭由服务端验证：
+
+```text
+verify_ledger(revision).ok
+diff_ledgers(parent, revision)
+```
+
+---
+
+## 6. 已知限制
+
+```text
+S1 只有 50 题
+真实使用数据不足
+P1 外部用户试用未完成
+P3 任务集只有 fixture
+关系图谱已 frozen
+```
+
+---
+
+## 7. 许可证
+
+```text
+AGPL-3.0-or-later
+```
+
+见：
+
+```text
+LICENSE
+CITATION.cff
+```
+
+---
+
+## 8. 引用
+
+```text
+CITATION.cff
+```
+
+版本 tag 在发布时创建。
