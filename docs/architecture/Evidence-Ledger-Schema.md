@@ -520,3 +520,20 @@ PG 权限角色分离
 没有 handler 就不写 accepted
 不自动关闭 error
 ```
+
+## 17. Worker 实测（2026-11-18）
+
+```text
+outbox 5 pending
+worker --once
+  -> new ledger ans_be3fc6614dda
+  -> error repaired
+  -> outbox done attempts=1
+```
+
+说明：
+
+```text
+真实 LLM 重写已接
+不是 mock
+```

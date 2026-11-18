@@ -36,7 +36,16 @@ uncited_claim_rate = uncited_claims / claims
 
 ---
 
-## 2. 当前 smoke 数据（12 ledgers）
+## 2. PG 模式
+
+```text
+SCIPAL_AUDIT_PG=1
+  -> audit_ledger / audit_event / audit_error
+```
+
+不再读 JSONL。
+
+## 3. 当前 smoke 数据（12 ledgers，旧 JSONL）
 
 ```text
 ledgers 12
@@ -93,3 +102,22 @@ closure_rate 1.0 代表系统可靠
 指标不是论文结论
 指标是检查审计回路有没有被绕过的仪表盘
 ```
+
+## 5. PG smoke（2026-11-18）
+
+```text
+ledgers 9
+claims 8
+evidence 32
+high_priority 5
+errors 6
+  detected 3
+  repaired 2
+  triaged 1
+actions 7
+audit_yield / 100 66.67
+review_burden 0.78
+closure_rate null（尚无 closed/unresolved）
+```
+
+边界同前：smoke，不是论文有效性证据。
