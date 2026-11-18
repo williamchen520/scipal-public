@@ -6,6 +6,7 @@ from flask import Blueprint, jsonify, request, session
 
 from services.audit.error_lifecycle import create as create_error, get as get_error, list_errors, transition as transition_error
 from services.audit.ledger_revision import revise
+from services.audit.ledger_verification import diff_ledgers, verify_ledger
 from services.audit.ledger_store import get_ledger, list_ledgers, save
 from services.audit.review_actions import list_actions, record
 
@@ -173,6 +174,13 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
                 return jsonify({"error": "revision ledger not found"}), 400
             if revision.get("parent_answer_id") != current.get("answer_id"):
                 return jsonify({"error": "revision does not belong to this error"}), 400
+            verification = verify_ledger(revision)
+            if not verification["ok"]:
+                return jsonify({"error": "verification failed", "verification": verification}), 400
+            diff = diff_ledgers(get_ledger(current.get("answer_id")), revision)
+        else:
+            verification = {}
+            diff = ""
         try:
             event = transition_error(
                 error_id,
@@ -180,8 +188,8 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
                 note=str(body.get("note") or ""),
                 actor=_user(),
                 revision_answer_id=revision_answer_id,
-                verification_ok=bool(body.get("verification_ok")),
-                diff=str(body.get("diff") or ""),
+                verification_ok=bool(verification.get("ok")) if status == "closed" else bool(body.get("verification_ok")),
+                diff=diff if status == "closed" else str(body.get("diff") or ""),
             )
         except KeyError:
             return jsonify({"error": "error not found"}), 404

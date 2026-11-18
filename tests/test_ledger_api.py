@@ -61,6 +61,14 @@ class LedgerApiTest(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(self.client.get("/api/audit/ledgers/a1/actions").get_json()["actions"][0]["action"], "accept")
 
+    def test_close_computes_verification(self):
+        rev = self.client.post("/api/audit/ledgers/a2/revisions", json={"action": "rewrite_claim", "target_id": "cl_1", "new_text": "new [P1]", "evidence_ids": ["s1"]}).get_json()
+        error_id = rev["error"]["error_id"]
+        self.client.post(f"/api/audit/errors/{error_id}/transition", json={"status": "verified"})
+        response = self.client.post(f"/api/audit/errors/{error_id}/transition", json={"status": "closed", "revision_answer_id": rev["ledger"]["answer_id"]})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["status"], "closed")
+
     def test_rewrite_returns_draft(self):
         response = self.client.post("/api/audit/ledgers/a2/rewrite", json={"claim_id": "cl_1", "evidence_ids": ["s1"]})
         self.assertEqual(response.status_code, 200)
