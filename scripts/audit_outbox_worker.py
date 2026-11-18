@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from services.audit.outbox import claim, complete
+from services.audit.regen_handler import handle
 
 
 def main() -> int:
@@ -19,8 +20,13 @@ def main() -> int:
     args = parser.parse_args()
     jobs = claim(args.limit)
     for job in jobs:
-        complete(job["id"], status="unresolved", last_error="regeneration handler not configured")
-        print(f"unresolved id={job['id']} answer={job['answer_id']} error={job['error_id']}")
+        try:
+            result = handle(job)
+            complete(job["id"], status="done")
+            print(f"done id={job['id']} new={result['ledger']['answer_id']}")
+        except Exception as exc:  # noqa: BLE001
+            complete(job["id"], status="unresolved", last_error=str(exc)[:1000])
+            print(f"unresolved id={job['id']} reason={exc}")
     print(f"claimed={len(jobs)}")
     return 0
 
