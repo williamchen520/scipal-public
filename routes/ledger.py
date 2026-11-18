@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, request, session
 
-from services.audit.error_lifecycle import create as create_error, list_errors, transition as transition_error
+from services.audit.error_lifecycle import create as create_error, get as get_error, list_errors, transition as transition_error
 from services.audit.ledger_revision import revise
 from services.audit.ledger_store import get_ledger, list_ledgers, save
 from services.audit.review_actions import list_actions, record
@@ -118,12 +118,26 @@ def build_ledger_blueprint() -> Blueprint:
         if not _user():
             return jsonify({"error": "authentication required"}), 401
         body = request.get_json(silent=True) or {}
+        status = str(body.get("status") or "")
+        revision_answer_id = str(body.get("revision_answer_id") or "")
+        if status == "closed":
+            current = get_error(error_id)
+            revision = get_ledger(revision_answer_id)
+            if current is None:
+                return jsonify({"error": "error not found"}), 404
+            if revision is None:
+                return jsonify({"error": "revision ledger not found"}), 400
+            if revision.get("parent_answer_id") != current.get("answer_id"):
+                return jsonify({"error": "revision does not belong to this error"}), 400
         try:
             event = transition_error(
                 error_id,
-                str(body.get("status") or ""),
+                status,
                 note=str(body.get("note") or ""),
                 actor=_user(),
+                revision_answer_id=revision_answer_id,
+                verification_ok=bool(body.get("verification_ok")),
+                diff=str(body.get("diff") or ""),
             )
         except KeyError:
             return jsonify({"error": "error not found"}), 404

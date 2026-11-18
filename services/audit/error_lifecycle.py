@@ -75,7 +75,16 @@ def get(error_id: str) -> dict[str, Any] | None:
     return rows[-1] if rows else None
 
 
-def transition(error_id: str, status: str, *, note: str = "", actor: str = "") -> dict[str, Any]:
+def transition(
+    error_id: str,
+    status: str,
+    *,
+    note: str = "",
+    actor: str = "",
+    revision_answer_id: str = "",
+    verification_ok: bool = False,
+    diff: str = "",
+) -> dict[str, Any]:
     if status not in STATUSES:
         raise ValueError(f"status must be one of {sorted(STATUSES)}")
     current = get(error_id)
@@ -83,6 +92,16 @@ def transition(error_id: str, status: str, *, note: str = "", actor: str = "") -
         raise KeyError(error_id)
     if status not in TRANSITIONS[current["status"]]:
         raise ValueError(f"invalid transition {current['status']} -> {status}")
+    if status == "closed":
+        missing = []
+        if not revision_answer_id:
+            missing.append("revision_answer_id")
+        if not verification_ok:
+            missing.append("verification_ok=true")
+        if not diff.strip():
+            missing.append("diff")
+        if missing:
+            raise ValueError("closed requires " + ", ".join(missing))
     now = datetime.now(timezone.utc).isoformat()
     event = {
         "event": "transition",
@@ -94,6 +113,9 @@ def transition(error_id: str, status: str, *, note: str = "", actor: str = "") -
         "status": status,
         "note": note[:500],
         "actor": actor,
+        "revision_answer_id": revision_answer_id,
+        "verification_ok": bool(verification_ok),
+        "diff": diff[:2000],
         "created_at": current.get("created_at", now),
         "updated_at": now,
     }
