@@ -179,3 +179,71 @@ def list_errors(limit: int = 100) -> list[dict[str, Any]]:
             (max(1, min(limit, 1000)),),
         ).fetchall()
     return [row["payload"] for row in rows]
+
+
+def record_reject(
+    *,
+    answer_id: str,
+    action: str,
+    target_id: str,
+    note: str,
+    actor: str,
+) -> dict[str, Any]:
+    """Write action + error + outbox in one transaction."""
+    import datetime
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    action_event = {
+        "action_id": f"act_{uuid.uuid4().hex[:12]}",
+        "answer_id": answer_id,
+        "action": action,
+        "target_id": target_id,
+        "note": note[:500],
+        "actor": actor,
+        "created_at": now,
+    }
+    error_event = {
+        "event": "created",
+        "error_id": f"err_{uuid.uuid4().hex[:12]}",
+        "answer_id": answer_id,
+        "error_type": action,
+        "target_id": target_id,
+        "severity": "medium",
+        "status": "detected",
+        "note": note[:500],
+        "actor": actor,
+        "created_at": now,
+        "updated_at": now,
+    }
+    with core_connection() as conn:
+        last = conn.execute(
+            "SELECT event_hash FROM audit_event WHERE chain_id=%s ORDER BY created_at DESC, event_id DESC LIMIT 1",
+            (answer_id,),
+        ).fetchone()
+        prev = last["event_hash"] if last else GENESIS
+        chain_event = {
+            "event_id": f"evt_{uuid.uuid4().hex[:12]}",
+            "chain_id": answer_id,
+            "answer_id": answer_id,
+            "event_type": "action",
+            "payload": {"action": action_event, "error": error_event},
+            "created_at": now,
+            "prev_event_hash": prev,
+        }
+        chain_event["event_hash"] = hashlib.sha256((prev + _canonical(chain_event)).encode("utf-8")).hexdigest()
+        conn.execute(
+            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+            (chain_event["event_id"], answer_id, answer_id, "action", _json(chain_event["payload"]), prev, chain_event["event_hash"], now),
+        )
+        conn.execute(
+            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+            (error_event["error_id"], answer_id, action, target_id, "detected", "", _json(error_event)),
+        )
+        conn.execute(
+            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s)",
+            (f"eev_{uuid.uuid4().hex[:12]}", error_event["error_id"], "detected", _json(error_event)),
+        )
+        outbox = conn.execute(
+            "INSERT INTO audit_outbox(answer_id,error_id,action,payload,idempotency_key) VALUES (%s,%s,%s,%s,%s) RETURNING id,status",
+            (answer_id, error_event["error_id"], "regen", _json({"target_id": target_id, "note": note}), action_event["action_id"]),
+        ).fetchone()
+    return {"action": action_event, "error": error_event, "chain_event": chain_event, "outbox": dict(outbox)}

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from flask import Blueprint, jsonify, request, session
 
 from services.audit.error_lifecycle import create as create_error, get as get_error, list_errors, transition as transition_error
@@ -124,6 +126,16 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
         try:
             action = str(body.get("action") or "")
             target_id = str(body.get("target_id") or "")
+            if os.environ.get("SCIPAL_AUDIT_PG", "").strip().lower() in {"1", "true", "yes", "on"} and action in {"remove_claim", "flag_missing"}:
+                from services.audit.pg_store import record_reject
+
+                return jsonify(record_reject(
+                    answer_id=answer_id,
+                    action=action,
+                    target_id=target_id,
+                    note=str(body.get("note") or ""),
+                    actor=_user(),
+                )), 201
             event = record(
                 answer_id=answer_id,
                 action=action,
