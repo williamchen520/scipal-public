@@ -160,3 +160,25 @@ error        repaired
 证据范围越窄，越容易触发 out_of_scope
 这是约束生效，不是系统失败
 ```
+
+## 10. 完整闭环实测（2026-11-18）
+
+```text
+start      ans_78e201a4ccb8
+claims 1 / evidence 10
+select 6
+rewrite    draft
+revision   ans_ec07239cb10c
+error      repaired
+verified
+closed     200 verification=True
+diff       claims changed=['cl_1']; evidence 10->10
+```
+
+结论：
+
+```text
+发现 -> 选证 -> AI 重写 -> 人工接受 -> 服务端验证 -> 关闭
+```
+
+关闭不是客户端声明，是服务端重新验证后的结果。
