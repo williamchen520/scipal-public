@@ -48,11 +48,25 @@ evidence_count
 
 ---
 
-## 4. 当前未做
+## 4. HTTP
 
 ```text
-没有 HTTP 路由
-没有接账本 revision
+POST /api/audit/ledgers/<answer_id>/rewrite
+{"claim_id":"cl_1","evidence_ids":["s1","s2"],"instruction":"..."}
+```
+
+返回 draft：
+
+```text
+status / draft / used_sentence_ids / unknown_labels
+```
+
+不改账本。
+
+仍未做：
+
+```text
+没有接 revision
 没有 diff
 没有 verification
 没有人工接受按钮
