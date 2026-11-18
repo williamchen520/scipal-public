@@ -262,3 +262,38 @@ sentence_id / paper_id / text
 ```text
 unresolved[]
 ```
+
+## 11. Error lifecycle
+
+```text
+GET  /api/audit/errors
+POST /api/audit/errors
+POST /api/audit/errors/<error_id>/transition
+```
+
+状态：
+
+```text
+detected -> triaged -> repair_proposed -> repaired -> verified -> closed
+unresolved
+```
+
+触发：
+
+```text
+remove_claim / flag_missing
+  -> 自动创建 error
+```
+
+存储：
+
+```text
+logs/audit-errors.jsonl
+SCIPAL_ERRORS_PATH
+```
+
+关闭条件仍是：
+
+```text
+新版本 + 验证 + diff + 日志
+```
