@@ -29,7 +29,13 @@ class ErrorLifecycleTest(unittest.TestCase):
         transition(error_id, "repair_proposed")
         transition(error_id, "repaired")
         transition(error_id, "verified")
-        transition(error_id, "closed")
+        transition(
+            error_id,
+            "closed",
+            revision_answer_id="ans_new",
+            verification_ok=True,
+            diff="claim removed",
+        )
         self.assertEqual(get(error_id)["status"], "closed")
         self.assertEqual(len(list_errors()), 1)
 
@@ -37,3 +43,13 @@ class ErrorLifecycleTest(unittest.TestCase):
         event = create(answer_id="a1", error_type="x", target_id="t")
         with self.assertRaises(ValueError):
             transition(event["error_id"], "closed")
+
+    def test_close_requires_bindings(self):
+        event = create(answer_id="a1", error_type="x", target_id="t")
+        error_id = event["error_id"]
+        transition(error_id, "triaged")
+        transition(error_id, "repair_proposed")
+        transition(error_id, "repaired")
+        transition(error_id, "verified")
+        with self.assertRaises(ValueError):
+            transition(error_id, "closed")
