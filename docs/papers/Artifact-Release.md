@@ -180,3 +180,35 @@ tests 1478 OK (22 skipped)
 artifact 可复现
 但 env 清单必须完整
 ```
+
+## 10. 容器化测试限制（2026-11-18）
+
+已验证：
+
+```text
+release image 可启动
+/api/health 200
+PG audit worker 可运行
+```
+
+未通过：
+
+```text
+容器内全量 unittest
+```
+
+原因：
+
+```text
+测试备份用例依赖 SQLite 测试运行时
+部分测试依赖 host fixture / 路径
+生产 env 的 SCIPAL_SQLITE_RUNTIME=0 与测试冲突
+```
+
+结论：
+
+```text
+发布验证以 clean host worktree 为准
+容器验证以服务 smoke 为准
+不声称容器内全量测试通过
+```
