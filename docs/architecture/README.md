@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 310 篇 · 分类索引，文件原路径不变
+> 共 311 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -88,6 +88,7 @@
 | 证据账本 Schema v1 | --- | [Evidence-Ledger-Schema.md](Evidence-Ledger-Schema.md) |
 | 证据约束重写（v0） | --- | [Evidence-Rewrite.md](Evidence-Rewrite.md) |
 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](Large-File-Split-Analysis.md) |
+| 手稿润色 skill：端到端样例 | --- | [Manuscript-Polish-Example.md](Manuscript-Polish-Example.md) |
 | 插件契约（最小版） | --- | [Plugin-Contract.md](Plugin-Contract.md) |
 | 预印本就绪清单 | --- | [Preprint-Readiness.md](Preprint-Readiness.md) |
 | 研究与论文路线图 | --- | [Research-and-Paper-Roadmap.md](Research-and-Paper-Roadmap.md) |
