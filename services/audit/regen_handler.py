@@ -26,6 +26,20 @@ def handle(job: dict[str, Any]) -> dict[str, Any]:
     claim = next((row for row in ledger.get("claims") or [] if row.get("claim_id") == claim_id), None)
     if claim is None:
         raise ValueError("claim not found")
+    if error.get("error_type") == "remove_claim":
+        new_ledger = revise(ledger, action="remove_claim", target_id=claim_id)
+        verification = verify_ledger(new_ledger)
+        if not verification["ok"]:
+            raise ValueError(f"verification failed: {verification['errors']}")
+        save(new_ledger)
+        transition_error(error["error_id"], "triaged", actor="outbox")
+        transition_error(error["error_id"], "repair_proposed", actor="outbox")
+        transition_error(
+            error["error_id"], "repaired", actor="outbox",
+            revision_answer_id=new_ledger["answer_id"], diff="outbox claim removal",
+        )
+        return {"ledger": new_ledger, "error_id": error["error_id"], "rewrite": {"status": "removed"}}
+
     ids = claim.get("cited_sentence_ids") or [
         ref.get("sentence_id") for ref in (ledger.get("evidence") or [])[:6]
     ]

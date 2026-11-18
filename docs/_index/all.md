@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 683 篇 · 2026-11-12
+> 共 684 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -129,6 +129,7 @@
 | 架构规范 | BO Lab 插件（W1） | --- | [Bayes-Lab-Plugin.md](../architecture/Bayes-Lab-Plugin.md) |
 | 架构规范 | 引用完整性插件 | --- | [Citation-Integrity-Plugin.md](../architecture/Citation-Integrity-Plugin.md) |
 | 架构规范 | ADR：生产代码预算 150k | --- | [Code-Budget-ADR.md](../architecture/Code-Budget-ADR.md) |
+| 架构规范 | 代码审查：审计账本与 outbox | --- | [Code-Review-2026-11-18.md](../architecture/Code-Review-2026-11-18.md) |
 | 架构规范 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](../architecture/CodeRAG-0.85-origin.md) |
 | 架构规范 | P0.4d 100k 文件树：过滤收益校准 | --- | [CodeRAG-100k-filter-calibration.md](../architecture/CodeRAG-100k-filter-calibration.md) |
 | 架构规范 | P0.4b 文件级 1M：阻塞记录 | --- | [CodeRAG-1M-filetree-blocker.md](../architecture/CodeRAG-1M-filetree-blocker.md) |
