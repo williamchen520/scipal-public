@@ -1,6 +1,6 @@
 # 预印本 Artifact 说明
 
-> 版本：`0.1.0-research-preview`  
+> 版本：`0.1.1-research-preview`  
 > 日期：2026-11-18  
 > 性质：research preview，不是生产服务
 
