@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 685 篇 · 2026-11-12
+> 共 686 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -205,6 +205,7 @@
 | 测试报告 | 检索失败分类工作表（S1 held-out） | --- | [Retrieval-Failure-Taxonomy.md](../architecture/Retrieval-Failure-Taxonomy.md) |
 | 测试报告 | 检索研究：决策与执行计划表 | --- | [Retrieval-Research-Decision-Plan.md](../architecture/Retrieval-Research-Decision-Plan.md) |
 | 测试报告 | 检索 Trace（P1） | --- | [Retrieval-Trace.md](../architecture/Retrieval-Trace.md) |
+| 架构规范 | 路由与数据流（含人的位置） | --- | [Routing-and-Data-Flow.md](../architecture/Routing-and-Data-Flow.md) |
 | 架构规范 | SciNet-lite 本地 pilot | --- | [SciNet-Lite-Pilot.md](../architecture/SciNet-Lite-Pilot.md) |
 | 架构规范 | Solo Lite 执行手册（新手版） | --- | [Solo-Lite-Execution-Guide.md](../architecture/Solo-Lite-Execution-Guide.md) |
 | 架构规范 | SciPal 系统健康检查报告 | --- | [System-Health-Report-2026-11-17.md](../architecture/System-Health-Report-2026-11-17.md) |
