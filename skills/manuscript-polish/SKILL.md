@@ -234,6 +234,28 @@ a number looks wrong
 the manuscript contains a claim that contradicts its evidence
 ```
 
+## Mechanical check
+
+Before accepting a polished section, run:
+
+```bash
+python scripts/manuscript_polish_check.py --original old.txt --polished new.txt
+```
+
+Exit `1` means:
+
+```text
+citations changed or reordered
+numbers/units changed
+hedges removed
+causal language strengthened
+```
+
+Do not ignore a failed check. Revert the paragraph or ask the author.
+
+This check is language-policing, not evidence audit.  
+It does **not** write to the evidence ledger.
+
 ## Self-check before final answer
 
 ```text
