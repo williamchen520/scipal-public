@@ -728,6 +728,12 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/audit/ledgers/<answer_id>/rewrite",
+        "methods": ["POST"],
+        "endpoint": "ledger.ledger_rewrite",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/audit/ledgers/<answer_id>/revisions",
         "methods": ["POST"],
         "endpoint": "ledger.ledger_revision",
