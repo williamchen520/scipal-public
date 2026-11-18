@@ -301,6 +301,11 @@
       "version": "055_audit_ledger",
       "file": "deploy/sql/055_audit_ledger.sql",
       "sha256": "abc76592ae9adda599606dcae037b39a83979763b5e3c8849f0ff9f05064fdb6"
+    },
+    {
+      "version": "056_audit_outbox_idempotency",
+      "file": "deploy/sql/056_audit_outbox_idempotency.sql",
+      "sha256": "23aa070a57a126e61bba625256e044955d1dad610ace4b7c963e9a8f4f14b4a3"
     }
   ]
 }
