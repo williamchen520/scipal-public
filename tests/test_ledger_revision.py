@@ -32,6 +32,14 @@ class LedgerRevisionTest(unittest.TestCase):
         self.assertEqual([item["sentence_id"] for item in new["evidence"]], ["s1", "s2"])
         self.assertIn("s2", new["claims"][0]["cited_sentence_ids"])
 
+    def test_rewrite_claim(self):
+        new = revise(
+            _ledger(), action="rewrite_claim", target_id="cl_1",
+            new_text="rewritten [P1]", evidence_ids=["s1"],
+        )
+        self.assertEqual(new["claims"][0]["text"], "rewritten [P1]")
+        self.assertEqual(new["claims"][0]["cited_sentence_ids"], ["s1"])
+
     def test_flag_missing(self):
         new = revise(_ledger(), action="flag_missing", target_id="cl_1", note="missing")
         self.assertEqual(new["unresolved"][0]["target_id"], "cl_1")
