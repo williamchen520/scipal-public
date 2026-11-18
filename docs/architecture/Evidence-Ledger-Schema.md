@@ -493,6 +493,12 @@ regen handler 已接
   -> 新 ledger
   -> error repaired
 
+验证闸门：
+  worker 先生成新 ledger
+  -> verify_ledger
+  -> 不通过 -> unresolved
+  -> 通过 -> save + repaired
+
 幂等：
   error 已 repaired
   -> already_repaired
