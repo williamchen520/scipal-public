@@ -10,7 +10,7 @@ from services.audit.ledger_store import get_ledger, list_ledgers, save
 from services.audit.review_actions import list_actions, record
 
 
-def build_ledger_blueprint() -> Blueprint:
+def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
     bp = Blueprint("ledger", __name__)
 
     def _user() -> str:
@@ -40,6 +40,38 @@ def build_ledger_blueprint() -> Blueprint:
         if not _user():
             return jsonify({"error": "authentication required"}), 401
         return jsonify({"actions": list_actions(answer_id)})
+
+    @bp.post("/api/audit/ledgers/<answer_id>/rewrite")
+    def ledger_rewrite(answer_id: str):
+        if not _user():
+            return jsonify({"error": "authentication required"}), 401
+        ledger = get_ledger(answer_id)
+        if ledger is None:
+            return jsonify({"error": "ledger not found"}), 404
+        body = request.get_json(silent=True) or {}
+        claim_id = str(body.get("claim_id") or "")
+        claim = next((row for row in ledger.get("claims") or [] if row.get("claim_id") == claim_id), None)
+        if claim is None:
+            return jsonify({"error": "claim not found"}), 404
+        ids = {str(item) for item in (body.get("evidence_ids") or [])}
+        evidence = [ref for ref in ledger.get("evidence") or [] if ref.get("sentence_id") in ids]
+        if not evidence:
+            return jsonify({"error": "no selected evidence"}), 400
+        if get_qa_service is None:
+            return jsonify({"error": "LLM service unavailable"}), 503
+        try:
+            from services.qa.evidence_rewrite import rewrite
+
+            result = rewrite(
+                question=str(ledger.get("query") or ""),
+                paragraph=str(claim.get("text") or ""),
+                evidence=evidence,
+                llm=get_qa_service().llm,
+                instruction=str(body.get("instruction") or ""),
+            )
+        except Exception as exc:
+            return jsonify({"error": str(exc)[:300]}), 503
+        return jsonify(result)
 
     @bp.post("/api/audit/ledgers/<answer_id>/revisions")
     def ledger_revision(answer_id: str):
