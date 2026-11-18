@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, request, session
 
-from services.audit.ledger_store import get_ledger, list_ledgers
+from services.audit.ledger_revision import revise
+from services.audit.ledger_store import get_ledger, list_ledgers, save
 from services.audit.review_actions import list_actions, record
 
 
@@ -38,6 +39,27 @@ def build_ledger_blueprint() -> Blueprint:
         if not _user():
             return jsonify({"error": "authentication required"}), 401
         return jsonify({"actions": list_actions(answer_id)})
+
+    @bp.post("/api/audit/ledgers/<answer_id>/revisions")
+    def ledger_revision(answer_id: str):
+        if not _user():
+            return jsonify({"error": "authentication required"}), 401
+        ledger = get_ledger(answer_id)
+        if ledger is None:
+            return jsonify({"error": "ledger not found"}), 404
+        body = request.get_json(silent=True) or {}
+        try:
+            new_ledger = revise(
+                ledger,
+                action=str(body.get("action") or ""),
+                target_id=str(body.get("target_id") or ""),
+                note=str(body.get("note") or ""),
+                evidence=body.get("evidence"),
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        save(new_ledger)
+        return jsonify(new_ledger), 201
 
     @bp.post("/api/audit/ledgers/<answer_id>/actions")
     def ledger_action(answer_id: str):
