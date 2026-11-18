@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite this metadata."
 title: "SciPal: an auditable scientific RAG and agent platform"
 type: software
-version: "0.1.0-research-preview"
+version: "0.1.1-research-preview"
 date-released: "2026-11-18"
 license: "AGPL-3.0-or-later"
 repository-code: "https://github.com/williamchen520/sci-pal"
