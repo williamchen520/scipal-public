@@ -463,3 +463,38 @@ action accept -> PG
 error detected -> triaged -> PG
 chain verify ok=True
 ```
+
+## 16. Outbox（Q4）
+
+原子写：
+
+```text
+remove_claim / flag_missing
+  -> audit_event
+  -> audit_error / audit_error_event
+  -> audit_outbox(pending)
+同一事务
+```
+
+worker：
+
+```text
+scripts/audit_outbox_worker.py --once
+SELECT ... FOR UPDATE SKIP LOCKED
+```
+
+当前：
+
+```text
+enqueue 原子
+claim 可用
+无 regen handler
+  -> unresolved: regeneration handler not configured
+```
+
+不假装：
+
+```text
+没有 handler 就不写 accepted
+不自动关闭 error
+```
