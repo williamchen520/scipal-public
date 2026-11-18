@@ -309,6 +309,7 @@ RQ3 BO 是否在保持审计覆盖的同时降低 review burden
 [x] revision 自动生成 repaired error
 [x] 证据约束重写服务 + HTTP 路由
 [x] UI：勾选证据 -> draft -> 接受新版本
+[x] 决策表：unit_role / AnswerVersion / per-answer chain / outbox
 ```
 
 ### P3 BO 离线实验

@@ -521,6 +521,7 @@ CodeRAG：
 | [审计优先检索](docs/architecture/Audit-First-Retrieval.md) | Audit Record v1 / 硬约束 |
 | [审计复核回路](docs/architecture/Audit-Review-Plan.md) | 证据账本 / BO 减少复核量 |
 | [证据账本 Schema](docs/architecture/Evidence-Ledger-Schema.md) | claim/evidence/priority v1 |
+| [账本决策表](docs/architecture/Evidence-Ledger-Decisions.md) | unit_role / AnswerVersion / chain / outbox |
 | [证据约束重写](docs/architecture/Evidence-Rewrite.md) | 只允许选中证据 |
 | [审计指标](docs/architecture/Audit-Metrics.md) | yield / burden / closure |
 | [BO Lab 插件](docs/architecture/Bayes-Lab-Plugin.md) | GP-UCB，默认关闭 |
