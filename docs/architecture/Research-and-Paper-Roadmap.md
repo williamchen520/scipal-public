@@ -60,7 +60,7 @@ BO 插件只是“可选工具”，不是默认链路
 | W2.2 | S1 / gold 整理 | DONE | 无 | 50 题 + 分层 |
 | W2.3 | 负结果整理 | DONE | 无 | 关系图谱/曝光偏差/锚点缺失 |
 | W2.4 | 证据账本对照 | NEXT | W2.2 | E1 done；E2 改为账本分析，不做 anchor 标注 |
-| W2.5 | 预印本初稿 | BLOCKED | W2.3/W2.4 | arXiv draft |
+| W2.5 | 预印本初稿 | PARTIAL | W2.3/W2.4 | P2 draft written; bibliography/figures/review TODO |
 
 主张边界：
 
@@ -256,4 +256,31 @@ DOCX 批注编辑器
 增加一个功能，是否让科研执行更可审计、更可复现？
 是 -> 主线
 否 -> 应用层，后置
+```
+
+
+---
+
+## 11. 当前写作优先级（2026-11-18 追加）
+
+```text
+P2 先写
+P1 后写
+P3 等任务集
+manuscript-polish 暂缓
+```
+
+P2 草稿：
+
+```text
+papers/P2-audit-first/main.md
+papers/P2-audit-first/README.md
+```
+
+规则：
+
+```text
+不为了论文补“漂亮实验”
+没做的写 TODO
+不写 SOTA / 生产可用 / 外部用户
 ```
