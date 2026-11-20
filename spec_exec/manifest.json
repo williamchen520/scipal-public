@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/spec_compile.py",
     "source": "contract/spec.json",
-    "source_sha256": "c5de6f31c505b0ee724213a7e3e181ed3d320ae8da34e6b4cd0a5e961ae481f8"
+    "source_sha256": "05f3ddb0a0c9a60d5ef2a4b58b87e3e10493da84abeb8b6ef99c5c699717b789"
   },
   "active_exceptions": 0,
   "exceptions_file": "contract/exceptions.json",
@@ -47,7 +47,7 @@
   "source_files": [
     {
       "path": "contract/spec.json",
-      "sha256": "c5de6f31c505b0ee724213a7e3e181ed3d320ae8da34e6b4cd0a5e961ae481f8"
+      "sha256": "05f3ddb0a0c9a60d5ef2a4b58b87e3e10493da84abeb8b6ef99c5c699717b789"
     },
     {
       "path": "ARCHITECTURE.json",
@@ -57,6 +57,6 @@
   "spec_approval": {
     "approved_by": "human",
     "approved_on": "2026-11-20",
-    "spec_sha256": "c5de6f31c505b0ee724213a7e3e181ed3d320ae8da34e6b4cd0a5e961ae481f8"
+    "spec_sha256": "05f3ddb0a0c9a60d5ef2a4b58b87e3e10493da84abeb8b6ef99c5c699717b789"
   }
 }
