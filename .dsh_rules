@@ -313,3 +313,26 @@ P6 SQLite 归档
 [ ] 净变更是否 >300 行？如是，标记 [LARGE]
 [ ] 结束时回答：做了什么 / 证据 / 需要决定什么
 ```
+
+
+---
+
+## Rule 6: physical-moat merge order
+
+For changes that add a new service under `services/` or otherwise trigger the
+governance gate's physical-moat rule:
+
+```text
+1. human says "批准执行" for the change
+2. add the `governance-approved` label to the PR
+3. push a commit or otherwise trigger a synchronize event so the gate
+   receives the label in its event payload
+4. wait for the governance gate to pass
+5. only after a green gate may the human say "批准合并"
+6. AI must not merge while the gate is red
+```
+
+Merged PRs cannot be retroactively fixed by adding a label: GitHub rejects
+reopening a merged PR, and rerunning a workflow reuses the original event
+payload. Record such cases in `docs/sdd/GOVERNANCE-EXCEPTIONS.md`; do not fake
+a green check.
