@@ -26,12 +26,14 @@ class ContractError(RuntimeError):
     pass
 
 
+TEXT_SUFFIXES = {".json", ".md", ".py", ".yml", ".yaml", ".txt", ".cff"}
+
+
 def sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    data = path.read_bytes()
+    if path.suffix.lower() in TEXT_SUFFIXES:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -426,7 +428,7 @@ def check(root: Path) -> list[str]:
         if not path.is_file():
             problems.append(f"missing generated file: {path.relative_to(root).as_posix()}")
             continue
-        actual = path.read_text(encoding="utf-8")
+        actual = path.read_text(encoding="utf-8").replace("\r\n", "\n")
         if actual != expected:
             problems.append(f"generated file is stale: {path.relative_to(root).as_posix()}")
     expected_names = set(artifacts)
