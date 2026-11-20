@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 686 篇 · 2026-11-12
+> 共 687 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -123,6 +123,7 @@
 | 架构规范 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | 架构规范 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
 | 架构规范 | AI 辅助开发的三个阶段 | --- | [AI-Assisted-Development-Stages.md](../architecture/AI-Assisted-Development-Stages.md) |
+| 架构规范 | App Factory Design (proposal) | --- | [App-Factory-Design.md](../architecture/App-Factory-Design.md) |
 | 测试报告 | 审计优先的检索：原则与契约 | --- | [Audit-First-Retrieval.md](../architecture/Audit-First-Retrieval.md) |
 | 架构规范 | 审计指标 | --- | [Audit-Metrics.md](../architecture/Audit-Metrics.md) |
 | 架构规范 | 审计复核回路计划书 | --- | [Audit-Review-Plan.md](../architecture/Audit-Review-Plan.md) |
