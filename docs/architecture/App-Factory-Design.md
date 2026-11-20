@@ -58,9 +58,14 @@ from api_server_factory import AppConfig, create_app
 app = create_app(AppConfig(
     strict_env=False,
     bootstrap_tenancy=False,
-    load_plugins=False,
+    load_plugins=True,
 ))
 ```
+
+Step 3 finding: `data_sandbox` contributes 12 routes, so the contract app must
+load plugins to match the 316-route architecture. Plugin loading is currently
+DSN-free; if a future plugin needs DSN, exclude its routes explicitly instead
+of hidden-skipping them.
 
 Then CI can run:
 
@@ -236,3 +241,11 @@ full test suite: 1494 tests OK
 runtime contract: RUNTIME_CONTRACT_OK 316/316
 no secrets in CI
 ```
+
+
+## Step 3 dependency note
+
+The DSN-free contract app imports the same route modules as the production app.
+The minimal import set is recorded in `requirements-contract.txt`; CI installs
+only that set, not torch/docling/embedding dependencies. Contract mode also
+loads `data_sandbox` because its 12 routes are part of the 316-route contract.

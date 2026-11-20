@@ -15,7 +15,6 @@ import sys
 import threading
 from pathlib import Path
 from typing import Optional, Dict
-from flask import send_from_directory
 
 # Ensure project root is on sys.path for services.* imports
 PROJECT_ROOT = Path(__file__).parent
@@ -469,16 +468,6 @@ def _parse_filters(source) -> Optional[Dict]:
 
 
 # V25.11: 列出本地 documents 目录所有 PDF，标记是否已解析
-
-
-@app.route("/")
-def index():
-    return send_from_directory(str(FRONTEND_DIR), "index.html")
-
-
-@app.route("/<path:path>")
-def static_files(path):
-    return send_from_directory(str(FRONTEND_DIR), path)
 
 
 # ---------------------------------------------------------------------------
