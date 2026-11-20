@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "spec_sha256": "d363470321886597495b12d659665d8583516ccfd6bceb8b7aeec2a98315ba14",
+  "spec_sha256": "c5de6f31c505b0ee724213a7e3e181ed3d320ae8da34e6b4cd0a5e961ae481f8",
   "approved_by": "human",
   "approved_on": "2026-11-20",
-  "note": "static SciPal contract pilot"
+  "note": "add release-time runtime contract gate"
 }
