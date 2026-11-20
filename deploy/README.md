@@ -1,5 +1,7 @@
 # SciPal 部署（Linux + Docker Compose）
 
+> 运行/回滚/故障分层见 [docs/RUNBOOK.md](../docs/RUNBOOK.md)。
+
 > 目标：实验室 Linux 服务器，单节点起步；数据留在本机/外挂盘，不把私有数据发到公网。
 
 ## 1. 准备

@@ -78,6 +78,10 @@ if [ -n "$changed" ]; then
             echo "pre-commit: code graph is stale; run python scripts/export_code_graph.py --write" >&2
             exit 1
         }
+        python scripts/check_spec_trace.py || {
+            echo "pre-commit: spec acceptance traceability is incomplete" >&2
+            exit 1
+        }
     else
         echo "pre-commit: python not found; cannot validate architecture." >&2
         exit 1
