@@ -1,20 +1,40 @@
-# Alerting (design, not yet enabled)
+# Alerting
 
-> Status: **not implemented**. This document records the minimum active-alert
-> contract so it is not mistaken for an existing capability.
+> Status: **partially implemented**. 5xx and 401/403 probes are wired to a
+> generic webhook; queue, backup, disk, and P95 rules are still design-only.
 
 ## Current state
 
 ```text
 logs:          docker compose logs
 health:        /api/health
-active push:   none
+active push:   5xx + 401/403 threshold (webhook)
 deployment telemetry: none
 rollback_time_hours: null
 ```
 
 `review_webhooks` is an application feature for review events. It is **not** a
 system alert channel.
+
+## Enabled now
+
+`services/observability/alerting.py` registers an `after_request` hook when
+`SCIPAL_ALERT_WEBHOOK_URL` is set:
+
+```text
+rule       http_5xx
+trigger    response.status_code >= 500
+target     request path
+severity   page
+
+rule       auth_probe
+trigger    >= SCIPAL_ALERT_AUTH_THRESHOLD 401/403 from one IP
+target     ip:<sha256-prefix> (no raw IP)
+severity   page
+```
+
+Delivery is fire-and-forget in a daemon thread. A webhook failure is logged and
+never changes the HTTP response.
 
 ## Required alert channel
 
@@ -29,17 +49,17 @@ SCIPAL_ALERT_MIN_INTERVAL_SECONDS=300
 The notifier must be fire-and-forget: an alert failure must never fail the
 request path.
 
-## Minimum rules
+## Rules
 
-| Rule | Condition | Severity |
+| Rule | Condition | Severity | Status |
 |---|---|---|
-| 5xx spike | 5xx rate > 1% over 5 min | page |
-| auth probing | 401/403 > 20/min from one IP | page |
-| latency | `/api/evidence/search` P95 > 2s for 10 min | warn |
-| queue stall | pending jobs > 100 or oldest > 10 min | page |
-| backup age | latest successful backup > 26h | page |
-| disk | data volume > 85% | warn |
-| DB pool | waiting connections > 0 for 5 min | warn |
+| 5xx spike | response >= 500, deduped per path | page | implemented |
+| auth probing | >= 20 401/403 per 60s from one hashed IP | page | implemented |
+| latency | `/api/evidence/search` P95 > 2s for 10 min | warn | design |
+| queue stall | pending jobs > 100 or oldest > 10 min | page | design |
+| backup age | latest successful backup > 26h | page | design |
+| disk | data volume > 85% | warn | design |
+| DB pool | waiting connections > 0 for 5 min | warn | design |
 
 ## Deduplication
 
