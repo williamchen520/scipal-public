@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/spec_compile.py",
     "source": "contract/spec.json",
-    "source_sha256": "c72d20cc41b4899a61430fb821889a57fe2ac76964ebec26c4a2d9a12a18b3ff"
+    "source_sha256": "de38519f192dc62e82dc4e538ed5731394e56128db5be6a42ed46efbfd85413f"
   },
   "active": [],
   "suppressed": [],
