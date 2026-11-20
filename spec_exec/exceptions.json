@@ -1,0 +1,11 @@
+{
+  "_generated": {
+    "do_not_edit": true,
+    "generated_by": "scripts/spec_compile.py",
+    "source": "contract/spec.json",
+    "source_sha256": "d363470321886597495b12d659665d8583516ccfd6bceb8b7aeec2a98315ba14"
+  },
+  "active": [],
+  "suppressed": [],
+  "used": []
+}
