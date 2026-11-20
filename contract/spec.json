@@ -67,6 +67,19 @@
         "_guard",
         "_forward"
       ]
+    },
+    {
+      "id": "runtime.contract_app",
+      "kind": "runtime_contract",
+      "check": "builtin:runtime_contract",
+      "severity": "blocking",
+      "owner": "human",
+      "approval": "required",
+      "description": "The DSN-free contract app must match ARCHITECTURE.json.",
+      "architecture": "ARCHITECTURE.json",
+      "root": ".",
+      "app": "contract_app:app",
+      "root_arg": false
     }
   ]
 }
