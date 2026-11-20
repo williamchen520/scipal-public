@@ -109,7 +109,7 @@ deployment log. A backup that has never been restored is not a verified backup.
 no automated rollback
 5xx/auth-probe webhook implemented; queue/backup/disk via `scripts/alert_health.py`; P95 optional
 no deployment event table; rollback_time_hours is null
-no standard P95 release gate (see Performance-Baseline.md)
+health P95 gate via `scripts/perf_gate.py --profile health`; retrieval P95 is diagnostic
 ```
 
 ## 8. Escalation

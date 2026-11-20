@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-11-21",
+  "source": "local SciPal app on 127.0.0.1:5000, self-hosted Windows runner",
+  "profiles": {
+    "health": {
+      "method": "GET",
+      "path": "/api/health",
+      "samples": 20,
+      "p95_ms": 500,
+      "gate": true,
+      "measured_p95_ms": 59.9,
+      "note": "liveness / dependency health; warm process"
+    },
+    "retrieval": {
+      "method": "POST",
+      "path": "/api/evidence/search",
+      "samples": 12,
+      "top_k": 10,
+      "p95_ms": 35000,
+      "gate": false,
+      "measured_p95_ms": 29320.5,
+      "note": "diagnostic only until model, DB snapshot and host are frozen; current local measure is ~29s",
+      "queries": [
+        "What is ICI rechallenge in hepatocellular carcinoma?",
+        "How many main ICI rechallenge strategies are described for HCC, and what are they based on?",
+        "Which rechallenge regimens achieved relatively better outcomes among the four strategies?",
+        "What ORR was reported for ICI rechallenge compared with initial ICI therapy in the cited study?",
+        "Why is patient selection important for ICI rechallenge in HCC?",
+        "What is the role of liquid biopsy with circulating tumor DNA in advanced HCC?",
+        "What limits precision medicine in HCC according to the ctDNA paper?",
+        "What cargo do extracellular vesicles carry and why is it important in breast cancer?",
+        "What are the main global challenges in colorectal cancer burden despite screening?",
+        "What is the central paradox of immune checkpoint blockade described in the ICI position article?",
+        "Compare the evidence for ICI rechallenge efficacy with the evidence for its safety in HCC.",
+        "Do all HCC patients benefit from ICI rechallenge? What limits the conclusion?"
+      ]
+    }
+  }
+}

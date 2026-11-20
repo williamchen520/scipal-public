@@ -1,7 +1,7 @@
 # Performance Baseline (draft)
 
-> Status: historical measurements, not yet a release gate.
-> Purpose: define what a baseline must contain before it can block a release.
+> Status: **health profile is a CI gate**; retrieval profile is diagnostic.
+> Baseline: `eval/baselines/core_p95.json`.
 
 ## What counts as a baseline
 
@@ -62,3 +62,26 @@ A baseline becomes a CI gate only after:
 ```
 
 Until then, it is diagnostic only.
+
+
+## Frozen gate (2026-11-21)
+
+`scripts/perf_gate.py` runs against a live app:
+
+```bash
+python scripts/perf_gate.py --profile health
+python scripts/perf_gate.py --profile retrieval
+```
+
+| Profile | Target | Current | Gate |
+|---|---:|---:|---|
+| `health` | P95 <= 500ms, n=20 | 47.2ms | **yes** |
+| `retrieval` | P95 <= 35s, n=12 | ~29.3s | no (diagnostic) |
+
+The retrieval profile is not a gate because the current local measurement is
+~29 seconds and model/DB/host are not frozen. Making 2s a gate today would
+fail every run; making 29s a gate would enforce a bad baseline.
+
+The scheduled `perf-gate.yml` runs the health gate weekly and on manual
+dispatch. It requires the self-hosted runner with the app listening on
+`127.0.0.1:5000` and `SCIPAL_INTERNAL_TOKEN` in repository secrets.
