@@ -363,3 +363,7 @@ smoke 数据
 不是真实使用
 不能写有效性结论
 ```
+
+---
+
+Preprint manuscript draft: [../../papers/P2-audit-first/main.md](../../papers/P2-audit-first/main.md)

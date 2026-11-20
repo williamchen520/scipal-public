@@ -80,6 +80,7 @@ outbox         atomic + worker
 RQ / 负结果 / 审计闭环   完成
 E1 recall vs audit        完成（词项 facet）
 E2 anchor 标注            已放弃
+正文 draft                papers/P2-audit-first/main.md
 真实使用数据              缺
 ```
 
