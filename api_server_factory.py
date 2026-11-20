@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from flask import Flask, g, jsonify, request, session
+from flask import Flask, g, jsonify, request, send_from_directory, session
 
 from services.review.task_manager import task_manager
 
@@ -94,6 +94,16 @@ def _install_auth_hook(app: Flask) -> None:
         elif api_token and token == api_token:
             return None
         return jsonify({"error": "unauthorized"}), 401
+
+
+def _install_static_routes(app: Flask) -> None:
+    @app.route("/")
+    def index():
+        return send_from_directory(str(FRONTEND_DIR), "index.html")
+
+    @app.route("/<path:path>")
+    def static_files(path):
+        return send_from_directory(str(FRONTEND_DIR), path)
 
 
 def _register_blueprints(app: Flask) -> None:
@@ -302,6 +312,7 @@ def create_app(config: AppConfig | None = None) -> Flask:
 
     _install_auth_hook(app)
     _register_blueprints(app)
+    _install_static_routes(app)
 
     if config.load_plugins:
         from plugins.registry import load_enabled
