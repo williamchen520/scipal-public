@@ -1,7 +1,8 @@
 # Alerting
 
 > Status: **partially implemented**. 5xx and 401/403 probes are wired to a
-> generic webhook; queue, backup, disk, and P95 rules are still design-only.
+> generic webhook. Queue, backup, disk, and optional P95 checks live in
+> `scripts/alert_health.py` and can be run by cron.
 
 ## Current state
 
@@ -55,10 +56,10 @@ request path.
 |---|---|---|
 | 5xx spike | response >= 500, deduped per path | page | implemented |
 | auth probing | >= 20 401/403 per 60s from one hashed IP | page | implemented |
-| latency | `/api/evidence/search` P95 > 2s for 10 min | warn | design |
-| queue stall | pending jobs > 100 or oldest > 10 min | page | design |
-| backup age | latest successful backup > 26h | page | design |
-| disk | data volume > 85% | warn | design |
+| latency | `/api/evidence/search` P95 > 2s (`--p95`) | warn | optional |
+| queue backlog | pending > 100 (`tasks` / `ingest_tasks`) | page | implemented |
+| backup age | latest backup > 26h | page | implemented |
+| disk | data volume > 85% | warn | implemented |
 | DB pool | waiting connections > 0 for 5 min | warn | design |
 
 ## Deduplication
@@ -78,3 +79,17 @@ no on-call rotation
 
 Those require an operator and a deployment event source; they are separate
 from adding a webhook.
+
+
+## Health checks
+
+Run every 5 minutes:
+
+```bash
+python scripts/alert_health.py
+# optional latency probe:
+python scripts/alert_health.py --p95
+```
+
+It uses the same `SCIPAL_ALERT_WEBHOOK_URL`; without a URL it only prints.
+`--dry-run` prints without sending.
