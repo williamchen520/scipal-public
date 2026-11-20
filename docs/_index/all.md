@@ -1,6 +1,6 @@
 # 全部文档
 
-> 共 687 篇 · 2026-11-12
+> 共 688 篇 · 2026-11-12
 
 | 分类 | 标题 | 摘要 | 文档 |
 |---|---|---|---|
@@ -352,6 +352,7 @@
 | 废弃历史 | 小红书版：AI 在替你写代码，谁在替你负责？ | --- | [小红书版.md](../publish/小红书版.md) |
 | 废弃历史 | 微信版：AI 时代，AI 在什么位置，你又在什么位置？ | --- | [微信版.md](../publish/微信版.md) |
 | 废弃历史 | 知乎版：AI 时代，AI 在什么位置，你又在什么位置？ | --- | [知乎版.md](../publish/知乎版.md) |
+| 架构规范 | v0.1.3-research-preview | 这一次发布把“可审计”从文档约束推进到可执行契约： | [v0.1.3.md](../releases/v0.1.3.md) |
 | 架构规范 | research.db 读路径盘点 | --- | [research.db读路径盘点.md](../research.db读路径盘点.md) |
 | 阶段计划 | scipal-guard P1：实体词表校验 | --- | [scipal-guard-P1.md](../scipal-guard-P1.md) |
 | 架构规范 | scipal-guard 质量评估 | 场景 B 的 3 个 unknown 全部是人为编造，没有把真基因误判；场景 C 里 CRISPR、Western blot、qPCR、flow cytometry 没有被判 unknown。 | [scipal-guard-评估.md](../scipal-guard-评估.md) |

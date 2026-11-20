@@ -1,6 +1,6 @@
 # 架构规范
 
-> 共 313 篇 · 分类索引，文件原路径不变
+> 共 314 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
@@ -142,6 +142,7 @@
 | 最终验收报告 | --- | [Final-acceptance.md](../operations/Final-acceptance.md) |
 | 预印本 Artifact 说明 | --- | [Artifact-Release.md](../papers/Artifact-Release.md) |
 | 负结果索引 | --- | [Negative-Results-Index.md](../papers/Negative-Results-Index.md) |
+| v0.1.3-research-preview | 这一次发布把“可审计”从文档约束推进到可执行契约： | [v0.1.3.md](../releases/v0.1.3.md) |
 | research.db 读路径盘点 | --- | [research.db读路径盘点.md](../research.db读路径盘点.md) |
 | scipal-guard 质量评估 | 场景 B 的 3 个 unknown 全部是人为编造，没有把真基因误判；场景 C 里 CRISPR、Western blot、qPCR、flow cytometry 没有被判 unknown。 | [scipal-guard-评估.md](../scipal-guard-评估.md) |
 | S4 红队式发布审计 | --- | [S4-red-team-audit.md](../security/S4-red-team-audit.md) |
