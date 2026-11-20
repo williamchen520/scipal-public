@@ -14,6 +14,7 @@ Run after editing ARCHITECTURE.json and before/after changing Python routes.
 from __future__ import annotations
 
 import argparse
+import importlib
 import inspect
 import json
 import os
@@ -143,13 +144,15 @@ def validate(arch: dict[str, Any], app: Any) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--arch", default=str(ROOT / "ARCHITECTURE.json"))
+    parser.add_argument("--app", default="api_server:app", help="module:attribute")
     parser.add_argument("--json", action="store_true", help="print machine-readable result")
     args = parser.parse_args()
 
     arch = load_architecture(Path(args.arch))
-    import api_server  # noqa: E402
-
-    result = validate(arch, api_server.app)
+    module_name, _, attribute = args.app.partition(":")
+    module = importlib.import_module(module_name)
+    app = getattr(module, attribute or "app")
+    result = validate(arch, app)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
