@@ -45,7 +45,8 @@
         "scripts/runtime_contract_check.py",
         "api_server_factory.py",
         "tests/test_app_factory.py",
-        "contract_app.py"
+        "contract_app.py",
+        "requirements-contract.txt"
       ]
     },
     {

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "spec_sha256": "c72d20cc41b4899a61430fb821889a57fe2ac76964ebec26c4a2d9a12a18b3ff",
+  "spec_sha256": "de38519f192dc62e82dc4e538ed5731394e56128db5be6a42ed46efbfd85413f",
   "approved_by": "human",
   "approved_on": "2026-11-20",
-  "note": "approve contract app step 3"
+  "note": "approve contract dependency manifest"
 }

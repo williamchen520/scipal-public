@@ -241,3 +241,11 @@ full test suite: 1494 tests OK
 runtime contract: RUNTIME_CONTRACT_OK 316/316
 no secrets in CI
 ```
+
+
+## Step 3 dependency note
+
+The DSN-free contract app imports the same route modules as the production app.
+The minimal import set is recorded in `requirements-contract.txt`; CI installs
+only that set, not torch/docling/embedding dependencies. Contract mode also
+loads `data_sandbox` because its 12 routes are part of the 316-route contract.
