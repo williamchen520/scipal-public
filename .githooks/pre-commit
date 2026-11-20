@@ -70,6 +70,10 @@ if [ -n "$changed" ]; then
             echo "pre-commit: update ARCHITECTURE.json or fix the route mismatch." >&2
             exit 1
         }
+        python scripts/export_code_map.py --check || {
+            echo "pre-commit: global code map is stale; run python scripts/export_code_map.py --write" >&2
+            exit 1
+        }
     else
         echo "pre-commit: python not found; cannot validate architecture." >&2
         exit 1

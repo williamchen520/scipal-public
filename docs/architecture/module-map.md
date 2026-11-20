@@ -67,3 +67,10 @@ docs/architecture/generated/routes.md
 python scripts/export_routes.py --write
 python scripts/export_routes.py --check
 ```
+
+## 5. 全局代码地图
+
+- 生成物：[generated/code-map.md](generated/code-map.md)
+- 数据：[generated/code-map.json](generated/code-map.json)
+- 来源：`ARCHITECTURE.json`；不要手改生成物
+- 校验：`python scripts/export_code_map.py --check`
