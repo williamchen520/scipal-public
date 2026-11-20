@@ -1,0 +1,20 @@
+name: executable-contract
+
+on:
+  push:
+    branches: ["contract/spec-pilot"]
+  pull_request:
+    branches: ["dev"]
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile check
+        run: python scripts/spec_compile.py --check
+      - name: Contract tests
+        run: python -m unittest tests.test_spec_contract
