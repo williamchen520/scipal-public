@@ -15,7 +15,7 @@ import sys
 import threading
 from pathlib import Path
 from typing import Optional, Dict
-from flask import Flask, g, jsonify, request, send_from_directory, Response, session
+from flask import g, jsonify, request, send_from_directory, Response, session
 
 # Ensure project root is on sys.path for services.* imports
 PROJECT_ROOT = Path(__file__).parent
@@ -61,33 +61,15 @@ from routes.libraries import build_libraries_blueprint
 from routes.code_libraries import build_code_libraries_blueprint
 from routes.rag_control import build_rag_control_blueprint
 from routes.watch import build_watch_blueprint
-from services.tenancy import bootstrap_default_workspace
 
 DB_PATH = PROJECT_ROOT / "data" / "research.db"
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 DOCUMENTS_DIR = PROJECT_ROOT / "documents"
 OUTLINE_DIR = PROJECT_ROOT / "data" / "outlines"
 
-app = Flask(__name__, static_folder=str(FRONTEND_DIR), static_url_path="")
+from api_server_factory import create_app
 
-from services.db.env_guard import check_env
-
-check_env()
-app.secret_key = os.environ.get("SCIPAL_SECRET_KEY") or os.urandom(32)
-try:
-    _max_body_mb = max(1, int(os.environ.get("SCIPAL_MAX_CONTENT_LENGTH_MB", "128")))
-except ValueError:
-    _max_body_mb = 128
-app.config.update(
-    MAX_CONTENT_LENGTH=_max_body_mb * 1024 * 1024,
-    SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=os.environ.get("SCIPAL_SESSION_COOKIE_SECURE", "0") == "1",
-)
-try:
-    bootstrap_default_workspace(db_path=DB_PATH)
-except Exception:
-    app.logger.exception("tenancy bootstrap failed")
+app = create_app()
 
 # Optional bearer-token guard for remote deployment (single-user token today).
 _API_TOKEN = os.environ.get("SCIPAL_API_TOKEN", "")
