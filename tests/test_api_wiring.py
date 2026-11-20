@@ -12,6 +12,7 @@ import unittest
 from pathlib import Path
 
 API = Path(__file__).resolve().parents[1] / "api_server.py"
+FACTORY = Path(__file__).resolve().parents[1] / "api_server_factory.py"
 ROUTES_DIR = Path(__file__).resolve().parents[1] / "routes"
 
 PILOT_ROUTES = {"review_llm_status"}
@@ -77,8 +78,9 @@ class ContractPilotTests(unittest.TestCase):
 
     def test_system_blueprint_is_registered(self) -> None:
         source = API.read_text(encoding="utf-8")
+        factory = FACTORY.read_text(encoding="utf-8")
         self.assertIn("from routes.system import build_system_blueprint", source)
-        self.assertIn("register_blueprint(", source)
+        self.assertIn("register_blueprint(", factory)
         self.assertNotIn("def graph_stats", source)
         self.assertNotIn("def list_communities", source)
 
