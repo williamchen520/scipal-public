@@ -1,0 +1,25 @@
+name: perf-gate
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+jobs:
+  health-p95:
+    # Requires the self-hosted runner with the app already listening on :5000.
+    runs-on: [self-hosted, Windows]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Health P95 gate
+        env:
+          SCIPAL_PERF_BASE_URL: http://127.0.0.1:5000
+          SCIPAL_INTERNAL_TOKEN: ${{ secrets.SCIPAL_INTERNAL_TOKEN }}
+        run: python scripts/perf_gate.py --profile health --output artifacts/perf-health.json
+      - name: Upload perf result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-health
+          path: artifacts/perf-health.json
+          if-no-files-found: warn
