@@ -42,7 +42,9 @@
         "tests/test_spec_contract.py",
         "contract/approval.json",
         "contract/exceptions.json",
-        "scripts/runtime_contract_check.py"
+        "scripts/runtime_contract_check.py",
+        "api_server_factory.py",
+        "tests/test_app_factory.py"
       ]
     },
     {
