@@ -92,7 +92,9 @@ def load_approval(
 def check_runtime_contract(root: Path, rule: dict[str, Any]) -> list[str]:
     fixture_rel = Path(str(rule.get("fixture_root", "contract/runtime_fixture")))
     fixture = root / fixture_rel
-    arch = fixture / "architecture.json"
+    arch_rel = Path(str(rule.get("architecture", str(fixture_rel / "architecture.json"))))
+    arch = root / arch_rel
+    app_root = root / Path(str(rule.get("root", str(fixture_rel))))
     validator = root / "scripts" / "validate_arch.py"
     if not arch.is_file():
         return [f"runtime_contract: missing {arch.relative_to(root).as_posix()}"]
@@ -105,8 +107,7 @@ def check_runtime_contract(root: Path, rule: dict[str, Any]) -> list[str]:
         str(arch),
         "--app",
         str(rule.get("app", "app:app")),
-        "--root",
-        str(fixture),
+        *(["--root", str(app_root)] if rule.get("root_arg", True) else []),
         "--json",
     ]
     try:
@@ -120,8 +121,10 @@ def check_runtime_contract(root: Path, rule: dict[str, Any]) -> list[str]:
             "runtime_contract: validate_arch.py failed: "
             + (completed.stderr.strip() or completed.stdout.strip())[:500]
         ]
+    text = completed.stdout
+    start = text.find("{")
     try:
-        result = json.loads(completed.stdout)
+        result = json.loads(text[start:]) if start >= 0 else {}
     except json.JSONDecodeError:
         return ["runtime_contract: validate_arch.py did not return JSON"]
     errors = result.get("errors") or []
