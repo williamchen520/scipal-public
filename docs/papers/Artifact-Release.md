@@ -212,3 +212,38 @@ PG audit worker 可运行
 容器验证以服务 smoke 为准
 不声称容器内全量测试通过
 ```
+
+
+## 11. 发布前运行时契约门禁（2026-11-20）
+
+默认 CI 只跑静态契约。发布前必须在部署环境跑真实 Flask app 契约：
+
+```bash
+python scripts/runtime_contract_check.py
+```
+
+需要：
+
+```text
+SCIPAL_AUTH_DSN
+SCIPAL_CORE_DSN
+SCIPAL_PG_DSN
+```
+
+退出码：
+
+```text
+0 = app 路由 = ARCHITECTURE.json
+1 = 不一致或 validator 失败
+2 = 缺少 DSN，不算通过
+```
+
+当前验证：
+
+```text
+json_routes=316
+app_routes=316
+errors=0
+```
+
+不把部署 DSN 放进 GitHub Actions；等 app factory 可无 DSN 导入后再考虑 CI。

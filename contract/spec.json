@@ -41,7 +41,8 @@
         ".githooks/pre-commit",
         "tests/test_spec_contract.py",
         "contract/approval.json",
-        "contract/exceptions.json"
+        "contract/exceptions.json",
+        "scripts/runtime_contract_check.py"
       ]
     },
     {
@@ -54,7 +55,8 @@
       "description": "Contract tools must be standard-library only.",
       "paths": [
         "scripts/spec_compile.py",
-        "scripts/spec_check.py"
+        "scripts/spec_check.py",
+        "scripts/runtime_contract_check.py"
       ],
       "allow": [
         "spec_compile",
