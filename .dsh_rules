@@ -317,7 +317,7 @@ P6 SQLite 归档
 
 ---
 
-## Rule 6: physical-moat merge order
+## Rule 11: physical-moat merge order
 
 For changes that add a new service under `services/` or otherwise trigger the
 governance gate's physical-moat rule:
@@ -336,3 +336,24 @@ Merged PRs cannot be retroactively fixed by adding a label: GitHub rejects
 reopening a merged PR, and rerunning a workflow reuses the original event
 payload. Record such cases in `docs/sdd/GOVERNANCE-EXCEPTIONS.md`; do not fake
 a green check.
+
+
+---
+
+## Rule 12: no merge while any check is red or pending
+
+Before any merge, enumerate the check runs for the PR head SHA:
+
+```text
+all check runs must be completed
+all conclusions must be success, neutral, or skipped
+any failure, cancelled, timed_out, action_required, queued, or in_progress
+  -> do not merge
+```
+
+The governance gate alone is not enough. A green gate does not cancel a red
+`check`, `tests`, `validate`, or `contract` job. If a PR body check is red,
+fix the body and wait for a new successful run; do not merge on the old run.
+
+AI must report the check list it observed before merging. "CI passed" without
+the list is not evidence.

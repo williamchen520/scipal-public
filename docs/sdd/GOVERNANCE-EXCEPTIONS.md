@@ -17,7 +17,7 @@ An exception is not a code failure and is not a green gate.
   and rerunning the workflow reuses the original event payload, so the label
   is not visible to the original run.
 - Mitigation: the label and an explanatory comment are attached to #1129;
-  Rule 6 in `.dsh_rules` now requires the label before the synchronize event
+  Rule 11 in `.dsh_rules` now requires the label before the synchronize event
   and a green gate before merge.
 - Code status: webhook implementation was verified end-to-end against a local
   HTTP receiver (`http_5xx` and `auth_probe` payloads received).
