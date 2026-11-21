@@ -63,7 +63,7 @@ def _paper(paper_id: str) -> str:
         "客户端不传服务器路径；服务端负责 staging 和 ImportSession。"
     )
 )
-def paper_import_local(paths: list[str], library_id: str = "lib_default") -> str:
+def paper_import_local(paths: list[str], library_id: str = "lib_papers") -> str:
     files = []
     for raw in paths:
         path = Path(raw).expanduser()

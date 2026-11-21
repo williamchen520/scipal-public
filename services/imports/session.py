@@ -9,6 +9,7 @@ from typing import Any, Iterable
 from services.db.pg_pool import core_connection
 from services.imports.detector import detect
 from services.imports.router import route
+from services.imports.libraries import resolve_library_id
 
 
 class ImportSessionError(ValueError):
@@ -34,6 +35,8 @@ def create_import(
         raise ImportSessionError("at most 1000 items per import session")
     if origin not in {"manual", "dsh", "api", "online"}:
         raise ImportSessionError(f"invalid origin: {origin}")
+    if library_id:
+        library_id = resolve_library_id(library_id)
     if not tenant_id or not library_id:
         raise ImportSessionError("tenant_id and library_id are required")
 
