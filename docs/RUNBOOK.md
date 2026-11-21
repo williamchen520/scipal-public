@@ -107,7 +107,7 @@ deployment log. A backup that has never been restored is not a verified backup.
 
 ```text
 no automated rollback
-5xx/auth-probe webhook implemented; queue/backup/disk via `scripts/alert_health.py`; P95 optional
+5xx/auth-probe webhook implemented; queue/backup/disk via `scripts/alert_health.py`; P95 optional; systemd timer in `deploy/systemd/` (operator must enable)
 no deployment event table; rollback_time_hours is null
 health P95 gate via `scripts/perf_gate.py --profile health`; retrieval P95 is diagnostic
 ```

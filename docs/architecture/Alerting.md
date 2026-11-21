@@ -93,3 +93,26 @@ python scripts/alert_health.py --p95
 
 It uses the same `SCIPAL_ALERT_WEBHOOK_URL`; without a URL it only prints.
 `--dry-run` prints without sending.
+
+
+## Scheduling
+
+Preferred: systemd timer (replace `/opt/scipal` with the deployment path and
+`venv` with the actual virtualenv):
+
+```bash
+sudo cp deploy/systemd/scipal-alert-health.service /etc/systemd/system/
+sudo cp deploy/systemd/scipal-alert-health.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now scipal-alert-health.timer
+systemctl list-timers scipal-alert-health.timer
+```
+
+Fallback: loop runner:
+
+```bash
+SCIPAL_ALERT_INTERVAL_SECONDS=300 deploy/alert-health.sh
+```
+
+The timer runs every 5 minutes. It does not enable itself; installation is an
+operator action.
