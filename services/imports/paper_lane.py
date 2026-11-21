@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 from pathlib import Path
 from typing import Any
@@ -71,9 +72,14 @@ def parse_jats(path: Path) -> dict[str, Any]:
             if year_node is not None and _text(year_node):
                 year = _text(year_node)
                 break
+    if not doi:
+        doi = _text(_first(root, "doi"))
+    if not year:
+        year = _text(_first(root, "year"))
     abstract_node = _first(root, "abstract")
     return {
         "source_kind": "jats",
+        "content_hash": hashlib.sha256(path.read_bytes()).hexdigest(),
         "article_type": root.get("article-type") or "",
         "title": _text(_first(root, "article-title")),
         "journal": _text(_first(root, "journal-title")),

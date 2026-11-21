@@ -13,7 +13,11 @@ class ImportsFrontendTests(unittest.TestCase):
         self.assertIn("stageText", html)
         self.assertIn("/metadata", html)
         self.assertIn("needs_review", html)
-        self.assertIn("setTimeout(refresh, 3000)", html)
+        self.assertIn("HISTORY_KEY", html)
+        self.assertIn("pollDelay", html)
+        self.assertIn("setTimeout(refresh, delay)", html)
+        self.assertIn("validFiles", html)
+        self.assertIn("validLibrary", html)
         self.assertIn("refreshBatch", html)
         self.assertIn("/api/ingest-tracking/batches/", html)
 

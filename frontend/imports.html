@@ -28,6 +28,9 @@
     .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e9edf3; color: #1a5fb4; }
     .stage { color: #6b7280; font-size: 12px; }
     .item-error { color: #b42318; font-size: 13px; margin-top: 6px; }
+    .history { display: grid; gap: 8px; }
+    .history-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid #e3e5e8; border-radius: 8px; }
+    .history-item button { margin: 0; }
   </style>
 </head>
 <body>
@@ -60,6 +63,11 @@
   </section>
 
   <section class="card">
+    <h3>最近导入</h3>
+    <div id="history" class="history"><p class="muted">暂无历史。</p></div>
+  </section>
+
+  <section class="card">
     <h3>P7 入库追踪</h3>
     <p id="batch-status" class="muted">处理完成后显示 batch / item / finding。</p>
     <pre id="batch-output">{}</pre>
@@ -69,6 +77,8 @@
 const $ = (id) => document.getElementById(id);
 let importId = null;
 let pollTimer = null;
+let pollDelay = 3000;
+const HISTORY_KEY = 'scipal.imports.history.v1';
 
 async function request(url, options = {}) {
   const response = await fetch(url, options);
@@ -80,15 +90,65 @@ async function request(url, options = {}) {
 const stageText = (item) => item.stage || item.status || 'unknown';
 const errorText = (item) => item.error || item.error_code || '';
 
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+}
+
+function saveHistory(body) {
+  if (!body.import_id) return;
+  const rows = loadHistory().filter((x) => x.import_id !== body.import_id);
+  rows.unshift({
+    import_id: body.import_id,
+    status: body.status || 'unknown',
+    items: (body.items || []).length,
+    at: new Date().toISOString(),
+  });
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(rows.slice(0, 10))); } catch {}
+  renderHistory();
+}
+
+function renderHistory() {
+  const rows = loadHistory();
+  if (!rows.length) { $('history').innerHTML = '<p class="muted">暂无历史。</p>'; return; }
+  $('history').innerHTML = rows.map((row) => `<div class="history-item">
+    <span><code>${row.import_id}</code> · ${row.status} · ${row.items} items</span>
+    <button class="secondary" onclick="loadHistoryItem('${row.import_id}')">打开</button>
+  </div>`).join('');
+}
+
+async function loadHistoryItem(id) {
+  importId = id;
+  pollDelay = 3000;
+  $('process').disabled = false;
+  await refresh();
+  await refreshBatch();
+}
+
+function validLibrary(value) {
+  return /^[A-Za-z0-9._-]{1,64}$/.test(value);
+}
+
+function validFiles(files) {
+  if (!files.length) return '请选择文件';
+  if (files.length > 50) return '一次最多 50 个文件';
+  for (const file of files) {
+    if (!/\.(html?|pdf|xml|md)$/i.test(file.name)) return `不支持的文件类型：${file.name}`;
+    if (file.size > 50 * 1024 * 1024) return `文件过大（>50MB）：${file.name}`;
+  }
+  return '';
+}
+
 function renderSession(body) {
   importId = body.import_id || importId;
   const items = body.items || [];
   const status = body.status || 'unknown';
   $('session').textContent = `import_id=${importId} status=${status} items=${items.length}`;
   $('output').textContent = JSON.stringify(body, null, 2);
+  saveHistory(body);
   $('retry').disabled = !items.some((x) => ['failed','needs_review','quarantined'].includes(x.status));
   if (!items.length) {
     $('timeline').innerHTML = '<p class="muted">会话已创建，等待 item 数据。</p>';
+    schedulePoll(status);
     return;
   }
   $('timeline').innerHTML = items.map((item) => {
@@ -113,8 +173,13 @@ function renderSession(body) {
 function schedulePoll(status) {
   if (pollTimer) clearTimeout(pollTimer);
   pollTimer = null;
-  if (!importId || !['queued','running','review'].includes(status)) return;
-  pollTimer = setTimeout(refresh, 3000);
+  if (!importId || !['queued','running','review'].includes(status)) {
+    pollDelay = 3000;
+    return;
+  }
+  const delay = pollDelay;
+  pollDelay = Math.min(pollDelay * 2, 30000);
+  pollTimer = setTimeout(refresh, delay);
 }
 
 async function refresh() {
@@ -140,7 +205,14 @@ async function fixMetadata(itemId) {
   if (abstract === null) return;
   const fields = {};
   if (doi.trim()) fields.doi = doi.trim();
-  if (year.trim()) fields.year = Number(year.trim());
+  if (year.trim()) {
+    const parsed = Number(year.trim());
+    if (!Number.isInteger(parsed) || parsed < 1900 || parsed > 2100) {
+      $('error').textContent = '年份必须是 1900–2100 的整数';
+      return;
+    }
+    fields.year = parsed;
+  }
   if (title.trim()) fields.title = title.trim();
   if (journal.trim()) fields.journal = journal.trim();
   if (abstract.trim()) fields.abstract = abstract.trim();
@@ -180,9 +252,12 @@ async function refreshBatch() {
 $('upload').addEventListener('click', async () => {
   $('error').textContent = '';
   const files = $('files').files;
-  if (!files.length) { $('error').textContent = '请选择文件'; return; }
+  const fileError = validFiles(files);
+  if (fileError) { $('error').textContent = fileError; return; }
+  const library = $('library').value.trim() || 'lib_papers';
+  if (!validLibrary(library)) { $('error').textContent = 'library_id 只能包含字母、数字、点、下划线、短横线'; return; }
   const form = new FormData();
-  form.append('library_id', $('library').value.trim() || 'lib_papers');
+  form.append('library_id', library);
   for (const file of files) form.append('files', file);
   $('upload').disabled = true;
   try {
@@ -211,6 +286,8 @@ $('process').addEventListener('click', async () => {
     $('process').disabled = false;
   }
 });
+
+renderHistory();
 
 $('retry').addEventListener('click', async () => {
   if (!importId) return;
