@@ -53,6 +53,7 @@ docs/architecture/generated/routes.{md,json}
 docs/architecture/generated/code-map.{md,json}
 docs/architecture/generated/import-map.{md,json}
 docs/architecture/generated/route-flow.{md,json}
+docs/architecture/generated/binding-map.{md,json}
 spec_exec/*.json
 ```
 
@@ -278,6 +279,7 @@ Before merge:
 | route/blueprint | `export_routes.py --write`; `validate_arch.py`; code map if API group changes |
 | `contract/spec.json` | `spec_compile.py --write`; new approval hash; `check_spec_trace.py` |
 | service / module imports | `export_code_graph.py --write`; `check_import_boundaries.py --strict` |
+| plugin/config/decorator binding | `export_code_graph.py --write`; `binding-map` review |
 | new test / spec rule | `docs/sdd/ACCEPTANCE-MATRIX.md`; `check_spec_trace.py` |
 | `module-map.md` | import-boundary check |
 | ADR / Runbook | no generated artifact; update links |
