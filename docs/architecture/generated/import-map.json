@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "f598fce8915348238fb0c6b7720c8533476a4ed950d20bab23189c1e9035b918"
+    "source_sha256": "302ed320fb40ffdd993aba693e521d2600145292982e1c3624b291e7f30c024f"
   },
   "cycles": [
     [
@@ -1276,6 +1276,10 @@
     },
     {
       "from": "services.imports.orchestrator",
+      "to": "services.imports"
+    },
+    {
+      "from": "services.imports.orchestrator",
       "to": "services.imports.html_quality"
     },
     {
@@ -1353,6 +1357,10 @@
     {
       "from": "services.imports.session",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.imports.session",
+      "to": "services.imports"
     },
     {
       "from": "services.imports.session",
@@ -3513,7 +3521,7 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 734,
+    "internal_imports": 736,
     "modules": 490,
     "parse_errors": 6
   }
