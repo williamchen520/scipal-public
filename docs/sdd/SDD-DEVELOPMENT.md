@@ -313,6 +313,16 @@ Examples:
 human must say: 批准合并
 ```
 
+For conditional merge (all green later), Rule 13 applies:
+
+```text
+human says: 批准合并；条件：head SHA <sha>，全绿
+human adds: merge-approved
+waiter: scripts/merge_when_green.py
+```
+
+See [MERGE-GATE.md](MERGE-GATE.md). The label is the approval; AI must not add it.
+
 No AI may self-approve, self-label, or merge while a check is red.
 
 ## 9. Adding a new rule or check

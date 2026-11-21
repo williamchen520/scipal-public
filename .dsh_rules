@@ -357,3 +357,33 @@ fix the body and wait for a new successful run; do not merge on the old run.
 
 AI must report the check list it observed before merging. "CI passed" without
 the list is not evidence.
+
+
+---
+
+## Rule 13: conditional merge approval
+
+A human may pre-approve a merge that a waiter executes later, but only under
+these conditions:
+
+```text
+1. human says: 批准合并；条件：head SHA <sha>，全绿
+2. human adds label: merge-approved
+3. the waiter verifies the label and the exact head SHA
+4. every latest check run is completed success / neutral / skipped
+5. mergeable is true and mergeable_state is not blocked
+6. merge uses the approved SHA as a guard
+```
+
+Any of these invalidates the approval and blocks merge:
+
+```text
+new commit / head SHA changed
+any failure, cancelled, timed_out, action_required, stale, startup_failure
+any queued or in_progress check
+mergeable is false or unknown
+timeout
+```
+
+AI must not add `merge-approved` itself. The label is the human approval; the
+waiter is only the executor. A green PR without the label is not mergeable.
