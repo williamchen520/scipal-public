@@ -1,0 +1,11 @@
+[Unit]
+Description=Run SciPal alert health checks every 5 minutes
+Requires=scipal-alert-health.service
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
