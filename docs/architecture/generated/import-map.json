@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "b77736d40acd4ed9b566d4242fcef345370d04799ce5bdeda07b18814e5b942c"
+    "source_sha256": "73cea4104c653426d4ac49d989ec75b4f969c4d1944cc36723a07ca4212bc9c8"
   },
   "cycles": [
     [
@@ -988,66 +988,6 @@
     },
     {
       "from": "routes.systematic_review",
-      "to": "services.review.risk_of_bias"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.brief"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.docx_report"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.evidence_rules"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.export"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.importers"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.kappa"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.notifications"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.pdf_report"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.pg_pdf"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.pg_report"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.pg_systematic"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.pico"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.prisma_svg"
-    },
-    {
-      "from": "routes.systematic_review_pg",
-      "to": "services.review.report"
-    },
-    {
-      "from": "routes.systematic_review_pg",
       "to": "services.review.risk_of_bias"
     },
     {
@@ -3184,7 +3124,6 @@
     "routes.search_downloads",
     "routes.system",
     "routes.systematic_review",
-    "routes.systematic_review_pg",
     "routes.tasks",
     "routes.tenancy",
     "routes.watch",
@@ -3263,6 +3202,8 @@
     "services.notes",
     "services.notes.pg_service",
     "services.notes.service",
+    "services.observability",
+    "services.observability.alerting",
     "services.online",
     "services.online.abstract_paper",
     "services.online.candidates",
@@ -3546,6 +3487,10 @@
   ],
   "parse_errors": [
     {
+      "error": "invalid non-printable character U+FEFF (rerank.py, line 1)",
+      "module": "code_rag.rerank"
+    },
+    {
       "error": "invalid non-printable character U+FEFF (runs.py, line 1)",
       "module": "services.experiments.runs"
     },
@@ -3564,16 +3509,12 @@
     {
       "error": "invalid non-printable character U+FEFF (retry_utils.py, line 1)",
       "module": "services.utils.retry_utils"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (rerank.py, line 1)",
-      "module": "code_rag.rerank"
     }
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 749,
-    "modules": 489,
+    "internal_imports": 734,
+    "modules": 490,
     "parse_errors": 6
   }
 }

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "b77736d40acd4ed9b566d4242fcef345370d04799ce5bdeda07b18814e5b942c"
+    "source_sha256": "73cea4104c653426d4ac49d989ec75b4f969c4d1944cc36723a07ca4212bc9c8"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -3798,7 +3798,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -3836,7 +3836,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -3874,7 +3874,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -3912,7 +3912,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -3950,7 +3950,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -3988,7 +3988,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4026,7 +4026,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4064,7 +4064,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4102,7 +4102,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4140,7 +4140,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4178,7 +4178,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4216,7 +4216,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4254,7 +4254,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4292,7 +4292,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4330,7 +4330,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4368,7 +4368,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4406,7 +4406,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4444,7 +4444,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4482,7 +4482,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4520,7 +4520,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4558,7 +4558,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4596,7 +4596,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4634,7 +4634,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4672,7 +4672,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4710,7 +4710,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4748,7 +4748,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4786,7 +4786,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4824,7 +4824,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4862,7 +4862,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4900,7 +4900,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",
@@ -4938,7 +4938,7 @@
         "services.review.report",
         "services.review.risk_of_bias"
       ],
-      "source_module": "routes.systematic_review_pg",
+      "source_module": "routes.systematic_review",
       "tables": [
         "adjudications",
         "evidence_rows",

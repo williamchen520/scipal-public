@@ -16,6 +16,7 @@ import ast
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -65,15 +66,31 @@ def module_name(path: Path) -> str:
 
 
 def discover_modules() -> dict[str, Path]:
+    """Discover tracked Python files only.
+
+    Untracked files in a developer worktree must not change generated maps;
+    CI only sees tracked files, so including them creates false staleness.
+    """
     modules: dict[str, Path] = {}
-    for root_name in PY_ROOTS:
-        root = ROOT / root_name
-        if not root.exists():
+    result = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", *PY_ROOTS],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if result.returncode == 0:
+        paths = [ROOT / line.strip() for line in result.stdout.splitlines() if line.strip().endswith(".py")]
+    else:
+        paths = []
+        for root_name in PY_ROOTS:
+            root = ROOT / root_name
+            if root.exists():
+                paths.extend(root.rglob("*.py"))
+    for path in sorted(set(paths)):
+        if "__pycache__" in path.parts or not path.exists():
             continue
-        for path in sorted(root.rglob("*.py")):
-            if "__pycache__" in path.parts:
-                continue
-            modules[module_name(path)] = path
+        modules[module_name(path)] = path
     return modules
 
 
