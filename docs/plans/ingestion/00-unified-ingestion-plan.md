@@ -91,8 +91,10 @@ same ImportSession state machine
 | P3.1 | Canonical upload entry | `/api/imports/upload` is the only documented entry | DONE |
 | P3.2 | Auth + deprecation headers | 401 has `code` + `hint`; legacy entries return `Deprecation` | DONE |
 | P3.3 | Source-specific adapters | HTML meta/selector abstract; JATS DOI/year; PDF path unchanged | DONE |
-| P3.4 | Paper library + dedupe | `lib_papers` literature library; legacy IDs normalized | DONE |
-| P3.5 | Frontend history + E2E | import history, validation, browser test | TODO |
+| P3.4 | Paper library | `lib_papers` literature library; legacy IDs normalized | DONE |
+| P3.5 | Dedupe + backfill | DOI + content hash + source_uri; old PVTT records backfilled | DONE |
+| P3.6 | Frontend history / validation | history, validation, 3→30s backoff; manual E2E checklist | DONE |
+| P3.7 | Full-green notifier | check_suite -> comment/webhook; no approval/merge | DONE |
 
 ## 4. Non-goals
 
