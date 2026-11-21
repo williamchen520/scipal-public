@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "2923c34617401e451f3f9e6b05d2b5aa66fc291b07eb09956e0f8d8d074da973"
+    "source_sha256": "6afa22534aab2af94291d4699c29931973ef2e00ab4ba33d64aa70abafd5e29d"
   },
   "bindings": [
     {
@@ -1420,7 +1420,7 @@
       "confidence": "exact",
       "file": "mcp_server\\_forward.py",
       "kind": "env",
-      "line": 39,
+      "line": 41,
       "name": "SCIPAL_API_BASE",
       "source_module": "mcp_server._forward",
       "target_module": "",
@@ -1430,7 +1430,7 @@
       "confidence": "exact",
       "file": "mcp_server\\_forward.py",
       "kind": "env",
-      "line": 68,
+      "line": 70,
       "name": "SCIPAL_API_TOKEN",
       "source_module": "mcp_server._forward",
       "target_module": "",
@@ -1440,7 +1440,7 @@
       "confidence": "exact",
       "file": "mcp_server\\_forward.py",
       "kind": "env",
-      "line": 131,
+      "line": 133,
       "name": "SCIPAL_API_TOKEN",
       "source_module": "mcp_server._forward",
       "target_module": "",
@@ -1450,7 +1450,7 @@
       "confidence": "exact",
       "file": "mcp_server\\_forward.py",
       "kind": "env",
-      "line": 40,
+      "line": 42,
       "name": "SCIPAL_BASE_URL",
       "source_module": "mcp_server._forward",
       "target_module": "",
@@ -1460,7 +1460,17 @@
       "confidence": "exact",
       "file": "mcp_server\\_forward.py",
       "kind": "env",
-      "line": 71,
+      "line": 166,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "mcp_server._forward",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\_forward.py",
+      "kind": "env",
+      "line": 73,
       "name": "SCIPAL_INTERNAL_TOKEN",
       "source_module": "mcp_server._forward",
       "target_module": "",
@@ -1470,7 +1480,7 @@
       "confidence": "exact",
       "file": "mcp_server\\_forward.py",
       "kind": "env",
-      "line": 134,
+      "line": 136,
       "name": "SCIPAL_INTERNAL_TOKEN",
       "source_module": "mcp_server._forward",
       "target_module": "",
@@ -2533,6 +2543,36 @@
       "line": 147,
       "name": "SCIPAL_ALERT_WEBHOOK_URL",
       "source_module": "services.observability.alerting",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\tracing.py",
+      "kind": "env",
+      "line": 24,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\tracing.py",
+      "kind": "env",
+      "line": 47,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\tracing.py",
+      "kind": "env",
+      "line": 55,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "services.observability.tracing",
       "target_module": "",
       "target_symbol": ""
     },
@@ -4843,10 +4883,10 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 483,
+    "bindings": 487,
     "by_kind": {
       "decorator": 90,
-      "env": 373,
+      "env": 377,
       "registry": 20
     },
     "unresolved_target": 110

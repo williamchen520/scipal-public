@@ -3,6 +3,14 @@
 > Status: P1 implemented; P2/P3 deferred.
 > Scope: static declared bindings, not runtime calls.
 
+| Phase | Scope | Status |
+|---|---|---|
+| P1 | config / registry / decorator / env bindings | DONE |
+| P2.1 | HTTP route + MCP tool trace | DONE |
+| P2.2 | runtime-map aggregation | DONE |
+| P2.3 | service / DB spans | TODO |
+| P3 | dynamic dispatch resolution | TODO |
+
 ## Current codegraph
 
 ```text
@@ -38,15 +46,21 @@ dynamic importlib/getattr not resolved
 runtime calls not observed
 ```
 
-## P2 — boundary runtime trace (TODO)
+## P2 — boundary runtime trace (PARTIAL)
 
-Instrument only boundaries:
+Done:
 
 ```text
-HTTP route
-MCP tool
-service entry
-DB call
+HTTP route middleware -> JSONL
+MCP tool forwarding -> JSONL
+scripts/build_runtime_map.py -> runtime-map
+```
+
+Still TODO:
+
+```text
+service entry spans
+DB call spans
 ```
 
 Emit:

@@ -15,6 +15,7 @@ from typing import Any, Callable
 from flask import Flask, g, jsonify, request, send_from_directory, session
 
 from services.observability.alerting import register_alerting
+from services.observability.tracing import register_tracing
 from services.review.task_manager import task_manager
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -323,6 +324,7 @@ def create_app(config: AppConfig | None = None) -> Flask:
 
     _install_auth_hook(app)
     register_alerting(app)
+    register_tracing(app)
     _register_blueprints(app)
     _install_static_routes(app)
 

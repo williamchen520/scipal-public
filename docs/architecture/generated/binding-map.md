@@ -6,16 +6,16 @@
 ## Snapshot
 
 ```text
-bindings:          483
+bindings:          487
 unresolved target: 110
-source SHA-256:    2923c34617401e451f3f9e6b05d2b5aa66fc291b07eb09956e0f8d8d074da973
+source SHA-256:    6afa22534aab2af94291d4699c29931973ef2e00ab4ba33d64aa70abafd5e29d
 ```
 
 ## By kind
 
 ```text
 decorator: 90
-env: 373
+env: 377
 registry: 20
 ```
 
@@ -103,7 +103,7 @@ registry: 20
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_evidence` | `mcp_server\search_server.py:442` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_evidence_csv` | `mcp_server\search_server.py:447` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_extract_pico` | `mcp_server\search_server.py:452` | heuristic |
-| … | 403 more | | | | |
+| … | 407 more | | | | |
 
 ## Limits
 
