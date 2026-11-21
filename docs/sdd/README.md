@@ -33,3 +33,5 @@
 - [GOVERNANCE-EXCEPTIONS.md](GOVERNANCE-EXCEPTIONS.md) — 无法追溯修复的流程例外
 - `../.dsh_rules` — 最高优先级协作规则
 - `../../docs/architecture/generated/` — 生成的地图与路由
+
+- [BACKLOG.md](BACKLOG.md) — 未完成项、验收与触发条件
