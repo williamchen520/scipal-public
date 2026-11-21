@@ -3017,6 +3017,12 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/imports/<import_id>/items/<item_id>/metadata",
+        "methods": ["PATCH"],
+        "endpoint": "imports.update_item_metadata_route",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/imports/<import_id>/retry",
         "methods": [
           "POST"

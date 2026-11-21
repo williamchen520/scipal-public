@@ -63,12 +63,13 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(len(failed), 1)
         self.assertEqual(finalize.call_args.kwargs["failed"], 1)
 
-    def test_quality_reject_is_quarantined(self) -> None:
+    def test_quality_reject_needs_review(self) -> None:
         with mock.patch.object(orchestrator.session, "get_import", return_value=self._payload()), mock.patch.object(
             orchestrator.session, "set_item_status"
-        ) as set_status, mock.patch.object(orchestrator.session, "finalize_session"):
+        ) as set_status, mock.patch.object(orchestrator.session, "finalize_session") as finalize:
             orchestrator.process_import("imp_1", paper_adapter=_QualityFail())
-        self.assertTrue(any(call.args[2] == "quarantined" for call in set_status.call_args_list))
+        self.assertTrue(any(call.args[2] == "needs_review" for call in set_status.call_args_list))
+        self.assertEqual(finalize.call_args.kwargs["status"], "review")
 
     def test_no_adapter_stays_routed(self) -> None:
         with mock.patch.object(orchestrator.session, "get_import", return_value=self._payload()), mock.patch.object(

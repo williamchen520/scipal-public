@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 316,
+  "count": 317,
   "routes": [
     {
       "rule": "/",
@@ -588,6 +588,12 @@
       "rule": "/api/imports/<import_id>/items",
       "method": "GET",
       "endpoint": "imports.get_items",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/imports/<import_id>/items/<item_id>/metadata",
+      "method": "PATCH",
+      "endpoint": "imports.update_item_metadata_route",
       "blueprint": "imports"
     },
     {

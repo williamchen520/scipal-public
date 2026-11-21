@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 304,
+  "endpoint_count": 305,
   "endpoints": [
     {
       "methods": [
@@ -2048,6 +2048,13 @@
         "GET"
       ],
       "rule": "/api/imports/<import_id>/items",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "PATCH"
+      ],
+      "rule": "/api/imports/<import_id>/items/<item_id>/metadata",
       "status": "implemented"
     },
     {

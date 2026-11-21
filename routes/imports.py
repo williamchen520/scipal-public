@@ -130,6 +130,26 @@ def build_imports_blueprint() -> Blueprint:
             return jsonify({"error": "import not found"}), 404
         return jsonify({"import_id": import_id, "items": result["items"]})
 
+    @bp.patch("/api/imports/<import_id>/items/<item_id>/metadata")
+    def update_item_metadata_route(import_id: str, item_id: str):
+        if not _allowed():
+            return jsonify({"error": "login required"}), 401
+        payload = request.get_json(silent=True) or {}
+        try:
+            current = import_session.get_import(import_id)
+            if current.get("tenant_id") != _tenant():
+                return jsonify({"error": "import not found"}), 404
+            result = import_session.update_item_metadata(
+                import_id,
+                item_id,
+                payload,
+                actor=str(session.get("user_id") or ""),
+            )
+        except import_session.ImportSessionError as exc:
+            status = 404 if "not found" in str(exc) else 400
+            return jsonify({"error": str(exc)}), status
+        return jsonify(result)
+
     @bp.post("/api/imports/<import_id>/retry")
     def retry_import(import_id: str):
         if not _allowed():

@@ -22,9 +22,10 @@ def process_import(
     payload = session.get_import(import_id)
     processed = 0
     failed = 0
+    review = 0
     for item in payload["items"]:
         status = item["status"]
-        if status in {"draft", "indexed", "failed", "quarantined"}:
+        if status in {"draft", "indexed", "failed", "quarantined", "needs_review"}:
             continue
         routed = route(item["source_kind"])
         if routed.lane == "quarantine":
@@ -45,10 +46,18 @@ def process_import(
             session.set_item_status(import_id, item["item_id"], result)
             processed += 1
         except QualityRejected as exc:
-            session.set_item_status(import_id, item["item_id"], "quarantined", str(exc)[:500])
+            review += 1
+            session.set_item_status(import_id, item["item_id"], "needs_review", str(exc)[:500])
         except Exception as exc:  # noqa: BLE001
             failed += 1
             session.set_item_status(import_id, item["item_id"], "failed", str(exc)[:500])
-    final = "completed" if failed == 0 and processed else ("partial" if failed else "queued")
+    if failed:
+        final = "partial"
+    elif review:
+        final = "review"
+    elif processed:
+        final = "completed"
+    else:
+        final = "queued"
     session.finalize_session(import_id, processed=processed, failed=failed, status=final)
     return session.get_import(import_id)
