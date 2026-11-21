@@ -59,11 +59,32 @@ def parse_jats(path: Path) -> dict[str, Any]:
                 "paragraphs": paragraphs,
             }
         )
+    doi = ""
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] == "article-id" and node.get("pub-id-type") == "doi":
+            doi = _text(node)
+            break
+    year = ""
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] == "pub-date":
+            year_node = _first(node, "year")
+            if year_node is not None and _text(year_node):
+                year = _text(year_node)
+                break
+    abstract_node = _first(root, "abstract")
     return {
         "source_kind": "jats",
         "article_type": root.get("article-type") or "",
         "title": _text(_first(root, "article-title")),
         "journal": _text(_first(root, "journal-title")),
+        "doi": doi,
+        "year": year,
+        "abstract": _text(abstract_node),
+        "authors": [
+            _text(node)
+            for node in root.iter()
+            if node.tag.rsplit("}", 1)[-1] == "contrib" and _text(node)
+        ],
         "sections": sections,
     }
 

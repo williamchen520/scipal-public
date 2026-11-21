@@ -50,5 +50,17 @@ class HtmlParserTests(unittest.TestCase):
         self.assertEqual(first, second)
 
 
+class RepoLinkContextTests(unittest.TestCase):
+    def test_ncbi_footer_is_not_code_link(self) -> None:
+        from services.papers.html_parser import parse_html
+
+        html = """<html><body><section data-title="Code availability">
+        <h2>Code availability</h2><a href="https://github.com/example/repo">GitHub</a>
+        </section><footer><a href="https://github.com/ncbi">NCBI on GitHub</a></footer></body></html>"""
+        data = parse_html(html)
+        self.assertIn("https://github.com/example/repo", data["repo_links"])
+        self.assertNotIn("https://github.com/ncbi", data["repo_links"])
+
+
 if __name__ == "__main__":
     unittest.main()

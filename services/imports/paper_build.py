@@ -79,17 +79,19 @@ def build_paper(
     dsn = dsn or _dsn()
     title = str(payload.get("title") or "")
     doi = str(payload.get("doi") or "").strip()
+    year = payload.get("year") or None
     parse_engine = str(payload.get("parse_engine") or f"import-{source_kind}")
     with psycopg.connect(dsn) as conn:
         paper_id = find_existing_paper_id(conn, doi, paper_id)
         conn.execute(
             """
             INSERT INTO papers
-              (paper_id,title,doi,abstract,journal,filename,parse_engine,total_paragraphs,acquisition)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'fulltext')
+              (paper_id,title,doi,abstract,journal,year,filename,parse_engine,total_paragraphs,acquisition)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'fulltext')
             ON CONFLICT (paper_id) DO UPDATE SET
               title=EXCLUDED.title,
               abstract=EXCLUDED.abstract,
+              year=EXCLUDED.year,
               parse_engine=EXCLUDED.parse_engine,
               acquisition='fulltext',
               total_paragraphs=EXCLUDED.total_paragraphs
@@ -100,6 +102,7 @@ def build_paper(
                 str(payload.get("doi") or ""),
                 str(payload.get("abstract") or ""),
                 str(payload.get("journal") or ""),
+                year,
                 source_uri,
                 parse_engine,
                 len(rows),

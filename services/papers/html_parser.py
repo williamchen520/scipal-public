@@ -55,9 +55,23 @@ def _repo_links(soup: BeautifulSoup) -> list[str]:
     links: list[str] = []
     for anchor in soup.find_all("a", href=True):
         href = str(anchor.get("href") or "").strip()
-        if re.search(r"(github\.com|gitlab\.com|bitbucket\.org|zenodo\.org|doi\.org/10\.5281)", href, re.I):
-            if href not in links:
-                links.append(href)
+        if re.search(r"ncbi\.nlm\.nih\.gov|github\.com/ncbi(?:/|$)", href, re.I):
+            continue
+        if not re.search(r"(github\.com|gitlab\.com|bitbucket\.org|zenodo\.org|doi\.org/10\.5281)", href, re.I):
+            continue
+        section = anchor.find_parent("section")
+        heading = section.find(["h1", "h2", "h3"]) if section else None
+        context = " ".join(
+            [
+                _text(anchor.get_text(" ", strip=True)),
+                _text(heading.get_text(" ", strip=True)) if heading else "",
+                _text(section.get_text(" ", strip=True))[:500] if section else "",
+            ]
+        )
+        if not re.search(r"code|data|software|repository|source|github|gitlab|zenodo", context, re.I):
+            continue
+        if href not in links:
+            links.append(href)
     return links
 
 
