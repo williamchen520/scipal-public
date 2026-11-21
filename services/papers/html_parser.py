@@ -117,17 +117,27 @@ def parse_html(html: str | bytes, *, source_url: str = "") -> dict[str, Any]:
     publisher = detect_publisher(source_url, text)
     sections = normalize_sections(soup, publisher, sections)
 
-    abstract = ""
-    for section in sections:
-        if section["title"].lower() == "abstract":
-            abstract = " ".join(section["paragraphs"])
-            break
+    abstract = (
+        _meta(soup, "citation_abstract")
+        or _meta(soup, "dc.description")
+        or _meta(soup, "description")
+    )
+    if not abstract:
+        for section in sections:
+            if section["title"].lower() == "abstract":
+                abstract = " ".join(section["paragraphs"])
+                break
     if not abstract:
         abstract_node = soup.select_one(
-            "#Abs1-content, section[data-title='Abstract'], section.abstract, div.abstract"
+            "#Abs1-content, #abstract, section#abstract, section[data-title='Abstract'], "
+            "section.abstract, div.abstract, div#abstract"
         )
         if abstract_node:
             abstract = _text(abstract_node.get_text(" ", strip=True))
+    # Publisher footers are not abstracts; leave empty so the quality gate can
+    # mark the item needs_review instead of building a wrong paper.
+    if re.search(r"articles from .* are provided here courtesy|provided here courtesy", abstract, re.I):
+        abstract = ""
 
     figures = []
     for figure in soup.find_all("figure"):
