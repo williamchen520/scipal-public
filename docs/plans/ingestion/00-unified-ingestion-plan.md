@@ -84,6 +84,16 @@ same ImportSession state machine
 | P2.3 | Frontend import timeline | user sees each item and can retry |
 | P2.4 | Batch import / P7 tracking | batch -> item -> finding linked |
 
+### P3 — consolidation
+
+| ID | Task | Acceptance | Status |
+|---|---|---|---|
+| P3.1 | Canonical upload entry | `/api/imports/upload` is the only documented entry | DONE |
+| P3.2 | Auth + deprecation headers | 401 has `code` + `hint`; legacy entries return `Deprecation` | DONE |
+| P3.3 | Source-specific adapters | PMC HTML/JATS/PDF have separate metadata rules | TODO |
+| P3.4 | Paper library + dedupe | paper library semantics; DOI + content hash | TODO |
+| P3.5 | Frontend history + E2E | import history, validation, browser test | TODO |
+
 ## 4. Non-goals
 
 ```text

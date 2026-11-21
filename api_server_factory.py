@@ -94,7 +94,17 @@ def _install_auth_hook(app: Flask) -> None:
                 return None
         elif api_token and token == api_token:
             return None
-        return jsonify({"error": "unauthorized"}), 401
+        return jsonify(
+            {
+                "error": "unauthorized",
+                "code": "auth_required",
+                "hint": (
+                    "Use Authorization: Bearer <SCIPAL_API_TOKEN> or "
+                    "X-SCIPAL-Internal-Token: <SCIPAL_INTERNAL_TOKEN>. "
+                    "Confirm the token is configured, not expired, and allowed to import."
+                ),
+            }
+        ), 401
 
 
 def _install_static_routes(app: Flask) -> None:
