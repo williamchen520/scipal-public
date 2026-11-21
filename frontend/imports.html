@@ -58,6 +58,12 @@
     <div id="timeline" class="timeline"><p class="muted">尚未创建会话。</p></div>
     <details style="margin-top:12px"><summary class="muted">原始响应</summary><pre id="output">{}</pre></details>
   </section>
+
+  <section class="card">
+    <h3>P7 入库追踪</h3>
+    <p id="batch-status" class="muted">处理完成后显示 batch / item / finding。</p>
+    <pre id="batch-output">{}</pre>
+  </section>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -151,6 +157,26 @@ async function fixMetadata(itemId) {
   }
 }
 
+async function refreshBatch() {
+  if (!importId) return;
+  try {
+    const response = await fetch(`/api/ingest-tracking/batches/${importId}`);
+    if (response.status === 404 || response.status === 503) {
+      $('batch-status').textContent = 'P7 tracking 未启用或尚未创建 batch。';
+      $('batch-output').textContent = '{}';
+      return;
+    }
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || `HTTP ${response.status}`);
+    const items = body.items || [];
+    const findings = body.findings || [];
+    $('batch-status').textContent = `batch=${body.batch_id} status=${body.status || ''} items=${items.length} findings=${findings.length}`;
+    $('batch-output').textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    $('batch-status').textContent = `P7 batch 读取失败：${err.message}`;
+  }
+}
+
 $('upload').addEventListener('click', async () => {
   $('error').textContent = '';
   const files = $('files').files;
@@ -162,6 +188,7 @@ $('upload').addEventListener('click', async () => {
   try {
     const body = await request('/api/imports/upload', { method: 'POST', body: form });
     renderSession(body);
+    await refreshBatch();
     $('process').disabled = false;
   } catch (err) {
     $('error').textContent = err.message;
@@ -177,6 +204,7 @@ $('process').addEventListener('click', async () => {
   try {
     const body = await request(`/api/imports/${importId}/process`, { method: 'POST' });
     renderSession(body);
+    await refreshBatch();
   } catch (err) {
     $('error').textContent = err.message;
   } finally {

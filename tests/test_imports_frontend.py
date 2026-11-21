@@ -14,6 +14,8 @@ class ImportsFrontendTests(unittest.TestCase):
         self.assertIn("/metadata", html)
         self.assertIn("needs_review", html)
         self.assertIn("setTimeout(refresh, 3000)", html)
+        self.assertIn("refreshBatch", html)
+        self.assertIn("/api/ingest-tracking/batches/", html)
 
 
 if __name__ == "__main__":
