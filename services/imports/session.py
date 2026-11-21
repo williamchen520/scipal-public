@@ -190,7 +190,11 @@ def update_item_metadata(
             "error=NULL,updated_at=now() WHERE import_id=%s AND item_id=%s",
             (json.dumps(payload, ensure_ascii=False), import_id, item_id),
         )
-    return get_import(import_id)
+    result = get_import(import_id)
+    from services.imports import tracking
+
+    tracking.sync_created(result)
+    return result
 
 
 def get_import(import_id: str) -> dict[str, Any]:

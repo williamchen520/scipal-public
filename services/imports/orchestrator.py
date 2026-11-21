@@ -60,4 +60,8 @@ def process_import(
     else:
         final = "queued"
     session.finalize_session(import_id, processed=processed, failed=failed, status=final)
-    return session.get_import(import_id)
+    result = session.get_import(import_id)
+    from services.imports import tracking
+
+    tracking.sync_finished(result)
+    return result
