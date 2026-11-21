@@ -34,6 +34,19 @@ def paper_id_for(item: dict[str, Any]) -> str:
     return "paper_import_" + hashlib.sha1(key.encode()).hexdigest()[:12]
 
 
+def find_existing_paper_id(conn: Any, doi: str, fallback_id: str) -> str:
+    """Reuse an existing paper when DOI matches; never duplicate a DOI."""
+    value = (doi or "").strip()
+    if not value:
+        return fallback_id
+    row = conn.execute(
+        "SELECT paper_id FROM papers WHERE lower(doi)=lower(%s) "
+        "AND coalesce(doi,'') <> '' AND paper_id <> %s LIMIT 1",
+        (value, fallback_id),
+    ).fetchone()
+    return str(row[0]) if row else fallback_id
+
+
 def _paragraph_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for section in payload.get("sections") or []:
@@ -65,8 +78,10 @@ def build_paper(
     rows = _paragraph_rows(payload)
     dsn = dsn or _dsn()
     title = str(payload.get("title") or "")
+    doi = str(payload.get("doi") or "").strip()
     parse_engine = str(payload.get("parse_engine") or f"import-{source_kind}")
     with psycopg.connect(dsn) as conn:
+        paper_id = find_existing_paper_id(conn, doi, paper_id)
         conn.execute(
             """
             INSERT INTO papers

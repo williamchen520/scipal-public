@@ -35,8 +35,8 @@ def clean(text: str) -> str:
 
 
 def load_architecture() -> tuple[dict[str, Any], str]:
-    raw = SOURCE.read_bytes()
-    return json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest()
+    raw = SOURCE.read_bytes().replace(b"\r\n", b"\n")
+    return json.loads(raw.decode("utf-8-sig")), hashlib.sha256(raw).hexdigest()
 
 
 def build_model(arch: dict[str, Any], source_sha: str) -> dict[str, Any]:

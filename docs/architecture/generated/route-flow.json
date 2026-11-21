@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "73cea4104c653426d4ac49d989ec75b4f969c4d1944cc36723a07ca4212bc9c8"
+    "source_sha256": "98e4a8068f64438dc19304280e4ef02d41ac0e7cbad8f3464bce6cb1cbfb1c41"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -1470,6 +1470,25 @@
       "endpoint": "imports.get_items",
       "method": "GET",
       "rule": "/api/imports/<import_id>/items",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.update_item_metadata_route",
+      "method": "PATCH",
+      "rule": "/api/imports/<import_id>/items/<item_id>/metadata",
       "service_modules": [
         "services.imports.code_lane",
         "services.imports.orchestrator",
@@ -6071,13 +6090,13 @@
   ],
   "stats": {
     "by_confidence": {
-      "direct-import": 122,
+      "direct-import": 123,
       "direct-import+sql-literal": 170,
       "route-only": 24
     },
-    "mapped_to_module": 301,
-    "routes": 316,
-    "with_service": 292,
+    "mapped_to_module": 302,
+    "routes": 317,
+    "with_service": 293,
     "with_table": 170
   }
 }
