@@ -34,6 +34,7 @@ class JatsMetadataTests(unittest.TestCase):
         self.assertEqual(data["year"], "2025")
         self.assertIn("sufficiently long abstract", data["abstract"])
         self.assertEqual(data["title"], "JATS metadata test")
+        self.assertEqual(len(data["content_hash"]), 64)
 
 
 if __name__ == "__main__":

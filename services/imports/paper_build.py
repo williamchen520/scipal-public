@@ -34,17 +34,40 @@ def paper_id_for(item: dict[str, Any]) -> str:
     return "paper_import_" + hashlib.sha1(key.encode()).hexdigest()[:12]
 
 
-def find_existing_paper_id(conn: Any, doi: str, fallback_id: str) -> str:
-    """Reuse an existing paper when DOI matches; never duplicate a DOI."""
+def find_existing_paper_id(
+    conn: Any,
+    doi: str,
+    fallback_id: str,
+    *,
+    content_hash: str = "",
+    source_kind: str = "",
+    source_uri: str = "",
+) -> str:
+    """Reuse by DOI, then content hash, then source URI; never duplicate."""
     value = (doi or "").strip()
-    if not value:
-        return fallback_id
-    row = conn.execute(
-        "SELECT paper_id FROM papers WHERE lower(doi)=lower(%s) "
-        "AND coalesce(doi,'') <> '' AND paper_id <> %s LIMIT 1",
-        (value, fallback_id),
-    ).fetchone()
-    return str(row[0]) if row else fallback_id
+    if value:
+        row = conn.execute(
+            "SELECT paper_id FROM papers WHERE lower(doi)=lower(%s) "
+            "AND coalesce(doi,'') <> '' AND paper_id <> %s LIMIT 1",
+            (value, fallback_id),
+        ).fetchone()
+        if row:
+            return str(row[0])
+    if content_hash:
+        row = conn.execute(
+            "SELECT paper_id FROM paper_sources WHERE metadata->>'content_hash'=%s LIMIT 1",
+            (content_hash,),
+        ).fetchone()
+        if row:
+            return str(row[0])
+    if source_uri:
+        row = conn.execute(
+            "SELECT paper_id FROM paper_sources WHERE source_kind=%s AND source_uri=%s LIMIT 1",
+            (source_kind, source_uri),
+        ).fetchone()
+        if row:
+            return str(row[0])
+    return fallback_id
 
 
 def _paragraph_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -80,9 +103,17 @@ def build_paper(
     title = str(payload.get("title") or "")
     doi = str(payload.get("doi") or "").strip()
     year = payload.get("year") or None
+    content_hash = str(payload.get("content_hash") or "")
     parse_engine = str(payload.get("parse_engine") or f"import-{source_kind}")
     with psycopg.connect(dsn) as conn:
-        paper_id = find_existing_paper_id(conn, doi, paper_id)
+        paper_id = find_existing_paper_id(
+            conn,
+            doi,
+            paper_id,
+            content_hash=content_hash,
+            source_kind=source_kind,
+            source_uri=source_uri,
+        )
         conn.execute(
             """
             INSERT INTO papers
@@ -90,8 +121,11 @@ def build_paper(
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'fulltext')
             ON CONFLICT (paper_id) DO UPDATE SET
               title=EXCLUDED.title,
+              doi=EXCLUDED.doi,
               abstract=EXCLUDED.abstract,
+              journal=EXCLUDED.journal,
               year=EXCLUDED.year,
+              filename=EXCLUDED.filename,
               parse_engine=EXCLUDED.parse_engine,
               acquisition='fulltext',
               total_paragraphs=EXCLUDED.total_paragraphs
@@ -124,7 +158,7 @@ def build_paper(
                 source_kind,
                 source_uri,
                 "import",
-                json.dumps({"imported": True}, ensure_ascii=False),
+                json.dumps({"imported": True, "content_hash": content_hash}, ensure_ascii=False),
             ),
         )
         conn.execute("DELETE FROM sentences WHERE paper_id=%s", (paper_id,))
