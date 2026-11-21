@@ -1,0 +1,73 @@
+"""Boundary tracing for codegraph runtime evidence.
+
+Writes JSONL only. It never writes the SciPal PostgreSQL database and never
+creates a SQLite database.
+
+Environment:
+  SCIPAL_CODEGRAPH_TRACE=/path/runtime.jsonl
+"""
+from __future__ import annotations
+
+import json
+import os
+import threading
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+_LOCK = threading.Lock()
+
+
+def trace_path() -> Path:
+    raw = os.environ.get("SCIPAL_CODEGRAPH_TRACE", "").strip()
+    if raw:
+        return Path(raw).expanduser()
+    return Path(__file__).resolve().parents[2] / "logs" / "codegraph" / "runtime.jsonl"
+
+
+def emit(event: dict[str, Any]) -> None:
+    path = trace_path()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        line = json.dumps(event, ensure_ascii=False, separators=(",", ":"))
+        with _LOCK, path.open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(line + "\n")
+    except Exception:
+        # Tracing must never break the request.
+        pass
+
+
+def register_tracing(app) -> None:
+    from flask import g, request
+
+    @app.before_request
+    def _trace_start():
+        if not os.environ.get("SCIPAL_CODEGRAPH_TRACE", "").strip():
+            return None
+        g.codegraph_trace_id = request.headers.get("X-Trace-Id") or uuid.uuid4().hex
+        g.codegraph_start = time.perf_counter()
+        return None
+
+    @app.after_request
+    def _trace_end(response):
+        if not os.environ.get("SCIPAL_CODEGRAPH_TRACE", "").strip():
+            return response
+        start = getattr(g, "codegraph_start", None)
+        trace_id = getattr(g, "codegraph_trace_id", "")
+        if start is None:
+            return response
+        emit(
+            {
+                "ts": datetime.now(timezone.utc).isoformat(),
+                "kind": "route",
+                "trace_id": trace_id,
+                "route": str(request.url_rule.rule) if request.url_rule else request.path,
+                "endpoint": request.endpoint or "",
+                "method": request.method,
+                "status": response.status_code,
+                "duration_ms": round((time.perf_counter() - start) * 1000, 3),
+            }
+        )
+        return response

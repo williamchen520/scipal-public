@@ -20,8 +20,10 @@ import json
 import os
 import urllib.error
 import urllib.parse
+import time
 import urllib.request
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -135,6 +137,7 @@ def _upload(path: str, files: list[Path], fields: dict[str, str]) -> str:
     if internal_token:
         headers["X-SCIPAL-Internal-Token"] = internal_token
     request = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    started = time.perf_counter()
     try:
         with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_SECONDS) as response:
             status, raw = response.status, response.read().decode("utf-8", errors="replace")
@@ -144,6 +147,7 @@ def _upload(path: str, files: list[Path], fields: dict[str, str]) -> str:
         raise _not_running_error(str(exc.reason)) from None
     except (TimeoutError, OSError) as exc:
         raise ToolError(f"SciPal upload timeout/network error: {url} ({exc})") from None
+    _emit_tool_trace(path, status, started)
     try:
         parsed: Any = json.loads(raw) if raw else None
     except json.JSONDecodeError:
@@ -158,6 +162,30 @@ def _upload(path: str, files: list[Path], fields: dict[str, str]) -> str:
     return json.dumps({"ok": True, "status": status, "data": parsed}, ensure_ascii=False, indent=2)
 
 
+def _emit_tool_trace(path: str, status: int, started: float) -> None:
+    target = os.environ.get("SCIPAL_CODEGRAPH_TRACE", "").strip()
+    if not target:
+        return
+    try:
+        from pathlib import Path
+
+        record = {
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "kind": "tool",
+            "trace_id": uuid.uuid4().hex,
+            "route": path.split("?", 1)[0],
+            "tool": path.split("?", 1)[0].strip("/").replace("/", "."),
+            "status": status,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 3),
+        }
+        file = Path(target).expanduser()
+        file.parent.mkdir(parents=True, exist_ok=True)
+        with file.open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+    except Exception:
+        pass
+
+
 def _call(method: str, path: str, payload: dict[str, Any] | None = None) -> str:
     """转发一次调用，统一包装成 JSON 文本。
 
@@ -166,7 +194,9 @@ def _call(method: str, path: str, payload: dict[str, Any] | None = None) -> str:
     - 5xx      → ToolError（服务端故障，is_error=True）
     - 连不上   → ToolError（明确提示 Flask 未启动）
     """
+    started = time.perf_counter()
     status, body = _http_raw(method, path, payload)
+    _emit_tool_trace(path, status, started)
     try:
         parsed: Any = json.loads(body) if body else None
     except json.JSONDecodeError:
