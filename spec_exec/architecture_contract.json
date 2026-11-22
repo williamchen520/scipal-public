@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 305,
+  "endpoint_count": 308,
   "endpoints": [
     {
       "methods": [
@@ -2160,6 +2160,27 @@
         "GET"
       ],
       "rule": "/api/papers/<paper_id>/citations",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/agent-tasks",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/agent-tasks/<task_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/agent-tasks/<task_id>/cancel",
       "status": "implemented"
     }
   ]

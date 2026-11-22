@@ -367,6 +367,15 @@
           "/api/guard/check",
           "/api/guard/term/<term>"
         ]
+      },
+      {
+        "name": "agent_tasks",
+        "prefix": "/api/agent-tasks",
+        "routes": [
+          "/api/agent-tasks",
+          "/api/agent-tasks/<task_id>",
+          "/api/agent-tasks/<task_id>/cancel"
+        ]
       }
     ],
     "endpoints": [
@@ -717,73 +726,97 @@
       },
       {
         "rule": "/api/audit/ledgers",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.ledger_list",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.ledger_detail",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/chain",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.ledger_chain",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/rewrite",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.ledger_rewrite",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/revisions",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.ledger_revision",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/actions",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.ledger_actions",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/actions",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.ledger_action",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/errors",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.error_list",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/errors",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.error_create",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/errors/<error_id>/transition",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.error_transition",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/queue",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "audit_queue.audit_queue",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/queue/<queue_id>",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "audit_queue.audit_mark",
         "status": "implemented"
       },
@@ -2456,19 +2489,25 @@
       },
       {
         "rule": "/api/code/libraries/<library_id>/executions",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "code_libraries.execution_create",
         "status": "implemented"
       },
       {
         "rule": "/api/code/libraries/<library_id>/executions/stats",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "code_libraries.execution_stats",
         "status": "implemented"
       },
       {
         "rule": "/api/code/libraries/<library_id>/executions",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "code_libraries.execution_list",
         "status": "implemented"
       },
@@ -3018,7 +3057,9 @@
       },
       {
         "rule": "/api/imports/<import_id>/items/<item_id>/metadata",
-        "methods": ["PATCH"],
+        "methods": [
+          "PATCH"
+        ],
         "endpoint": "imports.update_item_metadata_route",
         "status": "implemented"
       },
@@ -3141,6 +3182,36 @@
         ],
         "endpoint": "papers_actions.get_paper_citations",
         "status": "implemented"
+      },
+      {
+        "rule": "/api/agent-tasks",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "agent_tasks.create",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/agent-tasks/<task_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "agent_tasks.detail",
+        "status": "implemented",
+        "parameters": [
+          "task_id"
+        ]
+      },
+      {
+        "rule": "/api/agent-tasks/<task_id>/cancel",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "agent_tasks.cancel",
+        "status": "implemented",
+        "parameters": [
+          "task_id"
+        ]
       }
     ]
   },
