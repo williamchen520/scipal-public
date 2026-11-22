@@ -47,7 +47,7 @@ NOT INTERNALIZED — DEFER
 | S3 | Arbitration Ticket | P1 | DONE (minimal) | S2 |
 | S4 | Evidence Aggregator | P1 | DONE (minimal) | S3 |
 | S5 | Dataset Versioning | P2 | DONE (read-only catalog) | S1, S3 |
-| S6 | Access & Audit expansion | P2 | TODO | S3 |
+| S6 | Access & Audit expansion | P2 | DONE (read-only ledger) | S3 |
 | S7 | Hypothesis Manager | P3 | DEFERRED | S3, S4 |
 | S8 | Ontology Aligner | P3 | DEFERRED | S2 |
 | S9 | DSH-SciPal scheduler | BLOCKED | BLOCKED | S1–S8 gates |
@@ -187,6 +187,8 @@ old snapshot can be selected for reproduction
 ```
 
 ### S6 — Access & Audit expansion
+
+Status: DONE (read-only ledger). Aggregates claim events, adjudications, review events, import sessions, audit events; roles are attached from memberships. Role enforcement is deferred.
 
 Owner: security / audit.
 
