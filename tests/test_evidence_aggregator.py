@@ -22,6 +22,17 @@ class AggregatorTests(unittest.TestCase):
         self.assertEqual(result["snapshots"], ["snap1"])
         self.assertTrue(result["snapshot_known"])
 
+    def test_ticket_rejection_excludes_claim(self) -> None:
+        rows = [
+            {"claim_id": "c1", "relation": "supports", "strength": 1.0, "paper_id": "p1", "journal": "J1"},
+            {"claim_id": "c2", "relation": "supports", "strength": 1.0, "paper_id": "p2", "journal": "J2"},
+        ]
+        result = aggregate(rows, ticket_states={"c1": "rejected_rerun", "c2": "accepted_main"})
+        self.assertEqual(result["count"], 1)
+        self.assertEqual(result["ticket_excluded_count"], 1)
+        self.assertEqual(result["claims"][0]["claim_id"], "c2")
+        self.assertEqual(result["claims"][0]["ticket_state"], "accepted_main")
+
     def test_excluded_claims_are_not_counted(self) -> None:
         rows = [
             {"claim_id": "c1", "relation": "supports", "strength": 1.0, "paper_id": "p1", "journal": "J1"},

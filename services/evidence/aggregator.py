@@ -9,6 +9,15 @@ from services.db.pg_pool import core_connection
 SUPPORT = {"supports", "support", "supported"}
 OPPOSE = {"opposes", "oppose", "refutes", "refuted", "contradicts"}
 NEUTRAL = {"neutral", "mixed", "unclear"}
+TICKET_STATES = {
+    "open": "pending",
+    "reviewing": "reviewing",
+    "accept_main": "accepted_main",
+    "accept_side": "accepted_side",
+    "reject_rerun": "rejected_rerun",
+    "disputed": "disputed",
+}
+TICKET_EXCLUDED = {"rejected_rerun", "disputed"}
 
 
 def relation_bucket(value: str) -> str:
@@ -22,12 +31,21 @@ def relation_bucket(value: str) -> str:
     return "unknown"
 
 
-def aggregate(rows: list[dict[str, Any]], excluded_claims: set[str] | None = None) -> dict[str, Any]:
+def aggregate(
+    rows: list[dict[str, Any]],
+    excluded_claims: set[str] | None = None,
+    ticket_states: dict[str, str] | None = None,
+) -> dict[str, Any]:
     excluded_claims = excluded_claims or set()
+    ticket_states = ticket_states or {}
+    ticket_excluded = {
+        claim_id for claim_id, state in ticket_states.items() if state in TICKET_EXCLUDED
+    }
+    effective_excluded = excluded_claims | ticket_excluded
     claims: dict[str, dict[str, Any]] = {}
     for row in rows:
         claim_id = str(row.get("claim_id") or "")
-        if not claim_id or claim_id in excluded_claims:
+        if not claim_id or claim_id in effective_excluded:
             continue
         item = claims.setdefault(
             claim_id,
@@ -73,6 +91,7 @@ def aggregate(rows: list[dict[str, Any]], excluded_claims: set[str] | None = Non
                 "journals": dict(item["journals"].most_common(10)),
                 "snapshots": sorted(item["snapshots"]),
                 "snapshot_known": bool(item["snapshots"]),
+                "ticket_state": ticket_states.get(item["claim_id"], "none"),
                 "evidence_level": "not_available",
             }
         )
@@ -81,6 +100,8 @@ def aggregate(rows: list[dict[str, Any]], excluded_claims: set[str] | None = Non
         "count": len(result),
         "excluded_claims": sorted(excluded_claims),
         "excluded_count": len(excluded_claims),
+        "ticket_excluded_claims": sorted(ticket_excluded),
+        "ticket_excluded_count": len(ticket_excluded),
     }
 
 
@@ -97,6 +118,20 @@ def summarize_claims() -> dict[str, Any]:
             """
         ).fetchall()
         excluded = {str(row["claim_id"]) for row in excluded_rows}
+        ticket_rows = pg.execute(
+            """
+            SELECT claim_id, action FROM (
+              SELECT claim_id, action,
+                     row_number() OVER (PARTITION BY claim_id ORDER BY created_at DESC, event_id DESC) AS rn
+              FROM claim_card_events
+              WHERE action LIKE 'ticket:%'
+            ) latest WHERE rn=1
+            """
+        ).fetchall()
+        ticket_states = {
+            str(row["claim_id"]): TICKET_STATES.get(str(row["action"]).split(":", 1)[1], "none")
+            for row in ticket_rows
+        }
         rows = [
             dict(row)
             for row in pg.execute(
@@ -105,4 +140,4 @@ def summarize_claims() -> dict[str, Any]:
                 "ORDER BY e.claim_id"
             ).fetchall()
         ]
-    return aggregate(rows, excluded)
+    return aggregate(rows, excluded, ticket_states)
