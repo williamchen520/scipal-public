@@ -65,11 +65,13 @@ def add_evidence(evidence: dict, event: dict) -> None:
             pg.execute(
                 "INSERT INTO claim_card_evidence "
                 "(evidence_id, claim_id, paper_id, node_type, node_id, relation, strength, quote, "
-                "rationale, source_type, created_at) "
+                "rationale, source_type, corpus_snapshot_id, created_at) "
                 "VALUES (%(evidence_id)s, %(claim_id)s, %(paper_id)s, %(node_type)s, %(node_id)s, "
-                "%(relation)s, %(strength)s, %(quote)s, %(rationale)s, %(source_type)s, %(created_at)s) "
+                "%(relation)s, %(strength)s, %(quote)s, %(rationale)s, %(source_type)s, "
+                "%(corpus_snapshot_id)s, %(created_at)s) "
                 "ON CONFLICT (evidence_id) DO UPDATE SET "
-                "strength=EXCLUDED.strength, quote=EXCLUDED.quote, rationale=EXCLUDED.rationale",
+                "strength=EXCLUDED.strength, quote=EXCLUDED.quote, rationale=EXCLUDED.rationale, "
+                "corpus_snapshot_id=COALESCE(EXCLUDED.corpus_snapshot_id, claim_card_evidence.corpus_snapshot_id)",
                 evidence,
             )
             pg.execute(

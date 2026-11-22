@@ -22,11 +22,12 @@ def relation_bucket(value: str) -> str:
     return "unknown"
 
 
-def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def aggregate(rows: list[dict[str, Any]], excluded_claims: set[str] | None = None) -> dict[str, Any]:
+    excluded_claims = excluded_claims or set()
     claims: dict[str, dict[str, Any]] = {}
     for row in rows:
         claim_id = str(row.get("claim_id") or "")
-        if not claim_id:
+        if not claim_id or claim_id in excluded_claims:
             continue
         item = claims.setdefault(
             claim_id,
@@ -40,6 +41,7 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "strength_n": 0,
                 "journals": Counter(),
                 "papers": set(),
+                "snapshots": set(),
             },
         )
         item[relation_bucket(str(row.get("relation") or ""))] += 1
@@ -53,6 +55,9 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         paper = str(row.get("paper_id") or "").strip()
         if paper:
             item["papers"].add(paper)
+        snapshot = str(row.get("corpus_snapshot_id") or "").strip()
+        if snapshot:
+            item["snapshots"].add(snapshot)
     result = []
     for item in claims.values():
         result.append(
@@ -66,20 +71,38 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "papers": len(item["papers"]),
                 "mean_strength": round(item["strength_sum"] / item["strength_n"], 3) if item["strength_n"] else None,
                 "journals": dict(item["journals"].most_common(10)),
+                "snapshots": sorted(item["snapshots"]),
+                "snapshot_known": bool(item["snapshots"]),
                 "evidence_level": "not_available",
             }
         )
-    return {"claims": sorted(result, key=lambda x: x["claim_id"]), "count": len(result)}
+    return {
+        "claims": sorted(result, key=lambda x: x["claim_id"]),
+        "count": len(result),
+        "excluded_claims": sorted(excluded_claims),
+        "excluded_count": len(excluded_claims),
+    }
 
 
 def summarize_claims() -> dict[str, Any]:
     with core_connection() as pg:
+        excluded_rows = pg.execute(
+            """
+            SELECT claim_id FROM (
+              SELECT claim_id, action,
+                     row_number() OVER (PARTITION BY claim_id ORDER BY created_at DESC, event_id DESC) AS rn
+              FROM claim_card_events
+              WHERE action IN ('anchor_stale','anchor_repaired')
+            ) latest WHERE rn=1 AND action='anchor_stale'
+            """
+        ).fetchall()
+        excluded = {str(row["claim_id"]) for row in excluded_rows}
         rows = [
             dict(row)
             for row in pg.execute(
-                "SELECT e.claim_id,e.relation,e.strength,e.paper_id,p.journal "
+                "SELECT e.claim_id,e.relation,e.strength,e.paper_id,e.corpus_snapshot_id,p.journal "
                 "FROM claim_card_evidence e LEFT JOIN papers p ON p.paper_id=e.paper_id "
                 "ORDER BY e.claim_id"
             ).fetchall()
         ]
-    return aggregate(rows)
+    return aggregate(rows, excluded)

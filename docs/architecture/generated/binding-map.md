@@ -6,10 +6,10 @@
 ## Snapshot
 
 ```text
-bindings:          551
+bindings:          552
 unresolved target: 168
 unresolved dynamic: 9
-source SHA-256:    14d5e27a12311712bcf9cf381f9bcef1e1347263a9b2495a2c6d8e607dea58de
+source SHA-256:    b5f4e8b78183d655f760393dac750e1ef4cce6fd44a72ed8d08e70d90531946a
 ```
 
 ## By kind
@@ -18,7 +18,7 @@ source SHA-256:    14d5e27a12311712bcf9cf381f9bcef1e1347263a9b2495a2c6d8e607dea5
 decorator: 94
 dynamic_getattr: 51
 dynamic_import: 3
-env: 383
+env: 384
 registry: 20
 ```
 
@@ -76,10 +76,10 @@ registry: 20
 | decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_modules` | `mcp_server\paper_server.py:212` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_data_flow` | `mcp_server\paper_server.py:217` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_replication_plan` | `mcp_server\paper_server.py:227` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_create` | `mcp_server\scheduler_server.py:46` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_get` | `mcp_server\scheduler_server.py:66` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_cancel` | `mcp_server\scheduler_server.py:71` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_decide` | `mcp_server\scheduler_server.py:76` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_create` | `mcp_server\scheduler_server.py:61` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_get` | `mcp_server\scheduler_server.py:81` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_cancel` | `mcp_server\scheduler_server.py:86` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_decide` | `mcp_server\scheduler_server.py:91` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `health` | `mcp_server\scipal_server.py:163` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `search_papers` | `mcp_server\scipal_server.py:175` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `get_paper` | `mcp_server\scipal_server.py:185` | heuristic |
@@ -106,7 +106,7 @@ registry: 20
 | decorator | `mcp.tool` | `mcp_server.search_server` | `watch_latest` | `mcp_server\search_server.py:413` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_project_create` | `mcp_server\search_server.py:419` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_screen` | `mcp_server\search_server.py:428` | heuristic |
-| … | 471 more | | | | |
+| … | 472 more | | | | |
 
 ## Unresolved dynamic dispatch
 

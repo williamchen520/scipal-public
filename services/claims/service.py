@@ -82,11 +82,12 @@ def create_claim(conn=None, data: Optional[Dict[str, Any]] = None, actor: str = 
     return claim_id
 
 
-def add_evidence(conn=None, claim_id: str = "", sentence_id: str = "", relation: str = "supports", rationale: str = "", strength: float = 0.5) -> Dict[str, Any]:
+def add_evidence(conn=None, claim_id: str = "", sentence_id: str = "", relation: str = "supports", rationale: str = "", strength: float = 0.5, corpus_snapshot_id: str = "") -> Dict[str, Any]:
     from services.claims import pg_write
 
     return pg_write.add_evidence(
-        claim_id, sentence_id, relation, rationale=rationale, strength=strength
+        claim_id, sentence_id, relation, rationale=rationale, strength=strength,
+        corpus_snapshot_id=corpus_snapshot_id,
     )
 
 
