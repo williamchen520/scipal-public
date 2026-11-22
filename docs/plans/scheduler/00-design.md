@@ -383,7 +383,17 @@ auth: X-SCIPAL-Internal-Token (or legacy X-Scipal-Token)
 Namespace changed from `/api/tasks` to `/api/agent-tasks` because the existing
 `GET /api/tasks/<task_id>` route is owned by the legacy task manager.
 
-## 21. Review gate
+## 21. Phase 2 implementation status
+
+```text
+single worker: services/scheduler/worker.py
+claim: FOR UPDATE SKIP LOCKED
+lease: 60s, heartbeat 20s
+max attempts: 3
+task type: paper_analysis (metadata_only)
+```
+
+## 22. Review gate
 
 Do not implement until:
 
