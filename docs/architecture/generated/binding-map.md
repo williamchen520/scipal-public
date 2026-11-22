@@ -6,15 +6,18 @@
 ## Snapshot
 
 ```text
-bindings:          488
-unresolved target: 110
-source SHA-256:    b060d664830ebd4b95bf1ccd2028cff5c13a184721e0702194f1276f4f7a4845
+bindings:          542
+unresolved target: 164
+unresolved dynamic: 9
+source SHA-256:    ed7b0803b6631188793c491bf9a01e32593bea282431580e799870dca575abd3
 ```
 
 ## By kind
 
 ```text
 decorator: 90
+dynamic_getattr: 51
+dynamic_import: 3
 env: 378
 registry: 20
 ```
@@ -103,7 +106,21 @@ registry: 20
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_evidence` | `mcp_server\search_server.py:442` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_evidence_csv` | `mcp_server\search_server.py:447` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_extract_pico` | `mcp_server\search_server.py:452` | heuristic |
-| … | 408 more | | | | |
+| … | 462 more | | | | |
+
+## Unresolved dynamic dispatch
+
+| name | source | file:line | reason |
+|---|---|---|---|
+| `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:47` | non-literal attribute name |
+| `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:162` | non-literal attribute name |
+| `getattr` | `build_db.test_image_export` | `build_db\test_image_export.py:34` | non-literal attribute name |
+| `getattr` | `plugins.sdk` | `plugins\sdk.py:67` | non-literal attribute name |
+| `import_module` | `plugins.sdk` | `plugins\sdk.py:66` | non-literal module argument |
+| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:77` | non-literal attribute name |
+| `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
+| `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |
+| `getattr` | `services.review.section_prompts` | `services\review\section_prompts.py:101` | non-literal attribute name |
 
 ## Limits
 

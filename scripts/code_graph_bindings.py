@@ -16,6 +16,7 @@ import ast
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -111,6 +112,78 @@ def scan_source(module: str, path: Path, modules: set[str]) -> list[dict[str, An
                             "confidence": "heuristic",
                         }
                     )
+            if name in {"import_module", "__import__"} and node.args:
+                target = _literal(node.args[0])
+                if target:
+                    rows.append(
+                        {
+                            "kind": "dynamic_import",
+                            "name": name,
+                            "source_module": module,
+                            "target_symbol": target,
+                            "target_module": _target_module(target, modules),
+                            "file": _rel(path),
+                            "line": getattr(node, "lineno", 0),
+                            "confidence": "exact",
+                        }
+                    )
+                else:
+                    rows.append(
+                        {
+                            "kind": "unresolved_dynamic",
+                            "name": name,
+                            "source_module": module,
+                            "target_symbol": "",
+                            "target_module": "",
+                            "file": _rel(path),
+                            "line": getattr(node, "lineno", 0),
+                            "confidence": "unresolved",
+                            "reason": "non-literal module argument",
+                        }
+                    )
+            if name == "getattr" and len(node.args) >= 2:
+                target = _literal(node.args[1])
+                if target:
+                    rows.append(
+                        {
+                            "kind": "dynamic_getattr",
+                            "name": target,
+                            "source_module": module,
+                            "target_symbol": target,
+                            "target_module": _target_module(target, modules),
+                            "file": _rel(path),
+                            "line": getattr(node, "lineno", 0),
+                            "confidence": "heuristic",
+                        }
+                    )
+                else:
+                    rows.append(
+                        {
+                            "kind": "unresolved_dynamic",
+                            "name": "getattr",
+                            "source_module": module,
+                            "target_symbol": "",
+                            "target_module": "",
+                            "file": _rel(path),
+                            "line": getattr(node, "lineno", 0),
+                            "confidence": "unresolved",
+                            "reason": "non-literal attribute name",
+                        }
+                    )
+            if name == "entry_points":
+                rows.append(
+                    {
+                        "kind": "unresolved_dynamic",
+                        "name": "entry_points",
+                        "source_module": module,
+                        "target_symbol": "",
+                        "target_module": "",
+                        "file": _rel(path),
+                        "line": getattr(node, "lineno", 0),
+                        "confidence": "unresolved",
+                        "reason": "runtime entry-point discovery",
+                    }
+                )
             if name in {"get", "getenv"} and node.args:
                 env_name = _literal(node.args[0])
                 if env_name.startswith("SCIPAL_"):
@@ -213,15 +286,25 @@ def build_bindings(modules: dict[str, Path]) -> dict[str, Any]:
     module_set = set(modules)
     rows = []
     discovered = dict(modules)
-    for root_name in BINDING_ROOTS:
-        root = ROOT / root_name
-        if not root.exists():
+    result = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", *BINDING_ROOTS],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    paths = [ROOT / line.strip() for line in result.stdout.splitlines() if line.strip().endswith(".py")]
+    if result.returncode != 0:
+        paths = []
+        for root_name in BINDING_ROOTS:
+            root = ROOT / root_name
+            if root.exists():
+                paths.extend(root.rglob("*.py"))
+    for path in sorted(set(paths)):
+        if "__pycache__" in path.parts or not path.exists():
             continue
-        for path in sorted(root.rglob("*.py")):
-            if "__pycache__" in path.parts:
-                continue
-            discovered.setdefault(_module_for(path), path)
-            module_set.add(_module_for(path))
+        discovered.setdefault(_module_for(path), path)
+        module_set.add(_module_for(path))
     for module, path in sorted(discovered.items()):
         rows.extend(scan_source(module, path, module_set))
     pyproject = ROOT / "pyproject.toml"
@@ -234,6 +317,8 @@ def build_bindings(modules: dict[str, Path]) -> dict[str, Any]:
         key = (row["kind"], row["name"], row["source_module"], row["target_symbol"], row["file"], row["line"])
         unique[key] = row
     rows = sorted(unique.values(), key=lambda r: (r["kind"], r["source_module"], r["name"], r["file"], r["line"]))
+    unresolved = [row for row in rows if row["kind"] == "unresolved_dynamic"]
+    rows = [row for row in rows if row["kind"] != "unresolved_dynamic"]
     digest = hashlib.sha256()
     for row in rows:
         digest.update(json.dumps(row, sort_keys=True, ensure_ascii=False).encode("utf-8"))
@@ -245,10 +330,12 @@ def build_bindings(modules: dict[str, Path]) -> dict[str, Any]:
             "source_sha256": digest.hexdigest(),
         },
         "bindings": rows,
+        "unresolved_dynamic": unresolved,
         "stats": {
             "bindings": len(rows),
             "by_kind": {kind: sum(1 for row in rows if row["kind"] == kind) for kind in sorted({row["kind"] for row in rows})},
             "unresolved_target": sum(1 for row in rows if not row["target_module"] and row["target_symbol"]),
+            "unresolved_dynamic": len(unresolved),
         },
         "limits": [
             "Static declarations only; not a runtime call graph.",
