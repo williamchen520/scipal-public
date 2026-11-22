@@ -42,9 +42,9 @@ not a full function-call execution engine
 
 ```text
 DSH
-  -> POST /api/tasks
+  -> POST /api/agent-tasks
   -> GET /api/tasks/<id>
-  -> POST /api/tasks/<id>/cancel
+  -> POST /api/agent-tasks/<id>/cancel
   -> display status + evidence
 
 SciPal API
@@ -199,14 +199,14 @@ no retry for validation errors
 ## 9. API contract
 
 ```text
-POST /api/tasks
+POST /api/agent-tasks
   body: mode, type, input, idempotency_key, timeout_seconds
   201: task_id, status
 
 GET /api/tasks/<id>
   200: task contract + result/error + evidence_ids
 
-POST /api/tasks/<id>/cancel
+POST /api/agent-tasks/<id>/cancel
   200: cancelled only if queued/waiting_human/running with cooperative cancel
 ```
 
@@ -362,15 +362,28 @@ Phase 1 requires human approval because it adds:
 ```text
 new table: agent_tasks
 new routes:
-  POST /api/tasks
-  GET /api/tasks/<task_id>
-  POST /api/tasks/<task_id>/cancel
+  POST /api/agent-tasks
+  GET /api/agent-tasks/<task_id>
+  POST /api/agent-tasks/<task_id>/cancel
 ARCHITECTURE.json updates
 ```
 
 No worker, no sandbox, no HITL in Phase 1.
 
-## 20. Review gate
+## 20. Phase 1 implementation status
+
+```text
+agent_tasks table applied
+POST /api/agent-tasks
+GET  /api/agent-tasks/<task_id>
+POST /api/agent-tasks/<task_id>/cancel
+auth: X-SCIPAL-Internal-Token (or legacy X-Scipal-Token)
+```
+
+Namespace changed from `/api/tasks` to `/api/agent-tasks` because the existing
+`GET /api/tasks/<task_id>` route is owned by the legacy task manager.
+
+## 21. Review gate
 
 Do not implement until:
 
