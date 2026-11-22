@@ -374,7 +374,8 @@
         "routes": [
           "/api/agent-tasks",
           "/api/agent-tasks/<task_id>",
-          "/api/agent-tasks/<task_id>/cancel"
+          "/api/agent-tasks/<task_id>/cancel",
+          "/api/agent-tasks/<task_id>/decision"
         ]
       }
     ],
@@ -3208,6 +3209,17 @@
           "POST"
         ],
         "endpoint": "agent_tasks.cancel",
+        "status": "implemented",
+        "parameters": [
+          "task_id"
+        ]
+      },
+      {
+        "rule": "/api/agent-tasks/<task_id>/decision",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "agent_tasks.decision",
         "status": "implemented",
         "parameters": [
           "task_id"

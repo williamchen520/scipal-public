@@ -406,7 +406,23 @@ result: stdout / stderr / exit_code / status
 
 Artifact file capture is not implemented yet; only logs/result JSON are returned.
 
-## 23. Review gate
+## 23. Phase 4 implementation status
+
+```text
+waiting_human
+agent_decision.py: approve / reject / rerun / dispute
+worker honors requires_human
+approve -> queued -> worker continues
+reject -> failed
+```
+
+HTTP decision endpoint:
+
+```text
+POST /api/agent-tasks/<task_id>/decision
+```
+
+## 24. Review gate
 
 Do not implement until:
 

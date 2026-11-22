@@ -15,6 +15,7 @@ import psycopg
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
 from services.scheduler.sandbox import run_code_rag
+from services.scheduler.hitl import request_human
 
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 60
@@ -140,6 +141,14 @@ def run_once(worker: str) -> dict[str, Any] | None:
     try:
         task_type = str(task.get("type"))
         payload = dict(task.get("input_json") or {})
+        result_meta = task.get("result_json") or {}
+        approved = (
+            isinstance(result_meta, dict)
+            and (result_meta.get("last_human_decision") or {}).get("decision") == "approve"
+        )
+        if payload.get("requires_human") and not approved:
+            request_human(task_id, worker, str(payload.get("human_reason") or "human review required"))
+            return {"task_id": task_id, "status": "waiting_human"}
         if task_type == "paper_analysis":
             result = execute_paper_analysis(payload)
         elif task_type == "code_rag":
