@@ -318,3 +318,5 @@
 | 独立重建库：COPY 级 XML 导入 | --- | [重建库-COPY导入.md](../重建库-COPY导入.md) |
 | 零技术债：剩余 49 个 SQLite connect 分类 | --- | [零技术债-剩余49分类.md](../零技术债-剩余49分类.md) |
 | 项目简介（可直接复制） | 备用版本： | [项目简介.md](../项目简介.md) |
+
+- [Subsystem Boundaries](SUBSYSTEM-BOUNDARIES.md) — draft ownership and forbidden dependencies
