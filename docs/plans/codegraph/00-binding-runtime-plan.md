@@ -83,6 +83,10 @@ entry_points
 
 Resolve when possible; otherwise mark `unresolved_dynamic`.
 
+## Rebuild reminder
+
+`.githooks/pre-commit` and `.githooks/post-merge` call `scripts/remind_code_graph.py` when core modules/tracing change. Advisory only; CI still runs `export_code_graph.py --check`.
+
 ## Query targets
 
 ```text

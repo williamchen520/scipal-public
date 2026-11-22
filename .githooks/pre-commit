@@ -88,6 +88,10 @@ if [ -n "$changed" ]; then
     fi
 fi
 
+if command -v python >/dev/null 2>&1; then
+    python scripts/remind_code_graph.py --staged || true
+fi
+
 exit 0
 
 
