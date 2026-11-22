@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 308,
+  "endpoint_count": 309,
   "endpoints": [
     {
       "methods": [
@@ -2181,6 +2181,13 @@
         "POST"
       ],
       "rule": "/api/agent-tasks/<task_id>/cancel",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/agent-tasks/<task_id>/decision",
       "status": "implemented"
     }
   ]

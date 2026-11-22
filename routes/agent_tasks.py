@@ -114,4 +114,18 @@ def build_agent_tasks_blueprint() -> Blueprint:
             pg.commit()
         return jsonify(_row(updated))
 
+    @bp.post("/<task_id>/decision")
+    def decision(task_id: str):
+        data = request.get_json(silent=True) or {}
+        value = str(data.get("decision") or "").strip()
+        actor = str(data.get("actor") or "human").strip() or "human"
+        reason = str(data.get("reason") or "")
+        try:
+            from services.scheduler.hitl import decide
+
+            result = decide(task_id, value, actor=actor, reason=reason)
+        except ValueError as exc:
+            return _error(str(exc), 409)
+        return jsonify(result)
+
     return bp

@@ -50,7 +50,7 @@ NOT INTERNALIZED — DEFER
 | S6 | Access & Audit expansion | P2 | DONE (read-only ledger) | S3 |
 | S7 | Hypothesis Manager | P3 | DEFERRED | S3, S4 |
 | S8 | Ontology Aligner | P3 | DEFERRED | S2 |
-| S9 | DSH-SciPal scheduler | IN PROGRESS | Phase 3 | S1–S8 gates |
+| S9 | DSH-SciPal scheduler | IN PROGRESS | Phase 4 | S1–S8 gates |
 
 ## 4. Task detail
 
