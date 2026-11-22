@@ -7,6 +7,7 @@ from typing import Any, Protocol
 from services.imports import session
 from services.imports.html_quality import QualityRejected
 from services.imports.router import route
+from services.observability.tracing import span
 
 
 class SlotAdapter(Protocol):
@@ -42,7 +43,8 @@ def process_import(
             )
             continue
         try:
-            result = adapter.process(item)
+            with span("import.paper" if routed.lane == "paper" else "import.code", "service", {"item_id": item["item_id"]}):
+                result = adapter.process(item)
             session.set_item_status(import_id, item["item_id"], result)
             processed += 1
         except QualityRejected as exc:

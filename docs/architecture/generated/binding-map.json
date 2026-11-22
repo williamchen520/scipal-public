@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "6afa22534aab2af94291d4699c29931973ef2e00ab4ba33d64aa70abafd5e29d"
+    "source_sha256": "b060d664830ebd4b95bf1ccd2028cff5c13a184721e0702194f1276f4f7a4845"
   },
   "bindings": [
     {
@@ -2400,7 +2400,7 @@
       "confidence": "exact",
       "file": "services\\imports\\paper_build.py",
       "kind": "env",
-      "line": 22,
+      "line": 23,
       "name": "SCIPAL_PG_CORPUS_DSN",
       "source_module": "services.imports.paper_build",
       "target_module": "",
@@ -2410,7 +2410,7 @@
       "confidence": "exact",
       "file": "services\\imports\\paper_build.py",
       "kind": "env",
-      "line": 21,
+      "line": 22,
       "name": "SCIPAL_PG_OWNER_DSN",
       "source_module": "services.imports.paper_build",
       "target_module": "",
@@ -2550,7 +2550,7 @@
       "confidence": "exact",
       "file": "services\\observability\\tracing.py",
       "kind": "env",
-      "line": 24,
+      "line": 27,
       "name": "SCIPAL_CODEGRAPH_TRACE",
       "source_module": "services.observability.tracing",
       "target_module": "",
@@ -2560,7 +2560,7 @@
       "confidence": "exact",
       "file": "services\\observability\\tracing.py",
       "kind": "env",
-      "line": 47,
+      "line": 34,
       "name": "SCIPAL_CODEGRAPH_TRACE",
       "source_module": "services.observability.tracing",
       "target_module": "",
@@ -2570,7 +2570,17 @@
       "confidence": "exact",
       "file": "services\\observability\\tracing.py",
       "kind": "env",
-      "line": 55,
+      "line": 88,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\tracing.py",
+      "kind": "env",
+      "line": 97,
       "name": "SCIPAL_CODEGRAPH_TRACE",
       "source_module": "services.observability.tracing",
       "target_module": "",
@@ -4883,10 +4893,10 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 487,
+    "bindings": 488,
     "by_kind": {
       "decorator": 90,
-      "env": 377,
+      "env": 378,
       "registry": 20
     },
     "unresolved_target": 110

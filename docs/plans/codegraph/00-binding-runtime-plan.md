@@ -8,7 +8,7 @@
 | P1 | config / registry / decorator / env bindings | DONE |
 | P2.1 | HTTP route + MCP tool trace | DONE |
 | P2.2 | runtime-map aggregation | DONE |
-| P2.3 | service / DB spans | TODO |
+| P2.3 | service / DB spans | DONE: import service + papers DB connect |
 | P3 | dynamic dispatch resolution | TODO |
 
 ## Current codegraph
@@ -56,11 +56,18 @@ MCP tool forwarding -> JSONL
 scripts/build_runtime_map.py -> runtime-map
 ```
 
+Done:
+
+```text
+import.paper service span
+papers.build_paper service span
+db.papers.connect span
+```
+
 Still TODO:
 
 ```text
-service entry spans
-DB call spans
+individual SQL statement spans
 ```
 
 Emit:
