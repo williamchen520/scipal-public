@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "status": "active",
+  "subsystems": [
+    {"id": "dsh", "writes": ["session"], "reads": ["api"], "forbidden": ["db_direct"]},
+    {"id": "scipl_api", "writes": ["session", "audit"], "reads": ["services", "postgres"]},
+    {"id": "ingestion", "writes": ["imports", "papers", "sources", "paragraphs", "sentences"], "reads": ["files"]},
+    {"id": "retrieval", "writes": ["runs", "evidence"], "reads": ["papers", "sentences"]},
+    {"id": "evidence", "writes": ["claims", "claim_evidence", "adjudications"], "reads": ["runs"]},
+    {"id": "coderag", "writes": ["code_index", "sandbox_artifacts"], "reads": ["repos"]},
+    {"id": "mcp", "writes": [], "reads": ["api"], "forbidden": ["db_direct"]},
+    {"id": "codegraph", "writes": ["generated_docs", "trace_ingest"], "reads": ["source", "config"], "forbidden": ["db_direct"]},
+    {"id": "tracing", "writes": ["trace_store"], "reads": ["requests", "tools"], "forbidden": ["main_pg"]},
+    {"id": "frontend", "writes": ["local_storage"], "reads": ["api"]}
+  ],
+  "checks": [
+    {
+      "id": "codegraph-no-runtime-db",
+      "severity": "error",
+      "paths": ["scripts/export_code_graph.py", "scripts/code_graph_bindings.py", "scripts/build_runtime_map.py"],
+      "forbidden_imports": ["psycopg", "sqlite3"]
+    },
+    {
+      "id": "tracing-no-main-db",
+      "severity": "error",
+      "paths": ["services/observability/tracing.py"],
+      "forbidden_imports": ["psycopg", "sqlite3"]
+    },
+    {
+      "id": "mcp-no-writes",
+      "severity": "error",
+      "paths": ["mcp_server"],
+      "forbidden_sql": ["INSERT", "UPDATE", "DELETE", "CREATE TABLE", "DROP TABLE"]
+    },
+    {
+      "id": "mcp-direct-db-readonly",
+      "severity": "warning",
+      "paths": ["mcp_server"],
+      "forbidden_imports": ["psycopg", "sqlite3"],
+      "allowed": ["mcp_server/code_server.py"],
+      "reason": "code_server reads code_rag status directly; boundary exception pending router migration"
+    }
+  ],
+  "notes": [
+    "Warnings are reported but do not fail CI.",
+    "B5 side_check is not implemented yet; no check exists.",
+    "B4 backend bulk writes are not statically distinguishable from arbitrary SQL; audit is required."
+  ]
+}

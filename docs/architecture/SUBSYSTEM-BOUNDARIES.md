@@ -223,8 +223,22 @@ trace store isolation check     trace DB is not the main PG database
 side-check check                DSH cannot write claim_evidence/adjudications
 ```
 
-Not all exist yet. Each proposed check needs a test and a CI step before it
-becomes blocking.
+Implemented:
+
+```text
+scripts/check_boundaries.py
+docs/architecture/boundary-map.json
+```
+
+Current result:
+
+```text
+0 errors
+1 warning: mcp_server/code_server.py direct read-only code_rag DB access
+```
+
+The warning is an explicit exception in `boundary-map.json`, not a silent pass.
+Each new check still needs a test and a CI step before becoming blocking.
 
 ## 12. Review checklist
 
