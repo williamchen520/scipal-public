@@ -1,0 +1,6 @@
+#!/bin/sh
+# Advisory reminder after a merge/pull; never blocks.
+if command -v python >/dev/null 2>&1; then
+    python scripts/remind_code_graph.py --range ORIG_HEAD..HEAD || true
+fi
+exit 0
