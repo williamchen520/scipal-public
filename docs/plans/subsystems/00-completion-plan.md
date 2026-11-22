@@ -45,7 +45,7 @@ NOT INTERNALIZED — DEFER
 | S1 | Metadata Normalizer | P0 | DONE (minimal) | S0 |
 | S2 | Span Anchor | P0 | DONE (B applied; 17 stale) | S1 |
 | S3 | Arbitration Ticket | P1 | DONE (minimal) | S2 |
-| S4 | Evidence Aggregator | P1 | TODO | S3 |
+| S4 | Evidence Aggregator | P1 | DONE (minimal) | S3 |
 | S5 | Dataset Versioning | P2 | TODO | S1, S3 |
 | S6 | Access & Audit expansion | P2 | TODO | S3 |
 | S7 | Hypothesis Manager | P3 | DEFERRED | S3, S4 |
@@ -135,6 +135,8 @@ evidence module applies the final decision
 ```
 
 ### S4 — Evidence Aggregator
+
+Status: DONE (minimal). Read-only counts, mean strength, journal distribution; `evidence_level` is explicitly `not_available` rather than fabricated.
 
 Owner: evidence read model.
 
