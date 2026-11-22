@@ -458,6 +458,7 @@ def render_binding_md(model: dict[str, Any]) -> str:
         "```text",
         f"bindings:          {model['stats']['bindings']}",
         f"unresolved target: {model['stats']['unresolved_target']}",
+        f"unresolved dynamic: {model['stats'].get('unresolved_dynamic', 0)}",
         f"source SHA-256:    {model['_generated']['source_sha256']}",
         "```",
         "",
@@ -483,6 +484,16 @@ def render_binding_md(model: dict[str, Any]) -> str:
         )
     if len(model["bindings"]) > 80:
         lines.append(f"| … | {len(model['bindings']) - 80} more | | | | |")
+    lines += ["", "## Unresolved dynamic dispatch", ""]
+    unresolved = model.get("unresolved_dynamic") or []
+    if unresolved:
+        lines += ["| name | source | file:line | reason |", "|---|---|---|---|"]
+        for row in unresolved[:60]:
+            lines.append(f"| `{row['name']}` | `{row['source_module']}` | `{row['file']}:{row['line']}` | {row.get('reason','')} |")
+        if len(unresolved) > 60:
+            lines.append(f"| … | {len(unresolved) - 60} more | | |")
+    else:
+        lines.append("None.")
     lines += ["", "## Limits", ""]
     for limit in model["limits"]:
         lines.append(f"- {limit}")

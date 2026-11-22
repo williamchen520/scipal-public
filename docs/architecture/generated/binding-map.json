@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "b060d664830ebd4b95bf1ccd2028cff5c13a184721e0702194f1276f4f7a4845"
+    "source_sha256": "ed7b0803b6631188793c491bf9a01e32593bea282431580e799870dca575abd3"
   },
   "bindings": [
     {
@@ -905,6 +905,546 @@
       "source_module": "mcp_server.search_server",
       "target_module": "",
       "target_symbol": "review_import_records"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\explore_docling_structure.py",
+      "kind": "dynamic_getattr",
+      "line": 149,
+      "name": "children",
+      "source_module": "build_db.explore_docling_structure",
+      "target_module": "",
+      "target_symbol": "children"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 206,
+      "name": "b",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "b"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 197,
+      "name": "bbox",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "bbox"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 235,
+      "name": "doc_items",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "doc_items"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 203,
+      "name": "l",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "l"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 212,
+      "name": "page_no",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "page_no"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 237,
+      "name": "page_no",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "page_no"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 196,
+      "name": "prov",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "prov"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 205,
+      "name": "r",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "r"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 204,
+      "name": "t",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "t"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\test_image_export.py",
+      "kind": "dynamic_getattr",
+      "line": 18,
+      "name": "generate_picture_images",
+      "source_module": "build_db.test_image_export",
+      "target_module": "",
+      "target_symbol": "generate_picture_images"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\test_image_export.py",
+      "kind": "dynamic_getattr",
+      "line": 19,
+      "name": "images_scale",
+      "source_module": "build_db.test_image_export",
+      "target_module": "",
+      "target_symbol": "images_scale"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\selftest.py",
+      "kind": "dynamic_getattr",
+      "line": 287,
+      "name": "is_error",
+      "source_module": "mcp_server.selftest",
+      "target_module": "",
+      "target_symbol": "is_error"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\selftest.py",
+      "kind": "dynamic_getattr",
+      "line": 208,
+      "name": "type",
+      "source_module": "mcp_server.selftest",
+      "target_module": "",
+      "target_symbol": "type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "plugins\\adapters\\claim_verifier_nli.py",
+      "kind": "dynamic_getattr",
+      "line": 37,
+      "name": "model",
+      "source_module": "plugins.adapters.claim_verifier_nli",
+      "target_module": "",
+      "target_symbol": "model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "plugins\\data_sandbox\\routes.py",
+      "kind": "dynamic_getattr",
+      "line": 14,
+      "name": "owner",
+      "source_module": "plugins.data_sandbox.routes",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\code_libraries.py",
+      "kind": "dynamic_getattr",
+      "line": 66,
+      "name": "status",
+      "source_module": "routes.code_libraries",
+      "target_module": "",
+      "target_symbol": "status"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers.py",
+      "kind": "dynamic_getattr",
+      "line": 37,
+      "name": "warning",
+      "source_module": "routes.papers",
+      "target_module": "",
+      "target_symbol": "warning"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\systematic_review.py",
+      "kind": "dynamic_getattr",
+      "line": 22,
+      "name": "owner",
+      "source_module": "routes.systematic_review",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 18,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 33,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 56,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 79,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 97,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 113,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\claims\\nli.py",
+      "kind": "dynamic_getattr",
+      "line": 55,
+      "name": "is_available",
+      "source_module": "services.claims.nli",
+      "target_module": "",
+      "target_symbol": "is_available"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\claims\\semantic.py",
+      "kind": "dynamic_getattr",
+      "line": 50,
+      "name": "is_available",
+      "source_module": "services.claims.semantic",
+      "target_module": "",
+      "target_symbol": "is_available"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\imports\\upload.py",
+      "kind": "dynamic_getattr",
+      "line": 63,
+      "name": "filename",
+      "source_module": "services.imports.upload",
+      "target_module": "",
+      "target_symbol": "filename"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\tracing.py",
+      "kind": "dynamic_getattr",
+      "line": 99,
+      "name": "codegraph_start",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": "codegraph_start"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\tracing.py",
+      "kind": "dynamic_getattr",
+      "line": 100,
+      "name": "codegraph_trace_id",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": "codegraph_trace_id"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\plugins\\registry.py",
+      "kind": "dynamic_getattr",
+      "line": 139,
+      "name": "run",
+      "source_module": "services.plugins.registry",
+      "target_module": "",
+      "target_symbol": "run"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\protocols\\pg_import.py",
+      "kind": "dynamic_getattr",
+      "line": 105,
+      "name": "fetch_protocol",
+      "source_module": "services.protocols.pg_import",
+      "target_module": "",
+      "target_symbol": "fetch_protocol"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 52,
+      "name": "abstract",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "abstract"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 93,
+      "name": "authors",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "authors"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 36,
+      "name": "doi",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "doi"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 50,
+      "name": "journal",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "journal"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 37,
+      "name": "title",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "title"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 100,
+      "name": "year",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "year"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\paper_assignment.py",
+      "kind": "dynamic_getattr",
+      "line": 359,
+      "name": "abstract_searcher",
+      "source_module": "services.review.paper_assignment",
+      "target_module": "",
+      "target_symbol": "abstract_searcher"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\review_generator.py",
+      "kind": "dynamic_getattr",
+      "line": 443,
+      "name": "source_type",
+      "source_module": "services.review.review_generator",
+      "target_module": "",
+      "target_symbol": "source_type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\review_render.py",
+      "kind": "dynamic_getattr",
+      "line": 141,
+      "name": "conflict_type",
+      "source_module": "services.review.review_render",
+      "target_module": "",
+      "target_symbol": "conflict_type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\review_render.py",
+      "kind": "dynamic_getattr",
+      "line": 142,
+      "name": "conflict_type",
+      "source_module": "services.review.review_render",
+      "target_module": "",
+      "target_symbol": "conflict_type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\review_render.py",
+      "kind": "dynamic_getattr",
+      "line": 97,
+      "name": "sides",
+      "source_module": "services.review.review_render",
+      "target_module": "",
+      "target_symbol": "sides"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "dynamic_getattr",
+      "line": 347,
+      "name": "_paradedb_paragraph_fts",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": "_paradedb_paragraph_fts"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "dynamic_getattr",
+      "line": 243,
+      "name": "_pg_vector",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": "_pg_vector"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\ingest.py",
+      "kind": "dynamic_getattr",
+      "line": 517,
+      "name": "_model",
+      "source_module": "services.search.ingest",
+      "target_module": "",
+      "target_symbol": "_model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\ingest.py",
+      "kind": "dynamic_getattr",
+      "line": 552,
+      "name": "_model",
+      "source_module": "services.search.ingest",
+      "target_module": "",
+      "target_symbol": "_model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\online_downloader.py",
+      "kind": "dynamic_getattr",
+      "line": 588,
+      "name": "_model",
+      "source_module": "services.search.online_downloader",
+      "target_module": "",
+      "target_symbol": "_model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "dynamic_getattr",
+      "line": 127,
+      "name": "contextual_collection",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": "contextual_collection"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "dynamic_getattr",
+      "line": 856,
+      "name": "model",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": "model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "dynamic_getattr",
+      "line": 884,
+      "name": "reranker",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": "reranker"
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\pg_store.py",
+      "kind": "dynamic_import",
+      "line": 111,
+      "name": "__import__",
+      "source_module": "services.audit.pg_store",
+      "target_module": "",
+      "target_symbol": "datetime"
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\pg_writes.py",
+      "kind": "dynamic_import",
+      "line": 362,
+      "name": "__import__",
+      "source_module": "services.papers.pg_writes",
+      "target_module": "",
+      "target_symbol": "json"
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\task_lookup.py",
+      "kind": "dynamic_import",
+      "line": 60,
+      "name": "__import__",
+      "source_module": "services.task_lookup",
+      "target_module": "",
+      "target_symbol": "pathlib"
     },
     {
       "confidence": "exact",
@@ -4893,12 +5433,116 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 488,
+    "bindings": 542,
     "by_kind": {
       "decorator": 90,
+      "dynamic_getattr": 51,
+      "dynamic_import": 3,
       "env": 378,
       "registry": 20
     },
-    "unresolved_target": 110
-  }
+    "unresolved_dynamic": 9,
+    "unresolved_target": 164
+  },
+  "unresolved_dynamic": [
+    {
+      "confidence": "unresolved",
+      "file": "build_db\\explore_docling_structure.py",
+      "kind": "unresolved_dynamic",
+      "line": 47,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "build_db.explore_docling_structure",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "build_db\\explore_docling_structure.py",
+      "kind": "unresolved_dynamic",
+      "line": 162,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "build_db.explore_docling_structure",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "build_db\\test_image_export.py",
+      "kind": "unresolved_dynamic",
+      "line": 34,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "build_db.test_image_export",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "plugins\\sdk.py",
+      "kind": "unresolved_dynamic",
+      "line": 67,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "plugins.sdk",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "plugins\\sdk.py",
+      "kind": "unresolved_dynamic",
+      "line": 66,
+      "name": "import_module",
+      "reason": "non-literal module argument",
+      "source_module": "plugins.sdk",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "unresolved_dynamic",
+      "line": 77,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\plugins\\registry.py",
+      "kind": "unresolved_dynamic",
+      "line": 130,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.plugins.registry",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\plugins\\registry.py",
+      "kind": "unresolved_dynamic",
+      "line": 124,
+      "name": "import_module",
+      "reason": "non-literal module argument",
+      "source_module": "services.plugins.registry",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\review\\section_prompts.py",
+      "kind": "unresolved_dynamic",
+      "line": 101,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.review.section_prompts",
+      "target_module": "",
+      "target_symbol": ""
+    }
+  ]
 }

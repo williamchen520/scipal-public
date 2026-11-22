@@ -9,7 +9,7 @@
 | P2.1 | HTTP route + MCP tool trace | DONE |
 | P2.2 | runtime-map aggregation | DONE |
 | P2.3 | service / DB spans | DONE: import service + papers DB connect |
-| P3 | dynamic dispatch resolution | TODO |
+| P3 | dynamic dispatch resolution | DONE: importlib/getattr resolved, entry_points unresolved |
 
 ## Current codegraph
 
@@ -80,7 +80,23 @@ duration / error
 
 Then add `runtime_call` edges with `observed_count`.
 
-## P3 — dynamic dispatch (TODO)
+## P3 — dynamic dispatch (DONE)
+
+Resolved where literal:
+
+```text
+importlib.import_module("services.foo")
+getattr(obj, "name")
+```
+
+Marked unresolved:
+
+```text
+dynamic module argument
+dynamic attribute name
+entry_points()
+```
+
 
 ```text
 importlib

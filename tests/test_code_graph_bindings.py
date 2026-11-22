@@ -11,7 +11,9 @@ from scripts.code_graph_bindings import build_bindings, scan_source
 
 class BindingExtractionTests(unittest.TestCase):
     def test_decorator_registry_and_env(self) -> None:
-        source = """import os
+        source = """import importlib
+import os
+from importlib.metadata import entry_points
 from mcp.server.mcpserver import MCPServer
 mcp = MCPServer("x")
 
@@ -21,6 +23,9 @@ def demo_tool() -> None:
 
 def load() -> None:
     os.environ.get("SCIPAL_INGEST_TRACKING")
+    importlib.import_module("services.foo")
+    getattr(object, "bar")
+    entry_points()
     registry.register_parser("jats")
 
 class registry:
@@ -38,6 +43,9 @@ class registry:
         self.assertIn("env", kinds)
         self.assertTrue(any(row["name"] == "mcp.tool" for row in rows))
         self.assertTrue(any(row["name"] == "SCIPAL_INGEST_TRACKING" for row in rows))
+        self.assertTrue(any(row["kind"] == "dynamic_import" for row in rows))
+        self.assertTrue(any(row["kind"] == "dynamic_getattr" for row in rows))
+        self.assertTrue(any(row["kind"] == "unresolved_dynamic" for row in rows))
 
     def test_repo_binding_map_has_plugin_surface(self) -> None:
         model = build_bindings({})
