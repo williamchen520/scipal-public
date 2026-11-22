@@ -8,6 +8,7 @@ Environment:
 """
 from __future__ import annotations
 
+import contextvars
 import json
 import os
 import threading
@@ -15,9 +16,11 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from contextlib import contextmanager
 from typing import Any
 
 _LOCK = threading.Lock()
+_CURRENT_TRACE: contextvars.ContextVar[str] = contextvars.ContextVar("codegraph_trace", default="")
 
 
 def trace_path() -> Path:
@@ -25,6 +28,44 @@ def trace_path() -> Path:
     if raw:
         return Path(raw).expanduser()
     return Path(__file__).resolve().parents[2] / "logs" / "codegraph" / "runtime.jsonl"
+
+
+def _enabled() -> bool:
+    return bool(os.environ.get("SCIPAL_CODEGRAPH_TRACE", "").strip())
+
+
+@contextmanager
+def span(name: str, kind: str = "service", attributes: dict[str, Any] | None = None):
+    """Emit one service/DB span; no-op when tracing is disabled."""
+    if not _enabled():
+        yield
+        return
+    trace_id = _CURRENT_TRACE.get() or uuid.uuid4().hex
+    span_id = uuid.uuid4().hex[:16]
+    started = time.perf_counter()
+    status = "ok"
+    error = ""
+    try:
+        yield
+    except Exception as exc:
+        status = "error"
+        error = str(exc)[:200]
+        raise
+    finally:
+        event = {
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "kind": kind,
+            "trace_id": trace_id,
+            "span_id": span_id,
+            "name": name,
+            "status": status,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 3),
+        }
+        if attributes:
+            event["attributes"] = attributes
+        if error:
+            event["error"] = error
+        emit(event)
 
 
 def emit(event: dict[str, Any]) -> None:
@@ -47,6 +88,7 @@ def register_tracing(app) -> None:
         if not os.environ.get("SCIPAL_CODEGRAPH_TRACE", "").strip():
             return None
         g.codegraph_trace_id = request.headers.get("X-Trace-Id") or uuid.uuid4().hex
+        _CURRENT_TRACE.set(g.codegraph_trace_id)
         g.codegraph_start = time.perf_counter()
         return None
 

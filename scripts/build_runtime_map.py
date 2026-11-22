@@ -64,11 +64,14 @@ def aggregate(
     routes = {str(row.get("rule")): row for row in flow.get("routes") or []}
     route_stats: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     tool_stats: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    span_stats: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for event in events:
         if event.get("kind") == "route":
             route_stats[(str(event.get("route")), str(event.get("method")))].append(event)
         elif event.get("kind") == "tool":
             tool_stats[str(event.get("route") or event.get("tool"))].append(event)
+        elif event.get("kind") in {"service", "db"}:
+            span_stats[(str(event.get("kind")), str(event.get("name")))].append(event)
 
     route_rows = []
     for (rule, method), rows in sorted(route_stats.items()):
@@ -98,6 +101,19 @@ def aggregate(
                 "p95_ms": round(_p95(durations), 3),
             }
         )
+    span_rows = []
+    for (kind, name), rows in sorted(span_stats.items()):
+        durations = [float(r.get("duration_ms") or 0) for r in rows]
+        span_rows.append(
+            {
+                "kind": kind,
+                "name": name,
+                "observed": len(rows),
+                "errors": sum(1 for r in rows if r.get("status") == "error"),
+                "p50_ms": round(median(durations), 3),
+                "p95_ms": round(_p95(durations), 3),
+            }
+        )
     observed_routes = {row["rule"] for row in route_rows}
     unobserved = [
         row for row in flow.get("routes") or [] if str(row.get("rule")) not in observed_routes
@@ -111,12 +127,14 @@ def aggregate(
         },
         "routes": route_rows,
         "tools": tool_rows,
+        "spans": span_rows,
         "stats": {
             "events": len(events),
             "routes_observed": len(route_rows),
             "routes_static": len(flow.get("routes") or []),
             "routes_unobserved": len(unobserved),
             "tools_observed": len(tool_rows),
+            "service_db_spans": len(span_rows),
             "static_bindings": (bindings.get("stats") or {}).get("bindings", 0),
         },
         "unobserved_route_sample": [
@@ -161,6 +179,9 @@ def render_md(model: dict[str, Any]) -> str:
     lines += ["", "## Tools", "", "| tool | observed | errors | p50 ms | p95 ms |", "|---|---|---|---|---|"]
     for row in model["tools"][:40]:
         lines.append(f"| `{row['tool']}` | {row['observed']} | {row['errors']} | {row['p50_ms']} | {row['p95_ms']} |")
+    lines += ["", "## Service / DB spans", "", "| kind | name | observed | errors | p50 ms | p95 ms |", "|---|---|---|---|---|---|"]
+    for row in model.get("spans", [])[:40]:
+        lines.append(f"| {row['kind']} | `{row['name']}` | {row['observed']} | {row['errors']} | {row['p50_ms']} | {row['p95_ms']} |")
     lines += ["", "## Limits", ""]
     for limit in model["limits"]:
         lines.append(f"- {limit}")

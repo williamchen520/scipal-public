@@ -10,6 +10,7 @@ from typing import Any
 import psycopg
 
 from services.papers.sentences import build_for_paper
+from services.observability.tracing import span
 
 
 class BuildError(RuntimeError):
@@ -105,7 +106,9 @@ def build_paper(
     year = payload.get("year") or None
     content_hash = str(payload.get("content_hash") or "")
     parse_engine = str(payload.get("parse_engine") or f"import-{source_kind}")
-    with psycopg.connect(dsn) as conn:
+    with span("db.papers.connect", "db"):
+        connection = psycopg.connect(dsn)
+    with connection as conn:
         paper_id = find_existing_paper_id(
             conn,
             doi,
