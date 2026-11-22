@@ -52,6 +52,8 @@ jobs:
         run: python scripts/check_plugins.py
       - name: Check import boundaries
         run: python scripts/check_import_boundaries.py --strict
+      - name: Check subsystem boundaries
+        run: python scripts/check_boundaries.py
       - name: Check domain ownership
         run: python scripts/check_domains.py --strict
       - name: Check migration lock
