@@ -113,7 +113,7 @@ broken span -> needs_review, not silent claim
 
 ### S3 — Arbitration Ticket
 
-Status: DONE (minimal). Uses append-only `claim_card_events` with `ticket:*` actions; no new table and no direct claim write.
+Status: DONE (minimal). Uses append-only `claim_card_events` with `ticket:*` actions; no new table and no direct claim write. Evidence aggregation now honors the latest ticket state: `rejected_rerun` and `disputed` claims are excluded.
 
 Owner: review / evidence.
 
