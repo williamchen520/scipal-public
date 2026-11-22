@@ -43,10 +43,10 @@ NOT INTERNALIZED — DEFER
 | ID | Subsystem | Priority | Status | Depends on |
 |---|---|---|---|---|
 | S1 | Metadata Normalizer | P0 | DONE (minimal) | S0 |
-| S2 | Span Anchor | P0 | DONE (B applied; 17 stale) | S1 |
+| S2 | Span Anchor | P0 | DONE (stale excluded from aggregation) | S1 |
 | S3 | Arbitration Ticket | P1 | DONE (minimal) | S2 |
 | S4 | Evidence Aggregator | P1 | DONE (minimal) | S3 |
-| S5 | Dataset Versioning | P2 | DONE (read-only catalog) | S1, S3 |
+| S5 | Dataset Versioning | P2 | DONE (snapshot binding) | S1, S3 |
 | S6 | Access & Audit expansion | P2 | DONE (read-only ledger) | S3 |
 | S7 | Hypothesis Manager | P3 | DEFERRED | S3, S4 |
 | S8 | Ontology Aligner | P3 | DEFERRED | S2 |
@@ -90,7 +90,7 @@ do not auto-merge conflicting authors
 
 ### S2 — Span Anchor
 
-Status: DONE (minimal). Anchor resolver, claim-detail enrichment and audit exist. 17/17 missing claims were marked stale via `claim_card_events`; 0 could be re-anchored because their paper IDs have no sentences in the current corpus. A is unavailable without the old corpus.
+Status: DONE (minimal). Anchor resolver, claim-detail enrichment and audit exist. 17/17 missing evidence rows were marked stale; the evidence aggregator now excludes claims whose latest anchor event is `anchor_stale` (currently 10 claims, 0 usable). A is unavailable without the old corpus.
 
 Owner: evidence / paper parsing.
 
@@ -159,7 +159,7 @@ no automatic hypothesis acceptance
 
 ### S5 — Dataset Versioning
 
-Status: DONE (read-only catalog). Reads rag_runs.snapshot, ingest_tracking_batches, experiment_revisions; no new version table and no evidence binding enforcement yet.
+Status: DONE (minimal). `claim_card_evidence.corpus_snapshot_id` added; new evidence accepts an explicit snapshot; existing evidence without a snapshot is reported as unknown, not backfilled.
 
 Owner: ingestion / reproducibility.
 

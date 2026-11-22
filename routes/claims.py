@@ -148,6 +148,7 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
                             relation,
                             rationale=str(data.get("rationale") or ""),
                             strength=float(data.get("strength") or 0.5),
+                            corpus_snapshot_id=str(data.get("corpus_snapshot_id") or ""),
                         )
                     ),
                     201,
@@ -163,6 +164,7 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
                 relation,
                 rationale=str(data.get("rationale") or ""),
                 strength=float(data.get("strength") or 0.5),
+                corpus_snapshot_id=str(data.get("corpus_snapshot_id") or ""),
             )
             return jsonify(result), 201
         except ValueError as exc:
