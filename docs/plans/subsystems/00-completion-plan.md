@@ -46,7 +46,7 @@ NOT INTERNALIZED — DEFER
 | S2 | Span Anchor | P0 | DONE (B applied; 17 stale) | S1 |
 | S3 | Arbitration Ticket | P1 | DONE (minimal) | S2 |
 | S4 | Evidence Aggregator | P1 | DONE (minimal) | S3 |
-| S5 | Dataset Versioning | P2 | TODO | S1, S3 |
+| S5 | Dataset Versioning | P2 | DONE (read-only catalog) | S1, S3 |
 | S6 | Access & Audit expansion | P2 | TODO | S3 |
 | S7 | Hypothesis Manager | P3 | DEFERRED | S3, S4 |
 | S8 | Ontology Aligner | P3 | DEFERRED | S2 |
@@ -158,6 +158,8 @@ no automatic hypothesis acceptance
 ```
 
 ### S5 — Dataset Versioning
+
+Status: DONE (read-only catalog). Reads rag_runs.snapshot, ingest_tracking_batches, experiment_revisions; no new version table and no evidence binding enforcement yet.
 
 Owner: ingestion / reproducibility.
 
