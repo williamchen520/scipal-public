@@ -48,3 +48,19 @@ The waiter prints JSON lines:
 ```
 
 Do not merge on a JSON line with `green: false`.
+
+
+## Live watcher
+
+```bash
+python scripts/pr_watch.py --pr 1167 --interval 20 --until-final
+```
+
+Optional webhook:
+
+```bash
+SCIPAL_PR_WATCH_WEBHOOK=https://... \
+python scripts/pr_watch.py --pr 1167 --until-final
+```
+
+It is read-only: no comments, no labels, no merge. It prints only state changes.
