@@ -7,7 +7,9 @@ from typing import Any
 from services.imports.code_build import build_code
 from services.imports.html_quality import QualityResult, evaluate_html
 from services.imports.paper_build import build_paper
+from services.metadata.normalizer import normalize_metadata
 from services.observability.tracing import span
+from services.imports.html_quality import QualityRejected
 from services.papers.html_parser import parse_html
 from services.papers.md_parser import parse_markdown
 from services.pipeline.contracts import SourceRef
@@ -50,6 +52,10 @@ class PaperSink:
     name = "paper"
 
     def write(self, payload: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+        normalized = normalize_metadata(payload)
+        if normalized["metadata_errors"]:
+            raise QualityRejected("; ".join(normalized["metadata_errors"]))
+        payload = {**payload, **normalized}
         with span("papers.build_paper", "service"):
             return build_paper(
                 context["paper_id"],

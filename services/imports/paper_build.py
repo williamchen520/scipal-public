@@ -103,6 +103,7 @@ def build_paper(
     dsn = dsn or _dsn()
     title = str(payload.get("title") or "")
     doi = str(payload.get("doi") or "").strip()
+    authors = str(payload.get("authors") or "")
     year = payload.get("year") or None
     content_hash = str(payload.get("content_hash") or "")
     parse_engine = str(payload.get("parse_engine") or f"import-{source_kind}")
@@ -120,14 +121,15 @@ def build_paper(
         conn.execute(
             """
             INSERT INTO papers
-              (paper_id,title,doi,abstract,journal,year,filename,parse_engine,total_paragraphs,acquisition)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'fulltext')
+              (paper_id,title,doi,abstract,journal,year,authors,filename,parse_engine,total_paragraphs,acquisition)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'fulltext')
             ON CONFLICT (paper_id) DO UPDATE SET
               title=EXCLUDED.title,
               doi=EXCLUDED.doi,
               abstract=EXCLUDED.abstract,
               journal=EXCLUDED.journal,
               year=EXCLUDED.year,
+              authors=EXCLUDED.authors,
               filename=EXCLUDED.filename,
               parse_engine=EXCLUDED.parse_engine,
               acquisition='fulltext',
@@ -140,6 +142,7 @@ def build_paper(
                 str(payload.get("abstract") or ""),
                 str(payload.get("journal") or ""),
                 year,
+                authors,
                 source_uri,
                 parse_engine,
                 len(rows),
@@ -161,7 +164,18 @@ def build_paper(
                 source_kind,
                 source_uri,
                 "import",
-                json.dumps({"imported": True, "content_hash": content_hash}, ensure_ascii=False),
+                json.dumps(
+                    {
+                        "imported": True,
+                        "content_hash": content_hash,
+                        "volume": payload.get("volume") or "",
+                        "issue": payload.get("issue") or "",
+                        "pages": payload.get("pages") or "",
+                        "metadata_warnings": payload.get("metadata_warnings") or [],
+                        "metadata_errors": payload.get("metadata_errors") or [],
+                    },
+                    ensure_ascii=False,
+                ),
             ),
         )
         conn.execute("DELETE FROM sentences WHERE paper_id=%s", (paper_id,))
