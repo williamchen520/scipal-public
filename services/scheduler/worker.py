@@ -1,0 +1,166 @@
+"""S9 Phase 2 single worker. No sandbox, no HITL."""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import threading
+import time
+import uuid
+from datetime import datetime, timezone
+from typing import Any
+
+import psycopg
+
+from services.db.pg_pool import core_connection
+from services.evidence.anchors import corpus_dsn
+
+MAX_ATTEMPTS = 3
+LEASE_SECONDS = 60
+HEARTBEAT_SECONDS = 20
+
+
+def backoff_seconds(attempts: int) -> int:
+    return {1: 5, 2: 30}.get(attempts, 120)
+
+
+def validate_paper_input(payload: dict[str, Any]) -> str:
+    paper_id = str(payload.get("paper_id") or "").strip()
+    if not paper_id:
+        raise ValueError("paper_id required")
+    return paper_id
+
+
+def execute_paper_analysis(payload: dict[str, Any]) -> dict[str, Any]:
+    paper_id = validate_paper_input(payload)
+    dsn = corpus_dsn()
+    if dsn:
+        with psycopg.connect(dsn) as pg:
+            row = pg.execute(
+                "SELECT paper_id,title,doi,year,journal,authors FROM papers WHERE paper_id=%s",
+                (paper_id,),
+            ).fetchone()
+    else:
+        with core_connection() as pg:
+            row = pg.execute(
+                "SELECT paper_id,title,doi,year,journal,authors FROM papers WHERE paper_id=%s",
+                (paper_id,),
+            ).fetchone()
+    if not row:
+        raise ValueError(f"paper not found: {paper_id}")
+    columns = ["paper_id", "title", "doi", "year", "journal", "authors"]
+    data = dict(zip(columns, row))
+    return {
+        "kind": "paper_analysis",
+        "analysis_mode": "metadata_only",
+        "paper": data,
+        "note": "Phase 2 returns paper metadata; semantic paper analysis is later.",
+    }
+
+
+def _heartbeat_loop(task_id: str, worker: str, stop: threading.Event) -> None:
+    while not stop.wait(HEARTBEAT_SECONDS):
+        with core_connection() as pg:
+            pg.execute(
+                "UPDATE agent_tasks SET lease_until=now()+interval '60 seconds', updated_at=now() "
+                "WHERE task_id=%s AND claimed_by=%s AND status='running'",
+                (task_id, worker),
+            )
+            pg.commit()
+
+
+def claim(worker: str) -> dict[str, Any] | None:
+    with core_connection() as pg:
+        row = pg.execute(
+            """
+            UPDATE agent_tasks
+            SET status='running', claimed_by=%s,
+                lease_until=now()+interval '60 seconds',
+                attempts=attempts+1, updated_at=now()
+            WHERE task_id = (
+                SELECT task_id FROM agent_tasks
+                WHERE status='queued'
+                  AND (lease_until IS NULL OR lease_until < now())
+                ORDER BY created_at
+                FOR UPDATE SKIP LOCKED
+                LIMIT 1
+            )
+            RETURNING *
+            """,
+            (worker,),
+        ).fetchone()
+        pg.commit()
+    return dict(row) if row else None
+
+
+def complete(task_id: str, worker: str, result: dict[str, Any]) -> None:
+    with core_connection() as pg:
+        pg.execute(
+            "UPDATE agent_tasks SET status='completed', result_json=%s::jsonb, "
+            "error_code=NULL, error_message=NULL, updated_at=now() "
+            "WHERE task_id=%s AND claimed_by=%s AND status='running'",
+            (json.dumps(result), task_id, worker),
+        )
+        pg.commit()
+
+
+def fail(task_id: str, worker: str, attempts: int, error: Exception) -> str:
+    if attempts >= MAX_ATTEMPTS:
+        status = "failed"
+        with core_connection() as pg:
+            pg.execute(
+                "UPDATE agent_tasks SET status='failed', error_code='execution_error', "
+                "error_message=%s, updated_at=now() "
+                "WHERE task_id=%s AND claimed_by=%s AND status='running'",
+                (str(error)[:500], task_id, worker),
+            )
+            pg.commit()
+        return status
+    with core_connection() as pg:
+        pg.execute(
+            "UPDATE agent_tasks SET status='queued', lease_until=now()+make_interval(secs=>%s), "
+            "error_code='retry', error_message=%s, updated_at=now() "
+            "WHERE task_id=%s AND claimed_by=%s AND status='running'",
+            (backoff_seconds(attempts), str(error)[:500], task_id, worker),
+        )
+        pg.commit()
+    return "queued"
+
+
+def run_once(worker: str) -> dict[str, Any] | None:
+    task = claim(worker)
+    if not task:
+        return None
+    task_id = str(task["task_id"])
+    attempts = int(task.get("attempts") or 1)
+    stop = threading.Event()
+    thread = threading.Thread(target=_heartbeat_loop, args=(task_id, worker, stop), daemon=True)
+    thread.start()
+    try:
+        if str(task.get("type")) != "paper_analysis":
+            raise ValueError(f"unsupported task type: {task.get('type')}")
+        result = execute_paper_analysis(dict(task.get("input_json") or {}))
+        complete(task_id, worker, result)
+        return {"task_id": task_id, "status": "completed"}
+    except Exception as exc:  # noqa: BLE001
+        status = fail(task_id, worker, attempts, exc)
+        return {"task_id": task_id, "status": status, "error": str(exc)}
+    finally:
+        stop.set()
+        thread.join(timeout=2)
+
+
+def main(*, once: bool = False, worker: str = "", poll: float = 2.0) -> int:
+    worker = worker or f"{socket.gethostname()}-{uuid.uuid4().hex[:6]}"
+    while True:
+        result = run_once(worker)
+        if result:
+            print(json.dumps(result, ensure_ascii=False), flush=True)
+        if once:
+            return 0
+        if not result:
+            time.sleep(max(0.5, poll))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
