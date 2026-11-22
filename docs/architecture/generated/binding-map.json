@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "1bbb4d496e70b6aa3ccbff4a245ef2cd27511c49ebbc1273dde114299f43e470"
+    "source_sha256": "14d5e27a12311712bcf9cf381f9bcef1e1347263a9b2495a2c6d8e607dea58de"
   },
   "bindings": [
     {
@@ -505,6 +505,46 @@
       "source_module": "mcp_server.paper_server",
       "target_module": "",
       "target_symbol": "paper_replication_plan"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scheduler_server.py",
+      "kind": "decorator",
+      "line": 46,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scheduler_server",
+      "target_module": "",
+      "target_symbol": "task_create"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scheduler_server.py",
+      "kind": "decorator",
+      "line": 66,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scheduler_server",
+      "target_module": "",
+      "target_symbol": "task_get"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scheduler_server.py",
+      "kind": "decorator",
+      "line": 71,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scheduler_server",
+      "target_module": "",
+      "target_symbol": "task_cancel"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scheduler_server.py",
+      "kind": "decorator",
+      "line": 76,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scheduler_server",
+      "target_module": "",
+      "target_symbol": "task_decide"
     },
     {
       "confidence": "heuristic",
@@ -5483,16 +5523,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 547,
+    "bindings": 551,
     "by_kind": {
-      "decorator": 90,
+      "decorator": 94,
       "dynamic_getattr": 51,
       "dynamic_import": 3,
       "env": 383,
       "registry": 20
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 164
+    "unresolved_target": 168
   },
   "unresolved_dynamic": [
     {
