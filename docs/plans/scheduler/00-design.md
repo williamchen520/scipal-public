@@ -1,6 +1,6 @@
 # DSH-SciPal Scheduler Design
 
-> Status: DRAFT for human review.
+> Status: APPROVED DESIGN; Q1–Q7 resolved.
 > Scope: single-user first, PostgreSQL task state, one worker.
 > This document does not implement code.
 
@@ -343,19 +343,34 @@ code task cannot read host secrets
 research task cannot call shell
 ```
 
-## 18. Open decisions
+## 18. Resolved decisions
 
-| ID | Question | Proposed |
-|---|---|---|
-| Q1 | New task table or reuse tasks? | new `agent_tasks` to avoid collision |
-| Q2 | Worker concurrency | 1 |
-| Q3 | Lease length | 60s |
-| Q4 | Max attempts | 3 |
-| Q5 | Sandbox runtime | Docker first |
-| Q6 | Trace DB | separate PostgreSQL instance |
-| Q7 | API auth scope | internal token first |
+| ID | Decision |
+|---|---|
+| Q1 | new `agent_tasks` table |
+| Q2 | worker concurrency = 1 |
+| Q3 | lease = 60 seconds |
+| Q4 | max attempts = 3 |
+| Q5 | Docker sandbox first |
+| Q6 | separate PostgreSQL instance for traces |
+| Q7 | internal token first |
 
-## 19. Review gate
+## 19. Phase 1 implementation gate
+
+Phase 1 requires human approval because it adds:
+
+```text
+new table: agent_tasks
+new routes:
+  POST /api/tasks
+  GET /api/tasks/<task_id>
+  POST /api/tasks/<task_id>/cancel
+ARCHITECTURE.json updates
+```
+
+No worker, no sandbox, no HITL in Phase 1.
+
+## 20. Review gate
 
 Do not implement until:
 
