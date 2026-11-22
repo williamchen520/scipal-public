@@ -1,4 +1,4 @@
-"""S9 Phase 2 single worker. No sandbox, no HITL."""
+"""S9 Phase 3 single worker: paper metadata and controlled code_rag sandbox."""
 from __future__ import annotations
 
 import json
@@ -14,6 +14,7 @@ import psycopg
 
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
+from services.scheduler.sandbox import run_code_rag
 
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 60
@@ -137,9 +138,14 @@ def run_once(worker: str) -> dict[str, Any] | None:
     thread = threading.Thread(target=_heartbeat_loop, args=(task_id, worker, stop), daemon=True)
     thread.start()
     try:
-        if str(task.get("type")) != "paper_analysis":
-            raise ValueError(f"unsupported task type: {task.get('type')}")
-        result = execute_paper_analysis(dict(task.get("input_json") or {}))
+        task_type = str(task.get("type"))
+        payload = dict(task.get("input_json") or {})
+        if task_type == "paper_analysis":
+            result = execute_paper_analysis(payload)
+        elif task_type == "code_rag":
+            result = run_code_rag(payload)
+        else:
+            raise ValueError(f"unsupported task type: {task_type}")
         complete(task_id, worker, result)
         return {"task_id": task_id, "status": "completed"}
     except Exception as exc:  # noqa: BLE001

@@ -393,7 +393,20 @@ max attempts: 3
 task type: paper_analysis (metadata_only)
 ```
 
-## 22. Review gate
+## 22. Phase 3 implementation status
+
+```text
+code_rag worker path
+reuses scripts/code_sandbox.py
+network none, read-only workspace, cap-drop, non-root
+image allowlist: scipal-app:latest / python:3.12-slim
+timeout max 120s
+result: stdout / stderr / exit_code / status
+```
+
+Artifact file capture is not implemented yet; only logs/result JSON are returned.
+
+## 23. Review gate
 
 Do not implement until:
 
