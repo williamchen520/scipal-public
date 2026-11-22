@@ -96,6 +96,8 @@ def parse_html(html: str | bytes, *, source_url: str = "") -> dict[str, Any]:
     ]
     journal = _meta(soup, "citation_journal_title")
     published = _meta(soup, "citation_publication_date") or _meta(soup, "citation_online_date")
+    first_page = _meta(soup, "citation_firstpage")
+    last_page = _meta(soup, "citation_lastpage")
     license_value = _meta(soup, "citation_license")
 
     sections: list[dict[str, Any]] = []
@@ -169,6 +171,9 @@ def parse_html(html: str | bytes, *, source_url: str = "") -> dict[str, Any]:
         "doi": doi,
         "journal": journal,
         "published": published,
+        "volume": _meta(soup, "citation_volume"),
+        "issue": _meta(soup, "citation_issue"),
+        "pages": "-".join(part for part in (first_page, last_page) if part),
         "authors": authors,
         "license": license_value,
         "abstract": abstract,

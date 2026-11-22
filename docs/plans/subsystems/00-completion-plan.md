@@ -42,7 +42,7 @@ NOT INTERNALIZED — DEFER
 
 | ID | Subsystem | Priority | Status | Depends on |
 |---|---|---|---|---|
-| S1 | Metadata Normalizer | P0 | TODO | S0 |
+| S1 | Metadata Normalizer | P0 | DONE (minimal) | S0 |
 | S2 | Span Anchor | P0 | TODO | S1 |
 | S3 | Arbitration Ticket | P1 | TODO | S2 |
 | S4 | Evidence Aggregator | P1 | TODO | S3 |
@@ -55,6 +55,8 @@ NOT INTERNALIZED — DEFER
 ## 4. Task detail
 
 ### S1 — Metadata Normalizer
+
+Status: DONE (minimal). Implemented as `services/metadata/normalizer.py`; severe errors are routed to `needs_review` via `QualityRejected`; warnings are stored in `paper_sources.metadata`. A dedicated conflict table is deferred.
 
 Owner: ingestion / metadata.
 

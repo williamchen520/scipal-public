@@ -85,6 +85,11 @@ def parse_jats(path: Path) -> dict[str, Any]:
         "journal": _text(_first(root, "journal-title")),
         "doi": doi,
         "year": year,
+        "volume": _text(_first(root, "volume")),
+        "issue": _text(_first(root, "issue")),
+        "pages": "-".join(
+            part for part in (_text(_first(root, "fpage")), _text(_first(root, "lpage"))) if part
+        ),
         "abstract": _text(abstract_node),
         "authors": [
             _text(node)
