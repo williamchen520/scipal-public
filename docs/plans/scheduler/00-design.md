@@ -422,7 +422,17 @@ HTTP decision endpoint:
 POST /api/agent-tasks/<task_id>/decision
 ```
 
-## 24. Review gate
+## 24. Phase 5 implementation status
+
+```text
+services/scheduler/client.py
+scripts/dsh_task_client.py
+```
+
+DSH can create/get/wait/cancel/decide through HTTP; it does not clone the
+scheduler or write the task DB directly.
+
+## 25. Review gate
 
 Do not implement until:
 

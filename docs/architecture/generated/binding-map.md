@@ -6,10 +6,10 @@
 ## Snapshot
 
 ```text
-bindings:          545
+bindings:          547
 unresolved target: 164
 unresolved dynamic: 9
-source SHA-256:    2840d2b8a5dec743af3b631ffd5557b01953c188cb411d5691ae7c61823a286b
+source SHA-256:    1bbb4d496e70b6aa3ccbff4a245ef2cd27511c49ebbc1273dde114299f43e470
 ```
 
 ## By kind
@@ -18,7 +18,7 @@ source SHA-256:    2840d2b8a5dec743af3b631ffd5557b01953c188cb411d5691ae7c61823a2
 decorator: 90
 dynamic_getattr: 51
 dynamic_import: 3
-env: 381
+env: 383
 registry: 20
 ```
 
@@ -106,7 +106,7 @@ registry: 20
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_evidence` | `mcp_server\search_server.py:442` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_evidence_csv` | `mcp_server\search_server.py:447` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `review_extract_pico` | `mcp_server\search_server.py:452` | heuristic |
-| … | 465 more | | | | |
+| … | 467 more | | | | |
 
 ## Unresolved dynamic dispatch
 
