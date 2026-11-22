@@ -33,6 +33,14 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
         finally:
             conn.close()
 
+    def _with_anchors(claim: dict) -> dict:
+        if request.args.get("include_anchors") != "1":
+            return claim
+        from services.evidence.anchors import attach_anchors
+
+        claim["evidence"] = attach_anchors(list(claim.get("evidence") or []))
+        return claim
+
     @bp.get("/<claim_id>")
     def detail(claim_id: str):
         if _pg_read():
@@ -41,13 +49,13 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             claim = pg_read.get_claim(claim_id)
             if not claim:
                 return jsonify({"error": "claim not found"}), 404
-            return jsonify(claim)
+            return jsonify(_with_anchors(claim))
         conn = service.connect(db_path)
         try:
             claim = service.get_claim(conn, claim_id)
             if not claim:
                 return jsonify({"error": "claim not found"}), 404
-            return jsonify(claim)
+            return jsonify(_with_anchors(claim))
         finally:
             conn.close()
 
