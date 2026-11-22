@@ -43,7 +43,7 @@ NOT INTERNALIZED — DEFER
 | ID | Subsystem | Priority | Status | Depends on |
 |---|---|---|---|---|
 | S1 | Metadata Normalizer | P0 | DONE (minimal) | S0 |
-| S2 | Span Anchor | P0 | TODO | S1 |
+| S2 | Span Anchor | P0 | PARTIAL / data-blocked | S1 |
 | S3 | Arbitration Ticket | P1 | TODO | S2 |
 | S4 | Evidence Aggregator | P1 | TODO | S3 |
 | S5 | Dataset Versioning | P2 | TODO | S1, S3 |
@@ -89,6 +89,8 @@ do not auto-merge conflicting authors
 ```
 
 ### S2 — Span Anchor
+
+Status: PARTIAL. Anchor resolver, claim-detail enrichment and audit exist. Audit found 17/17 claim evidence sentence IDs missing from the current corpus; claims need re-anchoring or explicit stale marking before S2 can pass.
 
 Owner: evidence / paper parsing.
 

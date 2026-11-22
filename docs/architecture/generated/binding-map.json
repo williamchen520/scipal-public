@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "2c442af185aeb9520616944ef65b3907954f1dfabff59cb897eed65f8753601a"
+    "source_sha256": "e1ccc82e6117b8da03356859f3d617ab41ff330e560768297400dfccedb480ee"
   },
   "bindings": [
     {
@@ -2848,6 +2848,26 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\evidence\\anchors.py",
+      "kind": "env",
+      "line": 36,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.evidence.anchors",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\evidence\\anchors.py",
+      "kind": "env",
+      "line": 37,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.evidence.anchors",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\experiments\\pg_runs.py",
       "kind": "env",
       "line": 17,
@@ -5433,12 +5453,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 542,
+    "bindings": 544,
     "by_kind": {
       "decorator": 90,
       "dynamic_getattr": 51,
       "dynamic_import": 3,
-      "env": 378,
+      "env": 380,
       "registry": 20
     },
     "unresolved_dynamic": 9,
