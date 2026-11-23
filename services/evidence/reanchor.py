@@ -1,0 +1,91 @@
+"""S2 re-anchor stale claim evidence by exact quote match.
+
+Never invents a span. A quote is repaired only when it resolves to exactly one
+sentence, preferring the paper root (paper_PMC...).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from datetime import datetime, timezone
+from typing import Any
+
+import psycopg
+
+from services.db.pg_pool import core_connection
+from services.evidence.anchors import corpus_dsn
+
+
+def normalize_quote(text: str) -> str:
+    value = (text or "").replace("\u00ad", "").replace("\u2010", "-").replace("\u2011", "-")
+    return re.sub(r"\s+", " ", value).strip().lower()
+
+
+def paper_root(paper_id: str) -> str:
+    parts = (paper_id or "").split("_")
+    return "_".join(parts[:2]) if len(parts) >= 2 else (paper_id or "")
+
+
+def find_anchor(evidence: dict[str, Any], conn) -> dict[str, Any] | None:
+    quote = normalize_quote(str(evidence.get("quote") or ""))
+    if len(quote) < 12:
+        return None
+    root = paper_root(str(evidence.get("paper_id") or ""))
+    candidates = conn.execute(
+        "SELECT sentence_id,paper_id,text FROM sentences "
+        "WHERE paper_id=%s OR paper_id LIKE %s",
+        (root, root + "\\_%"),
+    ).fetchall()
+    matches = [row for row in candidates if normalize_quote(str(row[2])) == quote]
+    if len(matches) == 1:
+        return {"sentence_id": matches[0][0], "paper_id": matches[0][1], "text": matches[0][2]}
+    # Fall back to a global exact match only when unambiguous.
+    rows = conn.execute("SELECT sentence_id,paper_id,text FROM sentences").fetchall()
+    matches = [row for row in rows if normalize_quote(str(row[2])) == quote]
+    return {"sentence_id": matches[0][0], "paper_id": matches[0][1], "text": matches[0][2]} if len(matches) == 1 else None
+
+
+def repair(*, apply: bool = False) -> dict[str, Any]:
+    with core_connection() as pg:
+        evidence = [dict(row) for row in pg.execute(
+            "SELECT evidence_id,claim_id,paper_id,node_id,quote FROM claim_card_evidence "
+            "WHERE node_type='sentence' ORDER BY claim_id,evidence_id"
+        ).fetchall()]
+    results: list[dict[str, Any]] = []
+    with psycopg.connect(corpus_dsn()) as corpus:
+        for row in evidence:
+            anchor = find_anchor(row, corpus)
+            if not anchor:
+                results.append({"evidence_id": row["evidence_id"], "claim_id": row["claim_id"], "status": "unresolved"})
+                continue
+            results.append({
+                "evidence_id": row["evidence_id"],
+                "claim_id": row["claim_id"],
+                "status": "repaired",
+                "old_paper_id": row["paper_id"],
+                "new_paper_id": anchor["paper_id"],
+                "new_sentence_id": anchor["sentence_id"],
+            })
+    if apply:
+        now = datetime.now(timezone.utc).isoformat()
+        with core_connection() as pg:
+            for item in results:
+                if item["status"] != "repaired":
+                    continue
+                pg.execute(
+                    "UPDATE claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
+                    (item["new_paper_id"], item["new_sentence_id"], item["evidence_id"]),
+                )
+                event_id = "evt_" + hashlib.sha1(
+                    f"{item['evidence_id']}:anchor_repaired:{now}".encode()
+                ).hexdigest()[:16]
+                pg.execute(
+                    "INSERT INTO claim_card_events (event_id,claim_id,action,actor,note,created_at) "
+                    "VALUES (%s,%s,'anchor_repaired','s2_reanchor',%s,%s) ON CONFLICT (event_id) DO NOTHING",
+                    (event_id, item["claim_id"], json.dumps(item, ensure_ascii=False), now),
+                )
+            pg.commit()
+    repaired = sum(1 for item in results if item["status"] == "repaired")
+    unresolved = sum(1 for item in results if item["status"] == "unresolved")
+    return {"repaired": repaired, "unresolved": unresolved, "results": results, "applied": bool(apply)}
