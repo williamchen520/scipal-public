@@ -306,6 +306,11 @@
       "version": "056_audit_outbox_idempotency",
       "file": "deploy/sql/056_audit_outbox_idempotency.sql",
       "sha256": "789185df17807a345f382db9497302a0e3cfbdc03cda1b8c54a775b6676253a6"
+    },
+    {
+      "version": "061_hypotheses",
+      "file": "deploy/sql/061_hypotheses.sql",
+      "sha256": "15108ca88d2e201bd44143351583c798d7a0e89d3a5ce092d947b29b4b8dab09"
     }
   ]
 }
