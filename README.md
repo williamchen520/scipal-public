@@ -699,6 +699,7 @@ CodeRAG：
 | [DSH version lock](docs/ops/DSH-version-lock.md) | DSH 版本锁定 / 升级 gate / 回滚 |
 | [S7 单用户假说工作台](docs/plans/subsystems/S7-S8-single-user-seams.md) | 假说/候选/claim/评估边界 |
 | [S9 hypothesis collect](docs/plans/subsystems/S9-hypothesis-collect.md) | durable worker 的假说候选搜集任务 |
+| [S9 hypothesis watch](docs/plans/subsystems/S9-hypothesis-watch.md) | 定时排程 active hypothesis 的 collect task |
 | [Architecture JSON](ARCHITECTURE.json) | 机器可读路由契约 |
 | [Documentation index](docs/README.md) | 全部文档 |
 
