@@ -321,6 +321,11 @@
       "version": "063_hypothesis_mechanisms",
       "file": "deploy/sql/063_hypothesis_mechanisms.sql",
       "sha256": "e59bef073dc2017d22e263d16b3f49b391883c0d56ea2a2e8257e932ed3f9a03"
+    },
+    {
+      "version": "064_tenant_claims_snapshot",
+      "file": "deploy/sql/064_tenant_claims_snapshot.sql",
+      "sha256": "9c18629df042be64716b19bb71eae832a820611a53990e06f80a51908cef71b4"
     }
   ]
 }
