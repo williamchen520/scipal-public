@@ -264,9 +264,9 @@ ambiguous mapping -> human confirmation
 never force-merge entities
 ```
 
-### S9 — DSH-SciPal scheduler (BLOCKED)
+### S9 — DSH-SciPal scheduler
 
-Do not start until S1–S8 gates are reviewed.
+Status: Phase 1–5 B-lite implemented; `hypothesis_collect` joins the durable worker loop. See [S9-hypothesis-collect.md](S9-hypothesis-collect.md).
 
 Expected architecture:
 

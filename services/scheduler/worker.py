@@ -15,6 +15,7 @@ import psycopg
 
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
+from services.hypothesis.candidates import collect as collect_hypothesis_candidates
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
 from services.scheduler.task_trace import trace_event
@@ -73,6 +74,27 @@ def execute_paper_analysis(payload: dict[str, Any]) -> dict[str, Any]:
         "paper": data,
         "note": "Phase 2 returns paper metadata; semantic paper analysis is later.",
     }
+
+
+def validate_hypothesis_collect_input(payload: dict[str, Any]) -> dict[str, Any]:
+    hypothesis_id = str(payload.get("hypothesis_id") or "").strip()
+    query = str(payload.get("query") or "").strip()
+    if not hypothesis_id:
+        raise ValueError("hypothesis_id required")
+    if not query:
+        raise ValueError("query required")
+    return {
+        "hypothesis_id": hypothesis_id,
+        "query": query,
+        "mechanism_id": str(payload.get("mechanism_id") or "").strip(),
+        "limit": max(1, min(int(payload.get("limit") or 8), 20)),
+    }
+
+
+def execute_hypothesis_collect(payload: dict[str, Any]) -> dict[str, Any]:
+    args = validate_hypothesis_collect_input(payload)
+    result = collect_hypothesis_candidates(**args)
+    return {"kind": "hypothesis_collect", **result}
 
 
 def _heartbeat_loop(task_id: str, worker: str, stop: threading.Event) -> None:
@@ -169,6 +191,8 @@ def run_once(worker: str) -> dict[str, Any] | None:
             return {"task_id": task_id, "status": "waiting_human"}
         if task_type == "paper_analysis":
             result = execute_paper_analysis(payload)
+        elif task_type == "hypothesis_collect":
+            result = execute_hypothesis_collect(payload)
         elif task_type == "code_rag":
             artifact_dir = Path("logs") / "agent_artifacts" / task_id
             result = run_code_rag(payload, artifact_dir=artifact_dir)
