@@ -48,7 +48,7 @@ NOT INTERNALIZED — DEFER
 | S4 | Evidence Aggregator | P1 | DONE (minimal) | S3 |
 | S5 | Dataset Versioning | P2 | DONE (snapshot binding) | S1, S3 |
 | S6 | Access & Audit expansion | P2 | DONE (read-only ledger) | S3 |
-| S7 | Hypothesis Manager | P3 | DEFERRED (2026-11-23) | S3, S4 |
+| S7 | Hypothesis Manager | P3 | IN PROGRESS (S7-A) | S3, S4 |
 | S8 | Ontology Aligner | P3 | DEFERRED (2026-11-23) | S2 |
 | S9 | DSH-SciPal scheduler | IN PROGRESS | Phase 5 | S1–S8 gates |
 
@@ -220,7 +220,9 @@ no delete/update path
 business DB not used as audit sink
 ```
 
-### S7 — Hypothesis Manager (DEFERRED)
+### S7 — Hypothesis Manager
+
+Status: S7-A IN PROGRESS. Registry, versions, claims, personal assessment, events; candidate collection not implemented yet.
 
 Only after research mode activation.
 
