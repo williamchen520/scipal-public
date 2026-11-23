@@ -222,7 +222,7 @@ business DB not used as audit sink
 
 ### S7 — Hypothesis Manager
 
-Status: S7-A/B DONE; S7-C accepted-link; S7-D mechanism coverage added. Candidate acceptance links to an existing claim only.
+Status: S7-A/B/C/D DONE; S7-E allows a human-confirmed candidate to create a claim + evidence + hypothesis link in one transaction. No automatic acceptance.
 
 Only after research mode activation.
 
