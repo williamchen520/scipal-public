@@ -29,7 +29,7 @@
 - [ ] `python scripts/check_spec_trace.py`
 - [ ] 改 claim_* 表时，`python scripts/check_schema_parity.py` 通过
 - [ ] 受影响的单元测试通过
-- [ ] 全量 unittest 通过
+- [ ] 全量 unittest 通过（本地使用 `--env-file deploy/.env.test --require-test-db`）
 - [ ] 如果升级 DSH，`python scripts/dsh_bridge_smoke.py` 全绿
 
 生成物 stale 时：
