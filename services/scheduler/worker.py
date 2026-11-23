@@ -17,10 +17,24 @@ from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
+from services.scheduler.task_trace import trace_event
 
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 60
 HEARTBEAT_SECONDS = 20
+
+
+def _trace(task: dict[str, Any], event: str, **fields: Any) -> None:
+    try:
+        trace_event(
+            str(task.get("task_id") or ""),
+            event,
+            run_id=str(task.get("run_id") or ""),
+            worker=str(fields.pop("worker", "")),
+            **fields,
+        )
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def backoff_seconds(attempts: int) -> int:
@@ -136,6 +150,8 @@ def run_once(worker: str) -> dict[str, Any] | None:
         return None
     task_id = str(task["task_id"])
     attempts = int(task.get("attempts") or 1)
+    started = time.perf_counter()
+    _trace(task, "claimed", worker=worker, status="running", extra={"attempts": attempts})
     stop = threading.Event()
     thread = threading.Thread(target=_heartbeat_loop, args=(task_id, worker, stop), daemon=True)
     thread.start()
@@ -149,6 +165,7 @@ def run_once(worker: str) -> dict[str, Any] | None:
         )
         if payload.get("requires_human") and not approved:
             request_human(task_id, worker, str(payload.get("human_reason") or "human review required"))
+            _trace(task, "waiting_human", worker=worker, status="waiting_human")
             return {"task_id": task_id, "status": "waiting_human"}
         if task_type == "paper_analysis":
             result = execute_paper_analysis(payload)
@@ -158,9 +175,24 @@ def run_once(worker: str) -> dict[str, Any] | None:
         else:
             raise ValueError(f"unsupported task type: {task_type}")
         complete(task_id, worker, result)
+        _trace(
+            task,
+            "completed",
+            worker=worker,
+            status="completed",
+            duration_ms=int((time.perf_counter() - started) * 1000),
+        )
         return {"task_id": task_id, "status": "completed"}
     except Exception as exc:  # noqa: BLE001
         status = fail(task_id, worker, attempts, exc)
+        _trace(
+            task,
+            "failed" if status == "failed" else "retry",
+            worker=worker,
+            status=status,
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            error=str(exc),
+        )
         return {"task_id": task_id, "status": status, "error": str(exc)}
     finally:
         stop.set()

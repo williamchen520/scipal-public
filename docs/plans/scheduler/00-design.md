@@ -276,9 +276,10 @@ Do not write authoritative claim state from the worker directly.
 ## 14. Observability
 
 ```text
-task_id / run_id in every log line
+task_id / run_id in every task lifecycle line
 tool span: name, duration, status
-JSONL trace now
+JSONL task trace: logs/scheduler/tasks/<task_id>.jsonl
+reconstruct: scripts/task_trace.py --task <id>
 independent trace DB later (B7)
 ```
 

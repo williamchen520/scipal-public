@@ -9,6 +9,7 @@ from typing import Any
 from flask import Blueprint, jsonify, request
 
 from services.db.pg_pool import core_connection
+from services.scheduler.task_trace import trace_event
 
 MODES = {"research", "engineering"}
 TYPES = {"literature_review", "paper_analysis", "code_rag", "evidence_check"}
@@ -28,6 +29,19 @@ def _json(value: Any) -> Any:
         except ValueError:
             return {}
     return value
+
+
+def _trace(task: dict[str, Any], event: str) -> None:
+    try:
+        trace_event(
+            str(task.get("task_id") or ""),
+            event,
+            run_id=str(task.get("run_id") or ""),
+            status=str(task.get("status") or ""),
+            worker="api",
+        )
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _row(row: Any) -> dict[str, Any]:
@@ -83,6 +97,7 @@ def build_agent_tasks_blueprint() -> Blueprint:
                 (task_id, run_id, mode, task_type, json.dumps(payload or {}), key, created_by),
             ).fetchone()
             pg.commit()
+            _trace(_row(row), "created")
             return jsonify(_row(row)), 201
 
     @bp.get("/<task_id>")
@@ -112,6 +127,7 @@ def build_agent_tasks_blueprint() -> Blueprint:
                 (task_id,),
             ).fetchone()
             pg.commit()
+        _trace(_row(updated), "cancelled")
         return jsonify(_row(updated))
 
     @bp.post("/<task_id>/decision")
@@ -126,6 +142,7 @@ def build_agent_tasks_blueprint() -> Blueprint:
             result = decide(task_id, value, actor=actor, reason=reason)
         except ValueError as exc:
             return _error(str(exc), 409)
+        _trace(_row(result["task"]), "decision")
         return jsonify(result)
 
     return bp
