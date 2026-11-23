@@ -48,9 +48,11 @@ NOT INTERNALIZED — DEFER
 | S4 | Evidence Aggregator | P1 | DONE (minimal) | S3 |
 | S5 | Dataset Versioning | P2 | DONE (snapshot binding) | S1, S3 |
 | S6 | Access & Audit expansion | P2 | DONE (read-only ledger) | S3 |
-| S7 | Hypothesis Manager | P3 | DEFERRED | S3, S4 |
-| S8 | Ontology Aligner | P3 | DEFERRED | S2 |
+| S7 | Hypothesis Manager | P3 | DEFERRED (2026-11-23) | S3, S4 |
+| S8 | Ontology Aligner | P3 | DEFERRED (2026-11-23) | S2 |
 | S9 | DSH-SciPal scheduler | IN PROGRESS | Phase 5 | S1–S8 gates |
+
+See `S7-S8-activation-decision.md` for the activation criteria.
 
 ## 4. Task detail
 
