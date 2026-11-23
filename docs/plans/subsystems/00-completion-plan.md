@@ -266,7 +266,7 @@ never force-merge entities
 
 ### S9 — DSH-SciPal scheduler
 
-Status: Phase 1–5 B-lite implemented; `hypothesis_collect` joins the durable worker loop. See [S9-hypothesis-collect.md](S9-hypothesis-collect.md).
+Status: Phase 1–5 B-lite implemented; `hypothesis_collect` joins the durable worker loop. See [S9-hypothesis-collect.md](S9-hypothesis-collect.md) and [S9-hypothesis-watch.md](S9-hypothesis-watch.md).
 
 Expected architecture:
 
