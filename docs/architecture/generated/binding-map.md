@@ -6,16 +6,16 @@
 ## Snapshot
 
 ```text
-bindings:          566
-unresolved target: 176
+bindings:          567
+unresolved target: 177
 unresolved dynamic: 9
-source SHA-256:    b33c7a9623c4894e298bb33e1453c75f96de6f5a65abb4be752e83ae9f75e348
+source SHA-256:    302b5339ecd465025efce813a24c4f310d3c937ed982b37901423bc98aed6cc0
 ```
 
 ## By kind
 
 ```text
-decorator: 100
+decorator: 101
 dynamic_getattr: 51
 dynamic_import: 4
 env: 390
@@ -65,6 +65,7 @@ registry: 21
 | decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_action` | `mcp_server\hypothesis_server.py:73` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_candidates` | `mcp_server\hypothesis_server.py:85` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_coverage` | `mcp_server\hypothesis_server.py:91` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_evidence` | `mcp_server\hypothesis_server.py:96` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_import_local` | `mcp_server\paper_server.py:66` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_health` | `mcp_server\paper_server.py:91` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_outline` | `mcp_server\paper_server.py:96` | heuristic |
@@ -105,8 +106,7 @@ registry: 21
 | decorator | `mcp.tool` | `mcp_server.search_server` | `download_and_index` | `mcp_server\search_server.py:318` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `check_ingest_status` | `mcp_server\search_server.py:334` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `search_evidence` | `mcp_server\search_server.py:345` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `get_context` | `mcp_server\search_server.py:360` | heuristic |
-| … | 486 more | | | | |
+| … | 487 more | | | | |
 
 ## Unresolved dynamic dispatch
 
