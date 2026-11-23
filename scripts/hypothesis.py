@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from services.hypothesis import registry
+from services.hypothesis import candidates, registry
 
 
 def main() -> int:
@@ -47,12 +47,27 @@ def main() -> int:
     archive.add_argument("--id", required=True)
     archive.add_argument("--actor", default="local")
 
+    collect = sub.add_parser("collect")
+    collect.add_argument("--id", required=True)
+    collect.add_argument("--query", required=True)
+    collect.add_argument("--limit", type=int, default=10)
+
+    candidates_list = sub.add_parser("candidates")
+    candidates_list.add_argument("--id", required=True)
+    candidates_list.add_argument("--status", default="")
+
+    review = sub.add_parser("review")
+    review.add_argument("--candidate", required=True)
+    review.add_argument("--status", required=True, choices=sorted(candidates.CANDIDATE_STATUS))
+    review.add_argument("--rationale", default="")
+    review.add_argument("--actor", default="local")
+
     show = sub.add_parser("show")
     show.add_argument("--id", required=True)
     listing = sub.add_parser("list")
     listing.add_argument("--limit", type=int, default=50)
     parser.add_argument("--apply", action="store_true")
-    for item in (create, version, attach, assess, archive):
+    for item in (create, version, attach, assess, archive, collect, review):
         item.add_argument("--apply", action="store_true", default=argparse.SUPPRESS)
 
     args = parser.parse_args()
@@ -60,6 +75,8 @@ def main() -> int:
         result = registry.get_hypothesis(args.id)
     elif args.command == "list":
         result = registry.list_hypotheses(args.limit)
+    elif args.command == "candidates":
+        result = candidates.list_candidates(args.id, args.status)
     else:
         if not args.apply:
             print(json.dumps({"dry_run": True, "command": args.command}, ensure_ascii=False))
@@ -72,6 +89,10 @@ def main() -> int:
             result = registry.attach_claim(args.id, args.claim, args.relation, note=args.note, actor=args.actor)
         elif args.command == "assess":
             result = registry.assess(args.id, args.status, rationale=args.rationale, assessor_id=args.assessor)
+        elif args.command == "collect":
+            result = candidates.collect(args.id, args.query, limit=args.limit)
+        elif args.command == "review":
+            result = candidates.review(args.candidate, args.status, actor=args.actor, rationale=args.rationale)
         else:
             result = registry.archive(args.id, actor=args.actor)
     print(json.dumps(result, ensure_ascii=False, indent=2, default=str))

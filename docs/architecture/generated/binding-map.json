@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "db118270a36acd9c2bc62f05e720ac2e2fb7a01f53ae24154cbac267b8865d9e"
+    "source_sha256": "04804bf19ecccab2f5a791a09be598aeb295beab1a68d8c49599bbb3215130de"
   },
   "bindings": [
     {
@@ -1465,6 +1465,16 @@
       "source_module": "services.audit.pg_store",
       "target_module": "",
       "target_symbol": "datetime"
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\hypothesis\\candidates.py",
+      "kind": "dynamic_import",
+      "line": 48,
+      "name": "__import__",
+      "source_module": "services.hypothesis.candidates",
+      "target_module": "",
+      "target_symbol": "json"
     },
     {
       "confidence": "exact",
@@ -5593,16 +5603,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 558,
+    "bindings": 559,
     "by_kind": {
       "decorator": 94,
       "dynamic_getattr": 51,
-      "dynamic_import": 3,
+      "dynamic_import": 4,
       "env": 389,
       "registry": 21
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 169
+    "unresolved_target": 170
   },
   "unresolved_dynamic": [
     {
