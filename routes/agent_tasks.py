@@ -12,7 +12,7 @@ from services.db.pg_pool import core_connection
 from services.scheduler.task_trace import trace_event
 
 MODES = {"research", "engineering"}
-TYPES = {"literature_review", "paper_analysis", "code_rag", "evidence_check"}
+TYPES = {"literature_review", "paper_analysis", "code_rag", "evidence_check", "hypothesis_collect"}
 TERMINAL = {"completed", "failed", "cancelled"}
 
 

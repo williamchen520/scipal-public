@@ -698,6 +698,7 @@ CodeRAG：
 | [Schema parity guard](docs/ops/schema-parity.md) | public / tenant claims schema 漂移检查 |
 | [DSH version lock](docs/ops/DSH-version-lock.md) | DSH 版本锁定 / 升级 gate / 回滚 |
 | [S7 单用户假说工作台](docs/plans/subsystems/S7-S8-single-user-seams.md) | 假说/候选/claim/评估边界 |
+| [S9 hypothesis collect](docs/plans/subsystems/S9-hypothesis-collect.md) | durable worker 的假说候选搜集任务 |
 | [Architecture JSON](ARCHITECTURE.json) | 机器可读路由契约 |
 | [Documentation index](docs/README.md) | 全部文档 |
 
