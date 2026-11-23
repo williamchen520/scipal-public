@@ -210,6 +210,9 @@ scripts/trace_retention.py --apply
 
 ### Phase 5 — optional physical split
 
+Status: DEFERRED 2026-11-23. Current trace volume does not justify a second
+instance; the DSN boundary already supports a later move.
+
 ```text
 move scipal_trace to its own PostgreSQL instance
 change SCIPAL_TRACE_DSN
