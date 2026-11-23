@@ -404,7 +404,7 @@ timeout max 120s
 result: stdout / stderr / exit_code / status
 ```
 
-Artifact file capture is not implemented yet; only logs/result JSON are returned.
+Artifacts are captured under `logs/agent_artifacts/<task_id>`; result JSON contains path/size/sha256 metadata (max 50 files / 5 MB).
 
 ## 23. Phase 4 implementation status
 

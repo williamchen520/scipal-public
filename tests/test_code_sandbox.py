@@ -20,6 +20,12 @@ class CodeSandboxTest(unittest.TestCase):
         self.assertIn("test_x", text)
         self.assertTrue(name.startswith("scipal-sandbox-"))
 
+    def test_artifact_mount(self):
+        command, _ = docker_command(Path("."), "scipal-app:latest", "test_x", 30, Path("D:/tmp/artifacts"))
+        text = " ".join(command)
+        self.assertIn("/artifacts:rw", text)
+        self.assertIn("SCIPAL_ARTIFACT_DIR=/artifacts", text)
+
 
 if __name__ == "__main__":
     unittest.main()
