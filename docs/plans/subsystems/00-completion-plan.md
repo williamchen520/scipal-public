@@ -222,7 +222,7 @@ business DB not used as audit sink
 
 ### S7 — Hypothesis Manager
 
-Status: S7-A IN PROGRESS. Registry, versions, claims, personal assessment, events; candidate collection not implemented yet.
+Status: S7-A DONE; S7-B IN PROGRESS. Registry/versions/claims/assessment/events plus query/run/candidate collection; candidate acceptance is human-only.
 
 Only after research mode activation.
 

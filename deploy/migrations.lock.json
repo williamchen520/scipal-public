@@ -311,6 +311,11 @@
       "version": "061_hypotheses",
       "file": "deploy/sql/061_hypotheses.sql",
       "sha256": "15108ca88d2e201bd44143351583c798d7a0e89d3a5ce092d947b29b4b8dab09"
+    },
+    {
+      "version": "062_hypothesis_candidates",
+      "file": "deploy/sql/062_hypothesis_candidates.sql",
+      "sha256": "b4baa6302df09838dbbdfe611a9c24fb911dcb3988f05a0f655e055934c80fc4"
     }
   ]
 }
