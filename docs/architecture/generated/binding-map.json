@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "b33c7a9623c4894e298bb33e1453c75f96de6f5a65abb4be752e83ae9f75e348"
+    "source_sha256": "302b5339ecd465025efce813a24c4f310d3c937ed982b37901423bc98aed6cc0"
   },
   "bindings": [
     {
@@ -395,6 +395,16 @@
       "source_module": "mcp_server.hypothesis_server",
       "target_module": "",
       "target_symbol": "hypothesis_coverage"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\hypothesis_server.py",
+      "kind": "decorator",
+      "line": 96,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.hypothesis_server",
+      "target_module": "",
+      "target_symbol": "hypothesis_evidence"
     },
     {
       "confidence": "heuristic",
@@ -5673,16 +5683,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 566,
+    "bindings": 567,
     "by_kind": {
-      "decorator": 100,
+      "decorator": 101,
       "dynamic_getattr": 51,
       "dynamic_import": 4,
       "env": 390,
       "registry": 21
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 176
+    "unresolved_target": 177
   },
   "unresolved_dynamic": [
     {

@@ -138,7 +138,7 @@ evidence module applies the final decision
 
 ### S4 — Evidence Aggregator
 
-Status: DONE (minimal). Read-only counts, mean strength, journal distribution; `evidence_level` is explicitly `not_available` rather than fabricated.
+Status: DONE (extended). Read-only counts, mean strength, journal distribution, and a per-hypothesis view over linked claims; `evidence_level` remains explicitly `not_available`.
 
 Owner: evidence read model.
 

@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 27,
-    "routes": 191,
-    "get_routes": 112,
+    "routes": 192,
+    "get_routes": 113,
     "groups": [
       {
         "name": "core/system",
@@ -386,7 +386,8 @@
           "/api/hypotheses/<hypothesis_id>",
           "/api/hypotheses/<hypothesis_id>/actions",
           "/api/hypotheses/<hypothesis_id>/candidates",
-          "/api/hypotheses/<hypothesis_id>/coverage"
+          "/api/hypotheses/<hypothesis_id>/coverage",
+          "/api/hypotheses/<hypothesis_id>/evidence"
         ]
       }
     ],
@@ -3293,6 +3294,17 @@
           "GET"
         ],
         "endpoint": "hypotheses.coverage",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>/evidence",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.evidence",
         "status": "implemented",
         "parameters": [
           "hypothesis_id"

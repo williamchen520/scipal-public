@@ -105,7 +105,7 @@ def aggregate(
     }
 
 
-def summarize_claims() -> dict[str, Any]:
+def summarize_claims(claim_ids: set[str] | None = None) -> dict[str, Any]:
     with core_connection() as pg:
         excluded_rows = pg.execute(
             """
@@ -132,12 +132,25 @@ def summarize_claims() -> dict[str, Any]:
             str(row["claim_id"]): TICKET_STATES.get(str(row["action"]).split(":", 1)[1], "none")
             for row in ticket_rows
         }
-        rows = [
-            dict(row)
-            for row in pg.execute(
-                "SELECT e.claim_id,e.relation,e.strength,e.paper_id,e.corpus_snapshot_id,p.journal "
-                "FROM claim_card_evidence e LEFT JOIN papers p ON p.paper_id=e.paper_id "
-                "ORDER BY e.claim_id"
-            ).fetchall()
-        ]
+        if claim_ids is None:
+            rows = [
+                dict(row)
+                for row in pg.execute(
+                    "SELECT e.claim_id,e.relation,e.strength,e.paper_id,e.corpus_snapshot_id,p.journal "
+                    "FROM claim_card_evidence e LEFT JOIN papers p ON p.paper_id=e.paper_id "
+                    "ORDER BY e.claim_id"
+                ).fetchall()
+            ]
+        elif not claim_ids:
+            rows = []
+        else:
+            rows = [
+                dict(row)
+                for row in pg.execute(
+                    "SELECT e.claim_id,e.relation,e.strength,e.paper_id,e.corpus_snapshot_id,p.journal "
+                    "FROM claim_card_evidence e LEFT JOIN papers p ON p.paper_id=e.paper_id "
+                    "WHERE e.claim_id = ANY(%s) ORDER BY e.claim_id",
+                    (sorted(claim_ids),),
+                ).fetchall()
+            ]
     return aggregate(rows, excluded, ticket_states)

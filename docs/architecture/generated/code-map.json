@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "fbfd85cfa8224ab3bb39d8d5b8014846401f40aca7c52dbe587b2a65b96c5cf3"
+    "source_sha256": "11a6b2bdaf1269e6a36c135fb2fc5239c5290cd914017dfad50bfb25815f786d"
   },
   "api": {
     "blueprints": 27,
-    "endpoints": 315,
+    "endpoints": 316,
     "groups": [
       {
         "name": "core/system",
@@ -132,7 +132,7 @@
       {
         "name": "hypotheses",
         "prefix": "/api/hypotheses",
-        "representative_routes": 5,
+        "representative_routes": 6,
         "sample_routes": [
           "/api/hypotheses",
           "/api/hypotheses/<hypothesis_id>",
@@ -140,7 +140,7 @@
         ]
       }
     ],
-    "routes": 191
+    "routes": 192
   },
   "layer_edges": [
     [

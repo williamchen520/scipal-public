@@ -92,5 +92,10 @@ def hypothesis_coverage(hypothesis_id: str) -> str:
     return _call("GET", f"/api/hypotheses/{_path_segment(hypothesis_id)}/coverage")
 
 
+@mcp.tool(description="Read-only claim evidence aggregation for a hypothesis (GET .../evidence).")
+def hypothesis_evidence(hypothesis_id: str) -> str:
+    return _call("GET", f"/api/hypotheses/{_path_segment(hypothesis_id)}/evidence")
+
+
 if __name__ == "__main__":
     mcp.run()

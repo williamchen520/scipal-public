@@ -8,6 +8,7 @@ from __future__ import annotations
 from flask import Blueprint, jsonify, request
 
 from services.hypothesis import candidates, registry
+from services.hypothesis.evidence import hypothesis_evidence
 
 
 def _body() -> dict:
@@ -122,5 +123,12 @@ def build_hypotheses_blueprint() -> Blueprint:
     @bp.get("/<hypothesis_id>/coverage")
     def coverage(hypothesis_id: str):
         return jsonify({"ok": True, "coverage": candidates.coverage(hypothesis_id)})
+
+    @bp.get("/<hypothesis_id>/evidence")
+    def evidence(hypothesis_id: str):
+        try:
+            return jsonify({"ok": True, "evidence": hypothesis_evidence(hypothesis_id)})
+        except Exception as exc:  # noqa: BLE001
+            return _error(exc)
 
     return bp
