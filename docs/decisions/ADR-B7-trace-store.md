@@ -190,9 +190,12 @@ verify counts and task reconstruction
 
 ### Phase 3 — query path
 
+Status: APPLIED 2026-11-23.
+
 ```text
 CLI query by task_id / trace_id
-compare with JSONL reconstruction
+scripts/trace_query.py --task <id> / --trace <id>
+verified against trace DB
 ```
 
 ### Phase 4 — retention
