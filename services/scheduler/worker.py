@@ -93,7 +93,12 @@ def validate_hypothesis_collect_input(payload: dict[str, Any]) -> dict[str, Any]
 
 def execute_hypothesis_collect(payload: dict[str, Any]) -> dict[str, Any]:
     args = validate_hypothesis_collect_input(payload)
-    result = collect_hypothesis_candidates(**args)
+    result = collect_hypothesis_candidates(
+        args["hypothesis_id"],
+        args["query"],
+        mechanism_id=args["mechanism_id"],
+        limit=args["limit"],
+    )
     return {"kind": "hypothesis_collect", **result}
 
 
