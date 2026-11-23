@@ -72,6 +72,14 @@ def main() -> int:
     accept.add_argument("--rationale", default="")
     accept.add_argument("--actor", default="local")
 
+    promote = sub.add_parser("promote")
+    promote.add_argument("--candidate", required=True)
+    promote.add_argument("--claim-text", required=True)
+    promote.add_argument("--title", default="")
+    promote.add_argument("--relation", default="neutral", choices=["supports", "opposes", "neutral"])
+    promote.add_argument("--rationale", default="")
+    promote.add_argument("--actor", default="local")
+
     coverage = sub.add_parser("coverage")
     coverage.add_argument("--id", required=True)
 
@@ -86,7 +94,7 @@ def main() -> int:
     listing = sub.add_parser("list")
     listing.add_argument("--limit", type=int, default=50)
     parser.add_argument("--apply", action="store_true")
-    for item in (create, version, attach, assess, archive, collect, review, accept, mechanism):
+    for item in (create, version, attach, assess, archive, collect, review, accept, promote, mechanism):
         item.add_argument("--apply", action="store_true", default=argparse.SUPPRESS)
 
     args = parser.parse_args()
@@ -121,6 +129,11 @@ def main() -> int:
         elif args.command == "accept":
             result = candidates.accept_candidate(
                 args.candidate, args.claim, relation=args.relation, actor=args.actor, rationale=args.rationale
+            )
+        elif args.command == "promote":
+            result = candidates.promote_candidate(
+                args.candidate, args.claim_text, title=args.title, relation=args.relation,
+                actor=args.actor, rationale=args.rationale,
             )
         else:
             result = registry.archive(args.id, actor=args.actor)

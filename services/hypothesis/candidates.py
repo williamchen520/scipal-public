@@ -1,7 +1,10 @@
 """S7-B candidate collection. Candidates never become claims automatically."""
 from __future__ import annotations
 
+import hashlib
+import json
 import uuid
+from datetime import datetime, timezone
 from typing import Any
 
 from services.db.pg_pool import core_connection
@@ -166,6 +169,88 @@ def accept_candidate(
         _event(pg, str(candidate["hypothesis_id"]), f"candidate_accepted:{chosen}", actor, claim_id)
         pg.commit()
     return {"candidate_id": candidate_id, "claim_id": claim_id, "relation": chosen, "status": "accepted"}
+
+
+def promote_candidate(
+    candidate_id: str,
+    claim_text: str,
+    *,
+    title: str = "",
+    relation: str = "neutral",
+    actor: str = "local",
+    rationale: str = "",
+) -> dict[str, Any]:
+    """Human-confirmed promotion: create a claim and its evidence from a candidate."""
+    if relation not in {"supports", "opposes", "neutral"}:
+        raise ValueError("invalid relation")
+    if not claim_text.strip():
+        raise ValueError("claim_text is required")
+    with core_connection() as pg:
+        candidate = pg.execute(
+            "SELECT * FROM hypothesis_candidates WHERE candidate_id=%s FOR UPDATE", (candidate_id,)
+        ).fetchone()
+        if not candidate:
+            raise ValueError("candidate not found")
+        if str(candidate["status"]) not in {"proposed", "deferred"}:
+            raise ValueError(f"candidate status is {candidate['status']}")
+        sentence_id = str(candidate["sentence_id"] or "")
+        if not sentence_id:
+            raise ValueError("candidate has no sentence_id")
+        from services.evidence.anchors import corpus_dsn
+        import psycopg
+
+        with psycopg.connect(corpus_dsn()) as corpus:
+            sentence = corpus.execute(
+                "SELECT paper_id,text FROM sentences WHERE sentence_id=%s", (sentence_id,)
+            ).fetchone()
+        if not sentence:
+            raise ValueError("candidate sentence not found in corpus")
+        paper_id, quote = str(sentence[0]), str(sentence[1])
+        now = datetime.now(timezone.utc).isoformat()
+        claim_id = "claim_" + hashlib.sha1(f"{claim_text}:{sentence_id}".encode()).hexdigest()[:12]
+        evidence_id = "cev_" + hashlib.sha1(f"{claim_id}:{sentence_id}:{relation}".encode()).hexdigest()[:14]
+        event_id = "evt_" + hashlib.sha1(f"{claim_id}:promote:{candidate_id}".encode()).hexdigest()[:12]
+        pg.execute(
+            "INSERT INTO claim_cards (claim_id,workspace_id,title,claim_text,claim_type,status,confidence,"
+            "qualifiers_json,corpus_json,created_at,updated_at) "
+            "VALUES (%s,'ws_default',%s,%s,'empirical','draft',0.0,'{}','[]',%s,%s) "
+            "ON CONFLICT (claim_id) DO NOTHING",
+            (claim_id, title.strip() or claim_text.strip()[:80], claim_text.strip(), now, now),
+        )
+        pg.execute(
+            "INSERT INTO claim_card_evidence "
+            "(evidence_id,claim_id,paper_id,node_type,node_id,relation,strength,quote,rationale,source_type,created_at) "
+            "VALUES (%s,%s,%s,'sentence',%s,%s,0.5,%s,%s,'literature',%s) "
+            "ON CONFLICT (evidence_id) DO NOTHING",
+            (evidence_id, claim_id, paper_id, sentence_id, relation, quote, rationale, now),
+        )
+        pg.execute(
+            "INSERT INTO claim_card_events (event_id,claim_id,action,actor,note,created_at) "
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
+            (event_id, claim_id, f"candidate_promoted:{relation}", actor, candidate_id, now),
+        )
+        pg.execute(
+            "INSERT INTO hypothesis_claims (hypothesis_id,claim_id,relation,added_by,note) "
+            "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (hypothesis_id,claim_id) "
+            "DO UPDATE SET relation=EXCLUDED.relation, note=EXCLUDED.note",
+            (candidate["hypothesis_id"], claim_id, relation, actor, rationale),
+        )
+        pg.execute(
+            "UPDATE hypothesis_candidates SET status='accepted',reviewed_by=%s,reviewed_at=now(),rationale=%s "
+            "WHERE candidate_id=%s",
+            (actor, rationale, candidate_id),
+        )
+        from services.hypothesis.registry import _event
+
+        _event(pg, str(candidate["hypothesis_id"]), f"candidate_promoted:{relation}", actor, claim_id)
+        pg.commit()
+    return {
+        "candidate_id": candidate_id,
+        "claim_id": claim_id,
+        "evidence_id": evidence_id,
+        "hypothesis_id": str(candidate["hypothesis_id"]),
+        "relation": relation,
+    }
 
 
 def coverage(hypothesis_id: str) -> dict[str, Any]:
