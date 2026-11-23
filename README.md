@@ -1,13 +1,13 @@
 # SciPal
 
-> 本地可部署的科研 RAG 工作台：文献、代码、证据链、综述与控制面。  
-> 当前发布：**v0.1.3-research-preview**（2026-11-20）。  
-> 1478 tests OK · 316 route+method · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。  
+> 本地可部署的科研 RAG 工作台：文献、代码、证据链、综述与控制面。
+> 当前发布：**v0.1.3-research-preview**（2026-11-20）。
+> 1600+ tests · 328 route+method · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。
 > research preview，不是生产服务；不用于临床或受监管决策。
 
 ---
 
-## 1. 当前状态（2026-11-18）
+## 1. 当前状态（2026-11-23）
 
 ```text
 审计优先检索
@@ -18,6 +18,9 @@
   新 ledger 版本 + 服务端 verification + diff
   error lifecycle + outbox worker
   PostgreSQL 审计存储
+  单用户假说工作台（建立/候选/机制/个人评估）
+  DSH MCP 面板（scipal-hypothesis）
+  S2 evidence re-anchor（11/18 修复，8 claims 可用）
 ```
 
 发布物：
@@ -108,7 +111,7 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 flowchart TB
     H["科研人员 / 审稿人<br/>判断 · 选择 · 打回 · 关闭"]
     A["AI Agent / DSH<br/>检索 · 组织 · 重写"]
-    API["Flask API<br/>316 route-method"]
+    API["Flask API<br/>328 route-method"]
     LEDGER["Evidence Ledger<br/>claim -> evidence<br/>provenance · scores · cited"]
     ACT["Review Actions<br/>accept / reject / add_evidence / rewrite"]
     OUT["Outbox + Worker<br/>异步重写"]
@@ -158,6 +161,54 @@ scipal_docs     文档 RAG
 写路径按 DSN 最小权限
 ```
 
+### DSH 版本锁定与 bridge gate
+
+DSH 目前是 nightly，不能把“最新版”当作生产大脑。锁定基线和升级流程见：
+
+```text
+DSH:      24.21.0
+contract: packages/dsh-scipal/bridge-contract.json
+smoke:    scripts/dsh_bridge_smoke.py
+```
+
+升级前必须：
+
+```text
+1. 记录 DSH 版本
+2. 备份 DSH profile / cordis.patch.yml
+3. 升级 DSH
+4. 启动 Docker，确认 deploy-app-1 healthy
+5. python scripts/dsh_bridge_smoke.py
+6. 在 DSH 中确认 scipal-* 工具可见
+7. 全绿后才更新 tested_dsh_version
+```
+
+详细步骤与回滚见 [DSH-version-lock.md](docs/ops/DSH-version-lock.md)。
+原则：DSH 是可替换编排器；SciPal API、worker、数据库和证据链不随 DSH 版本升级而改写。
+
+### 假说工作台与 DSH 面板
+
+```text
+hypothesis
+  -> version
+  -> mechanism
+  -> collect candidates
+  -> human review / promote
+  -> claim + evidence
+  -> personal assessment
+  -> read-only evidence aggregation
+```
+
+MCP：
+
+```text
+scipal-hypothesis
+  hypothesis_create/list/get/action
+  hypothesis_candidates/coverage/evidence
+```
+
+边界：candidate 不会自动变成 claim；promote 必须由人提供 claim 文本。
+
 ---
 
 ## 4. 文献树：章 → 节 → 段 → 句
@@ -197,7 +248,7 @@ query
   -> evidence: sentence_id + para_id + section_path
 ```
 
-> 不把 section/paragraph/sentence 编号拼进 embedding 文本。  
+> 不把 section/paragraph/sentence 编号拼进 embedding 文本。
 > embedding 前必须经过 `index_skip_reason`。
 
 ---
@@ -230,9 +281,9 @@ GET /api/papers/<paper_id>/paragraphs/<para_id>/sentences
 
 ```text
 reader service       PASS
-HTTP routes          PASS（316 route-method）
+HTTP routes          PASS（328 route-method）
 outline 归一化       PASS（服务层）
-scipal-paper MCP    9 tools（待 DSH 重启）
+scipal-paper MCP    18 tools（已加载）
 ```
 
 ---
@@ -324,8 +375,8 @@ docs/architecture/CodeRAG-capability-roadmap.md
 `ARCHITECTURE.json` 是机器可读契约。当前校验：
 
 ```text
-json_routes=316
-app_routes=316
+json_routes=328
+app_routes=328
 OK
 ```
 
@@ -343,6 +394,7 @@ OK
 | `experiments` | 12 | 实验与运行 |
 | `tenancy` | 9 | workspace / role |
 | `claims` | 9 | claim cards |
+| `hypotheses` | 7 | 假说/版本/候选/机制/证据 |
 | `review_actions` | 9 | 综述动作 |
 | `search` | 6 | 混合检索 |
 | `ingest_tracking` | 6 | 入库跟踪 |
@@ -492,14 +544,14 @@ python scripts/audit_embedding_inputs.py --paper-id <id>
 当前相关测试：
 
 ```text
-1328 tests OK (skipped=20)
+1600+ tests（以 CI 为准）
 ```
 
 架构：
 
 ```text
-json_routes=316
-app_routes=316
+json_routes=328
+app_routes=328
 OK
 ```
 
@@ -512,8 +564,9 @@ R 深度 AST 未实现（v1 是保守扫描）
 Rmd/Quarto chunk + 内部函数 v1
 混合仓库 auto detect v1；跨语言低置信
 HTML 尚未接入 corpus ingest
-DSH 尚未重启加载 scipal-paper
-sentence evidence 链未接
+S8 本体对齐 DEFERRED
+S9 自动循环仍是按需 collect，不是常驻 watch
+sentence evidence 链仍需按 claim 审计
 Results/Methods 有启发式 fallback（body_headings）
 app 重启后需再验证 outline 归一化
 全库低质量 embedding 只修了 HCC 一篇
@@ -638,6 +691,8 @@ CodeRAG：
 | [实验-Paper-Plugin-Smoke](docs/实验-Paper-Plugin-Smoke.md) | 插件 smoke |
 | [实验-Rmd-Mixed](docs/实验-Rmd-Mixed.md) | Rmd/混合仓库 |
 | [实验-Cross-Language-Edges](docs/实验-Cross-Language-Edges.md) | 跨语言低置信边 |
+| [DSH version lock](docs/ops/DSH-version-lock.md) | DSH 版本锁定 / 升级 gate / 回滚 |
+| [S7 单用户假说工作台](docs/plans/subsystems/S7-S8-single-user-seams.md) | 假说/候选/claim/评估边界 |
 | [Architecture JSON](ARCHITECTURE.json) | 机器可读路由契约 |
 | [Documentation index](docs/README.md) | 全部文档 |
 

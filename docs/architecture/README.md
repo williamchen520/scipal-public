@@ -4,6 +4,8 @@
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
+| DSH 版本锁定与升级 gate | nightly 版本锁定 / bridge smoke / 回滚 | [DSH-version-lock.md](../ops/DSH-version-lock.md) |
+| 单用户假说工作台 | 假说/候选/claim/评估边界 | [S7-S8-single-user-seams.md](../plans/subsystems/S7-S8-single-user-seams.md) |
 | SciPal 研发时间轴 / Changelog | --- | [Changelog.md](../Changelog.md) |
 | Google CoE（Chain-of-Evidence）对照与借鉴 | --- | [CoE-对照与借鉴.md](../CoE-对照与借鉴.md) |
 | Sci-Pal Data Layer Architecture V2 | --- | [DATA_LAYER_ARCHITECTURE_V2.md](../DATA_LAYER_ARCHITECTURE_V2.md) |
