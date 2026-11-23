@@ -35,6 +35,30 @@ def extract_candidates(result: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def add_mechanism(hypothesis_id: str, label: str, description: str = "") -> dict[str, Any]:
+    if not label.strip():
+        raise ValueError("mechanism label is required")
+    mechanism_id = _id("hmech_")
+    with core_connection() as pg:
+        if not pg.execute("SELECT 1 FROM hypotheses WHERE hypothesis_id=%s", (hypothesis_id,)).fetchone():
+            raise ValueError("hypothesis not found")
+        pg.execute(
+            "INSERT INTO hypothesis_mechanisms (mechanism_id,hypothesis_id,label,description) "
+            "VALUES (%s,%s,%s,%s)",
+            (mechanism_id, hypothesis_id, label.strip(), description),
+        )
+        pg.commit()
+    return {"mechanism_id": mechanism_id, "hypothesis_id": hypothesis_id, "label": label.strip()}
+
+
+def list_mechanisms(hypothesis_id: str) -> list[dict[str, Any]]:
+    with core_connection() as pg:
+        return [dict(row) for row in pg.execute(
+            "SELECT * FROM hypothesis_mechanisms WHERE hypothesis_id=%s ORDER BY created_at",
+            (hypothesis_id,),
+        ).fetchall()]
+
+
 def add_query(hypothesis_id: str, query_text: str, *, filters: dict[str, Any] | None = None, actor: str = "local") -> dict[str, Any]:
     if not query_text.strip():
         raise ValueError("query_text is required")
@@ -58,7 +82,16 @@ def collect(
     retriever: Any | None = None,
     limit: int = 10,
     actor: str = "local",
+    mechanism_id: str = "",
 ) -> dict[str, Any]:
+    if mechanism_id:
+        with core_connection() as pg:
+            mech = pg.execute(
+                "SELECT 1 FROM hypothesis_mechanisms WHERE mechanism_id=%s AND hypothesis_id=%s",
+                (mechanism_id, hypothesis_id),
+            ).fetchone()
+        if not mech:
+            raise ValueError("mechanism not found for this hypothesis")
     query = add_query(hypothesis_id, query_text, actor=actor)
     run_id = _id("hrun_")
     with core_connection() as pg:
@@ -78,10 +111,10 @@ def collect(
             for row in rows:
                 pg.execute(
                     "INSERT INTO hypothesis_candidates "
-                    "(candidate_id,hypothesis_id,query_id,paper_id,sentence_id,relation_proposed,source) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s) "
-                    "ON CONFLICT (hypothesis_id,paper_id,sentence_id) DO NOTHING",
-                    (_id("hcand_"), hypothesis_id, query["query_id"], row["paper_id"], row["sentence_id"], row["relation_proposed"], row["source"]),
+                    "(candidate_id,hypothesis_id,query_id,paper_id,sentence_id,relation_proposed,source,mechanism_id) "
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (hypothesis_id,paper_id,sentence_id) DO UPDATE SET mechanism_id=COALESCE(EXCLUDED.mechanism_id,hypothesis_candidates.mechanism_id)",
+                    (_id("hcand_"), hypothesis_id, query["query_id"], row["paper_id"], row["sentence_id"], row["relation_proposed"], row["source"], mechanism_id or None),
                 )
             pg.execute(
                 "UPDATE hypothesis_search_runs SET status='completed',result_count=%s,finished_at=now() WHERE run_id=%s",
@@ -147,10 +180,17 @@ def coverage(hypothesis_id: str) -> dict[str, Any]:
             "WHERE q.hypothesis_id=%s GROUP BY q.query_id,q.query_text ORDER BY q.created_at",
             (hypothesis_id,),
         ).fetchall()
+        by_mechanism = pg.execute(
+            "SELECT m.mechanism_id,m.label,count(c.candidate_id) AS candidates, "
+            "count(c.candidate_id) FILTER (WHERE c.status='accepted') AS accepted "
+            "FROM hypothesis_mechanisms m LEFT JOIN hypothesis_candidates c ON c.mechanism_id=m.mechanism_id "
+            "WHERE m.hypothesis_id=%s GROUP BY m.mechanism_id,m.label ORDER BY m.created_at",
+            (hypothesis_id,),
+        ).fetchall()
     return {
         "by_status": {str(row["status"]): int(row["n"]) for row in rows},
         "by_query": [dict(row) for row in by_query],
-        "mechanism_coverage": "not_available_until_hypothesis_mechanisms",
+        "by_mechanism": [dict(row) for row in by_mechanism],
     }
 
 
