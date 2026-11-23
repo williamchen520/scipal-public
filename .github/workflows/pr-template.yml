@@ -39,7 +39,8 @@ jobs:
                   missingRules.map(([, label]) => label).join("\n")
               );
             }
-            if (!/\|\s*指标\s*\|/.test(body) || !/Recall@10|MRR|nDCG/.test(body)) {
+            const docsOnly = /文档-?only|docs-only/.test(body);
+            if (!docsOnly && (!/\|\s*指标\s*\|/.test(body) || !/Recall@10|MRR|nDCG/.test(body))) {
               core.setFailed(
                 "第 3 节必须包含基准测试 Markdown 表（指标 / 基线 / 变更后 / 变化）。"
               );
