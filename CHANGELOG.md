@@ -1,0 +1,35 @@
+# Changelog
+
+All notable user-facing changes are recorded here. Internal-only refactors may
+be omitted.
+
+## v0.1.4-research-preview — 2026-11-24
+
+### Added
+
+- S7 single-user hypothesis workbench: hypotheses, versions, mechanisms,
+  candidate collection, human review, promote, personal assessment, coverage.
+- `scipal-hypothesis` MCP server and `/api/hypotheses*` panel API.
+- S4 per-hypothesis evidence view over linked claims.
+- B7 independent trace DB writer, query CLI, and retention job.
+- DSH version lock, bridge contract, and 9-server MCP bridge smoke.
+
+### Fixed
+
+- S2 stale evidence re-anchor by exact quote (11/18 repaired; 7 remain stale).
+- Off-topic candidate suppression by query-term overlap and per-paper cap.
+- Relation proposal handles Unicode hyphens and only updates `proposed` rows.
+- README / architecture / route counts and SDD release-gate documentation.
+
+### Known limits
+
+- S8 ontology aligner remains deferred.
+- S9 is still on-demand collection, not a complete automatic loop.
+- 7 evidence rows remain unresolved.
+- `evidence_level` and `truth_score` remain `not_available`.
+- DSH is nightly; use the version lock and bridge smoke before upgrading.
+
+## v0.1.3-research-preview — 2026-11-20
+
+Executable contracts, runtime contract check, app factory. See
+[`docs/releases/v0.1.3.md`](docs/releases/v0.1.3.md).

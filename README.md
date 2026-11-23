@@ -1,7 +1,7 @@
 # SciPal
 
 > 本地可部署的科研 RAG 工作台：文献、代码、证据链、综述与控制面。
-> 当前发布：**v0.1.3-research-preview**（2026-11-20）。
+> 当前发布：**v0.1.4-research-preview**（2026-11-24）。
 > 1600+ tests · 328 route+method · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。
 > research preview，不是生产服务；不用于临床或受监管决策。
 
@@ -691,6 +691,8 @@ CodeRAG：
 | [实验-Paper-Plugin-Smoke](docs/实验-Paper-Plugin-Smoke.md) | 插件 smoke |
 | [实验-Rmd-Mixed](docs/实验-Rmd-Mixed.md) | Rmd/混合仓库 |
 | [实验-Cross-Language-Edges](docs/实验-Cross-Language-Edges.md) | 跨语言低置信边 |
+| [v0.1.4 release notes](docs/releases/v0.1.4.md) | 本版新增/修复/已知限制 |
+| [Changelog](CHANGELOG.md) | 面向用户的版本变更 |
 | [DSH version lock](docs/ops/DSH-version-lock.md) | DSH 版本锁定 / 升级 gate / 回滚 |
 | [S7 单用户假说工作台](docs/plans/subsystems/S7-S8-single-user-seams.md) | 假说/候选/claim/评估边界 |
 | [Architecture JSON](ARCHITECTURE.json) | 机器可读路由契约 |
