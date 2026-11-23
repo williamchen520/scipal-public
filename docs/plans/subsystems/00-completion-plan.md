@@ -222,7 +222,7 @@ business DB not used as audit sink
 
 ### S7 — Hypothesis Manager
 
-Status: S7-A DONE; S7-B DONE; S7-C IN PROGRESS. Candidate acceptance can link to an existing claim only; mechanism table/coverage is deferred.
+Status: S7-A/B DONE; S7-C accepted-link; S7-D mechanism coverage added. Candidate acceptance links to an existing claim only.
 
 Only after research mode activation.
 

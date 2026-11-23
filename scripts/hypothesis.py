@@ -47,10 +47,19 @@ def main() -> int:
     archive.add_argument("--id", required=True)
     archive.add_argument("--actor", default="local")
 
+    mechanism = sub.add_parser("mechanism")
+    mechanism.add_argument("--id", required=True)
+    mechanism.add_argument("--label", required=True)
+    mechanism.add_argument("--description", default="")
+
+    mechanisms = sub.add_parser("mechanisms")
+    mechanisms.add_argument("--id", required=True)
+
     collect = sub.add_parser("collect")
     collect.add_argument("--id", required=True)
     collect.add_argument("--query", required=True)
     collect.add_argument("--limit", type=int, default=10)
+    collect.add_argument("--mechanism", default="")
 
     candidates_list = sub.add_parser("candidates")
     candidates_list.add_argument("--id", required=True)
@@ -77,7 +86,7 @@ def main() -> int:
     listing = sub.add_parser("list")
     listing.add_argument("--limit", type=int, default=50)
     parser.add_argument("--apply", action="store_true")
-    for item in (create, version, attach, assess, archive, collect, review, accept):
+    for item in (create, version, attach, assess, archive, collect, review, accept, mechanism):
         item.add_argument("--apply", action="store_true", default=argparse.SUPPRESS)
 
     args = parser.parse_args()
@@ -89,6 +98,8 @@ def main() -> int:
         result = candidates.list_candidates(args.id, args.status)
     elif args.command == "coverage":
         result = candidates.coverage(args.id)
+    elif args.command == "mechanisms":
+        result = candidates.list_mechanisms(args.id)
     else:
         if not args.apply:
             print(json.dumps({"dry_run": True, "command": args.command}, ensure_ascii=False))
@@ -102,7 +113,9 @@ def main() -> int:
         elif args.command == "assess":
             result = registry.assess(args.id, args.status, rationale=args.rationale, assessor_id=args.assessor)
         elif args.command == "collect":
-            result = candidates.collect(args.id, args.query, limit=args.limit)
+            result = candidates.collect(args.id, args.query, limit=args.limit, mechanism_id=args.mechanism)
+        elif args.command == "mechanism":
+            result = candidates.add_mechanism(args.id, args.label, args.description)
         elif args.command == "review":
             result = candidates.review(args.candidate, args.status, actor=args.actor, rationale=args.rationale)
         elif args.command == "accept":
