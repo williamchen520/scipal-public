@@ -222,7 +222,7 @@ business DB not used as audit sink
 
 ### S7 — Hypothesis Manager
 
-Status: S7-A/B/C/D DONE; S7-E allows a human-confirmed candidate to create a claim + evidence + hypothesis link in one transaction. No automatic acceptance.
+Status: S7-A/B/C/D/E DONE. Candidate extraction now applies a query-term relevance threshold and a per-paper cap; real validation dropped 8 candidates to 3 with no off-topic result.
 
 Only after research mode activation.
 
