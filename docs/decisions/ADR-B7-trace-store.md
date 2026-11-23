@@ -200,9 +200,12 @@ verified against trace DB
 
 ### Phase 4 — retention
 
+Status: script ready 2026-11-23 (dry-run verified).
+
 ```text
-90-day partitions
+90-day trace delete
 JSONL 7-day replay window
+scripts/trace_retention.py --apply
 ```
 
 ### Phase 5 — optional physical split
