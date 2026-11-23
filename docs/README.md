@@ -17,6 +17,8 @@
 
 ## 常用入口
 
+- [v0.1.4 release notes](releases/v0.1.4.md)
+- [Changelog](../CHANGELOG.md)
 - [架构说明](../ARCHITECTURE.md)
 - [开发-模块手册](开发-模块手册.md)
 - [开发流程规范](开发流程规范.md)
