@@ -64,3 +64,40 @@ human promotes
 ```
 
 No automatic claim creation, no automatic acceptance.
+
+## Windows Scheduled Task
+
+Register at logon (does not start immediately):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File scripts\install_hypothesis_watch.ps1 `
+  -EnvFile G:\sciPal_deploy\deploy\.env `
+  -Interval 3600
+```
+
+Register and start immediately:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File scripts\install_hypothesis_watch.ps1 `
+  -EnvFile G:\sciPal_deploy\deploy\.env `
+  -Interval 3600 -Start
+```
+
+Check:
+
+```powershell
+Get-ScheduledTask -TaskName SciPalHypothesisWatch | Select TaskName,State
+```
+
+Remove:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File scripts\uninstall_hypothesis_watch.ps1
+```
+
+The task is per-user (`AtLogOn`), hidden, restarts up to 999 times, and uses
+`MultipleInstances IgnoreNew`. If Scheduled Task registration is denied, the
+installer falls back to an HKCU Run entry.

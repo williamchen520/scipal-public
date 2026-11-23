@@ -19,4 +19,7 @@ if (Test-Path $EnvFile) {
     }
 }
 $env:PYTHONUTF8 = "1"
-& $python (Join-Path $root "scripts\schedule_hypothesis_collect.py") --loop --interval $Interval
+$logDir = Join-Path $root "logs"
+New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+$log = Join-Path $logDir "hypothesis_watch.log"
+& $python (Join-Path $root "scripts\schedule_hypothesis_collect.py") --loop --interval $Interval *>> $log
