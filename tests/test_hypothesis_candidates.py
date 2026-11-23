@@ -4,10 +4,25 @@ from __future__ import annotations
 
 import unittest
 
-from services.hypothesis.candidates import extract_candidates
+from services.hypothesis.candidates import extract_candidates, is_relevant
 
 
 class CandidateExtractionTests(unittest.TestCase):
+    def test_relevance_filter_drops_off_topic(self) -> None:
+        result = {
+            "evidence": [
+                {"paper": {"paper_id": "p1"}, "text": "prion aggregation neurodegeneration", "highlight": [{"sentence_id": "s1", "text": "prion aggregation"}]},
+                {"paper": {"paper_id": "p2"}, "text": "Driving circular tourism pathways", "highlight": [{"sentence_id": "s2", "text": "See Fig."}]},
+            ]
+        }
+        rows = extract_candidates(result, query="TP5 aggregation prion-like spread neurodegeneration")
+        self.assertEqual([row["paper_id"] for row in rows], ["p1"])
+
+    def test_max_per_paper(self) -> None:
+        result = {"evidence": [{"paper": {"paper_id": "p1"}, "text": "prion aggregation", "highlight": [{"sentence_id": "s1", "text": "prion aggregation"}, {"sentence_id": "s2", "text": "prion spread"}]}]}
+        rows = extract_candidates(result, query="prion aggregation spread", max_per_paper=1)
+        self.assertEqual(len(rows), 1)
+
     def test_extract_and_dedupe(self) -> None:
         result = {
             "evidence": [

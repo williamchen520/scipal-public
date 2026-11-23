@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -11,24 +12,59 @@ from services.db.pg_pool import core_connection
 
 CANDIDATE_STATUS = {"accepted", "rejected", "deferred"}
 
+STOPWORDS = {
+    "the", "and", "for", "with", "from", "that", "this", "into", "after",
+    "before", "their", "there", "these", "those", "using", "based", "study",
+    "results", "conclusion", "background", "methods", "objective", "aim",
+}
+
 
 def _id(prefix: str) -> str:
     return prefix + uuid.uuid4().hex[:16]
 
 
-def extract_candidates(result: dict[str, Any]) -> list[dict[str, Any]]:
+def _terms(text: str) -> set[str]:
+    return {
+        token for token in re.findall(r"[a-z0-9][a-z0-9-]{2,}", (text or "").lower())
+        if token not in STOPWORDS
+    }
+
+
+def is_relevant(text: str, query: str, min_overlap: int = 2) -> bool:
+    if not query.strip():
+        return True
+    query_terms = _terms(query)
+    if not query_terms:
+        return True
+    return len(query_terms & _terms(text)) >= min_overlap
+
+
+def extract_candidates(
+    result: dict[str, Any],
+    *,
+    query: str = "",
+    min_overlap: int = 2,
+    max_per_paper: int = 2,
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
+    per_paper: dict[str, int] = {}
     for evidence in result.get("evidence") or []:
         paper_id = str((evidence.get("paper") or {}).get("paper_id") or "")
         if not paper_id:
             continue
         for highlight in evidence.get("highlight") or []:
             sentence_id = str(highlight.get("sentence_id") or "")
+            text = str(highlight.get("text") or "")
             key = (paper_id, sentence_id)
             if key in seen:
                 continue
+            if per_paper.get(paper_id, 0) >= max_per_paper:
+                continue
+            if query and not is_relevant(f"{text} {evidence.get('text','')}", query, min_overlap):
+                continue
             seen.add(key)
+            per_paper[paper_id] = per_paper.get(paper_id, 0) + 1
             rows.append({
                 "paper_id": paper_id,
                 "sentence_id": sentence_id or None,
@@ -109,7 +145,9 @@ def collect(
 
             retriever = UnifiedRetriever(rerank=False, graph_expand=False)
         result = retriever.to_evidence_json(query_text, top_paragraphs=max(1, min(limit, 20)))
-        rows = extract_candidates(result)[: max(1, min(limit, 50))]
+        rows = extract_candidates(
+            result, query=query_text, min_overlap=2, max_per_paper=2
+        )[: max(1, min(limit, 50))]
         with core_connection() as pg:
             for row in rows:
                 pg.execute(
