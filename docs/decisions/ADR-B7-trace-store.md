@@ -57,7 +57,8 @@ This is a deliberate compromise, not a claim of physical isolation.
 
 ```sql
 trace_events (
-  event_id        text primary key,
+  event_id        text not null,
+  -- primary key is (event_id, started_at) because the table is partitioned
   trace_id        text not null,
   span_id         text not null,
   parent_span_id  text,
@@ -171,10 +172,13 @@ task trace under logs/scheduler/tasks
 
 ### Phase 1 — B-lite schema
 
+Status: APPLIED 2026-11-23.
+
 ```text
-create scipal_trace database
-create trace_events partitioned table
-create writer/reader roles
+scipal_trace database created
+trace_events partitioned table created
+scipal_trace_writer / scipal_trace_reader created
+writer INSERT / reader SELECT verified
 ```
 
 ### Phase 2 — async dual write
