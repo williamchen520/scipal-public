@@ -17,6 +17,7 @@
 
 ## 常用入口
 
+- [v0.1.5 release notes](releases/v0.1.5.md)
 - [v0.1.4 release notes](releases/v0.1.4.md)
 - [Changelog](../CHANGELOG.md)
 - [架构说明](../ARCHITECTURE.md)

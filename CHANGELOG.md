@@ -3,6 +3,14 @@
 All notable user-facing changes are recorded here. Internal-only refactors may
 be omitted.
 
+## v0.1.5-research-preview — 2026-11-24
+
+### Fixed
+
+- Tenant `claims` path (`lib_ws_default.claim_card_evidence`) now has
+  `corpus_snapshot_id` via migration 064, so real `add_evidence` no longer
+  fails with `UndefinedColumn`.
+
 ## v0.1.4-research-preview — 2026-11-24
 
 ### Added
