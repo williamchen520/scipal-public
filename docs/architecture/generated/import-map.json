@@ -3,17 +3,12 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "c9dff48bbb87e3fc2049698857e18266753640f76db62e0701e6167720bbb14f"
+    "source_sha256": "27d91801248345d83f0ba1fe81feec0f70fb96a9e4786f7a665b1e9e483b3a0d"
   },
   "cycles": [
     [
       "services.claims.pg_write",
       "services.claims.service"
-    ],
-    [
-      "services.imports.paper_lane",
-      "services.pipeline.builtin",
-      "services.pipeline.registry"
     ],
     [
       "services.search.hybrid_search",
@@ -23,6 +18,11 @@
     [
       "services.search.agentic_search",
       "services.search.unified_retriever"
+    ],
+    [
+      "services.imports.paper_lane",
+      "services.pipeline.builtin",
+      "services.pipeline.registry"
     ],
     [
       "services.review.pg_tasks",
@@ -529,6 +529,14 @@
     {
       "from": "routes.guard",
       "to": "services.quality.abbreviations"
+    },
+    {
+      "from": "routes.hypotheses",
+      "to": "services.hypothesis.candidates"
+    },
+    {
+      "from": "routes.hypotheses",
+      "to": "services.hypothesis.registry"
     },
     {
       "from": "routes.imports",
@@ -3209,6 +3217,7 @@
     "routes.evidence",
     "routes.experiments",
     "routes.guard",
+    "routes.hypotheses",
     "routes.imports",
     "routes.ingest",
     "routes.ledger",
@@ -3648,8 +3657,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 762,
-    "modules": 513,
+    "internal_imports": 764,
+    "modules": 514,
     "parse_errors": 6
   }
 }
