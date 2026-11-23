@@ -222,7 +222,7 @@ business DB not used as audit sink
 
 ### S7 — Hypothesis Manager
 
-Status: S7-A DONE; S7-B IN PROGRESS. Registry/versions/claims/assessment/events plus query/run/candidate collection; candidate acceptance is human-only.
+Status: S7-A DONE; S7-B DONE; S7-C IN PROGRESS. Candidate acceptance can link to an existing claim only; mechanism table/coverage is deferred.
 
 Only after research mode activation.
 

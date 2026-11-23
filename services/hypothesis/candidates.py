@@ -96,6 +96,64 @@ def collect(
         raise RuntimeError(f"candidate collection failed: {exc}") from exc
 
 
+def accept_candidate(
+    candidate_id: str,
+    claim_id: str,
+    *,
+    relation: str = "",
+    actor: str = "local",
+    rationale: str = "",
+) -> dict[str, Any]:
+    with core_connection() as pg:
+        candidate = pg.execute(
+            "SELECT * FROM hypothesis_candidates WHERE candidate_id=%s FOR UPDATE", (candidate_id,)
+        ).fetchone()
+        if not candidate:
+            raise ValueError("candidate not found")
+        if str(candidate["status"]) not in {"proposed", "deferred"}:
+            raise ValueError(f"candidate status is {candidate['status']}")
+        if not pg.execute("SELECT 1 FROM claim_cards WHERE claim_id=%s", (claim_id,)).fetchone():
+            raise ValueError("claim not found; create the claim manually first")
+        chosen = relation or str(candidate["relation_proposed"] or "neutral")
+        if chosen not in {"supports", "opposes", "neutral"}:
+            raise ValueError("invalid relation")
+        pg.execute(
+            "INSERT INTO hypothesis_claims (hypothesis_id,claim_id,relation,added_by,note) "
+            "VALUES (%s,%s,%s,%s,%s) "
+            "ON CONFLICT (hypothesis_id,claim_id) DO UPDATE SET relation=EXCLUDED.relation, note=EXCLUDED.note",
+            (candidate["hypothesis_id"], claim_id, chosen, actor, rationale),
+        )
+        pg.execute(
+            "UPDATE hypothesis_candidates SET status='accepted',reviewed_by=%s,reviewed_at=now(),rationale=%s "
+            "WHERE candidate_id=%s",
+            (actor, rationale, candidate_id),
+        )
+        from services.hypothesis.registry import _event
+
+        _event(pg, str(candidate["hypothesis_id"]), f"candidate_accepted:{chosen}", actor, claim_id)
+        pg.commit()
+    return {"candidate_id": candidate_id, "claim_id": claim_id, "relation": chosen, "status": "accepted"}
+
+
+def coverage(hypothesis_id: str) -> dict[str, Any]:
+    with core_connection() as pg:
+        rows = pg.execute(
+            "SELECT status,count(*) AS n FROM hypothesis_candidates WHERE hypothesis_id=%s GROUP BY status",
+            (hypothesis_id,),
+        ).fetchall()
+        by_query = pg.execute(
+            "SELECT q.query_id,q.query_text,count(c.candidate_id) AS candidates "
+            "FROM hypothesis_queries q LEFT JOIN hypothesis_candidates c ON c.query_id=q.query_id "
+            "WHERE q.hypothesis_id=%s GROUP BY q.query_id,q.query_text ORDER BY q.created_at",
+            (hypothesis_id,),
+        ).fetchall()
+    return {
+        "by_status": {str(row["status"]): int(row["n"]) for row in rows},
+        "by_query": [dict(row) for row in by_query],
+        "mechanism_coverage": "not_available_until_hypothesis_mechanisms",
+    }
+
+
 def list_candidates(hypothesis_id: str, status: str = "") -> list[dict[str, Any]]:
     with core_connection() as pg:
         sql = "SELECT * FROM hypothesis_candidates WHERE hypothesis_id=%s"
