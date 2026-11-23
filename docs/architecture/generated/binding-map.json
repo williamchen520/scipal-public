@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "3e77ee8a7bae7e9706386cb1dea49e87dfb0ca67d92037bad4ca3045e9d47dab"
+    "source_sha256": "db118270a36acd9c2bc62f05e720ac2e2fb7a01f53ae24154cbac267b8865d9e"
   },
   "bindings": [
     {
@@ -3168,6 +3168,26 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\observability\\trace_query.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_TRACE_DSN",
+      "source_module": "services.observability.trace_query",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\trace_query.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_TRACE_READER_DSN",
+      "source_module": "services.observability.trace_query",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\observability\\trace_store.py",
       "kind": "env",
       "line": 30,
@@ -5573,12 +5593,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 556,
+    "bindings": 558,
     "by_kind": {
       "decorator": 94,
       "dynamic_getattr": 51,
       "dynamic_import": 3,
-      "env": 387,
+      "env": 389,
       "registry": 21
     },
     "unresolved_dynamic": 9,
