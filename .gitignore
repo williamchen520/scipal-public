@@ -98,3 +98,4 @@ deploy/.env.staging
 logs/deploy-events.jsonl
 
 logs/sandbox-events.jsonl
+deploy/.env.test
