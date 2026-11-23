@@ -245,9 +245,9 @@
     "claims.html"
   ],
   "api": {
-    "blueprints": 26,
-    "routes": 185,
-    "get_routes": 108,
+    "blueprints": 27,
+    "routes": 191,
+    "get_routes": 112,
     "groups": [
       {
         "name": "core/system",
@@ -376,6 +376,17 @@
           "/api/agent-tasks/<task_id>",
           "/api/agent-tasks/<task_id>/cancel",
           "/api/agent-tasks/<task_id>/decision"
+        ]
+      },
+      {
+        "name": "hypotheses",
+        "prefix": "/api/hypotheses",
+        "routes": [
+          "/api/hypotheses",
+          "/api/hypotheses/<hypothesis_id>",
+          "/api/hypotheses/<hypothesis_id>/actions",
+          "/api/hypotheses/<hypothesis_id>/candidates",
+          "/api/hypotheses/<hypothesis_id>/coverage"
         ]
       }
     ],
@@ -3223,6 +3234,68 @@
         "status": "implemented",
         "parameters": [
           "task_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "hypotheses.create_hypothesis",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/hypotheses",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.list_hypotheses",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.get_hypothesis",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>/actions",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "hypotheses.action",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>/candidates",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.list_candidates",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>/coverage",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.coverage",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
         ]
       }
     ]

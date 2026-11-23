@@ -6,19 +6,19 @@
 ## Snapshot
 
 ```text
-bindings:          559
-unresolved target: 170
+bindings:          566
+unresolved target: 176
 unresolved dynamic: 9
-source SHA-256:    ab59c0b3bc07fe203b4710843f2e27c6558896b94ed01e562cf14ef8ff94605b
+source SHA-256:    b33c7a9623c4894e298bb33e1453c75f96de6f5a65abb4be752e83ae9f75e348
 ```
 
 ## By kind
 
 ```text
-decorator: 94
+decorator: 100
 dynamic_getattr: 51
 dynamic_import: 4
-env: 389
+env: 390
 registry: 21
 ```
 
@@ -59,6 +59,12 @@ registry: 21
 | decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_check` | `mcp_server\guard_server.py:48` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_term` | `mcp_server\guard_server.py:59` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_stats` | `mcp_server\guard_server.py:65` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_create` | `mcp_server\hypothesis_server.py:49` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_list` | `mcp_server\hypothesis_server.py:63` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_get` | `mcp_server\hypothesis_server.py:68` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_action` | `mcp_server\hypothesis_server.py:73` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_candidates` | `mcp_server\hypothesis_server.py:85` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_coverage` | `mcp_server\hypothesis_server.py:91` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_import_local` | `mcp_server\paper_server.py:66` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_health` | `mcp_server\paper_server.py:91` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_outline` | `mcp_server\paper_server.py:96` | heuristic |
@@ -100,13 +106,7 @@ registry: 21
 | decorator | `mcp.tool` | `mcp_server.search_server` | `check_ingest_status` | `mcp_server\search_server.py:334` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `search_evidence` | `mcp_server\search_server.py:345` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `get_context` | `mcp_server\search_server.py:360` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `verify_answer` | `mcp_server\search_server.py:388` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `watch_profiles` | `mcp_server\search_server.py:394` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `watch_run` | `mcp_server\search_server.py:405` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `watch_latest` | `mcp_server\search_server.py:413` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `review_project_create` | `mcp_server\search_server.py:419` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `review_screen` | `mcp_server\search_server.py:428` | heuristic |
-| … | 479 more | | | | |
+| … | 486 more | | | | |
 
 ## Unresolved dynamic dispatch
 

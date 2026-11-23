@@ -222,7 +222,7 @@ business DB not used as audit sink
 
 ### S7 — Hypothesis Manager
 
-Status: S7-A/B/C/D/E DONE. Candidate extraction applies relevance/per-paper filters and a conservative relation proposal (`supports`/`opposes` only on explicit markers; otherwise neutral). Unicode hyphens are normalized; proposed candidates can update relation on re-collection.
+Status: S7-A/B/C/D/E DONE; S7-F hypothesis API + scipal-hypothesis MCP added (DSH panel). Candidate extraction applies relevance/per-paper filters and a conservative relation proposal (`supports`/`opposes` only on explicit markers; otherwise neutral). Unicode hyphens are normalized; proposed candidates can update relation on re-collection.
 
 Only after research mode activation.
 

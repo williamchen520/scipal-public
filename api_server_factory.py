@@ -129,6 +129,7 @@ def _register_blueprints(app: Flask) -> None:
     from routes.evidence import build_evidence_blueprint
     from routes.experiments import build_experiments_blueprint
     from routes.guard import build_guard_blueprint
+    from routes.hypotheses import build_hypotheses_blueprint
     from routes.imports import build_imports_blueprint
     from routes.ingest import build_ingest_blueprint
     from routes.ledger import build_ledger_blueprint
@@ -203,6 +204,7 @@ def _register_blueprints(app: Flask) -> None:
     )
     app.register_blueprint(build_watch_blueprint(db_path=DB_PATH, log=app.logger))
     app.register_blueprint(build_agent_tasks_blueprint())
+    app.register_blueprint(build_hypotheses_blueprint())
     app.register_blueprint(
         build_claims_blueprint(
             db_path=DB_PATH,
