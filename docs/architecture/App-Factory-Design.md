@@ -185,7 +185,7 @@ api_server.py
   app = create_app()
 ```
 
-Expected: default behavior identical; 1494 tests pass; 316 routes.
+Expected: default behavior identical; 1600+ tests pass; 328 route-method.
 
 ### Step 2 — move hooks/blueprints
 
@@ -235,8 +235,8 @@ no business logic changes
 
 ```text
 import contract_app with no DSN: succeeds
-contract_app url_map: 316 routes
-api_server:app with deployment env: 316 routes
+contract_app url_map: 328 route-method
+api_server:app with deployment env: 328 route-method
 full test suite: 1494 tests OK
 runtime contract: RUNTIME_CONTRACT_OK 316/316
 no secrets in CI

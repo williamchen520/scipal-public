@@ -1,7 +1,7 @@
 # SciPal Architecture
 
-> **Last updated:** 2026-11-18 · PG-only audit ledger, human-in-the-loop, outbox worker  
-> **Canonical machine-readable spec:** [ARCHITECTURE.json](ARCHITECTURE.json)  
+> **Last updated:** 2026-11-23 · PG-only audit ledger, hypothesis workbench, DSH MCP bridge
+> **Canonical machine-readable spec:** [ARCHITECTURE.json](ARCHITECTURE.json)
 > **Canonical overview:** [README.md](README.md) · [ARCHITECTURE.json](ARCHITECTURE.json)
 
 This is the short architecture entry point. Detailed migration history lives in
@@ -123,8 +123,31 @@ Browser / DSH / MCP
 Route count:
 
 ```text
-26 blueprints / 316 route+method
+27 blueprints / 328 route+method
 ```
+
+Hypothesis workbench (single-user, personal assessment):
+
+```text
+/api/hypotheses
+  -> create / list / get
+  -> add_version / add_mechanism
+  -> collect candidates
+  -> review / promote (human-provided claim text)
+  -> candidates / coverage / evidence
+```
+
+DSH bridge:
+
+```text
+DSH 24.21.0 (tested)
+  -> @local/dsh-scipal bridge-contract.json
+  -> scipal-* MCP servers
+  -> Flask API
+```
+
+The DSH version is locked and upgraded only through the bridge smoke gate
+(`scripts/dsh_bridge_smoke.py`). See `docs/ops/DSH-version-lock.md`.
 
 ---
 
@@ -135,6 +158,8 @@ scipal_core
   users / auth / workspaces / memberships
   projects / experiments / notes / tasks
   claims / reviews / audit
+  hypotheses / hypothesis_versions / hypothesis_claims
+  hypothesis_candidates / hypothesis_mechanisms / hypothesis_assessments
 
 scipal_rebuild
   papers / sections / paragraphs / sentences

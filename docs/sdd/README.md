@@ -27,6 +27,12 @@
 
 [SDD-DEVELOPMENT.md](SDD-DEVELOPMENT.md) — 完整参考：规则、文档、命令、CI、同步矩阵、人工门禁。
 
+## 我要升级 DSH / 外部编排器
+
+[DSH-version-lock.md](../ops/DSH-version-lock.md) — 版本锁定、升级 gate、回滚。
+
+[SDD-DEVELOPMENT.md](SDD-DEVELOPMENT.md) §12 — SDD 对外部依赖升级的规则。
+
 ## 我只看具体证据
 
 - [ACCEPTANCE-MATRIX.md](ACCEPTANCE-MATRIX.md) — spec rule -> acceptance -> test/CI

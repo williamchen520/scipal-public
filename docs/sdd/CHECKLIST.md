@@ -9,6 +9,7 @@
 - [ ] 我知道这次改的是哪一层：client / api / services / build / storage
 - [ ] 如果改 `ARCHITECTURE.json`，我已拿到人类明确“批准修改”
 - [ ] 如果改数据、schema、权限、租户、向量，我已做风险声明
+- [ ] 如果升级 DSH，我已记录版本、备份 profile，并准备跑 bridge smoke
 
 ## 改的时候
 
@@ -28,6 +29,7 @@
 - [ ] `python scripts/check_spec_trace.py`
 - [ ] 受影响的单元测试通过
 - [ ] 全量 unittest 通过
+- [ ] 如果升级 DSH，`python scripts/dsh_bridge_smoke.py` 全绿
 
 生成物 stale 时：
 

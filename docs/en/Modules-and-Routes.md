@@ -28,6 +28,7 @@ Related docs:
 | Search | `/api/search` | `routes/search.py`, `services/search/` | local/online search, download, dedup, RRF |
 | Papers | `/api/papers` | `routes/papers.py`, `routes/papers_actions.py`, `services/papers/` | paper detail, parse, upload, trace |
 | Ingest | `/api/ingest` | `routes/ingest.py`, `services/search/ingest.py` | PMC batch download, parse, write, embed |
+| Hypotheses | `/api/hypotheses` | `routes/hypotheses.py`, `services/hypothesis/` | hypothesis registry, candidates, mechanisms, personal evidence view |
 | Evidence / QA | `/api/evidence`, `/api/qa`, `/api/agentic`, `/api/verify` | `routes/evidence.py`, `routes/qa.py`, `services/qa/` | evidence packs, QA, answer verification |
 | References / Abstracts | `/api/references`, `/api/abstracts` | `routes/references.py`, `routes/abstracts.py` | references, abstract DB |
 | Watch | `/api/watch` | `routes/watch.py`, `services/watch/` | journal monitoring, digests, feedback |

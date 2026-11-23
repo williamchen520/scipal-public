@@ -377,7 +377,37 @@ specific human confirmation
 periodic checklist review
 ```
 
-## 12. Pre-merge checklist
+
+
+## 12. External dependency upgrades (DSH)
+
+DSH is an external orchestrator, not a SciPal library. It has no LTS channel in
+the tested setup, so upgrades are gated separately from code merges.
+
+```text
+tested baseline: DSH 24.21.0
+contract:        packages/dsh-scipal/bridge-contract.json
+smoke:           scripts/dsh_bridge_smoke.py
+runbook:         docs/ops/DSH-version-lock.md
+```
+
+Rules:
+
+```text
+1. Do not auto-upgrade DSH during a research session.
+2. Record the current DSH version and snapshot profile / cordis.patch.yml.
+3. Start Docker and confirm deploy-app-1 is healthy.
+4. Run python scripts/dsh_bridge_smoke.py; all 9 servers must PASS.
+5. Confirm the scipal-* servers and tools are visible in DSH.
+6. Only then update tested_dsh_version in bridge-contract.json.
+7. If smoke fails, restore the previous installer/profile; do not lower checks.
+```
+
+The bridge smoke validates MCP server/tools, not DSH's internal bundle schema.
+That is why the contract is external and the SciPal API/worker/DB stay usable
+even when DSH is rolled back.
+
+## 13. Pre-merge checklist
 
 ```text
 [ ] one topic
@@ -387,6 +417,7 @@ periodic checklist review
 [ ] import boundaries strict
 [ ] spec traceability
 [ ] affected + full tests
+[ ] if upgrading DSH: bridge smoke PASS + version recorded
 [ ] PR body sections and risk declaration
 [ ] physical-moat label if needed
 [ ] all check_runs success / neutral / skipped
