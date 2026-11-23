@@ -694,6 +694,7 @@ CodeRAG：
 | [v0.1.5 release notes](docs/releases/v0.1.5.md) | 热修复：tenant claims schema |
 | [v0.1.4 release notes](docs/releases/v0.1.4.md) | 假说工作台 / evidence / DSH 锁定 |
 | [Changelog](CHANGELOG.md) | 面向用户的版本变更 |
+| [Schema parity guard](docs/ops/schema-parity.md) | public / tenant claims schema 漂移检查 |
 | [DSH version lock](docs/ops/DSH-version-lock.md) | DSH 版本锁定 / 升级 gate / 回滚 |
 | [S7 单用户假说工作台](docs/plans/subsystems/S7-S8-single-user-seams.md) | 假说/候选/claim/评估边界 |
 | [Architecture JSON](ARCHITECTURE.json) | 机器可读路由契约 |

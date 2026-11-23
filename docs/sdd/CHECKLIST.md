@@ -27,6 +27,7 @@
 - [ ] `python scripts/export_code_graph.py --check`
 - [ ] `python scripts/check_import_boundaries.py --strict`
 - [ ] `python scripts/check_spec_trace.py`
+- [ ] 改 claim_* 表时，`python scripts/check_schema_parity.py` 通过
 - [ ] 受影响的单元测试通过
 - [ ] 全量 unittest 通过
 - [ ] 如果升级 DSH，`python scripts/dsh_bridge_smoke.py` 全绿
