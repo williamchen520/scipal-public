@@ -24,8 +24,17 @@ def _id(prefix: str) -> str:
 
 
 def _terms(text: str) -> set[str]:
+    normalized = (
+        (text or "")
+        .lower()
+        .replace("\u2010", "-")
+        .replace("\u2011", "-")
+        .replace("\u2012", "-")
+        .replace("\u2013", "-")
+        .replace("\u2014", "-")
+    )
     return {
-        token for token in re.findall(r"[a-z0-9][a-z0-9-]{2,}", (text or "").lower())
+        token for token in re.findall(r"[a-z0-9][a-z0-9-]{2,}", normalized)
         if token not in STOPWORDS
     }
 
@@ -190,7 +199,10 @@ def collect(
                     "INSERT INTO hypothesis_candidates "
                     "(candidate_id,hypothesis_id,query_id,paper_id,sentence_id,relation_proposed,source,mechanism_id) "
                     "VALUES (%s,%s,%s,%s,%s,%s,%s,%s) "
-                    "ON CONFLICT (hypothesis_id,paper_id,sentence_id) DO UPDATE SET mechanism_id=COALESCE(EXCLUDED.mechanism_id,hypothesis_candidates.mechanism_id)",
+                    "ON CONFLICT (hypothesis_id,paper_id,sentence_id) DO UPDATE SET "
+                    "mechanism_id=COALESCE(EXCLUDED.mechanism_id,hypothesis_candidates.mechanism_id), "
+                    "relation_proposed=CASE WHEN hypothesis_candidates.status='proposed' "
+                    "THEN EXCLUDED.relation_proposed ELSE hypothesis_candidates.relation_proposed END",
                     (_id("hcand_"), hypothesis_id, query["query_id"], row["paper_id"], row["sentence_id"], row["relation_proposed"], row["source"], mechanism_id or None),
                 )
             pg.execute(
