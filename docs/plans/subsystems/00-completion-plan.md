@@ -92,7 +92,7 @@ do not auto-merge conflicting authors
 
 ### S2 — Span Anchor
 
-Status: DONE (minimal). Anchor resolver, claim-detail enrichment and audit exist. 17/17 missing evidence rows were marked stale; the evidence aggregator now excludes claims whose latest anchor event is `anchor_stale` (currently 10 claims, 0 usable). A is unavailable without the old corpus.
+Status: DONE (minimal). Anchor resolver, claim-detail enrichment and audit exist. 17/17 missing evidence rows were marked stale; the evidence aggregator now excludes claims whose latest anchor event is `anchor_stale` (currently 10 claims, 0 usable). Re-anchored 11/18 evidence rows by exact quote; 7 remain unresolved without inventing spans. Usable claims rose from 0 to 8.
 
 Owner: evidence / paper parsing.
 
