@@ -222,7 +222,7 @@ business DB not used as audit sink
 
 ### S7 — Hypothesis Manager
 
-Status: S7-A/B/C/D/E DONE. Candidate extraction now applies a query-term relevance threshold and a per-paper cap; real validation dropped 8 candidates to 3 with no off-topic result.
+Status: S7-A/B/C/D/E DONE. Candidate extraction applies relevance/per-paper filters and a conservative relation proposal (`supports`/`opposes` only on explicit markers; otherwise neutral).
 
 Only after research mode activation.
 

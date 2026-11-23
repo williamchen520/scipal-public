@@ -30,6 +30,33 @@ def _terms(text: str) -> set[str]:
     }
 
 
+SUPPORT_MARKERS = (
+    "supports", "support", "confirms", "confirm", "consistent with",
+    "evidence for", "demonstrates", "associated with",
+)
+OPPOSE_MARKERS = (
+    "contradicts", "contradict", "challenges", "challenge", "refutes", "refute",
+    "does not support", "no evidence", "failed to", "fail to", "argues against",
+)
+
+
+def classify_relation(statement: str, text: str) -> str:
+    """Conservative relation proposal; human review remains mandatory."""
+    lowered = (text or "").lower()
+    statement_terms = _terms(statement)
+    text_terms = _terms(text)
+    overlap = statement_terms & text_terms
+    if len(overlap) < 2:
+        return "neutral"
+    support = any(marker in lowered for marker in SUPPORT_MARKERS)
+    oppose = any(marker in lowered for marker in OPPOSE_MARKERS)
+    if support and not oppose:
+        return "supports"
+    if oppose and not support:
+        return "opposes"
+    return "neutral"
+
+
 def is_relevant(text: str, query: str, min_overlap: int = 2) -> bool:
     if not query.strip():
         return True
@@ -43,6 +70,7 @@ def extract_candidates(
     result: dict[str, Any],
     *,
     query: str = "",
+    statement: str = "",
     min_overlap: int = 2,
     max_per_paper: int = 2,
 ) -> list[dict[str, Any]]:
@@ -68,7 +96,7 @@ def extract_candidates(
             rows.append({
                 "paper_id": paper_id,
                 "sentence_id": sentence_id or None,
-                "relation_proposed": "neutral",
+                "relation_proposed": classify_relation(statement, text),
                 "source": "local",
             })
     return rows
@@ -145,8 +173,16 @@ def collect(
 
             retriever = UnifiedRetriever(rerank=False, graph_expand=False)
         result = retriever.to_evidence_json(query_text, top_paragraphs=max(1, min(limit, 20)))
+        with core_connection() as pg:
+            statement_row = pg.execute(
+                "SELECT v.statement FROM hypotheses h JOIN hypothesis_versions v "
+                "ON v.hypothesis_id=h.hypothesis_id AND v.version=h.current_version "
+                "WHERE h.hypothesis_id=%s",
+                (hypothesis_id,),
+            ).fetchone()
+        statement = str(statement_row["statement"]) if statement_row else ""
         rows = extract_candidates(
-            result, query=query_text, min_overlap=2, max_per_paper=2
+            result, query=query_text, statement=statement, min_overlap=2, max_per_paper=2
         )[: max(1, min(limit, 50))]
         with core_connection() as pg:
             for row in rows:
