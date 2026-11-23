@@ -11,14 +11,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Classify changes
+        id: changes
+        shell: bash
+        run: python scripts/classify_changes.py --base "origin/${{ github.base_ref || 'dev' }}" --github-output
       - name: Install contract dependencies
+        if: steps.changes.outputs.docs_only != 'true'
         run: python -m pip install -r requirements-contract.txt
       - name: Compile check
+        if: steps.changes.outputs.docs_only != 'true'
         run: python scripts/spec_compile.py --check
       - name: Contract app route check
+        if: steps.changes.outputs.docs_only != 'true'
         run: python scripts/validate_arch.py --app contract_app:app --json
       - name: Contract tests
+        if: steps.changes.outputs.docs_only != 'true'
         run: python -m unittest tests.test_spec_contract
