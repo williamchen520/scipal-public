@@ -5,6 +5,7 @@ import json
 import os
 import socket
 import threading
+from pathlib import Path
 import time
 import uuid
 from datetime import datetime, timezone
@@ -152,7 +153,8 @@ def run_once(worker: str) -> dict[str, Any] | None:
         if task_type == "paper_analysis":
             result = execute_paper_analysis(payload)
         elif task_type == "code_rag":
-            result = run_code_rag(payload)
+            artifact_dir = Path("logs") / "agent_artifacts" / task_id
+            result = run_code_rag(payload, artifact_dir=artifact_dir)
         else:
             raise ValueError(f"unsupported task type: {task_type}")
         complete(task_id, worker, result)

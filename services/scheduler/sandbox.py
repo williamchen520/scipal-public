@@ -36,12 +36,18 @@ def validate_code_input(payload: dict[str, Any]) -> tuple[list[dict[str, Any]], 
     return files, image, test_module, timeout
 
 
-def run_code_rag(payload: dict[str, Any]) -> dict[str, Any]:
+def run_code_rag(payload: dict[str, Any], artifact_dir: Path | None = None) -> dict[str, Any]:
     files, image, test_module, timeout = validate_code_input(payload)
     with tempfile.TemporaryDirectory(prefix="scipal-code-task-") as tmp:
         proposal = Path(tmp) / "proposal.json"
         proposal.write_text(json.dumps({"files": files}, ensure_ascii=False), encoding="utf-8")
-        result = run_sandbox(proposal, image=image, test_module=test_module, timeout=timeout)
+        result = run_sandbox(
+            proposal,
+            image=image,
+            test_module=test_module,
+            timeout=timeout,
+            artifact_dir=artifact_dir,
+        )
     return {
         "kind": "code_rag",
         "sandbox": result,
