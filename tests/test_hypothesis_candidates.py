@@ -4,10 +4,16 @@ from __future__ import annotations
 
 import unittest
 
-from services.hypothesis.candidates import extract_candidates, is_relevant
+from services.hypothesis.candidates import classify_relation, extract_candidates, is_relevant
 
 
 class CandidateExtractionTests(unittest.TestCase):
+    def test_relation_is_conservative(self) -> None:
+        statement = "TP5 aggregation promotes neurodegeneration"
+        self.assertEqual(classify_relation(statement, "TP5 aggregation supports neurodegeneration"), "supports")
+        self.assertEqual(classify_relation(statement, "TP5 aggregation contradicts neurodegeneration"), "opposes")
+        self.assertEqual(classify_relation(statement, "TP5 aggregation is measured in vitro"), "neutral")
+
     def test_relevance_filter_drops_off_topic(self) -> None:
         result = {
             "evidence": [
