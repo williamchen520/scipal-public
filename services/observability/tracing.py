@@ -1,7 +1,7 @@
 """Boundary tracing for codegraph runtime evidence.
 
-Writes JSONL only. It never writes the SciPal PostgreSQL database and never
-creates a SQLite database.
+Writes JSONL as the local buffer. When SCIPAL_TRACE_DSN is configured, it also
+enqueues a best-effort async copy to the independent trace database.
 
 Environment:
   SCIPAL_CODEGRAPH_TRACE=/path/runtime.jsonl
@@ -75,6 +75,12 @@ def emit(event: dict[str, Any]) -> None:
         line = json.dumps(event, ensure_ascii=False, separators=(",", ":"))
         with _LOCK, path.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write(line + "\n")
+        try:
+            from services.observability import trace_store
+
+            trace_store.enqueue(event)
+        except Exception:
+            pass
     except Exception:
         # Tracing must never break the request.
         pass

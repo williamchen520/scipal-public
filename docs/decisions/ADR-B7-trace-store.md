@@ -146,7 +146,7 @@ error strings truncated and scrubbed
 Trace DB access:
 
 ```text
-writer role: INSERT only
+writer role: INSERT + SELECT (SELECT is required for ON CONFLICT dedupe)
 reader role: SELECT only
 no UPDATE/DELETE in application path
 ```

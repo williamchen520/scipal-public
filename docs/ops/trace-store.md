@@ -27,7 +27,7 @@ SCIPAL_TRACE_READER_DSN
 ## Permissions
 
 ```text
-writer: INSERT on trace_events
+writer: INSERT + SELECT on trace_events (SELECT for ON CONFLICT)
 reader: SELECT on trace_events
 no UPDATE/DELETE in application roles
 ```
