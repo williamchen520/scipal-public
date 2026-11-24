@@ -120,6 +120,7 @@
             <button class="secondary small" id="copy-btn">复制</button>
             <button class="secondary small" id="verify-refs-btn">核验引用</button>
             <button class="secondary small" id="artifact-btn">生成 artifact</button>
+            <button class="secondary small" id="appendix-btn">下载证据附录</button>
           </div>
         </div>
         <pre class="markdown" id="markdown"></pre>
@@ -361,6 +362,70 @@ async function loadSentence(reviewId, sentenceId) {
   } catch (error) { showError(error); }
 }
 
+async function downloadEvidenceAppendix() {
+  const record = state.reviewRecord || state.result;
+  if (!record || !record.markdown) {
+    setStatus("先生成或加载一份综述", "failed");
+    return;
+  }
+  let full = record;
+  if (!(record.sentences || []).length && record.review_id) {
+    const fetched = await fetchReviewRecord(record.review_id);
+    if (fetched) full = fetched;
+  }
+  const sentences = full.sentences || [];
+  if (!sentences.length) {
+    setStatus("没有句子级证据可导出（可能已过期）", "failed");
+    return;
+  }
+  const cards = full.evidence_cards || {};
+  const lines = [
+    full.markdown || record.markdown,
+    "",
+    "---",
+    "",
+    "## Appendix: Evidence trace",
+    "",
+    `review_id: ${full.review_id || record.review_id || ""}`,
+    `topic: ${full.topic || record.topic || ""}`,
+    `sentences: ${sentences.length}`,
+    "",
+  ];
+  const groups = new Map();
+  for (const sentence of sentences) {
+    const key = sentence.section_id || "(unassigned)";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(sentence);
+  }
+  for (const [section, rows] of groups.entries()) {
+    lines.push(`### ${section}`, "");
+    for (const sentence of rows) {
+      lines.push(`- **${sentence.sentence_id}** (${sentence.status})`);
+      lines.push(`  ${sentence.text}`);
+      for (const eid of sentence.evidence_ids || []) {
+        const card = cards[eid];
+        if (!card) {
+          lines.push(`  - evidence ${eid}: missing`);
+          continue;
+        }
+        lines.push(`  - evidence ${eid}: ${card.paper_title || card.paper_id || ""} p.${card.page ?? ""}`);
+        lines.push(`    ${(card.content || card.original_quote || "").replace(/\n/g, " ")}`);
+      }
+    }
+    lines.push("");
+  }
+  const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `scipal-review-${full.review_id || record.review_id || "draft"}-evidence.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  setStatus("证据附录已下载", "done");
+}
+
 async function makeArtifact() {
   const result = state.result;
   if (!result || !result.markdown) {
@@ -455,6 +520,7 @@ $("weak-only").addEventListener("change", () => {
 });
 
 $("artifact-btn").addEventListener("click", makeArtifact);
+$("appendix-btn").addEventListener("click", downloadEvidenceAppendix);
 
 async function loadHistory() {
   try {
