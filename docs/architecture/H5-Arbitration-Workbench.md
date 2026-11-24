@@ -1,0 +1,65 @@
+# H5 Arbitration Workbench
+
+## Purpose
+
+H5 is the human evidence arbitration loop for a formal claim whose evidence
+contains both support and opposition.
+
+```text
+formal claim
+  supports > 0 and opposes > 0
+  -> first accept attempt opens a pending H5 ticket
+  -> workbench resolves the ticket
+  -> formal gate can pass only after resolution
+```
+
+## API
+
+```text
+GET  /api/arbitration/tickets
+GET  /api/arbitration/tickets/<claim_id>
+POST /api/arbitration/tickets/<claim_id>/action
+```
+
+Read endpoints are unauthenticated at the internal API layer.
+The action endpoint requires:
+
+```text
+X-SCIPAL-Human-Action: <SCIPAL_HUMAN_ACTION_TOKEN>
+```
+
+## States
+
+```text
+none -> pending -> reviewing
+reviewing -> accepted_main | accepted_side | rejected_rerun | disputed
+disputed -> reviewing | rejected_rerun
+accepted_main | accepted_side -> disputed
+rejected_rerun -> reviewing
+```
+
+`pending`, `reviewing`, `disputed`, and `rejected_rerun` block formal accept.
+
+## UI
+
+```text
+/arbitration.html
+```
+
+- list tickets
+- open a claim by `claim_id`
+- show claim text, status, scope
+- show support / oppose / neutral counts
+- perform human actions with a reason
+- display append-only ticket events
+
+The human action token is held in the browser session only; it is never written
+to the database or repository.
+
+## Boundary
+
+```text
+ticket lifecycle = claim_card_events event stream
+ticket does not write claim decision directly
+claim decision still goes through formal gate
+```
