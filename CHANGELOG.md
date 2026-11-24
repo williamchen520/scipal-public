@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Artifact manifest with `ephemeral` / `private` / `classified` storage modes;
+  accepted artifacts cannot be ephemeral. Content remains in separate stores.
+
+
 All notable user-facing changes are recorded here. Internal-only refactors may
 be omitted.
 

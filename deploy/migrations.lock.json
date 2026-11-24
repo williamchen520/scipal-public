@@ -326,6 +326,16 @@
       "version": "064_tenant_claims_snapshot",
       "file": "deploy/sql/064_tenant_claims_snapshot.sql",
       "sha256": "9c18629df042be64716b19bb71eae832a820611a53990e06f80a51908cef71b4"
+    },
+    {
+      "version": "065_artifact_manifest",
+      "file": "deploy/sql/065_artifact_manifest.sql",
+      "sha256": "28d40d672103387abf40da766d605e296dd7e62e41f6b51cf5304e69bb98b315"
+    },
+    {
+      "version": "066_artifact_manifest_events",
+      "file": "deploy/sql/066_artifact_manifest_events.sql",
+      "sha256": "712e4ed9297a6ceaf072fbd00eb7c432509aaddbbb4e7023f83bb9d29fc2571e"
     }
   ]
 }

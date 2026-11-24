@@ -1,0 +1,108 @@
+"""Artifact manifest: pointer catalog over separate content stores."""
+from __future__ import annotations
+
+import hashlib
+import json
+import uuid
+from typing import Any
+
+from services.artifacts.policy import retention_for_mode, validate
+from services.db.pg_pool import core_connection
+
+
+def _id() -> str:
+    return "art_" + uuid.uuid4().hex[:16]
+
+
+def content_hash(payload: str | bytes) -> str:
+    data = payload.encode("utf-8") if isinstance(payload, str) else payload
+    return hashlib.sha256(data).hexdigest()
+
+
+def create_manifest(
+    *,
+    artifact_class: str,
+    content_hash: str,
+    storage_mode: str = "classified",
+    visibility: str = "private",
+    state: str = "draft",
+    storage_ref: str = "",
+    source_claim_ids: list[str] | None = None,
+    source_evidence_ids: list[str] | None = None,
+    workspace_id: str = "ws_default",
+    owner_id: str = "local",
+    environment_hash: str | None = None,
+    test_status: str | None = None,
+    license: str | None = None,
+) -> dict[str, Any]:
+    storage_mode = storage_mode or "classified"
+    validate(storage_mode, state, artifact_class)
+    if storage_mode == "ephemeral" and state != "draft":
+        raise ValueError("ephemeral outputs must stay draft")
+    artifact_id = _id()
+    with core_connection() as pg:
+        row = pg.execute(
+            "INSERT INTO artifact_manifest "
+            "(artifact_id,artifact_class,storage_mode,visibility,state,retention,content_hash,"
+            "storage_ref,source_claim_ids,source_evidence_ids,workspace_id,owner_id,"
+            "environment_hash,test_status,license) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s) "
+            "RETURNING *",
+            (
+                artifact_id, artifact_class, storage_mode, visibility, state,
+                retention_for_mode(storage_mode), content_hash, storage_ref,
+                json.dumps(source_claim_ids or []), json.dumps(source_evidence_ids or []),
+                workspace_id, owner_id, environment_hash, test_status, license,
+            ),
+        ).fetchone()
+        pg.commit()
+    return dict(row)
+
+
+def get_manifest(artifact_id: str) -> dict[str, Any] | None:
+    with core_connection() as pg:
+        row = pg.execute(
+            "SELECT * FROM artifact_manifest WHERE artifact_id=%s", (artifact_id,)
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def list_manifests(*, owner_id: str = "", state: str = "", limit: int = 100) -> list[dict[str, Any]]:
+    sql = "SELECT * FROM artifact_manifest WHERE 1=1"
+    args: list[Any] = []
+    if owner_id:
+        sql += " AND owner_id=%s"
+        args.append(owner_id)
+    if state:
+        sql += " AND state=%s"
+        args.append(state)
+    sql += " ORDER BY created_at DESC LIMIT %s"
+    args.append(max(1, min(limit, 500)))
+    with core_connection() as pg:
+        return [dict(row) for row in pg.execute(sql, args).fetchall()]
+
+
+def promote(artifact_id: str, *, storage_mode: str, actor: str = "local") -> dict[str, Any]:
+    """Promote a draft to accepted, optionally changing its mode first."""
+    validate(storage_mode, "accepted", "code")
+    with core_connection() as pg:
+        existing = pg.execute(
+            "SELECT * FROM artifact_manifest WHERE artifact_id=%s FOR UPDATE", (artifact_id,)
+        ).fetchone()
+        if not existing:
+            raise ValueError("artifact not found")
+        if str(existing["storage_mode"]) == "ephemeral" and storage_mode == "ephemeral":
+            raise ValueError("ephemeral outputs cannot be accepted; move to private/classified")
+        validate(storage_mode, "accepted", str(existing["artifact_class"]))
+        row = pg.execute(
+            "UPDATE artifact_manifest SET storage_mode=%s,retention=%s,state='accepted',updated_at=now() "
+            "WHERE artifact_id=%s RETURNING *",
+            (storage_mode, retention_for_mode(storage_mode), artifact_id),
+        ).fetchone()
+        pg.execute(
+            "INSERT INTO artifact_manifest_events (event_id,artifact_id,action,actor) "
+            "VALUES (%s,%s,'promoted',%s)",
+            ("aevt_" + uuid.uuid4().hex[:16], artifact_id, actor),
+        )
+        pg.commit()
+    return dict(row)
