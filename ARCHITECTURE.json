@@ -246,7 +246,7 @@
   ],
   "api": {
     "blueprints": 29,
-    "routes": 203,
+    "routes": 204,
     "get_routes": 120,
     "groups": [
       {
@@ -3449,6 +3449,15 @@
         "parameters": [
           "claim_id"
         ]
+      },
+      {
+        "rule": "/api/artifacts",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.create_artifact",
+        "status": "implemented",
+        "parameters": []
       }
     ]
   },

@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 327,
+  "endpoint_count": 328,
   "endpoints": [
     {
       "methods": [
@@ -2314,6 +2314,13 @@
         "POST"
       ],
       "rule": "/api/arbitration/tickets/<claim_id>/action",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/artifacts",
       "status": "implemented"
     }
   ]
