@@ -25,6 +25,35 @@ if str(ROOT) not in os.sys.path:
 from code_rag.implement import validate_files
 
 
+def proposal_sha256(files: list[dict]) -> str:
+    canonical = json.dumps(
+        sorted(({"path": str(item.get("path") or ""), "content": str(item.get("content") or "")} for item in files),
+               key=lambda item: item["path"]),
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def artifacts_sha256(artifacts: list[dict]) -> str:
+    canonical = json.dumps(
+        sorted(({"path": str(item.get("path") or ""), "sha256": str(item.get("sha256") or "")} for item in artifacts),
+               key=lambda item: item["path"]),
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def image_id(image: str) -> str:
+    try:
+        result = subprocess.run(
+            ["docker", "image", "inspect", "--format", "{{.Id}}", image],
+            capture_output=True, text=True, timeout=10, check=False,
+        )
+        return result.stdout.strip() if result.returncode == 0 else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def docker_command(
     workdir: Path,
     image: str,
@@ -94,6 +123,7 @@ def run_sandbox(
 ) -> dict:
     data = json.loads(proposal.read_text(encoding="utf-8-sig"))
     files = data.get("files") or []
+    proposal_digest = proposal_sha256(files)
     errors = validate_files(files)
     if errors:
         return {"status": "rejected", "errors": errors}
@@ -119,6 +149,7 @@ def run_sandbox(
                 command, capture_output=True, text=True, timeout=timeout, check=False
             )
             elapsed = round(time.perf_counter() - started, 2)
+            artifacts = _collect_artifacts(artifact_dir)
             return {
                 "status": "passed" if process.returncode == 0 else "failed",
                 "exit_code": process.returncode,
@@ -129,8 +160,14 @@ def run_sandbox(
                 "image": image,
                 "network": "none",
                 "workspace": "read-only",
-                "artifacts": _collect_artifacts(artifact_dir),
+                "artifacts": artifacts,
                 "artifact_dir": str(artifact_dir) if not own_artifact_dir else "",
+                "provenance": {
+                    "proposal_sha256": proposal_digest,
+                    "image": image,
+                    "image_id": image_id(image),
+                    "artifacts_sha256": artifacts_sha256(artifacts),
+                },
             }
         except subprocess.TimeoutExpired as exc:
             subprocess.run(["docker", "kill", name], capture_output=True, check=False)

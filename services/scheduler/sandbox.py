@@ -5,6 +5,7 @@ network none, read-only workspace, cap-drop, non-root, memory/pids/timeouts.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 from pathlib import Path
@@ -48,9 +49,31 @@ def run_code_rag(payload: dict[str, Any], artifact_dir: Path | None = None) -> d
             timeout=timeout,
             artifact_dir=artifact_dir,
         )
+    provenance = dict(result.get("provenance") or {})
+    source = {
+        "library_id": str(payload.get("library_id") or ""),
+        "snapshot_id": str(payload.get("snapshot_id") or ""),
+        "commit": str(payload.get("commit") or ""),
+    }
+    environment = {
+        "image": image,
+        "image_id": provenance.get("image_id") or "",
+        "network": "none",
+        "workspace": "read-only",
+        "test_module": test_module,
+    }
+    environment_hash = hashlib.sha256(
+        json.dumps(environment, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    provenance.update({
+        "source": source,
+        "environment": environment,
+        "environment_hash": environment_hash,
+    })
     return {
         "kind": "code_rag",
         "sandbox": result,
+        "provenance": provenance,
         "limits": {
             "network": "none",
             "workspace": "read-only",
