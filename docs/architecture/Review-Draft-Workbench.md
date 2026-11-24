@@ -31,3 +31,24 @@ evidence.
 markdown remains the reader output
 sentence/evidence panel is traceability, not a new citation authority
 ```
+
+## Generate artifact
+
+The review panel has a **生成 artifact** action. It POSTs the review JSON to
+`/api/artifacts`:
+
+```text
+artifact_class = other
+storage_mode   = classified
+scope          = working
+state          = draft
+content        = review_id / topic / markdown / references / stats / warnings
+```
+
+The resulting artifact can be opened directly:
+
+```text
+/artifacts.html?artifact=art_...
+```
+
+Formal promotion and publication checks still happen in Artifact Center.

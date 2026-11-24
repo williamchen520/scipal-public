@@ -58,7 +58,7 @@
 <body>
 <header>
   <div class="row"><h1>SciPal · 综述写作</h1><span class="pill" id="who"></span></div>
-  <div class="row"><a href="/">首页</a><a href="/projects.html">项目</a><a href="/claims.html">Claims</a><a href="/arbitration.html">H5 仲裁</a><a href="/artifacts.html">Artifacts</a><a href="/login.html">切换账号</a></div>
+  <div class="row"><input id="human-action" type="password" placeholder="Human action token" autocomplete="off"><a href="/">首页</a><a href="/projects.html">项目</a><a href="/claims.html">Claims</a><a href="/arbitration.html">H5 仲裁</a><a href="/artifacts.html">Artifacts</a><a href="/login.html">切换账号</a></div>
 </header>
 
 <main>
@@ -119,6 +119,7 @@
             <button class="secondary small" id="download-btn">下载 Markdown</button>
             <button class="secondary small" id="copy-btn">复制</button>
             <button class="secondary small" id="verify-refs-btn">核验引用</button>
+            <button class="secondary small" id="artifact-btn">生成 artifact</button>
           </div>
         </div>
         <pre class="markdown" id="markdown"></pre>
@@ -132,15 +133,26 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const state = { taskId: null, outline: null, result: null, reviewRecord: null, poll: null };
+document.addEventListener("DOMContentLoaded", () => {
+  const input = $("human-action");
+  if (input) input.value = sessionStorage.getItem("scipal-human-token") || "";
+});
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
+function humanToken() {
+  return ($("human-action")?.value || sessionStorage.getItem("scipal-human-token") || "").trim();
+}
+$("human-action")?.addEventListener("change", () => sessionStorage.setItem("scipal-human-token", humanToken()));
+
 async function api(path, options = {}) {
+  const headers = options.body ? { "Content-Type": "application/json" } : {};
+  if (options.method && options.method !== "GET") headers["X-SCIPAL-Human-Action"] = humanToken();
   const response = await fetch(path, {
     credentials: "same-origin",
-    headers: options.body ? { "Content-Type": "application/json" } : {},
+    headers,
     ...options,
   });
   if (response.status === 401) {
@@ -349,6 +361,48 @@ async function loadSentence(reviewId, sentenceId) {
   } catch (error) { showError(error); }
 }
 
+async function makeArtifact() {
+  const result = state.result;
+  if (!result || !result.markdown) {
+    setStatus("先生成或加载一份综述", "failed");
+    return;
+  }
+  const button = $("artifact-btn");
+  button.disabled = true;
+  setStatus("生成 artifact…", "running");
+  try {
+    const content = JSON.stringify({
+      schema_version: 1,
+      source: "review",
+      review_id: result.review_id || null,
+      topic: result.topic || $("topic").value || "",
+      markdown: result.markdown,
+      references: result.references || [],
+      stats: result.stats || {},
+      warnings: result.warnings || [],
+    }, null, 2);
+    const body = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        artifact_class: "other",
+        storage_mode: "classified",
+        scope: "working",
+        source_claim_ids: [],
+        content,
+        media_type: "application/json",
+        owner_id: "human",
+      }),
+    });
+    const id = body.artifact.artifact_id;
+    $("status").innerHTML = `artifact: <a href="/artifacts.html?artifact=${encodeURIComponent(id)}">${esc(id)}</a>`;
+    $("status").className = "status done";
+  } catch (error) {
+    setStatus(`artifact 失败：${error.message}`, "failed");
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function verifyReferences() {
   const refs = state.refs || [];
   if (!refs.length) return;
@@ -399,6 +453,8 @@ async function cancelTask() {
 $("weak-only").addEventListener("change", () => {
   if (state.reviewRecord) renderEvidence(state.reviewRecord);
 });
+
+$("artifact-btn").addEventListener("click", makeArtifact);
 
 async function loadHistory() {
   try {
