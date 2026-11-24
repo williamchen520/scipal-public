@@ -54,7 +54,7 @@ def requires_arbitration(supports: int, opposes: int, state: str) -> bool:
 
 def arbitration_allows_accept(state: str) -> bool:
     """Only an untouched or resolved ticket may pass a formal gate."""
-    return state not in {"pending", "reviewing", "disputed"}
+    return state in {"none", "accepted_main", "accepted_side"}
 
 
 def can_transition(state: str, name: str) -> bool:

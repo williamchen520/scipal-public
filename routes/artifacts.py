@@ -5,6 +5,7 @@ from flask import Blueprint, Response, jsonify, request
 
 from services.artifacts.manifest import get_manifest, list_manifests, promote, set_scope
 from services.artifacts.publication import publication_record
+from services.security.human_action import require_human_action
 from services.artifacts.store import get as get_payload
 
 
@@ -35,6 +36,7 @@ def build_artifacts_blueprint() -> Blueprint:
 
     @bp.post("/<artifact_id>/scope")
     def set_artifact_scope(artifact_id: str):
+        require_human_action()
         data = request.get_json(silent=True) or {}
         try:
             row = set_scope(
@@ -48,6 +50,7 @@ def build_artifacts_blueprint() -> Blueprint:
 
     @bp.post("/<artifact_id>/promote")
     def promote_artifact(artifact_id: str):
+        require_human_action()
         data = request.get_json(silent=True) or {}
         mode = str(data.get("storage_mode") or "classified")
         claims = data.get("source_claim_ids") or []

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "e4c31cc0ed03ab1792725b42ad5bda0f961d223c0c69af117633f793e35fa633"
+    "source_sha256": "eb7ca4086619257dbc9edda1facfc61ea737cfa51dd1113d05de66b0eba8b0d2"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -380,7 +380,8 @@
         "services.claims.pg_search",
         "services.claims.pg_write",
         "services.claims.service",
-        "services.evidence.anchors"
+        "services.evidence.anchors",
+        "services.security.human_action"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -402,7 +403,8 @@
         "services.claims.pg_search",
         "services.claims.pg_write",
         "services.claims.service",
-        "services.evidence.anchors"
+        "services.evidence.anchors",
+        "services.security.human_action"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -424,7 +426,8 @@
         "services.claims.pg_search",
         "services.claims.pg_write",
         "services.claims.service",
-        "services.evidence.anchors"
+        "services.evidence.anchors",
+        "services.security.human_action"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -446,7 +449,8 @@
         "services.claims.pg_search",
         "services.claims.pg_write",
         "services.claims.service",
-        "services.evidence.anchors"
+        "services.evidence.anchors",
+        "services.security.human_action"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -468,7 +472,8 @@
         "services.claims.pg_search",
         "services.claims.pg_write",
         "services.claims.service",
-        "services.evidence.anchors"
+        "services.evidence.anchors",
+        "services.security.human_action"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -490,7 +495,8 @@
         "services.claims.pg_search",
         "services.claims.pg_write",
         "services.claims.service",
-        "services.evidence.anchors"
+        "services.evidence.anchors",
+        "services.security.human_action"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -512,7 +518,8 @@
         "services.claims.pg_search",
         "services.claims.pg_write",
         "services.claims.service",
-        "services.evidence.anchors"
+        "services.evidence.anchors",
+        "services.security.human_action"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -534,7 +541,8 @@
         "services.claims.pg_search",
         "services.claims.pg_write",
         "services.claims.service",
-        "services.evidence.anchors"
+        "services.evidence.anchors",
+        "services.security.human_action"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -556,7 +564,8 @@
         "services.claims.pg_search",
         "services.claims.pg_write",
         "services.claims.service",
-        "services.evidence.anchors"
+        "services.evidence.anchors",
+        "services.security.human_action"
       ],
       "source_module": "routes.claims",
       "tables": [
