@@ -4,11 +4,12 @@ from __future__ import annotations
 from flask import Blueprint, Response, jsonify, request
 
 from services.artifacts.manifest import (
-    append_event, content_hash, create_manifest, get_manifest, list_events, list_manifests, promote, set_scope, set_storage_ref,
+    add_revision, append_event, content_hash, create_manifest, get_manifest, list_events,
+    list_manifests, list_revisions, promote, set_scope, set_storage_ref,
 )
 from services.artifacts.publication import publication_record
 from services.security.human_action import require_human_action
-from services.artifacts.store import get as get_payload, put as put_payload
+from services.artifacts.store import get as get_payload, get_revision, put as put_payload, put_revision
 
 
 def _error(message: str, code: int = 400):
@@ -101,6 +102,48 @@ def build_artifacts_blueprint() -> Blueprint:
         except Exception as exc:  # noqa: BLE001
             return _error(str(exc), 409 if "artifact not found" in str(exc) else 400)
         return jsonify({"ok": True, "artifact": row})
+
+    @bp.get("/<artifact_id>/revisions")
+    def artifact_revisions(artifact_id: str):
+        if not get_manifest(artifact_id):
+            return _error("artifact not found", 404)
+        return jsonify({"ok": True, "revisions": list_revisions(artifact_id)})
+
+    @bp.post("/<artifact_id>/revisions")
+    def artifact_revision_create(artifact_id: str):
+        require_human_action()
+        if not get_manifest(artifact_id):
+            return _error("artifact not found", 404)
+        data = request.get_json(silent=True) or {}
+        content = str(data.get("content") or "")
+        if not content.strip():
+            return _error("content is required")
+        media_type = str(data.get("media_type") or "application/json")
+        actor = str(data.get("actor") or "human")
+        revisions = list_revisions(artifact_id)
+        revision = max((int(item["revision"]) for item in revisions), default=0) + 1
+        try:
+            payload = put_revision(artifact_id, revision, content, media_type)
+            row = add_revision(
+                artifact_id, revision, payload["sha256"], payload["size_bytes"], media_type, actor
+            )
+            append_event(artifact_id, f"revision:{revision}", actor, "revision snapshot")
+        except Exception as exc:  # noqa: BLE001
+            return _error(str(exc), 400)
+        return jsonify({"ok": True, "revision": row, "sha256": payload["sha256"]}), 201
+
+    @bp.get("/<artifact_id>/revisions/<int:revision>/payload")
+    def artifact_revision_payload(artifact_id: str, revision: int):
+        if not get_manifest(artifact_id):
+            return _error("artifact not found", 404)
+        payload = get_revision(artifact_id, revision)
+        if not payload:
+            return _error("revision payload not found", 404)
+        return Response(
+            payload["content"],
+            mimetype="application/octet-stream",
+            headers={"Content-Disposition": f'attachment; filename="{artifact_id}-r{revision}"'},
+        )
 
     @bp.get("/<artifact_id>/events")
     def artifact_events(artifact_id: str):

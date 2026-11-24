@@ -85,6 +85,31 @@ def list_manifests(*, owner_id: str = "", state: str = "", limit: int = 100) -> 
         return [dict(row) for row in pg.execute(sql, args).fetchall()]
 
 
+def list_revisions(artifact_id: str) -> list[dict[str, Any]]:
+    with core_connection() as pg:
+        rows = pg.execute(
+            "SELECT artifact_id,revision,content_hash,size_bytes,media_type,created_by,created_at "
+            "FROM artifact_revisions WHERE artifact_id=%s ORDER BY revision",
+            (artifact_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def add_revision(
+    artifact_id: str, revision: int, content_hash: str, size_bytes: int,
+    media_type: str, created_by: str,
+) -> dict[str, Any]:
+    with core_connection() as pg:
+        row = pg.execute(
+            "INSERT INTO artifact_revisions "
+            "(artifact_id,revision,content_hash,size_bytes,media_type,created_by) "
+            "VALUES (%s,%s,%s,%s,%s,%s) RETURNING *",
+            (artifact_id, revision, content_hash, size_bytes, media_type, created_by),
+        ).fetchone()
+        pg.commit()
+    return dict(row)
+
+
 def append_event(artifact_id: str, action: str, actor: str, note: str = "") -> None:
     with core_connection() as pg:
         pg.execute(

@@ -361,6 +361,16 @@
       "version": "071_project_links",
       "file": "deploy/sql/071_project_links.sql",
       "sha256": "f1772bc9e4e1740ae65c7776a8119f28bcfab1eaf828d31a9d73e1c2b1036e70"
+    },
+    {
+      "version": "072_artifact_revisions",
+      "file": "deploy/sql/072_artifact_revisions.sql",
+      "sha256": "a766e7c634a52ead4adceac4082e9eb223a70b71d32f56c4c3b3df57927f5421"
+    },
+    {
+      "version": "073_artifact_payload_revisions",
+      "file": "deploy/sql/073_artifact_payload_revisions.sql",
+      "sha256": "3b156a0d2f1a0ee82c700be91e40980712123c5b0c31d699fa5d84f718e9f656"
     }
   ]
 }

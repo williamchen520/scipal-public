@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "69fc329ac8d416775584e847f0a241efff83167ad1946f7a5d0c61f77b04ea9f"
+    "source_sha256": "75747787303ea2389bedc98cfe0f9f4b4f168a6ac2e3133cb8d68814e0e1d456"
   },
   "api": {
     "blueprints": 29,
-    "endpoints": 332,
+    "endpoints": 335,
     "groups": [
       {
         "name": "core/system",
@@ -142,7 +142,7 @@
       {
         "name": "artifacts",
         "prefix": "/api/artifacts",
-        "representative_routes": 8,
+        "representative_routes": 10,
         "sample_routes": [
           "/api/artifacts",
           "/api/artifacts/<artifact_id>",
@@ -160,7 +160,7 @@
         ]
       }
     ],
-    "routes": 208
+    "routes": 211
   },
   "layer_edges": [
     [
