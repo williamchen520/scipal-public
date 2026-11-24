@@ -7,7 +7,7 @@
 | 项 | 状态 | 证据 |
 | --- | --- | --- |
 | P0-1 stale gate | PASS | stale probe: `ok=false`, `not_stale=false`; 非 stale claim: `ok=true` |
-| P0-2 excluded disclosure | PARTIAL | `hypothesis_evidence` 返回 count/ids；当前没有 hypothesis review export artifact 路径 |
+| P0-2 excluded disclosure | PASS | `export_hypothesis_evidence.py` 输出 count/ids，并可写 artifact payload |
 | P0-3 source_commit | PASS | `contract/spec.json` 移除字段；`spec_compile --check` 绿 |
 | P1-1 hooks | PASS | `install_hooks.py --check` -> `.githooks` |
 | P1-2 rules view | PASS | `rules_view.py` -> 13 (8 + 5) |
@@ -30,7 +30,6 @@ python -m unittest tests.test_claim_arbitration_gate tests.test_claim_tickets te
 ## 未闭合
 
 ```text
-P0-2 export artifact: no hypothesis review artifact path exists yet
 P1-3 route-unique-owner: manual, imports live Flask app
 P1-4 仍有 json_routes=339 的示例输出块，不是裸 route+method 计数
 ```
@@ -38,6 +37,6 @@ P1-4 仍有 json_routes=339 的示例输出块，不是裸 route+method 计数
 ## 判定
 
 ```text
-可合并：P0-1 P0-3 P1-1 P1-2 P1-4 P1-5
-需继续：P0-2 的正式 export 路径；P1-3 route unique 的反例
+可合并：P0-1 P0-2 P0-3 P1-1 P1-2 P1-4 P1-5
+需继续：P1-3 route unique 的反例
 ```
