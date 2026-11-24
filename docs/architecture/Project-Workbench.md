@@ -51,7 +51,8 @@ linked artifacts
 experiments
 ```
 
-by timestamp and shows the latest 8.
+by timestamp and shows the latest 8. The activity list can be filtered by
+claim / review / artifact / experiment.
 
 ## UI
 
