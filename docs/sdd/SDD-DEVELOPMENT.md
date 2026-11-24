@@ -1,6 +1,6 @@
 # SciPal SDD Development Guide
 
-> Status: operational guide, 2026-11-21.
+> Status: operational guide, 2026-11-24 (rules through Rule 13).
 > Audience: the human owner and any AI agent working in `D:\sciPal`.
 > This document describes how a change is proposed, implemented, checked,
 > reviewed, and merged. It does not replace `.dsh_rules`; it explains the
@@ -77,6 +77,7 @@ The numbers below refer to `.dsh_rules`.
 | 10 | Single-machine development test standard |
 | 11 | Physical-moat merge order: human approval + label + synchronize + green gate |
 | 12 | No merge while any check is red or pending |
+| 13 | Conditional merge approval: head SHA + `merge-approved` label + all green |
 
 Rule 12 is deliberately strict:
 
@@ -397,7 +398,7 @@ Rules:
 1. Do not auto-upgrade DSH during a research session.
 2. Record the current DSH version and snapshot profile / cordis.patch.yml.
 3. Start Docker and confirm deploy-app-1 is healthy.
-4. Run python scripts/dsh_bridge_smoke.py; all 9 servers must PASS.
+4. Run python scripts/dsh_bridge_smoke.py; all 10 servers must PASS.
 5. Confirm the scipal-* servers and tools are visible in DSH.
 6. Only then update tested_dsh_version in bridge-contract.json.
 7. If smoke fails, restore the previous installer/profile; do not lower checks.
