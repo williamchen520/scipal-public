@@ -1,13 +1,13 @@
-# SciPal
+# SciPal — 人在仲裁回路的 RAG 科研工作台
 
-> 本地可部署的科研 RAG 工作台：文献、代码、证据链、综述与控制面。
-> 当前发布：**v0.1.5-research-preview**（2026-11-24）。
-> 1600+ tests · 328 route+method · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。
+> 本地可部署的科研 RAG 工作台：文献、代码、证据链、综述、artifact 与人工仲裁。
+> 当前发布：**v0.1.5-research-preview**；dev 已累积 working/formal scope、artifact payload store、H5 自动开票与 publication gate。
+> 1,600+ tests · 336 route+method · 10 MCP servers · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。
 > research preview，不是生产服务；不用于临床或受监管决策。
 
 ---
 
-## 1. 当前状态（2026-11-23）
+## 1. 当前状态（2026-11-24）
 
 ```text
 审计优先检索
@@ -18,9 +18,21 @@
   新 ledger 版本 + 服务端 verification + diff
   error lifecycle + outbox worker
   PostgreSQL 审计存储
+
+假说与仲裁
   单用户假说工作台（建立/候选/机制/个人评估）
-  DSH MCP 面板（scipal-hypothesis）
-  S2 evidence re-anchor（11/18 修复，8 claims 可用）
+  hypothesis_versions append-only + based_on_version
+  H2 candidate transition guard
+  working / formal scope + formal gate
+  H5 冲突自动开票（pending）
+  HITL 决策历史 append-only
+
+artifact 与 DSH
+  artifact_manifest + 独立 scipal_artifacts payload store
+  artifact_list/get/promote/export MCP
+  publication gate（formal + accepted + formal sources）
+  DSH 24.21.0 + 10-server bridge contract
+  guard 词表 manifest / sandbox provenance
 ```
 
 发布物：
@@ -63,6 +75,7 @@ SciPal 不是“一个聊天框 + 一个向量库”。
   + 代码层
   + 控制面
   + 人工裁决
+  + working/formal 边界
   + 可追溯导出
 ```
 
@@ -72,6 +85,8 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 机器负责召回、组织、重写
 人负责判断、选择、批准与责任
 系统负责记录、验证、复现
+working 负责探索，不冒充 formal
+formal 负责对外结论，必须过 gate
 ```
 
 三条底线：
@@ -80,6 +95,7 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 可定位到具体证据
 可修复且改完生效
 可出示完整证据链
+working 不能静默变成 formal
 ```
 
 人不是系统外面的“使用者”，而是审计回路的必要节点：
@@ -111,17 +127,23 @@ SciPal 不是“一个聊天框 + 一个向量库”。
 flowchart TB
     H["科研人员 / 审稿人<br/>判断 · 选择 · 打回 · 关闭"]
     A["AI Agent / DSH<br/>检索 · 组织 · 重写"]
-    API["Flask API<br/>328 route-method"]
-    LEDGER["Evidence Ledger<br/>claim -> evidence<br/>provenance · scores · cited"]
+    API["Flask API<br/>336 route-method"]
+    LEDGER["Evidence Ledger<br/>claim -> evidence<br/>provenance · anchors"]
+    SCOPE["Working / Formal scope<br/>working 不可 accepted"]
+    ARB["H5 Arbitration<br/>冲突自动开票"]
     ACT["Review Actions<br/>accept / reject / add_evidence / rewrite"]
-    OUT["Outbox + Worker<br/>异步重写"]
-    VER["Verification + Diff<br/>服务端关闭闸门"]
-    DB[("PostgreSQL<br/>ledger · event chain · errors · outbox")]
+    OUT["Scheduler + Worker<br/>durable task / sandbox"]
+    ART["Artifact manifest + payload<br/>scipal_artifacts"]
+    PUB["Publication gate<br/>formal + accepted + sources"]
+    VER["Verification / Diff<br/>服务端关闭闸门"]
+    DB[("PostgreSQL<br/>core · rebuild · trace · artifacts")]
 
     H -->|问题 / 质疑 / 选择证据| API
     A -->|MCP / API| API
     API --> LEDGER
-    LEDGER --> H
+    LEDGER --> SCOPE
+    SCOPE --> ARB
+    SCOPE --> H
     H --> ACT
     ACT --> DB
     ACT --> OUT
@@ -129,6 +151,9 @@ flowchart TB
     A --> LEDGER
     LEDGER --> VER
     VER --> DB
+    SCOPE --> ART
+    ART --> PUB
+    PUB --> H
 ```
 
 人机分工：
@@ -144,11 +169,12 @@ flowchart TB
 ### 数据库边界
 
 ```text
-scipal_core     业务 / 用户 / 项目 / 审计
-scipal_rebuild  论文 / 段落 / 句子 / embedding
-scipal_code     代码库 / snapshot / code units / feedback / environments
-scipal_g0       ParadeDB BM25（code_units_bm25）
-scipal_docs     文档 RAG
+scipal_core      业务 / 用户 / 项目 / 审计 / claim / hypothesis / artifact manifest
+scipal_rebuild   论文 / 段落 / 句子 / embedding / anchors
+scipal_code      代码库 / snapshot / code units / feedback / environments
+scipal_docs      文档 RAG
+scipal_trace     task events / JSONL fallback / retention
+scipal_artifacts artifact payload（独立库，无联邦索引）
 ```
 
 原则：
@@ -157,6 +183,7 @@ scipal_docs     文档 RAG
 物理分库
 无跨库外键
 逻辑 ID 关联
+manifest 在 core，payload 在 scipal_artifacts
 读路径不跨库写
 写路径按 DSN 最小权限
 ```
@@ -169,6 +196,7 @@ DSH 目前是 nightly，不能把“最新版”当作生产大脑。锁定基�
 DSH:      24.21.0
 contract: packages/dsh-scipal/bridge-contract.json
 smoke:    scripts/dsh_bridge_smoke.py
+servers:  10（含 scipal-artifact）
 ```
 
 升级前必须：
@@ -190,13 +218,29 @@ smoke:    scripts/dsh_bridge_smoke.py
 
 ```text
 hypothesis
-  -> version
+  -> version（append-only，current_version 只是指针）
   -> mechanism
-  -> collect candidates
-  -> human review / promote
-  -> claim + evidence
+  -> collect candidates（记录 based_on_version）
+  -> human review（proposed -> accepted/rejected/deferred）
+  -> human promote（必须提供 claim_text）
+  -> claim draft + evidence（记录 based_on_version）
   -> personal assessment
   -> read-only evidence aggregation
+```
+
+Scope：
+
+```text
+working  探索用；不能 accepted；不要求 H5
+formal   对外用；过 formal gate 后才能 accepted
+```
+
+Formal gate：
+
+```text
+claim_text + scope=formal + >=1 evidence
+arbitration_state 不是 pending/reviewing/disputed
+supports>0 且 opposes>0 且无 ticket -> 首次 accept 自动开 pending H5
 ```
 
 MCP：
@@ -281,7 +325,7 @@ GET /api/papers/<paper_id>/paragraphs/<para_id>/sentences
 
 ```text
 reader service       PASS
-HTTP routes          PASS（328 route-method）
+HTTP routes          PASS（336 route-method）
 outline 归一化       PASS（服务层）
 scipal-paper MCP    18 tools（已加载）
 ```
@@ -375,8 +419,8 @@ docs/architecture/CodeRAG-capability-roadmap.md
 `ARCHITECTURE.json` 是机器可读契约。当前校验：
 
 ```text
-json_routes=328
-app_routes=328
+json_routes=336
+app_routes=336
 OK
 ```
 
@@ -393,8 +437,9 @@ OK
 | `data` | 12 | 数据沙箱 / profile |
 | `experiments` | 12 | 实验与运行 |
 | `tenancy` | 9 | workspace / role |
-| `claims` | 9 | claim cards |
+| `claims` | 11 | claim cards / scope / formal gate |
 | `hypotheses` | 7 | 假说/版本/候选/机制/证据 |
+| `artifacts` | 7 | manifest / scope / promote / export / payload |
 | `review_actions` | 9 | 综述动作 |
 | `search` | 6 | 混合检索 |
 | `ingest_tracking` | 6 | 入库跟踪 |
@@ -550,8 +595,8 @@ python scripts/audit_embedding_inputs.py --paper-id <id>
 架构：
 
 ```text
-json_routes=328
-app_routes=328
+json_routes=336
+app_routes=336
 OK
 ```
 
@@ -565,11 +610,17 @@ Rmd/Quarto chunk + 内部函数 v1
 混合仓库 auto detect v1；跨语言低置信
 HTML 尚未接入 corpus ingest
 S8 本体对齐 DEFERRED
-S9 自动循环仍是按需 collect，不是常驻 watch
+S9 自动循环仍是按需 collect / 未安装常驻 Scheduled Task
 sentence evidence 链仍需按 claim 审计
 Results/Methods 有启发式 fallback（body_headings）
 app 重启后需再验证 outline 归一化
 全库低质量 embedding 只修了 HCC 一篇
+
+HITL / artifact：
+  formal claim 还没有独立 sign-off artifact
+  UI 尚未系统展示 scope badge / working watermark
+  H5 只有事件流，没有独立仲裁工作台页面
+  publication gate 只输出 citation record，不是 PDF/DOI
 
 CodeRAG：
   1M 文件树 P95 不合格（过滤后仍 1.2–4.2s）
@@ -703,12 +754,14 @@ CodeRAG：
 | [Hypothesis versioning](docs/architecture/Hypothesis-Versioning.md) | append-only versions / based_on_version |
 | [Working vs formal scope](docs/architecture/Working-Formal-Scope.md) | working 禁止 accepted / formal gate |
 | [Artifact payload store](docs/ops/artifact-store.md) | 独立 scipal_artifacts 库 / DSN / smoke |
-| `scipal-artifact` MCP | 只读 artifact manifest 查询 |
+| [开发-模块手册](docs/开发-模块手册.md) | 模块职责 / 路由 / 二次开发 |
+| `scipal-artifact` MCP | manifest 查询 / scope / promote / export |
 | [Schema parity guard](docs/ops/schema-parity.md) | public / tenant claims schema 漂移检查 |
 | [DSH version lock](docs/ops/DSH-version-lock.md) | DSH 版本锁定 / 升级 gate / 回滚 |
 | [S7 单用户假说工作台](docs/plans/subsystems/S7-S8-single-user-seams.md) | 假说/候选/claim/评估边界 |
 | [S9 hypothesis collect](docs/plans/subsystems/S9-hypothesis-collect.md) | durable worker 的假说候选搜集任务 |
 | [S9 hypothesis watch](docs/plans/subsystems/S9-hypothesis-watch.md) | 定时排程 active hypothesis 的 collect task |
+| [架构说明](ARCHITECTURE.md) | 运行时 / 数据边界 / HITL / artifact |
 | [Architecture JSON](ARCHITECTURE.json) | 机器可读路由契约 |
 | [Documentation index](docs/README.md) | 全部文档 |
 
@@ -719,13 +772,15 @@ CodeRAG：
 ```text
 api_server.py          Flask 入口
 routes/                路由 blueprints
-services/              search / papers / rag_control / review / tenancy
+services/              search / papers / rag_control / review / claims / artifacts / hypothesis / scheduler
+mcp_server/            scipal-* MCP stdio servers
+packages/dsh-scipal/   DSH bridge contract / cordis patch
 build_db/              parser / JATS / PG writer
 frontend/              HTML/CSS/JS
 docs/                  设计、实验、迁移、操作
 scripts/               smoke / audit / validate / backfill
 tests/                 unittest
-deploy/                Docker / compose / SQL
+deploy/                Docker / compose / migration SQL
 ARCHITECTURE.json      路由契约
 ```
 
@@ -746,5 +801,6 @@ SciPal 的工作是：
 把树建好
 把证据留住
 把代码定位准
+把 working 和 formal 分开
 把最终判断留给人
 ```

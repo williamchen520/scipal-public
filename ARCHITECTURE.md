@@ -1,6 +1,6 @@
-# SciPal Architecture
+# SciPal — 架构说明
 
-> **Last updated:** 2026-11-23 · PG-only audit ledger, hypothesis workbench, DSH MCP bridge
+> **Last updated:** 2026-11-24 · PG-only audit ledger, hypothesis workbench, working/formal scope, artifact publication gate, DSH MCP bridge
 > **Canonical machine-readable spec:** [ARCHITECTURE.json](ARCHITECTURE.json)
 > **Canonical overview:** [README.md](README.md) · [ARCHITECTURE.json](ARCHITECTURE.json)
 
@@ -91,6 +91,8 @@ Vanilla HTML/CSS/JS + PDF.js
 Docker Compose: app + code-api + zoekt + paradedb + pg-backup + watch-cron + Caddy + PostgreSQL
 Caddy: HTTPS, security headers
 Audit: PostgreSQL audit_ledger / audit_event / audit_error / audit_outbox
+Artifact: scipal_core.artifact_manifest + scipal_artifacts.artifact_payloads
+HITL: agent_task_decisions (append-only) + H5 ticket event stream
 ```
 
 Retired:
@@ -111,6 +113,8 @@ Browser / DSH / MCP
        -> scipal_core
        -> scipal_rebuild
        -> scipal_docs
+       -> scipal_trace (task events)
+       -> scipal_artifacts (payload)
        -> code-api (internal token + workspace)
           -> scipal_code
           -> ParadeDB BM25 (scipal_g0)
@@ -123,7 +127,7 @@ Browser / DSH / MCP
 Route count:
 
 ```text
-27 blueprints / 328 route+method
+28 blueprints / 336 route+method
 ```
 
 Hypothesis workbench (single-user, personal assessment):
@@ -132,9 +136,39 @@ Hypothesis workbench (single-user, personal assessment):
 /api/hypotheses
   -> create / list / get
   -> add_version / add_mechanism
-  -> collect candidates
-  -> review / promote (human-provided claim text)
+  -> collect candidates (based_on_version)
+  -> review (proposed -> accepted/rejected/deferred)
+  -> promote (human-provided claim text)
   -> candidates / coverage / evidence
+```
+
+Claim scope:
+
+```text
+working  -> draft only; cannot be accepted
+formal   -> formal gate; H5 if evidence conflicts
+```
+
+Formal gate:
+
+```text
+claim_text + scope=formal + >=1 evidence
+arbitration_state not pending/reviewing/disputed
+conflicting evidence + no ticket -> first accept opens pending H5
+```
+
+Artifact:
+
+```text
+artifact_manifest (core pointer)
+  -> scope working/formal
+  -> state draft/accepted
+  -> source_claim_ids
+artifact_payloads (scipal_artifacts)
+  -> sha256 content
+publication gate
+  -> formal + accepted + non-ephemeral + all source claims formal
+  -> citation record
 ```
 
 DSH bridge:
@@ -142,7 +176,7 @@ DSH bridge:
 ```text
 DSH 24.21.0 (tested)
   -> @local/dsh-scipal bridge-contract.json
-  -> scipal-* MCP servers
+  -> 10 scipal-* MCP servers (incl. scipal-artifact)
   -> Flask API
 ```
 
@@ -175,6 +209,13 @@ scipal_g0 (ParadeDB)
 
 scipal_docs
   document libraries
+
+scipal_trace
+  task events / JSONL fallback / retention
+
+scipal_artifacts
+  artifact_payloads (content bytes)
+  no federated index
 ```
 
 Rules:
@@ -185,6 +226,8 @@ logical IDs only (paper_id / user_id / library_id)
 core connections never query corpus tables
 corpus connections never query business tables
 code-api never writes core/corpus
+manifest is a pointer catalog; payload stays in scipal_artifacts
+candidate rows never go to scipal_trace
 BM25/Zoekt are derived indexes, never source of truth
 ```
 
@@ -244,6 +287,8 @@ Do not claim a backup is valid until a restore drill has passed.
 6. High-risk changes pass the governance gate and human approval.
 7. Code answers must cite unit/path/commit; no evidence, no answer.
 8. Do not merge scores across literature/code/docs RAG.
+9. working outputs cannot be accepted or produce a formal citation.
+10. formal acceptance requires the formal gate; unresolved H5 blocks it.
 
 ---
 
@@ -259,6 +304,10 @@ Do not claim a backup is valid until a restore drill has passed.
 | Restore drill | [docs/恢复演练-20261112.md](docs/恢复演练-20261112.md) |
 | Code review findings | [docs/代码审查-20261112.md](docs/代码审查-20261112.md) |
 | Governance gate | [docs/工程治理门禁规范.md](docs/工程治理门禁规范.md) |
+| HITL architecture | [docs/architecture/HITL-Architecture-v1.md](docs/architecture/HITL-Architecture-v1.md) |
+| Working/formal scope | [docs/architecture/Working-Formal-Scope.md](docs/architecture/Working-Formal-Scope.md) |
+| Artifact storage | [docs/architecture/Artifact-Output-Storage.md](docs/architecture/Artifact-Output-Storage.md) |
+| Module manual | [docs/开发-模块手册.md](docs/开发-模块手册.md) |
 | Machine-readable architecture | [ARCHITECTURE.json](ARCHITECTURE.json) |
 | CodeRAG final report | [docs/architecture/CodeRAG-final-report.md](docs/architecture/CodeRAG-final-report.md) |
 | CodeRAG P0 plan | [docs/architecture/CodeRAG-P0-execution-plan.md](docs/architecture/CodeRAG-P0-execution-plan.md) |
