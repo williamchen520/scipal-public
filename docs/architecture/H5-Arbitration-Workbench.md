@@ -46,6 +46,8 @@ rejected_rerun -> reviewing
 /arbitration.html
 ```
 
+- digest strip: pending / reviewing / overdue / disputed
+- overdue-first ordering
 - list tickets with state filters
 - overdue badge for pending/reviewing older than 24h
 - open a claim by `claim_id`
