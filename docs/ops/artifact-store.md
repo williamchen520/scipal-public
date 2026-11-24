@@ -74,3 +74,53 @@ payload:  scipal_artifacts
 index:    derived / separate
 no federation index
 ```
+
+## Backup
+
+`deploy/pg_backup.sh` now includes the separate `scipal_artifacts` database:
+
+```text
+SCIPAL_ARTIFACTS_DSN
+SCIPAL_ARTIFACTS_BACKUP_INTERVAL_SECONDS  default 86400
+SCIPAL_ARTIFACTS_BACKUP_RETENTION_SECONDS default 2592000 (30d)
+```
+
+It uses the same `pg_dump --format=custom` + `pg_restore --list` +
+AES-256-CBC/PBKDF2 encryption as core/corpus.
+
+Restore drill:
+
+```bash
+pg_restore --clean --if-exists -d scipal_artifacts artifact.dump
+python scripts/artifact.py fetch --id art_...
+```
+
+## Ephemeral GC
+
+```powershell
+# dry-run
+python scripts/gc_artifacts.py --days 7
+
+# apply
+python scripts/gc_artifacts.py --days 7 --apply
+```
+
+Only:
+
+```text
+storage_mode = ephemeral
+state = draft
+older than N days
+```
+
+are collected. Accepted/private/classified artifacts are never touched.
+The manifest row remains, `storage_ref` is cleared, and an
+`artifact_manifest_events` row `gc:ephemeral` is appended.
+
+## Boundary
+
+```text
+payload bytes and backup stay in scipal_artifacts
+manifest stays in scipal_core
+GC never deletes accepted artifacts
+```
