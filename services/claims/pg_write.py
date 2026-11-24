@@ -87,6 +87,17 @@ def decide(
         from services.claims.service import formal_gate
 
         gate = formal_gate(claim_id)
+        if gate.get("arbitration_required"):
+            from services.review import tickets
+
+            tickets.transition(
+                claim_id,
+                "open",
+                actor=actor,
+                reason="auto: support and oppose evidence present",
+                apply=True,
+            )
+            raise ValueError("formal gate: conflicting evidence; H5 ticket opened")
         if not gate["ok"]:
             raise ValueError(f"formal gate failed: {gate['checks']}")
     status = {
