@@ -52,3 +52,19 @@ The resulting artifact can be opened directly:
 ```
 
 Formal promotion and publication checks still happen in Artifact Center.
+
+## Evidence appendix export
+
+`下载证据附录` builds one Markdown file:
+
+```text
+review markdown
+---
+Appendix: Evidence trace
+  section
+    sentence id / status / text
+      evidence card: paper title / page / content
+```
+
+It uses the same ReviewStore data as the sentence panel. If the store entry has
+expired, the export refuses instead of producing a partial appendix.
