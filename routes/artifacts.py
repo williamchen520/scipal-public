@@ -4,7 +4,7 @@ from __future__ import annotations
 from flask import Blueprint, Response, jsonify, request
 
 from services.artifacts.manifest import (
-    content_hash, create_manifest, get_manifest, list_manifests, promote, set_scope, set_storage_ref,
+    append_event, content_hash, create_manifest, get_manifest, list_events, list_manifests, promote, set_scope, set_storage_ref,
 )
 from services.artifacts.publication import publication_record
 from services.security.human_action import require_human_action
@@ -57,6 +57,7 @@ def build_artifacts_blueprint() -> Blueprint:
             manifest = set_storage_ref(
                 manifest["artifact_id"], f"artifact://{manifest['artifact_id']}"
             )
+            append_event(manifest["artifact_id"], "created", str(data.get("owner_id") or "human"), "artifact center create")
         except Exception as exc:  # noqa: BLE001
             return _error(str(exc), 400)
         return jsonify({"ok": True, "artifact": manifest}), 201
@@ -100,6 +101,12 @@ def build_artifacts_blueprint() -> Blueprint:
         except Exception as exc:  # noqa: BLE001
             return _error(str(exc), 409 if "artifact not found" in str(exc) else 400)
         return jsonify({"ok": True, "artifact": row})
+
+    @bp.get("/<artifact_id>/events")
+    def artifact_events(artifact_id: str):
+        if not get_manifest(artifact_id):
+            return _error("artifact not found", 404)
+        return jsonify({"ok": True, "events": list_events(artifact_id)})
 
     @bp.get("/<artifact_id>/export")
     def export_artifact(artifact_id: str):

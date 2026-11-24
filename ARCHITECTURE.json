@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 29,
-    "routes": 207,
-    "get_routes": 121,
+    "routes": 208,
+    "get_routes": 122,
     "groups": [
       {
         "name": "core/system",
@@ -401,7 +401,8 @@
           "/api/artifacts/<artifact_id>/promote",
           "/api/claims/<claim_id>/scope",
           "/api/artifacts/<artifact_id>/scope",
-          "/api/artifacts/<artifact_id>/export"
+          "/api/artifacts/<artifact_id>/export",
+          "/api/artifacts/<artifact_id>/events"
         ]
       },
       {
@@ -3492,6 +3493,17 @@
           "project_id",
           "kind",
           "target_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/events",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_events",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
         ]
       }
     ]
