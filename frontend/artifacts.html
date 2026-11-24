@@ -304,7 +304,9 @@ function showActionError(e) {
 }
 
 ["state-filter", "scope-filter", "class-filter"].forEach((id) => $(id).addEventListener("change", render));
-loadArtifacts();
+const initialArtifact = new URLSearchParams(location.search).get("artifact");
+loadArtifacts().then(() => { if (initialArtifact) loadArtifact(initialArtifact); });
+
 </script>
 </body>
 </html>
