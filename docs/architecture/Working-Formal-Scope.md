@@ -39,6 +39,14 @@ formal draft  -> formal gate -> rejected/revised/contested
 claim_text non-empty
 scope = formal
 at least 1 evidence row
+arbitration ticket is none or resolved
+```
+
+Unresolved H5 states:
+
+```text
+pending / reviewing / disputed -> gate false
+accepted_main / accepted_side / rejected_rerun / none -> allowed
 ```
 
 The gate is deliberately minimal. It does not pretend to judge scientific

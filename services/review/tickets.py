@@ -47,6 +47,11 @@ def state_from_events(events: list[dict[str, Any]]) -> str:
     return state
 
 
+def arbitration_allows_accept(state: str) -> bool:
+    """Only an untouched or resolved ticket may pass a formal gate."""
+    return state not in {"pending", "reviewing", "disputed"}
+
+
 def can_transition(state: str, name: str) -> bool:
     if name == "open":
         return state == "none"

@@ -25,8 +25,12 @@ class ClaimsPGWriteTests(unittest.TestCase):
     def test_decide_requires_formal(self):
         card = {"claim_id": "c1", "claim_text": "x", "scope": "formal", "evidence": [{"relation": "supports"}]}
         with mock.patch.object(pg_write.pg_read, "get_claim", return_value=card):
-            with mock.patch.object(pg_write.pg_writes, "update_claim") as write:
-                pg_write.decide("c1", "accept")
+            with mock.patch(
+                "services.claims.service.formal_gate",
+                return_value={"ok": True, "checks": {}, "arbitration_state": "none"},
+            ):
+                with mock.patch.object(pg_write.pg_writes, "update_claim") as write:
+                    pg_write.decide("c1", "accept")
         write.assert_called_once()
 
     def test_invalid_relation(self):
