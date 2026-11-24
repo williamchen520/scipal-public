@@ -124,6 +124,20 @@ def formal_gate(claim_id: str) -> Dict[str, Any]:
         for item in evidence
         if str(item.get("paper_id") or "").strip()
     }
+    from services.db.pg_pool import core_connection
+    from services.db.tenant_pilot import set_search_path
+
+    with core_connection() as pg:
+        set_search_path(pg, "claims")
+        stale_rows = pg.execute(
+            "SELECT hc.hypothesis_id,hc.based_on_version,h.current_version,h.title "
+            "FROM hypothesis_claims hc JOIN hypotheses h ON h.hypothesis_id=hc.hypothesis_id "
+            "WHERE hc.claim_id=%s AND hc.based_on_version IS NOT NULL "
+            "AND hc.based_on_version < h.current_version",
+            (claim_id,),
+        ).fetchall()
+    stale_hypotheses = [dict(row) for row in stale_rows]
+
     checks = {
         "claim_text": bool(str(card.get("claim_text") or "").strip()),
         "scope_formal": str(card.get("scope") or "") == "formal",
@@ -138,6 +152,7 @@ def formal_gate(claim_id: str) -> Dict[str, Any]:
             for item in evidence
         ),
         "arbitration_resolved": (not conflict) or arbitration_allows_accept(state),
+        "not_stale": not stale_hypotheses,
     }
     return {
         "ok": all(checks.values()),
@@ -148,6 +163,7 @@ def formal_gate(claim_id: str) -> Dict[str, Any]:
         "conflict": conflict,
         "arbitration_required": arbitration_required,
         "arbitration_state": state,
+        "stale_hypotheses": stale_hypotheses,
         "scope": card.get("scope"),
         "claim_id": claim_id,
     }

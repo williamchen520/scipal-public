@@ -20,7 +20,7 @@ def hypothesis_evidence(hypothesis_id: str) -> dict[str, Any]:
         if not hypothesis:
             raise ValueError("hypothesis not found")
         links = [dict(row) for row in pg.execute(
-            "SELECT claim_id,relation,added_by,added_at,note FROM hypothesis_claims "
+            "SELECT claim_id,relation,added_by,added_at,note,based_on_version FROM hypothesis_claims "
             "WHERE hypothesis_id=%s ORDER BY added_at",
             (hypothesis_id,),
         ).fetchall()]
@@ -37,6 +37,7 @@ def hypothesis_evidence(hypothesis_id: str) -> dict[str, Any]:
             }
     result = summarize_claims(set(claim_ids))
     by_id = {str(row["claim_id"]): row for row in result["claims"]}
+    current_version = int(hypothesis["current_version"])
     linked = []
     for link in links:
         claim_id = str(link["claim_id"])
@@ -50,6 +51,9 @@ def hypothesis_evidence(hypothesis_id: str) -> dict[str, Any]:
             "claim_decision": meta.get("decision"),
             "evidence": aggregate,
             "usable": aggregate is not None,
+            "based_on_version": link.get("based_on_version"),
+            "stale": link.get("based_on_version") is not None
+            and int(link["based_on_version"]) < current_version,
         })
     usable = [item["evidence"] for item in linked if item["usable"]]
     summary = {
@@ -67,6 +71,15 @@ def hypothesis_evidence(hypothesis_id: str) -> dict[str, Any]:
         ),
         "evidence_level": "not_available",
         "snapshot_known": all(bool(item["snapshot_known"]) for item in usable) if usable else False,
+        "excluded": {
+            "claim_count": int(result["excluded_count"]),
+            "ticket_count": int(result["ticket_excluded_count"]),
+            "claim_ids": list(result["excluded_claims"]),
+            "ticket_claim_ids": list(result["ticket_excluded_claims"]),
+        },
+        "excluded_claim_ids": list(result["excluded_claims"]),
+        "ticket_excluded_claim_ids": list(result["ticket_excluded_claims"]),
+        "stale_claim_count": sum(1 for item in linked if item["stale"]),
     }
     return {
         "hypothesis_id": hypothesis_id,

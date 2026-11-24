@@ -5,6 +5,10 @@
 
 [English](README.md) | **简体中文**
 
+![SciPal 人在仲裁回路的 RAG 科研工作台架构](docs/architecture/assets/scipal-human-in-loop-architecture-v2.png)
+
+> 图：DSH 只编排；SciPal 管领域与证据；H1–H5、working/formal、H5 仲裁与 publication gate 都在人和系统之间显式分层。
+
 SciPal 是一个可本地部署的科研系统，用于文献检索、结构化证据抽取、系统综述与可追溯写作。核心是确定性检索层：pgvector 向量召回、PostgreSQL 全文检索、RRF 融合、可选 cross-encoder 重排，以及按句子编号的上下文扩展。
 
 生成层可选、可插拔：小模型做编排，云端或 DSH 模型做推理。
@@ -20,7 +24,7 @@ SciPal 是一个可本地部署的科研系统，用于文献检索、结构化�
       Caddy
         │  HTTPS、安全头
         ▼
-   Flask API（26 蓝图，316 route+method）
+   Flask API（route/method 计数以 spec_exec/architecture_contract.json 为准）
         │
         ├── scipal_core
         │     用户 / 鉴权 / 工作区 / 项目 / 实验
@@ -184,8 +188,8 @@ B 13/13 200
 路由计数：
 
 ```text
-26 蓝图 / 204 route+method（默认）
-27 蓝图 / 210 route+method（SCIPAL_INGEST_TRACKING=1）
+蓝图 / route/method 计数见 spec_exec/architecture_contract.json（默认）
+蓝图 / route/method 计数见 spec_exec/architecture_contract.json（SCIPAL_INGEST_TRACKING=1）
 ```
 
 已记录的检索结果：

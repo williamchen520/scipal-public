@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/spec_compile.py",
     "source": "contract/spec.json",
-    "source_sha256": "344c726803ffaab5b6fbf592082d97355e7b1acf7a5116452f440a9bbbac60d3"
+    "source_sha256": "5e189b5cd05d53d69c17836007129fdb97a5d0f1584ca86a49536e1d7d4aa029"
   },
   "active_exceptions": 0,
   "exceptions_file": "contract/exceptions.json",
@@ -51,11 +51,10 @@
     }
   ],
   "schema_version": 1,
-  "source_commit": "6cb0a41",
   "source_files": [
     {
       "path": "contract/spec.json",
-      "sha256": "344c726803ffaab5b6fbf592082d97355e7b1acf7a5116452f440a9bbbac60d3"
+      "sha256": "5e189b5cd05d53d69c17836007129fdb97a5d0f1584ca86a49536e1d7d4aa029"
     },
     {
       "path": "ARCHITECTURE.json",
@@ -64,7 +63,7 @@
   ],
   "spec_approval": {
     "approved_by": "human",
-    "approved_on": "2026-11-20",
-    "spec_sha256": "344c726803ffaab5b6fbf592082d97355e7b1acf7a5116452f440a9bbbac60d3"
+    "approved_on": "2026-11-25",
+    "spec_sha256": "5e189b5cd05d53d69c17836007129fdb97a5d0f1584ca86a49536e1d7d4aa029"
   }
 }
