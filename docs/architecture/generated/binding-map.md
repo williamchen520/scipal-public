@@ -6,19 +6,19 @@
 ## Snapshot
 
 ```text
-bindings:          569
-unresolved target: 177
+bindings:          572
+unresolved target: 179
 unresolved dynamic: 9
-source SHA-256:    3cab56e5ec36386ed5f863fae50343538cfede3f2ec8c2eb659b66c9fe9c1748
+source SHA-256:    35371da4e8d75ef8249aa7b1c422ef99c5be70b7f9b9b1b06f50d37abdca3215
 ```
 
 ## By kind
 
 ```text
-decorator: 101
+decorator: 103
 dynamic_getattr: 51
 dynamic_import: 4
-env: 392
+env: 393
 registry: 21
 ```
 
@@ -26,6 +26,8 @@ registry: 21
 
 | kind | name | source | target | file:line | confidence |
 |---|---|---|---|---|---|
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_list` | `mcp_server\artifact_server.py:39` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_get` | `mcp_server\artifact_server.py:45` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_search` | `mcp_server\code_server.py:75` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_status` | `mcp_server\code_server.py:95` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_context` | `mcp_server\code_server.py:127` | heuristic |
@@ -104,9 +106,7 @@ registry: 21
 | decorator | `mcp.tool` | `mcp_server.search_server` | `list_local_papers` | `mcp_server\search_server.py:224` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `parse_paper` | `mcp_server\search_server.py:304` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `download_and_index` | `mcp_server\search_server.py:318` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `check_ingest_status` | `mcp_server\search_server.py:334` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `search_evidence` | `mcp_server\search_server.py:345` | heuristic |
-| … | 489 more | | | | |
+| … | 492 more | | | | |
 
 ## Unresolved dynamic dispatch
 

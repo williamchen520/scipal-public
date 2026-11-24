@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "11a6b2bdaf1269e6a36c135fb2fc5239c5290cd914017dfad50bfb25815f786d"
+    "source_sha256": "db033b465fa63f763c72f1775f6e176f21c57503737f700dcd42745bba27473b"
   },
   "api": {
-    "blueprints": 27,
-    "endpoints": 316,
+    "blueprints": 28,
+    "endpoints": 319,
     "groups": [
       {
         "name": "core/system",
@@ -138,9 +138,19 @@
           "/api/hypotheses/<hypothesis_id>",
           "/api/hypotheses/<hypothesis_id>/actions"
         ]
+      },
+      {
+        "name": "artifacts",
+        "prefix": "/api/artifacts",
+        "representative_routes": 3,
+        "sample_routes": [
+          "/api/artifacts",
+          "/api/artifacts/<artifact_id>",
+          "/api/artifacts/<artifact_id>/payload"
+        ]
       }
     ],
-    "routes": 192
+    "routes": 195
   },
   "layer_edges": [
     [
@@ -208,7 +218,7 @@
       "name": "storage"
     }
   ],
-  "node_count": 25,
+  "node_count": 26,
   "project": "SciPal",
   "retrieval_pipeline": [
     "query normalization + entity extraction",

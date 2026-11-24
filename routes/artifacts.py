@@ -1,0 +1,51 @@
+"""Read-only artifact API for manifest and payload queries."""
+from __future__ import annotations
+
+from flask import Blueprint, Response, jsonify, request
+
+from services.artifacts.manifest import get_manifest, list_manifests
+from services.artifacts.store import get as get_payload
+
+
+def _error(message: str, code: int = 400):
+    return jsonify({"ok": False, "error": message}), code
+
+
+def build_artifacts_blueprint() -> Blueprint:
+    bp = Blueprint("artifacts", __name__, url_prefix="/api/artifacts")
+
+    @bp.get("")
+    def list_artifacts():
+        return jsonify({
+            "ok": True,
+            "artifacts": list_manifests(
+                owner_id=request.args.get("owner", ""),
+                state=request.args.get("state", ""),
+                limit=request.args.get("limit", 100, type=int),
+            ),
+        })
+
+    @bp.get("/<artifact_id>")
+    def get_artifact(artifact_id: str):
+        row = get_manifest(artifact_id)
+        if not row:
+            return _error("artifact not found", 404)
+        return jsonify({"ok": True, "artifact": row})
+
+    @bp.get("/<artifact_id>/payload")
+    def get_artifact_payload(artifact_id: str):
+        row = get_manifest(artifact_id)
+        if not row:
+            return _error("artifact not found", 404)
+        if not str(row.get("storage_ref") or "").startswith("artifact://"):
+            return _error("artifact has no stored payload", 409)
+        payload = get_payload(artifact_id)
+        if not payload:
+            return _error("payload not found", 404)
+        return Response(
+            payload["content"],
+            mimetype=payload["media_type"],
+            headers={"Content-Disposition": f'attachment; filename="{artifact_id}"'},
+        )
+
+    return bp
