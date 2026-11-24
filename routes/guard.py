@@ -40,6 +40,7 @@ def build_guard_blueprint(*, get_guard: Callable[[], Any], log: Any) -> Blueprin
                 "surfaces": len(list(lexicon.match_surfaces())),
                 "by_type": dict(by_type),
                 "by_tier": dict(by_tier),
+                "lexicon": getattr(get_guard(), "manifest", {}),
             }
         )
 

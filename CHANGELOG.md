@@ -9,6 +9,7 @@
 - Independent `scipal_artifacts.artifact_payloads` store with sha256/idempotency.
 - Append-only `agent_task_decisions` history independent of trace retention.
 - Sandbox provenance: proposal/image/artifact hashes plus code source metadata.
+- Guard vocabulary manifest with source hashes, tiers, and explicit approval status.
 
 
 All notable user-facing changes are recorded here. Internal-only refactors may

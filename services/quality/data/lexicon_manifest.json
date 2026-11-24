@@ -1,0 +1,60 @@
+{
+  "version": "guard-lexicon-2026-11-24",
+  "bundle_sha256": "8fa736cd96c85fa928195f6ef62ebfb9e14084d9e0085b15cfe11c79427b6aaf",
+  "generated_at": "2026-11-24T02:13:19.383997+00:00",
+  "sources": [
+    {
+      "file": "pubtator3_vocab_candidates.tsv",
+      "sha256": "05e7e1974df271c0175ea4885861387a940e73e526722344fa7686bd3cc2f584",
+      "bytes": 95205,
+      "rows": 1829,
+      "source": "PubTator3",
+      "url": "https://www.ncbi.nlm.nih.gov/research/pubtator3/",
+      "fetched_at": "2026-10-26T09:05:48.729335+00:00",
+      "snapshot": "2026-10-25"
+    },
+    {
+      "file": "hgnc_symbols.tsv",
+      "sha256": "b544d8c6a7022bbd422693769b31d3f92d6fd93248e1b6e890c6c5dc99eb0393",
+      "bytes": 2007165,
+      "rows": 45277,
+      "source": "HGNC",
+      "url": "https://www.genenames.org/",
+      "fetched_at": "2026-10-26T11:22:13.864588+00:00"
+    },
+    {
+      "file": "mesh_descriptors.tsv",
+      "sha256": "60a7b016fa89f6018d67ad674557b49a17b807c2224ef99db9a6afbf57ce7741",
+      "bytes": 2960819,
+      "rows": 15756,
+      "source": "MeSH",
+      "url": "https://www.nlm.nih.gov/mesh/",
+      "fetched_at": "2026-10-26T16:36:36.080311+00:00"
+    },
+    {
+      "file": "drug_brands.tsv",
+      "sha256": "9d4a204716728cff13a134203457113431c513ad616d3b1909d4a4bccf704e4d",
+      "bytes": 2799,
+      "rows": 48,
+      "source": "openFDA drug brands",
+      "url": "https://open.fda.gov/",
+      "fetched_at": "2026-10-26T16:36:35.774712+00:00"
+    }
+  ],
+  "tiers": {
+    "curated": "papers>=2, canonical length>=3, not broad",
+    "broad": "generic terms; never flagged",
+    "weak": "single-paper terms",
+    "corpus": "FTS landing fallback; methods/technology not judged"
+  },
+  "approval": {
+    "status": "source-derived; no human vocabulary re-approval recorded",
+    "approved_by": null,
+    "approved_at": null
+  },
+  "limitations": [
+    "PubTator3 annotates titles/abstracts only",
+    "MeSH/HGNC are lookup vocabularies",
+    "methods/technology terms are not judged"
+  ]
+}
