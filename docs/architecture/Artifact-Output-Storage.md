@@ -106,11 +106,14 @@ python scripts/artifact.py promote --id art_... --mode classified --apply
 GET /api/artifacts
 GET /api/artifacts/<artifact_id>
 GET /api/artifacts/<artifact_id>/payload
+POST /api/artifacts/<artifact_id>/promote
 ```
 
 - list/detail return manifest JSON
+- promote is explicit and can link source claim IDs
 - payload returns stored bytes with media_type
-- no write endpoint yet; create/promote remain CLI until permission gates exist
+- create remains CLI; promote is an explicit API/MCP action
+- promote never auto-accepts a draft
 
 ## MCP
 
@@ -118,6 +121,7 @@ GET /api/artifacts/<artifact_id>/payload
 scipal-artifact
   artifact_list
   artifact_get
+  artifact_promote
 ```
 
 Payload download stays on HTTP; binary is not smuggled through MCP text.

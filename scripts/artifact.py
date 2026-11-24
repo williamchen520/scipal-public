@@ -44,6 +44,7 @@ def main() -> int:
     promote_p = sub.add_parser("promote")
     promote_p.add_argument("--id", required=True)
     promote_p.add_argument("--mode", default="classified", choices=["private", "classified"])
+    promote_p.add_argument("--claim", action="append", default=[])
     fetch = sub.add_parser("fetch")
     fetch.add_argument("--id", required=True)
     fetch.add_argument("--out", default="")
@@ -93,7 +94,7 @@ def main() -> int:
             result = set_storage_ref(result["artifact_id"], f"artifact://{result['artifact_id']}")
             result["payload"] = stored
     else:
-        result = promote(args.id, storage_mode=args.mode)
+        result = promote(args.id, storage_mode=args.mode, source_claim_ids=args.claim)
     print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
     return 0
 
