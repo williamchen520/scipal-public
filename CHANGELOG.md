@@ -5,7 +5,8 @@
 ### Added
 
 - Artifact manifest with `ephemeral` / `private` / `classified` storage modes;
-  accepted artifacts cannot be ephemeral. Content remains in separate stores.
+  accepted artifacts cannot be ephemeral.
+- Independent `scipal_artifacts.artifact_payloads` store with sha256/idempotency.
 
 
 All notable user-facing changes are recorded here. Internal-only refactors may

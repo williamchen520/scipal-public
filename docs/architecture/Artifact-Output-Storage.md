@@ -28,8 +28,8 @@ claim / assessment
   -> scipal_core
 
 code artifact
-  -> artifact payload store（当前用 storage_ref 指向）
-  -> scipal_artifacts（后续独立库/表）
+  -> scipal_artifacts.artifact_payloads（独立库）
+  -> manifest.storage_ref = artifact://<artifact_id>
 
 code search
   -> scipal_code（派生索引）
@@ -43,7 +43,7 @@ execution trace
 
 ## manifest 的职责
 
-`artifact_manifest` 在 `scipal_core`，只保存指针和元数据：
+`artifact_manifest` 在 `scipal_core`，只保存指针和元数据；payload 在 `scipal_artifacts.artifact_payloads`：
 
 ```text
 artifact_id
@@ -77,10 +77,12 @@ python scripts/artifact.py create `
   --class code --content-file out.py `
   --mode private --storage-ref artifacts/out.py --apply
 
-# 分类默认
+# 分类默认，写入独立 payload store
 python scripts/artifact.py create `
   --class code --content-file out.py `
-  --mode classified --storage-ref artifacts/out.py --apply
+  --mode classified --store --apply
+
+python scripts/artifact.py fetch --id art_... --out out.py
 
 python scripts/artifact.py list --owner local
 python scripts/artifact.py show --id art_...
