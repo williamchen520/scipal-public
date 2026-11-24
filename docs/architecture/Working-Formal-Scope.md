@@ -105,6 +105,20 @@ source claim hashes match the hashes frozen at promote
 Working artifacts remain downloadable as payload for inspection, but cannot
 produce a formal citation record.
 
+## Claims UI
+
+`/claims.html` now shows:
+
+```text
+scope badge: working / formal
+working banner: not for citation / not for external release
+formal gate checklist
+explicit "设为 formal" button
+```
+
+The button uses the human action token from the page session; DSH cannot
+perform this action.
+
 ## Human-only formal writes
 
 Formal scope / promotion / accept require:
