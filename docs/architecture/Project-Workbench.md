@@ -30,6 +30,16 @@ project_artifacts(project_id, artifact_id, workspace_id, linked_by, linked_at)
 Links are created only by an explicit human action and are constrained to the
 project workspace.
 
+## Dashboard
+
+```text
+experiments
+runs (sum over up to 20 experiments)
+linked claims
+linked reviews
+linked artifacts
+```
+
 ## UI
 
 ```text
