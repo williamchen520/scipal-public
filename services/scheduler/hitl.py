@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 from datetime import datetime, timezone
 from typing import Any
 
@@ -55,6 +56,11 @@ def decide(task_id: str, decision: str, *, actor: str, reason: str = "") -> dict
             "reason": reason,
             "at": datetime.now(timezone.utc).isoformat(),
         }
+        pg.execute(
+            "INSERT INTO agent_task_decisions (decision_id,task_id,decision,actor,reason) "
+            "VALUES (%s,%s,%s,%s,%s)",
+            ("dec_" + uuid.uuid4().hex[:16], task_id, decision, decision_record["actor"], reason),
+        )
         updated = pg.execute(
             "UPDATE agent_tasks SET status=%s, lease_until=NULL, error_code=NULL, "
             "error_message=NULL, "
@@ -68,3 +74,15 @@ def decide(task_id: str, decision: str, *, actor: str, reason: str = "") -> dict
         ).fetchone()
         pg.commit()
     return {"task": dict(updated), "decision": decision_record}
+
+
+def list_decisions(task_id: str) -> list[dict[str, Any]]:
+    with core_connection() as pg:
+        return [
+            dict(row)
+            for row in pg.execute(
+                "SELECT decision_id,task_id,decision,actor,reason,created_at "
+                "FROM agent_task_decisions WHERE task_id=%s ORDER BY created_at",
+                (task_id,),
+            ).fetchall()
+        ]

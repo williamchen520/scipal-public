@@ -336,6 +336,11 @@
       "version": "066_artifact_manifest_events",
       "file": "deploy/sql/066_artifact_manifest_events.sql",
       "sha256": "712e4ed9297a6ceaf072fbd00eb7c432509aaddbbb4e7023f83bb9d29fc2571e"
+    },
+    {
+      "version": "067_hitl_decisions",
+      "file": "deploy/sql/067_hitl_decisions.sql",
+      "sha256": "6cdabcd860266b2395d04a4b288610c2d9290e7f9c2a0598b6a2e7a3546273a1"
     }
   ]
 }

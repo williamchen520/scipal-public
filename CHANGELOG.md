@@ -7,6 +7,7 @@
 - Artifact manifest with `ephemeral` / `private` / `classified` storage modes;
   accepted artifacts cannot be ephemeral.
 - Independent `scipal_artifacts.artifact_payloads` store with sha256/idempotency.
+- Append-only `agent_task_decisions` history independent of trace retention.
 
 
 All notable user-facing changes are recorded here. Internal-only refactors may
