@@ -594,6 +594,8 @@ $("copy-btn").addEventListener("click", async () => {
     const me = await api("/api/auth/me");
     $("who").textContent = me.display_name || me.username || me.user_id;
     await loadHistory();
+    const initialReview = new URLSearchParams(location.search).get("review");
+    if (initialReview) await loadReview(initialReview);
   } catch (error) { showError(error); }
 })();
 </script>

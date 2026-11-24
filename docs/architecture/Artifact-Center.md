@@ -49,3 +49,17 @@ scope=formal is not publication
 publication still requires all publication_checks
 promote does not bypass source claim / payload checks
 ```
+
+## Source chain
+
+For review-generated artifacts, the payload contains `source=review` and
+`review_id`. Artifact Center shows:
+
+```text
+review -> /reviews.html?review=<review_id>
+claims -> /claims.html
+evidence ids
+```
+
+If the payload is not JSON or has no explicit source, the panel says
+`无显式来源链`; nothing is inferred.
