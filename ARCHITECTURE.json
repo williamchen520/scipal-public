@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 28,
-    "routes": 199,
-    "get_routes": 117,
+    "routes": 200,
+    "get_routes": 118,
     "groups": [
       {
         "name": "core/system",
@@ -400,7 +400,8 @@
           "/api/artifacts/<artifact_id>/payload",
           "/api/artifacts/<artifact_id>/promote",
           "/api/claims/<claim_id>/scope",
-          "/api/artifacts/<artifact_id>/scope"
+          "/api/artifacts/<artifact_id>/scope",
+          "/api/artifacts/<artifact_id>/export"
         ]
       }
     ],
@@ -3393,6 +3394,17 @@
           "POST"
         ],
         "endpoint": "artifacts.set_artifact_scope",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/export",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.export_artifact",
         "status": "implemented",
         "parameters": [
           "artifact_id"

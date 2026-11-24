@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "d0f4625d74b32003b518fb50976b1008c490738d8becdbfc73a5a64926b6f17d"
+    "source_sha256": "be21eb149ad4209f92457c05167b638209f3329e931ef9e5f7cb52bbeb3c8cc8"
   },
   "bindings": [
     {
@@ -34,13 +34,23 @@
       "name": "mcp.tool",
       "source_module": "mcp_server.artifact_server",
       "target_module": "",
-      "target_symbol": "artifact_set_scope"
+      "target_symbol": "artifact_export"
     },
     {
       "confidence": "heuristic",
       "file": "mcp_server\\artifact_server.py",
       "kind": "decorator",
       "line": 55,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.artifact_server",
+      "target_module": "",
+      "target_symbol": "artifact_set_scope"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\artifact_server.py",
+      "kind": "decorator",
+      "line": 60,
       "name": "mcp.tool",
       "source_module": "mcp_server.artifact_server",
       "target_module": "",
@@ -5773,16 +5783,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 576,
+    "bindings": 577,
     "by_kind": {
-      "decorator": 105,
+      "decorator": 106,
       "dynamic_getattr": 53,
       "dynamic_import": 4,
       "env": 393,
       "registry": 21
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 183
+    "unresolved_target": 184
   },
   "unresolved_dynamic": [
     {

@@ -84,11 +84,29 @@ POST /api/artifacts/<id>/promote   (requires formal scope)
 python scripts/artifact.py set-scope --id art_... --scope formal --apply
 ```
 
+## Publication/export gate
+
+```text
+GET /api/artifacts/<id>/export
+```
+
+Only passes when:
+
+```text
+scope = formal
+state = accepted
+storage_mode != ephemeral
+content_hash present
+all source claims exist and scope = formal
+```
+
+Working artifacts remain downloadable as payload for inspection, but cannot
+produce a formal citation record.
+
 ## What is still missing
 
 ```text
 H5 automatic trigger
-publication/export gate
 formal sign-off artifact
 ```
 

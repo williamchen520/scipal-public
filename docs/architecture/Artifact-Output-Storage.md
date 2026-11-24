@@ -106,6 +106,7 @@ python scripts/artifact.py promote --id art_... --mode classified --apply
 GET /api/artifacts
 GET /api/artifacts/<artifact_id>
 GET /api/artifacts/<artifact_id>/payload
+GET /api/artifacts/<artifact_id>/export
 POST /api/artifacts/<artifact_id>/promote
 ```
 

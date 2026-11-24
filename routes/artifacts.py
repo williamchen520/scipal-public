@@ -4,6 +4,7 @@ from __future__ import annotations
 from flask import Blueprint, Response, jsonify, request
 
 from services.artifacts.manifest import get_manifest, list_manifests, promote, set_scope
+from services.artifacts.publication import publication_record
 from services.artifacts.store import get as get_payload
 
 
@@ -62,6 +63,16 @@ def build_artifacts_blueprint() -> Blueprint:
         except Exception as exc:  # noqa: BLE001
             return _error(str(exc), 409 if "artifact not found" in str(exc) else 400)
         return jsonify({"ok": True, "artifact": row})
+
+    @bp.get("/<artifact_id>/export")
+    def export_artifact(artifact_id: str):
+        try:
+            record = publication_record(artifact_id)
+        except Exception as exc:  # noqa: BLE001
+            return _error(str(exc), 404 if "not found" in str(exc) else 400)
+        if not record["ok"]:
+            return jsonify({"ok": False, "publication": record}), 409
+        return jsonify({"ok": True, "publication": record})
 
     @bp.get("/<artifact_id>/payload")
     def get_artifact_payload(artifact_id: str):
