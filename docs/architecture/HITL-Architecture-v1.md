@@ -51,8 +51,8 @@ hypothesis_mechanisms
 proposed -> accepted
          -> rejected
          -> deferred
-deferred -> proposed   （只允许显式重新打开）
-accepted -> deprecated （不回到 proposed）
+deferred -> proposed   （只允许显式 reopen）
+accepted -> terminal（deprecated 未实现）
 ```
 
 `relation_proposed` 始终是 proposal，不是最终 claim 关系。

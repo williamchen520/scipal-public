@@ -11,6 +11,13 @@ from typing import Any
 from services.db.pg_pool import core_connection
 
 CANDIDATE_STATUS = {"accepted", "rejected", "deferred"}
+REVIEW_STATUS = {"accepted", "rejected", "deferred"}
+ALLOWED_REVIEW = {
+    "proposed": {"accepted", "rejected", "deferred"},
+    "deferred": {"accepted", "rejected"},
+    "accepted": set(),
+    "rejected": set(),
+}
 
 STOPWORDS = {
     "the", "and", "for", "with", "from", "that", "this", "into", "after",
@@ -377,15 +384,42 @@ def list_candidates(hypothesis_id: str, status: str = "") -> list[dict[str, Any]
 
 
 def review(candidate_id: str, status: str, *, actor: str = "local", rationale: str = "") -> dict[str, Any]:
-    if status not in CANDIDATE_STATUS:
+    if status not in REVIEW_STATUS:
         raise ValueError("status must be accepted/rejected/deferred")
     with core_connection() as pg:
+        current = pg.execute(
+            "SELECT status FROM hypothesis_candidates WHERE candidate_id=%s FOR UPDATE",
+            (candidate_id,),
+        ).fetchone()
+        if not current:
+            raise ValueError("candidate not found")
+        previous = str(current["status"])
+        if status not in ALLOWED_REVIEW.get(previous, set()):
+            raise ValueError(f"invalid transition: {previous} -> {status}")
         row = pg.execute(
             "UPDATE hypothesis_candidates SET status=%s,reviewed_by=%s,reviewed_at=now(),rationale=%s "
             "WHERE candidate_id=%s RETURNING *",
             (status, actor, rationale, candidate_id),
         ).fetchone()
-        if not row:
+        pg.commit()
+    return dict(row)
+
+
+def reopen(candidate_id: str, *, actor: str = "local") -> dict[str, Any]:
+    """Explicitly return a deferred candidate to proposed."""
+    with core_connection() as pg:
+        current = pg.execute(
+            "SELECT status FROM hypothesis_candidates WHERE candidate_id=%s FOR UPDATE",
+            (candidate_id,),
+        ).fetchone()
+        if not current:
             raise ValueError("candidate not found")
+        if str(current["status"]) != "deferred":
+            raise ValueError("only deferred candidates can be reopened")
+        row = pg.execute(
+            "UPDATE hypothesis_candidates SET status='proposed',reviewed_by=%s,reviewed_at=now() "
+            "WHERE candidate_id=%s RETURNING *",
+            (actor, candidate_id),
+        ).fetchone()
         pg.commit()
     return dict(row)
