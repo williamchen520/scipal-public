@@ -46,6 +46,11 @@ def artifact_get(artifact_id: str) -> str:
     return _call("GET", f"/api/artifacts/{_path_segment(artifact_id)}")
 
 
+@mcp.tool(description="Get publication/citation gate for a formal artifact.")
+def artifact_export(artifact_id: str) -> str:
+    return _call("GET", f"/api/artifacts/{_path_segment(artifact_id)}/export")
+
+
 @mcp.tool(description="Set artifact scope to working or formal (explicit declaration).")
 def artifact_set_scope(artifact_id: str, scope: str, actor: str = "human") -> str:
     return _call("POST", f"/api/artifacts/{_path_segment(artifact_id)}/scope", {"scope": scope, "actor": actor})

@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
 
 from services.artifacts.manifest import content_hash, create_manifest, get_manifest, list_manifests, promote, set_scope, set_storage_ref
 from services.artifacts.store import get as get_payload
+from services.artifacts.publication import publication_record
 from services.artifacts.store import put as put_payload
 
 
@@ -50,6 +51,8 @@ def main() -> int:
     scope_p.add_argument("--id", required=True)
     scope_p.add_argument("--scope", required=True, choices=["working", "formal"])
     scope_p.add_argument("--actor", default="human")
+    export_p = sub.add_parser("export")
+    export_p.add_argument("--id", required=True)
     fetch = sub.add_parser("fetch")
     fetch.add_argument("--id", required=True)
     fetch.add_argument("--out", default="")
@@ -60,6 +63,9 @@ def main() -> int:
 
     if args.command == "show":
         print(json.dumps(get_manifest(args.id), ensure_ascii=False, indent=2, default=str))
+        return 0
+    if args.command == "export":
+        print(json.dumps(publication_record(args.id), ensure_ascii=False, indent=2, default=str))
         return 0
     if args.command == "fetch":
         payload = get_payload(args.id)

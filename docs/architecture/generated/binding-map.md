@@ -6,16 +6,16 @@
 ## Snapshot
 
 ```text
-bindings:          576
-unresolved target: 183
+bindings:          577
+unresolved target: 184
 unresolved dynamic: 9
-source SHA-256:    d0f4625d74b32003b518fb50976b1008c490738d8becdbfc73a5a64926b6f17d
+source SHA-256:    be21eb149ad4209f92457c05167b638209f3329e931ef9e5f7cb52bbeb3c8cc8
 ```
 
 ## By kind
 
 ```text
-decorator: 105
+decorator: 106
 dynamic_getattr: 53
 dynamic_import: 4
 env: 393
@@ -28,8 +28,9 @@ registry: 21
 |---|---|---|---|---|---|
 | decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_list` | `mcp_server\artifact_server.py:39` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_get` | `mcp_server\artifact_server.py:45` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_set_scope` | `mcp_server\artifact_server.py:50` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_promote` | `mcp_server\artifact_server.py:55` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_export` | `mcp_server\artifact_server.py:50` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_set_scope` | `mcp_server\artifact_server.py:55` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_promote` | `mcp_server\artifact_server.py:60` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_search` | `mcp_server\code_server.py:75` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_status` | `mcp_server\code_server.py:95` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_context` | `mcp_server\code_server.py:127` | heuristic |
@@ -105,8 +106,7 @@ registry: 21
 | decorator | `mcp.tool` | `mcp_server.search_server` | `download_status` | `mcp_server\search_server.py:160` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `ask_question` | `mcp_server\search_server.py:177` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `agentic_search` | `mcp_server\search_server.py:194` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.search_server` | `list_local_papers` | `mcp_server\search_server.py:224` | heuristic |
-| … | 496 more | | | | |
+| … | 497 more | | | | |
 
 ## Unresolved dynamic dispatch
 

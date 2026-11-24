@@ -13,6 +13,7 @@
 - H1 version binding: candidate/claim `based_on_version` with append-only version history.
 - Working/formal scope with formal gate; working claims/artifacts cannot be accepted.
 - Formal gate blocks unresolved H5 arbitration tickets; conflicting evidence auto-opens a pending ticket on first accept.
+- Artifact publication gate for formal citation; working artifacts cannot produce a citation record.
 
 
 All notable user-facing changes are recorded here. Internal-only refactors may

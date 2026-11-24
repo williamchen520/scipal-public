@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 323,
+  "endpoint_count": 324,
   "endpoints": [
     {
       "methods": [
@@ -2286,6 +2286,13 @@
         "POST"
       ],
       "rule": "/api/artifacts/<artifact_id>/scope",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/export",
       "status": "implemented"
     }
   ]
