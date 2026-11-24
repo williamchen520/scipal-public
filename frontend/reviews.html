@@ -40,6 +40,11 @@
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
     th { color:var(--muted); font-weight:600; }
+    .sentence { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#0f1a2e; cursor:pointer; font-size:13px; line-height:1.5; }
+    .sentence:hover { border-color:var(--gold); }
+    .sentence .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+    .evidence-card { padding:9px 11px; border-left:3px solid var(--blue); background:#0f1a2e; border-radius:6px; margin:8px 0; font-size:13px; line-height:1.55; }
+    .evidence-card .meta { color:var(--muted); font-size:12px; margin-top:4px; }
     .hidden { display:none !important; }
     @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
   </style>
@@ -47,7 +52,7 @@
 <body>
 <header>
   <div class="row"><h1>SciPal · 综述写作</h1><span class="pill" id="who"></span></div>
-  <div class="row"><a href="/">首页</a><a href="/projects.html">项目</a><a href="/login.html">切换账号</a></div>
+  <div class="row"><a href="/">首页</a><a href="/projects.html">项目</a><a href="/claims.html">Claims</a><a href="/arbitration.html">H5 仲裁</a><a href="/artifacts.html">Artifacts</a><a href="/login.html">切换账号</a></div>
 </header>
 
 <main>
@@ -247,8 +252,9 @@ async function generateReview() {
     custom_outline: custom,
   });
   if (!result) return;
-  state.result = result;
-  renderReview(result);
+  const record = result.review_id ? await fetchReviewRecord(result.review_id) : null;
+  state.result = record || result;
+  renderReview(state.result);
 }
 
 function renderReview(result) {
@@ -263,6 +269,49 @@ function renderReview(result) {
     : '<tr><td colspan="5" class="muted">无参考文献</td></tr>';
   const stats = result.stats || {};
   setStatus(`综述完成：${stats.total_citations ?? refs.length} 条引用`, "done");
+  renderEvidence(result);
+}
+
+async function fetchReviewRecord(reviewId) {
+  try {
+    return await api(`/api/reviews/${encodeURIComponent(reviewId)}`);
+  } catch (error) {
+    return null;
+  }
+}
+
+function renderEvidence(record) {
+  const sentences = record.sentences || [];
+  if (!sentences.length) {
+    $("evidence-panel").classList.add("hidden");
+    return;
+  }
+  $("evidence-panel").classList.remove("hidden");
+  $("evidence-summary").textContent = `${sentences.length} sentences / ${Object.keys(record.evidence_cards || {}).length} evidence cards`;
+  $("sentences").innerHTML = sentences.map((sentence) => `
+    <div class="sentence" data-sentence="${esc(sentence.sentence_id)}">
+      <div>${esc(sentence.text)}</div>
+      <div class="meta">${esc(sentence.sentence_id)} · ${esc(sentence.status)} · evidence=${(sentence.evidence_ids || []).length}</div>
+    </div>`).join("");
+  document.querySelectorAll("[data-sentence]").forEach((el) => {
+    el.addEventListener("click", () => loadSentence(record.review_id, el.dataset.sentence));
+  });
+  $("evidence-detail").classList.add("hidden");
+}
+
+async function loadSentence(reviewId, sentenceId) {
+  try {
+    const data = await api(`/api/reviews/${encodeURIComponent(reviewId)}/sentence/${encodeURIComponent(sentenceId)}`);
+    $("evidence-detail").classList.remove("hidden");
+    $("sentence-title").textContent = data.sentence?.sentence_id || sentenceId;
+    $("evidence-cards").innerHTML = (data.evidences || []).length
+      ? data.evidences.map((ev) => `
+        <div class="evidence-card">
+          <div>${esc(ev.content || ev.original_quote || "")}</div>
+          <div class="meta">${esc(ev.paper_title || ev.paper_id || "")} · p.${esc(ev.page ?? "")} · ${esc(ev.evidence_type || "")}</div>
+        </div>`).join("")
+      : '<p class="muted">该句子没有关联证据卡。</p>';
+  } catch (error) { showError(error); }
 }
 
 async function verifyReferences() {
@@ -330,9 +379,9 @@ async function loadReview(reviewId) {
   try {
     const body = await api(`/api/reviews/${encodeURIComponent(reviewId)}`);
     const record = body.data || {};
-    state.result = { markdown: record.markdown || "", references: record.references || [], stats: record.stats || {} };
+    state.result = record;
     $("topic").value = record.topic || "";
-    renderReview(state.result);
+    renderReview(record);
   } catch (error) { showError(error); }
 }
 
