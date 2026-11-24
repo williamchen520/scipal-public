@@ -100,6 +100,9 @@
         <h3>来源链</h3>
         <div class="status" id="source-chain">未检查</div>
 
+        <h3>历史时间线</h3>
+        <div class="list" id="history-timeline"><p class="muted">加载中…</p></div>
+
         <h3>Payload</h3>
         <div class="row"><button class="secondary" onclick="previewPayload()">预览</button><a id="download-link" class="muted" href="#" download>下载</a></div>
         <pre id="payload-preview" class="hidden"></pre>
@@ -220,6 +223,7 @@ async function loadArtifact(id) {
     $("citation").classList.add("hidden");
     currentPayload = null;
     await loadSourceChain();
+    await loadHistoryTimeline();
     await loadPublication();
   } catch (e) {
     $("detail").classList.add("hidden");
@@ -278,6 +282,20 @@ async function loadSourceChain() {
   if (evidence.length) bits.push(`evidence: ${evidence.map(esc).join(" · ")}`);
   $("source-chain").innerHTML = bits.length ? bits.join("<br>") : "无显式来源链";
   $("source-chain").className = "status";
+}
+
+async function loadHistoryTimeline() {
+  try {
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/events`);
+    const events = body.events || [];
+    $("history-timeline").innerHTML = events.length ? events.map((event) => `
+      <div class="item">
+        <strong>${esc(event.action)}</strong> <span class="muted">${esc(event.actor)}</span>
+        <div class="meta">${esc(event.created_at)}${event.note ? " · " + esc(event.note) : ""}</div>
+      </div>`).join("") : '<p class="muted">还没有 manifest 事件。</p>';
+  } catch (e) {
+    $("history-timeline").innerHTML = `<p class="status bad">${esc(e.message)}</p>`;
+  }
 }
 
 async function previewPayload() {

@@ -85,6 +85,27 @@ def list_manifests(*, owner_id: str = "", state: str = "", limit: int = 100) -> 
         return [dict(row) for row in pg.execute(sql, args).fetchall()]
 
 
+def append_event(artifact_id: str, action: str, actor: str, note: str = "") -> None:
+    with core_connection() as pg:
+        pg.execute(
+            "INSERT INTO artifact_manifest_events (event_id,artifact_id,action,actor,note) "
+            "VALUES (%s,%s,%s,%s,%s)",
+            ("aevt_" + uuid.uuid4().hex[:16], artifact_id, action, actor, note),
+        )
+        pg.commit()
+
+
+def list_events(artifact_id: str) -> list[dict[str, Any]]:
+    with core_connection() as pg:
+        rows = pg.execute(
+            "SELECT event_id,artifact_id,action,actor,note,created_at "
+            "FROM artifact_manifest_events WHERE artifact_id=%s "
+            "ORDER BY created_at,event_id",
+            (artifact_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def set_storage_ref(artifact_id: str, storage_ref: str) -> dict[str, Any]:
     with core_connection() as pg:
         row = pg.execute(
