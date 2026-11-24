@@ -122,6 +122,7 @@ def _register_blueprints(app: Flask) -> None:
     from routes.abstracts import build_abstracts_blueprint
     from routes.audit_queue import build_audit_queue_blueprint
     from routes.agent_tasks import build_agent_tasks_blueprint
+    from routes.artifacts import build_artifacts_blueprint
     from routes.claims import build_claims_blueprint
     from routes.code_libraries import build_code_libraries_blueprint
     from routes.core import build_core_blueprint
@@ -204,6 +205,7 @@ def _register_blueprints(app: Flask) -> None:
     )
     app.register_blueprint(build_watch_blueprint(db_path=DB_PATH, log=app.logger))
     app.register_blueprint(build_agent_tasks_blueprint())
+    app.register_blueprint(build_artifacts_blueprint())
     app.register_blueprint(build_hypotheses_blueprint())
     app.register_blueprint(
         build_claims_blueprint(

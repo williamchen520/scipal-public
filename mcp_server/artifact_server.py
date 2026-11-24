@@ -1,0 +1,50 @@
+"""scipal-artifact MCP server: thin read-only forwarding to artifact API."""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from mcp.server.mcpserver import MCPServer  # noqa: E402
+
+from _forward import _call, _path_segment  # noqa: E402
+
+
+def _load_env_file() -> None:
+    path = os.environ.get("SCIPAL_API_ENV_FILE", "")
+    if not path or not Path(path).exists():
+        return
+    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_env_file()
+
+mcp = MCPServer(
+    "scipal-artifact",
+    version="0.1.0",
+    instructions=(
+        "Read-only artifact manifest queries. Payload download stays on the "
+        "HTTP API so binary content is not smuggled through MCP text."
+    ),
+)
+
+
+@mcp.tool(description="List artifact manifests (GET /api/artifacts).")
+def artifact_list(owner: str = "", state: str = "", limit: int = 50) -> str:
+    query = f"?owner={owner}&state={state}&limit={max(1, min(limit, 500))}"
+    return _call("GET", "/api/artifacts" + query)
+
+
+@mcp.tool(description="Get one artifact manifest (GET /api/artifacts/<id>).")
+def artifact_get(artifact_id: str) -> str:
+    return _call("GET", f"/api/artifacts/{_path_segment(artifact_id)}")
+
+
+if __name__ == "__main__":
+    mcp.run()

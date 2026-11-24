@@ -7,12 +7,12 @@
 
 ```text
 layers:              5
-API groups:          13
-blueprints:          27
-architecture routes: 192
-endpoints:           316
+API groups:          14
+blueprints:          28
+architecture routes: 195
+endpoints:           319
 retrieval stages:    7
-source SHA-256:      11a6b2bdaf1269e6a36c135fb2fc5239c5290cd914017dfad50bfb25815f786d
+source SHA-256:      db033b465fa63f763c72f1775f6e176f21c57503737f700dcd42745bba27473b
 ```
 
 ## Layers
@@ -47,6 +47,7 @@ flowchart LR
 | `tasks/ingest/guard` | `/api/tasks,/api/ingest,/api/guard` | 4 |
 | `agent_tasks` | `/api/agent-tasks` | 4 |
 | `hypotheses` | `/api/hypotheses` | 6 |
+| `artifacts` | `/api/artifacts` | 3 |
 
 > `representative routes` are the routes listed in `ARCHITECTURE.json`;
 > the executable route manifest is `docs/architecture/generated/routes.md`.

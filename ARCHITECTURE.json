@@ -245,9 +245,9 @@
     "claims.html"
   ],
   "api": {
-    "blueprints": 27,
-    "routes": 192,
-    "get_routes": 113,
+    "blueprints": 28,
+    "routes": 195,
+    "get_routes": 116,
     "groups": [
       {
         "name": "core/system",
@@ -388,6 +388,15 @@
           "/api/hypotheses/<hypothesis_id>/candidates",
           "/api/hypotheses/<hypothesis_id>/coverage",
           "/api/hypotheses/<hypothesis_id>/evidence"
+        ]
+      },
+      {
+        "name": "artifacts",
+        "prefix": "/api/artifacts",
+        "routes": [
+          "/api/artifacts",
+          "/api/artifacts/<artifact_id>",
+          "/api/artifacts/<artifact_id>/payload"
         ]
       }
     ],
@@ -3308,6 +3317,37 @@
         "status": "implemented",
         "parameters": [
           "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.list_artifacts",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.get_artifact",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/payload",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.get_artifact_payload",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
         ]
       }
     ]

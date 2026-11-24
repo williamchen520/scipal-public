@@ -99,3 +99,25 @@ python scripts/artifact.py promote --id art_... --mode classified --apply
 5. 代码索引和 trace 始终是派生数据
 6. 所有 promote 写 artifact_manifest_events
 ```
+
+## Read API
+
+```text
+GET /api/artifacts
+GET /api/artifacts/<artifact_id>
+GET /api/artifacts/<artifact_id>/payload
+```
+
+- list/detail return manifest JSON
+- payload returns stored bytes with media_type
+- no write endpoint yet; create/promote remain CLI until permission gates exist
+
+## MCP
+
+```text
+scipal-artifact
+  artifact_list
+  artifact_get
+```
+
+Payload download stays on HTTP; binary is not smuggled through MCP text.

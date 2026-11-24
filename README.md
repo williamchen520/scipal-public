@@ -697,6 +697,7 @@ CodeRAG：
 | [Test database isolation](docs/ops/test-database.md) | 禁止用生产 DSN 跑全量测试 |
 | [Artifact output storage](docs/architecture/Artifact-Output-Storage.md) | manifest / ephemeral / private / classified |
 | [Artifact payload store](docs/ops/artifact-store.md) | 独立 scipal_artifacts 库 / DSN / smoke |
+| `scipal-artifact` MCP | 只读 artifact manifest 查询 |
 | [Schema parity guard](docs/ops/schema-parity.md) | public / tenant claims schema 漂移检查 |
 | [DSH version lock](docs/ops/DSH-version-lock.md) | DSH 版本锁定 / 升级 gate / 回滚 |
 | [S7 单用户假说工作台](docs/plans/subsystems/S7-S8-single-user-seams.md) | 假说/候选/claim/评估边界 |
