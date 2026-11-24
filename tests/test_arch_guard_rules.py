@@ -8,8 +8,11 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
+import sys
+from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
+
+from flask import Flask
 
 from scripts import guard
 
@@ -25,6 +28,18 @@ class ArchGuardNegativeTests(unittest.TestCase):
     def _run(self, fn, rule):
         with patch.object(guard, "ROOT", self.root):
             return fn(rule, self.args)
+
+    def test_route_unique_reports_duplicate_owner(self) -> None:
+        app = Flask(__name__)
+        app.add_url_rule("/dup", "alpha.dup", lambda: "a")
+        app.add_url_rule("/dup", "beta.dup", lambda: "b")
+        fake = ModuleType("api_server")
+        fake.app = app
+        with patch.dict(sys.modules, {"api_server": fake}):
+            violations = guard.check_route_unique({}, self.args)
+        self.assertEqual(len(violations), 1)
+        self.assertIn("alpha", violations[0]["detail"])
+        self.assertIn("beta", violations[0]["detail"])
 
     def test_deadline_scan_reports_expired_todo(self) -> None:
         path = self.root / "services" / "x.py"
