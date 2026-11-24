@@ -108,10 +108,12 @@ GET /api/artifacts/<artifact_id>
 GET /api/artifacts/<artifact_id>/payload
 GET /api/artifacts/<artifact_id>/export
 POST /api/artifacts/<artifact_id>/promote
+POST /api/artifacts/<artifact_id>/scope
 ```
 
 - list/detail return manifest JSON
-- promote is explicit and can link source claim IDs
+- promote is explicit, human-token protected, and requires accepted formal source claims
+- promotion freezes `source_claim_hashes`; later claim edits invalidate publication
 - payload returns stored bytes with media_type
 - create remains CLI; promote is an explicit API/MCP action
 - promote never auto-accepts a draft

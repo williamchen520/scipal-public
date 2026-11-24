@@ -14,6 +14,8 @@
 - Working/formal scope with formal gate; working claims/artifacts cannot be accepted.
 - Formal gate blocks unresolved H5 arbitration tickets; conflicting evidence auto-opens a pending ticket on first accept.
 - Artifact publication gate for formal citation; working artifacts cannot produce a citation record.
+- Publication re-verifies payload sha256, accepted formal sources, and frozen source claim hashes.
+- Formal scope/promote/accept require a human action token; DSH MCP cannot self-promote.
 
 
 All notable user-facing changes are recorded here. Internal-only refactors may

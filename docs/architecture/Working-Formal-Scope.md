@@ -45,8 +45,8 @@ arbitration ticket is none or resolved
 Unresolved H5 states:
 
 ```text
-pending / reviewing / disputed -> gate false
-accepted_main / accepted_side / rejected_rerun / none -> allowed
+pending / reviewing / disputed / rejected_rerun -> gate false
+accepted_main / accepted_side / none -> allowed
 ```
 
 Conflict auto-open:
@@ -97,11 +97,24 @@ scope = formal
 state = accepted
 storage_mode != ephemeral
 content_hash present
-all source claims exist and scope = formal
+payload exists and sha256 matches content_hash
+source claims non-empty, exist, accepted, formal
+source claim hashes match the hashes frozen at promote
 ```
 
 Working artifacts remain downloadable as payload for inspection, but cannot
 produce a formal citation record.
+
+## Human-only formal writes
+
+Formal scope / promotion / accept require:
+
+```text
+X-SCIPAL-Human-Action: <SCIPAL_HUMAN_ACTION_TOKEN>
+```
+
+The DSH MCP layer does not receive this token and cannot promote/publish.
+Local CLI remains a human path. The guard fails closed if the env is missing.
 
 ## What is still missing
 

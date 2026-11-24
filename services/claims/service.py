@@ -119,16 +119,31 @@ def formal_gate(claim_id: str) -> Dict[str, Any]:
     state = str(ticket["state"])
     conflict = supports > 0 and opposes > 0
     arbitration_required = requires_arbitration(supports, opposes, state)
+    papers = {
+        str(item.get("paper_id") or "")
+        for item in evidence
+        if str(item.get("paper_id") or "").strip()
+    }
     checks = {
         "claim_text": bool(str(card.get("claim_text") or "").strip()),
         "scope_formal": str(card.get("scope") or "") == "formal",
         "has_evidence": len(evidence) > 0,
+        "evidence_snapshot": bool(evidence)
+        and all(str(item.get("corpus_snapshot_id") or "").strip() for item in evidence),
+        "independent_papers": len(papers) >= 2,
+        "anchors": bool(evidence)
+        and all(
+            str(item.get("node_type") or "") == "sentence"
+            and bool(str(item.get("node_id") or "").strip())
+            for item in evidence
+        ),
         "arbitration_resolved": (not conflict) or arbitration_allows_accept(state),
     }
     return {
         "ok": all(checks.values()),
         "checks": checks,
         "evidence_count": len(evidence),
+        "independent_papers": len(papers),
         "relations": relations,
         "conflict": conflict,
         "arbitration_required": arbitration_required,

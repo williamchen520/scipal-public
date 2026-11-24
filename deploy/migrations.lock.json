@@ -351,6 +351,11 @@
       "version": "069_working_formal_scope",
       "file": "deploy/sql/069_working_formal_scope.sql",
       "sha256": "b83061d8fe167c8e927d078dc69a2859c971bf2b01df399d0edf2d526a0cbfeb"
+    },
+    {
+      "version": "070_artifact_source_claim_hashes",
+      "file": "deploy/sql/070_artifact_source_claim_hashes.sql",
+      "sha256": "84bc0d486d00989023385237b255cff11eda9fc5e903e508fd4bae6e40f3fcf9"
     }
   ]
 }

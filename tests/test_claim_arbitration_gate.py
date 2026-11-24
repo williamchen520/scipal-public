@@ -13,8 +13,9 @@ class ArbitrationGateTests(unittest.TestCase):
             self.assertFalse(arbitration_allows_accept(state))
 
     def test_resolved_or_absent_allows(self) -> None:
-        for state in ("none", "accepted_main", "accepted_side", "rejected_rerun"):
+        for state in ("none", "accepted_main", "accepted_side"):
             self.assertTrue(arbitration_allows_accept(state))
+        self.assertFalse(arbitration_allows_accept("rejected_rerun"))
 
 
 if __name__ == "__main__":

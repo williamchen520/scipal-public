@@ -175,6 +175,10 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
     @bp.post("/<claim_id>/decision")
     def decision(claim_id: str):
         data = request.get_json(silent=True) or {}
+        if str(data.get("decision") or "") == "accept":
+            from services.security.human_action import require_human_action
+
+            require_human_action()
         if _pg_read():
             from services.claims import pg_write
 
@@ -206,6 +210,9 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
 
     @bp.post("/<claim_id>/scope")
     def set_scope(claim_id: str):
+        from services.security.human_action import require_human_action
+
+        require_human_action()
         if not _pg_read():
             return jsonify({"error": "scope requires PostgreSQL claim backend"}), 409
         data = request.get_json(silent=True) or {}

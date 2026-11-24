@@ -8,6 +8,7 @@ from typing import Any
 
 from services.artifacts.policy import retention_for_mode, validate, validate_scope
 from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
 
 
 def _id() -> str:
@@ -138,32 +139,34 @@ def promote(
             raise ValueError("ephemeral outputs cannot be accepted; move to private/classified")
         validate(storage_mode, "accepted", str(existing["artifact_class"]))
         claim_ids = list(source_claim_ids or [])
-        if claim_ids:
-            found = {
-                str(r["claim_id"])
-                for r in pg.execute(
-                    "SELECT claim_id FROM claim_cards WHERE claim_id = ANY(%s)", (claim_ids,)
-                ).fetchall()
-            }
-            missing = sorted(set(claim_ids) - found)
-            if missing:
-                raise ValueError(f"source claims not found: {missing}")
-            working = [
-                str(r["claim_id"])
-                for r in pg.execute(
-                    "SELECT claim_id FROM claim_cards WHERE claim_id = ANY(%s) AND scope <> 'formal'",
-                    (claim_ids,),
-                ).fetchall()
-            ]
-            if working:
-                raise ValueError(f"source claims are not formal: {sorted(working)}")
+        set_search_path(pg, "claims")
+        if not claim_ids:
+            raise ValueError("formal artifacts require at least one source claim")
+        rows = pg.execute(
+            "SELECT claim_id,scope,status,claim_text FROM claim_cards WHERE claim_id = ANY(%s)",
+            (claim_ids,),
+        ).fetchall()
+        found = {str(r["claim_id"]) for r in rows}
+        missing = sorted(set(claim_ids) - found)
+        if missing:
+            raise ValueError(f"source claims not found: {missing}")
+        working = [str(r["claim_id"]) for r in rows if str(r["scope"]) != "formal"]
+        if working:
+            raise ValueError(f"source claims are not formal: {sorted(working)}")
+        not_accepted = [str(r["claim_id"]) for r in rows if str(r["status"]) != "accepted"]
+        if not_accepted:
+            raise ValueError(f"source claims are not accepted: {sorted(not_accepted)}")
+        claim_hashes = {
+            str(r["claim_id"]): content_hash(str(r["claim_text"]))
+            for r in rows
+        }
         row = pg.execute(
             "UPDATE artifact_manifest SET storage_mode=%s,retention=%s,state='accepted',"
-            "source_claim_ids=CASE WHEN %s::jsonb <> '[]'::jsonb THEN %s::jsonb ELSE source_claim_ids END,"
+            "source_claim_ids=%s::jsonb,source_claim_hashes=%s::jsonb,"
             "updated_at=now() WHERE artifact_id=%s RETURNING *",
             (
                 storage_mode, retention_for_mode(storage_mode),
-                json.dumps(claim_ids), json.dumps(claim_ids), artifact_id,
+                json.dumps(claim_ids), json.dumps(claim_hashes), artifact_id,
             ),
         ).fetchone()
         pg.execute(
