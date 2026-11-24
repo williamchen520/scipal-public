@@ -50,6 +50,11 @@
     th { color:var(--muted); font-weight:600; }
     .hidden { display:none !important; }
     .filters button.active { outline:2px solid var(--gold); }
+    .digest { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0 10px; }
+    .digest button { text-align:left; background:#0f1a2e; color:var(--text); border:1px solid var(--line); padding:8px 10px; }
+    .digest button strong { display:block; font-size:20px; color:var(--gold); }
+    .digest button.overdue strong { color:var(--red); }
+    @media (max-width:700px) { .digest { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .template-row { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
     @media (max-width:1000px) { .grid, .evidence-grid { grid-template-columns:1fr; } }
   </style>
@@ -67,6 +72,7 @@
     <section class="panel">
       <h2>仲裁票据</h2>
       <p class="muted">先看两边证据，再做裁决。pending/reviewing 超过 24h 标红。</p>
+      <div class="digest" id="digest"></div>
       <div class="row filters" id="filters" style="margin-bottom:10px">
         <button class="secondary small active" data-filter="all">全部</button>
         <button class="secondary small" data-filter="pending">待处理</button>
@@ -153,11 +159,28 @@ function statePill(state, overdue) {
 }
 
 function renderTickets() {
+  const counts = {
+    pending: allTickets.filter((t) => t.state === "pending").length,
+    reviewing: allTickets.filter((t) => t.state === "reviewing").length,
+    overdue: allTickets.filter((t) => t.overdue).length,
+    disputed: allTickets.filter((t) => t.state === "disputed").length,
+  };
+  $("digest").innerHTML = `
+    <button data-digest="pending"><strong>${counts.pending}</strong><span class="muted">pending</span></button>
+    <button data-digest="reviewing"><strong>${counts.reviewing}</strong><span class="muted">reviewing</span></button>
+    <button data-digest="overdue" class="${counts.overdue ? "overdue" : ""}"><strong>${counts.overdue}</strong><span class="muted">overdue</span></button>
+    <button data-digest="disputed"><strong>${counts.disputed}</strong><span class="muted">disputed</span></button>`;
+  document.querySelectorAll("[data-digest]").forEach((el) => el.addEventListener("click", () => {
+    filter = el.dataset.digest;
+    document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("active", b.dataset.filter === filter));
+    renderTickets();
+  }));
   const rows = allTickets.filter((t) => {
     if (filter === "all") return true;
+    if (filter === "overdue") return !!t.overdue;
     if (filter === "accepted") return t.state.startsWith("accepted");
     return t.state === filter;
-  });
+  }).sort((a, b) => Number(b.overdue) - Number(a.overdue) || (b.age_hours || 0) - (a.age_hours || 0));
   $("tickets").innerHTML = rows.length ? rows.map((t) => `
     <div class="item" data-claim="${esc(t.claim_id)}" onclick="loadTicket('${esc(t.claim_id)}')">
       <div><strong>${esc(t.claim_id)}</strong></div>
