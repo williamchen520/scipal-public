@@ -110,6 +110,7 @@
       "tools": [
         "artifact_list",
         "artifact_get",
+        "artifact_set_scope",
         "artifact_promote"
       ],
       "smoke": {

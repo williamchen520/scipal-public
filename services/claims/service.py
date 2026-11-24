@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional
 
 RELATIONS = {"supports", "refutes", "mentions", "underdetermines"}
 DECISIONS = {"accept", "revise", "reject", "contest"}
+SCOPES = {"working", "formal"}
 
 
 def _now() -> str:
@@ -65,6 +66,7 @@ def create_claim(conn=None, data: Optional[Dict[str, Any]] = None, actor: str = 
         "claim_text": data.get("claim_text") or "",
         "claim_type": data.get("claim_type") or "empirical",
         "status": data.get("status") or "draft",
+        "scope": data.get("scope") or "working",
         "confidence": float(data.get("confidence") or 0.0),
         "qualifiers_json": json.dumps(data.get("qualifiers") or {}, ensure_ascii=False),
         "corpus_json": json.dumps(data.get("corpus") or [], ensure_ascii=False),
@@ -80,6 +82,48 @@ def create_claim(conn=None, data: Optional[Dict[str, Any]] = None, actor: str = 
     event = _event_row(claim_id, "create", actor, "", now)
     pg_writes.create_claim(card, event)
     return claim_id
+
+
+def set_scope(claim_id: str, scope: str, *, actor: str = "human", note: str = "") -> Dict[str, Any]:
+    from services.claims import pg_read, pg_writes
+
+    if scope not in SCOPES:
+        raise ValueError("scope must be working/formal")
+    if not pg_read.get_claim(claim_id):
+        raise ValueError("claim not found")
+    now = _now()
+    fields = {"scope": scope, "updated_at": now}
+    if scope == "formal":
+        fields["formalized_at"] = now
+        fields["formalized_by"] = actor
+    pg_writes.update_claim(claim_id, fields, _event_row(claim_id, f"scope:{scope}", actor, note, now))
+    return pg_read.get_claim(claim_id) or {}
+
+
+def formal_gate(claim_id: str) -> Dict[str, Any]:
+    from services.claims import pg_read
+
+    card = pg_read.get_claim(claim_id)
+    if not card:
+        raise ValueError("claim not found")
+    evidence = card.get("evidence") or []
+    relations = {}
+    for item in evidence:
+        key = str(item.get("relation") or "")
+        relations[key] = relations.get(key, 0) + 1
+    checks = {
+        "claim_text": bool(str(card.get("claim_text") or "").strip()),
+        "scope_formal": str(card.get("scope") or "") == "formal",
+        "has_evidence": len(evidence) > 0,
+    }
+    return {
+        "ok": all(checks.values()),
+        "checks": checks,
+        "evidence_count": len(evidence),
+        "relations": relations,
+        "scope": card.get("scope"),
+        "claim_id": claim_id,
+    }
 
 
 def add_evidence(conn=None, claim_id: str = "", sentence_id: str = "", relation: str = "supports", rationale: str = "", strength: float = 0.5, corpus_snapshot_id: str = "") -> Dict[str, Any]:

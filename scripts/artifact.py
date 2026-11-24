@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from services.artifacts.manifest import content_hash, create_manifest, get_manifest, list_manifests, promote, set_storage_ref
+from services.artifacts.manifest import content_hash, create_manifest, get_manifest, list_manifests, promote, set_scope, set_storage_ref
 from services.artifacts.store import get as get_payload
 from services.artifacts.store import put as put_payload
 
@@ -26,6 +26,7 @@ def main() -> int:
     create.add_argument("--storage-ref", default="")
     create.add_argument("--mode", default="classified", choices=["ephemeral", "private", "classified"])
     create.add_argument("--state", default="draft", choices=["draft", "accepted", "deprecated"])
+    create.add_argument("--scope", default="working", choices=["working", "formal"])
     create.add_argument("--owner", default="local")
     create.add_argument("--workspace", default="ws_default")
     create.add_argument("--claim", action="append", default=[])
@@ -45,6 +46,10 @@ def main() -> int:
     promote_p.add_argument("--id", required=True)
     promote_p.add_argument("--mode", default="classified", choices=["private", "classified"])
     promote_p.add_argument("--claim", action="append", default=[])
+    scope_p = sub.add_parser("set-scope")
+    scope_p.add_argument("--id", required=True)
+    scope_p.add_argument("--scope", required=True, choices=["working", "formal"])
+    scope_p.add_argument("--actor", default="human")
     fetch = sub.add_parser("fetch")
     fetch.add_argument("--id", required=True)
     fetch.add_argument("--out", default="")
@@ -73,6 +78,9 @@ def main() -> int:
     if not args.apply:
         print(json.dumps({"dry_run": True, "command": args.command}, ensure_ascii=False))
         return 0
+    if args.command == "set-scope":
+        print(json.dumps(set_scope(args.id, args.scope, actor=args.actor), ensure_ascii=False, indent=2, default=str))
+        return 0
     if args.command == "create":
         payload = Path(args.content_file).read_bytes() if args.content_file else args.content.encode("utf-8")
         result = create_manifest(
@@ -80,6 +88,7 @@ def main() -> int:
             content_hash=content_hash(payload),
             storage_mode=args.mode,
             state=args.state,
+            scope=args.scope,
             storage_ref=args.storage_ref,
             source_claim_ids=args.claim,
             source_evidence_ids=args.evidence,

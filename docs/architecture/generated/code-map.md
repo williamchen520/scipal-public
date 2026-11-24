@@ -9,10 +9,10 @@
 layers:              5
 API groups:          14
 blueprints:          28
-architecture routes: 196
-endpoints:           320
+architecture routes: 199
+endpoints:           323
 retrieval stages:    7
-source SHA-256:      22ff99d0985b5b718d864031a27ea53ecd71f559b3d38b5094fa1b1912b09d31
+source SHA-256:      afb38a216e9b0a8b8e5accfa173f531b8b73fe911baf16dce17e3012b53ca2d6
 ```
 
 ## Layers
@@ -41,13 +41,13 @@ flowchart LR
 | `evidence/qa` | `/api/evidence,/api/qa` | 5 |
 | `review` | `/api/reviews,/api/review-projects` | 7 |
 | `projects/experiments` | `/api/projects,/api/experiments` | 6 |
-| `claims` | `/api/claims` | 3 |
+| `claims` | `/api/claims` | 4 |
 | `watch` | `/api/watch` | 3 |
 | `tenancy` | `/api/auth,/api/workspaces` | 3 |
 | `tasks/ingest/guard` | `/api/tasks,/api/ingest,/api/guard` | 4 |
 | `agent_tasks` | `/api/agent-tasks` | 4 |
 | `hypotheses` | `/api/hypotheses` | 6 |
-| `artifacts` | `/api/artifacts` | 4 |
+| `artifacts` | `/api/artifacts` | 6 |
 
 > `representative routes` are the routes listed in `ARCHITECTURE.json`;
 > the executable route manifest is `docs/architecture/generated/routes.md`.

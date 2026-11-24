@@ -8,6 +8,7 @@ from __future__ import annotations
 MODES = {"ephemeral", "private", "classified"}
 CLASSES = {"claim", "assessment", "code", "dataset", "other"}
 STATES = {"draft", "accepted", "deprecated"}
+SCOPES = {"working", "formal"}
 RETENTION = {
     "ephemeral": "ephemeral",
     "private": "standard",
@@ -19,6 +20,11 @@ def retention_for_mode(mode: str) -> str:
     if mode not in MODES:
         raise ValueError("storage_mode must be ephemeral/private/classified")
     return RETENTION[mode]
+
+
+def validate_scope(scope: str) -> None:
+    if scope not in SCOPES:
+        raise ValueError("scope must be working/formal")
 
 
 def validate(storage_mode: str, state: str, artifact_class: str) -> None:

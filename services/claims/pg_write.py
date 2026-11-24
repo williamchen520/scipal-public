@@ -80,8 +80,15 @@ def decide(
 ) -> Dict[str, Any]:
     if decision not in DECISIONS:
         raise ValueError("invalid decision")
-    if not pg_read.get_claim(claim_id):
+    card = pg_read.get_claim(claim_id)
+    if not card:
         raise ValueError("claim not found")
+    if decision == "accept":
+        from services.claims.service import formal_gate
+
+        gate = formal_gate(claim_id)
+        if not gate["ok"]:
+            raise ValueError(f"formal gate failed: {gate['checks']}")
     status = {
         "accept": "accepted",
         "revise": "revised",

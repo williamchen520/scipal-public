@@ -6,7 +6,7 @@ import json
 import uuid
 from typing import Any
 
-from services.artifacts.policy import retention_for_mode, validate
+from services.artifacts.policy import retention_for_mode, validate, validate_scope
 from services.db.pg_pool import core_connection
 
 
@@ -26,6 +26,7 @@ def create_manifest(
     storage_mode: str = "classified",
     visibility: str = "private",
     state: str = "draft",
+    scope: str = "working",
     storage_ref: str = "",
     source_claim_ids: list[str] | None = None,
     source_evidence_ids: list[str] | None = None,
@@ -37,19 +38,20 @@ def create_manifest(
 ) -> dict[str, Any]:
     storage_mode = storage_mode or "classified"
     validate(storage_mode, state, artifact_class)
+    validate_scope(scope)
     if storage_mode == "ephemeral" and state != "draft":
         raise ValueError("ephemeral outputs must stay draft")
     artifact_id = _id()
     with core_connection() as pg:
         row = pg.execute(
             "INSERT INTO artifact_manifest "
-            "(artifact_id,artifact_class,storage_mode,visibility,state,retention,content_hash,"
+            "(artifact_id,artifact_class,storage_mode,visibility,state,scope,retention,content_hash,"
             "storage_ref,source_claim_ids,source_evidence_ids,workspace_id,owner_id,"
             "environment_hash,test_status,license) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s) "
             "RETURNING *",
             (
-                artifact_id, artifact_class, storage_mode, visibility, state,
+                artifact_id, artifact_class, storage_mode, visibility, state, scope,
                 retention_for_mode(storage_mode), content_hash, storage_ref,
                 json.dumps(source_claim_ids or []), json.dumps(source_evidence_ids or []),
                 workspace_id, owner_id, environment_hash, test_status, license,
@@ -95,6 +97,26 @@ def set_storage_ref(artifact_id: str, storage_ref: str) -> dict[str, Any]:
     return dict(row)
 
 
+def set_scope(artifact_id: str, scope: str, *, actor: str = "local") -> dict[str, Any]:
+    validate_scope(scope)
+    with core_connection() as pg:
+        row = pg.execute(
+            "UPDATE artifact_manifest SET scope=%s,formalized_at=CASE WHEN %s='formal' THEN now() "
+            "ELSE formalized_at END,formalized_by=CASE WHEN %s='formal' THEN %s ELSE formalized_by END,"
+            "updated_at=now() WHERE artifact_id=%s RETURNING *",
+            (scope, scope, scope, actor, artifact_id),
+        ).fetchone()
+        if not row:
+            raise ValueError("artifact not found")
+        pg.execute(
+            "INSERT INTO artifact_manifest_events (event_id,artifact_id,action,actor) "
+            "VALUES (%s,%s,%s,%s)",
+            ("aevt_" + uuid.uuid4().hex[:16], artifact_id, f"scope:{scope}", actor),
+        )
+        pg.commit()
+    return dict(row)
+
+
 def promote(
     artifact_id: str,
     *,
@@ -110,6 +132,8 @@ def promote(
         ).fetchone()
         if not existing:
             raise ValueError("artifact not found")
+        if str(existing["scope"]) != "formal":
+            raise ValueError("working artifact cannot be accepted; set scope=formal first")
         if str(existing["storage_mode"]) == "ephemeral" and storage_mode == "ephemeral":
             raise ValueError("ephemeral outputs cannot be accepted; move to private/classified")
         validate(storage_mode, "accepted", str(existing["artifact_class"]))
@@ -124,6 +148,15 @@ def promote(
             missing = sorted(set(claim_ids) - found)
             if missing:
                 raise ValueError(f"source claims not found: {missing}")
+            working = [
+                str(r["claim_id"])
+                for r in pg.execute(
+                    "SELECT claim_id FROM claim_cards WHERE claim_id = ANY(%s) AND scope <> 'formal'",
+                    (claim_ids,),
+                ).fetchall()
+            ]
+            if working:
+                raise ValueError(f"source claims are not formal: {sorted(working)}")
         row = pg.execute(
             "UPDATE artifact_manifest SET storage_mode=%s,retention=%s,state='accepted',"
             "source_claim_ids=CASE WHEN %s::jsonb <> '[]'::jsonb THEN %s::jsonb ELSE source_claim_ids END,"
