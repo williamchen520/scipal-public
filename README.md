@@ -695,6 +695,7 @@ CodeRAG：
 | [v0.1.4 release notes](docs/releases/v0.1.4.md) | 假说工作台 / evidence / DSH 锁定 |
 | [Changelog](CHANGELOG.md) | 面向用户的版本变更 |
 | [HITL retention](docs/ops/hitl-retention.md) | decision 历史 / 保留矩阵 / dispute |
+| [Sandbox provenance](docs/ops/sandbox-provenance.md) | image/proposal/artifact/source 的 hash 链 |
 | [Test database isolation](docs/ops/test-database.md) | 禁止用生产 DSN 跑全量测试 |
 | [Artifact output storage](docs/architecture/Artifact-Output-Storage.md) | manifest / ephemeral / private / classified |
 | [HITL architecture v1](docs/architecture/HITL-Architecture-v1.md) | 判断权 / 状态迁移 / HITL 双回路 |
