@@ -122,7 +122,7 @@ def list_tickets(limit: int = 100) -> list[dict[str, Any]]:
     for row in rows:
         by_claim.setdefault(str(row["claim_id"]), []).append(row)
     result = [
-        {"claim_id": claim_id, "state": state_from_events(events), "updated_at": events[-1]["created_at"]}
+        {"claim_id": claim_id, "state": state_from_events(events), "created_at": events[0]["created_at"], "updated_at": events[-1]["created_at"]}
         for claim_id, events in by_claim.items()
     ]
     return sorted(result, key=lambda item: item["updated_at"], reverse=True)[:limit]

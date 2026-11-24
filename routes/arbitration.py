@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, request
 
@@ -10,12 +11,34 @@ from services.review import tickets
 from services.security.human_action import require_human_action
 
 
+def _age_hours(ticket: dict) -> float | None:
+    events = ticket.get("events") or []
+    raw = str((events[0].get("created_at") if events else ticket.get("created_at")) or "").replace("Z", "+00:00")
+    if not raw:
+        return None
+    try:
+        created = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=timezone.utc)
+    return round((datetime.now(timezone.utc) - created).total_seconds() / 3600, 1)
+
+
 def build_arbitration_blueprint() -> Blueprint:
     bp = Blueprint("arbitration", __name__, url_prefix="/api/arbitration")
 
     @bp.get("/tickets")
     def list_tickets():
-        return jsonify({"tickets": tickets.list_tickets(limit=200)})
+        rows = tickets.list_tickets(limit=200)
+        for row in rows:
+            row["age_hours"] = _age_hours(row)
+            row["overdue"] = bool(
+                row.get("state") in {"pending", "reviewing"}
+                and row["age_hours"] is not None
+                and row["age_hours"] >= 24
+            )
+        return jsonify({"tickets": rows})
 
     @bp.get("/tickets/<claim_id>")
     def get_ticket(claim_id: str):
@@ -25,6 +48,24 @@ def build_arbitration_blueprint() -> Blueprint:
         ticket = tickets.get_ticket(claim_id)
         evidence = list(claim.get("evidence") or [])
         counts = Counter(str(item.get("relation") or "") for item in evidence)
+        items = [
+            {
+                "paper_id": item.get("paper_id"),
+                "relation": item.get("relation"),
+                "quote": item.get("quote"),
+                "rationale": item.get("rationale"),
+                "node_type": item.get("node_type"),
+                "node_id": item.get("node_id"),
+                "corpus_snapshot_id": item.get("corpus_snapshot_id"),
+            }
+            for item in evidence[:100]
+        ]
+        age_hours = _age_hours(ticket)
+        overdue = bool(
+            ticket.get("state") in {"pending", "reviewing"}
+            and age_hours is not None
+            and age_hours >= 24
+        )
         return jsonify(
             {
                 "claim_id": claim_id,
@@ -37,7 +78,10 @@ def build_arbitration_blueprint() -> Blueprint:
                     "opposes": counts.get("opposes", 0),
                     "neutral": counts.get("neutral", 0),
                     "total": len(evidence),
+                    "items": items,
                 },
+                "age_hours": age_hours,
+                "overdue": overdue,
             }
         )
 
