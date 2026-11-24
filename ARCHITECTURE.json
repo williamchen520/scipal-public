@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 29,
-    "routes": 208,
-    "get_routes": 122,
+    "routes": 211,
+    "get_routes": 124,
     "groups": [
       {
         "name": "core/system",
@@ -402,7 +402,9 @@
           "/api/claims/<claim_id>/scope",
           "/api/artifacts/<artifact_id>/scope",
           "/api/artifacts/<artifact_id>/export",
-          "/api/artifacts/<artifact_id>/events"
+          "/api/artifacts/<artifact_id>/events",
+          "/api/artifacts/<artifact_id>/revisions",
+          "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload"
         ]
       },
       {
@@ -3504,6 +3506,40 @@
         "status": "implemented",
         "parameters": [
           "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/revisions",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_revisions",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/revisions",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.artifact_revision_create",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_revision_payload",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id",
+          "revision"
         ]
       }
     ]

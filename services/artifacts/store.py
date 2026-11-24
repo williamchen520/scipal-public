@@ -47,6 +47,37 @@ def put(artifact_id: str, content: bytes | str, media_type: str = "application/o
     return {"artifact_id": artifact_id, "sha256": digest, "size_bytes": len(data), "media_type": media_type}
 
 
+def put_revision(artifact_id: str, revision: int, content: bytes | str, media_type: str = "application/octet-stream") -> dict[str, Any]:
+    data = content.encode("utf-8") if isinstance(content, str) else content
+    digest = sha256(data)
+    conn_dsn = dsn()
+    if not conn_dsn:
+        raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
+    with psycopg.connect(conn_dsn) as pg:
+        pg.execute(
+            "INSERT INTO artifact_payload_revisions (artifact_id,revision,content,sha256) "
+            "VALUES (%s,%s,%s,%s) ON CONFLICT (artifact_id,revision) DO NOTHING",
+            (artifact_id, revision, data, digest),
+        )
+        pg.commit()
+    return {"artifact_id": artifact_id, "revision": revision, "sha256": digest, "size_bytes": len(data), "media_type": media_type}
+
+
+def get_revision(artifact_id: str, revision: int) -> dict[str, Any] | None:
+    conn_dsn = dsn()
+    if not conn_dsn:
+        raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
+    with psycopg.connect(conn_dsn) as pg:
+        row = pg.execute(
+            "SELECT artifact_id,revision,content,sha256 FROM artifact_payload_revisions "
+            "WHERE artifact_id=%s AND revision=%s",
+            (artifact_id, revision),
+        ).fetchone()
+    if not row:
+        return None
+    return {"artifact_id": row[0], "revision": row[1], "content": bytes(row[2]), "sha256": row[3]}
+
+
 def get(artifact_id: str) -> dict[str, Any] | None:
     conn_dsn = dsn()
     if not conn_dsn:
