@@ -230,7 +230,7 @@ auto-update:     disabled / manual
 
 ### Guard policy 来源
 
-`scipal-guard` 的实体词表来自 curated vocabulary；规则/词表版本应随 guard 数据版本记录，不由 DSH 临时决定。
+`scipal-guard` 的实体词表来自 PubTator3 + HGNC + MeSH + openFDA；版本/hash/来源/审批状态在 `services/quality/data/lexicon_manifest.json`，详见 `docs/architecture/Guard-Policy.md`。
 
 ### Sandbox provenance
 

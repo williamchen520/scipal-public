@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "31cca03804e085292b1523e30a56fbf201a454332087cb36ef126131628dd64f"
+    "source_sha256": "614240c76f95df671e11e2a95f401eaabea5a0823ec9d53595dec9adcc3ac87b"
   },
   "bindings": [
     {
@@ -1218,6 +1218,16 @@
     },
     {
       "confidence": "heuristic",
+      "file": "routes\\guard.py",
+      "kind": "dynamic_getattr",
+      "line": 43,
+      "name": "manifest",
+      "source_module": "routes.guard",
+      "target_module": "",
+      "target_symbol": "manifest"
+    },
+    {
+      "confidence": "heuristic",
       "file": "routes\\papers.py",
       "kind": "dynamic_getattr",
       "line": 37,
@@ -1365,6 +1375,16 @@
       "source_module": "services.protocols.pg_import",
       "target_module": "",
       "target_symbol": "fetch_protocol"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\quality\\guard.py",
+      "kind": "dynamic_getattr",
+      "line": 130,
+      "name": "manifest",
+      "source_module": "services.quality.guard",
+      "target_module": "",
+      "target_symbol": "manifest"
     },
     {
       "confidence": "heuristic",
@@ -5743,16 +5763,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 573,
+    "bindings": 575,
     "by_kind": {
       "decorator": 104,
-      "dynamic_getattr": 51,
+      "dynamic_getattr": 53,
       "dynamic_import": 4,
       "env": 393,
       "registry": 21
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 180
+    "unresolved_target": 182
   },
   "unresolved_dynamic": [
     {

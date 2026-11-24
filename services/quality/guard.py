@@ -56,6 +56,7 @@ class GuardReport:
     issues: list[Issue] = field(default_factory=list)
     counts: dict[str, int] = field(default_factory=dict)
     defined_abbreviations: dict[str, str] = field(default_factory=dict)
+    lexicon_version: str = ""
 
     @property
     def unknown(self) -> int:
@@ -81,6 +82,7 @@ class GuardReport:
             "unknown_ratio": round(self.unknown_ratio, 4),
             "counts": dict(self.counts),
             "defined_abbreviations": dict(self.defined_abbreviations),
+            "lexicon_version": self.lexicon_version,
             "issues": [issue.__dict__ for issue in self.issues[:50]],
         }
 
@@ -125,10 +127,11 @@ class VocabularyGuard:
     ) -> None:
         self.lexicon = lexicon or Lexicon.load_all()
         self._fts = fts_lookup
+        self.manifest = dict(getattr(self.lexicon, "manifest", {}) or {})
         self._pattern = _phrase_pattern(self.lexicon.match_surfaces())
 
     def check(self, text: str) -> GuardReport:
-        report = GuardReport()
+        report = GuardReport(lexicon_version=str(self.manifest.get("version") or ""))
         body = str(text or "")
         for match in _DEFINITION.finditer(body):
             name, abbreviation = match.group(1).strip(), match.group(2).strip()
