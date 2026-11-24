@@ -11,42 +11,52 @@
     header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
     h1 { margin:0; font-size:18px; color:var(--gold); }
     a { color:var(--blue); text-decoration:none; }
-    main { max-width:1200px; margin:0 auto; padding:20px 18px 60px; }
-    .grid { display:grid; grid-template-columns:360px 1fr; gap:18px; align-items:start; }
+    main { max-width:1320px; margin:0 auto; padding:20px 18px 60px; }
+    .grid { display:grid; grid-template-columns:380px 1fr; gap:18px; align-items:start; }
     .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
     .stack { display:flex; flex-direction:column; gap:9px; }
     .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     button { padding:8px 13px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
     button.secondary { background:#1e3a5f; color:var(--text); }
     button.danger { background:#7f1d1d; color:#fecaca; }
-    button:disabled { opacity:.5; cursor:wait; }
+    button.small { padding:5px 9px; font-size:12px; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
     input, textarea { padding:8px 10px; border-radius:8px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); font:inherit; }
-    input[type=password] { width:220px; }
-    textarea { width:100%; min-height:58px; }
+    input[type=password] { width:200px; }
+    textarea { width:100%; min-height:64px; }
     .muted { color:var(--muted); font-size:13px; }
     .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
     .pill.pending { background:#713f12; color:#fde68a; }
     .pill.reviewing { background:#1e3a5f; color:#bae6fd; }
-    .pill.disputed { background:#7f1d1d; color:#fecaca; }
+    .pill.disputed, .pill.overdue { background:#7f1d1d; color:#fecaca; }
     .pill.accepted_main, .pill.accepted_side { background:#14532d; color:#86efac; }
     .pill.rejected_rerun { background:#78350f; color:#fdba74; }
+    .pill.none { background:#334155; color:#cbd5e1; }
+    .pill.working { background:#78350f; color:#fde68a; }
+    .pill.formal { background:#14532d; color:#86efac; }
     .item { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
     .item:hover, .item.active { border-color:var(--gold); }
     .item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
     .claim-text { font-size:16px; line-height:1.65; background:#0f1a2e; border-left:3px solid var(--gold); padding:10px 12px; border-radius:6px; }
     .status { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; font-size:13px; }
-    .status.ok { border-color:var(--green); }
-    .status.bad { border-color:var(--red); }
+    .status.ok { border-color:var(--green); } .status.bad { border-color:var(--red); }
+    .evidence-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .evidence-col { border:1px solid var(--line); border-radius:10px; padding:10px; background:#0f1a2e; }
+    .evidence-col h4 { margin:0 0 8px; font-size:13px; }
+    .quote { border-left:2px solid #334155; padding:7px 9px; margin:7px 0; background:#0b1020; border-radius:4px; font-size:13px; line-height:1.55; }
+    .quote.support { border-color:var(--green); } .quote.oppose { border-color:var(--red); }
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
     th { color:var(--muted); font-weight:600; }
     .hidden { display:none !important; }
-    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+    .filters button.active { outline:2px solid var(--gold); }
+    .template-row { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+    @media (max-width:1000px) { .grid, .evidence-grid { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
 <header>
-  <div class="row"><h1>SciPal · H5 仲裁工作台</h1><span class="pill" id="state-pill">只读加载</span></div>
+  <div class="row"><h1>SciPal · H5 仲裁工作台</h1><span class="pill" id="state-pill">加载中</span></div>
   <div class="row">
     <input id="human-token" type="password" placeholder="Human action token" autocomplete="off">
     <a href="/">首页</a><a href="/claims.html">Claims</a><a href="/watch.html">文献监控</a>
@@ -56,7 +66,14 @@
   <div class="grid">
     <section class="panel">
       <h2>仲裁票据</h2>
-      <p class="muted">未决 H5 ticket。打开详情后可执行裁决动作。</p>
+      <p class="muted">先看两边证据，再做裁决。pending/reviewing 超过 24h 标红。</p>
+      <div class="row filters" id="filters" style="margin-bottom:10px">
+        <button class="secondary small active" data-filter="all">全部</button>
+        <button class="secondary small" data-filter="pending">待处理</button>
+        <button class="secondary small" data-filter="reviewing">复核中</button>
+        <button class="secondary small" data-filter="disputed">争议</button>
+        <button class="secondary small" data-filter="accepted">已裁决</button>
+      </div>
       <div class="row" style="margin-bottom:10px">
         <input id="claim-input" placeholder="claim_id">
         <button class="secondary" onclick="openClaim()">打开 claim</button>
@@ -69,14 +86,22 @@
       <div id="detail" class="hidden">
         <div class="row" style="justify-content:space-between">
           <div><h2 id="claim-id"></h2><div class="muted" id="claim-meta"></div></div>
-          <span class="pill" id="ticket-state"></span>
+          <div class="row"><span class="pill" id="scope-badge"></span><span class="pill" id="ticket-state"></span></div>
         </div>
         <div class="claim-text" id="claim-text" style="margin-top:10px"></div>
+        <div class="row" style="margin-top:8px">
+          <span class="pill" id="age-badge">age</span>
+          <span class="muted" id="evidence-summary"></span>
+        </div>
 
-        <h3>证据分布</h3>
-        <div class="status" id="evidence"></div>
+        <h3>证据对照</h3>
+        <div class="evidence-grid">
+          <div class="evidence-col"><h4 style="color:var(--green)">支持 / supports</h4><div id="supports"></div></div>
+          <div class="evidence-col"><h4 style="color:var(--red)">反对 / opposes</h4><div id="opposes"></div></div>
+        </div>
 
         <h3>裁决动作</h3>
+        <div class="template-row" id="templates"></div>
         <div class="row">
           <button class="secondary" onclick="act('reviewing')">开始复核</button>
           <button onclick="act('accept_main')">接受主结论</button>
@@ -95,85 +120,152 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
+let allTickets = [];
 let current = null;
+let filter = "all";
 
-function token() {
-  return $('human-token').value.trim() || sessionStorage.getItem('scipal-human-token') || '';
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-$('human-token').addEventListener('change', () => sessionStorage.setItem('scipal-human-token', token()));
+function token() {
+  return ($("human-token").value || sessionStorage.getItem("scipal-human-token") || "").trim();
+}
+$("human-token").addEventListener("change", () => sessionStorage.setItem("scipal-human-token", token()));
 
 async function api(path, options = {}) {
-  const headers = Object.assign({'Content-Type': 'application/json'}, options.headers || {});
-  if (options.method && options.method !== 'GET') headers['X-SCIPAL-Human-Action'] = token();
+  const headers = Object.assign({}, options.headers || {});
+  if (options.body) headers["Content-Type"] = "application/json";
+  if (options.method && options.method !== "GET") headers["X-SCIPAL-Human-Action"] = token();
   const res = await fetch(path, Object.assign({}, options, {headers}));
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || res.statusText);
   return body;
 }
 
-function pill(state) {
-  return `<span class="pill ${state}">${state}</span>`;
+function ageText(hours) {
+  if (hours === null || hours === undefined) return "age unknown";
+  if (hours < 24) return `${hours.toFixed(1)} h`;
+  return `${(hours / 24).toFixed(1)} d`;
+}
+
+function statePill(state, overdue) {
+  return `<span class="pill ${overdue ? "overdue" : state}">${overdue ? "OVERDUE" : state}</span>`;
+}
+
+function renderTickets() {
+  const rows = allTickets.filter((t) => {
+    if (filter === "all") return true;
+    if (filter === "accepted") return t.state.startsWith("accepted");
+    return t.state === filter;
+  });
+  $("tickets").innerHTML = rows.length ? rows.map((t) => `
+    <div class="item" data-claim="${esc(t.claim_id)}" onclick="loadTicket('${esc(t.claim_id)}')">
+      <div><strong>${esc(t.claim_id)}</strong></div>
+      <div class="meta">${statePill(t.state, t.overdue)} · ${ageText(t.age_hours)}</div>
+    </div>`).join("") : '<p class="muted">该过滤条件下没有 ticket。</p>';
+  $("state-pill").textContent = `${rows.length}/${allTickets.length} tickets`;
+}
+
+function evidenceBlock(items, cls) {
+  if (!items.length) return '<p class="muted">暂无证据</p>';
+  return items.map((item) => `
+    <div class="quote ${cls}">
+      <div>${esc(item.quote || "（无引用）")}</div>
+      <div class="muted" style="margin-top:4px">${esc(item.paper_id || "")} · ${esc(item.relation || "")}${item.rationale ? " · " + esc(item.rationale) : ""}</div>
+    </div>`).join("");
 }
 
 async function loadTickets() {
   try {
-    const data = await api('/api/arbitration/tickets');
-    const list = data.tickets || [];
-    $('tickets').innerHTML = list.length ? list.map(t => `
-      <div class="item" onclick="loadTicket('${t.claim_id}')">
-        <div>${t.claim_id}</div>
-        <div class="meta">${pill(t.state)} · ${t.updated_at || ''}</div>
-      </div>`).join('') : '<p class="muted">当前没有 H5 票据。</p>';
-    $('state-pill').textContent = `${list.length} tickets`;
+    const data = await api("/api/arbitration/tickets");
+    allTickets = data.tickets || [];
+    renderTickets();
   } catch (e) {
-    $('tickets').innerHTML = `<p class="status bad">${e.message}</p>`;
+    $("tickets").innerHTML = `<p class="status bad">${esc(e.message)}</p>`;
   }
 }
 
 function openClaim() {
-  const id = $('claim-input').value.trim();
+  const id = $("claim-input").value.trim();
   if (id) loadTicket(id);
 }
 
 async function loadTicket(claimId) {
   try {
-    const d = await api('/api/arbitration/tickets/' + encodeURIComponent(claimId));
+    const d = await api("/api/arbitration/tickets/" + encodeURIComponent(claimId));
     current = d;
-    $('empty').classList.add('hidden');
-    $('detail').classList.remove('hidden');
-    $('claim-id').textContent = d.claim_id;
-    $('claim-meta').textContent = `status=${d.status} · scope=${d.scope}`;
-    $('ticket-state').outerHTML = `<span class="pill ${d.ticket.state}" id="ticket-state">${d.ticket.state}</span>`;
-    $('claim-text').textContent = d.claim_text || '';
-    $('evidence').textContent = `supports=${d.evidence.supports} · opposes=${d.evidence.opposes} · neutral=${d.evidence.neutral} · total=${d.evidence.total}`;
-    $('events').innerHTML = (d.ticket.events || []).map(e => `<tr><td>${e.created_at}</td><td>${e.action}</td><td>${e.actor}</td><td>${e.note || ''}</td></tr>`).join('');
-    $('action-status').textContent = '未执行动作';
-    $('action-status').className = 'status';
+    $("empty").classList.add("hidden");
+    $("detail").classList.remove("hidden");
+    $("claim-id").textContent = d.claim_id;
+    $("claim-meta").textContent = `status=${d.status} · scope=${d.scope}`;
+    $("scope-badge").textContent = d.scope || "working";
+    $("scope-badge").className = `pill ${d.scope || "working"}`;
+    $("ticket-state").textContent = d.ticket.state;
+    $("ticket-state").className = `pill ${d.ticket.state}`;
+    $("claim-text").textContent = d.claim_text || "";
+    $("age-badge").textContent = d.overdue ? `OVERDUE · ${ageText(d.age_hours)}` : `年龄 ${ageText(d.age_hours)}`;
+    $("age-badge").className = `pill ${d.overdue ? "overdue" : "none"}`;
+    const ev = d.evidence || {};
+    $("evidence-summary").textContent = `supports=${ev.supports || 0} · opposes=${ev.opposes || 0} · neutral=${ev.neutral || 0} · total=${ev.total || 0}`;
+    const items = ev.items || [];
+    $("supports").innerHTML = evidenceBlock(items.filter((x) => x.relation === "supports"), "support");
+    $("opposes").innerHTML = evidenceBlock(items.filter((x) => x.relation === "opposes"), "oppose");
+    renderTemplates();
+    $("events").innerHTML = (d.ticket.events || []).map((e) => `<tr><td>${esc(e.created_at)}</td><td>${esc(e.action)}</td><td>${esc(e.actor)}</td><td>${esc(e.note || "")}</td></tr>`).join("");
+    $("action-status").textContent = "未执行动作";
+    $("action-status").className = "status";
   } catch (e) {
-    $('detail').classList.add('hidden');
-    $('empty').classList.remove('hidden');
-    $('empty').textContent = e.message;
+    $("detail").classList.add("hidden");
+    $("empty").classList.remove("hidden");
+    $("empty").textContent = e.message;
   }
+}
+
+const templates = {
+  "补充证据": "当前支持/反对证据不足，需要补充检索后再裁决。",
+  "主结论成立": "支持证据在数量和质量上占优，接受主结论；反对证据作为限定条件保留。",
+  "侧结论成立": "反对证据更强，接受侧结论；原主结论降级为待验证假设。",
+  "打回重跑": "证据冲突未解决，打回重跑检索与证据抽取。",
+  "争议": "现有证据无法裁决，标记争议并等待第三方复核。",
+};
+
+function renderTemplates() {
+  $("templates").innerHTML = Object.keys(templates).map((name) =>
+    `<button class="secondary small" onclick="useTemplate('${name}')">${name}</button>`
+  ).join("");
+}
+
+function useTemplate(name) {
+  $("reason").value = templates[name] || "";
+  $("reason").focus();
 }
 
 async function act(action) {
   if (!current) return;
-  const reason = $('reason').value.trim();
-  $('action-status').textContent = '提交中…';
+  const reason = $("reason").value.trim();
+  $("action-status").textContent = "提交中…";
   try {
-    await api('/api/arbitration/tickets/' + encodeURIComponent(current.claim_id) + '/action', {
-      method: 'POST', body: JSON.stringify({action, reason, actor: 'human'})
+    await api("/api/arbitration/tickets/" + encodeURIComponent(current.claim_id) + "/action", {
+      method: "POST", body: JSON.stringify({action, reason, actor: "human"})
     });
-    $('action-status').textContent = `已执行：${action}`;
-    $('action-status').className = 'status ok';
-    $('reason').value = '';
+    $("action-status").textContent = `已执行：${action}`;
+    $("action-status").className = "status ok";
+    $("reason").value = "";
     await loadTicket(current.claim_id);
     await loadTickets();
   } catch (e) {
-    $('action-status').textContent = e.message;
-    $('action-status').className = 'status bad';
+    $("action-status").textContent = e.message;
+    $("action-status").className = "status bad";
   }
 }
+
+$("filters").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-filter]");
+  if (!button) return;
+  filter = button.dataset.filter;
+  document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("active", b === button));
+  renderTickets();
+});
 
 loadTickets();
 </script>

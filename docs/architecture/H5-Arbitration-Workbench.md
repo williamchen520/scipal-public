@@ -46,10 +46,13 @@ rejected_rerun -> reviewing
 /arbitration.html
 ```
 
-- list tickets
+- list tickets with state filters
+- overdue badge for pending/reviewing older than 24h
 - open a claim by `claim_id`
 - show claim text, status, scope
-- show support / oppose / neutral counts
+- side-by-side support / oppose evidence quotes
+- evidence counts and per-paper relation
+- reason templates
 - perform human actions with a reason
 - display append-only ticket events
 
