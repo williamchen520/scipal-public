@@ -80,7 +80,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [] };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], assetsError: null };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -117,12 +117,29 @@ async function loadProjects() {
     : '<p class="muted">还没有项目。</p>';
 }
 
+async function loadWorkspaceAssets(workspaceId) {
+  state.claims = []; state.reviews = []; state.artifacts = [];
+  try {
+    const claims = await api("/api/claims");
+    state.claims = (claims.claims || []).filter((x) => !x.workspace_id || x.workspace_id === workspaceId);
+  } catch (error) { state.assetsError = error.message; }
+  try {
+    const reviews = await api("/api/reviews?limit=20");
+    state.reviews = (reviews.data?.reviews || []).filter((x) => !x.workspace_id || x.workspace_id === workspaceId);
+  } catch (error) { state.assetsError = error.message; }
+  try {
+    const artifacts = await api("/api/artifacts?limit=20");
+    state.artifacts = (artifacts.artifacts || []).filter((x) => !x.workspace_id || x.workspace_id === workspaceId);
+  } catch (error) { state.assetsError = error.message; }
+}
+
 async function openProject(projectId) {
   showError(null);
   state.project = await api(`/api/projects/${encodeURIComponent(projectId)}`);
   state.experiments = (await api(`/api/projects/${encodeURIComponent(projectId)}/experiments`)).experiments || [];
   state.workspaceMembers = (await api(`/api/workspaces/${encodeURIComponent(state.project.workspace_id)}/members`)).members || [];
   state.experiment = null;
+  await loadWorkspaceAssets(state.project.workspace_id);
   renderProject();
 }
 
@@ -144,6 +161,14 @@ function renderProject() {
         <select id="member-role"><option value="member">member</option><option value="reviewer">reviewer</option><option value="viewer">viewer</option></select>
         <button type="submit">加入项目</button>
       </form>` : ""}
+    <h3 style="margin-top:18px">关联资产 <span class="muted">workspace 级，不是 project 外键</span></h3>
+    <div class="list" id="workspace-assets">
+      ${state.assetsError ? `<p class="muted">关联资产加载失败：${esc(state.assetsError)}</p>` : `
+      <div class="item"><strong>Claims (${state.claims.length})</strong><div class="meta">${state.claims.slice(0,5).map((c) => `<a href="/claims.html">${esc(c.claim_id)}</a>`).join(" · ") || "无"}</div></div>
+      <div class="item"><strong>Reviews (${state.reviews.length})</strong><div class="meta">${state.reviews.slice(0,5).map((r) => `<a href="/reviews.html">${esc(r.review_id || r.topic)}</a>`).join(" · ") || "无"}</div></div>
+      <div class="item"><strong>Artifacts (${state.artifacts.length})</strong><div class="meta">${state.artifacts.slice(0,5).map((a) => `<a href="/artifacts.html?artifact=${encodeURIComponent(a.artifact_id)}">${esc(a.artifact_id)}</a>`).join(" · ") || "无"}</div></div>`}
+    </div>
+
     <h3 style="margin-top:18px">实验</h3>
     <div class="list" id="experiments">
       ${state.experiments.length ? state.experiments.map((e) => `
