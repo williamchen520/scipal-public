@@ -245,9 +245,9 @@
     "claims.html"
   ],
   "api": {
-    "blueprints": 28,
-    "routes": 200,
-    "get_routes": 118,
+    "blueprints": 29,
+    "routes": 203,
+    "get_routes": 120,
     "groups": [
       {
         "name": "core/system",
@@ -402,6 +402,15 @@
           "/api/claims/<claim_id>/scope",
           "/api/artifacts/<artifact_id>/scope",
           "/api/artifacts/<artifact_id>/export"
+        ]
+      },
+      {
+        "name": "arbitration",
+        "prefix": "/api/arbitration",
+        "routes": [
+          "/api/arbitration/tickets",
+          "/api/arbitration/tickets/<claim_id>",
+          "/api/arbitration/tickets/<claim_id>/action"
         ]
       }
     ],
@@ -3408,6 +3417,37 @@
         "status": "implemented",
         "parameters": [
           "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/arbitration/tickets",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "arbitration.list_tickets",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/arbitration/tickets/<claim_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "arbitration.get_ticket",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/arbitration/tickets/<claim_id>/action",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "arbitration.action",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
         ]
       }
     ]

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SciPal · H5 仲裁工作台</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#131c31; --line:#1e3a5f; --text:#e2e8f0; --muted:#94a3b8; --gold:#f5c542; --blue:#38bdf8; --red:#f87171; --green:#4ade80; --orange:#fb923c; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Microsoft YaHei",sans-serif; }
+    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
+    h1 { margin:0; font-size:18px; color:var(--gold); }
+    a { color:var(--blue); text-decoration:none; }
+    main { max-width:1200px; margin:0 auto; padding:20px 18px 60px; }
+    .grid { display:grid; grid-template-columns:360px 1fr; gap:18px; align-items:start; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .stack { display:flex; flex-direction:column; gap:9px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    button { padding:8px 13px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
+    button.secondary { background:#1e3a5f; color:var(--text); }
+    button.danger { background:#7f1d1d; color:#fecaca; }
+    button:disabled { opacity:.5; cursor:wait; }
+    input, textarea { padding:8px 10px; border-radius:8px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); font:inherit; }
+    input[type=password] { width:220px; }
+    textarea { width:100%; min-height:58px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
+    .pill.pending { background:#713f12; color:#fde68a; }
+    .pill.reviewing { background:#1e3a5f; color:#bae6fd; }
+    .pill.disputed { background:#7f1d1d; color:#fecaca; }
+    .pill.accepted_main, .pill.accepted_side { background:#14532d; color:#86efac; }
+    .pill.rejected_rerun { background:#78350f; color:#fdba74; }
+    .item { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
+    .item:hover, .item.active { border-color:var(--gold); }
+    .item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+    .claim-text { font-size:16px; line-height:1.65; background:#0f1a2e; border-left:3px solid var(--gold); padding:10px 12px; border-radius:6px; }
+    .status { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; font-size:13px; }
+    .status.ok { border-color:var(--green); }
+    .status.bad { border-color:var(--red); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; }
+    .hidden { display:none !important; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="row"><h1>SciPal · H5 仲裁工作台</h1><span class="pill" id="state-pill">只读加载</span></div>
+  <div class="row">
+    <input id="human-token" type="password" placeholder="Human action token" autocomplete="off">
+    <a href="/">首页</a><a href="/claims.html">Claims</a><a href="/watch.html">文献监控</a>
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <section class="panel">
+      <h2>仲裁票据</h2>
+      <p class="muted">未决 H5 ticket。打开详情后可执行裁决动作。</p>
+      <div class="row" style="margin-bottom:10px">
+        <input id="claim-input" placeholder="claim_id">
+        <button class="secondary" onclick="openClaim()">打开 claim</button>
+      </div>
+      <div class="stack" id="tickets"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="panel">
+      <div id="empty" class="muted">选择一张 ticket，或输入 claim_id 打开。</div>
+      <div id="detail" class="hidden">
+        <div class="row" style="justify-content:space-between">
+          <div><h2 id="claim-id"></h2><div class="muted" id="claim-meta"></div></div>
+          <span class="pill" id="ticket-state"></span>
+        </div>
+        <div class="claim-text" id="claim-text" style="margin-top:10px"></div>
+
+        <h3>证据分布</h3>
+        <div class="status" id="evidence"></div>
+
+        <h3>裁决动作</h3>
+        <div class="row">
+          <button class="secondary" onclick="act('reviewing')">开始复核</button>
+          <button onclick="act('accept_main')">接受主结论</button>
+          <button class="secondary" onclick="act('accept_side')">接受侧结论</button>
+          <button class="danger" onclick="act('reject_rerun')">打回重跑</button>
+          <button class="danger" onclick="act('disputed')">标记争议</button>
+        </div>
+        <textarea id="reason" placeholder="裁决理由（会写入 audit event）" style="margin-top:10px"></textarea>
+        <div class="status" id="action-status" style="margin-top:10px">未执行动作</div>
+
+        <h3>Ticket 事件</h3>
+        <table><thead><tr><th>时间</th><th>动作</th><th>actor</th><th>note</th></tr></thead><tbody id="events"></tbody></table>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let current = null;
+
+function token() {
+  return $('human-token').value.trim() || sessionStorage.getItem('scipal-human-token') || '';
+}
+$('human-token').addEventListener('change', () => sessionStorage.setItem('scipal-human-token', token()));
+
+async function api(path, options = {}) {
+  const headers = Object.assign({'Content-Type': 'application/json'}, options.headers || {});
+  if (options.method && options.method !== 'GET') headers['X-SCIPAL-Human-Action'] = token();
+  const res = await fetch(path, Object.assign({}, options, {headers}));
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+
+function pill(state) {
+  return `<span class="pill ${state}">${state}</span>`;
+}
+
+async function loadTickets() {
+  try {
+    const data = await api('/api/arbitration/tickets');
+    const list = data.tickets || [];
+    $('tickets').innerHTML = list.length ? list.map(t => `
+      <div class="item" onclick="loadTicket('${t.claim_id}')">
+        <div>${t.claim_id}</div>
+        <div class="meta">${pill(t.state)} · ${t.updated_at || ''}</div>
+      </div>`).join('') : '<p class="muted">当前没有 H5 票据。</p>';
+    $('state-pill').textContent = `${list.length} tickets`;
+  } catch (e) {
+    $('tickets').innerHTML = `<p class="status bad">${e.message}</p>`;
+  }
+}
+
+function openClaim() {
+  const id = $('claim-input').value.trim();
+  if (id) loadTicket(id);
+}
+
+async function loadTicket(claimId) {
+  try {
+    const d = await api('/api/arbitration/tickets/' + encodeURIComponent(claimId));
+    current = d;
+    $('empty').classList.add('hidden');
+    $('detail').classList.remove('hidden');
+    $('claim-id').textContent = d.claim_id;
+    $('claim-meta').textContent = `status=${d.status} · scope=${d.scope}`;
+    $('ticket-state').outerHTML = `<span class="pill ${d.ticket.state}" id="ticket-state">${d.ticket.state}</span>`;
+    $('claim-text').textContent = d.claim_text || '';
+    $('evidence').textContent = `supports=${d.evidence.supports} · opposes=${d.evidence.opposes} · neutral=${d.evidence.neutral} · total=${d.evidence.total}`;
+    $('events').innerHTML = (d.ticket.events || []).map(e => `<tr><td>${e.created_at}</td><td>${e.action}</td><td>${e.actor}</td><td>${e.note || ''}</td></tr>`).join('');
+    $('action-status').textContent = '未执行动作';
+    $('action-status').className = 'status';
+  } catch (e) {
+    $('detail').classList.add('hidden');
+    $('empty').classList.remove('hidden');
+    $('empty').textContent = e.message;
+  }
+}
+
+async function act(action) {
+  if (!current) return;
+  const reason = $('reason').value.trim();
+  $('action-status').textContent = '提交中…';
+  try {
+    await api('/api/arbitration/tickets/' + encodeURIComponent(current.claim_id) + '/action', {
+      method: 'POST', body: JSON.stringify({action, reason, actor: 'human'})
+    });
+    $('action-status').textContent = `已执行：${action}`;
+    $('action-status').className = 'status ok';
+    $('reason').value = '';
+    await loadTicket(current.claim_id);
+    await loadTickets();
+  } catch (e) {
+    $('action-status').textContent = e.message;
+    $('action-status').className = 'status bad';
+  }
+}
+
+loadTickets();
+</script>
+</body>
+</html>

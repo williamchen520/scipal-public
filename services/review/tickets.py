@@ -12,6 +12,7 @@ from typing import Any
 
 from services.claims import pg_read
 from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
 
 TICKET_ACTIONS = {
     "open": "pending",
@@ -66,6 +67,7 @@ def can_transition(state: str, name: str) -> bool:
 
 def get_ticket(claim_id: str) -> dict[str, Any]:
     with core_connection() as pg:
+        set_search_path(pg, "claims")
         events = [
             dict(row)
             for row in pg.execute(
@@ -96,6 +98,7 @@ def transition(claim_id: str, name: str, *, actor: str, reason: str = "", apply:
     }
     if apply:
         with core_connection() as pg:
+            set_search_path(pg, "claims")
             pg.execute(
                 "INSERT INTO claim_card_events (event_id,claim_id,action,actor,note,created_at) "
                 "VALUES (%s,%s,%s,%s,%s,%s)",
@@ -107,6 +110,7 @@ def transition(claim_id: str, name: str, *, actor: str, reason: str = "", apply:
 
 def list_tickets(limit: int = 100) -> list[dict[str, Any]]:
     with core_connection() as pg:
+        set_search_path(pg, "claims")
         rows = [
             dict(row)
             for row in pg.execute(
