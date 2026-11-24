@@ -246,7 +246,7 @@
   ],
   "api": {
     "blueprints": 28,
-    "routes": 195,
+    "routes": 196,
     "get_routes": 116,
     "groups": [
       {
@@ -396,7 +396,8 @@
         "routes": [
           "/api/artifacts",
           "/api/artifacts/<artifact_id>",
-          "/api/artifacts/<artifact_id>/payload"
+          "/api/artifacts/<artifact_id>/payload",
+          "/api/artifacts/<artifact_id>/promote"
         ]
       }
     ],
@@ -3345,6 +3346,17 @@
           "GET"
         ],
         "endpoint": "artifacts.get_artifact_payload",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/promote",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.promote_artifact",
         "status": "implemented",
         "parameters": [
           "artifact_id"

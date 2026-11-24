@@ -46,5 +46,17 @@ def artifact_get(artifact_id: str) -> str:
     return _call("GET", f"/api/artifacts/{_path_segment(artifact_id)}")
 
 
+@mcp.tool(description="Promote a draft artifact, optionally linking source claim IDs.")
+def artifact_promote(artifact_id: str, storage_mode: str = "classified", source_claim_ids: str = "", actor: str = "human") -> str:
+    import json
+
+    claims = [item.strip() for item in source_claim_ids.split(",") if item.strip()]
+    return _call(
+        "POST",
+        f"/api/artifacts/{_path_segment(artifact_id)}/promote",
+        {"storage_mode": storage_mode, "source_claim_ids": claims, "actor": actor},
+    )
+
+
 if __name__ == "__main__":
     mcp.run()

@@ -95,8 +95,14 @@ def set_storage_ref(artifact_id: str, storage_ref: str) -> dict[str, Any]:
     return dict(row)
 
 
-def promote(artifact_id: str, *, storage_mode: str, actor: str = "local") -> dict[str, Any]:
-    """Promote a draft to accepted, optionally changing its mode first."""
+def promote(
+    artifact_id: str,
+    *,
+    storage_mode: str,
+    source_claim_ids: list[str] | None = None,
+    actor: str = "local",
+) -> dict[str, Any]:
+    """Promote a draft to accepted, optionally linking source claims."""
     validate(storage_mode, "accepted", "code")
     with core_connection() as pg:
         existing = pg.execute(
@@ -107,10 +113,25 @@ def promote(artifact_id: str, *, storage_mode: str, actor: str = "local") -> dic
         if str(existing["storage_mode"]) == "ephemeral" and storage_mode == "ephemeral":
             raise ValueError("ephemeral outputs cannot be accepted; move to private/classified")
         validate(storage_mode, "accepted", str(existing["artifact_class"]))
+        claim_ids = list(source_claim_ids or [])
+        if claim_ids:
+            found = {
+                str(r["claim_id"])
+                for r in pg.execute(
+                    "SELECT claim_id FROM claim_cards WHERE claim_id = ANY(%s)", (claim_ids,)
+                ).fetchall()
+            }
+            missing = sorted(set(claim_ids) - found)
+            if missing:
+                raise ValueError(f"source claims not found: {missing}")
         row = pg.execute(
-            "UPDATE artifact_manifest SET storage_mode=%s,retention=%s,state='accepted',updated_at=now() "
-            "WHERE artifact_id=%s RETURNING *",
-            (storage_mode, retention_for_mode(storage_mode), artifact_id),
+            "UPDATE artifact_manifest SET storage_mode=%s,retention=%s,state='accepted',"
+            "source_claim_ids=CASE WHEN %s::jsonb <> '[]'::jsonb THEN %s::jsonb ELSE source_claim_ids END,"
+            "updated_at=now() WHERE artifact_id=%s RETURNING *",
+            (
+                storage_mode, retention_for_mode(storage_mode),
+                json.dumps(claim_ids), json.dumps(claim_ids), artifact_id,
+            ),
         ).fetchone()
         pg.execute(
             "INSERT INTO artifact_manifest_events (event_id,artifact_id,action,actor) "

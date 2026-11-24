@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from flask import Blueprint, Response, jsonify, request
 
-from services.artifacts.manifest import get_manifest, list_manifests
+from services.artifacts.manifest import get_manifest, list_manifests, promote
 from services.artifacts.store import get as get_payload
 
 
@@ -30,6 +30,24 @@ def build_artifacts_blueprint() -> Blueprint:
         row = get_manifest(artifact_id)
         if not row:
             return _error("artifact not found", 404)
+        return jsonify({"ok": True, "artifact": row})
+
+    @bp.post("/<artifact_id>/promote")
+    def promote_artifact(artifact_id: str):
+        data = request.get_json(silent=True) or {}
+        mode = str(data.get("storage_mode") or "classified")
+        claims = data.get("source_claim_ids") or []
+        if not isinstance(claims, list):
+            return _error("source_claim_ids must be a list")
+        try:
+            row = promote(
+                artifact_id,
+                storage_mode=mode,
+                source_claim_ids=[str(item) for item in claims],
+                actor=str(data.get("actor") or "human"),
+            )
+        except Exception as exc:  # noqa: BLE001
+            return _error(str(exc), 409 if "artifact not found" in str(exc) else 400)
         return jsonify({"ok": True, "artifact": row})
 
     @bp.get("/<artifact_id>/payload")
