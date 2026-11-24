@@ -762,6 +762,8 @@ CodeRAG：
 | [S9 hypothesis collect](docs/plans/subsystems/S9-hypothesis-collect.md) | durable worker 的假说候选搜集任务 |
 | [S9 hypothesis watch](docs/plans/subsystems/S9-hypothesis-watch.md) | 定时排程 active hypothesis 的 collect task |
 | [架构说明](ARCHITECTURE.md) | 运行时 / 数据边界 / HITL / artifact |
+| [开发流程规范](docs/开发流程规范.md) | SDD / 审批 / 生成物 / 合并门 |
+| [工程治理门禁规范](docs/工程治理门禁规范.md) | contract lock / physical moat / Rule 11–13 |
 | [Architecture JSON](ARCHITECTURE.json) | 机器可读路由契约 |
 | [Documentation index](docs/README.md) | 全部文档 |
 
