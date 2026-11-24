@@ -40,6 +40,19 @@ linked reviews
 linked artifacts
 ```
 
+## Recent activity
+
+The detail page merges:
+
+```text
+linked claims
+linked reviews
+linked artifacts
+experiments
+```
+
+by timestamp and shows the latest 8.
+
 ## UI
 
 ```text
