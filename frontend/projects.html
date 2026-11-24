@@ -171,6 +171,8 @@ function renderProject() {
       <div class="metric"><strong>${state.links.reviews.length}</strong><span class="muted">reviews</span></div>
       <div class="metric"><strong>${state.links.artifacts.length}</strong><span class="muted">artifacts</span></div>
     </div>
+    <h3 style="margin-top:18px">最近活动</h3>
+    <div class="list" id="recent-activity"><p class="muted">加载中…</p></div>
     <h3 style="margin-top:18px">成员</h3>
     <table><thead><tr><th>用户</th><th>项目角色</th></tr></thead><tbody>
       ${(p.members || []).map((m) => `<tr><td>${esc(m.username)}</td><td>${esc(m.role)}</td></tr>`).join("")}
@@ -218,6 +220,19 @@ function renderProject() {
   document.querySelectorAll("[data-experiment]").forEach((el) => {
     el.addEventListener("click", () => openExperiment(el.dataset.experiment).catch(showError));
   });
+  renderRecentActivity();
+}
+
+function renderRecentActivity() {
+  const items = [];
+  for (const c of state.links.claims || []) items.push({at: c.linked_at, label: `claim ${c.claim_id}`, href: "/claims.html"});
+  for (const r of state.links.reviews || []) items.push({at: r.linked_at, label: `review ${r.review_id || r.topic}`, href: "/reviews.html"});
+  for (const a of state.links.artifacts || []) items.push({at: a.linked_at, label: `artifact ${a.artifact_id}`, href: `/artifacts.html?artifact=${encodeURIComponent(a.artifact_id)}`});
+  for (const e of state.experiments || []) items.push({at: e.updated_at || e.created_at, label: `experiment ${e.title}`, href: "#"});
+  items.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  $("recent-activity").innerHTML = items.length
+    ? items.slice(0, 8).map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")
+    : '<p class="muted">还没有活动。</p>';
 }
 
 async function linkAsset() {
