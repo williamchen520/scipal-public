@@ -2,7 +2,7 @@
 
 > 本地可部署的科研 RAG 工作台：文献、代码、证据链、综述、artifact 与人工仲裁。
 > 当前发布：**v0.1.5-research-preview**；dev 已累积 working/formal scope、artifact payload store、H5 自动开票与 publication gate。
-> 1,600+ tests · 336 route+method · 10 MCP servers · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。
+> 1,600+ tests · 339 route+method · 10 MCP servers · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。
 > research preview，不是生产服务；不用于临床或受监管决策。
 
 ![SciPal 人在仲裁回路的 RAG 科研工作台架构](docs/architecture/assets/scipal-human-in-loop-architecture-v2.png)
@@ -131,7 +131,7 @@ working 不能静默变成 formal
 flowchart TB
     H["科研人员 / 审稿人<br/>判断 · 选择 · 打回 · 关闭"]
     A["AI Agent / DSH<br/>检索 · 组织 · 重写"]
-    API["Flask API<br/>336 route-method"]
+    API["Flask API<br/>339 route-method"]
     LEDGER["Evidence Ledger<br/>claim -> evidence<br/>provenance · anchors"]
     SCOPE["Working / Formal scope<br/>working 不可 accepted"]
     ARB["H5 Arbitration<br/>冲突自动开票"]
@@ -329,7 +329,7 @@ GET /api/papers/<paper_id>/paragraphs/<para_id>/sentences
 
 ```text
 reader service       PASS
-HTTP routes          PASS（336 route-method）
+HTTP routes          PASS（339 route-method）
 outline 归一化       PASS（服务层）
 scipal-paper MCP    18 tools（已加载）
 ```
@@ -423,8 +423,8 @@ docs/architecture/CodeRAG-capability-roadmap.md
 `ARCHITECTURE.json` 是机器可读契约。当前校验：
 
 ```text
-json_routes=336
-app_routes=336
+json_routes=339
+app_routes=339
 OK
 ```
 
@@ -444,6 +444,7 @@ OK
 | `claims` | 11 | claim cards / scope / formal gate |
 | `hypotheses` | 7 | 假说/版本/候选/机制/证据 |
 | `artifacts` | 7 | manifest / scope / promote / export / payload |
+| `arbitration` | 3 | H5 ticket 列表 / 详情 / 人工作业 |
 | `review_actions` | 9 | 综述动作 |
 | `search` | 6 | 混合检索 |
 | `ingest_tracking` | 6 | 入库跟踪 |
@@ -599,8 +600,8 @@ python scripts/audit_embedding_inputs.py --paper-id <id>
 架构：
 
 ```text
-json_routes=336
-app_routes=336
+json_routes=339
+app_routes=339
 OK
 ```
 
