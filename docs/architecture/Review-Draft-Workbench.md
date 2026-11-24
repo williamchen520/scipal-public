@@ -11,8 +11,11 @@
 After a review is generated or loaded from history:
 
 ```text
-sentence list
-  sentence_id / status / evidence count
+sentence list grouped by section
+  collapsible section blocks
+  status color: verified / rejected / weak
+  no-evidence count and coverage %
+  "only weak/no-evidence" filter
   click a sentence
     -> GET /api/reviews/<review_id>/sentence/<sentence_id>
     -> evidence cards with paper title, page, content

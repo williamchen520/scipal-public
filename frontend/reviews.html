@@ -43,6 +43,12 @@
     .sentence { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#0f1a2e; cursor:pointer; font-size:13px; line-height:1.5; }
     .sentence:hover { border-color:var(--gold); }
     .sentence .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+    .sentence.verified { border-left:3px solid var(--green); }
+    .sentence.rejected { border-left:3px solid var(--red); }
+    .sentence.weak { border-left:3px solid var(--orange); }
+    .section-block { border:1px solid var(--line); border-radius:9px; padding:8px 10px; background:#0b1020; }
+    .section-block summary { cursor:pointer; color:#cbd5e1; font-weight:700; font-size:13px; }
+    .section-block .stack { margin-top:8px; }
     .evidence-card { padding:9px 11px; border-left:3px solid var(--blue); background:#0f1a2e; border-radius:6px; margin:8px 0; font-size:13px; line-height:1.55; }
     .evidence-card .meta { color:var(--muted); font-size:12px; margin-top:4px; }
     .hidden { display:none !important; }
@@ -125,7 +131,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { taskId: null, outline: null, result: null, poll: null };
+const state = { taskId: null, outline: null, result: null, reviewRecord: null, poll: null };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -281,18 +287,47 @@ async function fetchReviewRecord(reviewId) {
 }
 
 function renderEvidence(record) {
+  state.reviewRecord = record;
   const sentences = record.sentences || [];
   if (!sentences.length) {
     $("evidence-panel").classList.add("hidden");
     return;
   }
+  const cards = record.evidence_cards || {};
+  const verified = sentences.filter((s) => s.status === "verified").length;
+  const rejected = sentences.filter((s) => s.status === "rejected").length;
+  const noEvidence = sentences.filter((s) => !(s.evidence_ids || []).length).length;
+  const coverage = sentences.length ? Math.round(((sentences.length - noEvidence) / sentences.length) * 100) : 0;
   $("evidence-panel").classList.remove("hidden");
-  $("evidence-summary").textContent = `${sentences.length} sentences / ${Object.keys(record.evidence_cards || {}).length} evidence cards`;
-  $("sentences").innerHTML = sentences.map((sentence) => `
-    <div class="sentence" data-sentence="${esc(sentence.sentence_id)}">
-      <div>${esc(sentence.text)}</div>
-      <div class="meta">${esc(sentence.sentence_id)} · ${esc(sentence.status)} · evidence=${(sentence.evidence_ids || []).length}</div>
-    </div>`).join("");
+  $("evidence-summary").textContent = `${sentences.length} sentences · ${verified} verified · ${rejected} rejected · ${noEvidence} no-evidence · coverage ${coverage}%`;
+
+  const weakOnly = $("weak-only").checked;
+  const groups = new Map();
+  for (const sentence of sentences) {
+    if (weakOnly && sentence.status !== "rejected" && (sentence.evidence_ids || []).length) continue;
+    const key = sentence.section_id || "(unassigned)";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(sentence);
+  }
+  if (!groups.size) {
+    $("sentences").innerHTML = '<p class="muted">没有符合条件的句子。</p>';
+    $("evidence-detail").classList.add("hidden");
+    return;
+  }
+  $("sentences").innerHTML = [...groups.entries()].map(([sectionId, rows]) => `
+    <details class="section-block" open>
+      <summary>${esc(sectionId)} · ${rows.length} sentences</summary>
+      <div class="stack">
+        ${rows.map((sentence) => {
+          const count = (sentence.evidence_ids || []).length;
+          const cls = sentence.status === "rejected" ? "rejected" : (count ? "verified" : "weak");
+          return `<div class="sentence ${cls}" data-sentence="${esc(sentence.sentence_id)}">
+            <div>${esc(sentence.text)}</div>
+            <div class="meta">${esc(sentence.sentence_id)} · ${esc(sentence.status)} · evidence=${count}${count ? "" : " · NO EVIDENCE"}</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </details>`).join("");
   document.querySelectorAll("[data-sentence]").forEach((el) => {
     el.addEventListener("click", () => loadSentence(record.review_id, el.dataset.sentence));
   });
@@ -360,6 +395,10 @@ async function cancelTask() {
     setStatus("取消请求已提交", "failed");
   } catch (error) { showError(error); }
 }
+
+$("weak-only").addEventListener("change", () => {
+  if (state.reviewRecord) renderEvidence(state.reviewRecord);
+});
 
 async function loadHistory() {
   try {
