@@ -33,6 +33,18 @@ class ClaimsPGWriteTests(unittest.TestCase):
                     pg_write.decide("c1", "accept")
         write.assert_called_once()
 
+    def test_accept_opens_arbitration_once(self):
+        card = {"claim_id": "c1", "claim_text": "x", "scope": "formal", "evidence": [{"relation": "supports"}, {"relation": "opposes"}]}
+        with mock.patch.object(pg_write.pg_read, "get_claim", return_value=card):
+            with mock.patch(
+                "services.claims.service.formal_gate",
+                return_value={"ok": False, "arbitration_required": True, "checks": {}, "arbitration_state": "none"},
+            ):
+                with mock.patch("services.review.tickets.transition") as open_ticket:
+                    with self.assertRaises(ValueError):
+                        pg_write.decide("c1", "accept")
+        open_ticket.assert_called_once()
+
     def test_invalid_relation(self):
         with self.assertRaises(ValueError):
             pg_write.add_evidence("c1", "s1", "bad")

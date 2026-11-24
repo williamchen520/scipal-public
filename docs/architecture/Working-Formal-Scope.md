@@ -49,6 +49,14 @@ pending / reviewing / disputed -> gate false
 accepted_main / accepted_side / rejected_rerun / none -> allowed
 ```
 
+Conflict auto-open:
+
+```text
+supports > 0 and opposes > 0 and ticket state = none
+  -> first accept attempt opens a pending H5 ticket and refuses
+  -> no silent acceptance
+```
+
 The gate is deliberately minimal. It does not pretend to judge scientific
 truth; it prevents a working note from silently becoming a formal claim.
 

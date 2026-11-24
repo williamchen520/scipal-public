@@ -12,7 +12,7 @@
 - Guard vocabulary manifest with source hashes, tiers, and explicit approval status.
 - H1 version binding: candidate/claim `based_on_version` with append-only version history.
 - Working/formal scope with formal gate; working claims/artifacts cannot be accepted.
-- Formal gate blocks unresolved H5 arbitration tickets.
+- Formal gate blocks unresolved H5 arbitration tickets; conflicting evidence auto-opens a pending ticket on first accept.
 
 
 All notable user-facing changes are recorded here. Internal-only refactors may
