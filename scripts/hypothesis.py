@@ -83,6 +83,10 @@ def main() -> int:
     coverage = sub.add_parser("coverage")
     coverage.add_argument("--id", required=True)
 
+    reopen = sub.add_parser("reopen")
+    reopen.add_argument("--candidate", required=True)
+    reopen.add_argument("--actor", default="local")
+
     review = sub.add_parser("review")
     review.add_argument("--candidate", required=True)
     review.add_argument("--status", required=True, choices=sorted(candidates.CANDIDATE_STATUS))
@@ -94,7 +98,7 @@ def main() -> int:
     listing = sub.add_parser("list")
     listing.add_argument("--limit", type=int, default=50)
     parser.add_argument("--apply", action="store_true")
-    for item in (create, version, attach, assess, archive, collect, review, accept, promote, mechanism):
+    for item in (create, version, attach, assess, archive, collect, review, reopen, accept, promote, mechanism):
         item.add_argument("--apply", action="store_true", default=argparse.SUPPRESS)
 
     args = parser.parse_args()
@@ -126,6 +130,8 @@ def main() -> int:
             result = candidates.add_mechanism(args.id, args.label, args.description)
         elif args.command == "review":
             result = candidates.review(args.candidate, args.status, actor=args.actor, rationale=args.rationale)
+        elif args.command == "reopen":
+            result = candidates.reopen(args.candidate, actor=args.actor)
         elif args.command == "accept":
             result = candidates.accept_candidate(
                 args.candidate, args.claim, relation=args.relation, actor=args.actor, rationale=args.rationale

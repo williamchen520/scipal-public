@@ -94,6 +94,11 @@ def build_hypotheses_blueprint() -> Blueprint:
                     actor=str(data.get("actor") or "local"),
                     rationale=str(data.get("rationale") or ""),
                 )
+            elif name == "reopen":
+                result = candidates.reopen(
+                    str(data.get("candidate_id") or ""),
+                    actor=str(data.get("actor") or "local"),
+                )
             elif name == "promote":
                 result = candidates.promote_candidate(
                     str(data.get("candidate_id") or ""),

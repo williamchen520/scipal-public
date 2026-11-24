@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "207aa3e3c78a975b445a9ca0029854dcc9015677e4ec93b6f8710ced869145a3"
+    "source_sha256": "31cca03804e085292b1523e30a56fbf201a454332087cb36ef126131628dd64f"
   },
   "bindings": [
     {
@@ -1570,7 +1570,7 @@
       "confidence": "exact",
       "file": "services\\hypothesis\\candidates.py",
       "kind": "dynamic_import",
-      "line": 148,
+      "line": 155,
       "name": "__import__",
       "source_module": "services.hypothesis.candidates",
       "target_module": "",
