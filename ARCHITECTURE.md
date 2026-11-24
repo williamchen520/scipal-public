@@ -160,6 +160,7 @@ scipal_core
   claims / reviews / audit
   hypotheses / hypothesis_versions / hypothesis_claims
   hypothesis_candidates / hypothesis_mechanisms / hypothesis_assessments
+  artifact_manifest / artifact_manifest_events
 
 scipal_rebuild
   papers / sections / paragraphs / sentences
