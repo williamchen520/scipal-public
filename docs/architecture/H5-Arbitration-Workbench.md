@@ -68,3 +68,21 @@ ticket lifecycle = claim_card_events event stream
 ticket does not write claim decision directly
 claim decision still goes through formal gate
 ```
+
+## Daily digest
+
+```powershell
+python scripts/arbitration_digest.py --format md
+python scripts/arbitration_digest.py --format json --out logs/h5_digest.json
+```
+
+- `--fail-on-overdue` exits 2 when any ticket is overdue.
+- H5 page has a matching `导出摘要` button.
+
+Scheduled task (per-user, daily):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/install_h5_digest_task.ps1 -Time 09:00
+```
+
+If Scheduled Task creation is unavailable, run `scripts/run_h5_digest.ps1` manually.

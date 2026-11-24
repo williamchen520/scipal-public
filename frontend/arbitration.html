@@ -73,6 +73,10 @@
       <h2>仲裁票据</h2>
       <p class="muted">先看两边证据，再做裁决。pending/reviewing 超过 24h 标红。</p>
       <div class="digest" id="digest"></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <span class="muted">今日待办摘要</span>
+        <button class="secondary small" onclick="exportDigest()">导出摘要</button>
+      </div>
       <div class="row filters" id="filters" style="margin-bottom:10px">
         <button class="secondary small active" data-filter="all">全部</button>
         <button class="secondary small" data-filter="pending">待处理</button>
@@ -196,6 +200,42 @@ function evidenceBlock(items, cls) {
       <div>${esc(item.quote || "（无引用）")}</div>
       <div class="muted" style="margin-top:4px">${esc(item.paper_id || "")} · ${esc(item.relation || "")}${item.rationale ? " · " + esc(item.rationale) : ""}</div>
     </div>`).join("");
+}
+
+function exportDigest() {
+  const now = new Date().toISOString();
+  const pending = allTickets.filter((t) => t.state === "pending");
+  const reviewing = allTickets.filter((t) => t.state === "reviewing");
+  const disputed = allTickets.filter((t) => t.state === "disputed");
+  const overdue = allTickets.filter((t) => t.overdue);
+  const lines = [
+    "# SciPal H5 Daily Digest",
+    "",
+    `generated_at: ${now}`,
+    `total: ${allTickets.length}`,
+    `pending: ${pending.length}`,
+    `reviewing: ${reviewing.length}`,
+    `disputed: ${disputed.length}`,
+    `overdue: ${overdue.length}`,
+    "",
+    "## Overdue",
+    "",
+    ...(overdue.length ? overdue.map((t) => `- ${t.claim_id} · ${ageText(t.age_hours)}`) : ["- none"]),
+    "",
+    "## Pending",
+    "",
+    ...(pending.length ? pending.map((t) => `- ${t.claim_id} · ${ageText(t.age_hours)}`) : ["- none"]),
+    "",
+  ];
+  const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "scipal-h5-digest.md";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 async function loadTickets() {
