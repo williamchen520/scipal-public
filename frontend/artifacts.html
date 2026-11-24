@@ -97,6 +97,9 @@
         <div class="status" id="publication-status">未检查</div>
         <pre id="citation" class="hidden"></pre>
 
+        <h3>来源链</h3>
+        <div class="status" id="source-chain">未检查</div>
+
         <h3>Payload</h3>
         <div class="row"><button class="secondary" onclick="previewPayload()">预览</button><a id="download-link" class="muted" href="#" download>下载</a></div>
         <pre id="payload-preview" class="hidden"></pre>
@@ -120,6 +123,7 @@
 const $ = (id) => document.getElementById(id);
 let all = [];
 let current = null;
+let currentPayload = null;
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -214,6 +218,8 @@ async function loadArtifact(id) {
     $("download-link").classList.toggle("hidden", !String(current.storage_ref || "").startsWith("artifact://"));
     $("payload-preview").classList.add("hidden");
     $("citation").classList.add("hidden");
+    currentPayload = null;
+    await loadSourceChain();
     await loadPublication();
   } catch (e) {
     $("detail").classList.add("hidden");
@@ -250,6 +256,28 @@ async function loadPublication() {
     $("citation").textContent = pub.citation;
     $("citation").classList.remove("hidden");
   }
+}
+
+async function loadSourceChain() {
+  const claims = current?.source_claim_ids || [];
+  const evidence = current?.source_evidence_ids || [];
+  let reviewId = null;
+  if (String(current?.storage_ref || "").startsWith("artifact://")) {
+    try {
+      const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`);
+      if (res.ok) {
+        const text = await res.text();
+        try { currentPayload = JSON.parse(text); } catch { currentPayload = null; }
+        if (currentPayload && currentPayload.source === "review") reviewId = currentPayload.review_id || null;
+      }
+    } catch { /* payload preview is optional */ }
+  }
+  const bits = [];
+  if (reviewId) bits.push(`review: <a href="/reviews.html?review=${encodeURIComponent(reviewId)}">${esc(reviewId)}</a>`);
+  if (claims.length) bits.push(`claims: ${claims.map((id) => `<a href="/claims.html">${esc(id)}</a>`).join(" · ")}`);
+  if (evidence.length) bits.push(`evidence: ${evidence.map(esc).join(" · ")}`);
+  $("source-chain").innerHTML = bits.length ? bits.join("<br>") : "无显式来源链";
+  $("source-chain").className = "status";
 }
 
 async function previewPayload() {
