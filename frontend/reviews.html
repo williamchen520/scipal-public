@@ -51,6 +51,8 @@
     .section-block .stack { margin-top:8px; }
     .evidence-card { padding:9px 11px; border-left:3px solid var(--blue); background:#0f1a2e; border-radius:6px; margin:8px 0; font-size:13px; line-height:1.55; }
     .evidence-card .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+    .cite { color:var(--gold); cursor:pointer; border-bottom:1px dotted var(--gold); }
+    .cite:hover { color:#fff; background:#713f12; }
     .hidden { display:none !important; }
     @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
   </style>
@@ -276,9 +278,32 @@ async function generateReview() {
   renderReview(state.result);
 }
 
+function renderMarkdownWithCitations(markdown, references) {
+  const escaped = esc(markdown);
+  const cited = new Set();
+  const html = escaped.replace(/\[(\d+)\]/g, (whole, number) => {
+    const index = Number(number) - 1;
+    if (index < 0 || index >= references.length) return whole;
+    cited.add(index);
+    return `<span class="cite" data-cite="${index}">[${number}]</span>`;
+  });
+  const coverage = references.length ? `${cited.size}/${references.length}` : "0/0";
+  $("markdown").dataset.coverage = coverage;
+  $("markdown").title = `citation coverage ${coverage}`;
+  setTimeout(() => {
+    document.querySelectorAll("[data-cite]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const row = document.querySelector(`[data-ref-row="${el.dataset.cite}"]`);
+        if (row) row.scrollIntoView({behavior: "smooth", block: "center"});
+      });
+    });
+  }, 0);
+  return html;
+}
+
 function renderReview(result) {
   $("review-panel").classList.remove("hidden");
-  $("markdown").textContent = result.markdown || "";
+  $("markdown").innerHTML = renderMarkdownWithCitations(result.markdown || "", result.references || []);
   const refs = result.references || [];
   state.refs = refs;
   $("verify-refs-btn").disabled = !refs.length;
@@ -287,7 +312,8 @@ function renderReview(result) {
     ? refs.map((ref, index) => `<tr><td>${index + 1}</td><td>${esc(ref.title || ref.paper_id || "")}</td><td>${esc(ref.year || "")}</td><td>${esc(ref.doi || "")}</td><td data-ref-check="${index}">未核验</td></tr>`).join("")
     : '<tr><td colspan="5" class="muted">无参考文献</td></tr>';
   const stats = result.stats || {};
-  setStatus(`综述完成：${stats.total_citations ?? refs.length} 条引用`, "done");
+  const coverage = $("markdown").dataset.coverage || "0/0";
+  setStatus(`综述完成：${stats.total_citations ?? refs.length} 条引用 · coverage ${coverage}`, "done");
   renderEvidence(result);
 }
 

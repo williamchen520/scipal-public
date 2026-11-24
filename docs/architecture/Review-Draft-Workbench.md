@@ -68,3 +68,16 @@ Appendix: Evidence trace
 
 It uses the same ReviewStore data as the sentence panel. If the store entry has
 expired, the export refuses instead of producing a partial appendix.
+
+## Citation coverage
+
+The markdown view escapes text, then highlights `[n]` citations whose `n`
+resolves to a reference row:
+
+```text
+[n] -> scroll to reference n
+coverage = cited / references
+```
+
+Unresolved citation numbers are left as plain text and are not counted as
+covered.
