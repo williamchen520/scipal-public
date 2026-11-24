@@ -25,6 +25,10 @@
     button.danger { background:#7f1d1d; color:#fecaca; }
     button:disabled { opacity:.5; cursor:wait; }
     .list { display:flex; flex-direction:column; gap:8px; }
+    .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:12px 0; }
+    .metric { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#0f1a2e; }
+    .metric strong { display:block; font-size:22px; color:var(--gold); }
+    @media (max-width:900px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .item { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#0f1a2e; cursor:pointer; }
     .item:hover { border-color:var(--blue); }
     .item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
@@ -80,7 +84,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, assetsError: null };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, assetsError: null };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -140,6 +144,14 @@ async function openProject(projectId) {
   state.experiments = (await api(`/api/projects/${encodeURIComponent(projectId)}/experiments`)).experiments || [];
   state.workspaceMembers = (await api(`/api/workspaces/${encodeURIComponent(state.project.workspace_id)}/members`)).members || [];
   state.experiment = null;
+  state.runTotal = 0;
+  try {
+    const counts = await Promise.all(state.experiments.slice(0, 20).map(async (e) => {
+      const body = await api(`/api/experiments/${encodeURIComponent(e.experiment_id)}/runs`);
+      return (body.runs || []).length;
+    }));
+    state.runTotal = counts.reduce((a, b) => a + b, 0);
+  } catch (error) { state.runTotal = 0; }
   await loadWorkspaceAssets(state.project.project_id);
   renderProject();
 }
@@ -151,6 +163,13 @@ function renderProject() {
     <div class="row wrap" style="justify-content:space-between">
       <div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.description || "无描述")} · <span class="pill">${esc(p.status)}</span></p></div>
       <button class="secondary" id="refresh-project">刷新</button>
+    </div>
+    <div class="metrics">
+      <div class="metric"><strong>${state.experiments.length}</strong><span class="muted">experiments</span></div>
+      <div class="metric"><strong>${state.runTotal}</strong><span class="muted">runs</span></div>
+      <div class="metric"><strong>${state.links.claims.length}</strong><span class="muted">claims</span></div>
+      <div class="metric"><strong>${state.links.reviews.length}</strong><span class="muted">reviews</span></div>
+      <div class="metric"><strong>${state.links.artifacts.length}</strong><span class="muted">artifacts</span></div>
     </div>
     <h3 style="margin-top:18px">成员</h3>
     <table><thead><tr><th>用户</th><th>项目角色</th></tr></thead><tbody>
