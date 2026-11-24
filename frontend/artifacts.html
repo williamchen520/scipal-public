@@ -60,6 +60,19 @@
         <select id="scope-filter"><option value="all">全部 scope</option><option>working</option><option>formal</option></select>
         <select id="class-filter"><option value="all">全部 class</option><option>claim</option><option>assessment</option><option>code</option><option>dataset</option><option>other</option></select>
       </div>
+      <details style="margin:8px 0">
+        <summary class="muted" style="cursor:pointer">新建 artifact</summary>
+        <div class="stack" style="margin-top:8px">
+          <div class="row">
+            <select id="new-class"><option>other</option><option>claim</option><option>assessment</option><option>code</option><option>dataset</option></select>
+            <select id="new-mode"><option>classified</option><option>private</option><option>ephemeral</option></select>
+            <select id="new-scope"><option>working</option><option>formal</option></select>
+          </div>
+          <input id="new-claims" placeholder="source claim ids, comma separated">
+          <textarea id="new-content" placeholder="artifact content (JSON / text)" style="min-height:100px"></textarea>
+          <button class="secondary" onclick="createArtifact()">创建 artifact</button>
+        </div>
+      </details>
       <div class="stack" id="artifacts"><p class="muted">加载中…</p></div>
     </section>
 
@@ -143,6 +156,30 @@ function render() {
       <div class="meta">${pill(a.scope)} ${pill(a.state)} ${pill(a.storage_mode)}</div>
     </div>`).join("") : '<p class="muted">没有匹配的 artifact。</p>';
   $("count-pill").textContent = `${rows.length}/${all.length}`;
+}
+
+async function createArtifact() {
+  const content = $("new-content").value;
+  if (!content.trim()) { showActionError(new Error("content is required")); return; }
+  try {
+    const body = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        artifact_class: $("new-class").value,
+        storage_mode: $("new-mode").value,
+        scope: $("new-scope").value,
+        source_claim_ids: $("new-claims").value.split(",").map((x) => x.trim()).filter(Boolean),
+        content,
+        media_type: "application/json",
+        owner_id: "human",
+      }),
+    });
+    $("new-content").value = "";
+    $("action-status").textContent = `created ${body.artifact.artifact_id}`;
+    $("action-status").className = "status ok";
+    await loadArtifacts();
+    await loadArtifact(body.artifact.artifact_id);
+  } catch (e) { showActionError(e); }
 }
 
 async function loadArtifacts() {

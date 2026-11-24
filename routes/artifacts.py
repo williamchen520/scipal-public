@@ -3,10 +3,12 @@ from __future__ import annotations
 
 from flask import Blueprint, Response, jsonify, request
 
-from services.artifacts.manifest import get_manifest, list_manifests, promote, set_scope
+from services.artifacts.manifest import (
+    content_hash, create_manifest, get_manifest, list_manifests, promote, set_scope, set_storage_ref,
+)
 from services.artifacts.publication import publication_record
 from services.security.human_action import require_human_action
-from services.artifacts.store import get as get_payload
+from services.artifacts.store import get as get_payload, put as put_payload
 
 
 def _error(message: str, code: int = 400):
@@ -26,6 +28,38 @@ def build_artifacts_blueprint() -> Blueprint:
                 limit=request.args.get("limit", 100, type=int),
             ),
         })
+
+    @bp.post("")
+    def create_artifact():
+        require_human_action()
+        data = request.get_json(silent=True) or {}
+        content = str(data.get("content") or "")
+        if not content.strip():
+            return _error("content is required")
+        artifact_class = str(data.get("artifact_class") or "other")
+        storage_mode = str(data.get("storage_mode") or "classified")
+        scope = str(data.get("scope") or "working")
+        media_type = str(data.get("media_type") or "application/json")
+        claims = data.get("source_claim_ids") or []
+        if not isinstance(claims, list):
+            return _error("source_claim_ids must be a list")
+        try:
+            manifest = create_manifest(
+                artifact_class=artifact_class,
+                content_hash=content_hash(content),
+                storage_mode=storage_mode,
+                state="draft",
+                scope=scope,
+                source_claim_ids=[str(item) for item in claims],
+                owner_id=str(data.get("owner_id") or "human"),
+            )
+            put_payload(manifest["artifact_id"], content, media_type)
+            manifest = set_storage_ref(
+                manifest["artifact_id"], f"artifact://{manifest['artifact_id']}"
+            )
+        except Exception as exc:  # noqa: BLE001
+            return _error(str(exc), 400)
+        return jsonify({"ok": True, "artifact": manifest}), 201
 
     @bp.get("/<artifact_id>")
     def get_artifact(artifact_id: str):

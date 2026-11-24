@@ -127,7 +127,7 @@ Browser / DSH / MCP
 Route count:
 
 ```text
-28 blueprints / 339 route+method
+29 blueprints / 340 route+method
 ```
 
 Hypothesis workbench (single-user, personal assessment):
