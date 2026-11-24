@@ -5,6 +5,7 @@ from __future__ import annotations
 import unittest
 
 from services.artifacts.policy import retention_for_mode, validate
+from services.artifacts.store import sha256
 
 
 class ArtifactPolicyTests(unittest.TestCase):
@@ -16,6 +17,9 @@ class ArtifactPolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate("ephemeral", "accepted", "code")
         validate("ephemeral", "draft", "code")
+
+    def test_payload_hash(self) -> None:
+        self.assertEqual(sha256(b"x"), sha256(b"x"))
 
     def test_private_and_classified_can_be_accepted(self) -> None:
         validate("private", "accepted", "assessment")

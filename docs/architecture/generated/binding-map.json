@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "302b5339ecd465025efce813a24c4f310d3c937ed982b37901423bc98aed6cc0"
+    "source_sha256": "3cab56e5ec36386ed5f863fae50343538cfede3f2ec8c2eb659b66c9fe9c1748"
   },
   "bindings": [
     {
@@ -2563,6 +2563,26 @@
       "line": 40,
       "name": "SCIPAL_RAG_WORKER_TOKEN",
       "source_module": "routes.rag_control",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\artifacts\\store.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_ARTIFACTS_DSN",
+      "source_module": "services.artifacts.store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\artifacts\\store.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_ARTIFACTS_READER_DSN",
+      "source_module": "services.artifacts.store",
       "target_module": "",
       "target_symbol": ""
     },
@@ -5683,12 +5703,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 567,
+    "bindings": 569,
     "by_kind": {
       "decorator": 101,
       "dynamic_getattr": 51,
       "dynamic_import": 4,
-      "env": 390,
+      "env": 392,
       "registry": 21
     },
     "unresolved_dynamic": 9,

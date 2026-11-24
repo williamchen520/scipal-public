@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from services.artifacts.manifest import content_hash, create_manifest, get_manifest, list_manifests, promote
+from services.artifacts.manifest import content_hash, create_manifest, get_manifest, list_manifests, promote, set_storage_ref
+from services.artifacts.store import get as get_payload
+from services.artifacts.store import put as put_payload
 
 
 def main() -> int:
@@ -31,6 +33,8 @@ def main() -> int:
     create.add_argument("--environment-hash", default="")
     create.add_argument("--test-status", default="")
     create.add_argument("--license", default="")
+    create.add_argument("--store", action="store_true")
+    create.add_argument("--media-type", default="application/octet-stream")
     show = sub.add_parser("show")
     show.add_argument("--id", required=True)
     listing = sub.add_parser("list")
@@ -40,6 +44,9 @@ def main() -> int:
     promote_p = sub.add_parser("promote")
     promote_p.add_argument("--id", required=True)
     promote_p.add_argument("--mode", default="classified", choices=["private", "classified"])
+    fetch = sub.add_parser("fetch")
+    fetch.add_argument("--id", required=True)
+    fetch.add_argument("--out", default="")
     parser.add_argument("--apply", action="store_true")
     for item in (create, promote_p):
         item.add_argument("--apply", action="store_true", default=argparse.SUPPRESS)
@@ -47,6 +54,17 @@ def main() -> int:
 
     if args.command == "show":
         print(json.dumps(get_manifest(args.id), ensure_ascii=False, indent=2, default=str))
+        return 0
+    if args.command == "fetch":
+        payload = get_payload(args.id)
+        if not payload:
+            print(json.dumps({"ok": False, "error": "payload not found"}, ensure_ascii=False))
+            return 1
+        if args.out:
+            Path(args.out).write_bytes(payload["content"])
+            print(json.dumps({k: v for k, v in payload.items() if k != "content"}, ensure_ascii=False, indent=2, default=str))
+        else:
+            print(payload["content"].decode("utf-8", errors="replace"))
         return 0
     if args.command == "list":
         print(json.dumps(list_manifests(owner_id=args.owner, state=args.state, limit=args.limit), ensure_ascii=False, indent=2, default=str))
@@ -70,6 +88,10 @@ def main() -> int:
             test_status=args.test_status or None,
             license=args.license or None,
         )
+        if args.store:
+            stored = put_payload(result["artifact_id"], payload, args.media_type)
+            result = set_storage_ref(result["artifact_id"], f"artifact://{result['artifact_id']}")
+            result["payload"] = stored
     else:
         result = promote(args.id, storage_mode=args.mode)
     print(json.dumps(result, ensure_ascii=False, indent=2, default=str))

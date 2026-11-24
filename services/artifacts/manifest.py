@@ -82,6 +82,19 @@ def list_manifests(*, owner_id: str = "", state: str = "", limit: int = 100) -> 
         return [dict(row) for row in pg.execute(sql, args).fetchall()]
 
 
+def set_storage_ref(artifact_id: str, storage_ref: str) -> dict[str, Any]:
+    with core_connection() as pg:
+        row = pg.execute(
+            "UPDATE artifact_manifest SET storage_ref=%s,updated_at=now() "
+            "WHERE artifact_id=%s RETURNING *",
+            (storage_ref, artifact_id),
+        ).fetchone()
+        if not row:
+            raise ValueError("artifact not found")
+        pg.commit()
+    return dict(row)
+
+
 def promote(artifact_id: str, *, storage_mode: str, actor: str = "local") -> dict[str, Any]:
     """Promote a draft to accepted, optionally changing its mode first."""
     validate(storage_mode, "accepted", "code")
