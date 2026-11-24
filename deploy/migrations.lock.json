@@ -346,6 +346,11 @@
       "version": "068_hypothesis_version_binding",
       "file": "deploy/sql/068_hypothesis_version_binding.sql",
       "sha256": "478598cda4d13769f3240dc6cf1462844033f1f0a40311dfb66661e608f6d921"
+    },
+    {
+      "version": "069_working_formal_scope",
+      "file": "deploy/sql/069_working_formal_scope.sql",
+      "sha256": "b83061d8fe167c8e927d078dc69a2859c971bf2b01df399d0edf2d526a0cbfeb"
     }
   ]
 }

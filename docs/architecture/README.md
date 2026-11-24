@@ -4,6 +4,7 @@
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
+| Working / formal scope | working 禁止 accepted / formal gate | [Working-Formal-Scope.md](Working-Formal-Scope.md) |
 | Hypothesis 版本策略 | versions / based_on_version / content_hash | [Hypothesis-Versioning.md](Hypothesis-Versioning.md) |
 | Guard 词表与政策 | 来源 / 版本 / 分层 / 审批 | [Guard-Policy.md](Guard-Policy.md) |
 | HITL 架构 v1 | 判断权 / 状态迁移 / 双回路 / scheduler 边界 | [HITL-Architecture-v1.md](HITL-Architecture-v1.md) |

@@ -46,6 +46,11 @@ def artifact_get(artifact_id: str) -> str:
     return _call("GET", f"/api/artifacts/{_path_segment(artifact_id)}")
 
 
+@mcp.tool(description="Set artifact scope to working or formal (explicit declaration).")
+def artifact_set_scope(artifact_id: str, scope: str, actor: str = "human") -> str:
+    return _call("POST", f"/api/artifacts/{_path_segment(artifact_id)}/scope", {"scope": scope, "actor": actor})
+
+
 @mcp.tool(description="Promote a draft artifact, optionally linking source claim IDs.")
 def artifact_promote(artifact_id: str, storage_mode: str = "classified", source_claim_ids: str = "", actor: str = "human") -> str:
     import json

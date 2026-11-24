@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from services.artifacts.policy import retention_for_mode, validate
+from services.artifacts.policy import retention_for_mode, validate, validate_scope
 from services.artifacts.store import sha256
 
 
@@ -17,6 +17,12 @@ class ArtifactPolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate("ephemeral", "accepted", "code")
         validate("ephemeral", "draft", "code")
+
+    def test_scope_values(self) -> None:
+        validate_scope("working")
+        validate_scope("formal")
+        with self.assertRaises(ValueError):
+            validate_scope("public")
 
     def test_payload_hash(self) -> None:
         self.assertEqual(sha256(b"x"), sha256(b"x"))

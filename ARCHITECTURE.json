@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 28,
-    "routes": 196,
-    "get_routes": 116,
+    "routes": 199,
+    "get_routes": 117,
     "groups": [
       {
         "name": "core/system",
@@ -337,7 +337,8 @@
         "routes": [
           "/api/claims",
           "/api/claims/<id>",
-          "/api/claims/<id>/events"
+          "/api/claims/<id>/events",
+          "/api/claims/<claim_id>/formal-gate"
         ]
       },
       {
@@ -397,7 +398,9 @@
           "/api/artifacts",
           "/api/artifacts/<artifact_id>",
           "/api/artifacts/<artifact_id>/payload",
-          "/api/artifacts/<artifact_id>/promote"
+          "/api/artifacts/<artifact_id>/promote",
+          "/api/claims/<claim_id>/scope",
+          "/api/artifacts/<artifact_id>/scope"
         ]
       }
     ],
@@ -3357,6 +3360,39 @@
           "POST"
         ],
         "endpoint": "artifacts.promote_artifact",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/claims/<claim_id>/scope",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "claims.set_scope",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/claims/<claim_id>/formal-gate",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "claims.formal_gate",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/scope",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.set_artifact_scope",
         "status": "implemented",
         "parameters": [
           "artifact_id"

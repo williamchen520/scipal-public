@@ -204,6 +204,36 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             except Exception:
                 pass
 
+    @bp.post("/<claim_id>/scope")
+    def set_scope(claim_id: str):
+        if not _pg_read():
+            return jsonify({"error": "scope requires PostgreSQL claim backend"}), 409
+        data = request.get_json(silent=True) or {}
+        from services.claims import service as claims_service
+
+        try:
+            return jsonify(
+                claims_service.set_scope(
+                    claim_id,
+                    str(data.get("scope") or ""),
+                    actor=str(data.get("actor") or "human"),
+                    note=str(data.get("note") or ""),
+                )
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @bp.get("/<claim_id>/formal-gate")
+    def formal_gate(claim_id: str):
+        if not _pg_read():
+            return jsonify({"error": "formal gate requires PostgreSQL claim backend"}), 409
+        from services.claims.service import formal_gate as check
+
+        try:
+            return jsonify(check(claim_id))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 404
+
     @bp.post("/<claim_id>/note")
     def note(claim_id: str):
         data = request.get_json(silent=True) or {}

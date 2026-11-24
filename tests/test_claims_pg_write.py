@@ -22,8 +22,9 @@ class ClaimsPGWriteTests(unittest.TestCase):
         self.assertEqual(result["claim_id"], "c1")
         write.assert_called_once()
 
-    def test_decide(self):
-        with mock.patch.object(pg_write.pg_read, "get_claim", return_value={"claim_id": "c1"}):
+    def test_decide_requires_formal(self):
+        card = {"claim_id": "c1", "claim_text": "x", "scope": "formal", "evidence": [{"relation": "supports"}]}
+        with mock.patch.object(pg_write.pg_read, "get_claim", return_value=card):
             with mock.patch.object(pg_write.pg_writes, "update_claim") as write:
                 pg_write.decide("c1", "accept")
         write.assert_called_once()

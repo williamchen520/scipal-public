@@ -11,6 +11,7 @@
 - Sandbox provenance: proposal/image/artifact hashes plus code source metadata.
 - Guard vocabulary manifest with source hashes, tiers, and explicit approval status.
 - H1 version binding: candidate/claim `based_on_version` with append-only version history.
+- Working/formal scope with formal gate; working claims/artifacts cannot be accepted.
 
 
 All notable user-facing changes are recorded here. Internal-only refactors may
