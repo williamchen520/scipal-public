@@ -700,6 +700,7 @@ CodeRAG：
 | [Artifact output storage](docs/architecture/Artifact-Output-Storage.md) | manifest / ephemeral / private / classified |
 | [HITL architecture v1](docs/architecture/HITL-Architecture-v1.md) | 判断权 / 状态迁移 / HITL 双回路 |
 | [Guard policy](docs/architecture/Guard-Policy.md) | 词表来源 / 版本 / 分层 / 审批状态 |
+| [Hypothesis versioning](docs/architecture/Hypothesis-Versioning.md) | append-only versions / based_on_version |
 | [Artifact payload store](docs/ops/artifact-store.md) | 独立 scipal_artifacts 库 / DSN / smoke |
 | `scipal-artifact` MCP | 只读 artifact manifest 查询 |
 | [Schema parity guard](docs/ops/schema-parity.md) | public / tenant claims schema 漂移检查 |

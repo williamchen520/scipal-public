@@ -191,12 +191,13 @@ def collect(
         result = retriever.to_evidence_json(query_text, top_paragraphs=max(1, min(limit, 20)))
         with core_connection() as pg:
             statement_row = pg.execute(
-                "SELECT v.statement FROM hypotheses h JOIN hypothesis_versions v "
+                "SELECT v.statement,v.version AS based_on_version FROM hypotheses h JOIN hypothesis_versions v "
                 "ON v.hypothesis_id=h.hypothesis_id AND v.version=h.current_version "
                 "WHERE h.hypothesis_id=%s",
                 (hypothesis_id,),
             ).fetchone()
         statement = str(statement_row["statement"]) if statement_row else ""
+        based_on_version = int(statement_row["based_on_version"]) if statement_row else None
         rows = extract_candidates(
             result, query=query_text, statement=statement, min_overlap=2, max_per_paper=2
         )[: max(1, min(limit, 50))]
@@ -204,13 +205,15 @@ def collect(
             for row in rows:
                 pg.execute(
                     "INSERT INTO hypothesis_candidates "
-                    "(candidate_id,hypothesis_id,query_id,paper_id,sentence_id,relation_proposed,source,mechanism_id) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "(candidate_id,hypothesis_id,query_id,paper_id,sentence_id,relation_proposed,source,mechanism_id,based_on_version) "
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) "
                     "ON CONFLICT (hypothesis_id,paper_id,sentence_id) DO UPDATE SET "
                     "mechanism_id=COALESCE(EXCLUDED.mechanism_id,hypothesis_candidates.mechanism_id), "
                     "relation_proposed=CASE WHEN hypothesis_candidates.status='proposed' "
-                    "THEN EXCLUDED.relation_proposed ELSE hypothesis_candidates.relation_proposed END",
-                    (_id("hcand_"), hypothesis_id, query["query_id"], row["paper_id"], row["sentence_id"], row["relation_proposed"], row["source"], mechanism_id or None),
+                    "THEN EXCLUDED.relation_proposed ELSE hypothesis_candidates.relation_proposed END, "
+                    "based_on_version=CASE WHEN hypothesis_candidates.status='proposed' "
+                    "THEN EXCLUDED.based_on_version ELSE hypothesis_candidates.based_on_version END",
+                    (_id("hcand_"), hypothesis_id, query["query_id"], row["paper_id"], row["sentence_id"], row["relation_proposed"], row["source"], mechanism_id or None, based_on_version),
                 )
             pg.execute(
                 "UPDATE hypothesis_search_runs SET status='completed',result_count=%s,finished_at=now() WHERE run_id=%s",
@@ -247,10 +250,11 @@ def accept_candidate(
         if chosen not in {"supports", "opposes", "neutral"}:
             raise ValueError("invalid relation")
         pg.execute(
-            "INSERT INTO hypothesis_claims (hypothesis_id,claim_id,relation,added_by,note) "
-            "VALUES (%s,%s,%s,%s,%s) "
-            "ON CONFLICT (hypothesis_id,claim_id) DO UPDATE SET relation=EXCLUDED.relation, note=EXCLUDED.note",
-            (candidate["hypothesis_id"], claim_id, chosen, actor, rationale),
+            "INSERT INTO hypothesis_claims (hypothesis_id,claim_id,relation,added_by,note,based_on_version) "
+            "VALUES (%s,%s,%s,%s,%s,%s) "
+            "ON CONFLICT (hypothesis_id,claim_id) DO UPDATE SET relation=EXCLUDED.relation, "
+            "note=EXCLUDED.note, based_on_version=EXCLUDED.based_on_version",
+            (candidate["hypothesis_id"], claim_id, chosen, actor, rationale, candidate.get("based_on_version")),
         )
         pg.execute(
             "UPDATE hypothesis_candidates SET status='accepted',reviewed_by=%s,reviewed_at=now(),rationale=%s "
@@ -323,10 +327,11 @@ def promote_candidate(
             (event_id, claim_id, f"candidate_promoted:{relation}", actor, candidate_id, now),
         )
         pg.execute(
-            "INSERT INTO hypothesis_claims (hypothesis_id,claim_id,relation,added_by,note) "
-            "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (hypothesis_id,claim_id) "
-            "DO UPDATE SET relation=EXCLUDED.relation, note=EXCLUDED.note",
-            (candidate["hypothesis_id"], claim_id, relation, actor, rationale),
+            "INSERT INTO hypothesis_claims (hypothesis_id,claim_id,relation,added_by,note,based_on_version) "
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (hypothesis_id,claim_id) "
+            "DO UPDATE SET relation=EXCLUDED.relation, note=EXCLUDED.note, "
+            "based_on_version=EXCLUDED.based_on_version",
+            (candidate["hypothesis_id"], claim_id, relation, actor, rationale, candidate.get("based_on_version")),
         )
         pg.execute(
             "UPDATE hypothesis_candidates SET status='accepted',reviewed_by=%s,reviewed_at=now(),rationale=%s "
