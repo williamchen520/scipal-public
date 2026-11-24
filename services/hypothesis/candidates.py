@@ -379,13 +379,26 @@ def coverage(hypothesis_id: str) -> dict[str, Any]:
 
 def list_candidates(hypothesis_id: str, status: str = "") -> list[dict[str, Any]]:
     with core_connection() as pg:
+        version_row = pg.execute(
+            "SELECT current_version FROM hypotheses WHERE hypothesis_id=%s",
+            (hypothesis_id,),
+        ).fetchone()
+        current_version = int(version_row["current_version"]) if version_row else None
         sql = "SELECT * FROM hypothesis_candidates WHERE hypothesis_id=%s"
         args: list[Any] = [hypothesis_id]
         if status:
             sql += " AND status=%s"
             args.append(status)
         sql += " ORDER BY created_at DESC LIMIT 200"
-        return [dict(row) for row in pg.execute(sql, args).fetchall()]
+        rows = [dict(row) for row in pg.execute(sql, args).fetchall()]
+    for row in rows:
+        based_on = row.get("based_on_version")
+        row["stale"] = (
+            current_version is not None
+            and based_on is not None
+            and int(based_on) < current_version
+        )
+    return rows
 
 
 def review(candidate_id: str, status: str, *, actor: str = "local", rationale: str = "") -> dict[str, Any]:

@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "ARCHITECTURE.json"
+      - "README.md"
+      - "README.zh-CN.md"
       - "ARCH_CONTRACT.json"
       - "scripts/guard.py"
       - "api_server.py"
@@ -36,6 +38,14 @@ jobs:
     runs-on: [self-hosted, Windows]
     steps:
       - uses: actions/checkout@v4
+      - name: Install git hooks
+        run: python scripts/install_hooks.py
+      - name: Verify git hooks path
+        run: python scripts/install_hooks.py --check
+      - name: Enumerate active rules
+        run: python scripts/rules_view.py
+      - name: Check README image parity
+        run: python scripts/check_readme_parity.py
       - name: Validate ARCHITECTURE.json against Flask routes
         run: python scripts/validate_arch.py
       - name: Check generated route manifest

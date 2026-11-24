@@ -348,7 +348,6 @@ def build_artifacts(root: Path) -> tuple[dict[str, str], list[str]]:
         "_generated": header,
         "schema_version": spec.get("schema_version"),
         "name": spec.get("name"),
-        "source_commit": spec.get("source_commit"),
         "spec_approval": {
             "approved_by": approval.get("approved_by"),
             "approved_on": approval.get("approved_on"),

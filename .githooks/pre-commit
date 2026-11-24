@@ -13,6 +13,8 @@ if [ -n "$new_services" ] && command -v python >/dev/null 2>&1; then
     }
 fi
 
+# route-unique-owner is enforced by arch-guard CI. The pre-commit scan cannot
+# import plugin routes, so it would report false duplicates for this checkout.
 if command -v python >/dev/null 2>&1; then
     python scripts/guard.py --staged --skip-rule route-unique-owner || {
         echo "pre-commit: architecture coupling rule violated; refusing commit." >&2
