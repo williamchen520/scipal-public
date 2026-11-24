@@ -25,6 +25,7 @@
     button.danger { background:#7f1d1d; color:#fecaca; }
     button:disabled { opacity:.5; cursor:wait; }
     .list { display:flex; flex-direction:column; gap:8px; }
+    #activity-filters button.active { outline:2px solid var(--gold); }
     .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:12px 0; }
     .metric { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#0f1a2e; }
     .metric strong { display:block; font-size:22px; color:var(--gold); }
@@ -84,7 +85,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, assetsError: null };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, assetsError: null, activityFilter: "all" };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -172,6 +173,13 @@ function renderProject() {
       <div class="metric"><strong>${state.links.artifacts.length}</strong><span class="muted">artifacts</span></div>
     </div>
     <h3 style="margin-top:18px">最近活动</h3>
+    <div class="row" id="activity-filters" style="margin-bottom:8px">
+      <button class="secondary small active" data-activity="all">全部</button>
+      <button class="secondary small" data-activity="claim">claim</button>
+      <button class="secondary small" data-activity="review">review</button>
+      <button class="secondary small" data-activity="artifact">artifact</button>
+      <button class="secondary small" data-activity="experiment">experiment</button>
+    </div>
     <div class="list" id="recent-activity"><p class="muted">加载中…</p></div>
     <h3 style="margin-top:18px">成员</h3>
     <table><thead><tr><th>用户</th><th>项目角色</th></tr></thead><tbody>
@@ -220,19 +228,27 @@ function renderProject() {
   document.querySelectorAll("[data-experiment]").forEach((el) => {
     el.addEventListener("click", () => openExperiment(el.dataset.experiment).catch(showError));
   });
+  document.querySelectorAll("[data-activity]").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.activityFilter = el.dataset.activity;
+      document.querySelectorAll("[data-activity]").forEach((b) => b.classList.toggle("active", b === el));
+      renderRecentActivity();
+    });
+  });
   renderRecentActivity();
 }
 
 function renderRecentActivity() {
   const items = [];
-  for (const c of state.links.claims || []) items.push({at: c.linked_at, label: `claim ${c.claim_id}`, href: "/claims.html"});
-  for (const r of state.links.reviews || []) items.push({at: r.linked_at, label: `review ${r.review_id || r.topic}`, href: "/reviews.html"});
-  for (const a of state.links.artifacts || []) items.push({at: a.linked_at, label: `artifact ${a.artifact_id}`, href: `/artifacts.html?artifact=${encodeURIComponent(a.artifact_id)}`});
-  for (const e of state.experiments || []) items.push({at: e.updated_at || e.created_at, label: `experiment ${e.title}`, href: "#"});
+  for (const c of state.links.claims || []) items.push({kind: "claim", at: c.linked_at, label: `claim ${c.claim_id}`, href: "/claims.html"});
+  for (const r of state.links.reviews || []) items.push({kind: "review", at: r.linked_at, label: `review ${r.review_id || r.topic}`, href: "/reviews.html"});
+  for (const a of state.links.artifacts || []) items.push({kind: "artifact", at: a.linked_at, label: `artifact ${a.artifact_id}`, href: `/artifacts.html?artifact=${encodeURIComponent(a.artifact_id)}`});
+  for (const e of state.experiments || []) items.push({kind: "experiment", at: e.updated_at || e.created_at, label: `experiment ${e.title}`, href: "#"});
   items.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
-  $("recent-activity").innerHTML = items.length
-    ? items.slice(0, 8).map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")
-    : '<p class="muted">还没有活动。</p>';
+  const filtered = state.activityFilter === "all" ? items : items.filter((x) => x.kind === state.activityFilter);
+  $("recent-activity").innerHTML = filtered.length
+    ? filtered.slice(0, 8).map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")
+    : '<p class="muted">该类型没有活动。</p>';
 }
 
 async function linkAsset() {
