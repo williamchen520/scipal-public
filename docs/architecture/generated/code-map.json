@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "cb4dd5b11540c53186ee3992d4f9454d0c1dd2d488fc13f7bcd8536c17e93061"
+    "source_sha256": "60491c36ac925d9a3158a49c9ac28e8cb661a02cd093b98d40e12043e67b9c79"
   },
   "api": {
     "blueprints": 29,
-    "endpoints": 328,
+    "endpoints": 331,
     "groups": [
       {
         "name": "core/system",
@@ -160,7 +160,7 @@
         ]
       }
     ],
-    "routes": 204
+    "routes": 207
   },
   "layer_edges": [
     [

@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 29,
-    "routes": 204,
-    "get_routes": 120,
+    "routes": 207,
+    "get_routes": 121,
     "groups": [
       {
         "name": "core/system",
@@ -3458,6 +3458,41 @@
         "endpoint": "artifacts.create_artifact",
         "status": "implemented",
         "parameters": []
+      },
+      {
+        "rule": "/api/projects/<project_id>/links",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "projects.project_links",
+        "status": "implemented",
+        "parameters": [
+          "project_id"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/links",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "projects.project_link_create",
+        "status": "implemented",
+        "parameters": [
+          "project_id"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/links/<kind>/<target_id>",
+        "methods": [
+          "DELETE"
+        ],
+        "endpoint": "projects.project_link_delete",
+        "status": "implemented",
+        "parameters": [
+          "project_id",
+          "kind",
+          "target_id"
+        ]
       }
     ]
   },

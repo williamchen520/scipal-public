@@ -52,7 +52,7 @@
     <button id="new-workspace" class="secondary small" type="button">+ 工作区</button>
     <span class="pill" id="who"></span>
   </div>
-  <div class="row"><a href="/">首页</a><a href="/reviews.html">综述</a><a href="/watch.html">文献监控</a><a href="/login.html">切换账号</a></div>
+  <div class="row"><input id="human-action" type="password" placeholder="Human action token" autocomplete="off"><a href="/">首页</a><a href="/reviews.html">综述</a><a href="/watch.html">文献监控</a><a href="/login.html">切换账号</a></div>
 </header>
 
 <main>
@@ -80,16 +80,23 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], assetsError: null };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, assetsError: null };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
+function humanToken() {
+  return ($("human-action")?.value || sessionStorage.getItem("scipal-human-token") || "").trim();
+}
+$("human-action")?.addEventListener("change", () => sessionStorage.setItem("scipal-human-token", humanToken()));
+
 async function api(path, options = {}) {
+  const headers = options.body ? { "Content-Type": "application/json" } : {};
+  if (options.method && options.method !== "GET") headers["X-SCIPAL-Human-Action"] = humanToken();
   const response = await fetch(path, {
     credentials: "same-origin",
-    headers: options.body ? { "Content-Type": "application/json" } : {},
+    headers,
     ...options,
   });
   if (response.status === 401) {
@@ -117,29 +124,23 @@ async function loadProjects() {
     : '<p class="muted">还没有项目。</p>';
 }
 
-async function loadWorkspaceAssets(workspaceId) {
-  state.claims = []; state.reviews = []; state.artifacts = [];
+async function loadWorkspaceAssets(projectId) {
+  state.assetsError = null;
   try {
-    const claims = await api("/api/claims");
-    state.claims = (claims.claims || []).filter((x) => !x.workspace_id || x.workspace_id === workspaceId);
-  } catch (error) { state.assetsError = error.message; }
-  try {
-    const reviews = await api("/api/reviews?limit=20");
-    state.reviews = (reviews.data?.reviews || []).filter((x) => !x.workspace_id || x.workspace_id === workspaceId);
-  } catch (error) { state.assetsError = error.message; }
-  try {
-    const artifacts = await api("/api/artifacts?limit=20");
-    state.artifacts = (artifacts.artifacts || []).filter((x) => !x.workspace_id || x.workspace_id === workspaceId);
-  } catch (error) { state.assetsError = error.message; }
+    const body = await api(`/api/projects/${encodeURIComponent(projectId)}/links`);
+    state.links = body.links || {claims: [], reviews: [], artifacts: []};
+  } catch (error) {
+    state.assetsError = error.message;
+    state.links = {claims: [], reviews: [], artifacts: []};
+  }
 }
-
 async function openProject(projectId) {
   showError(null);
   state.project = await api(`/api/projects/${encodeURIComponent(projectId)}`);
   state.experiments = (await api(`/api/projects/${encodeURIComponent(projectId)}/experiments`)).experiments || [];
   state.workspaceMembers = (await api(`/api/workspaces/${encodeURIComponent(state.project.workspace_id)}/members`)).members || [];
   state.experiment = null;
-  await loadWorkspaceAssets(state.project.workspace_id);
+  await loadWorkspaceAssets(state.project.project_id);
   renderProject();
 }
 
@@ -161,12 +162,17 @@ function renderProject() {
         <select id="member-role"><option value="member">member</option><option value="reviewer">reviewer</option><option value="viewer">viewer</option></select>
         <button type="submit">加入项目</button>
       </form>` : ""}
-    <h3 style="margin-top:18px">关联资产 <span class="muted">workspace 级，不是 project 外键</span></h3>
+    <h3 style="margin-top:18px">关联资产 <span class="muted">显式 project 链接</span></h3>
     <div class="list" id="workspace-assets">
       ${state.assetsError ? `<p class="muted">关联资产加载失败：${esc(state.assetsError)}</p>` : `
-      <div class="item"><strong>Claims (${state.claims.length})</strong><div class="meta">${state.claims.slice(0,5).map((c) => `<a href="/claims.html">${esc(c.claim_id)}</a>`).join(" · ") || "无"}</div></div>
-      <div class="item"><strong>Reviews (${state.reviews.length})</strong><div class="meta">${state.reviews.slice(0,5).map((r) => `<a href="/reviews.html">${esc(r.review_id || r.topic)}</a>`).join(" · ") || "无"}</div></div>
-      <div class="item"><strong>Artifacts (${state.artifacts.length})</strong><div class="meta">${state.artifacts.slice(0,5).map((a) => `<a href="/artifacts.html?artifact=${encodeURIComponent(a.artifact_id)}">${esc(a.artifact_id)}</a>`).join(" · ") || "无"}</div></div>`}
+      <div class="item"><strong>Claims (${state.links.claims.length})</strong><div class="meta">${state.links.claims.map((c) => `<a href="/claims.html">${esc(c.claim_id)}</a> <button class="secondary small" onclick="unlinkAsset('claim','${esc(c.claim_id)}')">解除</button>`).join(" · ") || "无"}</div></div>
+      <div class="item"><strong>Reviews (${state.links.reviews.length})</strong><div class="meta">${state.links.reviews.map((r) => `<a href="/reviews.html">${esc(r.review_id || r.topic)}</a> <button class="secondary small" onclick="unlinkAsset('review','${esc(r.review_id)}')">解除</button>`).join(" · ") || "无"}</div></div>
+      <div class="item"><strong>Artifacts (${state.links.artifacts.length})</strong><div class="meta">${state.links.artifacts.map((a) => `<a href="/artifacts.html?artifact=${encodeURIComponent(a.artifact_id)}">${esc(a.artifact_id)}</a> <button class="secondary small" onclick="unlinkAsset('artifact','${esc(a.artifact_id)}')">解除</button>`).join(" · ") || "无"}</div></div>`}
+    </div>
+    <div class="row" style="margin-top:8px">
+      <select id="link-kind"><option value="claim">claim</option><option value="review">review</option><option value="artifact">artifact</option></select>
+      <input id="link-target" placeholder="target id">
+      <button class="secondary" onclick="linkAsset()">关联</button>
     </div>
 
     <h3 style="margin-top:18px">实验</h3>
@@ -193,6 +199,29 @@ function renderProject() {
   document.querySelectorAll("[data-experiment]").forEach((el) => {
     el.addEventListener("click", () => openExperiment(el.dataset.experiment).catch(showError));
   });
+}
+
+async function linkAsset() {
+  if (!state.project) return;
+  const kind = $("link-kind").value;
+  const target = $("link-target").value.trim();
+  if (!target) return showError(new Error("target id required"));
+  try {
+    await api(`/api/projects/${encodeURIComponent(state.project.project_id)}/links`, {
+      method: "POST",
+      body: JSON.stringify({kind, target_id: target}),
+    });
+    $("link-target").value = "";
+    await openProject(state.project.project_id);
+  } catch (error) { showError(error); }
+}
+
+async function unlinkAsset(kind, target) {
+  if (!state.project) return;
+  try {
+    await api(`/api/projects/${encodeURIComponent(state.project.project_id)}/links/${kind}/${encodeURIComponent(target)}`, {method: "DELETE"});
+    await openProject(state.project.project_id);
+  } catch (error) { showError(error); }
 }
 
 async function createExperiment(event) {
@@ -472,6 +501,8 @@ $("new-workspace").addEventListener("click", async () => {
 
 (async function init() {
   try {
+    const tokenInput = $("human-action");
+    if (tokenInput) tokenInput.value = sessionStorage.getItem("scipal-human-token") || "";
     await refreshSession();
     await loadProjects();
     await loadAccessRequests();

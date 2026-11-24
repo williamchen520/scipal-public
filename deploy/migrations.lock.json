@@ -356,6 +356,11 @@
       "version": "070_artifact_source_claim_hashes",
       "file": "deploy/sql/070_artifact_source_claim_hashes.sql",
       "sha256": "84bc0d486d00989023385237b255cff11eda9fc5e903e508fd4bae6e40f3fcf9"
+    },
+    {
+      "version": "071_project_links",
+      "file": "deploy/sql/071_project_links.sql",
+      "sha256": "f1772bc9e4e1740ae65c7776a8119f28bcfab1eaf828d31a9d73e1c2b1036e70"
     }
   ]
 }
