@@ -4,6 +4,7 @@
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
+| HITL 架构 v1 | 判断权 / 状态迁移 / 双回路 / scheduler 边界 | [HITL-Architecture-v1.md](HITL-Architecture-v1.md) |
 | DSH 版本锁定与升级 gate | nightly 版本锁定 / bridge smoke / 回滚 | [DSH-version-lock.md](../ops/DSH-version-lock.md) |
 | 单用户假说工作台 | 假说/候选/claim/评估边界 | [S7-S8-single-user-seams.md](../plans/subsystems/S7-S8-single-user-seams.md) |
 | SciPal 研发时间轴 / Changelog | --- | [Changelog.md](../Changelog.md) |
