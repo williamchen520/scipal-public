@@ -341,6 +341,11 @@
       "version": "067_hitl_decisions",
       "file": "deploy/sql/067_hitl_decisions.sql",
       "sha256": "6cdabcd860266b2395d04a4b288610c2d9290e7f9c2a0598b6a2e7a3546273a1"
+    },
+    {
+      "version": "068_hypothesis_version_binding",
+      "file": "deploy/sql/068_hypothesis_version_binding.sql",
+      "sha256": "478598cda4d13769f3240dc6cf1462844033f1f0a40311dfb66661e608f6d921"
     }
   ]
 }

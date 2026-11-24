@@ -10,6 +10,7 @@
 - Append-only `agent_task_decisions` history independent of trace retention.
 - Sandbox provenance: proposal/image/artifact hashes plus code source metadata.
 - Guard vocabulary manifest with source hashes, tiers, and explicit approval status.
+- H1 version binding: candidate/claim `based_on_version` with append-only version history.
 
 
 All notable user-facing changes are recorded here. Internal-only refactors may

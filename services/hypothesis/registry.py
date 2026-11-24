@@ -102,11 +102,16 @@ def attach_claim(
     with core_connection() as pg:
         if not pg.execute("SELECT 1 FROM claim_cards WHERE claim_id=%s", (claim_id,)).fetchone():
             raise ValueError("claim not found")
+        version_row = pg.execute(
+            "SELECT current_version FROM hypotheses WHERE hypothesis_id=%s", (hypothesis_id,)
+        ).fetchone()
+        based_on_version = int(version_row["current_version"]) if version_row else None
         pg.execute(
-            "INSERT INTO hypothesis_claims (hypothesis_id,claim_id,relation,added_by,note) "
-            "VALUES (%s,%s,%s,%s,%s) "
-            "ON CONFLICT (hypothesis_id,claim_id) DO UPDATE SET relation=EXCLUDED.relation, note=EXCLUDED.note",
-            (hypothesis_id, claim_id, relation, actor, note),
+            "INSERT INTO hypothesis_claims (hypothesis_id,claim_id,relation,added_by,note,based_on_version) "
+            "VALUES (%s,%s,%s,%s,%s,%s) "
+            "ON CONFLICT (hypothesis_id,claim_id) DO UPDATE SET relation=EXCLUDED.relation, "
+            "note=EXCLUDED.note, based_on_version=EXCLUDED.based_on_version",
+            (hypothesis_id, claim_id, relation, actor, note, based_on_version),
         )
         _event(pg, hypothesis_id, f"claim:{relation}", actor, claim_id)
         pg.commit()
