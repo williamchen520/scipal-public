@@ -11,6 +11,9 @@ from services.projects import pg_service as project_pg
 from services.tenancy import get_membership
 from services.tenancy.permissions import audit
 from services.tenancy.web import resolve_workspace
+from services.security.human_action import require_human_action
+from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
 
 
 def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: Any = None) -> Blueprint:
@@ -126,5 +129,104 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
         if not member:
             return jsonify({"error": "Project not found or permission denied"}), 404
         return jsonify(member), 201
+
+
+    LINK_TABLES = {
+        "claim": ("project_claims", "claim_id", "claim_cards"),
+        "review": ("project_reviews", "review_id", "reviews"),
+        "artifact": ("project_artifacts", "artifact_id", "artifact_manifest"),
+    }
+
+    def _project(project_id: str, user_id: str, workspace_id: str):
+        return service.get_project(project_id, workspace_id, user_id)
+
+    @bp.get("/api/projects/<project_id>/links")
+    def project_links(project_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return jsonify({"error": "authentication required"}), 401
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 403
+        if not _project(project_id, user_id, workspace_id):
+            return jsonify({"error": "Project not found"}), 404
+        with core_connection() as pg:
+            set_search_path(pg, "claims")
+            claims = [dict(row) for row in pg.execute(
+                "SELECT pc.claim_id,c.title,c.status,c.scope,pc.linked_at FROM project_claims pc "
+                "LEFT JOIN claim_cards c ON c.claim_id=pc.claim_id "
+                "WHERE pc.project_id=%s ORDER BY pc.linked_at DESC",
+                (project_id,),
+            ).fetchall()]
+            reviews = [dict(row) for row in pg.execute(
+                "SELECT pr.review_id,r.topic,r.created_at,pr.linked_at FROM project_reviews pr "
+                "LEFT JOIN reviews r ON r.review_id=pr.review_id "
+                "WHERE pr.project_id=%s ORDER BY pr.linked_at DESC",
+                (project_id,),
+            ).fetchall()]
+            artifacts = [dict(row) for row in pg.execute(
+                "SELECT pa.artifact_id,a.artifact_class,a.state,a.scope,pa.linked_at FROM project_artifacts pa "
+                "LEFT JOIN artifact_manifest a ON a.artifact_id=pa.artifact_id "
+                "WHERE pa.project_id=%s ORDER BY pa.linked_at DESC",
+                (project_id,),
+            ).fetchall()]
+        return jsonify({"ok": True, "links": {"claims": claims, "reviews": reviews, "artifacts": artifacts}})
+
+    @bp.post("/api/projects/<project_id>/links")
+    def project_link_create(project_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return jsonify({"error": "authentication required"}), 401
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 403
+        if not _project(project_id, user_id, workspace_id):
+            return jsonify({"error": "Project not found"}), 404
+        body = request.get_json(silent=True) or {}
+        kind = str(body.get("kind") or "")
+        target_id = str(body.get("target_id") or "")
+        spec = LINK_TABLES.get(kind)
+        if not spec:
+            return jsonify({"error": "kind must be claim/review/artifact"}), 400
+        table, column, target_table = spec
+        if not target_id:
+            return jsonify({"error": "target_id is required"}), 400
+        with core_connection() as pg:
+            if kind == "claim":
+                set_search_path(pg, "claims")
+            found = pg.execute(
+                f"SELECT 1 FROM {target_table} WHERE {column}=%s AND workspace_id=%s",
+                (target_id, workspace_id),
+            ).fetchone()
+            if not found:
+                return jsonify({"error": f"{kind} not found in workspace"}), 404
+            pg.execute(
+                f"INSERT INTO {table} (project_id,{column},workspace_id,linked_by) "
+                "VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                (project_id, target_id, workspace_id, user_id),
+            )
+            pg.commit()
+        return jsonify({"ok": True, "kind": kind, "target_id": target_id}), 201
+
+    @bp.delete("/api/projects/<project_id>/links/<kind>/<target_id>")
+    def project_link_delete(project_id: str, kind: str, target_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return jsonify({"error": "authentication required"}), 401
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 403
+        if not _project(project_id, user_id, workspace_id):
+            return jsonify({"error": "Project not found"}), 404
+        spec = LINK_TABLES.get(kind)
+        if not spec:
+            return jsonify({"error": "kind must be claim/review/artifact"}), 400
+        table, column, _ = spec
+        with core_connection() as pg:
+            pg.execute(
+                f"DELETE FROM {table} WHERE project_id=%s AND {column}=%s AND workspace_id=%s",
+                (project_id, target_id, workspace_id),
+            )
+            pg.commit()
+        return jsonify({"ok": True})
 
     return bp

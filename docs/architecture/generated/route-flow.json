@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "27b8543cb82153e7883c048ee1f951ee85b4d1f1d37bc03ff60a2875020835bc"
+    "source_sha256": "4085db74fee89ee342cc07a7fde1155fe283bdeef6348b3dda8861c8ad74f8e7"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -2560,14 +2560,19 @@
       "method": "GET",
       "rule": "/api/projects",
       "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_cards",
         "memberships",
+        "reviews",
         "users"
       ]
     },
@@ -2578,14 +2583,19 @@
       "method": "POST",
       "rule": "/api/projects",
       "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_cards",
         "memberships",
+        "reviews",
         "users"
       ]
     },
@@ -2596,14 +2606,19 @@
       "method": "GET",
       "rule": "/api/projects/<project_id>",
       "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_cards",
         "memberships",
+        "reviews",
         "users"
       ]
     },
@@ -2614,14 +2629,19 @@
       "method": "PUT",
       "rule": "/api/projects/<project_id>",
       "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_cards",
         "memberships",
+        "reviews",
         "users"
       ]
     },
@@ -2632,14 +2652,19 @@
       "method": "POST",
       "rule": "/api/projects/<project_id>/copy",
       "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_cards",
         "memberships",
+        "reviews",
         "users"
       ]
     },
@@ -2688,14 +2713,19 @@
       "method": "POST",
       "rule": "/api/projects/<project_id>/members",
       "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_cards",
         "memberships",
+        "reviews",
         "users"
       ]
     },

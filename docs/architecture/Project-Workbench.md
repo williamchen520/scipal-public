@@ -19,9 +19,16 @@ workspace
   -> artifacts
 ```
 
-The current schema has no `project_id` on claim/review/artifact. The workbench
-therefore labels those as **workspace-level related assets**, not project
-children. This is deliberate: no fake project foreign key.
+Explicit link tables:
+
+```text
+project_claims(project_id, claim_id, workspace_id, linked_by, linked_at)
+project_reviews(project_id, review_id, workspace_id, linked_by, linked_at)
+project_artifacts(project_id, artifact_id, workspace_id, linked_by, linked_at)
+```
+
+Links are created only by an explicit human action and are constrained to the
+project workspace.
 
 ## UI
 
@@ -40,14 +47,14 @@ project detail
 Review/artifact links jump to their detail pages; claim links open the claim
 workspace.
 
-## Next step
-
-If project-level traceability is required, add explicit link tables:
+## API
 
 ```text
-project_claims(project_id, claim_id)
-project_reviews(project_id, review_id)
-project_artifacts(project_id, artifact_id)
+GET    /api/projects/<project_id>/links
+POST   /api/projects/<project_id>/links
+DELETE /api/projects/<project_id>/links/<kind>/<target_id>
 ```
 
-Do not infer these links from timestamps or titles.
+`POST` and `DELETE` require `X-SCIPAL-Human-Action`.
+
+No links are inferred from timestamps or titles.
