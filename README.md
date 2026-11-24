@@ -5,6 +5,10 @@
 > 1,600+ tests · 336 route+method · 10 MCP servers · PostgreSQL 审计账本 · outbox worker · 服务端关闭验证。
 > research preview，不是生产服务；不用于临床或受监管决策。
 
+![SciPal 人在仲裁回路的 RAG 科研工作台架构](docs/architecture/assets/scipal-human-in-loop-architecture-v2.png)
+
+> 图：DSH 只编排；SciPal 管领域与证据；H1–H5、working/formal、H5 仲裁与 publication gate 都在人和系统之间显式分层。
+
 ---
 
 ## 1. 当前状态（2026-11-24）
