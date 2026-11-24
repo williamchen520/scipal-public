@@ -59,6 +59,7 @@ PASS scipal-guard
 PASS scipal-paper
 PASS scipal-scheduler
 PASS scipal-hypothesis
+PASS scipal-artifact
 PASS scipal-code
 PASS scipal-data
 ```

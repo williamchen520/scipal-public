@@ -7,56 +7,117 @@
     {
       "server": "scipalhello",
       "script": "tests/mcp_ping_server.py",
-      "tools": ["ping"],
-      "smoke": {"tool": "ping", "arguments": {}}
+      "tools": [
+        "ping"
+      ],
+      "smoke": {
+        "tool": "ping",
+        "arguments": {}
+      }
     },
     {
       "server": "scipal-search",
       "script": "mcp_server/search_server.py",
-      "tools": ["health"],
-      "smoke": {"tool": "health", "arguments": {}}
+      "tools": [
+        "health"
+      ],
+      "smoke": {
+        "tool": "health",
+        "arguments": {}
+      }
     },
     {
       "server": "scipal-generate",
       "script": "mcp_server/generate_server.py",
-      "tools": ["health"],
-      "smoke": {"tool": "health", "arguments": {}}
+      "tools": [
+        "health"
+      ],
+      "smoke": {
+        "tool": "health",
+        "arguments": {}
+      }
     },
     {
       "server": "scipal-guard",
       "script": "mcp_server/guard_server.py",
-      "tools": ["guard_stats"],
-      "smoke": {"tool": "guard_stats", "arguments": {}}
+      "tools": [
+        "guard_stats"
+      ],
+      "smoke": {
+        "tool": "guard_stats",
+        "arguments": {}
+      }
     },
     {
       "server": "scipal-paper",
       "script": "mcp_server/paper_server.py",
-      "tools": ["paper_health"],
-      "smoke": {"tool": "paper_health", "arguments": {}}
+      "tools": [
+        "paper_health"
+      ],
+      "smoke": {
+        "tool": "paper_health",
+        "arguments": {}
+      }
     },
     {
       "server": "scipal-scheduler",
       "script": "mcp_server/scheduler_server.py",
-      "tools": ["task_create", "task_get", "task_cancel", "task_decide"],
+      "tools": [
+        "task_create",
+        "task_get",
+        "task_cancel",
+        "task_decide"
+      ],
       "smoke": null
     },
     {
       "server": "scipal-hypothesis",
       "script": "mcp_server/hypothesis_server.py",
-      "tools": ["hypothesis_list", "hypothesis_get", "hypothesis_coverage", "hypothesis_evidence"],
-      "smoke": {"tool": "hypothesis_list", "arguments": {"limit": 1}}
+      "tools": [
+        "hypothesis_list",
+        "hypothesis_get",
+        "hypothesis_coverage",
+        "hypothesis_evidence"
+      ],
+      "smoke": {
+        "tool": "hypothesis_list",
+        "arguments": {
+          "limit": 1
+        }
+      }
     },
     {
       "server": "scipal-code",
       "script": "mcp_server/code_server.py",
-      "tools": ["code_status"],
+      "tools": [
+        "code_status"
+      ],
       "smoke": null
     },
     {
       "server": "scipal-data",
       "script": "mcp_server/data_server.py",
-      "tools": ["open_session", "data_profile", "data_aggregate"],
+      "tools": [
+        "open_session",
+        "data_profile",
+        "data_aggregate"
+      ],
       "smoke": null
+    },
+    {
+      "server": "scipal-artifact",
+      "script": "mcp_server/artifact_server.py",
+      "tools": [
+        "artifact_list",
+        "artifact_get",
+        "artifact_promote"
+      ],
+      "smoke": {
+        "tool": "artifact_list",
+        "arguments": {
+          "limit": 1
+        }
+      }
     }
   ]
 }
