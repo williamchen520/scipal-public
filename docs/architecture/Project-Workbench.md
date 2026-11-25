@@ -30,6 +30,12 @@ project_artifacts(project_id, artifact_id, workspace_id, linked_by, linked_at)
 Links are created only by an explicit human action and are constrained to the
 project workspace.
 
+## Activity preferences
+
+The recent-activity type and time window are stored per project in
+`localStorage` under `scipal.project.activity.<project_id>`. No server state is
+created.
+
 ## Export project JSON
 
 `导出 JSON` writes the same project data as a machine-readable object:

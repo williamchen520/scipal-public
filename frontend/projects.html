@@ -153,9 +153,35 @@ async function loadProjectH5() {
   } catch (error) { /* optional digest */ }
 }
 
+function activityPrefsKey(projectId) {
+  return `scipal.project.activity.${projectId}`;
+}
+
+function loadActivityPrefs(projectId) {
+  try {
+    const raw = localStorage.getItem(activityPrefsKey(projectId));
+    if (!raw) return;
+    const prefs = JSON.parse(raw);
+    if (prefs.filter) state.activityFilter = prefs.filter;
+    if (prefs.window) state.activityWindow = prefs.window;
+  } catch { /* ignore malformed prefs */ }
+}
+
+function saveActivityPrefs(projectId) {
+  try {
+    localStorage.setItem(activityPrefsKey(projectId), JSON.stringify({
+      filter: state.activityFilter,
+      window: state.activityWindow,
+    }));
+  } catch { /* storage may be unavailable */ }
+}
+
 async function openProject(projectId) {
   showError(null);
   state.project = await api(`/api/projects/${encodeURIComponent(projectId)}`);
+  state.activityFilter = "all";
+  state.activityWindow = "all";
+  loadActivityPrefs(projectId);
   state.experiments = (await api(`/api/projects/${encodeURIComponent(projectId)}/experiments`)).experiments || [];
   state.workspaceMembers = (await api(`/api/workspaces/${encodeURIComponent(state.project.workspace_id)}/members`)).members || [];
   state.experiment = null;
@@ -255,14 +281,18 @@ function renderProject() {
     el.addEventListener("click", () => openExperiment(el.dataset.experiment).catch(showError));
   });
   document.querySelectorAll("[data-activity]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.activity === state.activityFilter);
     el.addEventListener("click", () => {
       state.activityFilter = el.dataset.activity;
       document.querySelectorAll("[data-activity]").forEach((b) => b.classList.toggle("active", b === el));
+      saveActivityPrefs(state.project.project_id);
       renderRecentActivity();
     });
   });
+  $("activity-window").value = state.activityWindow;
   $("activity-window").addEventListener("change", () => {
     state.activityWindow = $("activity-window").value;
+    saveActivityPrefs(state.project.project_id);
     renderRecentActivity();
   });
   renderRecentActivity();
