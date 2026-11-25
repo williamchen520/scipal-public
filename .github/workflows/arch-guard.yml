@@ -38,6 +38,8 @@ jobs:
     runs-on: [self-hosted, Windows]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install git hooks
         run: python scripts/install_hooks.py
       - name: Verify git hooks path
@@ -72,3 +74,5 @@ jobs:
         run: python scripts/guard.py --json
       - name: Check scripts boundary
         run: python scripts/check_scripts_boundary.py
+      - name: Check stock module overwrite gate
+        run: python scripts/precheck_stock_module.py --base origin/${{ github.base_ref || 'dev' }}

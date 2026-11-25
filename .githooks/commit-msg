@@ -5,6 +5,17 @@
 # the message must contain the exact approval tag.
 
 msg_file="$1"
+
+sentinel="$(git rev-parse --git-path SCIPAL_OVERWRITE_ALLOW)"
+if [ -f "$sentinel" ]; then
+    if ! grep -qF "[OVERWRITE_ALLOW]" "$msg_file"; then
+        echo "commit-msg: full overwrite was approved for this commit," >&2
+        echo "            but the message lacks [OVERWRITE_ALLOW]." >&2
+        exit 1
+    fi
+    rm -f "$sentinel"
+fi
+
 staged=$(git diff --cached --name-only --diff-filter=ACMRD -- ARCHITECTURE.json)
 [ -z "$staged" ] && exit 0
 
