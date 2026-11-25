@@ -100,10 +100,12 @@ def main() -> int:
         print(text, end="")
     if args.webhook_url:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        headers = {"Content-Type": "application/json"}
+        timestamp = str(int(time.time()))
+        headers = {"Content-Type": "application/json", "X-SciPal-Timestamp": timestamp}
         if args.webhook_secret:
+            signed = timestamp.encode("ascii") + b"." + body
             signature = hmac.new(
-                args.webhook_secret.encode("utf-8"), body, hashlib.sha256
+                args.webhook_secret.encode("utf-8"), signed, hashlib.sha256
             ).hexdigest()
             headers["X-SciPal-Signature"] = f"sha256={signature}"
         last_error = None
