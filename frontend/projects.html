@@ -86,7 +86,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, assetsError: null, activityFilter: "all", activityWindow: "all" };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all" };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -143,11 +143,13 @@ async function loadWorkspaceAssets(projectId) {
 async function loadProjectH5() {
   state.h5Pending = 0;
   state.h5Overdue = 0;
+  state.h5Tickets = [];
   const claimIds = new Set((state.links.claims || []).map((c) => c.claim_id));
   if (!claimIds.size) return;
   try {
     const body = await api("/api/arbitration/tickets");
     const rows = (body.tickets || []).filter((t) => claimIds.has(t.claim_id));
+    state.h5Tickets = rows;
     state.h5Pending = rows.filter((t) => t.state === "pending" || t.state === "reviewing").length;
     state.h5Overdue = rows.filter((t) => t.overdue).length;
   } catch (error) { /* optional digest */ }
@@ -336,6 +338,7 @@ function exportProjectJson() {
       h5_overdue: state.h5Overdue,
     },
     experiments: state.experiments,
+    h5_tickets: state.h5Tickets,
     links: state.links,
     activity: filteredActivity().slice(0, 200),
   };
@@ -370,6 +373,10 @@ function exportProjectSummary() {
     `artifacts: ${state.links.artifacts.length}`,
     `h5_pending_reviewing: ${state.h5Pending}`,
     `h5_overdue: ${state.h5Overdue}`,
+    "",
+    "## H5 tickets",
+    "",
+    ...(state.h5Tickets.length ? state.h5Tickets.map((h) => `- ${h.claim_id} · ${h.state} · overdue=${h.overdue ? "yes" : "no"} · age=${h.age_hours ?? ""}h`) : ["- none"]),
     "",
     "## Experiments",
     "",

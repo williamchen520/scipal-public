@@ -41,6 +41,14 @@ created.
 `导出 JSON` writes the same project data as a machine-readable object:
 project, metrics, experiments, explicit links, and filtered activity.
 
+## H5 tickets in exports
+
+Project summary and JSON include the H5 tickets for linked claims:
+
+```text
+claim_id / state / overdue / age_hours
+```
+
 ## Export project summary
 
 `导出项目摘要` writes one Markdown file containing project identity, metrics,
