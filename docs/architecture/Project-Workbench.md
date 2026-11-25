@@ -57,7 +57,13 @@ experiments
 ```
 
 by timestamp and shows the latest 8. The activity list can be filtered by
-claim / review / artifact / experiment.
+claim / review / artifact / experiment, and by time window:
+
+```text
+all
+last 7 days
+last 30 days
+```
 
 ## UI
 
