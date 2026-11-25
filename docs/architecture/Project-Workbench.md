@@ -30,6 +30,11 @@ project_artifacts(project_id, artifact_id, workspace_id, linked_by, linked_at)
 Links are created only by an explicit human action and are constrained to the
 project workspace.
 
+## Timeline view
+
+`时间线 / 列表` switches the recent-activity rendering. Timeline groups rows by
+the date prefix of their timestamp; pagination and filters still apply.
+
 ## Activity pagination
 
 The recent-activity list starts at 8 rows and exposes `加载更多` until the
