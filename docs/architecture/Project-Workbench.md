@@ -53,6 +53,12 @@ POST /api/projects/<new>/links for claims/reviews/artifacts
 Links require a human action token. Targets are validated against the current
 workspace; missing targets abort the import.
 
+## Import preview
+
+`预览导入` parses the JSON and shows project name plus claim/review/artifact
+link counts before anything is created. `确认导入` then runs the same import
+path, so the preview has no side effects.
+
 ## Import report
 
 Import continues past missing targets and reports:
