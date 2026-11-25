@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "8d59da909c396072545effb51e39009a69efabaa8800aaf912d641d0aa807ac6"
+    "source_sha256": "69f2c2bca8cabb627778f210279956c335bcad8cabcc305346f8c67320718ef5"
   },
   "bindings": [
     {
@@ -5688,6 +5688,16 @@
     },
     {
       "confidence": "heuristic",
+      "file": "services\\artifacts\\pdf.py",
+      "kind": "registry",
+      "line": 37,
+      "name": "registerFont",
+      "source_module": "services.artifacts.pdf",
+      "target_module": "",
+      "target_symbol": "UnicodeCIDFont"
+    },
+    {
+      "confidence": "heuristic",
       "file": "services\\observability\\trace_store.py",
       "kind": "registry",
       "line": 141,
@@ -5803,16 +5813,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 579,
+    "bindings": 580,
     "by_kind": {
       "decorator": 106,
       "dynamic_getattr": 53,
       "dynamic_import": 4,
       "env": 395,
-      "registry": 21
+      "registry": 22
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 184
+    "unresolved_target": 185
   },
   "unresolved_dynamic": [
     {

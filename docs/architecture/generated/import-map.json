@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "680f76458ffe87c8847dd256615f379673f70aa9b4eb257536722c0efed296ee"
+    "source_sha256": "31f72449fa6b53419ee92528c729624091b5b95e926fc612430d5f60b643e3fe"
   },
   "cycles": [
     [
@@ -449,6 +449,10 @@
     {
       "from": "routes.artifacts",
       "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.artifacts.pdf"
     },
     {
       "from": "routes.artifacts",
@@ -1117,6 +1121,18 @@
     {
       "from": "services.artifacts.manifest",
       "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.artifacts.pdf",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "services.artifacts.pdf",
+      "to": "services.artifacts.publication"
+    },
+    {
+      "from": "services.artifacts.pdf",
+      "to": "services.artifacts.store"
     },
     {
       "from": "services.artifacts.publication",
@@ -3402,6 +3418,7 @@
     "services.ai.rag_validator",
     "services.artifacts",
     "services.artifacts.manifest",
+    "services.artifacts.pdf",
     "services.artifacts.policy",
     "services.artifacts.publication",
     "services.artifacts.store",
@@ -3813,8 +3830,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 800,
-    "modules": 526,
+    "internal_imports": 804,
+    "modules": 527,
     "parse_errors": 6
   }
 }
