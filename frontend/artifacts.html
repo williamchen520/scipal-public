@@ -97,7 +97,7 @@
         <div class="status" id="publication-status">未检查</div>
         <pre id="citation" class="hidden"></pre>
 
-        <h3>版本历史</h3>
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">版本历史</h3><button class="secondary small" onclick="exportArtifactMetadata()">导出元数据 JSON</button></div>
         <div class="row"><button class="secondary" onclick="snapshotCurrent()">快照当前 payload</button><button class="secondary" onclick="exportRevisionHistory()">导出修订历史</button></div>
         <div class="row" style="margin-top:8px">
           <select id="rev-a"></select>
@@ -273,6 +273,38 @@ async function loadPublication() {
     $("citation").textContent = pub.citation;
     $("citation").classList.remove("hidden");
   }
+}
+
+async function exportArtifactMetadata() {
+  if (!current) return;
+  try {
+    const [manifest, revisions, events, publication] = await Promise.all([
+      api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}`),
+      api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`),
+      api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/events`),
+      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/export`).then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        return body.publication || body;
+      }),
+    ]);
+    const payload = {
+      schema_version: 1,
+      generated_at: new Date().toISOString(),
+      artifact: manifest.artifact || manifest,
+      revisions: revisions.revisions || [],
+      events: events.events || [],
+      publication,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${current.artifact_id}-metadata.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { showActionError(e); }
 }
 
 async function exportRevisionHistory() {
