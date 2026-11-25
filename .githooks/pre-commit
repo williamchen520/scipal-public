@@ -6,10 +6,15 @@
 # .githooks/commit-msg. This hook validates the staged JSON and warns loudly.
 
 sentinel="$(git rev-parse --git-path SCIPAL_OVERWRITE_ALLOW)"
-rm -f "$sentinel"
+bulk_sentinel="$(git rev-parse --git-path SCIPAL_BULK_CHANGE_APPROVED)"
+rm -f "$sentinel" "$bulk_sentinel"
 if command -v python >/dev/null 2>&1; then
     python scripts/precheck_stock_module.py --staged || {
         echo "pre-commit: stock-module overwrite precheck failed; refusing commit." >&2
+        exit 1
+    }
+    python scripts/precheck_change_size.py --staged || {
+        echo "pre-commit: PRE-002 change-size gate failed; refusing commit." >&2
         exit 1
     }
 fi

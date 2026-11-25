@@ -768,6 +768,7 @@ CodeRAG：
 | [Claim sign-off](docs/architecture/Claim-Signoff.md) | formal claim 的独立 sign-off artifact |
 | [Claim evidence audit](docs/architecture/Claim-Evidence-Audit.md) | sentence evidence 的 anchor/strength/重复审计 |
 | [Stock module precheck](docs/architecture/Stock-Module-Precheck.md) | 存量+测试模块禁止全量覆盖 |
+| [Change size precheck](docs/architecture/Change-Size-Precheck.md) | PRE-002 300/500 行分级门禁 |
 | [Artifact payload store](docs/ops/artifact-store.md) | 独立 scipal_artifacts 库 / DSN / smoke |
 | [开发-模块手册](docs/开发-模块手册.md) | 模块职责 / 路由 / 二次开发 |
 | `scipal-artifact` MCP | manifest 查询 / scope / promote / export |
