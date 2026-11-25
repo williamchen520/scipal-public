@@ -93,6 +93,18 @@ X-SciPal-Signature: sha256=<hmac-sha256(body)>
 Retries use short exponential backoff. After all attempts fail the script exits
 3, so the scheduled task reports failure.
 
+## Replay protection
+
+Every request includes:
+
+```text
+X-SciPal-Timestamp: <unix seconds>
+X-SciPal-Signature: sha256=HMAC(secret, timestamp + "." + body)
+```
+
+Receivers should reject timestamps outside a short window (for example 5
+minutes) and verify the signature before trusting the payload.
+
 ## Daily digest
 
 ```powershell
