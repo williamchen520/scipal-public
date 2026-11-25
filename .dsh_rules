@@ -4,6 +4,34 @@
 > 本文件优先于 README、AGENTS.md、docs/ 下的任何其他说明。
 > 详细解释见 [docs/协作规范.md](docs/协作规范.md)。
 
+## SDD-Pipeline-Falsify 自检（元治理层，最高优先级）
+
+> 归属：元治理层，高于业务功能验收。项目超过 10w 行，治理管线本身也有腐化风险。
+
+- 自动触发：
+  1. 每次系统迭代完成；
+  2. 每累计 20 次提交（CI 每次 push 运行，严格小于该间隔）；
+  3. 每一次门禁 / 预检 / 仲裁规则修改；
+  4. 每日定时与手动 `workflow_dispatch`。
+- 固定四项爆破：
+  - 阈值边界：300 预警、500 拦截、存量 200 告警，逐条证伪；
+  - 环境一致性：local / CI / DSH 三环境输出哈希比对；
+  - 原子回滚：临时仓库破坏性变异后 100% 复原；
+  - 守卫语义：normal=0 / hit=1 / error=2。
+- 失败优先级：
+
+  ```text
+  SDD falsify FAILED
+  => 禁止合并任何业务代码
+  => 治理可信性 > 业务功能
+  ```
+
+- 禁止跳过、延后、用业务优先掩盖管线腐化；禁止为适配业务悄悄放宽门禁底层规则。
+- 每次输出《SDD 管线可信性自检报告》：
+  `reports/sdd-falsify-latest.md` / `.json`，包含规则一致性、环境一致性、原子性、语义正确性、腐化风险点。
+- 执行：`python scripts/sdd_falsify.py`；CI 检查名 `sdd-pipeline-falsify`，应设为必需检查。
+- 详细说明：[docs/sdd/SDD-Pipeline-Falsify.md](docs/sdd/SDD-Pipeline-Falsify.md)。
+
 ## 规则 0：ARCHITECTURE.json 只读与人工审批（最高安全红线）
 
 - `ARCHITECTURE.json` 是系统唯一宪法。**AI 绝对禁止擅自修改。**
