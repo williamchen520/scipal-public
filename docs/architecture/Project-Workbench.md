@@ -30,6 +30,16 @@ project_artifacts(project_id, artifact_id, workspace_id, linked_by, linked_at)
 Links are created only by an explicit human action and are constrained to the
 project workspace.
 
+## Export activity
+
+`导出活动` writes the currently filtered activity list as Markdown:
+
+```text
+type filter + time window
+generated_at
+each row: timestamp / kind / label
+```
+
 ## H5 digest
 
 Project home shows H5 pending/reviewing and overdue counts **only for claims
