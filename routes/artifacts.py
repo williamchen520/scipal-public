@@ -252,6 +252,32 @@ def build_artifacts_blueprint() -> Blueprint:
             mimetype="application/zip",
         )
 
+    @bp.post("/<artifact_id>/release")
+    def artifact_release(artifact_id: str):
+        require_human_action()
+        from services.artifacts.release import approve_release
+
+        data = request.get_json(silent=True) or {}
+        try:
+            detail = approve_release(
+                artifact_id,
+                target=str(data.get("target") or "external"),
+                note=str(data.get("note") or ""),
+                actor=str(data.get("actor") or "human"),
+            )
+        except ValueError as exc:
+            return _error(str(exc), 409 if "publication gate" in str(exc) else 400)
+        return jsonify({"ok": True, "release": detail}), 201
+
+    @bp.get("/<artifact_id>/release")
+    def artifact_release_status(artifact_id: str):
+        from services.artifacts.release import release_status
+
+        try:
+            return jsonify({"ok": True, **release_status(artifact_id)})
+        except ValueError as exc:
+            return _error(str(exc), 404)
+
     @bp.get("/<artifact_id>/payload")
     def get_artifact_payload(artifact_id: str):
         row = get_manifest(artifact_id)
