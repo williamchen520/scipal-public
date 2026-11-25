@@ -39,6 +39,18 @@ For every missing anchor, the audit also returns read-only
 current corpus. It never writes `claim_card_evidence`; a human must review and
 apply any re-anchor separately.
 
+## Controlled writeback
+
+```text
+POST /api/claims/<claim_id>/evidence/<evidence_id>/reanchor
+body: {"sentence_id": "..."}
+```
+
+The server re-loads the evidence quote and the candidate sentence, requires an
+exact normalized quote match, then updates `paper_id/node_id` and appends an
+`anchor_repaired` event. The client only selects a candidate; it cannot supply
+an arbitrary anchor. Human action token is required.
+
 ## UI
 
 The Claims detail panel shows `EVIDENCE AUDIT PASS/BLOCKED`, counts, checks,

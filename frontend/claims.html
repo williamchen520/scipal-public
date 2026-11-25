@@ -264,7 +264,7 @@ async function loadEvidenceAudit(claimId) {
       return `<div class="candidate">
         <div class="meta">${esc(row.evidence_id)} · ${esc(row.sentence_id || "")} · ${esc(row.relation)} · strength=${esc(row.strength ?? "")}</div>
         <div class="meta">${esc(row.paper_id)} · anchor=${esc(anchor.status || "missing")} · page=${esc(anchor.page ?? "—")} · ${esc(row.source_type || "")}</div>
-        ${(row.reanchor_candidates || []).length ? `<div class="meta">re-anchor 候选：${row.reanchor_candidates.map((c) => `${esc(c.sentence_id)} (p${esc(c.page ?? "—")})`).join(" · ")}</div>` : ""}
+        ${(row.reanchor_candidates || []).length ? `<div class="meta">re-anchor 候选：${row.reanchor_candidates.map((c) => `${esc(c.sentence_id)} (p${esc(c.page ?? "—")}) <button class="secondary small" onclick="applyReanchor('${esc(row.evidence_id)}','${esc(c.sentence_id)}')">采用</button>`).join(" · ")}</div>` : ""}
         <div class="quote">“${esc(row.quote)}”</div>
       </div>`;
     }).join("") || '<p class="muted">没有证据行。</p>';
@@ -277,6 +277,18 @@ async function loadEvidenceAudit(claimId) {
     $("evidence-audit").className = "status bad";
     $("evidence-audit").classList.remove("hidden");
   }
+}
+
+async function applyReanchor(evidenceId, sentenceId) {
+  if (!state.current) return;
+  if (!confirm(`采用 ${sentenceId} 作为该证据的新 anchor？`)) return;
+  try {
+    await api(`/api/claims/${encodeURIComponent(state.current.claim_id)}/evidence/${encodeURIComponent(evidenceId)}/reanchor`, {
+      method: "POST",
+      body: JSON.stringify({sentence_id: sentenceId}),
+    });
+    await loadClaim(state.current.claim_id);
+  } catch (error) { showError(error); }
 }
 
 async function loadFormalGate(claimId) {

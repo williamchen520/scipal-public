@@ -134,6 +134,24 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             ],
         })
 
+    @bp.post("/<claim_id>/evidence/<evidence_id>/reanchor")
+    def reanchor_evidence(claim_id: str, evidence_id: str):
+        from services.security.human_action import require_human_action
+
+        require_human_action()
+        data = request.get_json(silent=True) or {}
+        sentence_id = str(data.get("sentence_id") or "").strip()
+        if not sentence_id:
+            return jsonify({"error": "sentence_id required"}), 400
+        if not _pg_read():
+            return jsonify({"error": "re-anchor requires PostgreSQL claims backend"}), 400
+        from services.evidence.reanchor import apply_candidate
+
+        try:
+            return jsonify(apply_candidate(claim_id, evidence_id, sentence_id))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
     @bp.post("/<claim_id>/search")
     def search(claim_id: str):
         data = request.get_json(silent=True) or {}
