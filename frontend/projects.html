@@ -91,7 +91,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all" };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all", activityLimit: 8 };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -233,6 +233,7 @@ async function openProject(projectId) {
   state.project = await api(`/api/projects/${encodeURIComponent(projectId)}`);
   state.activityFilter = "all";
   state.activityWindow = "all";
+  state.activityLimit = 8;
   loadActivityPrefs(projectId);
   state.experiments = (await api(`/api/projects/${encodeURIComponent(projectId)}/experiments`)).experiments || [];
   state.workspaceMembers = (await api(`/api/workspaces/${encodeURIComponent(state.project.workspace_id)}/members`)).members || [];
@@ -280,6 +281,7 @@ function renderProject() {
       <button class="secondary small" onclick="exportActivity()">导出活动</button>
     </div>
     <div class="list" id="recent-activity"><p class="muted">加载中…</p></div>
+    <div class="row" style="margin-top:8px"><button class="secondary small hidden" id="activity-more" onclick="moreActivity()">加载更多</button><span class="muted" id="activity-count"></span></div>
     <div class="metrics">
       <div class="metric"><strong>${state.h5Pending}</strong><span class="muted">H5 pending/reviewing</span></div>
       <div class="metric"><strong class="${state.h5Overdue ? "bad" : ""}">${state.h5Overdue}</strong><span class="muted">H5 overdue</span></div>
@@ -336,6 +338,7 @@ function renderProject() {
     el.classList.toggle("active", el.dataset.activity === state.activityFilter);
     el.addEventListener("click", () => {
       state.activityFilter = el.dataset.activity;
+      state.activityLimit = 8;
       document.querySelectorAll("[data-activity]").forEach((b) => b.classList.toggle("active", b === el));
       saveActivityPrefs(state.project.project_id);
       renderRecentActivity();
@@ -344,6 +347,7 @@ function renderProject() {
   $("activity-window").value = state.activityWindow;
   $("activity-window").addEventListener("change", () => {
     state.activityWindow = $("activity-window").value;
+    state.activityLimit = 8;
     saveActivityPrefs(state.project.project_id);
     renderRecentActivity();
   });
@@ -484,11 +488,19 @@ function exportActivity() {
   URL.revokeObjectURL(url);
 }
 
+function moreActivity() {
+  state.activityLimit += 8;
+  renderRecentActivity();
+}
+
 function renderRecentActivity() {
   const filtered = filteredActivity();
-  $("recent-activity").innerHTML = filtered.length
-    ? filtered.slice(0, 8).map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")
+  const page = filtered.slice(0, state.activityLimit);
+  $("recent-activity").innerHTML = page.length
+    ? page.map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")
     : '<p class="muted">该类型没有活动。</p>';
+  $("activity-count").textContent = filtered.length ? `${page.length}/${filtered.length}` : "";
+  $("activity-more").classList.toggle("hidden", page.length >= filtered.length);
 }
 
 async function linkAsset() {
