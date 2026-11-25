@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 29,
-    "routes": 212,
-    "get_routes": 124,
+    "routes": 213,
+    "get_routes": 125,
     "groups": [
       {
         "name": "core/system",
@@ -3553,6 +3553,17 @@
         "parameters": [
           "artifact_id",
           "revision"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/export.xlsx",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "projects.project_export_xlsx",
+        "status": "implemented",
+        "parameters": [
+          "project_id"
         ]
       }
     ]

@@ -295,7 +295,7 @@ function renderProject() {
   $("project-view").innerHTML = `
     <div class="row wrap" style="justify-content:space-between">
       <div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.description || "无描述")} · <span class="pill">${esc(p.status)}</span></p></div>
-      <div class="row"><button class="secondary" id="refresh-project">刷新</button><button class="secondary" onclick="copyProject()">复制项目</button><button class="secondary" onclick="exportProjectSummary()">导出项目摘要</button><button class="secondary" onclick="exportProjectJson()">导出 JSON</button></div>
+      <div class="row"><button class="secondary" id="refresh-project">刷新</button><button class="secondary" onclick="copyProject()">复制项目</button><button class="secondary" onclick="exportProjectSummary()">导出项目摘要</button><button class="secondary" onclick="exportProjectJson()">导出 JSON</button><a class="secondary" id="export-xlsx" href="#" style="padding:8px 13px;border-radius:8px;text-decoration:none">导出 XLSX</a></div>
     </div>
     <div class="metrics">
       <div class="metric"><strong>${state.experiments.length}</strong><span class="muted">experiments</span></div>
@@ -369,6 +369,7 @@ function renderProject() {
     </form>
     <div id="experiment-view" style="margin-top:18px"></div>`;
   $("refresh-project").addEventListener("click", () => openProject(p.project_id).catch(showError));
+  $("export-xlsx").href = `/api/projects/${encodeURIComponent(p.project_id)}/export.xlsx`;
   $("experiment-form").addEventListener("submit", createExperiment);
   if ($("member-form")) $("member-form").addEventListener("submit", addProjectMember);
   document.querySelectorAll("[data-experiment]").forEach((el) => {

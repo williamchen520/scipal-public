@@ -83,6 +83,21 @@ success.
 It copies project membership/experiment structure as implemented by the
 projects service; it does not copy workspace-level links.
 
+## Export XLSX
+
+`导出 XLSX` downloads a multi-sheet workbook:
+
+```text
+Summary
+Experiments
+Claims
+Reviews
+Artifacts
+H5
+```
+
+The H5 sheet only includes tickets for explicitly linked claims.
+
 ## Export project JSON
 
 `导出 JSON` writes the same project data as a machine-readable object:
