@@ -246,7 +246,7 @@
   ],
   "api": {
     "blueprints": 29,
-    "routes": 214,
+    "routes": 215,
     "get_routes": 126,
     "groups": [
       {
@@ -3575,6 +3575,18 @@
         "status": "implemented",
         "parameters": [
           "project_id"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/members/<user_id>",
+        "methods": [
+          "DELETE"
+        ],
+        "endpoint": "projects.projects_remove_member",
+        "status": "implemented",
+        "parameters": [
+          "project_id",
+          "user_id"
         ]
       }
     ]

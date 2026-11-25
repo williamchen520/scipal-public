@@ -155,6 +155,11 @@ target: project_id
 detail: {user_id, role}
 ```
 
+Removing a member writes `project.member.remove` with `{user_id}`.
+
+Project audit queries `public.tenancy_audit` so workspace search_path cannot hide
+events.
+
 It appears in the project audit table and CSV.
 
 ## Project audit

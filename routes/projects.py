@@ -133,6 +133,22 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
         return jsonify(member), 201
 
 
+
+    @bp.delete("/api/projects/<project_id>/members/<user_id>")
+    def projects_remove_member(project_id: str, user_id: str):
+        user_id_actor, workspace_id = context()
+        if not user_id_actor:
+            return jsonify({"error": "authentication required"}), 401
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 403
+        try:
+            member = service.remove_member(project_id, workspace_id, user_id_actor, user_id)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        if not member:
+            return jsonify({"error": "Project not found or permission denied"}), 404
+        return jsonify(member)
+
     LINK_TABLES = {
         "claim": ("project_claims", "claim_id", "claim_cards"),
         "review": ("project_reviews", "review_id", "reviews"),
@@ -339,7 +355,7 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             return jsonify({"error": "Project not found"}), 404
         with core_connection() as pg:
             rows = [dict(row) for row in pg.execute(
-                "SELECT id,actor_user_id,action,target,detail,created_at FROM tenancy_audit "
+                "SELECT id,actor_user_id,action,target,detail,created_at FROM public.tenancy_audit "
                 "WHERE workspace_id=%s AND target=%s ORDER BY created_at DESC, id DESC LIMIT 100",
                 (workspace_id, project_id),
             ).fetchall()]
