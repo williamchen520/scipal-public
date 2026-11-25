@@ -88,7 +88,7 @@ def list_manifests(*, owner_id: str = "", state: str = "", limit: int = 100) -> 
 def list_revisions(artifact_id: str) -> list[dict[str, Any]]:
     with core_connection() as pg:
         rows = pg.execute(
-            "SELECT artifact_id,revision,content_hash,size_bytes,media_type,created_by,created_at "
+            "SELECT artifact_id,revision,content_hash,size_bytes,media_type,created_by,note,created_at "
             "FROM artifact_revisions WHERE artifact_id=%s ORDER BY revision",
             (artifact_id,),
         ).fetchall()
@@ -97,14 +97,14 @@ def list_revisions(artifact_id: str) -> list[dict[str, Any]]:
 
 def add_revision(
     artifact_id: str, revision: int, content_hash: str, size_bytes: int,
-    media_type: str, created_by: str,
+    media_type: str, created_by: str, note: str = "",
 ) -> dict[str, Any]:
     with core_connection() as pg:
         row = pg.execute(
             "INSERT INTO artifact_revisions "
-            "(artifact_id,revision,content_hash,size_bytes,media_type,created_by) "
-            "VALUES (%s,%s,%s,%s,%s,%s) RETURNING *",
-            (artifact_id, revision, content_hash, size_bytes, media_type, created_by),
+            "(artifact_id,revision,content_hash,size_bytes,media_type,created_by,note) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING *",
+            (artifact_id, revision, content_hash, size_bytes, media_type, created_by, note),
         ).fetchone()
         pg.commit()
     return dict(row)

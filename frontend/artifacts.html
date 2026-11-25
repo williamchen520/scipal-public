@@ -285,6 +285,7 @@ async function loadRevisions() {
       <div class="item">
         <strong>r${r.revision}</strong> <span class="muted">${esc(r.media_type)} · ${r.size_bytes} bytes</span>
         <div class="meta">${esc(r.content_hash)} · ${esc(r.created_by)} · ${esc(r.created_at)}</div>
+        ${r.note ? `<div class="meta">note: ${esc(r.note)}</div>` : ""}
         <a href="/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${r.revision}/payload">下载 r${r.revision}</a>
         <button class="secondary small" onclick="restoreRevision(${r.revision})">恢复为当前</button>
       </div>`).join("") : '<p class="muted">还没有 revision 快照。</p>';
@@ -341,9 +342,10 @@ async function snapshotCurrent() {
     const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`);
     if (!res.ok) throw new Error("artifact 没有可快照的 payload");
     const text = await res.text();
+    const note = prompt("revision 变更说明（可留空）") || "";
     const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`, {
       method: "POST",
-      body: JSON.stringify({content: text, media_type: "application/json", actor: "human"}),
+      body: JSON.stringify({content: text, media_type: "application/json", actor: "human", note}),
     });
     $("action-status").textContent = `revision r${body.revision.revision} created`;
     $("action-status").className = "status ok";
