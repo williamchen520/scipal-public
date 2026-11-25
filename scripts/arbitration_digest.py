@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import hmac
 import json
 import os
 import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -83,6 +86,8 @@ def main() -> int:
     parser.add_argument("--out", default="")
     parser.add_argument("--fail-on-overdue", action="store_true")
     parser.add_argument("--webhook-url", default=os.environ.get("SCIPAL_H5_DIGEST_WEBHOOK", ""))
+    parser.add_argument("--webhook-secret", default=os.environ.get("SCIPAL_H5_DIGEST_WEBHOOK_SECRET", ""))
+    parser.add_argument("--webhook-retries", type=int, default=3)
     args = parser.parse_args()
     data = build()
     text = markdown(data) if args.format == "md" else json.dumps(data, ensure_ascii=False, indent=2) + "\n"
@@ -95,14 +100,30 @@ def main() -> int:
         print(text, end="")
     if args.webhook_url:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        request = urllib.request.Request(
-            args.webhook_url,
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=15) as response:
-            print(f"webhook_status={response.status}")
+        headers = {"Content-Type": "application/json"}
+        if args.webhook_secret:
+            signature = hmac.new(
+                args.webhook_secret.encode("utf-8"), body, hashlib.sha256
+            ).hexdigest()
+            headers["X-SciPal-Signature"] = f"sha256={signature}"
+        last_error = None
+        for attempt in range(1, max(1, args.webhook_retries) + 1):
+            try:
+                request = urllib.request.Request(
+                    args.webhook_url, data=body, headers=headers, method="POST"
+                )
+                with urllib.request.urlopen(request, timeout=15) as response:
+                    print(f"webhook_status={response.status} attempt={attempt}")
+                last_error = None
+                break
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
+                print(f"webhook_attempt={attempt} failed={exc}")
+                if attempt < max(1, args.webhook_retries):
+                    time.sleep(min(10, 2 ** (attempt - 1)))
+        if last_error is not None:
+            print("webhook_failed")
+            return 3
     if args.fail_on_overdue and data["counts"]["overdue"]:
         return 2
     return 0
