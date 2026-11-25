@@ -1,0 +1,27 @@
+name: public-sync
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync-public-snapshot:
+    runs-on: [self-hosted, Windows]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build and push sanitized public snapshot
+        env:
+          PUBLIC_SYNC_TOKEN: ${{ secrets.PUBLIC_SYNC_TOKEN }}
+        run: python scripts/sync_public_mirror.py --push --report reports/public-sync-latest.json
+      - name: Upload public sync report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-sync-report
+          path: reports/public-sync-latest.json
