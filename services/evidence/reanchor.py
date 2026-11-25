@@ -14,6 +14,7 @@ from typing import Any
 import psycopg
 
 from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
 from services.evidence.anchors import corpus_dsn
 
 
@@ -102,6 +103,7 @@ def apply_candidate(
     if not corpus_dsn():
         raise ValueError("corpus DSN is not configured")
     with core_connection() as pg:
+        set_search_path(pg, "claims")
         row = pg.execute(
             "SELECT evidence_id,claim_id,paper_id,node_id,quote FROM claim_card_evidence "
             "WHERE evidence_id=%s AND claim_id=%s AND node_type='sentence'",
@@ -134,6 +136,7 @@ def apply_candidate(
         "actor": actor,
     }
     with core_connection() as pg:
+        set_search_path(pg, "claims")
         pg.execute(
             "UPDATE claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
             (candidate_paper, candidate_sentence, evidence_id),

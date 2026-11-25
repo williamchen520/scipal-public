@@ -7,7 +7,7 @@
     {
       "id": "M1",
       "title": "Evidence anchor controlled repair",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": "At least one real claim has missing_anchor=0 and evidence audit PASS.",
       "tasks": [
         {
@@ -18,22 +18,22 @@
         {
           "id": "M1.2",
           "title": "Single-evidence controlled reanchor API",
-          "status": "in_review"
+          "status": "done"
         },
         {
           "id": "M1.3",
           "title": "Claims UI apply-candidate action",
-          "status": "in_review"
+          "status": "done"
         },
         {
           "id": "M1.4",
           "title": "Real claim acceptance",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "M1.5",
           "title": "Regression tests",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -82,7 +82,8 @@
   "known_data": {
     "claim_hcc_triple_os": {
       "candidates_found": "3/3",
-      "audit": "blocked_missing_anchor"
+      "audit": "pass",
+      "missing_anchor": 0
     },
     "claim_sbrt_ici_watch": {
       "candidates_found": "1/2",
