@@ -1,0 +1,2 @@
+# App-base imports of scripts/ require an explicit exception.
+services/scheduler/sandbox.py:scripts.code_sandbox

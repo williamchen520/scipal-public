@@ -764,6 +764,7 @@ CodeRAG：
 | [Review draft evidence](docs/architecture/Review-Draft-Workbench.md) | 句子级证据下钻 |
 | [Project workbench](docs/architecture/Project-Workbench.md) | project / experiment / run / workspace 关联 |
 | [Home workbench](docs/architecture/Home-Workbench.md) | 首页 Claims/H5/Artifact/Review 计数 |
+| [Scripts boundary](docs/architecture/Scripts-Boundary.md) | app 不 import scripts；脚本 SQLite 显式登记 |
 | [Artifact payload store](docs/ops/artifact-store.md) | 独立 scipal_artifacts 库 / DSN / smoke |
 | [开发-模块手册](docs/开发-模块手册.md) | 模块职责 / 路由 / 二次开发 |
 | `scipal-artifact` MCP | manifest 查询 / scope / promote / export |
