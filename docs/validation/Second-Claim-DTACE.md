@@ -89,3 +89,13 @@ art_7604ffb1b3f84298 -> 409 publication gate is not PASS
 
 The accepted claim includes one `underdetermines` evidence row. This is a
 human research judgment, not inferred by the gate.
+
+## DOI
+
+```text
+DOI: 10.5281/zenodo.24544884
+Concept DOI: 10.5281/zenodo.24544883
+Record: https://zenodo.org/records/24544884
+Files: PDF + KB bundle
+Status: published
+```

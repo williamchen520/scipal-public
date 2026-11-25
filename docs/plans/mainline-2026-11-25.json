@@ -80,6 +80,11 @@
           "id": "M3.3",
           "title": "Human sign-off before irreversible external release",
           "status": "done"
+        },
+        {
+          "id": "M3.4",
+          "title": "Zenodo DOI published and verified",
+          "status": "done"
         }
       ]
     }
@@ -106,7 +111,11 @@
       "decision": "accept",
       "artifact_id": "art_d77a7535c5ad457f",
       "publication_gate": "pass",
-      "validation": "docs/validation/Second-Claim-DTACE.md"
+      "validation": "docs/validation/Second-Claim-DTACE.md",
+      "doi": "10.5281/zenodo.24544884",
+      "concept_doi": "10.5281/zenodo.24544883",
+      "doi_url": "https://doi.org/10.5281/zenodo.24544884",
+      "zenodo_record": "https://zenodo.org/records/24544884"
     }
   },
   "constraints": [
