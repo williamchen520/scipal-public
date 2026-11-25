@@ -309,6 +309,13 @@ async function signoffClaim() {
       $("signoff-status").classList.remove("hidden");
       return;
     }
+    const audit = await api(`/api/claims/${encodeURIComponent(state.current.claim_id)}/evidence-audit`);
+    if (!audit.ok) {
+      $("signoff-status").textContent = "Evidence audit 未通过：请先修复 anchor / strength / 重复句，再生成 sign-off。";
+      $("signoff-status").className = "status bad";
+      $("signoff-status").classList.remove("hidden");
+      return;
+    }
     const claim = state.current;
     const evidence = (claim.evidence || []).map((item) => ({
       evidence_id: item.evidence_id || item.sentence_id || item.para_id || "",
@@ -330,6 +337,7 @@ async function signoffClaim() {
       warrant: claim.warrant || "",
       evidence,
       formal_gate: {ok: gate.ok, checks: gate.checks || {}},
+      evidence_audit: {ok: audit.ok, checks: audit.checks || {}, counts: audit.counts || {}},
       signed_by: "human",
       signed_at: new Date().toISOString(),
     };
