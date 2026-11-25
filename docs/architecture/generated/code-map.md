@@ -9,10 +9,10 @@
 layers:              5
 API groups:          16
 blueprints:          30
-architecture routes: 221
-endpoints:           345
+architecture routes: 222
+endpoints:           346
 retrieval stages:    7
-source SHA-256:      2e478171869709fec20b2298dff840f5abed7672c5bc08290ab3690a5e9c29c8
+source SHA-256:      d7c0d17a7d3b870198537f81ab4a9f73a93c73b3b1a175738738d0a37de5afb6
 ```
 
 ## Layers
@@ -47,7 +47,7 @@ flowchart LR
 | `tasks/ingest/guard` | `/api/tasks,/api/ingest,/api/guard` | 4 |
 | `agent_tasks` | `/api/agent-tasks` | 4 |
 | `hypotheses` | `/api/hypotheses` | 6 |
-| `artifacts` | `/api/artifacts` | 14 |
+| `artifacts` | `/api/artifacts` | 15 |
 | `arbitration` | `/api/arbitration` | 3 |
 | `webhooks` | `` | 1 |
 
