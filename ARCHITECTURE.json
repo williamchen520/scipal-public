@@ -246,7 +246,7 @@
   ],
   "api": {
     "blueprints": 30,
-    "routes": 217,
+    "routes": 218,
     "get_routes": 127,
     "groups": [
       {
@@ -339,7 +339,8 @@
           "/api/claims/<id>",
           "/api/claims/<id>/events",
           "/api/claims/<claim_id>/formal-gate",
-          "/api/claims/<claim_id>/evidence-audit"
+          "/api/claims/<claim_id>/evidence-audit",
+          "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor"
         ]
       },
       {
@@ -3614,6 +3615,18 @@
         "status": "implemented",
         "parameters": [
           "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "claims.reanchor_evidence",
+        "status": "implemented",
+        "parameters": [
+          "claim_id",
+          "evidence_id"
         ]
       }
     ]

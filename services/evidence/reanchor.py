@@ -91,6 +91,62 @@ def repair(*, apply: bool = False) -> dict[str, Any]:
     return {"repaired": repaired, "unresolved": unresolved, "results": results, "applied": bool(apply)}
 
 
+def apply_candidate(
+    claim_id: str,
+    evidence_id: str,
+    sentence_id: str,
+    *,
+    actor: str = "human",
+) -> dict[str, Any]:
+    """Apply one human-selected candidate after re-checking the corpus quote."""
+    if not corpus_dsn():
+        raise ValueError("corpus DSN is not configured")
+    with core_connection() as pg:
+        row = pg.execute(
+            "SELECT evidence_id,claim_id,paper_id,node_id,quote FROM claim_card_evidence "
+            "WHERE evidence_id=%s AND claim_id=%s AND node_type='sentence'",
+            (evidence_id, claim_id),
+        ).fetchone()
+    if not row:
+        raise ValueError("evidence not found for claim")
+    evidence = dict(row) if not isinstance(row, dict) else row
+    with psycopg.connect(corpus_dsn()) as corpus:
+        candidate = corpus.execute(
+            "SELECT sentence_id,paper_id,text FROM sentences WHERE sentence_id=%s",
+            (sentence_id,),
+        ).fetchone()
+    if not candidate:
+        raise ValueError("candidate sentence not found")
+    candidate_sentence, candidate_paper, candidate_text = candidate[0], candidate[1], candidate[2]
+    if normalize_quote(str(candidate_text)) != normalize_quote(str(evidence.get("quote") or "")):
+        raise ValueError("candidate quote does not match evidence quote")
+    now = datetime.now(timezone.utc).isoformat()
+    event_id = "evt_" + hashlib.sha1(
+        f"{evidence_id}:anchor_repaired:{now}".encode()
+    ).hexdigest()[:16]
+    detail = {
+        "evidence_id": evidence_id,
+        "claim_id": claim_id,
+        "old_paper_id": evidence.get("paper_id"),
+        "old_sentence_id": evidence.get("node_id"),
+        "new_paper_id": candidate_paper,
+        "new_sentence_id": candidate_sentence,
+        "actor": actor,
+    }
+    with core_connection() as pg:
+        pg.execute(
+            "UPDATE claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
+            (candidate_paper, candidate_sentence, evidence_id),
+        )
+        pg.execute(
+            "INSERT INTO claim_card_events (event_id,claim_id,action,actor,note,created_at) "
+            "VALUES (%s,%s,'anchor_repaired',%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
+            (event_id, claim_id, actor, json.dumps(detail, ensure_ascii=False), now),
+        )
+        pg.commit()
+    return {"status": "repaired", **detail}
+
+
 def find_candidates(paper_id: str, quote: str, *, limit: int = 3, dsn: str = "") -> list[dict[str, Any]]:
     """Return read-only candidate sentences for one stale evidence row."""
     normalized = normalize_quote(quote)

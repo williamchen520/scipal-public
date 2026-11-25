@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "plan_id": "mainline-2026-11-25",
+  "generated_at": "2026-11-25T20:55:00+08:00",
+  "goal": "Run one real claim through evidence audit, sign-off, publication gate, and formal citation output.",
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Evidence anchor controlled repair",
+      "status": "in_progress",
+      "acceptance": "At least one real claim has missing_anchor=0 and evidence audit PASS.",
+      "tasks": [
+        {
+          "id": "M1.1",
+          "title": "Read-only reanchor candidates",
+          "status": "done"
+        },
+        {
+          "id": "M1.2",
+          "title": "Single-evidence controlled reanchor API",
+          "status": "in_review"
+        },
+        {
+          "id": "M1.3",
+          "title": "Claims UI apply-candidate action",
+          "status": "in_review"
+        },
+        {
+          "id": "M1.4",
+          "title": "Real claim acceptance",
+          "status": "pending"
+        },
+        {
+          "id": "M1.5",
+          "title": "Regression tests",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Sign-off to publication closure",
+      "status": "pending",
+      "acceptance": "A sign-off artifact passes the publication gate and emits a citation record.",
+      "tasks": [
+        {
+          "id": "M2.1",
+          "title": "Publication gate checks sign-off evidence audit",
+          "status": "pending"
+        },
+        {
+          "id": "M2.2",
+          "title": "Sign-off artifact formal review flow",
+          "status": "pending"
+        },
+        {
+          "id": "M2.3",
+          "title": "Claim-level citation record",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Publication deliverables",
+      "status": "pending",
+      "acceptance": "Formal PDF/DOI or equivalent citable deliverable exists.",
+      "tasks": [
+        {
+          "id": "M3.1",
+          "title": "PDF/DOI output decision",
+          "status": "pending"
+        },
+        {
+          "id": "M3.2",
+          "title": "Human sign-off before irreversible release",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "known_data": {
+    "claim_hcc_triple_os": {
+      "candidates_found": "3/3",
+      "audit": "blocked_missing_anchor"
+    },
+    "claim_sbrt_ici_watch": {
+      "candidates_found": "1/2",
+      "audit": "blocked_missing_anchor"
+    },
+    "claim_formal_c65daef8": {
+      "note": "synthetic test claim, not a mainline acceptance target"
+    }
+  },
+  "constraints": [
+    "No automatic anchor writeback; a human must select a candidate.",
+    "No new Project/H5 presentation/export work unless it blocks M1-M3.",
+    "CI green is not a substitute for a real claim end-to-end acceptance.",
+    "Do not split one coherent requirement to avoid PRE-002."
+  ]
+}

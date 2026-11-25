@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 341,
+  "endpoint_count": 342,
   "endpoints": [
     {
       "methods": [
@@ -2412,6 +2412,13 @@
         "GET"
       ],
       "rule": "/api/claims/<claim_id>/evidence-audit",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor",
       "status": "implemented"
     }
   ]
