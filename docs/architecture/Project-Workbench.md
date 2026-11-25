@@ -127,6 +127,9 @@ explicitly linked to the project**. If no claims are linked, counts stay zero.
 
 ## Project search
 
+The search box is persisted in `scipal.project.search`; `Ctrl/Cmd+K` focuses it.
+It filters by name, description, or project_id over the loaded list.
+
 The sidebar search filters by project name, description, or project_id. It is
 client-side over the already loaded project list.
 

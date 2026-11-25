@@ -97,7 +97,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all", activityLimit: 8, activityView: "list", pendingImport: null };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all", activityLimit: 8, activityView: "list", pendingImport: null, projectQuery: "" };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -895,7 +895,20 @@ $("new-workspace").addEventListener("click", async () => {
 
 (async function init() {
   try {
-    $("project-search").addEventListener("input", () => loadProjects());
+    state.projectQuery = localStorage.getItem("scipal.project.search") || "";
+    $("project-search").value = state.projectQuery;
+    $("project-search").addEventListener("input", (event) => {
+      state.projectQuery = event.target.value;
+      localStorage.setItem("scipal.project.search", state.projectQuery);
+      loadProjects();
+    });
+    document.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        $("project-search").focus();
+        $("project-search").select();
+      }
+    });
     const tokenInput = $("human-action");
     if (tokenInput) tokenInput.value = sessionStorage.getItem("scipal-human-token") || "";
     await refreshSession();
