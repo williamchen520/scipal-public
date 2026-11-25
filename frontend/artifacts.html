@@ -99,6 +99,12 @@
 
         <h3>版本历史</h3>
         <div class="row"><button class="secondary" onclick="snapshotCurrent()">快照当前 payload</button></div>
+        <div class="row" style="margin-top:8px">
+          <select id="rev-a"></select>
+          <select id="rev-b"></select>
+          <button class="secondary" onclick="compareRevisions()">对比 revision</button>
+        </div>
+        <pre id="rev-diff" class="hidden"></pre>
         <div class="list" id="revisions" style="margin-top:8px"><p class="muted">加载中…</p></div>
 
         <h3>来源链</h3>
@@ -271,6 +277,8 @@ async function loadRevisions() {
   try {
     const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`);
     const rows = body.revisions || [];
+    $("rev-a").innerHTML = rows.map((r) => `<option value="${r.revision}">r${r.revision}</option>`).join("");
+    $("rev-b").innerHTML = rows.map((r) => `<option value="${r.revision}" ${r === rows[rows.length - 1] ? "selected" : ""}>r${r.revision}</option>`).join("");
     $("revisions").innerHTML = rows.length ? rows.map((r) => `
       <div class="item">
         <strong>r${r.revision}</strong> <span class="muted">${esc(r.media_type)} · ${r.size_bytes} bytes</span>
@@ -280,6 +288,35 @@ async function loadRevisions() {
   } catch (e) {
     $("revisions").innerHTML = `<p class="status bad">${esc(e.message)}</p>`;
   }
+}
+
+async function compareRevisions() {
+  if (!current) return;
+  const a = $("rev-a").value;
+  const b = $("rev-b").value;
+  if (!a || !b) return showActionError(new Error("需要两个 revision"));
+  try {
+    const [ra, rb] = await Promise.all([
+      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${a}/payload`),
+      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${b}/payload`),
+    ]);
+    if (!ra.ok || !rb.ok) throw new Error("revision payload 读取失败");
+    const ta = await ra.text();
+    const tb = await rb.text();
+    const linesA = ta.split("\n");
+    const linesB = tb.split("\n");
+    const out = [`--- r${a}`, `+++ r${b}`, `lines: ${linesA.length} -> ${linesB.length}`, ""];
+    const n = Math.max(linesA.length, linesB.length);
+    for (let i = 0; i < n; i++) {
+      const left = linesA[i] ?? "";
+      const right = linesB[i] ?? "";
+      if (left === right) continue;
+      if (left) out.push(`- ${left}`);
+      if (right) out.push(`+ ${right}`);
+    }
+    $("rev-diff").textContent = out.join("\n").slice(0, 20000);
+    $("rev-diff").classList.remove("hidden");
+  } catch (e) { showActionError(e); }
 }
 
 async function snapshotCurrent() {
