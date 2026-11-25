@@ -766,6 +766,7 @@ CodeRAG：
 | [Home workbench](docs/architecture/Home-Workbench.md) | 首页 Claims/H5/Artifact/Review 计数 |
 | [Scripts boundary](docs/architecture/Scripts-Boundary.md) | app 不 import scripts；脚本 SQLite 显式登记 |
 | [Claim sign-off](docs/architecture/Claim-Signoff.md) | formal claim 的独立 sign-off artifact |
+| [Claim evidence audit](docs/architecture/Claim-Evidence-Audit.md) | sentence evidence 的 anchor/strength/重复审计 |
 | [Artifact payload store](docs/ops/artifact-store.md) | 独立 scipal_artifacts 库 / DSN / smoke |
 | [开发-模块手册](docs/开发-模块手册.md) | 模块职责 / 路由 / 二次开发 |
 | `scipal-artifact` MCP | manifest 查询 / scope / promote / export |

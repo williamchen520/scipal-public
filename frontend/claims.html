@@ -101,6 +101,9 @@
         <h3>Warrant</h3>
         <p class="muted" id="warrant"></p>
 
+        <h3>证据审计</h3>
+        <div class="status hidden" id="evidence-audit">未检查</div>
+
         <h3>证据</h3>
         <div class="two">
           <div><strong>支持</strong><div id="supports"></div></div>
@@ -215,6 +218,7 @@ async function loadClaim(claimId) {
     $("signoff-btn").classList.toggle("hidden", scope !== "formal");
     $("signoff-status").classList.add("hidden");
     loadFormalGate(claim.claim_id);
+    loadEvidenceAudit(claim.claim_id);
     const brief = claim.writing_brief || {};
     if (brief.safe_claim) {
       $("writing-brief").classList.remove("hidden");
@@ -239,6 +243,39 @@ async function loadClaim(claimId) {
     $("candidates").innerHTML = "";
     $("decision-note").value = "";
   } catch (error) { showError(error); }
+}
+
+async function loadEvidenceAudit(claimId) {
+  try {
+    const audit = await api(`/api/claims/${encodeURIComponent(claimId)}/evidence-audit`);
+    const labels = {
+      has_evidence: "有证据",
+      has_support: "有支持证据",
+      has_opposition: "有反对/削弱",
+      all_anchored: "全部 anchor 完整",
+      strength_valid: "strength 合法",
+      no_duplicate_nodes: "无重复句",
+    };
+    const checks = Object.entries(audit.checks || {}).map(([key, ok]) =>
+      `<span class="${ok ? "gate-ok" : "gate-bad"}">${ok ? "✓" : "✗"} ${esc(labels[key] || key)}</span>`
+    ).join(" · ");
+    const rows = (audit.rows || []).map((row) => {
+      const anchor = row.anchor || {};
+      return `<div class="candidate">
+        <div class="meta">${esc(row.evidence_id)} · ${esc(row.sentence_id || "")} · ${esc(row.relation)} · strength=${esc(row.strength ?? "")}</div>
+        <div class="meta">${esc(row.paper_id)} · anchor=${esc(anchor.status || "missing")} · page=${esc(anchor.page ?? "—")} · ${esc(row.source_type || "")}</div>
+        <div class="quote">“${esc(row.quote)}”</div>
+      </div>`;
+    }).join("") || '<p class="muted">没有证据行。</p>';
+    const c = audit.counts || {};
+    $("evidence-audit").className = `status ${audit.ok ? "ok" : "bad"}`;
+    $("evidence-audit").innerHTML = `${audit.ok ? "EVIDENCE AUDIT PASS" : "EVIDENCE AUDIT BLOCKED"} · total=${c.total ?? 0} supports=${c.supports ?? 0} opposes=${c.opposes ?? 0} missing_anchor=${c.missing_anchor ?? 0}<br>${checks}${rows}`;
+    $("evidence-audit").classList.remove("hidden");
+  } catch (error) {
+    $("evidence-audit").textContent = `证据审计不可用：${error.message}`;
+    $("evidence-audit").className = "status bad";
+    $("evidence-audit").classList.remove("hidden");
+  }
 }
 
 async function loadFormalGate(claimId) {
