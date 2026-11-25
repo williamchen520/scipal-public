@@ -6,7 +6,7 @@ must never be ephemeral.
 from __future__ import annotations
 
 MODES = {"ephemeral", "private", "classified"}
-CLASSES = {"claim", "assessment", "code", "dataset", "other"}
+CLASSES = {"claim", "claim_signoff", "assessment", "code", "dataset", "other"}
 STATES = {"draft", "accepted", "deprecated"}
 SCOPES = {"working", "formal"}
 RETENTION = {

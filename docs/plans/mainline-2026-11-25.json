@@ -40,13 +40,13 @@
     {
       "id": "M2",
       "title": "Sign-off to publication closure",
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "A sign-off artifact passes the publication gate and emits a citation record.",
       "tasks": [
         {
           "id": "M2.1",
           "title": "Publication gate checks sign-off evidence audit",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "M2.2",
