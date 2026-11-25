@@ -105,6 +105,18 @@ X-SciPal-Signature: sha256=HMAC(secret, timestamp + "." + body)
 Receivers should reject timestamps outside a short window (for example 5
 minutes) and verify the signature before trusting the payload.
 
+## Receiver example
+
+`scripts/h5_webhook_receiver.py` is a reference receiver:
+
+```powershell
+$env:SCIPAL_H5_DIGEST_WEBHOOK_SECRET="testsecret"
+python scripts/h5_webhook_receiver.py --port 8787 --log logs/h5_webhook_received.jsonl
+```
+
+It enforces the timestamp window, verifies HMAC, deduplicates on delivery id,
+and appends received counts to the log.
+
 ## Delivery log and idempotency
 
 Every webhook attempt carries:
