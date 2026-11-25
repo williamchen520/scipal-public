@@ -40,7 +40,7 @@
     {
       "id": "M2",
       "title": "Sign-off to publication closure",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": "A sign-off artifact passes the publication gate and emits a citation record.",
       "tasks": [
         {
@@ -51,12 +51,12 @@
         {
           "id": "M2.2",
           "title": "Sign-off artifact formal review flow",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "M2.3",
           "title": "Claim-level citation record",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -83,7 +83,12 @@
     "claim_hcc_triple_os": {
       "candidates_found": "3/3",
       "audit": "pass",
-      "missing_anchor": 0
+      "missing_anchor": 0,
+      "scope": "formal",
+      "status": "accepted",
+      "decision": "accept",
+      "artifact_id": "art_7604ffb1b3f84298",
+      "publication_gate": "pass"
     },
     "claim_sbrt_ici_watch": {
       "candidates_found": "1/2",
@@ -98,5 +103,8 @@
     "No new Project/H5 presentation/export work unless it blocks M1-M3.",
     "CI green is not a substitute for a real claim end-to-end acceptance.",
     "Do not split one coherent requirement to avoid PRE-002."
+  ],
+  "risks": [
+    "claim_text says improve OS while decision_note/writing_brief say OS is immature and not significant; fix wording before external PDF/DOI."
   ]
 }
