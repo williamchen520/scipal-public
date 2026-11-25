@@ -145,6 +145,12 @@ each row: timestamp / kind / label
 Project home shows H5 pending/reviewing and overdue counts **only for claims
 explicitly linked to the project**. If no claims are linked, counts stay zero.
 
+## Project audit
+
+`GET /api/projects/<id>/audit` returns up to 100 `tenancy_audit` rows whose
+`target` is the project_id. The project page shows time / actor / action /
+target / detail.
+
 ## Project search
 
 The search box is persisted in `scipal.project.search`; `Ctrl/Cmd+K` focuses it.

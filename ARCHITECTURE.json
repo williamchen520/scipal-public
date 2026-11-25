@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 29,
-    "routes": 213,
-    "get_routes": 125,
+    "routes": 214,
+    "get_routes": 126,
     "groups": [
       {
         "name": "core/system",
@@ -3561,6 +3561,17 @@
           "GET"
         ],
         "endpoint": "projects.project_export_xlsx",
+        "status": "implemented",
+        "parameters": [
+          "project_id"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/audit",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "projects.project_audit",
         "status": "implemented",
         "parameters": [
           "project_id"

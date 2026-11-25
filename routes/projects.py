@@ -327,4 +327,22 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
 
+
+    @bp.get("/api/projects/<project_id>/audit")
+    def project_audit(project_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return jsonify({"error": "authentication required"}), 401
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 403
+        if not _project(project_id, user_id, workspace_id):
+            return jsonify({"error": "Project not found"}), 404
+        with core_connection() as pg:
+            rows = [dict(row) for row in pg.execute(
+                "SELECT id,actor_user_id,action,target,detail,created_at FROM tenancy_audit "
+                "WHERE workspace_id=%s AND target=%s ORDER BY created_at DESC, id DESC LIMIT 100",
+                (workspace_id, project_id),
+            ).fetchall()]
+        return jsonify({"ok": True, "events": rows})
+
     return bp

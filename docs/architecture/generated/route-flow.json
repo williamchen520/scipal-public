@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "6067627955b2071a64a7ec9bdbc9ce3edf187f38e292249a6ae87831dbfe628c"
+    "source_sha256": "07aeae07fae4841dc0983cd956ab1f5bb1bd972c6164bd2b609937b4303e3e9a"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -2575,6 +2575,7 @@
         "claim_cards",
         "memberships",
         "reviews",
+        "tenancy_audit",
         "users"
       ]
     },
@@ -2600,6 +2601,7 @@
         "claim_cards",
         "memberships",
         "reviews",
+        "tenancy_audit",
         "users"
       ]
     },
@@ -2625,6 +2627,7 @@
         "claim_cards",
         "memberships",
         "reviews",
+        "tenancy_audit",
         "users"
       ]
     },
@@ -2650,6 +2653,7 @@
         "claim_cards",
         "memberships",
         "reviews",
+        "tenancy_audit",
         "users"
       ]
     },
@@ -2675,6 +2679,7 @@
         "claim_cards",
         "memberships",
         "reviews",
+        "tenancy_audit",
         "users"
       ]
     },
@@ -2738,6 +2743,7 @@
         "claim_cards",
         "memberships",
         "reviews",
+        "tenancy_audit",
         "users"
       ]
     },

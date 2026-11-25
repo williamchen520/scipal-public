@@ -97,7 +97,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all", activityLimit: 8, activityView: "list", pendingImport: null, projectQuery: "" };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all", activityLimit: 8, activityView: "list", pendingImport: null, projectQuery: "", audit: [] };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -275,6 +275,7 @@ async function openProject(projectId) {
   loadActivityPrefs(projectId);
   state.experiments = (await api(`/api/projects/${encodeURIComponent(projectId)}/experiments`)).experiments || [];
   state.workspaceMembers = (await api(`/api/workspaces/${encodeURIComponent(state.project.workspace_id)}/members`)).members || [];
+  try { state.audit = (await api(`/api/projects/${encodeURIComponent(projectId)}/audit`)).events || []; } catch { state.audit = []; }
   state.experiment = null;
   state.runTotal = 0;
   try {
@@ -337,6 +338,11 @@ function renderProject() {
         <select id="member-role"><option value="member">member</option><option value="reviewer">reviewer</option><option value="viewer">viewer</option></select>
         <button type="submit">加入项目</button>
       </form>` : ""}
+    <h3 style="margin-top:18px">项目审计</h3>
+    <table><thead><tr><th>时间</th><th>actor</th><th>action</th><th>target</th><th>detail</th></tr></thead><tbody>
+      ${state.audit.length ? state.audit.map((e) => `<tr><td>${esc(e.created_at)}</td><td>${esc(e.actor_user_id)}</td><td>${esc(e.action)}</td><td>${esc(e.target)}</td><td>${esc(e.detail || "")}</td></tr>`).join("") : '<tr><td colspan="5" class="muted">暂无项目审计事件</td></tr>'}
+    </tbody></table>
+
     <h3 style="margin-top:18px">关联资产 <span class="muted">显式 project 链接</span></h3>
     <div class="list" id="workspace-assets">
       ${state.assetsError ? `<p class="muted">关联资产加载失败：${esc(state.assetsError)}</p>` : `
