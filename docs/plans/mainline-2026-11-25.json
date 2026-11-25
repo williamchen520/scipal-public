@@ -99,6 +99,14 @@
     },
     "claim_formal_c65daef8": {
       "note": "synthetic test claim, not a mainline acceptance target"
+    },
+    "claim_hcc_dtace_haic": {
+      "scope": "formal",
+      "status": "accepted",
+      "decision": "accept",
+      "artifact_id": "art_d77a7535c5ad457f",
+      "publication_gate": "pass",
+      "validation": "docs/validation/Second-Claim-DTACE.md"
     }
   },
   "constraints": [
