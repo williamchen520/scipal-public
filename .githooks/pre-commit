@@ -30,6 +30,14 @@ if [ -n "$sqlite_changed" ] && command -v python >/dev/null 2>&1; then
     }
 fi
 
+boundary_changed=$(git diff --cached --name-only --diff-filter=ACMR -- services routes plugins api_server.py api_server_factory.py scripts)
+if [ -n "$boundary_changed" ] && command -v python >/dev/null 2>&1; then
+    python scripts/check_scripts_boundary.py || {
+        echo "pre-commit: app/scripts boundary violated; refusing commit." >&2
+        exit 1
+    }
+fi
+
 sql_changed=$(git diff --cached --name-only --diff-filter=ACMR -- '*.py' '*.sql')
 if [ -n "$sql_changed" ] && command -v python >/dev/null 2>&1; then
     if [ "${SCIPAL_ALLOW_DESTRUCTIVE:-0}" = "1" ]; then

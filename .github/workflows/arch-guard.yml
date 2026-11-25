@@ -7,7 +7,7 @@ on:
       - "README.md"
       - "README.zh-CN.md"
       - "ARCH_CONTRACT.json"
-      - "scripts/guard.py"
+      - "scripts/**"
       - "api_server.py"
       - "routes/**"
       - "scripts/validate_arch.py"
@@ -70,3 +70,5 @@ jobs:
         run: python scripts/migration_status.py --check
       - name: Run architecture guard
         run: python scripts/guard.py --json
+      - name: Check scripts boundary
+        run: python scripts/check_scripts_boundary.py
