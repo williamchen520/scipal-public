@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 30,
-    "routes": 218,
-    "get_routes": 127,
+    "routes": 219,
+    "get_routes": 128,
     "groups": [
       {
         "name": "core/system",
@@ -407,7 +407,8 @@
           "/api/artifacts/<artifact_id>/events",
           "/api/artifacts/<artifact_id>/revisions",
           "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
-          "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore"
+          "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore",
+          "/api/artifacts/<artifact_id>/pdf"
         ]
       },
       {
@@ -3627,6 +3628,17 @@
         "parameters": [
           "claim_id",
           "evidence_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/pdf",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_pdf",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
         ]
       }
     ]

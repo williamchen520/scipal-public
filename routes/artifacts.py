@@ -1,7 +1,9 @@
 """Read-only artifact API for manifest and payload queries."""
 from __future__ import annotations
 
-from flask import Blueprint, Response, jsonify, request
+from io import BytesIO
+
+from flask import Blueprint, Response, jsonify, request, send_file
 
 from services.artifacts.manifest import (
     add_revision, append_event, content_hash, create_manifest, get_manifest, list_events,
@@ -178,6 +180,31 @@ def build_artifacts_blueprint() -> Blueprint:
         if not record["ok"]:
             return jsonify({"ok": False, "publication": record}), 409
         return jsonify({"ok": True, "publication": record})
+
+
+    @bp.get("/<artifact_id>/pdf")
+    def artifact_pdf(artifact_id: str):
+        from services.artifacts.pdf import render_artifact_pdf
+        from services.artifacts.publication import publication_record
+
+        if not get_manifest(artifact_id):
+            return _error("artifact not found", 404)
+        try:
+            publication = publication_record(artifact_id)
+        except Exception as exc:  # noqa: BLE001
+            return _error(str(exc), 409)
+        if not publication.get("ok"):
+            return jsonify({"ok": False, "error": "publication gate is not PASS", "publication": publication}), 409
+        try:
+            data = render_artifact_pdf(artifact_id)
+        except Exception as exc:  # noqa: BLE001
+            return _error(str(exc), 400)
+        return send_file(
+            BytesIO(data),
+            as_attachment=True,
+            download_name=f"{artifact_id}.pdf",
+            mimetype="application/pdf",
+        )
 
     @bp.get("/<artifact_id>/payload")
     def get_artifact_payload(artifact_id: str):

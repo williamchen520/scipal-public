@@ -63,13 +63,13 @@
     {
       "id": "M3",
       "title": "Publication deliverables",
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Formal PDF/DOI or equivalent citable deliverable exists.",
       "tasks": [
         {
           "id": "M3.1",
           "title": "PDF/DOI output decision",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "M3.2",

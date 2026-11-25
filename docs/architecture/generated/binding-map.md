@@ -6,10 +6,10 @@
 ## Snapshot
 
 ```text
-bindings:          579
-unresolved target: 184
+bindings:          580
+unresolved target: 185
 unresolved dynamic: 9
-source SHA-256:    8d59da909c396072545effb51e39009a69efabaa8800aaf912d641d0aa807ac6
+source SHA-256:    69f2c2bca8cabb627778f210279956c335bcad8cabcc305346f8c67320718ef5
 ```
 
 ## By kind
@@ -19,7 +19,7 @@ decorator: 106
 dynamic_getattr: 53
 dynamic_import: 4
 env: 395
-registry: 21
+registry: 22
 ```
 
 ## Bindings
@@ -106,7 +106,7 @@ registry: 21
 | decorator | `mcp.tool` | `mcp_server.search_server` | `download_status` | `mcp_server\search_server.py:160` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `ask_question` | `mcp_server\search_server.py:177` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.search_server` | `agentic_search` | `mcp_server\search_server.py:194` | heuristic |
-| … | 499 more | | | | |
+| … | 500 more | | | | |
 
 ## Unresolved dynamic dispatch
 
