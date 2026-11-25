@@ -30,6 +30,11 @@ project_artifacts(project_id, artifact_id, workspace_id, linked_by, linked_at)
 Links are created only by an explicit human action and are constrained to the
 project workspace.
 
+## Export project JSON
+
+`导出 JSON` writes the same project data as a machine-readable object:
+project, metrics, experiments, explicit links, and filtered activity.
+
 ## Export project summary
 
 `导出项目摘要` writes one Markdown file containing project identity, metrics,
