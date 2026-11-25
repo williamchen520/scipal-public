@@ -120,6 +120,11 @@ each row: timestamp / kind / label
 Project home shows H5 pending/reviewing and overdue counts **only for claims
 explicitly linked to the project**. If no claims are linked, counts stay zero.
 
+## Project search
+
+The sidebar search filters by project name, description, or project_id. It is
+client-side over the already loaded project list.
+
 ## Dashboard
 
 ```text

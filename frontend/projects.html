@@ -79,6 +79,7 @@
 </div>
 <div class="status hidden" id="import-preview"></div>
 <div class="status hidden" id="import-report"></div>
+<input id="project-search" placeholder="搜索项目名称 / 描述 / project_id" style="margin-top:10px">
 <div class="list" id="projects" style="margin-top:14px"></div>
     </section>
 
@@ -129,13 +130,17 @@ function showError(error) {
 async function loadProjects() {
   const body = await api("/api/projects");
   state.projects = body.projects || [];
-  $("projects").innerHTML = state.projects.length
-    ? state.projects.map((p) => `
+  const query = ($("project-search")?.value || "").trim().toLowerCase();
+  const visible = query
+    ? state.projects.filter((p) => `${p.name || ""} ${p.description || ""} ${p.project_id}`.toLowerCase().includes(query))
+    : state.projects;
+  $("projects").innerHTML = visible.length
+    ? visible.map((p) => `
       <div class="item" data-project="${esc(p.project_id)}">
         <strong>${esc(p.name)}</strong>
         <div class="meta"><span class="pill">${esc(p.status)}</span> ${esc(p.description || "")}</div>
       </div>`).join("")
-    : '<p class="muted">还没有项目。</p>';
+    : '<p class="muted">没有匹配的项目。</p>';
 }
 
 async function loadWorkspaceAssets(projectId) {
@@ -861,6 +866,7 @@ $("new-workspace").addEventListener("click", async () => {
 
 (async function init() {
   try {
+    $("project-search").addEventListener("input", () => loadProjects());
     const tokenInput = $("human-action");
     if (tokenInput) tokenInput.value = sessionStorage.getItem("scipal-human-token") || "";
     await refreshSession();
