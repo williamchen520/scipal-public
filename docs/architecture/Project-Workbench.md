@@ -30,6 +30,12 @@ project_artifacts(project_id, artifact_id, workspace_id, linked_by, linked_at)
 Links are created only by an explicit human action and are constrained to the
 project workspace.
 
+## Export project summary
+
+`导出项目摘要` writes one Markdown file containing project identity, metrics,
+H5 counts, experiments, linked claims/reviews/artifacts, and the filtered recent
+activity list.
+
 ## Export activity
 
 `导出活动` writes the currently filtered activity list as Markdown:
