@@ -178,7 +178,7 @@ function renderProject() {
   $("project-view").innerHTML = `
     <div class="row wrap" style="justify-content:space-between">
       <div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.description || "无描述")} · <span class="pill">${esc(p.status)}</span></p></div>
-      <button class="secondary" id="refresh-project">刷新</button>
+      <div class="row"><button class="secondary" id="refresh-project">刷新</button><button class="secondary" onclick="exportProjectSummary()">导出项目摘要</button></div>
     </div>
     <div class="metrics">
       <div class="metric"><strong>${state.experiments.length}</strong><span class="muted">experiments</span></div>
@@ -288,6 +288,59 @@ function filteredActivity() {
     });
   }
   return filtered;
+}
+
+function exportProjectSummary() {
+  if (!state.project) return;
+  const p = state.project;
+  const lines = [
+    `# Project summary: ${p.name}`,
+    "",
+    `project_id: ${p.project_id}`,
+    `workspace_id: ${p.workspace_id}`,
+    `status: ${p.status}`,
+    `generated_at: ${new Date().toISOString()}`,
+    "",
+    "## Metrics",
+    "",
+    `experiments: ${state.experiments.length}`,
+    `runs: ${state.runTotal}`,
+    `claims: ${state.links.claims.length}`,
+    `reviews: ${state.links.reviews.length}`,
+    `artifacts: ${state.links.artifacts.length}`,
+    `h5_pending_reviewing: ${state.h5Pending}`,
+    `h5_overdue: ${state.h5Overdue}`,
+    "",
+    "## Experiments",
+    "",
+    ...(state.experiments.length ? state.experiments.map((e) => `- ${e.title} · ${e.status} · ${e.experiment_id}`) : ["- none"]),
+    "",
+    "## Linked claims",
+    "",
+    ...(state.links.claims.length ? state.links.claims.map((c) => `- ${c.claim_id} · ${c.scope || ""} · ${c.status || ""}`) : ["- none"]),
+    "",
+    "## Linked reviews",
+    "",
+    ...(state.links.reviews.length ? state.links.reviews.map((r) => `- ${r.review_id || r.topic} · ${r.created_at || ""}`) : ["- none"]),
+    "",
+    "## Linked artifacts",
+    "",
+    ...(state.links.artifacts.length ? state.links.artifacts.map((a) => `- ${a.artifact_id} · ${a.artifact_class || ""} · ${a.state || ""} · ${a.scope || ""}`) : ["- none"]),
+    "",
+    "## Recent activity",
+    "",
+    ...filteredActivity().slice(0, 30).map((x) => `- ${x.at || ""} · ${x.kind} · ${x.label}`),
+    "",
+  ];
+  const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${p.project_id}-summary.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 function exportActivity() {
