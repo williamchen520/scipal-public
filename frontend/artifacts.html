@@ -276,6 +276,29 @@ async function loadPublication() {
   }
 }
 
+async function cloneArtifact() {
+  if (!current) return;
+  try {
+    const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`, {credentials: "same-origin"});
+    if (!res.ok) throw new Error(`payload ${res.status}`);
+    const text = await res.text();
+    const body = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        content: text,
+        artifact_class: current.artifact_class,
+        storage_mode: current.storage_mode,
+        scope: "working",
+        media_type: current.media_type || "application/json",
+        source_claim_ids: current.source_claim_ids || [],
+        owner_id: "human",
+      }),
+    });
+    await loadArtifacts();
+    await loadArtifact(body.artifact.artifact_id);
+  } catch (e) { showActionError(e); }
+}
+
 async function exportArtifactMetadata() {
   if (!current) return;
   try {
