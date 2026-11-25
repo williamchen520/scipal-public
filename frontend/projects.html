@@ -308,6 +308,7 @@ function renderProject() {
         <option value="30">近 30 天</option>
       </select>
       <button class="secondary small" onclick="exportActivity()">导出活动</button>
+      <button class="secondary small" onclick="exportActivityCsv()">导出 CSV</button>
     </div>
     <div class="list" id="recent-activity"><p class="muted">加载中…</p></div>
     <div class="row" style="margin-top:8px"><button class="secondary small hidden" id="activity-more" onclick="moreActivity()">加载更多</button><span class="muted" id="activity-count"></span></div>
@@ -487,6 +488,25 @@ function exportProjectSummary() {
   const a = document.createElement("a");
   a.href = url;
   a.download = `project-${p.project_id}-summary.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportActivityCsv() {
+  if (!state.project) return;
+  const escCsv = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const rows = filteredActivity();
+  const lines = [
+    ["timestamp", "kind", "label", "project_id"].map(escCsv).join(","),
+    ...rows.map((x) => [x.at || "", x.kind, x.label, state.project.project_id].map(escCsv).join(",")),
+  ];
+  const blob = new Blob([lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${state.project.project_id}-activity.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();

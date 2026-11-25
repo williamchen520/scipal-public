@@ -97,6 +97,14 @@ claim_id / state / overdue / age_hours
 H5 counts, experiments, linked claims/reviews/artifacts, and the filtered recent
 activity list.
 
+## Export activity CSV
+
+`导出 CSV` writes the same filtered activity list with columns:
+
+```text
+timestamp,kind,label,project_id
+```
+
 ## Export activity
 
 `导出活动` writes the currently filtered activity list as Markdown:
