@@ -30,6 +30,11 @@ project_artifacts(project_id, artifact_id, workspace_id, linked_by, linked_at)
 Links are created only by an explicit human action and are constrained to the
 project workspace.
 
+## H5 digest
+
+Project home shows H5 pending/reviewing and overdue counts **only for claims
+explicitly linked to the project**. If no claims are linked, counts stay zero.
+
 ## Dashboard
 
 ```text

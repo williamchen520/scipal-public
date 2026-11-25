@@ -37,6 +37,7 @@
     .muted { color:var(--muted); font-size:13px; }
     .workspace-select { width:auto; padding:6px 9px; font-size:13px; }
     button.small { padding:6px 10px; font-size:13px; }
+    .bad { color:var(--red); }
     .error { color:var(--red); min-height:20px; font-size:13px; }
     .hidden { display:none !important; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
@@ -85,7 +86,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, assetsError: null, activityFilter: "all" };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, assetsError: null, activityFilter: "all" };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -139,6 +140,19 @@ async function loadWorkspaceAssets(projectId) {
     state.links = {claims: [], reviews: [], artifacts: []};
   }
 }
+async function loadProjectH5() {
+  state.h5Pending = 0;
+  state.h5Overdue = 0;
+  const claimIds = new Set((state.links.claims || []).map((c) => c.claim_id));
+  if (!claimIds.size) return;
+  try {
+    const body = await api("/api/arbitration/tickets");
+    const rows = (body.tickets || []).filter((t) => claimIds.has(t.claim_id));
+    state.h5Pending = rows.filter((t) => t.state === "pending" || t.state === "reviewing").length;
+    state.h5Overdue = rows.filter((t) => t.overdue).length;
+  } catch (error) { /* optional digest */ }
+}
+
 async function openProject(projectId) {
   showError(null);
   state.project = await api(`/api/projects/${encodeURIComponent(projectId)}`);
@@ -154,6 +168,7 @@ async function openProject(projectId) {
     state.runTotal = counts.reduce((a, b) => a + b, 0);
   } catch (error) { state.runTotal = 0; }
   await loadWorkspaceAssets(state.project.project_id);
+  await loadProjectH5();
   renderProject();
 }
 
@@ -181,6 +196,11 @@ function renderProject() {
       <button class="secondary small" data-activity="experiment">experiment</button>
     </div>
     <div class="list" id="recent-activity"><p class="muted">加载中…</p></div>
+    <div class="metrics">
+      <div class="metric"><strong>${state.h5Pending}</strong><span class="muted">H5 pending/reviewing</span></div>
+      <div class="metric"><strong class="${state.h5Overdue ? "bad" : ""}">${state.h5Overdue}</strong><span class="muted">H5 overdue</span></div>
+      <div class="metric"><a href="/arbitration.html">打开 H5 仲裁</a><span class="muted">只统计已关联 claims</span></div>
+    </div>
     <h3 style="margin-top:18px">成员</h3>
     <table><thead><tr><th>用户</th><th>项目角色</th></tr></thead><tbody>
       ${(p.members || []).map((m) => `<tr><td>${esc(m.username)}</td><td>${esc(m.role)}</td></tr>`).join("")}
