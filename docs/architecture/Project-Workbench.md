@@ -103,6 +103,11 @@ The H5 sheet only includes tickets for explicitly linked claims.
 `导出 JSON` writes the same project data as a machine-readable object:
 project, metrics, experiments, explicit links, and filtered activity.
 
+## H5 digest in exports
+
+Summary includes `pending_reviewing` / `overdue`; JSON includes `h5_digest`.
+The ticket list follows.
+
 ## H5 tickets in exports
 
 Project summary and JSON include the H5 tickets for linked claims:
