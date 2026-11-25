@@ -73,7 +73,12 @@
         },
         {
           "id": "M3.2",
-          "title": "Human sign-off before irreversible release",
+          "title": "KB bundle artifact.json + artifact.md + citation.txt",
+          "status": "pending"
+        },
+        {
+          "id": "M3.3",
+          "title": "Human sign-off before irreversible external release",
           "status": "pending"
         }
       ]
@@ -81,14 +86,12 @@
   ],
   "known_data": {
     "claim_hcc_triple_os": {
-      "candidates_found": "3/3",
-      "audit": "pass",
-      "missing_anchor": 0,
       "scope": "formal",
       "status": "accepted",
       "decision": "accept",
-      "artifact_id": "art_7604ffb1b3f84298",
-      "publication_gate": "pass"
+      "artifact_id": "art_887c5237c7df48d8",
+      "publication_gate": "pass",
+      "text": "safe_claim"
     },
     "claim_sbrt_ici_watch": {
       "candidates_found": "1/2",
