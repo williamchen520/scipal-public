@@ -8,6 +8,7 @@ import os
 from typing import Any
 
 import psycopg
+from psycopg.rows import dict_row
 
 
 def anchor_from_row(row: dict[str, Any]) -> dict[str, Any]:
@@ -45,7 +46,7 @@ def resolve_anchors(sentence_ids: list[str], dsn: str = "") -> dict[str, dict[st
     dsn = dsn or corpus_dsn()
     if not dsn:
         return {}
-    with psycopg.connect(dsn) as conn:
+    with psycopg.connect(dsn, row_factory=dict_row) as conn:
         rows = conn.execute(
             "SELECT sentence_id, para_id, paper_id, page, bbox, char_start, char_end "
             "FROM sentences WHERE sentence_id = ANY(%s)",
