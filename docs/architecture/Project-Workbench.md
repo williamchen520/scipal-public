@@ -36,6 +36,12 @@ The recent-activity type and time window are stored per project in
 `localStorage` under `scipal.project.activity.<project_id>`. No server state is
 created.
 
+## Copy project
+
+`复制项目` calls the existing `POST /api/projects/<id>/copy` and opens the copy.
+It copies project membership/experiment structure as implemented by the
+projects service; it does not copy workspace-level links.
+
 ## Export project JSON
 
 `导出 JSON` writes the same project data as a machine-readable object:

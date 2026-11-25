@@ -206,7 +206,7 @@ function renderProject() {
   $("project-view").innerHTML = `
     <div class="row wrap" style="justify-content:space-between">
       <div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.description || "无描述")} · <span class="pill">${esc(p.status)}</span></p></div>
-      <div class="row"><button class="secondary" id="refresh-project">刷新</button><button class="secondary" onclick="exportProjectSummary()">导出项目摘要</button><button class="secondary" onclick="exportProjectJson()">导出 JSON</button></div>
+      <div class="row"><button class="secondary" id="refresh-project">刷新</button><button class="secondary" onclick="copyProject()">复制项目</button><button class="secondary" onclick="exportProjectSummary()">导出项目摘要</button><button class="secondary" onclick="exportProjectJson()">导出 JSON</button></div>
     </div>
     <div class="metrics">
       <div class="metric"><strong>${state.experiments.length}</strong><span class="muted">experiments</span></div>
@@ -461,6 +461,15 @@ async function unlinkAsset(kind, target) {
   try {
     await api(`/api/projects/${encodeURIComponent(state.project.project_id)}/links/${kind}/${encodeURIComponent(target)}`, {method: "DELETE"});
     await openProject(state.project.project_id);
+  } catch (error) { showError(error); }
+}
+
+async function copyProject() {
+  if (!state.project) return;
+  try {
+    const row = await api(`/api/projects/${encodeURIComponent(state.project.project_id)}/copy`, {method: "POST"});
+    await loadProjects();
+    await openProject(row.project_id);
   } catch (error) { showError(error); }
 }
 
