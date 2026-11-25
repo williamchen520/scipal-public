@@ -85,6 +85,40 @@ schema
 - 人类批准后，commit message 含 `[APPROVED_BY_HUMAN]`。
 - 首批已确认决策：D1-D8（2026-11-08），见 `docs/数据层与评测工作计划.md`。
 
+## 规则 0B：存量模块覆盖前置预检（分级门禁）
+
+- 修改任何文件前，先运行并输出预检报告：
+
+  ```powershell
+  python scripts/precheck_stock_module.py --files <path>
+  ```
+
+- 分级（脚本只读 git/tests/diff 元数据）：
+
+  ```text
+  GREEN   新建文件，或删除比例 0 的纯增量
+  YELLOW  存量无测试；或删除 <20% 的小增量
+  ORANGE  存量 + 测试，删除 20%–79%：默认阻断，需评审/覆盖审批
+  RED     存量 + 测试，删除 >=80%：全量覆盖，阻断
+  ```
+
+- 默认失败级别：
+
+  ```text
+  SCIPAL_PRECHECK_FAIL_LEVEL=orange
+  ```
+
+  即 YELLOW 只提醒，ORANGE/RED 阻断。可用 `--fail-level red` 放宽，或 `yellow/green` 收紧。
+
+- 禁止 DSH 直接全量覆写存量且带测试契约的模块；优先增量新增函数，保留原有接口。
+- 确需 ORANGE/RED 级重构时：
+  1. 暂存 `docs/refactor-<topic>.md`，正文包含 `[OVERWRITE_ALLOW]` 和重构说明；
+  2. 等待人类明确回复“批准覆盖”；
+  3. 使用 `SCIPAL_OVERWRITE_ALLOW=1 git commit ... [OVERWRITE_ALLOW]`；
+  4. pre-commit 写一次性 sentinel，commit-msg 校验 tag 后删除。
+- 存量文件无配套测试默认只黄色提醒。
+- 物理拦截：`.githooks/pre-commit`、`.githooks/commit-msg`、`arch-guard` 的 `--base` 检查。
+
 ## 规则 1：一个 PR 一个主题
 
 - 一个 PR 只解决一个单一主题。
