@@ -99,7 +99,7 @@
 
         <div class="row" style="justify-content:space-between"><h3 style="margin:0">版本历史</h3><div class="row"><button class="secondary small" onclick="exportArtifactMetadata()">导出元数据 JSON</button><input id="metadata-file" type="file" accept=".json,application/json" style="width:auto"><button class="secondary small" onclick="validateArtifactMetadata()">校验元数据</button></div></div>
         <div class="status hidden" id="metadata-check"></div>
-        <div class="row"><button class="secondary" onclick="snapshotCurrent()">快照当前 payload</button><button class="secondary" onclick="exportRevisionHistory()">导出修订历史</button></div>
+        <div class="row"><button class="secondary" onclick="snapshotCurrent()">快照当前 payload</button><button class="secondary" onclick="exportRevisionHistory()">导出修订历史</button><button class="secondary" onclick="exportBundle()">导出 bundle</button><input id="bundle-file" type="file" accept=".json,application/json" style="width:auto"><button class="secondary" onclick="importBundle()">导入 bundle</button></div>
         <div class="row" style="margin-top:8px">
           <select id="rev-a"></select>
           <select id="rev-b"></select>
@@ -274,6 +274,95 @@ async function loadPublication() {
     $("citation").textContent = pub.citation;
     $("citation").classList.remove("hidden");
   }
+}
+
+function b64encode(text) {
+  return btoa(unescape(encodeURIComponent(text)));
+}
+
+function b64decode(encoded) {
+  return decodeURIComponent(escape(atob(encoded)));
+}
+
+async function exportBundle() {
+  if (!current) return;
+  try {
+    const revs = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`);
+    const revisionRows = (revs.revisions || []).slice().sort((a, b) => a.revision - b.revision);
+    const currentRes = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`);
+    if (!currentRes.ok) throw new Error("current payload unavailable");
+    const revisionPayloads = await Promise.all(revisionRows.map(async (rev) => {
+      const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${rev.revision}/payload`);
+      if (!res.ok) throw new Error(`revision r${rev.revision} payload unavailable`);
+      return {revision: rev.revision, note: rev.note || "", media_type: rev.media_type, content_base64: b64encode(await res.text())};
+    }));
+    const bundle = {
+      schema_version: 1,
+      generated_at: new Date().toISOString(),
+      artifact: {
+        artifact_class: current.artifact_class,
+        media_type: current.media_type,
+        storage_mode: current.storage_mode,
+        source_claim_ids: current.source_claim_ids || [],
+      },
+      current: {content_base64: b64encode(await currentRes.text()), media_type: current.media_type},
+      revisions: revisionPayloads,
+    };
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], {type: "application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${current.artifact_id}-bundle.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { showActionError(e); }
+}
+
+async function importBundle() {
+  const input = $("bundle-file");
+  if (!input.files || !input.files.length) return showActionError(new Error("选择 bundle JSON"));
+  if (!confirm("导入 bundle 会创建一个新的 working artifact。继续？")) return;
+  try {
+    const data = JSON.parse(await input.files[0].text());
+    const meta = data.artifact || {};
+    const revisions = (data.revisions || []).slice().sort((a, b) => a.revision - b.revision);
+    const first = revisions.length ? b64decode(revisions[0].content_base64) : b64decode(data.current.content_base64);
+    const created = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        content: first,
+        artifact_class: meta.artifact_class || "other",
+        storage_mode: meta.storage_mode || "classified",
+        scope: "working",
+        media_type: meta.media_type || "application/json",
+        source_claim_ids: meta.source_claim_ids || [],
+        owner_id: "human",
+      }),
+    });
+    const artifactId = created.artifact.artifact_id;
+    for (const rev of revisions.slice(1)) {
+      await api(`/api/artifacts/${encodeURIComponent(artifactId)}/revisions`, {
+        method: "POST",
+        body: JSON.stringify({content: b64decode(rev.content_base64), media_type: rev.media_type || meta.media_type || "application/json", actor: "human", note: rev.note || `imported r${rev.revision}`}),
+      });
+    }
+    const currentText = data.current ? b64decode(data.current.content_base64) : first;
+    if (currentText !== first) {
+      const last = revisions.length ? revisions[revisions.length - 1] : null;
+      if (!last || currentText !== b64decode(last.content_base64)) {
+        await api(`/api/artifacts/${encodeURIComponent(artifactId)}/revisions`, {
+          method: "POST",
+          body: JSON.stringify({content: currentText, media_type: meta.media_type || "application/json", actor: "human", note: "imported current payload"}),
+        });
+      }
+    }
+    $("action-status").textContent = `bundle imported -> ${artifactId}`;
+    $("action-status").className = "status ok";
+    await loadArtifacts();
+    await loadArtifact(artifactId);
+  } catch (e) { showActionError(e); }
 }
 
 async function cloneArtifact() {
