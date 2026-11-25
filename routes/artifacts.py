@@ -235,6 +235,23 @@ def build_artifacts_blueprint() -> Blueprint:
             mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         )
 
+    @bp.get("/<artifact_id>/kb")
+    def artifact_kb(artifact_id: str):
+        from services.artifacts.kb_bundle import build_kb_bundle
+
+        if not get_manifest(artifact_id):
+            return _error("artifact not found", 404)
+        try:
+            data = build_kb_bundle(artifact_id)
+        except ValueError as exc:
+            return _error(str(exc), 409 if "publication gate" in str(exc) else 400)
+        return send_file(
+            BytesIO(data),
+            as_attachment=True,
+            download_name=f"{artifact_id}-kb.zip",
+            mimetype="application/zip",
+        )
+
     @bp.get("/<artifact_id>/payload")
     def get_artifact_payload(artifact_id: str):
         row = get_manifest(artifact_id)
