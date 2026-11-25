@@ -76,8 +76,15 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
         if not claim:
             return jsonify({"error": "claim not found"}), 404
         from services.evidence.anchors import attach_anchors
+        from services.evidence.reanchor import find_candidates
 
         rows = attach_anchors(list(claim.get("evidence") or []))
+        for row in rows:
+            anchor = row.get("anchor") or {}
+            if anchor.get("status") != "complete":
+                row["reanchor_candidates"] = find_candidates(
+                    str(row.get("paper_id") or ""), str(row.get("quote") or "")
+                )
         support = [row for row in rows if row.get("relation") == "supports"]
         oppose = [row for row in rows if row.get("relation") != "supports"]
         anchors = [row.get("anchor") or {} for row in rows]
@@ -121,6 +128,7 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
                     "corpus_snapshot_id": row.get("corpus_snapshot_id"),
                     "quote": row.get("quote"),
                     "anchor": row.get("anchor"),
+                    "reanchor_candidates": row.get("reanchor_candidates") or [],
                 }
                 for row in rows
             ],

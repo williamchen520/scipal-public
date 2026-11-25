@@ -89,3 +89,31 @@ def repair(*, apply: bool = False) -> dict[str, Any]:
     repaired = sum(1 for item in results if item["status"] == "repaired")
     unresolved = sum(1 for item in results if item["status"] == "unresolved")
     return {"repaired": repaired, "unresolved": unresolved, "results": results, "applied": bool(apply)}
+
+
+def find_candidates(paper_id: str, quote: str, *, limit: int = 3, dsn: str = "") -> list[dict[str, Any]]:
+    """Return read-only candidate sentences for one stale evidence row."""
+    normalized = normalize_quote(quote)
+    if len(normalized) < 12:
+        return []
+    dsn = dsn or corpus_dsn()
+    if not dsn:
+        return []
+    root = paper_root(paper_id)
+    with psycopg.connect(dsn) as conn:
+        rows = conn.execute(
+            "SELECT sentence_id, para_id, paper_id, page, text FROM sentences "
+            "WHERE paper_id = %s OR paper_id LIKE %s",
+            (root, root + "\\_%"),
+        ).fetchall()
+    matches = [row for row in rows if normalize_quote(str(row[4])) == normalized]
+    return [
+        {
+            "sentence_id": row[0],
+            "para_id": row[1],
+            "paper_id": row[2],
+            "page": row[3],
+            "text": row[4],
+        }
+        for row in matches[: max(1, limit)]
+    ]

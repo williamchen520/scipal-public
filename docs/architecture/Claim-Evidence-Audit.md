@@ -32,6 +32,13 @@ quote
 anchor: {status, page, bbox, char_start, char_end}
 ```
 
+## Re-anchor candidates
+
+For every missing anchor, the audit also returns read-only
+`reanchor_candidates`, matched by normalized paper id + exact quote text in the
+current corpus. It never writes `claim_card_evidence`; a human must review and
+apply any re-anchor separately.
+
 ## UI
 
 The Claims detail panel shows `EVIDENCE AUDIT PASS/BLOCKED`, counts, checks,

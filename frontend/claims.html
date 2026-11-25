@@ -264,6 +264,7 @@ async function loadEvidenceAudit(claimId) {
       return `<div class="candidate">
         <div class="meta">${esc(row.evidence_id)} · ${esc(row.sentence_id || "")} · ${esc(row.relation)} · strength=${esc(row.strength ?? "")}</div>
         <div class="meta">${esc(row.paper_id)} · anchor=${esc(anchor.status || "missing")} · page=${esc(anchor.page ?? "—")} · ${esc(row.source_type || "")}</div>
+        ${(row.reanchor_candidates || []).length ? `<div class="meta">re-anchor 候选：${row.reanchor_candidates.map((c) => `${esc(c.sentence_id)} (p${esc(c.page ?? "—")})`).join(" · ")}</div>` : ""}
         <div class="quote">“${esc(row.quote)}”</div>
       </div>`;
     }).join("") || '<p class="muted">没有证据行。</p>';
