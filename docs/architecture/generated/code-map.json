@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "4c102792bad16ac113965c9fc023f5e96c9903bc35bec0a87a4bc480a894b65e"
+    "source_sha256": "e67af7ee1fb3f7a3b29da7671ea34c736cbc672b0a2f17c430186a0785e31daa"
   },
   "api": {
-    "blueprints": 29,
-    "endpoints": 339,
+    "blueprints": 30,
+    "endpoints": 340,
     "groups": [
       {
         "name": "core/system",
@@ -158,9 +158,17 @@
           "/api/arbitration/tickets/<claim_id>",
           "/api/arbitration/tickets/<claim_id>/action"
         ]
+      },
+      {
+        "name": "webhooks",
+        "prefix": "",
+        "representative_routes": 1,
+        "sample_routes": [
+          "/api/webhooks/h5-digest"
+        ]
       }
     ],
-    "routes": 215
+    "routes": 216
   },
   "layer_edges": [
     [
@@ -228,7 +236,7 @@
       "name": "storage"
     }
   ],
-  "node_count": 27,
+  "node_count": 28,
   "project": "SciPal",
   "retrieval_pipeline": [
     "query normalization + entity extraction",

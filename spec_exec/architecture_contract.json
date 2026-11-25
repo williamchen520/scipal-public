@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 339,
+  "endpoint_count": 340,
   "endpoints": [
     {
       "methods": [
@@ -2398,6 +2398,13 @@
         "DELETE"
       ],
       "rule": "/api/projects/<project_id>/members/<user_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/webhooks/h5-digest",
       "status": "implemented"
     }
   ]

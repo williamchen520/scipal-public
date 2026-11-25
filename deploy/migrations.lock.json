@@ -376,6 +376,11 @@
       "version": "074_artifact_revision_note",
       "file": "deploy/sql/074_artifact_revision_note.sql",
       "sha256": "792ab8d4b277e81a754c742b58a3892c3ddfd0bc089d3feec260ccdaccb2a06c"
+    },
+    {
+      "version": "075_h5_webhook_delivery",
+      "file": "deploy/sql/075_h5_webhook_delivery.sql",
+      "sha256": "da60cc8aa0fd824921e4c46dee19191d995409b7712a3dcb9404f82c2b162a59"
     }
   ]
 }

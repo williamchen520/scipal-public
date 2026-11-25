@@ -67,6 +67,8 @@ def _install_auth_hook(app: Flask) -> None:
             return None
         if path in ("/api/health", "/api/auth/login"):
             return None
+        if path == "/api/webhooks/h5-digest":
+            return None
         if path.endswith("/pdf") and request.args.get("token"):
             return None
         if session.get("user_id"):
@@ -154,6 +156,7 @@ def _register_blueprints(app: Flask) -> None:
     from routes.tasks import build_tasks_blueprint
     from routes.tenancy import build_tenancy_blueprint
     from routes.watch import build_watch_blueprint
+    from routes.webhooks import build_webhooks_blueprint
 
     app.register_blueprint(
         build_system_blueprint(db_path=DB_PATH, get_graph=_api("get_graph"), log=app.logger)
@@ -205,6 +208,7 @@ def _register_blueprints(app: Flask) -> None:
         )
     )
     app.register_blueprint(build_watch_blueprint(db_path=DB_PATH, log=app.logger))
+    app.register_blueprint(build_webhooks_blueprint())
     app.register_blueprint(build_agent_tasks_blueprint())
     app.register_blueprint(build_artifacts_blueprint())
     app.register_blueprint(build_arbitration_blueprint())
