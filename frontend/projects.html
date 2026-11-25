@@ -338,7 +338,7 @@ function renderProject() {
         <select id="member-role"><option value="member">member</option><option value="reviewer">reviewer</option><option value="viewer">viewer</option></select>
         <button type="submit">加入项目</button>
       </form>` : ""}
-    <h3 style="margin-top:18px">项目审计</h3>
+    <div class="row" style="justify-content:space-between;margin-top:18px"><h3 style="margin:0">项目审计</h3><button class="secondary small" onclick="exportAuditCsv()">导出审计 CSV</button></div>
     <table><thead><tr><th>时间</th><th>actor</th><th>action</th><th>target</th><th>detail</th></tr></thead><tbody>
       ${state.audit.length ? state.audit.map((e) => `<tr><td>${esc(e.created_at)}</td><td>${esc(e.actor_user_id)}</td><td>${esc(e.action)}</td><td>${esc(e.target)}</td><td>${esc(e.detail || "")}</td></tr>`).join("") : '<tr><td colspan="5" class="muted">暂无项目审计事件</td></tr>'}
     </tbody></table>
@@ -450,6 +450,24 @@ function exportProjectJson() {
   const a = document.createElement("a");
   a.href = url;
   a.download = `project-${state.project.project_id}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportAuditCsv() {
+  if (!state.project) return;
+  const escCsv = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const lines = [
+    ["timestamp", "actor", "action", "target", "detail"].map(escCsv).join(","),
+    ...state.audit.map((e) => [e.created_at || "", e.actor_user_id || "", e.action || "", e.target || "", e.detail || ""].map(escCsv).join(",")),
+  ];
+  const blob = new Blob([lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${state.project.project_id}-audit.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();

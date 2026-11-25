@@ -151,6 +151,11 @@ explicitly linked to the project**. If no claims are linked, counts stay zero.
 `target` is the project_id. The project page shows time / actor / action /
 target / detail.
 
+## Export audit CSV
+
+`导出审计 CSV` writes the currently loaded audit rows with columns
+`timestamp,actor,action,target,detail`.
+
 ## Project search
 
 The search box is persisted in `scipal.project.search`; `Ctrl/Cmd+K` focuses it.
