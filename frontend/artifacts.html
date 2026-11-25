@@ -97,7 +97,8 @@
         <div class="status" id="publication-status">未检查</div>
         <pre id="citation" class="hidden"></pre>
 
-        <div class="row" style="justify-content:space-between"><h3 style="margin:0">版本历史</h3><button class="secondary small" onclick="exportArtifactMetadata()">导出元数据 JSON</button></div>
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">版本历史</h3><div class="row"><button class="secondary small" onclick="exportArtifactMetadata()">导出元数据 JSON</button><input id="metadata-file" type="file" accept=".json,application/json" style="width:auto"><button class="secondary small" onclick="validateArtifactMetadata()">校验元数据</button></div></div>
+        <div class="status hidden" id="metadata-check"></div>
         <div class="row"><button class="secondary" onclick="snapshotCurrent()">快照当前 payload</button><button class="secondary" onclick="exportRevisionHistory()">导出修订历史</button></div>
         <div class="row" style="margin-top:8px">
           <select id="rev-a"></select>
@@ -304,6 +305,33 @@ async function exportArtifactMetadata() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  } catch (e) { showActionError(e); }
+}
+
+async function validateArtifactMetadata() {
+  if (!current) return;
+  const input = $("metadata-file");
+  if (!input.files || !input.files.length) return showActionError(new Error("选择元数据 JSON"));
+  try {
+    const data = JSON.parse(await input.files[0].text());
+    const manifest = data.artifact || data.manifest || {};
+    const revisions = data.revisions || [];
+    const local = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}`);
+    const localRevisions = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`);
+    const issues = [];
+    if ((manifest.artifact_id || "") !== current.artifact_id) issues.push("artifact_id 不一致");
+    if ((manifest.content_hash || "") !== (local.artifact.content_hash || "")) issues.push("manifest content_hash 不一致");
+    if (revisions.length !== (localRevisions.revisions || []).length) issues.push("revision 数量不一致");
+    const localHashes = new Set((localRevisions.revisions || []).map((r) => r.content_hash));
+    for (const r of revisions) {
+      if (!localHashes.has(r.content_hash)) issues.push(`revision r${r.revision} hash 不在本地`);
+    }
+    const el = $("metadata-check");
+    el.classList.remove("hidden");
+    el.className = `status ${issues.length ? "bad" : "ok"}`;
+    el.innerHTML = issues.length
+      ? `校验失败：<br>${issues.map(esc).join("<br>")}`
+      : `校验通过：${revisions.length} revisions，manifest 一致`;
   } catch (e) { showActionError(e); }
 }
 
