@@ -199,6 +199,7 @@ function renderProject() {
         <option value="7">近 7 天</option>
         <option value="30">近 30 天</option>
       </select>
+      <button class="secondary small" onclick="exportActivity()">导出活动</button>
     </div>
     <div class="list" id="recent-activity"><p class="muted">加载中…</p></div>
     <div class="metrics">
@@ -267,22 +268,54 @@ function renderProject() {
   renderRecentActivity();
 }
 
-function renderRecentActivity() {
+function activityItems() {
   const items = [];
   for (const c of state.links.claims || []) items.push({kind: "claim", at: c.linked_at, label: `claim ${c.claim_id}`, href: "/claims.html"});
   for (const r of state.links.reviews || []) items.push({kind: "review", at: r.linked_at, label: `review ${r.review_id || r.topic}`, href: "/reviews.html"});
   for (const a of state.links.artifacts || []) items.push({kind: "artifact", at: a.linked_at, label: `artifact ${a.artifact_id}`, href: `/artifacts.html?artifact=${encodeURIComponent(a.artifact_id)}`});
   for (const e of state.experiments || []) items.push({kind: "experiment", at: e.updated_at || e.created_at, label: `experiment ${e.title}`, href: "#"});
   items.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
-  let filtered = state.activityFilter === "all" ? items : items.filter((x) => x.kind === state.activityFilter);
+  return items;
+}
+
+function filteredActivity() {
+  let filtered = state.activityFilter === "all" ? activityItems() : activityItems().filter((x) => x.kind === state.activityFilter);
   if (state.activityWindow !== "all") {
-    const days = Number(state.activityWindow);
-    const cutoff = Date.now() - days * 24 * 3600 * 1000;
+    const cutoff = Date.now() - Number(state.activityWindow) * 24 * 3600 * 1000;
     filtered = filtered.filter((x) => {
       const time = Date.parse(x.at || "");
       return Number.isFinite(time) && time >= cutoff;
     });
   }
+  return filtered;
+}
+
+function exportActivity() {
+  if (!state.project) return;
+  const rows = filteredActivity();
+  const lines = [
+    `# Project activity: ${state.project.name}`,
+    "",
+    `project_id: ${state.project.project_id}`,
+    `filter: ${state.activityFilter}`,
+    `window: ${state.activityWindow}`,
+    `generated_at: ${new Date().toISOString()}`,
+    "",
+    ...rows.map((x) => `- ${x.at || ""} · ${x.kind} · ${x.label}`),
+  ];
+  const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${state.project.project_id}-activity.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function renderRecentActivity() {
+  const filtered = filteredActivity();
   $("recent-activity").innerHTML = filtered.length
     ? filtered.slice(0, 8).map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")
     : '<p class="muted">该类型没有活动。</p>';
