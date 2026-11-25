@@ -80,10 +80,12 @@
           <div class="row" style="justify-content:space-between">
             <div><span class="pill" id="scope-badge">working</span> <span class="muted" id="scope-note"></span></div>
             <button class="small" id="formalize-btn" onclick="formalizeClaim()">设为 formal</button>
+            <button class="small hidden" id="signoff-btn" onclick="signoffClaim()">生成 sign-off artifact</button>
           </div>
           <div id="scope-working-banner" class="working-banner" style="margin-top:8px">WORKING — not for citation / not for external release</div>
           <div class="muted" id="scope-gate-hint" style="margin-top:6px">Formal gate 未检查</div>
           <div id="scope-gate" class="gate-list"></div>
+          <div class="status hidden" id="signoff-status"></div>
         </div>
         <div id="writing-brief" class="hidden" style="margin-top:12px">
           <h3>写作口径</h3>
@@ -210,6 +212,8 @@ async function loadClaim(claimId) {
     $("scope-note").textContent = scope === "working" ? "探索 / 草稿，不可 accepted" : "正式输出，必须过 gate";
     $("scope-working-banner").classList.toggle("hidden", scope !== "working");
     $("formalize-btn").classList.toggle("hidden", scope === "formal");
+    $("signoff-btn").classList.toggle("hidden", scope !== "formal");
+    $("signoff-status").classList.add("hidden");
     loadFormalGate(claim.claim_id);
     const brief = claim.writing_brief || {};
     if (brief.safe_claim) {
@@ -256,6 +260,59 @@ async function loadFormalGate(claimId) {
   } catch (e) {
     $("scope-gate-hint").textContent = `Formal gate 不可用：${e.message}`;
   }
+}
+
+async function signoffClaim() {
+  if (!state.current) return;
+  try {
+    const gate = await api(`/api/claims/${encodeURIComponent(state.current.claim_id)}/formal-gate`);
+    if (!gate.ok) {
+      $("signoff-status").textContent = "Formal gate 未通过，不能生成 sign-off。";
+      $("signoff-status").className = "status bad";
+      $("signoff-status").classList.remove("hidden");
+      return;
+    }
+    const claim = state.current;
+    const evidence = (claim.evidence || []).map((item) => ({
+      evidence_id: item.evidence_id || item.sentence_id || item.para_id || "",
+      relation: item.relation || "",
+      quote: item.quote || item.text || "",
+    })).filter((item) => item.evidence_id);
+    const payload = {
+      schema_version: 1,
+      kind: "claim_signoff",
+      claim_id: claim.claim_id,
+      title: claim.title,
+      claim_text: claim.claim_text,
+      claim_type: claim.claim_type,
+      scope: claim.scope,
+      status: claim.status,
+      decision: claim.decision,
+      decision_note: claim.decision_note || "",
+      qualifiers: claim.qualifiers || {},
+      warrant: claim.warrant || "",
+      evidence,
+      formal_gate: {ok: gate.ok, checks: gate.checks || {}},
+      signed_by: "human",
+      signed_at: new Date().toISOString(),
+    };
+    const body = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        content: JSON.stringify(payload, null, 2),
+        artifact_class: "claim_signoff",
+        storage_mode: "classified",
+        scope: "working",
+        media_type: "application/json",
+        source_claim_ids: [claim.claim_id],
+        owner_id: "human",
+      }),
+    });
+    const artifactId = body.artifact.artifact_id;
+    $("signoff-status").innerHTML = `sign-off artifact 已生成：<a href="/artifacts.html?artifact=${encodeURIComponent(artifactId)}">${esc(artifactId)}</a> <span class="muted">working；需在 Artifact Center 审核后提升 formal</span>`;
+    $("signoff-status").className = "status ok";
+    $("signoff-status").classList.remove("hidden");
+  } catch (error) { showError(error); }
 }
 
 async function formalizeClaim() {
