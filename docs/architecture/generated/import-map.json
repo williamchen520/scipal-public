@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "31f72449fa6b53419ee92528c729624091b5b95e926fc612430d5f60b643e3fe"
+    "source_sha256": "f423580dfee6e75ee416dd02c3167e17f3fb80b431430be6b1cffed98d723336"
   },
   "cycles": [
     [
@@ -457,6 +457,10 @@
     {
       "from": "routes.artifacts",
       "to": "services.artifacts.publication"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.artifacts.renditions"
     },
     {
       "from": "routes.artifacts",
@@ -1157,6 +1161,18 @@
     {
       "from": "services.artifacts.publication",
       "to": "services.evidence.anchors"
+    },
+    {
+      "from": "services.artifacts.renditions",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "services.artifacts.renditions",
+      "to": "services.artifacts.publication"
+    },
+    {
+      "from": "services.artifacts.renditions",
+      "to": "services.artifacts.store"
     },
     {
       "from": "services.audit.claim_audit",
@@ -3421,6 +3437,7 @@
     "services.artifacts.pdf",
     "services.artifacts.policy",
     "services.artifacts.publication",
+    "services.artifacts.renditions",
     "services.artifacts.store",
     "services.audit",
     "services.audit.claim_audit",
@@ -3830,8 +3847,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 804,
-    "modules": 527,
+    "internal_imports": 808,
+    "modules": 528,
     "parse_errors": 6
   }
 }

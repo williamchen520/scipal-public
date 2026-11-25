@@ -206,6 +206,35 @@ def build_artifacts_blueprint() -> Blueprint:
             mimetype="application/pdf",
         )
 
+    @bp.get("/<artifact_id>/markdown")
+    def artifact_markdown(artifact_id: str):
+        from services.artifacts.renditions import render_markdown
+
+        if not get_manifest(artifact_id):
+            return _error("artifact not found", 404)
+        try:
+            text = render_markdown(artifact_id)
+        except ValueError as exc:
+            return _error(str(exc), 409 if "publication gate" in str(exc) else 400)
+        return Response(text, mimetype="text/markdown; charset=utf-8")
+
+    @bp.get("/<artifact_id>/docx")
+    def artifact_docx(artifact_id: str):
+        from services.artifacts.renditions import render_docx
+
+        if not get_manifest(artifact_id):
+            return _error("artifact not found", 404)
+        try:
+            data = render_docx(artifact_id)
+        except ValueError as exc:
+            return _error(str(exc), 409 if "publication gate" in str(exc) else 400)
+        return send_file(
+            BytesIO(data),
+            as_attachment=True,
+            download_name=f"{artifact_id}.docx",
+            mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+
     @bp.get("/<artifact_id>/payload")
     def get_artifact_payload(artifact_id: str):
         row = get_manifest(artifact_id)

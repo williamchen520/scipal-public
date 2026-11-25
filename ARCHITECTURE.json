@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 30,
-    "routes": 219,
-    "get_routes": 128,
+    "routes": 221,
+    "get_routes": 130,
     "groups": [
       {
         "name": "core/system",
@@ -408,7 +408,9 @@
           "/api/artifacts/<artifact_id>/revisions",
           "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
           "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore",
-          "/api/artifacts/<artifact_id>/pdf"
+          "/api/artifacts/<artifact_id>/pdf",
+          "/api/artifacts/<artifact_id>/markdown",
+          "/api/artifacts/<artifact_id>/docx"
         ]
       },
       {
@@ -3636,6 +3638,28 @@
           "GET"
         ],
         "endpoint": "artifacts.artifact_pdf",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/markdown",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_markdown",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/docx",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_docx",
         "status": "implemented",
         "parameters": [
           "artifact_id"
