@@ -8,6 +8,7 @@ import json
 import zipfile
 from io import BytesIO
 
+from services.artifacts.identifiers import artifact_doi
 from services.artifacts.manifest import get_manifest, list_revisions
 from services.artifacts.publication import publication_record
 from services.artifacts.renditions import render_markdown
@@ -32,12 +33,14 @@ def build_kb_bundle(artifact_id: str) -> bytes:
         raise ValueError("artifact payload must be a JSON object")
 
     markdown = render_markdown(artifact_id)
+    doi = artifact_doi(artifact_id)
     frontmatter = (
         "---\n"
         f"scipal_artifact_id: {artifact_id}\n"
         f"scipal_claim_id: {payload.get('claim_id', '')}\n"
         f"scipal_content_hash: {publication.get('content_hash', '')}\n"
         f"scipal_publication_gate: pass\n"
+        f"scipal_doi: {doi.get('doi', '')}\n"
         "---\n\n"
     )
     canonical = {
@@ -45,6 +48,7 @@ def build_kb_bundle(artifact_id: str) -> bytes:
         "manifest": artifact,
         "payload": payload,
         "publication": publication,
+        "identifiers": doi,
         "revisions": list_revisions(artifact_id),
     }
     readme = (
@@ -56,6 +60,9 @@ def build_kb_bundle(artifact_id: str) -> bytes:
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("artifact.json", json.dumps(canonical, ensure_ascii=False, indent=2, default=str))
         archive.writestr("artifact.md", frontmatter + markdown)
-        archive.writestr("citation.txt", str(publication.get("citation") or "") + "\n")
+        citation = str(publication.get("citation") or "")
+        if doi.get("doi"):
+            citation += f"\nDOI: {doi['doi']}\nDOI URL: {doi['doi_url']}"
+        archive.writestr("citation.txt", citation + "\n")
         archive.writestr("README.md", readme)
     return buffer.getvalue()
