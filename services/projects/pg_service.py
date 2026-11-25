@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import json
 import uuid
 from typing import Any, Dict, List, Optional
 
@@ -195,6 +196,15 @@ def add_member(
             "INSERT INTO project_members (project_id, user_id, role) VALUES (%s, %s, %s) "
             "ON CONFLICT (project_id, user_id) DO UPDATE SET role = EXCLUDED.role",
             (project_id, target_user_id, role),
+        )
+        pg.execute(
+            "SELECT setval(pg_get_serial_sequence('tenancy_audit', 'id'), "
+            "COALESCE((SELECT max(id) FROM tenancy_audit), 0) + 1, false)"
+        )
+        pg.execute(
+            "INSERT INTO tenancy_audit (workspace_id, actor_user_id, action, target, detail) "
+            "VALUES (%s, %s, 'project.member.upsert', %s, %s)",
+            (workspace_id, actor_user_id, project_id, json.dumps({"user_id": target_user_id, "role": role})),
         )
         pg.commit()
         return {"project_id": project_id, "user_id": target_user_id, "role": role}

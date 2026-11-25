@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "be21eb149ad4209f92457c05167b638209f3329e931ef9e5f7cb52bbeb3c8cc8"
+    "source_sha256": "13af4e0f745fd3ad7fd25b8c8450b713af0de8e326af9d13677f5887a8802788"
   },
   "bindings": [
     {
@@ -3800,7 +3800,7 @@
       "confidence": "exact",
       "file": "services\\projects\\pg_service.py",
       "kind": "env",
-      "line": 14,
+      "line": 15,
       "name": "SCIPAL_PROJECTS_BACKEND",
       "source_module": "services.projects.pg_service",
       "target_module": "",

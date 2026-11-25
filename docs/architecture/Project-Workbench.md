@@ -145,6 +145,18 @@ each row: timestamp / kind / label
 Project home shows H5 pending/reviewing and overdue counts **only for claims
 explicitly linked to the project**. If no claims are linked, counts stay zero.
 
+## Member audit
+
+Adding or changing a project member writes:
+
+```text
+action: project.member.upsert
+target: project_id
+detail: {user_id, role}
+```
+
+It appears in the project audit table and CSV.
+
 ## Project audit
 
 `GET /api/projects/<id>/audit` returns up to 100 `tenancy_audit` rows whose
