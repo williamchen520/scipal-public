@@ -30,6 +30,11 @@ project_artifacts(project_id, artifact_id, workspace_id, linked_by, linked_at)
 Links are created only by an explicit human action and are constrained to the
 project workspace.
 
+## Activity pagination
+
+The recent-activity list starts at 8 rows and exposes `加载更多` until the
+filtered set is exhausted. Exports still include the full filtered set.
+
 ## Activity preferences
 
 The recent-activity type and time window are stored per project in
