@@ -71,7 +71,11 @@
         <input id="project-desc" placeholder="一句话描述">
         <button type="submit">创建项目</button>
       </form>
-      <div class="list" id="projects" style="margin-top:14px"></div>
+      <div class="row" style="margin-top:10px">
+  <input id="import-file" type="file" accept=".json,application/json" style="width:auto">
+  <button class="secondary" onclick="importProjectJson()">导入 JSON</button>
+</div>
+<div class="list" id="projects" style="margin-top:14px"></div>
     </section>
 
     <section class="panel" id="project-view">
@@ -176,6 +180,40 @@ function saveActivityPrefs(projectId) {
       window: state.activityWindow,
     }));
   } catch { /* storage may be unavailable */ }
+}
+
+async function importProjectJson() {
+  const input = $("import-file");
+  if (!input.files || !input.files.length) return showError(new Error("选择 JSON 文件"));
+  try {
+    const data = JSON.parse(await input.files[0].text());
+    const project = data.project || data;
+    const created = await api("/api/projects", {
+      method: "POST",
+      body: JSON.stringify({
+        name: project.name || "Imported project",
+        description: project.description || "",
+        status: project.status || "active",
+      }),
+    });
+    const links = data.links || {};
+    const kinds = ["claims", "reviews", "artifacts"];
+    for (const kind of kinds) {
+      const rows = links[kind] || [];
+      const key = kind === "claims" ? "claim_id" : (kind === "reviews" ? "review_id" : "artifact_id");
+      const singular = kind === "claims" ? "claim" : (kind === "reviews" ? "review" : "artifact");
+      for (const row of rows) {
+        const target = row[key] || row.target_id;
+        if (!target) continue;
+        await api(`/api/projects/${encodeURIComponent(created.project_id)}/links`, {
+          method: "POST",
+          body: JSON.stringify({kind: singular, target_id: target}),
+        });
+      }
+    }
+    await loadProjects();
+    await openProject(created.project_id);
+  } catch (error) { showError(error); }
 }
 
 async function openProject(projectId) {

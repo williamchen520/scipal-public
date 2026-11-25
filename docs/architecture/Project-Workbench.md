@@ -36,6 +36,18 @@ The recent-activity type and time window are stored per project in
 `localStorage` under `scipal.project.activity.<project_id>`. No server state is
 created.
 
+## Import project JSON
+
+`导入 JSON` reads the exported project object and:
+
+```text
+POST /api/projects
+POST /api/projects/<new>/links for claims/reviews/artifacts
+```
+
+Links require a human action token. Targets are validated against the current
+workspace; missing targets abort the import.
+
 ## Copy project
 
 `复制项目` calls the existing `POST /api/projects/<id>/copy` and opens the copy.
