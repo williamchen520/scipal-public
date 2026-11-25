@@ -120,12 +120,13 @@ def build_artifacts_blueprint() -> Blueprint:
             return _error("content is required")
         media_type = str(data.get("media_type") or "application/json")
         actor = str(data.get("actor") or "human")
+        note = str(data.get("note") or "")
         revisions = list_revisions(artifact_id)
         revision = max((int(item["revision"]) for item in revisions), default=0) + 1
         try:
             payload = put_revision(artifact_id, revision, content, media_type)
             row = add_revision(
-                artifact_id, revision, payload["sha256"], payload["size_bytes"], media_type, actor
+                artifact_id, revision, payload["sha256"], payload["size_bytes"], media_type, actor, note
             )
             append_event(artifact_id, f"revision:{revision}", actor, "revision snapshot")
         except Exception as exc:  # noqa: BLE001

@@ -371,6 +371,11 @@
       "version": "073_artifact_payload_revisions",
       "file": "deploy/sql/073_artifact_payload_revisions.sql",
       "sha256": "3b156a0d2f1a0ee82c700be91e40980712123c5b0c31d699fa5d84f718e9f656"
+    },
+    {
+      "version": "074_artifact_revision_note",
+      "file": "deploy/sql/074_artifact_revision_note.sql",
+      "sha256": "792ab8d4b277e81a754c742b58a3892c3ddfd0bc089d3feec260ccdaccb2a06c"
     }
   ]
 }
