@@ -63,7 +63,7 @@
     {
       "id": "M3",
       "title": "Publication deliverables",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": "Formal PDF/DOI or equivalent citable deliverable exists.",
       "tasks": [
         {
@@ -79,7 +79,7 @@
         {
           "id": "M3.3",
           "title": "Human sign-off before irreversible external release",
-          "status": "pending"
+          "status": "done"
         }
       ]
     }
