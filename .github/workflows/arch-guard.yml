@@ -76,3 +76,7 @@ jobs:
         run: python scripts/check_scripts_boundary.py
       - name: Check stock module overwrite gate
         run: python scripts/precheck_stock_module.py --base origin/${{ github.base_ref || 'dev' }}
+      - name: Check PRE-002 change-size gate
+        env:
+          SCIPAL_BULK_CHANGE_APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'BULK_CHANGE_APPROVED') && '1' || '0' }}
+        run: python scripts/precheck_change_size.py --base origin/${{ github.base_ref || 'dev' }}

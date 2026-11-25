@@ -9,7 +9,7 @@ Deterministic metadata only:
 Risk tiers:
   GREEN   new file / no meaningful deletion
   YELLOW  stock file without tests, or tiny incremental deletion
-  ORANGE  stock + tests, 20%-79% of original deleted: review, warn by default
+  ORANGE  stock + tests, 20%-79% of original deleted: review/block by default
   RED     stock + tests, >=80% deleted: full overwrite, blocked by default
 
 The blocking level is policy, not model judgment:
@@ -22,6 +22,7 @@ import ast
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +37,7 @@ DEFAULT_FAIL_LEVEL = "orange"
 
 def git(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace"
+        ["git", "-c", "core.quotepath=false", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace"
     )
 
 
@@ -182,6 +183,8 @@ def classify(path: Path, base: str | None, *, mode: str) -> dict:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser()
     parser.add_argument("--staged", action="store_true", help="check staged changes (default)")
     parser.add_argument("--base", default="", help="check base...HEAD diff")
