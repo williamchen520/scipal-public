@@ -18,6 +18,18 @@ def _error(message: str, code: int = 400):
     return jsonify({"ok": False, "error": message}), code
 
 
+def _release_required(artifact_id: str):
+    from services.artifacts.release import release_status
+
+    try:
+        released = bool(release_status(artifact_id).get("released"))
+    except ValueError:
+        released = False
+    if not released:
+        return _error("release approval is required", 409)
+    return None
+
+
 def build_artifacts_blueprint() -> Blueprint:
     bp = Blueprint("artifacts", __name__, url_prefix="/api/artifacts")
 
@@ -195,6 +207,9 @@ def build_artifacts_blueprint() -> Blueprint:
             return _error(str(exc), 409)
         if not publication.get("ok"):
             return jsonify({"ok": False, "error": "publication gate is not PASS", "publication": publication}), 409
+        blocked = _release_required(artifact_id)
+        if blocked:
+            return blocked
         try:
             data = render_artifact_pdf(artifact_id)
         except Exception as exc:  # noqa: BLE001
@@ -212,6 +227,9 @@ def build_artifacts_blueprint() -> Blueprint:
 
         if not get_manifest(artifact_id):
             return _error("artifact not found", 404)
+        blocked = _release_required(artifact_id)
+        if blocked:
+            return blocked
         try:
             text = render_markdown(artifact_id)
         except ValueError as exc:
@@ -224,6 +242,9 @@ def build_artifacts_blueprint() -> Blueprint:
 
         if not get_manifest(artifact_id):
             return _error("artifact not found", 404)
+        blocked = _release_required(artifact_id)
+        if blocked:
+            return blocked
         try:
             data = render_docx(artifact_id)
         except ValueError as exc:
@@ -241,6 +262,9 @@ def build_artifacts_blueprint() -> Blueprint:
 
         if not get_manifest(artifact_id):
             return _error("artifact not found", 404)
+        blocked = _release_required(artifact_id)
+        if blocked:
+            return blocked
         try:
             data = build_kb_bundle(artifact_id)
         except ValueError as exc:
