@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Any
 
 from services.artifacts.manifest import content_hash, get_manifest, list_revisions
@@ -38,6 +39,45 @@ def publication_checks(
         and all(str(item.get("status") or "") == "accepted" for item in sources),
         "sources_frozen": sources_frozen,
     }
+
+
+def _claim_signoff_evidence_ok(payload: Any, claim_ids: list[str]) -> tuple[bool, dict[str, Any]]:
+    """Recompute evidence audit for a claim_signoff artifact."""
+    if not isinstance(payload, dict):
+        return False, {"reason": "payload is not a JSON object"}
+    if payload.get("kind") != "claim_signoff":
+        return False, {"reason": "payload kind is not claim_signoff"}
+    claim_id = str(payload.get("claim_id") or "")
+    if not claim_id or claim_id not in claim_ids:
+        return False, {"reason": "payload claim_id is not a source claim"}
+    embedded = payload.get("evidence_audit") if isinstance(payload.get("evidence_audit"), dict) else {}
+    formal = payload.get("formal_gate") if isinstance(payload.get("formal_gate"), dict) else {}
+    if not embedded.get("ok") or not formal.get("ok"):
+        return False, {"reason": "embedded evidence audit or formal gate is not ok"}
+    from services.claims import pg_read
+    from services.evidence.anchors import attach_anchors
+
+    claim = pg_read.get_claim(claim_id)
+    if not claim:
+        return False, {"reason": "claim not found"}
+    rows = attach_anchors(list(claim.get("evidence") or []))
+    support = [row for row in rows if row.get("relation") == "supports"]
+    node_ids = [str(row.get("node_id") or "") for row in rows if row.get("node_id")]
+    strengths = []
+    for row in rows:
+        try:
+            strengths.append(float(row.get("strength")))
+        except (TypeError, ValueError):
+            strengths.append(None)
+    anchors = [row.get("anchor") or {} for row in rows]
+    checks = {
+        "has_evidence": bool(rows),
+        "has_support": bool(support),
+        "all_anchored": bool(rows) and all(a.get("status") == "complete" for a in anchors),
+        "strength_valid": all(s is not None and 0.0 <= s <= 1.0 for s in strengths),
+        "no_duplicate_nodes": len(node_ids) == len(set(node_ids)),
+    }
+    return all(checks.values()), {"claim_id": claim_id, "checks": checks}
 
 
 def publication_record(artifact_id: str) -> dict[str, Any]:
@@ -80,6 +120,17 @@ def publication_record(artifact_id: str) -> dict[str, Any]:
     checks = publication_checks(artifact, sources, payload_ok=payload_ok)
     checks["revision_payloads_valid"] = revision_payloads_valid
     checks["current_matches_latest_revision"] = current_matches_latest
+    signoff_ok = True
+    signoff_detail: dict[str, Any] = {"applicable": False}
+    payload_data = None
+    if payload:
+        try:
+            payload_data = json.loads(payload["content"])
+        except (TypeError, ValueError, json.JSONDecodeError):
+            payload_data = None
+    if str(artifact.get("artifact_class") or "") == "claim_signoff":
+        signoff_ok, signoff_detail = _claim_signoff_evidence_ok(payload_data, claim_ids)
+    checks["claim_signoff_evidence_audit"] = signoff_ok
     return {
         "ok": all(checks.values()),
         "checks": checks,
@@ -103,6 +154,7 @@ def publication_record(artifact_id: str) -> dict[str, Any]:
         "latest_revision": latest_revision,
         "revision_payloads_valid": revision_payloads_valid,
         "current_matches_latest_revision": current_matches_latest,
+        "signoff_evidence_audit": signoff_detail,
         "citation": (
             f"SciPal artifact {artifact_id} "
             f"(sha256:{artifact.get('content_hash')}; class:{artifact.get('artifact_class')})"

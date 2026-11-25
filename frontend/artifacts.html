@@ -58,13 +58,13 @@
       <div class="row" style="margin:8px 0">
         <select id="state-filter"><option value="all">全部 state</option><option>draft</option><option>accepted</option><option>deprecated</option></select>
         <select id="scope-filter"><option value="all">全部 scope</option><option>working</option><option>formal</option></select>
-        <select id="class-filter"><option value="all">全部 class</option><option>claim</option><option>assessment</option><option>code</option><option>dataset</option><option>other</option></select>
+        <select id="class-filter"><option value="all">全部 class</option><option>claim</option><option>claim_signoff</option><option>assessment</option><option>code</option><option>dataset</option><option>other</option></select>
       </div>
       <details style="margin:8px 0">
         <summary class="muted" style="cursor:pointer">新建 artifact</summary>
         <div class="stack" style="margin-top:8px">
           <div class="row">
-            <select id="new-class"><option>other</option><option>claim</option><option>assessment</option><option>code</option><option>dataset</option></select>
+            <select id="new-class"><option>other</option><option>claim</option><option>claim_signoff</option><option>assessment</option><option>code</option><option>dataset</option></select>
             <select id="new-mode"><option>classified</option><option>private</option><option>ephemeral</option></select>
             <select id="new-scope"><option>working</option><option>formal</option></select>
           </div>
@@ -265,6 +265,7 @@ async function loadPublication() {
     sources_frozen: "sources frozen",
     revision_payloads_valid: "revision payloads valid",
     current_matches_latest_revision: "current = latest revision",
+    claim_signoff_evidence_audit: "sign-off evidence audit",
   };
   $("checks").innerHTML = Object.entries(labels).map(([key, label]) => {
     const ok = !!checks[key];
