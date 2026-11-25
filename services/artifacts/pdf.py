@@ -11,6 +11,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
+from services.artifacts.identifiers import artifact_doi
 from services.artifacts.manifest import get_manifest
 from services.artifacts.publication import publication_record
 from services.artifacts.store import get as get_payload
@@ -64,6 +65,9 @@ def render_artifact_pdf(artifact_id: str) -> bytes:
             text = escape(str(item.get("quote") or ""))
             elements.append(Paragraph(f"[{relation}] {text}", quote))
             elements.append(Spacer(1, 4))
+    doi = artifact_doi(artifact_id)
+    if doi.get("doi"):
+        elements += [Spacer(1, 8), Paragraph(f"DOI: {escape(str(doi['doi']))}", body)]
     elements += [
         Spacer(1, 12),
         Paragraph("Publication record", body),
