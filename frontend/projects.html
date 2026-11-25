@@ -178,7 +178,7 @@ function renderProject() {
   $("project-view").innerHTML = `
     <div class="row wrap" style="justify-content:space-between">
       <div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.description || "无描述")} · <span class="pill">${esc(p.status)}</span></p></div>
-      <div class="row"><button class="secondary" id="refresh-project">刷新</button><button class="secondary" onclick="exportProjectSummary()">导出项目摘要</button></div>
+      <div class="row"><button class="secondary" id="refresh-project">刷新</button><button class="secondary" onclick="exportProjectSummary()">导出项目摘要</button><button class="secondary" onclick="exportProjectJson()">导出 JSON</button></div>
     </div>
     <div class="metrics">
       <div class="metric"><strong>${state.experiments.length}</strong><span class="muted">experiments</span></div>
@@ -288,6 +288,36 @@ function filteredActivity() {
     });
   }
   return filtered;
+}
+
+function exportProjectJson() {
+  if (!state.project) return;
+  const payload = {
+    schema_version: 1,
+    generated_at: new Date().toISOString(),
+    project: state.project,
+    metrics: {
+      experiments: state.experiments.length,
+      runs: state.runTotal,
+      claims: state.links.claims.length,
+      reviews: state.links.reviews.length,
+      artifacts: state.links.artifacts.length,
+      h5_pending_reviewing: state.h5Pending,
+      h5_overdue: state.h5Overdue,
+    },
+    experiments: state.experiments,
+    links: state.links,
+    activity: filteredActivity().slice(0, 200),
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${state.project.project_id}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 function exportProjectSummary() {
