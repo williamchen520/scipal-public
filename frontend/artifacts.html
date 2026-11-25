@@ -260,12 +260,14 @@ async function loadPublication() {
     sources_formal: "sources formal",
     sources_accepted: "sources accepted",
     sources_frozen: "sources frozen",
+    revision_payloads_valid: "revision payloads valid",
+    current_matches_latest_revision: "current = latest revision",
   };
   $("checks").innerHTML = Object.entries(labels).map(([key, label]) => {
     const ok = !!checks[key];
     return `<div class="${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"} ${esc(label)}</div>`;
   }).join("");
-  $("publication-status").textContent = pub.ok ? "PUBLICATION PASS" : "PUBLICATION BLOCKED";
+  $("publication-status").textContent = `${pub.ok ? "PUBLICATION PASS" : "PUBLICATION BLOCKED"} · revisions=${pub.revision_count ?? 0}`;
   $("publication-status").className = `status ${pub.ok ? "ok" : "bad"}`;
   if (pub.citation) {
     $("citation").textContent = pub.citation;

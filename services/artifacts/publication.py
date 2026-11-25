@@ -4,8 +4,8 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from services.artifacts.manifest import content_hash, get_manifest
-from services.artifacts.store import get as get_payload
+from services.artifacts.manifest import content_hash, get_manifest, list_revisions
+from services.artifacts.store import get as get_payload, get_revision
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 
@@ -65,7 +65,21 @@ def publication_record(artifact_id: str) -> dict[str, Any]:
         == str(artifact.get("content_hash") or "")
     )
 
+    revisions = list_revisions(artifact_id)
+    revision_payloads_valid = True
+    for revision in revisions:
+        stored = get_revision(artifact_id, int(revision["revision"]))
+        if not stored or stored["sha256"] != revision["content_hash"]:
+            revision_payloads_valid = False
+            break
+    latest_revision = revisions[-1] if revisions else None
+    current_matches_latest = (
+        True if latest_revision is None
+        else str(latest_revision["content_hash"]) == str(artifact.get("content_hash") or "")
+    )
     checks = publication_checks(artifact, sources, payload_ok=payload_ok)
+    checks["revision_payloads_valid"] = revision_payloads_valid
+    checks["current_matches_latest_revision"] = current_matches_latest
     return {
         "ok": all(checks.values()),
         "checks": checks,
@@ -85,6 +99,10 @@ def publication_record(artifact_id: str) -> dict[str, Any]:
             str(item["claim_id"]): content_hash(str(item.get("claim_text") or ""))
             for item in sources
         },
+        "revision_count": len(revisions),
+        "latest_revision": latest_revision,
+        "revision_payloads_valid": revision_payloads_valid,
+        "current_matches_latest_revision": current_matches_latest,
         "citation": (
             f"SciPal artifact {artifact_id} "
             f"(sha256:{artifact.get('content_hash')}; class:{artifact.get('artifact_class')})"

@@ -10,7 +10,7 @@ modules:          524
 internal imports: 793
 cycles:           5
 parse errors:     6
-source SHA-256:   be1e7adaf5846c6f68b07302cfafd9b02d115898d102fe18ddbb978c59796c28
+source SHA-256:   2f4fd8598293f35b10158b9ccc74cf89b008e6a3b0fce1844a4b8d7593ed025e
 ```
 
 ## Package graph
