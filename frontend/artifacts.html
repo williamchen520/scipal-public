@@ -98,7 +98,7 @@
         <pre id="citation" class="hidden"></pre>
 
         <h3>版本历史</h3>
-        <div class="row"><button class="secondary" onclick="snapshotCurrent()">快照当前 payload</button></div>
+        <div class="row"><button class="secondary" onclick="snapshotCurrent()">快照当前 payload</button><button class="secondary" onclick="exportRevisionHistory()">导出修订历史</button></div>
         <div class="row" style="margin-top:8px">
           <select id="rev-a"></select>
           <select id="rev-b"></select>
@@ -273,6 +273,37 @@ async function loadPublication() {
     $("citation").textContent = pub.citation;
     $("citation").classList.remove("hidden");
   }
+}
+
+async function exportRevisionHistory() {
+  if (!current) return;
+  try {
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`);
+    const rows = body.revisions || [];
+    const lines = [
+      `# Artifact revisions: ${current.artifact_id}`,
+      "",
+      `artifact_class: ${current.artifact_class}`,
+      `scope: ${current.scope}`,
+      `state: ${current.state}`,
+      `current_hash: ${current.content_hash}`,
+      `generated_at: ${new Date().toISOString()}`,
+      "",
+      "| rev | hash | size | media_type | created_by | created_at | note |",
+      "| --- | --- | --- | --- | --- | --- | --- |",
+      ...rows.map((r) => `| r${r.revision} | ${r.content_hash} | ${r.size_bytes} | ${r.media_type} | ${r.created_by} | ${r.created_at} | ${(r.note || "").replace(/\|/g, "\\|")} |`),
+      "",
+    ];
+    const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${current.artifact_id}-revisions.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { showActionError(e); }
 }
 
 async function loadRevisions() {
