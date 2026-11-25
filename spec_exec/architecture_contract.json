@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 335,
+  "endpoint_count": 336,
   "endpoints": [
     {
       "methods": [
@@ -2370,6 +2370,13 @@
         "GET"
       ],
       "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore",
       "status": "implemented"
     }
   ]

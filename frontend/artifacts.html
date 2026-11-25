@@ -284,10 +284,24 @@ async function loadRevisions() {
         <strong>r${r.revision}</strong> <span class="muted">${esc(r.media_type)} · ${r.size_bytes} bytes</span>
         <div class="meta">${esc(r.content_hash)} · ${esc(r.created_by)} · ${esc(r.created_at)}</div>
         <a href="/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${r.revision}/payload">下载 r${r.revision}</a>
+        <button class="secondary small" onclick="restoreRevision(${r.revision})">恢复为当前</button>
       </div>`).join("") : '<p class="muted">还没有 revision 快照。</p>';
   } catch (e) {
     $("revisions").innerHTML = `<p class="status bad">${esc(e.message)}</p>`;
   }
+}
+
+async function restoreRevision(revision) {
+  if (!current) return;
+  if (!confirm(`恢复 r${revision} 为当前 payload？这会更新 manifest content_hash。`)) return;
+  try {
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${revision}/restore`, {
+      method: "POST", body: JSON.stringify({actor: "human"})
+    });
+    $("action-status").textContent = `restored r${body.restored_revision}`;
+    $("action-status").className = "status ok";
+    await loadArtifact(current.artifact_id);
+  } catch (e) { showActionError(e); }
 }
 
 async function compareRevisions() {

@@ -23,6 +23,24 @@ def sha256(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
+def replace(artifact_id: str, content: bytes | str, media_type: str = "application/octet-stream") -> dict[str, Any]:
+    data = content.encode("utf-8") if isinstance(content, str) else content
+    digest = sha256(data)
+    conn_dsn = dsn()
+    if not conn_dsn:
+        raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
+    with psycopg.connect(conn_dsn) as pg:
+        pg.execute(
+            "INSERT INTO artifact_payloads (artifact_id,content,media_type,size_bytes,sha256) "
+            "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (artifact_id) DO UPDATE SET "
+            "content=EXCLUDED.content,media_type=EXCLUDED.media_type,"
+            "size_bytes=EXCLUDED.size_bytes,sha256=EXCLUDED.sha256,created_at=now()",
+            (artifact_id, data, media_type, len(data), digest),
+        )
+        pg.commit()
+    return {"artifact_id": artifact_id, "sha256": digest, "size_bytes": len(data), "media_type": media_type}
+
+
 def put(artifact_id: str, content: bytes | str, media_type: str = "application/octet-stream") -> dict[str, Any]:
     data = content.encode("utf-8") if isinstance(content, str) else content
     digest = sha256(data)

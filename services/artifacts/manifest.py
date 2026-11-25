@@ -131,6 +131,19 @@ def list_events(artifact_id: str) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
+def set_content_hash(artifact_id: str, content_hash: str) -> dict[str, Any]:
+    with core_connection() as pg:
+        row = pg.execute(
+            "UPDATE artifact_manifest SET content_hash=%s,updated_at=now() "
+            "WHERE artifact_id=%s RETURNING *",
+            (content_hash, artifact_id),
+        ).fetchone()
+        if not row:
+            raise ValueError("artifact not found")
+        pg.commit()
+    return dict(row)
+
+
 def set_storage_ref(artifact_id: str, storage_ref: str) -> dict[str, Any]:
     with core_connection() as pg:
         row = pg.execute(
