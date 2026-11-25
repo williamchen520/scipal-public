@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "8a7bfe9839edcc9cbf0dde8a554643acc806b0d63fe045b66bf666fc3305c07c"
+    "source_sha256": "2f2f85daea79d37789259070a594fd39a8a5a16fb21783d4e46f9d8b7cedd60a"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -381,6 +381,7 @@
         "services.claims.pg_write",
         "services.claims.service",
         "services.evidence.anchors",
+        "services.evidence.reanchor",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -404,6 +405,7 @@
         "services.claims.pg_write",
         "services.claims.service",
         "services.evidence.anchors",
+        "services.evidence.reanchor",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -427,6 +429,7 @@
         "services.claims.pg_write",
         "services.claims.service",
         "services.evidence.anchors",
+        "services.evidence.reanchor",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -450,6 +453,7 @@
         "services.claims.pg_write",
         "services.claims.service",
         "services.evidence.anchors",
+        "services.evidence.reanchor",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -473,6 +477,7 @@
         "services.claims.pg_write",
         "services.claims.service",
         "services.evidence.anchors",
+        "services.evidence.reanchor",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -496,6 +501,7 @@
         "services.claims.pg_write",
         "services.claims.service",
         "services.evidence.anchors",
+        "services.evidence.reanchor",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -519,6 +525,7 @@
         "services.claims.pg_write",
         "services.claims.service",
         "services.evidence.anchors",
+        "services.evidence.reanchor",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -542,6 +549,7 @@
         "services.claims.pg_write",
         "services.claims.service",
         "services.evidence.anchors",
+        "services.evidence.reanchor",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -565,6 +573,7 @@
         "services.claims.pg_write",
         "services.claims.service",
         "services.evidence.anchors",
+        "services.evidence.reanchor",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
