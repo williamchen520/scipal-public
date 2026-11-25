@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 343,
+  "endpoint_count": 345,
   "endpoints": [
     {
       "methods": [
@@ -2426,6 +2426,20 @@
         "GET"
       ],
       "rule": "/api/artifacts/<artifact_id>/pdf",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/markdown",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/docx",
       "status": "implemented"
     }
   ]

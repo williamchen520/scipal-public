@@ -68,7 +68,7 @@
       "tasks": [
         {
           "id": "M3.1",
-          "title": "PDF/DOI output decision",
+          "title": "PDF/Markdown/DOCX optional renditions",
           "status": "done"
         },
         {
