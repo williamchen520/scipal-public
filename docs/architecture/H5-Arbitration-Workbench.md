@@ -82,6 +82,17 @@ python scripts/arbitration_digest.py --format json
 A non-2xx response fails the script. No webhook is sent when the variable is
 empty.
 
+## Signature and retries
+
+```text
+SCIPAL_H5_DIGEST_WEBHOOK_SECRET
+X-SciPal-Signature: sha256=<hmac-sha256(body)>
+--webhook-retries N
+```
+
+Retries use short exponential backoff. After all attempts fail the script exits
+3, so the scheduled task reports failure.
+
 ## Daily digest
 
 ```powershell
