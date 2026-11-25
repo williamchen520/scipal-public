@@ -20,6 +20,8 @@ signed_at
 ```text
 - only shown for scope=formal
 - refuses when the formal gate is blocked
+- refuses when the evidence audit is blocked
+- embeds `evidence_audit` (checks + counts) in the artifact payload
 - creates a new working artifact_class=claim_signoff
 - source_claim_ids=[claim_id]
 - does not auto-promote to formal
