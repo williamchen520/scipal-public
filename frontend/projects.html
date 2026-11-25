@@ -26,6 +26,8 @@
     button:disabled { opacity:.5; cursor:wait; }
     .list { display:flex; flex-direction:column; gap:8px; }
     #activity-filters button.active { outline:2px solid var(--gold); }
+    .timeline-day { border-left:2px solid var(--line); padding-left:12px; margin:8px 0; }
+    .timeline-date { color:var(--gold); font-size:13px; font-weight:700; margin-bottom:6px; }
     .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:12px 0; }
     .metric { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#0f1a2e; }
     .metric strong { display:block; font-size:22px; color:var(--gold); }
@@ -95,7 +97,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all", activityLimit: 8, pendingImport: null };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all", activityLimit: 8, activityView: "list", pendingImport: null };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -179,6 +181,7 @@ function loadActivityPrefs(projectId) {
     const prefs = JSON.parse(raw);
     if (prefs.filter) state.activityFilter = prefs.filter;
     if (prefs.window) state.activityWindow = prefs.window;
+    if (prefs.view) state.activityView = prefs.view;
   } catch { /* ignore malformed prefs */ }
 }
 
@@ -187,6 +190,7 @@ function saveActivityPrefs(projectId) {
     localStorage.setItem(activityPrefsKey(projectId), JSON.stringify({
       filter: state.activityFilter,
       window: state.activityWindow,
+      view: state.activityView,
     }));
   } catch { /* storage may be unavailable */ }
 }
@@ -314,6 +318,7 @@ function renderProject() {
       </select>
       <button class="secondary small" onclick="exportActivity()">导出活动</button>
       <button class="secondary small" onclick="exportActivityCsv()">导出 CSV</button>
+      <button class="secondary small" id="activity-view" onclick="toggleActivityView()">时间线</button>
     </div>
     <div class="list" id="recent-activity"><p class="muted">加载中…</p></div>
     <div class="row" style="margin-top:8px"><button class="secondary small hidden" id="activity-more" onclick="moreActivity()">加载更多</button><span class="muted" id="activity-count"></span></div>
@@ -386,6 +391,7 @@ function renderProject() {
     saveActivityPrefs(state.project.project_id);
     renderRecentActivity();
   });
+  $("activity-view").textContent = state.activityView === "timeline" ? "列表" : "时间线";
   renderRecentActivity();
 }
 
@@ -542,6 +548,13 @@ function exportActivity() {
   URL.revokeObjectURL(url);
 }
 
+function toggleActivityView() {
+  state.activityView = state.activityView === "timeline" ? "list" : "timeline";
+  $("activity-view").textContent = state.activityView === "timeline" ? "列表" : "时间线";
+  saveActivityPrefs(state.project.project_id);
+  renderRecentActivity();
+}
+
 function moreActivity() {
   state.activityLimit += 8;
   renderRecentActivity();
@@ -550,9 +563,25 @@ function moreActivity() {
 function renderRecentActivity() {
   const filtered = filteredActivity();
   const page = filtered.slice(0, state.activityLimit);
-  $("recent-activity").innerHTML = page.length
-    ? page.map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")
-    : '<p class="muted">该类型没有活动。</p>';
+  if (state.activityView === "timeline") {
+    const groups = new Map();
+    for (const item of page) {
+      const day = String(item.at || "").slice(0, 10) || "(unknown)";
+      if (!groups.has(day)) groups.set(day, []);
+      groups.get(day).push(item);
+    }
+    $("recent-activity").innerHTML = groups.size
+      ? [...groups.entries()].map(([day, rows]) => `
+        <div class="timeline-day">
+          <div class="timeline-date">${esc(day)}</div>
+          ${rows.map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")}
+        </div>`).join("")
+      : '<p class="muted">该类型没有活动。</p>';
+  } else {
+    $("recent-activity").innerHTML = page.length
+      ? page.map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")
+      : '<p class="muted">该类型没有活动。</p>';
+  }
   $("activity-count").textContent = filtered.length ? `${page.length}/${filtered.length}` : "";
   $("activity-more").classList.toggle("hidden", page.length >= filtered.length);
 }
