@@ -246,7 +246,7 @@
   ],
   "api": {
     "blueprints": 29,
-    "routes": 211,
+    "routes": 212,
     "get_routes": 124,
     "groups": [
       {
@@ -404,7 +404,8 @@
           "/api/artifacts/<artifact_id>/export",
           "/api/artifacts/<artifact_id>/events",
           "/api/artifacts/<artifact_id>/revisions",
-          "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload"
+          "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
+          "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore"
         ]
       },
       {
@@ -3536,6 +3537,18 @@
           "GET"
         ],
         "endpoint": "artifacts.artifact_revision_payload",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id",
+          "revision"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.artifact_revision_restore",
         "status": "implemented",
         "parameters": [
           "artifact_id",
