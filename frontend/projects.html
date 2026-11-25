@@ -75,6 +75,7 @@
   <input id="import-file" type="file" accept=".json,application/json" style="width:auto">
   <button class="secondary" onclick="importProjectJson()">导入 JSON</button>
 </div>
+<div class="status hidden" id="import-report"></div>
 <div class="list" id="projects" style="margin-top:14px"></div>
     </section>
 
@@ -185,6 +186,7 @@ function saveActivityPrefs(projectId) {
 async function importProjectJson() {
   const input = $("import-file");
   if (!input.files || !input.files.length) return showError(new Error("选择 JSON 文件"));
+  const report = { linked: 0, skipped: [] };
   try {
     const data = JSON.parse(await input.files[0].text());
     const project = data.project || data;
@@ -197,25 +199,35 @@ async function importProjectJson() {
       }),
     });
     const links = data.links || {};
-    const kinds = ["claims", "reviews", "artifacts"];
-    for (const kind of kinds) {
-      const rows = links[kind] || [];
-      const key = kind === "claims" ? "claim_id" : (kind === "reviews" ? "review_id" : "artifact_id");
-      const singular = kind === "claims" ? "claim" : (kind === "reviews" ? "review" : "artifact");
-      for (const row of rows) {
-        const target = row[key] || row.target_id;
+    const kinds = [
+      ["claims", "claim_id", "claim"],
+      ["reviews", "review_id", "review"],
+      ["artifacts", "artifact_id", "artifact"],
+    ];
+    for (const [key, idKey, kind] of kinds) {
+      for (const row of links[key] || []) {
+        const target = row[idKey] || row.target_id;
         if (!target) continue;
-        await api(`/api/projects/${encodeURIComponent(created.project_id)}/links`, {
-          method: "POST",
-          body: JSON.stringify({kind: singular, target_id: target}),
-        });
+        try {
+          await api(`/api/projects/${encodeURIComponent(created.project_id)}/links`, {
+            method: "POST",
+            body: JSON.stringify({kind, target_id: target}),
+          });
+          report.linked += 1;
+        } catch (error) {
+          report.skipped.push(`${kind}:${target} (${error.message})`);
+        }
       }
     }
+    const el = $("import-report");
+    el.classList.remove("hidden");
+    el.className = `status ${report.skipped.length ? "bad" : "ok"}`;
+    el.innerHTML = `linked=${report.linked} skipped=${report.skipped.length}` +
+      (report.skipped.length ? `<br>${report.skipped.map(esc).join("<br>")}` : "");
     await loadProjects();
     await openProject(created.project_id);
   } catch (error) { showError(error); }
 }
-
 async function openProject(projectId) {
   showError(null);
   state.project = await api(`/api/projects/${encodeURIComponent(projectId)}`);

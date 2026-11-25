@@ -48,6 +48,19 @@ POST /api/projects/<new>/links for claims/reviews/artifacts
 Links require a human action token. Targets are validated against the current
 workspace; missing targets abort the import.
 
+## Import report
+
+Import continues past missing targets and reports:
+
+```text
+linked=N
+skipped=M
+kind:target (error)
+```
+
+The project itself is still created; skipped links are not silently treated as
+success.
+
 ## Copy project
 
 `复制项目` calls the existing `POST /api/projects/<id>/copy` and opens the copy.
