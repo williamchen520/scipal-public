@@ -105,6 +105,18 @@ X-SciPal-Signature: sha256=HMAC(secret, timestamp + "." + body)
 Receivers should reject timestamps outside a short window (for example 5
 minutes) and verify the signature before trusting the payload.
 
+## Delivery log and idempotency
+
+Every webhook attempt carries:
+
+```text
+X-SciPal-Delivery-Id: <stable id for all retries>
+```
+
+The script appends success/failure rows to
+`logs/h5_webhook_deliveries.jsonl` (or `SCIPAL_H5_WEBHOOK_LOG`). Receivers can
+deduplicate on the delivery id.
+
 ## Daily digest
 
 ```powershell

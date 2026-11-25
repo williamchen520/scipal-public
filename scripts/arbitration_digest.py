@@ -10,6 +10,7 @@ import os
 import sys
 import time
 import urllib.request
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -80,6 +81,18 @@ def markdown(data: dict) -> str:
     return "\n".join(lines)
 
 
+def _append_delivery_log(path: str, row: dict) -> None:
+    try:
+        from pathlib import Path
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        row = {"at": datetime.now(timezone.utc).isoformat(), **row}
+        with target.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception as exc:  # noqa: BLE001
+        print(f"delivery_log_failed={exc}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--format", choices=("json", "md"), default="md")
@@ -88,6 +101,7 @@ def main() -> int:
     parser.add_argument("--webhook-url", default=os.environ.get("SCIPAL_H5_DIGEST_WEBHOOK", ""))
     parser.add_argument("--webhook-secret", default=os.environ.get("SCIPAL_H5_DIGEST_WEBHOOK_SECRET", ""))
     parser.add_argument("--webhook-retries", type=int, default=3)
+    parser.add_argument("--delivery-log", default=os.environ.get("SCIPAL_H5_WEBHOOK_LOG", "logs/h5_webhook_deliveries.jsonl"))
     args = parser.parse_args()
     data = build()
     text = markdown(data) if args.format == "md" else json.dumps(data, ensure_ascii=False, indent=2) + "\n"
@@ -101,7 +115,12 @@ def main() -> int:
     if args.webhook_url:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         timestamp = str(int(time.time()))
-        headers = {"Content-Type": "application/json", "X-SciPal-Timestamp": timestamp}
+        delivery_id = uuid.uuid4().hex
+        headers = {
+            "Content-Type": "application/json",
+            "X-SciPal-Timestamp": timestamp,
+            "X-SciPal-Delivery-Id": delivery_id,
+        }
         if args.webhook_secret:
             signed = timestamp.encode("ascii") + b"." + body
             signature = hmac.new(
@@ -125,7 +144,14 @@ def main() -> int:
                     time.sleep(min(10, 2 ** (attempt - 1)))
         if last_error is not None:
             print("webhook_failed")
+            _append_delivery_log(args.delivery_log, {
+                "delivery_id": delivery_id, "url": args.webhook_url,
+                "ok": False, "error": str(last_error),
+            })
             return 3
+        _append_delivery_log(args.delivery_log, {
+            "delivery_id": delivery_id, "url": args.webhook_url, "ok": True,
+        })
     if args.fail_on_overdue and data["counts"]["overdue"]:
         return 2
     return 0
