@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -80,6 +82,7 @@ def main() -> int:
     parser.add_argument("--format", choices=("json", "md"), default="md")
     parser.add_argument("--out", default="")
     parser.add_argument("--fail-on-overdue", action="store_true")
+    parser.add_argument("--webhook-url", default=os.environ.get("SCIPAL_H5_DIGEST_WEBHOOK", ""))
     args = parser.parse_args()
     data = build()
     text = markdown(data) if args.format == "md" else json.dumps(data, ensure_ascii=False, indent=2) + "\n"
@@ -90,6 +93,16 @@ def main() -> int:
         print(path)
     else:
         print(text, end="")
+    if args.webhook_url:
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            args.webhook_url,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=15) as response:
+            print(f"webhook_status={response.status}")
     if args.fail_on_overdue and data["counts"]["overdue"]:
         return 2
     return 0

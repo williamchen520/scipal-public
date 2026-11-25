@@ -69,6 +69,19 @@ ticket does not write claim decision directly
 claim decision still goes through formal gate
 ```
 
+## Webhook
+
+Set `SCIPAL_H5_DIGEST_WEBHOOK` (or pass `--webhook-url`) to POST the digest
+JSON after it is generated:
+
+```powershell
+$env:SCIPAL_H5_DIGEST_WEBHOOK="https://example/hook"
+python scripts/arbitration_digest.py --format json
+```
+
+A non-2xx response fails the script. No webhook is sent when the variable is
+empty.
+
 ## Daily digest
 
 ```powershell
