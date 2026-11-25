@@ -5,7 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from flask import Blueprint, jsonify, request, session
+from io import BytesIO
+
+from flask import Blueprint, jsonify, request, send_file, session
 
 from services.projects import pg_service as project_pg
 from services.tenancy import get_membership
@@ -228,5 +230,101 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             )
             pg.commit()
         return jsonify({"ok": True})
+
+
+    @bp.get("/api/projects/<project_id>/export.xlsx")
+    def project_export_xlsx(project_id: str):
+        from openpyxl import Workbook
+        from services.review.tickets import list_tickets
+
+        user_id, workspace_id = context()
+        if not user_id:
+            return jsonify({"error": "authentication required"}), 401
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 403
+        project = _project(project_id, user_id, workspace_id)
+        if not project:
+            return jsonify({"error": "Project not found"}), 404
+
+        with core_connection() as pg:
+            set_search_path(pg, "claims")
+            claims = [dict(row) for row in pg.execute(
+                "SELECT pc.claim_id,c.title,c.status,c.scope FROM project_claims pc "
+                "LEFT JOIN claim_cards c ON c.claim_id=pc.claim_id WHERE pc.project_id=%s",
+                (project_id,),
+            ).fetchall()]
+            reviews = [dict(row) for row in pg.execute(
+                "SELECT pr.review_id,r.topic,r.created_at FROM project_reviews pr "
+                "LEFT JOIN reviews r ON r.review_id=pr.review_id WHERE pr.project_id=%s",
+                (project_id,),
+            ).fetchall()]
+            artifacts = [dict(row) for row in pg.execute(
+                "SELECT pa.artifact_id,a.artifact_class,a.state,a.scope,a.content_hash "
+                "FROM project_artifacts pa LEFT JOIN artifact_manifest a ON a.artifact_id=pa.artifact_id "
+                "WHERE pa.project_id=%s",
+                (project_id,),
+            ).fetchall()]
+            experiments = [dict(row) for row in pg.execute(
+                "SELECT experiment_id,title,status,current_revision FROM experiments "
+                "WHERE project_id=%s ORDER BY updated_at DESC",
+                (project_id,),
+            ).fetchall()]
+
+        claim_ids = {str(row.get("claim_id")) for row in claims}
+        h5 = []
+        for ticket in list_tickets(limit=500):
+            if str(ticket.get("claim_id")) not in claim_ids:
+                continue
+            raw = str(ticket.get("created_at") or "").replace("Z", "+00:00")
+            age = None
+            try:
+                from datetime import datetime, timezone
+                created = datetime.fromisoformat(raw)
+                if created.tzinfo is None:
+                    created = created.replace(tzinfo=timezone.utc)
+                age = round((datetime.now(timezone.utc) - created).total_seconds() / 3600, 1)
+            except ValueError:
+                pass
+            h5.append({
+                "claim_id": ticket.get("claim_id"),
+                "state": ticket.get("state"),
+                "age_hours": age,
+                "overdue": bool(ticket.get("state") in {"pending", "reviewing"} and age is not None and age >= 24),
+            })
+
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Summary"
+        ws.append(["field", "value"])
+        for key, value in [
+            ("project_id", project_id), ("name", project.get("name")),
+            ("workspace_id", workspace_id), ("status", project.get("status")),
+            ("experiments", len(experiments)), ("claims", len(claims)),
+            ("reviews", len(reviews)), ("artifacts", len(artifacts)),
+            ("h5_tickets", len(h5)), ("h5_overdue", sum(1 for x in h5 if x["overdue"])),
+        ]:
+            ws.append([key, value])
+
+        for title, headers, rows in [
+            ("Experiments", ["experiment_id", "title", "status", "current_revision"], experiments),
+            ("Claims", ["claim_id", "title", "status", "scope"], claims),
+            ("Reviews", ["review_id", "topic", "created_at"], reviews),
+            ("Artifacts", ["artifact_id", "artifact_class", "state", "scope", "content_hash"], artifacts),
+            ("H5", ["claim_id", "state", "age_hours", "overdue"], h5),
+        ]:
+            sheet = wb.create_sheet(title)
+            sheet.append(headers)
+            for row in rows:
+                sheet.append([row.get(h) for h in headers])
+
+        buffer = BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+        return send_file(
+            buffer,
+            as_attachment=True,
+            download_name=f"project-{project_id}.xlsx",
+            mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
 
     return bp

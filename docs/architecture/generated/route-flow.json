@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "b8e420d0ca83a9659fb5b41e9e9a8fce3483e35cc0837b4c3c52d57f970cb616"
+    "source_sha256": "6067627955b2071a64a7ec9bdbc9ce3edf187f38e292249a6ae87831dbfe628c"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -2563,6 +2563,7 @@
         "services.db.pg_pool",
         "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.review.tickets",
         "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
@@ -2570,6 +2571,7 @@
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_card_events",
         "claim_cards",
         "memberships",
         "reviews",
@@ -2586,6 +2588,7 @@
         "services.db.pg_pool",
         "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.review.tickets",
         "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
@@ -2593,6 +2596,7 @@
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_card_events",
         "claim_cards",
         "memberships",
         "reviews",
@@ -2609,6 +2613,7 @@
         "services.db.pg_pool",
         "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.review.tickets",
         "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
@@ -2616,6 +2621,7 @@
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_card_events",
         "claim_cards",
         "memberships",
         "reviews",
@@ -2632,6 +2638,7 @@
         "services.db.pg_pool",
         "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.review.tickets",
         "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
@@ -2639,6 +2646,7 @@
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_card_events",
         "claim_cards",
         "memberships",
         "reviews",
@@ -2655,6 +2663,7 @@
         "services.db.pg_pool",
         "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.review.tickets",
         "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
@@ -2662,6 +2671,7 @@
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_card_events",
         "claim_cards",
         "memberships",
         "reviews",
@@ -2716,6 +2726,7 @@
         "services.db.pg_pool",
         "services.db.tenant_pilot",
         "services.projects.pg_service",
+        "services.review.tickets",
         "services.security.human_action",
         "services.tenancy",
         "services.tenancy.permissions",
@@ -2723,6 +2734,7 @@
       ],
       "source_module": "routes.projects",
       "tables": [
+        "claim_card_events",
         "claim_cards",
         "memberships",
         "reviews",
