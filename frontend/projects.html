@@ -329,8 +329,8 @@ function renderProject() {
       <div class="metric"><a href="/arbitration.html">打开 H5 仲裁</a><span class="muted">只统计已关联 claims</span></div>
     </div>
     <h3 style="margin-top:18px">成员</h3>
-    <table><thead><tr><th>用户</th><th>项目角色</th></tr></thead><tbody>
-      ${(p.members || []).map((m) => `<tr><td>${esc(m.username)}</td><td>${esc(m.role)}</td></tr>`).join("")}
+    <table><thead><tr><th>用户</th><th>项目角色</th><th></th></tr></thead><tbody>
+      ${(p.members || []).map((m) => `<tr><td>${esc(m.username)}</td><td>${esc(m.role)}</td><td>${p.owner_user_id === state.user && m.user_id !== p.owner_user_id ? `<button class="secondary small" onclick="removeMember('${esc(m.user_id)}')">移除</button>` : ""}</td></tr>`).join("")}
     </tbody></table>
     ${p.owner_user_id === state.user ? `
       <form id="member-form" class="row" style="margin-top:10px">

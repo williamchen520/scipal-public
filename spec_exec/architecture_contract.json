@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 338,
+  "endpoint_count": 339,
   "endpoints": [
     {
       "methods": [
@@ -2391,6 +2391,13 @@
         "GET"
       ],
       "rule": "/api/projects/<project_id>/audit",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "DELETE"
+      ],
+      "rule": "/api/projects/<project_id>/members/<user_id>",
       "status": "implemented"
     }
   ]
