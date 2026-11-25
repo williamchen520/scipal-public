@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "13af4e0f745fd3ad7fd25b8c8450b713af0de8e326af9d13677f5887a8802788"
+    "source_sha256": "b890bb581e490f7c167329d6c9436e13185658906cf9865e1b6f0ddca44a415e"
   },
   "bindings": [
     {
@@ -2643,6 +2643,26 @@
       "line": 40,
       "name": "SCIPAL_RAG_WORKER_TOKEN",
       "source_module": "routes.rag_control",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\webhooks.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_H5_DIGEST_WEBHOOK_SECRET",
+      "source_module": "routes.webhooks",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\webhooks.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_H5_WEBHOOK_SECRET",
+      "source_module": "routes.webhooks",
       "target_module": "",
       "target_symbol": ""
     },
@@ -5783,12 +5803,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 577,
+    "bindings": 579,
     "by_kind": {
       "decorator": 106,
       "dynamic_getattr": 53,
       "dynamic_import": 4,
-      "env": 393,
+      "env": 395,
       "registry": 21
     },
     "unresolved_dynamic": 9,

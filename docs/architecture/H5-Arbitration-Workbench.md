@@ -105,17 +105,32 @@ X-SciPal-Signature: sha256=HMAC(secret, timestamp + "." + body)
 Receivers should reject timestamps outside a short window (for example 5
 minutes) and verify the signature before trusting the payload.
 
-## Receiver example
+## In-app ingress
 
-`scripts/h5_webhook_receiver.py` is a reference receiver:
+The primary ingress is a Flask route:
 
-```powershell
-$env:SCIPAL_H5_DIGEST_WEBHOOK_SECRET="testsecret"
-python scripts/h5_webhook_receiver.py --port 8787 --log logs/h5_webhook_received.jsonl
+```text
+POST /api/webhooks/h5-digest
 ```
 
-It enforces the timestamp window, verifies HMAC, deduplicates on delivery id,
-and appends received counts to the log.
+It is exempt from the session auth hook and authenticates with the same
+`X-SciPal-Timestamp` + `X-SciPal-Signature` (HMAC over `timestamp + "." + body`)
+and `X-SciPal-Delivery-Id`. The secret is
+`SCIPAL_H5_WEBHOOK_SECRET` (falls back to `SCIPAL_H5_DIGEST_WEBHOOK_SECRET`).
+
+Deliveries are stored in:
+
+```text
+public.h5_webhook_delivery(delivery_id pk, received_at, generated_at, counts, payload)
+```
+
+Duplicate delivery ids are idempotent 204s. A missing secret returns 503.
+
+## Standalone receiver retired
+
+The old `scripts/h5_webhook_receiver.py` SQLite receiver has been removed. The
+supported ingress is `POST /api/webhooks/h5-digest`; do not introduce a second
+receiver or a second delivery store.
 
 ## Delivery log and idempotency
 

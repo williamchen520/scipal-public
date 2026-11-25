@@ -245,8 +245,8 @@
     "claims.html"
   ],
   "api": {
-    "blueprints": 29,
-    "routes": 215,
+    "blueprints": 30,
+    "routes": 216,
     "get_routes": 126,
     "groups": [
       {
@@ -415,6 +415,12 @@
           "/api/arbitration/tickets",
           "/api/arbitration/tickets/<claim_id>",
           "/api/arbitration/tickets/<claim_id>/action"
+        ]
+      },
+      {
+        "name": "webhooks",
+        "routes": [
+          "/api/webhooks/h5-digest"
         ]
       }
     ],
@@ -3588,6 +3594,15 @@
           "project_id",
           "user_id"
         ]
+      },
+      {
+        "rule": "/api/webhooks/h5-digest",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "webhooks.h5_digest",
+        "status": "implemented",
+        "parameters": []
       }
     ]
   },
