@@ -245,8 +245,8 @@
     "claims.html"
   ],
   "api": {
-    "blueprints": 30,
-    "routes": 226,
+    "blueprints": 31,
+    "routes": 228,
     "get_routes": 133,
     "groups": [
       {
@@ -429,6 +429,13 @@
         "name": "webhooks",
         "routes": [
           "/api/webhooks/h5-digest"
+        ]
+      },
+      {
+        "name": "proposal_review",
+        "routes": [
+          "/api/claim-proposals/drafts",
+          "/api/claim-proposals/drafts/<draft_id>/submit"
         ]
       }
     ],
@@ -3701,6 +3708,26 @@
         "status": "implemented",
         "parameters": [
           "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/claim-proposals/drafts",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "proposal_review.create_draft_route",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/claim-proposals/drafts/<draft_id>/submit",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "proposal_review.submit_draft_route",
+        "status": "implemented",
+        "parameters": [
+          "draft_id"
         ]
       }
     ]

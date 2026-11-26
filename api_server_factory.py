@@ -143,6 +143,7 @@ def _register_blueprints(app: Flask) -> None:
     from routes.papers_actions import build_papers_actions_blueprint
     from routes.projects import build_projects_blueprint
     from routes.protocols import build_protocols_blueprint
+    from routes.proposals import build_proposals_blueprint
     from routes.qa import build_qa_blueprint
     from routes.rag_control import build_rag_control_blueprint
     from routes.references import build_references_blueprint
@@ -221,6 +222,7 @@ def _register_blueprints(app: Flask) -> None:
             get_retriever=_api("get_retriever"),
         )
     )
+    app.register_blueprint(build_proposals_blueprint())
     app.register_blueprint(build_domain_packs_blueprint(log=app.logger))
     app.register_blueprint(build_tenancy_blueprint(db_path=DB_PATH, log=app.logger))
     app.register_blueprint(build_libraries_blueprint(db_path=str(DB_PATH)))
