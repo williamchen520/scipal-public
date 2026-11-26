@@ -391,6 +391,11 @@
       "version": "077_proposal_review_foundation",
       "file": "deploy/sql/077_proposal_review_foundation.sql",
       "sha256": "575325e2f0cfae3aa30b2e49ed969943ea3d755ac2a3dd7bfd508e429ec0c58b"
+    },
+    {
+      "version": "078_regeneration_child_draft",
+      "file": "deploy/sql/078_regeneration_child_draft.sql",
+      "sha256": "dd899e58b3d3f33b6f37ad5927cb4d9c5bda0bd3d2efe7e255c9cbe8b0dfaadf"
     }
   ]
 }
