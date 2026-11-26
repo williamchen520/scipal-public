@@ -11,7 +11,7 @@
 
 ---
 
-## 1. 当前状态（2026-11-24）
+## 1. 当前状态（2026-11-26）
 
 ```text
 审计优先检索
@@ -42,6 +42,13 @@ artifact 与 DSH
 发布物：
 
 ```text
+SciPal project DOI
+  10.5281/zenodo.24546120
+  https://doi.org/10.5281/zenodo.24546120
+
+claim artifact DOI
+  10.5281/zenodo.24544884
+
 CITATION.cff
 examples/audit-ledger-sample.json
 docs/papers/Artifact-Release.md
@@ -622,10 +629,10 @@ app 重启后需再验证 outline 归一化
 全库低质量 embedding 只修了 HCC 一篇
 
 HITL / artifact：
-  formal claim 还没有独立 sign-off artifact
+  sign-off artifact、PDF/MD/DOCX/KB bundle、release approval 已跑通
   UI 尚未系统展示 scope badge / working watermark
   H5 只有事件流，没有独立仲裁工作台页面
-  publication gate 只输出 citation record，不是 PDF/DOI
+  DOI 已发布，但批量 claim 覆盖仍未完成
 
 CodeRAG：
   1M 文件树 P95 不合格（过滤后仍 1.2–4.2s）
