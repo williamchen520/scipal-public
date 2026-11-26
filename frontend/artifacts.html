@@ -97,6 +97,20 @@
         <div class="status" id="publication-status">未检查</div>
         <pre id="citation" class="hidden"></pre>
 
+        <h3>Deliverables</h3>
+        <div class="row">
+          <button class="secondary" onclick="downloadRendition('pdf')">PDF</button>
+          <button class="secondary" onclick="downloadRendition('markdown')">Markdown</button>
+          <button class="secondary" onclick="downloadRendition('docx')">DOCX</button>
+          <button class="secondary" onclick="downloadRendition('kb')">KB bundle</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <select id="release-target"><option>external</option><option>pdf</option><option>kb</option><option>docx</option></select>
+          <input id="release-note" placeholder="release note (required)">
+          <button onclick="approveRelease()">记录 release approval</button>
+        </div>
+        <div class="status" id="release-status">release 未检查</div>
+
         <div class="row" style="justify-content:space-between"><h3 style="margin:0">版本历史</h3><div class="row"><button class="secondary small" onclick="exportArtifactMetadata()">导出元数据 JSON</button><input id="metadata-file" type="file" accept=".json,application/json" style="width:auto"><button class="secondary small" onclick="validateArtifactMetadata()">校验元数据</button></div></div>
         <div class="status hidden" id="metadata-check"></div>
         <div class="status hidden" id="bundle-preview"></div>
