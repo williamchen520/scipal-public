@@ -2,6 +2,13 @@
 
 Read-only snapshot of real claims before project-level release.
 
+```text
+claims=16
+full_chain=3
+with_missing_anchor=10
+with_missing_snapshot=9
+```
+
 ## Full chain
 
 ```text

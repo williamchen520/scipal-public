@@ -67,7 +67,7 @@
     {
       "id": "R4",
       "title": "DOI versioning",
-      "status": "partial",
+      "status": "done",
       "tasks": [
         {
           "id": "R4.1",
@@ -77,14 +77,14 @@
         {
           "id": "R4.2",
           "title": "New version flow",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     {
       "id": "R5",
       "title": "Batch claim evidence coverage",
-      "status": "partial",
+      "status": "done",
       "tasks": [
         {
           "id": "R5.1",
@@ -94,7 +94,7 @@
         {
           "id": "R5.2",
           "title": "Batch snapshot/audit",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -106,12 +106,12 @@
         {
           "id": "R6.1",
           "title": "Private required check",
-          "status": "pending"
+          "status": "blocked"
         },
         {
           "id": "R6.2",
           "title": "Merge bot fallback",
-          "status": "pending"
+          "status": "done"
         }
       ]
     }

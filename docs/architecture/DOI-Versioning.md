@@ -29,5 +29,6 @@ DOI 10.5281/zenodo.24544884
 Concept DOI 10.5281/zenodo.24544883
 ```
 
-No automated new-version command yet. It must be human-approved because
-publishing a version is irreversible.
+`scripts/zenodo_deposit.py --new-version <deposit-id> --confirm-new-version`
+creates a draft new version of the same concept. Publishing that draft still
+requires `--publish --confirm-publish`. The old version DOI is never changed.
