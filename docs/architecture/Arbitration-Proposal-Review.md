@@ -1,6 +1,6 @@
 # 仲裁回路：Proposal / Batch Review 设计
 
-状态：设计评审中，**未实现**
+状态：设计已评审；**Stage 1（schema）已实现**，业务逻辑未接
 范围：单人、单工作空间、单人唯一评审结论；不含多人协同、双审、会签、第三方裁决、分歧策略。
 
 ## 1. 设计原则
@@ -622,4 +622,13 @@ R9 审计表只 INSERT；必须用 DB 权限/触发器双重保护
 5. viewpoint outbox
 6. UI
 7. CI 回归用例
+```
+
+## 12. 实施状态
+
+```text
+done:   migration 077 proposal review foundation
+        tables + constraints + immutability triggers
+done:   migration lock 78
+pending: draft submit, batch review, worker, viewpoint outbox, UI, tests
 ```
