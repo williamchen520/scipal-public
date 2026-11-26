@@ -633,6 +633,8 @@ done:   migration lock 78
 done:   draft submit + immutable proposal + submit audit
 done:   batch review API + per-item transactions + idempotency + partial success
 done:   approve -> viewpoint_entries; reject -> regeneration_tasks
-pending: worker, viewpoint outbox, UI, full DB integration tests
+done:   regeneration worker lease/retry/child-draft idempotency
+pending: viewpoint outbox, UI, full DB integration tests
+
 
 ```
