@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 30,
-    "routes": 224,
-    "get_routes": 132,
+    "routes": 226,
+    "get_routes": 133,
     "groups": [
       {
         "name": "core/system",
@@ -340,7 +340,8 @@
           "/api/claims/<id>/events",
           "/api/claims/<claim_id>/formal-gate",
           "/api/claims/<claim_id>/evidence-audit",
-          "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor"
+          "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor",
+          "/api/claims/<claim_id>/disposition"
         ]
       },
       {
@@ -3688,6 +3689,18 @@
         "status": "implemented",
         "parameters": [
           "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/claims/<claim_id>/disposition",
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "endpoint": "claims.disposition",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
         ]
       }
     ]

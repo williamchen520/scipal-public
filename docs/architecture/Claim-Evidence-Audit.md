@@ -62,3 +62,16 @@ than silently ignored.
 `formal_gate.independent_papers` collapses versioned PMC aliases such as
 `paper_PMC13399579_937f5057_xml` and `paper_PMC13399579` before counting. Two
 evidence rows from the same paper must not satisfy the two-paper requirement.
+
+## Evidence-gap disposition
+
+Each claim can record exactly one disposition (latest append-only event):
+
+```text
+A. add independent evidence
+B. weaken the claim
+C. retire
+```
+
+`GET/POST /api/claims/<id>/disposition`; POST requires human action. The
+choice does not automatically change scope/status.

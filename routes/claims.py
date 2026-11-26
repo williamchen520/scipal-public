@@ -7,6 +7,7 @@ from flask import Blueprint, jsonify, request
 import os
 
 from services.claims import service as default_service
+from services.security.human_action import require_human_action
 
 
 def _pg_read() -> bool:
@@ -354,6 +355,32 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             return jsonify({"error": str(exc)}), 404
         finally:
             conn.close()
+
+    @bp.get("/<claim_id>/disposition")
+    def disposition(claim_id: str):
+        from services.claims.disposition import get_disposition
+
+        try:
+            return jsonify(get_disposition(claim_id))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 404
+
+    @bp.post("/<claim_id>/disposition")
+    def set_disposition_route(claim_id: str):
+        require_human_action()
+        from services.claims.disposition import set_disposition
+
+        data = request.get_json(silent=True) or {}
+        try:
+            result = set_disposition(
+                claim_id,
+                str(data.get("choice") or ""),
+                str(data.get("note") or ""),
+                actor=str(data.get("actor") or "human"),
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({"ok": True, "disposition": result}), 201
 
     @bp.get("/<claim_id>/events")
     def events(claim_id: str):
