@@ -9,10 +9,10 @@
 layers:              5
 API groups:          16
 blueprints:          30
-architecture routes: 224
-endpoints:           347
+architecture routes: 226
+endpoints:           348
 retrieval stages:    7
-source SHA-256:      99b53bdaff800971f5acce23ee8cf035c18e4bdb8dd72517ef8e2cbd488c5b80
+source SHA-256:      a691530163d4080b825fd2ae0e299d0c63626074dd43cf41e47c3d60a3ee4dc5
 ```
 
 ## Layers
@@ -41,7 +41,7 @@ flowchart LR
 | `evidence/qa` | `/api/evidence,/api/qa` | 5 |
 | `review` | `/api/reviews,/api/review-projects` | 7 |
 | `projects/experiments` | `/api/projects,/api/experiments` | 6 |
-| `claims` | `/api/claims` | 6 |
+| `claims` | `/api/claims` | 7 |
 | `watch` | `/api/watch` | 3 |
 | `tenancy` | `/api/auth,/api/workspaces` | 3 |
 | `tasks/ingest/guard` | `/api/tasks,/api/ingest,/api/guard` | 4 |

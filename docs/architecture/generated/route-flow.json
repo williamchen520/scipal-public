@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "3876b7d3703a650edd8da4392de5a27f60e0ed9a3b96b5acf03c80d44eaa5257"
+    "source_sha256": "5d0300ad2d734d23a703df1573d89e2559d63064ee4f4d07d48cbc165b30442e"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -376,6 +376,7 @@
       "method": "GET",
       "rule": "/api/claims",
       "service_modules": [
+        "services.claims.disposition",
         "services.claims.pg_read",
         "services.claims.pg_search",
         "services.claims.pg_write",
@@ -400,6 +401,7 @@
       "method": "GET",
       "rule": "/api/claims/",
       "service_modules": [
+        "services.claims.disposition",
         "services.claims.pg_read",
         "services.claims.pg_search",
         "services.claims.pg_write",
@@ -424,6 +426,7 @@
       "method": "GET",
       "rule": "/api/claims/<claim_id>",
       "service_modules": [
+        "services.claims.disposition",
         "services.claims.pg_read",
         "services.claims.pg_search",
         "services.claims.pg_write",
@@ -448,6 +451,7 @@
       "method": "POST",
       "rule": "/api/claims/<claim_id>/decision",
       "service_modules": [
+        "services.claims.disposition",
         "services.claims.pg_read",
         "services.claims.pg_search",
         "services.claims.pg_write",
@@ -472,6 +476,7 @@
       "method": "GET",
       "rule": "/api/claims/<claim_id>/events",
       "service_modules": [
+        "services.claims.disposition",
         "services.claims.pg_read",
         "services.claims.pg_search",
         "services.claims.pg_write",
@@ -496,6 +501,7 @@
       "method": "POST",
       "rule": "/api/claims/<claim_id>/evidence",
       "service_modules": [
+        "services.claims.disposition",
         "services.claims.pg_read",
         "services.claims.pg_search",
         "services.claims.pg_write",
@@ -520,6 +526,7 @@
       "method": "POST",
       "rule": "/api/claims/<claim_id>/interrogate",
       "service_modules": [
+        "services.claims.disposition",
         "services.claims.pg_read",
         "services.claims.pg_search",
         "services.claims.pg_write",
@@ -544,6 +551,7 @@
       "method": "POST",
       "rule": "/api/claims/<claim_id>/note",
       "service_modules": [
+        "services.claims.disposition",
         "services.claims.pg_read",
         "services.claims.pg_search",
         "services.claims.pg_write",
@@ -568,6 +576,7 @@
       "method": "POST",
       "rule": "/api/claims/<claim_id>/search",
       "service_modules": [
+        "services.claims.disposition",
         "services.claims.pg_read",
         "services.claims.pg_search",
         "services.claims.pg_write",

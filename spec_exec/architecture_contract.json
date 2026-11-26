@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 347,
+  "endpoint_count": 348,
   "endpoints": [
     {
       "methods": [
@@ -2455,6 +2455,14 @@
         "POST"
       ],
       "rule": "/api/artifacts/<artifact_id>/release",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "rule": "/api/claims/<claim_id>/disposition",
       "status": "implemented"
     }
   ]

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from services.claims import pg_read
+from services.claims.disposition import get_disposition
 from services.claims.service import formal_gate
 from services.evidence.anchors import attach_anchors
 from services.evidence.reanchor import find_candidates
@@ -45,6 +46,7 @@ def build_row(claim: dict) -> dict:
         "snapshot_count": sum(1 for item in evidence if item.get("corpus_snapshot_id")),
         "formal_gate": gate.get("ok"),
         "checks": gate.get("checks"),
+        "disposition": get_disposition(str(claim.get("claim_id") or "")),
         "missing": missing,
     }
 

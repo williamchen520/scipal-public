@@ -127,6 +127,19 @@
           <button class="secondary" id="reject">拒绝</button>
         </div>
 
+        <h3>证据缺口处置</h3>
+        <div class="row">
+          <select id="disposition-choice">
+            <option value="">请选择 A / B / C</option>
+            <option value="A">A. 补独立证据</option>
+            <option value="B">B. 降级表述</option>
+            <option value="C">C. retire</option>
+          </select>
+          <input id="disposition-note" placeholder="处置理由（可选）">
+          <button class="secondary" onclick="saveDisposition()">记录处置</button>
+        </div>
+        <div class="status" id="disposition-status">未记录处置</div>
+
         <h3>事件</h3>
         <div id="events" class="muted"></div>
       </div>
