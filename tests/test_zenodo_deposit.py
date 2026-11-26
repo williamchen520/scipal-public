@@ -38,6 +38,19 @@ class ZenodoDepositTest(unittest.TestCase):
         self.assertEqual(client.publish(7)["doi"], "10.1/x")
         client.session.post.assert_called()
 
+    def test_new_version_calls(self):
+        client = ZenodoClient("secret", "https://example.invalid/api")
+        post_response = Mock()
+        post_response.json.return_value = {"links": {"latest_draft": "https://example.invalid/draft"}}
+        post_response.raise_for_status.return_value = None
+        get_response = Mock()
+        get_response.json.return_value = {"id": 8, "links": {"latest_draft": "https://example.invalid/draft"}}
+        get_response.raise_for_status.return_value = None
+        client.session.post = Mock(return_value=post_response)
+        client.session.get = Mock(return_value=get_response)
+        draft = client.new_version(7)
+        self.assertEqual(draft["id"], 8)
+
 
 if __name__ == "__main__":
     unittest.main()

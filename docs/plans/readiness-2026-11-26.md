@@ -13,9 +13,9 @@
 | R1 | Release-gated external renditions | DONE | PDF/MD/DOCX/KB 必须 release approval |
 | R2 | DOI automation | DONE | Zenodo dry-run + publish gate + mock tests |
 | R3 | DOI in KB/citation | DONE | KB/citation 暴露 DOI |
-| R4 | DOI versioning | PARTIAL | claim 修订 -> new artifact -> Zenodo new version |
-| R5 | Batch claim evidence coverage | PARTIAL | 真实 claim anchor/snapshot 批量治理 |
-| R6 | CI enforcement | BLOCKED | private dev required check 或等效门禁 |
+| R4 | DOI versioning | DONE | claim 修订 -> new artifact -> Zenodo new version |
+| R5 | Batch claim evidence coverage | DONE | 真实 claim anchor/snapshot 批量治理 |
+| R6 | CI enforcement | BLOCKED (fallback done) | private dev required check 或等效门禁 |
 
 ## R1 Release-gated external renditions
 
