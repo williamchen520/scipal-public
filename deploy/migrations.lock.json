@@ -396,6 +396,11 @@
       "version": "078_regeneration_child_draft",
       "file": "deploy/sql/078_regeneration_child_draft.sql",
       "sha256": "dd899e58b3d3f33b6f37ad5927cb4d9c5bda0bd3d2efe7e255c9cbe8b0dfaadf"
+    },
+    {
+      "version": "079_viewpoint_outbox_index",
+      "file": "deploy/sql/079_viewpoint_outbox_index.sql",
+      "sha256": "347db7b9ce579feca6f89f309c4f1538dfe8cd57502a0a2ccf5e3fbae9f4a33e"
     }
   ]
 }
