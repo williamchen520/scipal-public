@@ -630,5 +630,7 @@ R9 审计表只 INSERT；必须用 DB 权限/触发器双重保护
 done:   migration 077 proposal review foundation
         tables + constraints + immutability triggers
 done:   migration lock 78
-pending: draft submit, batch review, worker, viewpoint outbox, UI, tests
+done:   draft submit + immutable proposal + submit audit
+pending: batch review, worker, viewpoint outbox, UI, full tests
+
 ```

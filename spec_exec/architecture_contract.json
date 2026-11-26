@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 348,
+  "endpoint_count": 350,
   "endpoints": [
     {
       "methods": [
@@ -2463,6 +2463,20 @@
         "POST"
       ],
       "rule": "/api/claims/<claim_id>/disposition",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/claim-proposals/drafts",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/claim-proposals/drafts/<draft_id>/submit",
       "status": "implemented"
     }
   ]

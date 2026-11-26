@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "a691530163d4080b825fd2ae0e299d0c63626074dd43cf41e47c3d60a3ee4dc5"
+    "source_sha256": "fe22e06eb89a2ecd6f4c9804f95c3cbb31aef54480461b6d94ed9445c57601ea"
   },
   "api": {
-    "blueprints": 30,
-    "endpoints": 348,
+    "blueprints": 31,
+    "endpoints": 350,
     "groups": [
       {
         "name": "core/system",
@@ -166,9 +166,18 @@
         "sample_routes": [
           "/api/webhooks/h5-digest"
         ]
+      },
+      {
+        "name": "proposal_review",
+        "prefix": "",
+        "representative_routes": 2,
+        "sample_routes": [
+          "/api/claim-proposals/drafts",
+          "/api/claim-proposals/drafts/<draft_id>/submit"
+        ]
       }
     ],
-    "routes": 226
+    "routes": 228
   },
   "layer_edges": [
     [
@@ -236,7 +245,7 @@
       "name": "storage"
     }
   ],
-  "node_count": 28,
+  "node_count": 29,
   "project": "SciPal",
   "retrieval_pipeline": [
     "query normalization + entity extraction",
