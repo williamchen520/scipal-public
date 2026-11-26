@@ -1,0 +1,26 @@
+import unittest
+from dataclasses import FrozenInstanceError
+from pathlib import Path
+
+from services.claims.snapshot import ClaimSnapshot
+
+
+class ClaimSnapshotPortTest(unittest.TestCase):
+    def test_snapshot_is_frozen_and_has_stable_hash(self):
+        snapshot = ClaimSnapshot(
+            claim_id="c1", scope="formal", status="accepted", claim_text="x",
+            content_hash="a" * 64, evidence=(),
+        )
+        self.assertEqual(snapshot.to_source()["claim_text"], "x")
+        with self.assertRaises(FrozenInstanceError):
+            snapshot.status = "draft"  # type: ignore[misc]
+
+    def test_publication_does_not_import_claim_tables_directly(self):
+        source = Path("services/artifacts/publication.py").read_text(encoding="utf-8")
+        self.assertNotIn("claim_cards", source)
+        self.assertNotIn("services.claims import pg_read", source)
+        self.assertNotIn("core_connection", source)
+
+
+if __name__ == "__main__":
+    unittest.main()

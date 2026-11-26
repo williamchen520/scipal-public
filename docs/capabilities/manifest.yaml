@@ -178,3 +178,18 @@ capabilities:
         - file: scripts/run_viewpoint_outbox_worker.py
     tests: [tests/test_viewpoint_outbox.py]
     falsify: []
+  - id: cap.claims.snapshot
+    name: Read-only claim snapshot port
+    status: active
+    summary: Expose a frozen claim projection to Publication without direct claim table access.
+    sdd: []
+    contract:
+      inputs: [claim_id]
+      outputs: [claim_id, scope, status, claim_text, content_hash, evidence]
+      side_effects: []
+      invariants: [content hash is derived from claim text, consumers must not mutate snapshot]
+    code:
+      entrypoints:
+        - file: services/claims/snapshot.py
+    tests: [tests/test_claim_snapshot_port.py]
+    falsify: []
