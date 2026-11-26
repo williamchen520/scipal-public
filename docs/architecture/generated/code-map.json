@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "fe22e06eb89a2ecd6f4c9804f95c3cbb31aef54480461b6d94ed9445c57601ea"
+    "source_sha256": "83c32cddb5add838b163bc6d78f70a0b1a0f18e130ebf9731c4d70cd31c72358"
   },
   "api": {
     "blueprints": 31,
-    "endpoints": 350,
+    "endpoints": 351,
     "groups": [
       {
         "name": "core/system",
@@ -170,14 +170,15 @@
       {
         "name": "proposal_review",
         "prefix": "",
-        "representative_routes": 2,
+        "representative_routes": 3,
         "sample_routes": [
           "/api/claim-proposals/drafts",
-          "/api/claim-proposals/drafts/<draft_id>/submit"
+          "/api/claim-proposals/drafts/<draft_id>/submit",
+          "/api/claim-proposals/batch-review"
         ]
       }
     ],
-    "routes": 228
+    "routes": 229
   },
   "layer_edges": [
     [
