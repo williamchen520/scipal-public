@@ -69,3 +69,33 @@ claim_hcc_time_immunosuppressive 1/1 no candidate
 
 No claim was formalized or accepted by this batch. The one-paper claims still
 fail the independent-papers check.
+
+## Claim weakening (B)
+
+The following claims were rewritten to statements directly supported by their
+existing evidence. Scope/status were not promoted.
+
+```text
+claim_sbrt_ici_watch
+  -> CR + watch-and-wait is exploratory, not a recommendation
+
+claim_hcc_ici_rechallenge
+  -> evidence mostly retrospective; irAE/fatal irAE tradeoff explicit
+
+claim_hcc_time_immunosuppressive
+  -> single-cell/transcriptomic signal; needs independent cohorts
+```
+
+No claim was formalized or accepted by this step.
+
+## Single-paper claims (B)
+
+Weakened to single-study language and moved to `revised` / `revise`:
+
+```text
+claim_fabp5_immune
+claim_tcsp_prognosis
+claim_hdv_hcc_signature
+```
+
+Not formalized; independent validation still required.
