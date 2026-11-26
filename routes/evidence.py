@@ -84,9 +84,10 @@ def build_evidence_blueprint(
     log: Any,
     sentence_lookup: Callable[[str, str], Any] | None = None,
     get_fallback_retriever: Callable[[], Any] | None = None,
+    context_expander: Any | None = None,
 ) -> Blueprint:
     bp = Blueprint("evidence", __name__, url_prefix="/api")
-    expander = ContextExpander(db_path)
+    expander = context_expander or ContextExpander(db_path)
 
     def _sentence(paper_id: str, sentence_id: str):
         if sentence_lookup is not None:
