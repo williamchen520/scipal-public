@@ -99,3 +99,40 @@ claim_hdv_hcc_signature
 ```
 
 Not formalized; independent validation still required.
+
+## Synthetic cleanup
+
+Deleted from `lib_ws_default` after JSON backup:
+
+```text
+claim_test
+claim_formal_c65daef8
+claim_scope_25d85ab7
+claim_scope_d593c19c
+claim_scope_e45e6988
+claim_da39a3ee5e6b
+```
+
+Backup:
+
+```text
+reports/synthetic-claims-backup-2026-11-26.json
+```
+
+Final real coverage:
+
+```text
+claims=10
+full_chain=2
+with_missing_anchor=4
+with_missing_snapshot=3
+```
+
+Remaining missing-anchor claims:
+
+```text
+claim_sbrt_ici_watch
+claim_hcc_ici_rechallenge
+claim_rt_immunomodulation_gap
+claim_hcc_time_immunosuppressive
+```
