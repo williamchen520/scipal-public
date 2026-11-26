@@ -631,6 +631,8 @@ done:   migration 077 proposal review foundation
         tables + constraints + immutability triggers
 done:   migration lock 78
 done:   draft submit + immutable proposal + submit audit
-pending: batch review, worker, viewpoint outbox, UI, full tests
+done:   batch review API + per-item transactions + idempotency + partial success
+done:   approve -> viewpoint_entries; reject -> regeneration_tasks
+pending: worker, viewpoint outbox, UI, full DB integration tests
 
 ```

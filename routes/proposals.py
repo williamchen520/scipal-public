@@ -43,4 +43,22 @@ def build_proposals_blueprint() -> Blueprint:
             return jsonify({"ok": False, "error": str(exc)}), 400
         return jsonify({"ok": True, **result}), 200
 
+    @bp.post("/batch-review")
+    def batch_review_route():
+        require_human_action()
+        from services.proposals.review import review_batch
+
+        data = request.get_json(silent=True) or {}
+        try:
+            result = review_batch(
+                batch_op_id=str(data.get("batch_op_id") or ""),
+                action=str(data.get("action") or ""),
+                items=data.get("items") if isinstance(data.get("items"), list) else [],
+                actor=str(data.get("actor") or "human"),
+            )
+        except ValueError as exc:
+            code = 409 if str(exc) == "IDEMPOTENCY_MISMATCH" else 400
+            return jsonify({"ok": False, "error": str(exc)}), code
+        return jsonify({"ok": True, **result}), 200
+
     return bp
