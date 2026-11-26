@@ -634,7 +634,10 @@ done:   draft submit + immutable proposal + submit audit
 done:   batch review API + per-item transactions + idempotency + partial success
 done:   approve -> viewpoint_entries; reject -> regeneration_tasks
 done:   regeneration worker lease/retry/child-draft idempotency
-pending: viewpoint outbox, UI, full DB integration tests
+done:   viewpoint outbox + DB FTS index worker + proposal list API
+pending: UI, full DB integration tests
+note:   spec_compile contract app startup currently exceeds 30s timeout
+
 
 
 ```

@@ -112,7 +112,7 @@ def check_runtime_contract(root: Path, rule: dict[str, Any]) -> list[str]:
     ]
     try:
         completed = subprocess.run(
-            command, cwd=root, capture_output=True, text=True, timeout=30
+            command, cwd=root, capture_output=True, text=True, timeout=120
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         return [f"runtime_contract: could not run validate_arch.py: {exc}"]

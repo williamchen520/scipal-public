@@ -103,6 +103,11 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
              proposal["evidence_root_id"], proposal["evidence_hash"], actor, now),
         )
         conn.execute(
+            """INSERT INTO viewpoint_outbox(event_id,viewpoint_id,workspace_id,event_type,status)
+               VALUES (%s,%s,'ws_default','index','queued')""",
+            (uuid4(), viewpoint_id),
+        )
+        conn.execute(
             """UPDATE claim_proposals SET state='approved',state_version=state_version+1,
                decided_by=%s,decided_at=%s,approved_viewpoint_id=%s,updated_at=now()
                WHERE proposal_id=%s AND state='pending_review'""",

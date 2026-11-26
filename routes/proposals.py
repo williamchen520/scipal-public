@@ -9,6 +9,25 @@ from services.security.human_action import require_human_action
 def build_proposals_blueprint() -> Blueprint:
     bp = Blueprint("proposal_review", __name__, url_prefix="/api/claim-proposals")
 
+    @bp.get("")
+    def list_proposals_route():
+        from services.db.pg_pool import core_connection
+        from services.db.tenant_pilot import set_search_path
+        from psycopg.rows import dict_row
+
+        state = str(request.args.get("state") or "pending_review")
+        with core_connection() as conn:
+            conn.row_factory = dict_row
+            set_search_path(conn, "claims")
+            rows = conn.execute(
+                """SELECT proposal_id,claim_id,root_proposal_id,parent_proposal_id,version_no,
+                          state,state_version,title,claim_text,claim_type,evidence_root_id,
+                          created_at,updated_at
+                   FROM claim_proposals WHERE state=%s ORDER BY updated_at DESC LIMIT 200""",
+                (state,),
+            ).fetchall()
+        return jsonify({"ok": True, "state": state, "proposals": [dict(row) for row in rows]})
+
     @bp.post("/drafts")
     def create_draft_route():
         require_human_action()

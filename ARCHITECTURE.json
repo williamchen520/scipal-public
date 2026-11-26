@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 31,
-    "routes": 229,
-    "get_routes": 133,
+    "routes": 230,
+    "get_routes": 134,
     "groups": [
       {
         "name": "core/system",
@@ -436,7 +436,8 @@
         "routes": [
           "/api/claim-proposals/drafts",
           "/api/claim-proposals/drafts/<draft_id>/submit",
-          "/api/claim-proposals/batch-review"
+          "/api/claim-proposals/batch-review",
+          "/api/claim-proposals"
         ]
       }
     ],
@@ -3737,6 +3738,15 @@
           "POST"
         ],
         "endpoint": "proposal_review.batch_review_route",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/claim-proposals",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "proposal_review.list_proposals_route",
         "status": "implemented",
         "parameters": []
       }
