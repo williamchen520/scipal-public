@@ -7,8 +7,8 @@ import uuid
 from typing import Any
 
 from services.artifacts.policy import retention_for_mode, validate, validate_scope
+from services.claims.snapshot import get_claim_snapshot
 from services.db.pg_pool import core_connection
-from services.db.tenant_pilot import set_search_path
 
 
 def _id() -> str:
@@ -30,6 +30,7 @@ def create_manifest(
     scope: str = "working",
     storage_ref: str = "",
     source_claim_ids: list[str] | None = None,
+    source_claim_snapshots: dict[str, dict[str, Any]] | None = None,
     source_evidence_ids: list[str] | None = None,
     workspace_id: str = "ws_default",
     owner_id: str = "local",
@@ -43,18 +44,26 @@ def create_manifest(
     if storage_mode == "ephemeral" and state != "draft":
         raise ValueError("ephemeral outputs must stay draft")
     artifact_id = _id()
+    claim_ids = [str(item) for item in (source_claim_ids or [])]
+    if source_claim_snapshots is None:
+        source_claim_snapshots = {}
+        for claim_id in claim_ids:
+            snapshot = get_claim_snapshot(claim_id)
+            if snapshot:
+                source_claim_snapshots[claim_id] = snapshot.to_source()
     with core_connection() as pg:
         row = pg.execute(
             "INSERT INTO artifact_manifest "
             "(artifact_id,artifact_class,storage_mode,visibility,state,scope,retention,content_hash,"
-            "storage_ref,source_claim_ids,source_evidence_ids,workspace_id,owner_id,"
+            "storage_ref,source_claim_ids,source_claim_hashes,source_claim_snapshots,source_evidence_ids,workspace_id,owner_id,"
             "environment_hash,test_status,license) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s) "
             "RETURNING *",
             (
                 artifact_id, artifact_class, storage_mode, visibility, state, scope,
                 retention_for_mode(storage_mode), content_hash, storage_ref,
-                json.dumps(source_claim_ids or []), json.dumps(source_evidence_ids or []),
+                json.dumps(claim_ids), json.dumps({cid: source_claim_snapshots.get(cid, {}).get("content_hash", "") for cid in claim_ids}),
+                json.dumps(source_claim_snapshots), json.dumps(source_evidence_ids or []),
                 workspace_id, owner_id, environment_hash, test_status, license,
             ),
         ).fetchone()
@@ -198,34 +207,30 @@ def promote(
             raise ValueError("ephemeral outputs cannot be accepted; move to private/classified")
         validate(storage_mode, "accepted", str(existing["artifact_class"]))
         claim_ids = list(source_claim_ids or [])
-        set_search_path(pg, "claims")
         if not claim_ids:
             raise ValueError("formal artifacts require at least one source claim")
-        rows = pg.execute(
-            "SELECT claim_id,scope,status,claim_text FROM claim_cards WHERE claim_id = ANY(%s)",
-            (claim_ids,),
-        ).fetchall()
-        found = {str(r["claim_id"]) for r in rows}
-        missing = sorted(set(claim_ids) - found)
+        snapshots: dict[str, dict[str, Any]] = {}
+        for claim_id in claim_ids:
+            snapshot = get_claim_snapshot(claim_id)
+            if snapshot:
+                snapshots[claim_id] = snapshot.to_source()
+        missing = sorted(set(claim_ids) - set(snapshots))
         if missing:
             raise ValueError(f"source claims not found: {missing}")
-        working = [str(r["claim_id"]) for r in rows if str(r["scope"]) != "formal"]
+        working = [cid for cid, snap in snapshots.items() if str(snap.get("scope") or "") != "formal"]
         if working:
             raise ValueError(f"source claims are not formal: {sorted(working)}")
-        not_accepted = [str(r["claim_id"]) for r in rows if str(r["status"]) != "accepted"]
+        not_accepted = [cid for cid, snap in snapshots.items() if str(snap.get("status") or "") != "accepted"]
         if not_accepted:
             raise ValueError(f"source claims are not accepted: {sorted(not_accepted)}")
-        claim_hashes = {
-            str(r["claim_id"]): content_hash(str(r["claim_text"]))
-            for r in rows
-        }
+        claim_hashes = {cid: str(snap.get("content_hash") or "") for cid, snap in snapshots.items()}
         row = pg.execute(
             "UPDATE artifact_manifest SET storage_mode=%s,retention=%s,state='accepted',"
-            "source_claim_ids=%s::jsonb,source_claim_hashes=%s::jsonb,"
+            "source_claim_ids=%s::jsonb,source_claim_hashes=%s::jsonb,source_claim_snapshots=%s::jsonb,"
             "updated_at=now() WHERE artifact_id=%s RETURNING *",
             (
                 storage_mode, retention_for_mode(storage_mode),
-                json.dumps(claim_ids), json.dumps(claim_hashes), artifact_id,
+                json.dumps(claim_ids), json.dumps(claim_hashes), json.dumps(snapshots), artifact_id,
             ),
         ).fetchone()
         pg.execute(
