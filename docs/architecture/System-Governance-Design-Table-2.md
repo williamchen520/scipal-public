@@ -111,7 +111,8 @@ Port 输入输出必须是不可变 DTO
 
 | 阶段 | 边界 | 动作 | 退出条件 |
 |---|---|---|---|
-| M1 | Claims / Publication | 定义 ClaimSnapshot，publication gate 改 snapshot 校验 | 不再跨 schema 查 claim |
+| M1a | Claims / Publication | ClaimSnapshotPort + publication 去直查 claim | 已实现端口，Publication 不再 import claim 表 |
+| M1b | Claims / Publication | 持久化 artifact.source_claim_snapshots | 新 artifact 完全使用冻结快照 |
 | M2 | Arbitration / Publication | ProposalApproved 事件替代直接写 viewpoint | review 不写 publication 表 |
 | M3 | Evidence | 统一 EvidenceRef，claim/proposal 共用 | 不再有双 evidence 模型 |
 | M4 | Platform | 统一 AuditEvent + outbox | 审计四套收敛为一套 |

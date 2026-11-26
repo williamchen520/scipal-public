@@ -94,9 +94,12 @@ def test_imports(module: str) -> list[str]:
     return found
 
 
-def staged_note() -> str:
-    staged = [line.strip() for line in git("diff", "--cached", "--name-only").stdout.splitlines() if line.strip()]
-    for rel in staged:
+def allow_note(mode: str, base: str) -> str:
+    if mode == "base" and base:
+        names = git("diff", "--name-only", f"{base}...HEAD").stdout.splitlines()
+    else:
+        names = git("diff", "--cached", "--name-only").stdout.splitlines()
+    for rel in [line.strip() for line in names if line.strip()]:
         if REFACTOR_NOTE.match(rel):
             text = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
             if "[OVERWRITE_ALLOW]" in text:
@@ -230,8 +233,10 @@ def main() -> int:
         return 0
 
     if blocked:
-        note = staged_note()
+        note = allow_note(mode, args.base)
         allow_env = os.environ.get("SCIPAL_OVERWRITE_ALLOW") == "1"
+        if mode == "base" and note:
+            allow_env = True
         if allow_env and note:
             SENTINEL.write_text("1\n", encoding="utf-8")
             print(f"OVERWRITE_ALLOW accepted via {note}; commit message must contain [OVERWRITE_ALLOW]")

@@ -7,8 +7,7 @@ from typing import Any
 
 from services.artifacts.manifest import content_hash, get_manifest, list_revisions
 from services.artifacts.store import get as get_payload, get_revision
-from services.db.pg_pool import core_connection
-from services.db.tenant_pilot import set_search_path
+from services.claims.snapshot import get_claim_snapshot, signoff_audit
 
 
 def publication_checks(
@@ -42,7 +41,7 @@ def publication_checks(
 
 
 def _claim_signoff_evidence_ok(payload: Any, claim_ids: list[str]) -> tuple[bool, dict[str, Any]]:
-    """Recompute evidence audit for a claim_signoff artifact."""
+    """Check a claim_signoff payload through the Claims snapshot port."""
     if not isinstance(payload, dict):
         return False, {"reason": "payload is not a JSON object"}
     if payload.get("kind") != "claim_signoff":
@@ -54,30 +53,7 @@ def _claim_signoff_evidence_ok(payload: Any, claim_ids: list[str]) -> tuple[bool
     formal = payload.get("formal_gate") if isinstance(payload.get("formal_gate"), dict) else {}
     if not embedded.get("ok") or not formal.get("ok"):
         return False, {"reason": "embedded evidence audit or formal gate is not ok"}
-    from services.claims import pg_read
-    from services.evidence.anchors import attach_anchors
-
-    claim = pg_read.get_claim(claim_id)
-    if not claim:
-        return False, {"reason": "claim not found"}
-    rows = attach_anchors(list(claim.get("evidence") or []))
-    support = [row for row in rows if row.get("relation") == "supports"]
-    node_ids = [str(row.get("node_id") or "") for row in rows if row.get("node_id")]
-    strengths = []
-    for row in rows:
-        try:
-            strengths.append(float(row.get("strength")))
-        except (TypeError, ValueError):
-            strengths.append(None)
-    anchors = [row.get("anchor") or {} for row in rows]
-    checks = {
-        "has_evidence": bool(rows),
-        "has_support": bool(support),
-        "all_anchored": bool(rows) and all(a.get("status") == "complete" for a in anchors),
-        "strength_valid": all(s is not None and 0.0 <= s <= 1.0 for s in strengths),
-        "no_duplicate_nodes": len(node_ids) == len(set(node_ids)),
-    }
-    return all(checks.values()), {"claim_id": claim_id, "checks": checks}
+    return signoff_audit(claim_id)
 
 
 def publication_record(artifact_id: str) -> dict[str, Any]:
@@ -86,15 +62,8 @@ def publication_record(artifact_id: str) -> dict[str, Any]:
         raise ValueError("artifact not found")
 
     claim_ids = [str(item) for item in (artifact.get("source_claim_ids") or [])]
-    with core_connection() as pg:
-        set_search_path(pg, "claims")
-        sources = [
-            dict(row)
-            for row in pg.execute(
-                "SELECT claim_id,scope,status,claim_text FROM claim_cards WHERE claim_id = ANY(%s)",
-                (claim_ids,),
-            ).fetchall()
-        ]
+    snapshots = [snapshot for claim_id in claim_ids if (snapshot := get_claim_snapshot(claim_id))]
+    sources = [snapshot.to_source() for snapshot in snapshots]
 
     payload = None
     if str(artifact.get("storage_ref") or "").startswith("artifact://"):
