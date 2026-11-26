@@ -386,6 +386,11 @@
       "version": "076_artifact_class_claim_signoff",
       "file": "deploy/sql/076_artifact_class_claim_signoff.sql",
       "sha256": "376ab0f1bc7a0c20928353fef999c0880b34c40cd380f8fde431007f4d395abe"
+    },
+    {
+      "version": "077_proposal_review_foundation",
+      "file": "deploy/sql/077_proposal_review_foundation.sql",
+      "sha256": "575325e2f0cfae3aa30b2e49ed969943ea3d755ac2a3dd7bfd508e429ec0c58b"
     }
   ]
 }
