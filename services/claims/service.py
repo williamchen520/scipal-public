@@ -7,12 +7,21 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 RELATIONS = {"supports", "refutes", "mentions", "underdetermines"}
 DECISIONS = {"accept", "revise", "reject", "contest"}
 SCOPES = {"working", "formal"}
+_PMC_VERSION_RE = re.compile(r"^(paper_PMC\d+)(?:_[0-9a-f]{8}(?:_xml)?)?$")
+
+
+def canonical_paper_id(value: str) -> str:
+    """Collapse versioned PMC aliases to one paper identity for independence checks."""
+    value = str(value or "").strip()
+    match = _PMC_VERSION_RE.match(value)
+    return match.group(1) if match else value
 
 
 def _now() -> str:
@@ -120,7 +129,7 @@ def formal_gate(claim_id: str) -> Dict[str, Any]:
     conflict = supports > 0 and opposes > 0
     arbitration_required = requires_arbitration(supports, opposes, state)
     papers = {
-        str(item.get("paper_id") or "")
+        canonical_paper_id(str(item.get("paper_id") or ""))
         for item in evidence
         if str(item.get("paper_id") or "").strip()
     }

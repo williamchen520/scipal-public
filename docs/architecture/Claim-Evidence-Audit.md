@@ -56,3 +56,9 @@ an arbitrary anchor. Human action token is required.
 The Claims detail panel shows `EVIDENCE AUDIT PASS/BLOCKED`, counts, checks,
 and per-row sentence/anchor details. Missing corpus anchors are visible rather
 than silently ignored.
+
+## Canonical paper identity
+
+`formal_gate.independent_papers` collapses versioned PMC aliases such as
+`paper_PMC13399579_937f5057_xml` and `paper_PMC13399579` before counting. Two
+evidence rows from the same paper must not satisfy the two-paper requirement.
