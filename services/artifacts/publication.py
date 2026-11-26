@@ -56,14 +56,21 @@ def _claim_signoff_evidence_ok(payload: Any, claim_ids: list[str]) -> tuple[bool
     return signoff_audit(claim_id)
 
 
+def _sources(artifact: dict[str, Any], claim_ids: list[str]) -> tuple[list[dict[str, Any]], str]:
+    frozen = artifact.get("source_claim_snapshots") or {}
+    if isinstance(frozen, dict) and claim_ids and all(claim_id in frozen for claim_id in claim_ids):
+        return [dict(frozen[claim_id]) for claim_id in claim_ids], "artifact"
+    snapshots = [snapshot for claim_id in claim_ids if (snapshot := get_claim_snapshot(claim_id))]
+    return [snapshot.to_source() for snapshot in snapshots], "port"
+
+
 def publication_record(artifact_id: str) -> dict[str, Any]:
     artifact = get_manifest(artifact_id)
     if not artifact:
         raise ValueError("artifact not found")
 
     claim_ids = [str(item) for item in (artifact.get("source_claim_ids") or [])]
-    snapshots = [snapshot for claim_id in claim_ids if (snapshot := get_claim_snapshot(claim_id))]
-    sources = [snapshot.to_source() for snapshot in snapshots]
+    sources, snapshot_source = _sources(artifact, claim_ids)
 
     payload = None
     if str(artifact.get("storage_ref") or "").startswith("artifact://"):
@@ -109,6 +116,7 @@ def publication_record(artifact_id: str) -> dict[str, Any]:
         "content_hash": artifact.get("content_hash"),
         "storage_mode": artifact.get("storage_mode"),
         "source_claim_ids": claim_ids,
+        "snapshot_source": snapshot_source,
         "source_claim_scopes": {
             str(item["claim_id"]): str(item.get("scope") or "") for item in sources
         },

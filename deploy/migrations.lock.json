@@ -401,6 +401,11 @@
       "version": "079_viewpoint_outbox_index",
       "file": "deploy/sql/079_viewpoint_outbox_index.sql",
       "sha256": "347db7b9ce579feca6f89f309c4f1538dfe8cd57502a0a2ccf5e3fbae9f4a33e"
+    },
+    {
+      "version": "080_artifact_claim_snapshots",
+      "file": "deploy/sql/080_artifact_claim_snapshots.sql",
+      "sha256": "3e2fb46cae1c24a05b686e9ed190bde45334ab55c6e46924c19e52c027f72732"
     }
   ]
 }
