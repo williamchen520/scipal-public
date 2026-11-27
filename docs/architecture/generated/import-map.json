@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "e4854f83c167fba885337eed005815733a3f825142fcf184b36c4dcf182df078"
+    "source_sha256": "2e31b0fc5fde8b01749100b59f18cfc6689eaab575b1a26d20223ff65016dc21"
   },
   "cycles": [
     [
@@ -1189,6 +1189,10 @@
     {
       "from": "services.artifacts.manifest",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.artifacts.manifest",
+      "to": "services.db.tenant_pilot"
     },
     {
       "from": "services.artifacts.manifest",
@@ -4031,7 +4035,7 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 849,
+    "internal_imports": 850,
     "modules": 548,
     "parse_errors": 6
   }

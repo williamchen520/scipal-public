@@ -4,12 +4,21 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
+from contextlib import contextmanager
 from typing import Any
 
 from services.artifacts.policy import retention_for_mode, validate, validate_scope
 from services.claims.snapshot import get_claim_snapshot
 from services.governance.audit import append_audit, new_event
 from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
+
+
+@contextmanager
+def _pg():
+    with core_connection() as pg:
+        set_search_path(pg, "publication")
+        yield pg
 
 
 def _id() -> str:
@@ -52,7 +61,7 @@ def create_manifest(
             snapshot = get_claim_snapshot(claim_id)
             if snapshot:
                 source_claim_snapshots[claim_id] = snapshot.to_source()
-    with core_connection() as pg:
+    with _pg() as pg:
         row = pg.execute(
             "INSERT INTO artifact_manifest "
             "(artifact_id,artifact_class,storage_mode,visibility,state,scope,retention,content_hash,"
@@ -73,7 +82,7 @@ def create_manifest(
 
 
 def get_manifest(artifact_id: str) -> dict[str, Any] | None:
-    with core_connection() as pg:
+    with _pg() as pg:
         row = pg.execute(
             "SELECT * FROM artifact_manifest WHERE artifact_id=%s", (artifact_id,)
         ).fetchone()
@@ -91,12 +100,12 @@ def list_manifests(*, owner_id: str = "", state: str = "", limit: int = 100) -> 
         args.append(state)
     sql += " ORDER BY created_at DESC LIMIT %s"
     args.append(max(1, min(limit, 500)))
-    with core_connection() as pg:
+    with _pg() as pg:
         return [dict(row) for row in pg.execute(sql, args).fetchall()]
 
 
 def list_revisions(artifact_id: str) -> list[dict[str, Any]]:
-    with core_connection() as pg:
+    with _pg() as pg:
         rows = pg.execute(
             "SELECT artifact_id,revision,content_hash,size_bytes,media_type,created_by,note,created_at "
             "FROM artifact_revisions WHERE artifact_id=%s ORDER BY revision",
@@ -109,7 +118,7 @@ def add_revision(
     artifact_id: str, revision: int, content_hash: str, size_bytes: int,
     media_type: str, created_by: str, note: str = "",
 ) -> dict[str, Any]:
-    with core_connection() as pg:
+    with _pg() as pg:
         row = pg.execute(
             "INSERT INTO artifact_revisions "
             "(artifact_id,revision,content_hash,size_bytes,media_type,created_by,note) "
@@ -121,7 +130,7 @@ def add_revision(
 
 
 def append_event(artifact_id: str, action: str, actor: str, note: str = "") -> None:
-    with core_connection() as pg:
+    with _pg() as pg:
         pg.execute(
             "INSERT INTO artifact_manifest_events (event_id,artifact_id,action,actor,note) "
             "VALUES (%s,%s,%s,%s,%s)",
@@ -135,7 +144,7 @@ def append_event(artifact_id: str, action: str, actor: str, note: str = "") -> N
 
 
 def list_events(artifact_id: str) -> list[dict[str, Any]]:
-    with core_connection() as pg:
+    with _pg() as pg:
         rows = pg.execute(
             "SELECT event_id,artifact_id,action,actor,note,created_at "
             "FROM artifact_manifest_events WHERE artifact_id=%s "
@@ -146,7 +155,7 @@ def list_events(artifact_id: str) -> list[dict[str, Any]]:
 
 
 def set_content_hash(artifact_id: str, content_hash: str) -> dict[str, Any]:
-    with core_connection() as pg:
+    with _pg() as pg:
         row = pg.execute(
             "UPDATE artifact_manifest SET content_hash=%s,updated_at=now() "
             "WHERE artifact_id=%s RETURNING *",
@@ -159,7 +168,7 @@ def set_content_hash(artifact_id: str, content_hash: str) -> dict[str, Any]:
 
 
 def set_storage_ref(artifact_id: str, storage_ref: str) -> dict[str, Any]:
-    with core_connection() as pg:
+    with _pg() as pg:
         row = pg.execute(
             "UPDATE artifact_manifest SET storage_ref=%s,updated_at=now() "
             "WHERE artifact_id=%s RETURNING *",
@@ -173,7 +182,7 @@ def set_storage_ref(artifact_id: str, storage_ref: str) -> dict[str, Any]:
 
 def set_scope(artifact_id: str, scope: str, *, actor: str = "local") -> dict[str, Any]:
     validate_scope(scope)
-    with core_connection() as pg:
+    with _pg() as pg:
         row = pg.execute(
             "UPDATE artifact_manifest SET scope=%s,formalized_at=CASE WHEN %s='formal' THEN now() "
             "ELSE formalized_at END,formalized_by=CASE WHEN %s='formal' THEN %s ELSE formalized_by END,"
@@ -200,7 +209,7 @@ def promote(
 ) -> dict[str, Any]:
     """Promote a draft to accepted, optionally linking source claims."""
     validate(storage_mode, "accepted", "code")
-    with core_connection() as pg:
+    with _pg() as pg:
         existing = pg.execute(
             "SELECT * FROM artifact_manifest WHERE artifact_id=%s FOR UPDATE", (artifact_id,)
         ).fetchone()

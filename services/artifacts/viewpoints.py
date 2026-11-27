@@ -14,7 +14,7 @@ def publish_viewpoint(conn, *, proposal: dict[str, Any], actor: str) -> str:
     viewpoint_id = uuid4()
     now = datetime.now(timezone.utc).isoformat()
     conn.execute(
-        """INSERT INTO viewpoint_entries
+        """INSERT INTO publication.viewpoint_entries
            (viewpoint_id,proposal_id,workspace_id,claim_id,title,claim_text,evidence_root_id,
             evidence_hash,approved_by,approved_at)
            VALUES (%s,%s,'ws_default',%s,%s,%s,%s,%s,%s,%s)""",
@@ -22,7 +22,7 @@ def publish_viewpoint(conn, *, proposal: dict[str, Any], actor: str) -> str:
          proposal["claim_text"], proposal["evidence_root_id"], proposal["evidence_hash"], actor, now),
     )
     conn.execute(
-        """INSERT INTO viewpoint_outbox(event_id,viewpoint_id,workspace_id,event_type,status)
+        """INSERT INTO publication.viewpoint_outbox(event_id,viewpoint_id,workspace_id,event_type,status)
            VALUES (%s,%s,'ws_default','index','queued')""",
         (uuid4(), viewpoint_id),
     )
