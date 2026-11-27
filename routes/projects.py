@@ -152,7 +152,7 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
     LINK_TABLES = {
         "claim": ("project_claims", "claim_id", "claim_cards"),
         "review": ("project_reviews", "review_id", "reviews"),
-        "artifact": ("project_artifacts", "artifact_id", "artifact_manifest"),
+        "artifact": ("project_artifacts", "artifact_id", "publication.artifact_manifest"),
     }
 
     def _project(project_id: str, user_id: str, workspace_id: str):
@@ -183,7 +183,7 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             ).fetchall()]
             artifacts = [dict(row) for row in pg.execute(
                 "SELECT pa.artifact_id,a.artifact_class,a.state,a.scope,pa.linked_at FROM project_artifacts pa "
-                "LEFT JOIN artifact_manifest a ON a.artifact_id=pa.artifact_id "
+                "LEFT JOIN publication.artifact_manifest a ON a.artifact_id=pa.artifact_id "
                 "WHERE pa.project_id=%s ORDER BY pa.linked_at DESC",
                 (project_id,),
             ).fetchall()]
@@ -276,7 +276,7 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             ).fetchall()]
             artifacts = [dict(row) for row in pg.execute(
                 "SELECT pa.artifact_id,a.artifact_class,a.state,a.scope,a.content_hash "
-                "FROM project_artifacts pa LEFT JOIN artifact_manifest a ON a.artifact_id=pa.artifact_id "
+                "FROM project_artifacts pa LEFT JOIN publication.artifact_manifest a ON a.artifact_id=pa.artifact_id "
                 "WHERE pa.project_id=%s",
                 (project_id,),
             ).fetchall()]

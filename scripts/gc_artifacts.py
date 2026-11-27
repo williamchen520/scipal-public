@@ -33,7 +33,7 @@ def main() -> int:
     artifacts_dsn = _dsn("SCIPAL_ARTIFACTS_DSN")
     with psycopg.connect(core_dsn) as core:
         rows = core.execute(
-            "SELECT artifact_id,created_at FROM artifact_manifest "
+            "SELECT artifact_id,created_at FROM publication.artifact_manifest "
             "WHERE storage_mode='ephemeral' AND state='draft' "
             "AND created_at < now() - (%s * interval '1 day') "
             "ORDER BY created_at",
@@ -52,12 +52,12 @@ def main() -> int:
                 artifacts.commit()
                 if args.apply:
                     core.execute(
-                        "UPDATE artifact_manifest SET storage_ref='',updated_at=now() "
+                        "UPDATE publication.artifact_manifest SET storage_ref='',updated_at=now() "
                         "WHERE artifact_id=%s",
                         (artifact_id,),
                     )
                     core.execute(
-                        "INSERT INTO artifact_manifest_events (event_id,artifact_id,action,actor,note) "
+                        "INSERT INTO publication.artifact_manifest_events (event_id,artifact_id,action,actor,note) "
                         "VALUES (%s,%s,'gc:ephemeral','system',%s)",
                         ("aevt_" + uuid.uuid4().hex[:16], artifact_id,
                          f"deleted payload; created_at={created_at}"),

@@ -19,7 +19,7 @@ def claim_event(worker_id: str, *, lease_seconds: int = 300, conn=None) -> dict 
         conn = core_connection()
     conn.row_factory = dict_row
     try:
-        set_search_path(conn, "claims")
+        set_search_path(conn, "publication")
         event = conn.execute(
             """SELECT * FROM viewpoint_outbox
                WHERE status='queued' OR (status='running' AND lease_until < now())
@@ -57,7 +57,7 @@ def run_once(worker_id: str = "outbox", *, conn=None) -> dict | None:
             return None
     conn.row_factory = dict_row
     try:
-        set_search_path(conn, "claims")
+        set_search_path(conn, "publication")
         viewpoint = conn.execute("SELECT * FROM viewpoint_entries WHERE viewpoint_id=%s", (event["viewpoint_id"],)).fetchone()
         if not viewpoint:
             raise ValueError("viewpoint not found")
@@ -81,7 +81,7 @@ def run_once(worker_id: str = "outbox", *, conn=None) -> dict | None:
         if event:
             with core_connection() as err:
                 err.row_factory = dict_row
-                set_search_path(err, "claims")
+                set_search_path(err, "publication")
                 current = err.execute("SELECT attempts,max_attempts FROM viewpoint_outbox WHERE event_id=%s", (event["event_id"],)).fetchone()
                 status = next_status(int(current["attempts"]), int(current["max_attempts"])) if current else "failed"
                 err.execute("UPDATE viewpoint_outbox SET status=%s,last_error=%s,lease_until=NULL,updated_at=now() WHERE event_id=%s", (status, str(exc)[:500], event["event_id"]))
