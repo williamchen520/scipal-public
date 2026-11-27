@@ -112,3 +112,21 @@ removed orphan:
 
 migrations=86
 ```
+
+## 6. 二次 legacy 清理（用户确认）
+
+```text
+backup:
+  reports/legacy_public_claims_20261127.dump
+
+removed:
+  public.claim_evidence
+  public.claims
+
+kept:
+  public.evidence_rows（review 使用，1 行）
+  public.rag_evidence（RAG 使用，22 行）
+
+migrations=87
+claim_detail -> found
+```

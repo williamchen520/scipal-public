@@ -431,6 +431,11 @@
       "version": "085_drop_legacy_claims",
       "file": "deploy/sql/085_drop_legacy_claims.sql",
       "sha256": "f1774e8281ea083d94f27afdfbd18ffaf72bb1ab637a3d069a3fa3ac8e997e24"
+    },
+    {
+      "version": "086_drop_legacy_public_claims",
+      "file": "deploy/sql/086_drop_legacy_public_claims.sql",
+      "sha256": "67de265d572ba648698496f6400ec10d84ae3b5595859777141d90b11a0b20c8"
     }
   ]
 }
