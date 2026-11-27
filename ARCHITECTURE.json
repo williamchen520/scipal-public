@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 31,
-    "routes": 230,
-    "get_routes": 134,
+    "routes": 231,
+    "get_routes": 135,
     "groups": [
       {
         "name": "core/system",
@@ -413,7 +413,8 @@
           "/api/artifacts/<artifact_id>/markdown",
           "/api/artifacts/<artifact_id>/docx",
           "/api/artifacts/<artifact_id>/kb",
-          "/api/artifacts/<artifact_id>/release"
+          "/api/artifacts/<artifact_id>/release",
+          "/api/artifacts/<artifact_id>/projection"
         ]
       },
       {
@@ -3749,6 +3750,17 @@
         "endpoint": "proposal_review.list_proposals_route",
         "status": "implemented",
         "parameters": []
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/projection",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_projection",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
       }
     ]
   },

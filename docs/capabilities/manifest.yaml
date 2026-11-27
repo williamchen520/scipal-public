@@ -268,3 +268,19 @@ capabilities:
         - file: services/projections/claims.py
     tests: [tests/test_claim_projection.py]
     falsify: []
+  - id: cap.artifacts.detail_projection
+    name: Artifact detail projection
+    status: active
+    summary: Combine artifact manifest, revisions, events, and publication state for the UI.
+    sdd: []
+    contract:
+      inputs: [artifact_id]
+      outputs: [artifact, revisions, events, publication]
+      side_effects: []
+      invariants: [read-only, missing artifact returns None, publication errors are reported without failing the projection]
+    code:
+      entrypoints:
+        - route: GET /api/artifacts/<artifact_id>/projection
+        - file: services/projections/artifacts.py
+    tests: [tests/test_artifact_projection.py]
+    falsify: []

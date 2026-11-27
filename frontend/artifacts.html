@@ -428,22 +428,14 @@ async function cloneArtifact() {
 async function exportArtifactMetadata() {
   if (!current) return;
   try {
-    const [manifest, revisions, events, publication] = await Promise.all([
-      api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}`),
-      api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`),
-      api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/events`),
-      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/export`).then(async (res) => {
-        const body = await res.json().catch(() => ({}));
-        return body.publication || body;
-      }),
-    ]);
+    const data = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/projection`);
     const payload = {
       schema_version: 1,
       generated_at: new Date().toISOString(),
-      artifact: manifest.artifact || manifest,
-      revisions: revisions.revisions || [],
-      events: events.events || [],
-      publication,
+      artifact: data.artifact,
+      revisions: data.revisions || [],
+      events: data.events || [],
+      publication: data.publication || {ok: false},
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json;charset=utf-8"});
     const url = URL.createObjectURL(blob);
