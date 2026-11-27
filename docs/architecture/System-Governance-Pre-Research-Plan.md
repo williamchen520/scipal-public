@@ -17,7 +17,8 @@
 | M4b | 审计收敛 | 四套审计可迁移到统一表 | 未启动 | 等 M4a 稳定后评估 | — |
 | M5 | 按上下文拆 schema | 共享 schema 是耦合根因之一 | 未启动 | 先端口、后物理迁移 | — |
 | M6a | Proposal read projection | UI 列表可走只读 projection | 已完成 | route 不再拼 SQL | 待定 |
-| M6b | 全站 read model | 其他 UI 也可隔离 | 未启动 | 按页面推进 | — |
+| M6b | Claim detail projection | claim 详情 UI 可走只读投影 | 已完成 | claim route 不再直接 pg_read | 待定 |
+| M6c | 全站 read model | 其他 UI 也可隔离 | 未启动 | 按页面推进 | — |
 
 ## 表 2：M2a 记录
 
