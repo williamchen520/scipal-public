@@ -73,3 +73,22 @@ human_confirmed: false
 有命中 -> review
 无命中 -> new
 ```
+
+## P3：精确契约查重
+
+```bash
+python scripts/contract_duplicate_guard.py
+```
+
+规则：
+
+```text
+active 能力 contract 指纹相同 -> 阻断
+semantic 相似 -> 本脚本不处理
+```
+
+指纹：
+
+```text
+sha256(canonical JSON of contract)
+```

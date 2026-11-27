@@ -61,6 +61,8 @@ jobs:
         run: python scripts/capability_guard.py
       - name: Check schema migration guard
         run: python scripts/schema_migration_guard.py
+      - name: Check exact contract duplicates
+        run: python scripts/contract_duplicate_guard.py
       - name: Check spec acceptance traceability
         run: python scripts/check_spec_trace.py
       - name: Check production code budget
