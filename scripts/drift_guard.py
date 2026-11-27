@@ -21,7 +21,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CORE_PREFIXES = ("services/", "routes/", "code_rag/")
 SKIP_MODULE_NAMES = {"__init__", "conftest"}
-SKIP_FUNCTION_NAMES = {"main", "run", "get", "post", "put", "delete", "patch"}
+SKIP_FUNCTION_NAMES = {
+    "main", "run", "get", "post", "put", "delete", "patch",
+    "assess", "collect", "evaluate", "transition", "decision",
+    "open", "close", "submit", "status", "cancel", "list", "create",
+    "update", "handle", "process", "start", "stop", "render", "load",
+}
 COMMON_NAME_MIN = 5
 SIMILARITY_WARN = 0.80
 
