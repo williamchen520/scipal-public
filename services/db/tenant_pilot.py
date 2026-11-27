@@ -14,10 +14,9 @@ def enabled_tables() -> set[str]:
 
 def set_search_path(pg, table: str) -> None:
     """Route one service to its tenant copy when the pilot is enabled."""
-    if table in enabled_tables():
-        if table == "claims":
-            pg.execute("SET search_path TO claims, lib_ws_default, public")
-        else:
-            pg.execute("SET search_path TO lib_ws_default, public")
+    if table == "claims":
+        pg.execute("SET search_path TO claims, lib_ws_default, public")
+    elif table in enabled_tables():
+        pg.execute("SET search_path TO lib_ws_default, public")
     else:
         pg.execute("SET search_path TO public")

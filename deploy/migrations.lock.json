@@ -416,6 +416,11 @@
       "version": "082_claims_schema_views",
       "file": "deploy/sql/082_claims_schema_views.sql",
       "sha256": "a8b8ea61aa84002c2162d631bbe7a6cd50f005ce24fcbc8a317abd20ea181382"
+    },
+    {
+      "version": "083_claims_schema_move",
+      "file": "deploy/sql/083_claims_schema_move.sql",
+      "sha256": "675cab3b41b2bea60bdc79a21f04e29a89e6efbcb382bb3b9ddbf48d3654ec66"
     }
   ]
 }
