@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "63fe662541406b47343c0e25b4faa4e7186e4efa817f51de7bab3df5e475ca22"
+    "source_sha256": "6f818b4280a73440b3b9cfd4f87792ad996ce5d2e8eaa6efbf5f5ad898e05400"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -383,6 +383,7 @@
         "services.claims.service",
         "services.evidence.anchors",
         "services.evidence.reanchor",
+        "services.projections.claims",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -408,6 +409,7 @@
         "services.claims.service",
         "services.evidence.anchors",
         "services.evidence.reanchor",
+        "services.projections.claims",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -433,6 +435,7 @@
         "services.claims.service",
         "services.evidence.anchors",
         "services.evidence.reanchor",
+        "services.projections.claims",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -458,6 +461,7 @@
         "services.claims.service",
         "services.evidence.anchors",
         "services.evidence.reanchor",
+        "services.projections.claims",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -483,6 +487,7 @@
         "services.claims.service",
         "services.evidence.anchors",
         "services.evidence.reanchor",
+        "services.projections.claims",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -508,6 +513,7 @@
         "services.claims.service",
         "services.evidence.anchors",
         "services.evidence.reanchor",
+        "services.projections.claims",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -533,6 +539,7 @@
         "services.claims.service",
         "services.evidence.anchors",
         "services.evidence.reanchor",
+        "services.projections.claims",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -558,6 +565,7 @@
         "services.claims.service",
         "services.evidence.anchors",
         "services.evidence.reanchor",
+        "services.projections.claims",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",
@@ -583,6 +591,7 @@
         "services.claims.service",
         "services.evidence.anchors",
         "services.evidence.reanchor",
+        "services.projections.claims",
         "services.security.human_action"
       ],
       "source_module": "routes.claims",

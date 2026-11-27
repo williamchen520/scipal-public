@@ -253,3 +253,18 @@ capabilities:
         - file: services/projections/proposals.py
     tests: [tests/test_projection_boundary.py]
     falsify: []
+  - id: cap.claims.detail_projection
+    name: Claim detail projection
+    status: active
+    summary: Build the claim detail read model, including optional anchors, for the UI.
+    sdd: []
+    contract:
+      inputs: [claim_id, include_anchors]
+      outputs: [claim card, evidence, events]
+      side_effects: []
+      invariants: [read-only, anchors only when requested]
+    code:
+      entrypoints:
+        - file: services/projections/claims.py
+    tests: [tests/test_claim_projection.py]
+    falsify: []

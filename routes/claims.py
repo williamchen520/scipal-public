@@ -45,12 +45,15 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
     @bp.get("/<claim_id>")
     def detail(claim_id: str):
         if _pg_read():
-            from services.claims import pg_read
+            from services.projections.claims import claim_detail
 
-            claim = pg_read.get_claim(claim_id)
+            claim = claim_detail(
+                claim_id,
+                include_anchors=request.args.get("include_anchors") == "1",
+            )
             if not claim:
                 return jsonify({"error": "claim not found"}), 404
-            return jsonify(_with_anchors(claim))
+            return jsonify(claim)
         conn = service.connect(db_path)
         try:
             claim = service.get_claim(conn, claim_id)
