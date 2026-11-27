@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 352,
+  "endpoint_count": 353,
   "endpoints": [
     {
       "methods": [
@@ -2491,6 +2491,13 @@
         "GET"
       ],
       "rule": "/api/claim-proposals",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/projection",
       "status": "implemented"
     }
   ]

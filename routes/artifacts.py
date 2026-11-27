@@ -84,6 +84,15 @@ def build_artifacts_blueprint() -> Blueprint:
             return _error("artifact not found", 404)
         return jsonify({"ok": True, "artifact": row})
 
+    @bp.get("/<artifact_id>/projection")
+    def artifact_projection(artifact_id: str):
+        from services.projections.artifacts import artifact_detail
+
+        data = artifact_detail(artifact_id)
+        if not data:
+            return _error("artifact not found", 404)
+        return jsonify({"ok": True, **data})
+
     @bp.post("/<artifact_id>/scope")
     def set_artifact_scope(artifact_id: str):
         require_human_action()
