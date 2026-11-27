@@ -19,7 +19,8 @@
 | M6a | Proposal read projection | UI 列表可走只读 projection | 已完成 | route 不再拼 SQL | 待定 |
 | M6b | Claim detail projection | claim 详情 UI 可走只读投影 | 已完成 | claim route 不再直接 pg_read | 待定 |
 | M6c | Artifact detail projection | artifact 详情可一次读取 | 已完成 | 新 projection endpoint + UI 单次调用 | 待定 |
-| M6d | 全站 read model | 其他 UI 也可隔离 | 未启动 | 按页面推进 | — |
+| M6d | Evidence audit projection | claim 证据审计可走投影 | 已完成 | route 不再内联审计计算 | 待定 |
+| M6e | 全站 read model | 其他 UI 也可隔离 | 未启动 | 按页面推进 | — |
 
 ## 表 2：M2a 记录
 
