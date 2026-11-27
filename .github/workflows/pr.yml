@@ -29,6 +29,14 @@ jobs:
       - name: Drift guard
         if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
         run: python scripts/drift_guard.py --base "origin/${{ github.base_ref || 'dev' }}" --strict
+      - name: Reuse declaration
+        if: steps.changes.outputs.code == 'true'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python scripts/reuse_gate.py --base "origin/${{ github.base_ref || 'dev' }}"
+      - name: Capability binding
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/capability_binding_guard.py
       - name: Unit tests (timed)
         if: steps.changes.outputs.tests_required == 'true'
         run: python scripts/run_tests.py --output artifacts/test-duration.json

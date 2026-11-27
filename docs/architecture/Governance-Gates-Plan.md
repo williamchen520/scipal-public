@@ -15,11 +15,13 @@
 | 4 | 新函数名与现有函数相似 | **缺失** | 本轮补 |
 | 5 | 单次变更跨 ≥2 模块目录 | **缺失** | 本轮补 |
 | 6 | AST 代码块相似 >0.7 | 缺失 | 后续可选 |
-| 7 | 新建前“先找再写”声明 | 缺失 | 后续流程门禁 |
+| 7 | 新建前“先找再写”声明 | **已补** `reuse_gate.py` | 保留 |
 | 8 | destructive 操作 checkpoint/undo | 部分人工 | 后续流程门禁 |
-| 9 | 运行时 manifest ↔ 治理 capability 绑定 | 缺失 | 生信 Phase 0 前补 |
+| 9 | 运行时 manifest ↔ 治理 capability 绑定 | **已补** `capability_binding_guard.py` | 保留 |
 
 ## 2. 本轮实施（P0）
+
+> 状态：G1/G2/G3、复用声明、binding 已实现；destructive checkpoint 与 AST 相似度仍在后续。
 
 ### G1 新模块无 import
 
