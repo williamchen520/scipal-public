@@ -26,6 +26,9 @@ jobs:
       - name: Import boundary guard
         if: steps.changes.outputs.code == 'true'
         run: python scripts/check_import_boundaries.py --strict
+      - name: Drift guard
+        if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
+        run: python scripts/drift_guard.py --base "origin/${{ github.base_ref || 'dev' }}" --strict
       - name: Unit tests (timed)
         if: steps.changes.outputs.tests_required == 'true'
         run: python scripts/run_tests.py --output artifacts/test-duration.json
