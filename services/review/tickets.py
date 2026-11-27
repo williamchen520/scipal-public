@@ -71,7 +71,7 @@ def get_ticket(claim_id: str) -> dict[str, Any]:
         events = [
             dict(row)
             for row in pg.execute(
-                "SELECT event_id,claim_id,action,actor,note,created_at FROM claim_card_events "
+                "SELECT event_id,claim_id,action,actor,note,created_at FROM claims.claim_card_events "
                 "WHERE claim_id=%s AND action LIKE 'ticket:%%' ORDER BY created_at, event_id",
                 (claim_id,),
             ).fetchall()
@@ -100,7 +100,7 @@ def transition(claim_id: str, name: str, *, actor: str, reason: str = "", apply:
         with core_connection() as pg:
             set_search_path(pg, "claims")
             pg.execute(
-                "INSERT INTO claim_card_events (event_id,claim_id,action,actor,note,created_at) "
+                "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
                 "VALUES (%s,%s,%s,%s,%s,%s)",
                 (event["event_id"], claim_id, event["action"], event["actor"], event["note"], event["created_at"]),
             )
@@ -114,7 +114,7 @@ def list_tickets(limit: int = 100) -> list[dict[str, Any]]:
         rows = [
             dict(row)
             for row in pg.execute(
-                "SELECT claim_id,action,actor,note,created_at FROM claim_card_events "
+                "SELECT claim_id,action,actor,note,created_at FROM claims.claim_card_events "
                 "WHERE action LIKE 'ticket:%%' ORDER BY created_at, event_id"
             ).fetchall()
         ]

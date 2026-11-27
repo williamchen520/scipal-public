@@ -59,6 +59,8 @@ jobs:
         run: python scripts/export_code_graph.py --check
       - name: Check capability manifest
         run: python scripts/capability_guard.py
+      - name: Check schema migration guard
+        run: python scripts/schema_migration_guard.py
       - name: Check spec acceptance traceability
         run: python scripts/check_spec_trace.py
       - name: Check production code budget

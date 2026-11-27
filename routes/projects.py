@@ -150,7 +150,7 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
         return jsonify(member)
 
     LINK_TABLES = {
-        "claim": ("project_claims", "claim_id", "claim_cards"),
+        "claim": ("project_claims", "claim_id", "claims.claim_cards"),
         "review": ("project_reviews", "review_id", "reviews"),
         "artifact": ("project_artifacts", "artifact_id", "publication.artifact_manifest"),
     }
@@ -171,7 +171,7 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             set_search_path(pg, "claims")
             claims = [dict(row) for row in pg.execute(
                 "SELECT pc.claim_id,c.title,c.status,c.scope,pc.linked_at FROM project_claims pc "
-                "LEFT JOIN claim_cards c ON c.claim_id=pc.claim_id "
+                "LEFT JOIN claims.claim_cards c ON c.claim_id=pc.claim_id "
                 "WHERE pc.project_id=%s ORDER BY pc.linked_at DESC",
                 (project_id,),
             ).fetchall()]
@@ -266,7 +266,7 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             set_search_path(pg, "claims")
             claims = [dict(row) for row in pg.execute(
                 "SELECT pc.claim_id,c.title,c.status,c.scope FROM project_claims pc "
-                "LEFT JOIN claim_cards c ON c.claim_id=pc.claim_id WHERE pc.project_id=%s",
+                "LEFT JOIN claims.claim_cards c ON c.claim_id=pc.claim_id WHERE pc.project_id=%s",
                 (project_id,),
             ).fetchall()]
             reviews = [dict(row) for row in pg.execute(
