@@ -41,7 +41,7 @@ def main() -> int:
     sentence = _one("SELECT sentence_id FROM sentences LIMIT 1", "sentence_id")
     project = _one("SELECT project_id FROM projects LIMIT 1", "project_id")
     experiment = _one("SELECT experiment_id FROM experiments LIMIT 1", "experiment_id")
-    claim = _one("SELECT claim_id FROM claim_cards LIMIT 1", "claim_id")
+    claim = _one("SELECT claim_id FROM claims.claim_cards LIMIT 1", "claim_id")
     review_project = _one("SELECT project_id FROM review_projects LIMIT 1", "project_id")
     review = _one("SELECT review_id FROM reviews LIMIT 1", "review_id")
     protocol = _one("SELECT protocol_id FROM protocol_imports LIMIT 1", "protocol_id")

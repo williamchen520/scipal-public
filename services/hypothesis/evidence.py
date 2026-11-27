@@ -31,7 +31,7 @@ def hypothesis_evidence(hypothesis_id: str) -> dict[str, Any]:
                 str(row["claim_id"]): dict(row)
                 for row in pg.execute(
                     "SELECT claim_id,title,claim_text,status,decision,confidence "
-                    "FROM claim_cards WHERE claim_id = ANY(%s)",
+                    "FROM claims.claim_cards WHERE claim_id = ANY(%s)",
                     (claim_ids,),
                 ).fetchall()
             }

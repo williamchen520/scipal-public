@@ -244,7 +244,7 @@ def accept_candidate(
             raise ValueError("candidate not found")
         if str(candidate["status"]) not in {"proposed", "deferred"}:
             raise ValueError(f"candidate status is {candidate['status']}")
-        if not pg.execute("SELECT 1 FROM claim_cards WHERE claim_id=%s", (claim_id,)).fetchone():
+        if not pg.execute("SELECT 1 FROM claims.claim_cards WHERE claim_id=%s", (claim_id,)).fetchone():
             raise ValueError("claim not found; create the claim manually first")
         chosen = relation or str(candidate["relation_proposed"] or "neutral")
         if chosen not in {"supports", "opposes", "neutral"}:
@@ -308,21 +308,21 @@ def promote_candidate(
         evidence_id = "cev_" + hashlib.sha1(f"{claim_id}:{sentence_id}:{relation}".encode()).hexdigest()[:14]
         event_id = "evt_" + hashlib.sha1(f"{claim_id}:promote:{candidate_id}".encode()).hexdigest()[:12]
         pg.execute(
-            "INSERT INTO claim_cards (claim_id,workspace_id,title,claim_text,claim_type,status,confidence,"
+            "INSERT INTO claims.claim_cards (claim_id,workspace_id,title,claim_text,claim_type,status,confidence,"
             "qualifiers_json,corpus_json,created_at,updated_at) "
             "VALUES (%s,'ws_default',%s,%s,'empirical','draft',0.0,'{}','[]',%s,%s) "
             "ON CONFLICT (claim_id) DO NOTHING",
             (claim_id, title.strip() or claim_text.strip()[:80], claim_text.strip(), now, now),
         )
         pg.execute(
-            "INSERT INTO claim_card_evidence "
+            "INSERT INTO claims.claim_card_evidence "
             "(evidence_id,claim_id,paper_id,node_type,node_id,relation,strength,quote,rationale,source_type,created_at) "
             "VALUES (%s,%s,%s,'sentence',%s,%s,0.5,%s,%s,'literature',%s) "
             "ON CONFLICT (evidence_id) DO NOTHING",
             (evidence_id, claim_id, paper_id, sentence_id, relation, quote, rationale, now),
         )
         pg.execute(
-            "INSERT INTO claim_card_events (event_id,claim_id,action,actor,note,created_at) "
+            "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
             "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (event_id, claim_id, f"candidate_promoted:{relation}", actor, candidate_id, now),
         )

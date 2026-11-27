@@ -50,7 +50,7 @@ def find_anchor(evidence: dict[str, Any], conn) -> dict[str, Any] | None:
 def repair(*, apply: bool = False) -> dict[str, Any]:
     with core_connection() as pg:
         evidence = [dict(row) for row in pg.execute(
-            "SELECT evidence_id,claim_id,paper_id,node_id,quote FROM claim_card_evidence "
+            "SELECT evidence_id,claim_id,paper_id,node_id,quote FROM claims.claim_card_evidence "
             "WHERE node_type='sentence' ORDER BY claim_id,evidence_id"
         ).fetchall()]
     results: list[dict[str, Any]] = []
@@ -75,14 +75,14 @@ def repair(*, apply: bool = False) -> dict[str, Any]:
                 if item["status"] != "repaired":
                     continue
                 pg.execute(
-                    "UPDATE claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
+                    "UPDATE claims.claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
                     (item["new_paper_id"], item["new_sentence_id"], item["evidence_id"]),
                 )
                 event_id = "evt_" + hashlib.sha1(
                     f"{item['evidence_id']}:anchor_repaired:{now}".encode()
                 ).hexdigest()[:16]
                 pg.execute(
-                    "INSERT INTO claim_card_events (event_id,claim_id,action,actor,note,created_at) "
+                    "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
                     "VALUES (%s,%s,'anchor_repaired','s2_reanchor',%s,%s) ON CONFLICT (event_id) DO NOTHING",
                     (event_id, item["claim_id"], json.dumps(item, ensure_ascii=False), now),
                 )
@@ -105,7 +105,7 @@ def apply_candidate(
     with core_connection() as pg:
         set_search_path(pg, "claims")
         row = pg.execute(
-            "SELECT evidence_id,claim_id,paper_id,node_id,quote FROM claim_card_evidence "
+            "SELECT evidence_id,claim_id,paper_id,node_id,quote FROM claims.claim_card_evidence "
             "WHERE evidence_id=%s AND claim_id=%s AND node_type='sentence'",
             (evidence_id, claim_id),
         ).fetchone()
@@ -138,11 +138,11 @@ def apply_candidate(
     with core_connection() as pg:
         set_search_path(pg, "claims")
         pg.execute(
-            "UPDATE claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
+            "UPDATE claims.claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
             (candidate_paper, candidate_sentence, evidence_id),
         )
         pg.execute(
-            "INSERT INTO claim_card_events (event_id,claim_id,action,actor,note,created_at) "
+            "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
             "VALUES (%s,%s,'anchor_repaired',%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (event_id, claim_id, actor, json.dumps(detail, ensure_ascii=False), now),
         )

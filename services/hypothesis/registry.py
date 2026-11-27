@@ -100,7 +100,7 @@ def attach_claim(
     if relation not in RELATIONS:
         raise ValueError("relation must be supports/opposes/neutral")
     with core_connection() as pg:
-        if not pg.execute("SELECT 1 FROM claim_cards WHERE claim_id=%s", (claim_id,)).fetchone():
+        if not pg.execute("SELECT 1 FROM claims.claim_cards WHERE claim_id=%s", (claim_id,)).fetchone():
             raise ValueError("claim not found")
         version_row = pg.execute(
             "SELECT current_version FROM hypotheses WHERE hypothesis_id=%s", (hypothesis_id,)

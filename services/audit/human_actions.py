@@ -26,7 +26,7 @@ def collect(limit: int = 500) -> dict[str, Any]:
         }
         rows: list[dict[str, Any]] = []
         for row in pg.execute(
-            "SELECT claim_id,action,actor,created_at FROM claim_card_events "
+            "SELECT claim_id,action,actor,created_at FROM claims.claim_card_events "
             "WHERE actor IS NOT NULL AND actor <> '' ORDER BY created_at DESC LIMIT %s",
             (limit,),
         ).fetchall():

@@ -112,7 +112,7 @@ def summarize_claims(claim_ids: set[str] | None = None) -> dict[str, Any]:
             SELECT claim_id FROM (
               SELECT claim_id, action,
                      row_number() OVER (PARTITION BY claim_id ORDER BY created_at DESC, event_id DESC) AS rn
-              FROM claim_card_events
+              FROM claims.claim_card_events
               WHERE action IN ('anchor_stale','anchor_repaired')
             ) latest WHERE rn=1 AND action='anchor_stale'
             """
@@ -123,7 +123,7 @@ def summarize_claims(claim_ids: set[str] | None = None) -> dict[str, Any]:
             SELECT claim_id, action FROM (
               SELECT claim_id, action,
                      row_number() OVER (PARTITION BY claim_id ORDER BY created_at DESC, event_id DESC) AS rn
-              FROM claim_card_events
+              FROM claims.claim_card_events
               WHERE action LIKE 'ticket:%'
             ) latest WHERE rn=1
             """
@@ -137,7 +137,7 @@ def summarize_claims(claim_ids: set[str] | None = None) -> dict[str, Any]:
                 dict(row)
                 for row in pg.execute(
                     "SELECT e.claim_id,e.relation,e.strength,e.paper_id,e.corpus_snapshot_id,p.journal "
-                    "FROM claim_card_evidence e LEFT JOIN papers p ON p.paper_id=e.paper_id "
+                    "FROM claims.claim_card_evidence e LEFT JOIN papers p ON p.paper_id=e.paper_id "
                     "ORDER BY e.claim_id"
                 ).fetchall()
             ]
@@ -148,7 +148,7 @@ def summarize_claims(claim_ids: set[str] | None = None) -> dict[str, Any]:
                 dict(row)
                 for row in pg.execute(
                     "SELECT e.claim_id,e.relation,e.strength,e.paper_id,e.corpus_snapshot_id,p.journal "
-                    "FROM claim_card_evidence e LEFT JOIN papers p ON p.paper_id=e.paper_id "
+                    "FROM claims.claim_card_evidence e LEFT JOIN papers p ON p.paper_id=e.paper_id "
                     "WHERE e.claim_id = ANY(%s) ORDER BY e.claim_id",
                     (sorted(claim_ids),),
                 ).fetchall()
