@@ -57,3 +57,5 @@ M3a 退出
   claim evidence 与 proposal tree 都能转成 EvidenceRef
   现有 publication/proposal 行为不变
 ```
+
+| P3 | Exact contract duplicate guard | 同契约能力应阻断 | 已完成 | fingerprint guard in CI | 待定 |
