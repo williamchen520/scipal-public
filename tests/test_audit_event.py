@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from services.governance.audit import AuditEvent, new_event
+from services.governance.audit import AuditEvent, append_audit, new_event
 
 
 class AuditEventTest(unittest.TestCase):
@@ -21,6 +21,22 @@ class AuditEventTest(unittest.TestCase):
         )
         with self.assertRaises(Exception):
             event.result = "failed"  # type: ignore[misc]
+
+    def test_empty_batch_and_task_bind_null(self):
+        class FakeConn:
+            def __init__(self):
+                self.params = None
+
+            def execute(self, sql, params):
+                self.params = params
+
+        conn = FakeConn()
+        append_audit(conn, new_event(
+            aggregate_type="system", aggregate_id="x", action="smoke",
+            result="succeeded", actor_id="system",
+        ))
+        self.assertIsNone(conn.params[11])
+        self.assertIsNone(conn.params[12])
 
     def test_proposal_and_artifact_paths_emit_audit(self):
         proposal = Path("services/proposals/review.py").read_text(encoding="utf-8")

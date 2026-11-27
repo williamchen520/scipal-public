@@ -71,7 +71,8 @@ def append_audit(conn, event: AuditEvent) -> None:
             event.event_id, event.workspace_id, event.aggregate_type, event.aggregate_id,
             event.action, event.result, event.actor_id,
             json.dumps(event.before, ensure_ascii=False), json.dumps(event.after, ensure_ascii=False),
-            event.reason, event.evidence_root_id, event.batch_op_id, event.task_id,
+            event.reason, event.evidence_root_id,
+            event.batch_op_id or None, event.task_id or None,
             json.dumps(event.metadata, ensure_ascii=False), event.created_at,
         ),
     )
