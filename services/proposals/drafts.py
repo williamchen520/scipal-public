@@ -11,6 +11,7 @@ from psycopg.rows import dict_row
 
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
+from services.evidence.ref import EvidenceRef
 
 
 def canonical_tree_hash(tree: dict[str, Any]) -> str:
@@ -19,22 +20,7 @@ def canonical_tree_hash(tree: dict[str, Any]) -> str:
 
 
 def validate_evidence_tree(tree: Any) -> dict[str, Any]:
-    if not isinstance(tree, dict):
-        raise ValueError("evidence_tree must be a JSON object")
-    kind = str(tree.get("source_kind") or "")
-    if kind not in {"literature", "code"}:
-        raise ValueError("evidence_tree.source_kind must be literature or code")
-    if not str(tree.get("document_id") or "").strip():
-        raise ValueError("evidence_tree.document_id is required")
-    anchor = tree.get("anchor")
-    if not isinstance(anchor, dict):
-        raise ValueError("evidence_tree.anchor must be an object")
-    if kind == "literature":
-        if not {"char_start", "char_end"}.issubset(anchor):
-            raise ValueError("literature anchor requires char_start/char_end")
-    if kind == "code":
-        if not {"file_path", "line_start", "line_end"}.issubset(anchor):
-            raise ValueError("code anchor requires file_path/line_start/line_end")
+    EvidenceRef.from_tree(tree)
     return tree
 
 

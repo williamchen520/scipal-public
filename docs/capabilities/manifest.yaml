@@ -208,3 +208,18 @@ capabilities:
         - file: services/artifacts/viewpoints.py
     tests: [tests/test_claim_snapshot_port.py]
     falsify: []
+  - id: cap.evidence.ref
+    name: Canonical evidence reference
+    status: active
+    summary: Convert claim evidence rows and proposal evidence trees into one read-only EvidenceRef.
+    sdd: []
+    contract:
+      inputs: [claim_evidence_row OR evidence_tree]
+      outputs: [source_kind, document_id, anchor, quote, section_path, relation]
+      side_effects: []
+      invariants: [literature anchor requires char offsets, code anchor requires file/line range]
+    code:
+      entrypoints:
+        - file: services/evidence/ref.py
+    tests: [tests/test_evidence_ref.py]
+    falsify: []
