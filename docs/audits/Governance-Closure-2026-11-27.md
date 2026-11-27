@@ -146,6 +146,7 @@ P1 允许 warning
 ### M3 — HTTP 认证烟测未覆盖
 
 严重度：中
+状态：**FIXED 2026-11-27**（8 条认证读路径全部 200）
 
 ```text
 本地 test client 对 /api/claims 等返回 401
