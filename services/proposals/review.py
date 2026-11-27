@@ -12,6 +12,7 @@ from psycopg.rows import dict_row
 from services.artifacts.viewpoints import publish_viewpoint
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
+from services.governance.audit import append_audit, new_event
 
 MAX_ITEMS = 100
 ACTIONS = {"approve", "reject"}
@@ -56,6 +57,11 @@ def _blocked(conn, *, batch_op_id, proposal_id, action, reason, actor, code, mes
         (uuid4(), batch_op_id, proposal_id, action, reason, actor, now,
          json.dumps({"error_code": code, "message": message}, ensure_ascii=False)),
     )
+    append_audit(conn, new_event(
+        aggregate_type="proposal", aggregate_id=proposal_id, action=action, result="blocked",
+        actor_id=actor, reason=reason, batch_op_id=batch_op_id,
+        metadata={"error_code": code, "message": message},
+    ))
     return result
 
 
@@ -125,6 +131,12 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
         (audit_id, batch_op_id, task_id, proposal_id, proposal["parent_proposal_id"],
          proposal["evidence_root_id"], action, status, reason, actor, now),
     )
+    append_audit(conn, new_event(
+        aggregate_type="proposal", aggregate_id=proposal_id, action=action, result="succeeded",
+        actor_id=actor, before={"state": "pending_review"}, after={"state": status},
+        reason=reason, evidence_root_id=proposal["evidence_root_id"],
+        batch_op_id=batch_op_id, task_id=str(task_id) if task_id else "",
+    ))
     result = {"ok": True, "from_state": "pending_review", "to_state": status,
               "audit_id": str(audit_id), "status": status, "task_id": str(task_id) if task_id else None,
               "viewpoint_id": str(viewpoint_id) if viewpoint_id else None}

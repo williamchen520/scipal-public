@@ -223,3 +223,18 @@ capabilities:
         - file: services/evidence/ref.py
     tests: [tests/test_evidence_ref.py]
     falsify: []
+  - id: cap.governance.audit
+    name: Unified audit envelope
+    status: active
+    summary: Write cross-context audit events with one immutable envelope.
+    sdd: []
+    contract:
+      inputs: [aggregate_type, aggregate_id, action, result, actor]
+      outputs: [event_id]
+      side_effects: [insert audit_events]
+      invariants: [caller owns transaction, event is append-only]
+    code:
+      entrypoints:
+        - file: services/governance/audit.py
+    tests: [tests/test_audit_event.py]
+    falsify: []

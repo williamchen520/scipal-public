@@ -8,6 +8,7 @@ from typing import Any
 
 from services.artifacts.policy import retention_for_mode, validate, validate_scope
 from services.claims.snapshot import get_claim_snapshot
+from services.governance.audit import append_audit, new_event
 from services.db.pg_pool import core_connection
 
 
@@ -126,6 +127,10 @@ def append_event(artifact_id: str, action: str, actor: str, note: str = "") -> N
             "VALUES (%s,%s,%s,%s,%s)",
             ("aevt_" + uuid.uuid4().hex[:16], artifact_id, action, actor, note),
         )
+        append_audit(pg, new_event(
+            aggregate_type="artifact", aggregate_id=artifact_id, action=action,
+            result="succeeded", actor_id=actor, reason=note,
+        ))
         pg.commit()
 
 

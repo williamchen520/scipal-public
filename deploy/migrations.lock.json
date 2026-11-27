@@ -406,6 +406,11 @@
       "version": "080_artifact_claim_snapshots",
       "file": "deploy/sql/080_artifact_claim_snapshots.sql",
       "sha256": "3e2fb46cae1c24a05b686e9ed190bde45334ab55c6e46924c19e52c027f72732"
+    },
+    {
+      "version": "081_audit_events",
+      "file": "deploy/sql/081_audit_events.sql",
+      "sha256": "26f9a29d434c640ac252eddb0f8edf948670fc24d354d03d3f3cbac274275d21"
     }
   ]
 }
