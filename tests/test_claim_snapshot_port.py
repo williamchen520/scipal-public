@@ -29,6 +29,11 @@ class ClaimSnapshotPortTest(unittest.TestCase):
         self.assertEqual(origin, "artifact")
         self.assertEqual(sources[0]["claim_text"], "frozen")
 
+    def test_review_does_not_write_viewpoint_tables(self):
+        source = Path("services/proposals/review.py").read_text(encoding="utf-8")
+        self.assertNotIn("INSERT INTO viewpoint_entries", source)
+        self.assertIn("publish_viewpoint", source)
+
     def test_publication_does_not_import_claim_tables_directly(self):
         source = Path("services/artifacts/publication.py").read_text(encoding="utf-8")
         self.assertNotIn("claim_cards", source)
