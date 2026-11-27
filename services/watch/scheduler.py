@@ -18,9 +18,11 @@ def due_profiles(
     stamp = now.isoformat()
     if pg_store.enabled():
         from services.db.pg_pool import pg_connection
+        from services.db.tenant_pilot import set_search_path
 
         pg = pg_connection()
         try:
+            set_search_path(pg, "watch")
             rows = pg.execute(
                 "SELECT * FROM watch_profiles "
                 "WHERE enabled = 1 AND (next_run_at IS NULL OR next_run_at <= %s) "
