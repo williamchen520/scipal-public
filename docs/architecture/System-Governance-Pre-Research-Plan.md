@@ -13,7 +13,8 @@
 | M2b | ProposalApproved 异步事件 | 事件化解耦优于同步端口 | 暂缓 | 当前收益不足，等多消费者出现 | — |
 | M3a | EvidenceRef 统一类型 | claim/proposal 证据可共享同一引用模型 | 已完成 | 已加类型与适配器，不改表 | 待定 |
 | M3b | EvidenceRef 持久化统一 | 两套证据表可收敛 | 未启动 | 等 M3a 适配器稳定后再评估 | — |
-| M4 | AuditEvent 统一 | 四套审计可收敛 | 未启动 | 先定事件信封，再迁移 | — |
+| M4a | AuditEvent 统一信封 | 审计可共享同一事件模型 | 已完成 | 新表 + Proposal/Artifact 双写；旧表未迁移 | 待定 |
+| M4b | 审计收敛 | 四套审计可迁移到统一表 | 未启动 | 等 M4a 稳定后评估 | — |
 | M5 | 按上下文拆 schema | 共享 schema 是耦合根因之一 | 未启动 | 先端口、后物理迁移 | — |
 | M6 | Read model 隔离 | UI 不应拼跨域 SQL | 未启动 | 跟 UI 需求推进 | — |
 
