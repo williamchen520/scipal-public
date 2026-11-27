@@ -51,3 +51,25 @@ warnings -> 打印，但不会阻断
 ```
 
 下一步 P2 才增加 DSH 前置检索和复用报告。
+
+## P2：前置检索
+
+```bash
+python scripts/capability_search.py --query "reuse an approved viewpoint index" --report reports/reuse-report.json
+```
+
+输出：
+
+```text
+matches
+decision: review | new
+human_confirmed: false
+```
+
+规则：
+
+```text
+检索只给建议，不自动判定复用/新建
+有命中 -> review
+无命中 -> new
+```
