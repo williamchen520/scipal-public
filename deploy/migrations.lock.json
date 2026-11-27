@@ -411,6 +411,11 @@
       "version": "081_audit_events",
       "file": "deploy/sql/081_audit_events.sql",
       "sha256": "26f9a29d434c640ac252eddb0f8edf948670fc24d354d03d3f3cbac274275d21"
+    },
+    {
+      "version": "082_claims_schema_views",
+      "file": "deploy/sql/082_claims_schema_views.sql",
+      "sha256": "a8b8ea61aa84002c2162d631bbe7a6cd50f005ce24fcbc8a317abd20ea181382"
     }
   ]
 }
