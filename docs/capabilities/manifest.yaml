@@ -193,3 +193,18 @@ capabilities:
         - file: services/claims/snapshot.py
     tests: [tests/test_claim_snapshot_port.py]
     falsify: []
+  - id: cap.artifacts.viewpoint_publish
+    name: Approved viewpoint publisher
+    status: active
+    summary: Publish an approved proposal visibility entry through the Publication port.
+    sdd: []
+    contract:
+      inputs: [proposal_id, claim_id, title, claim_text, evidence_root_id, evidence_hash]
+      outputs: [viewpoint_id]
+      side_effects: [insert viewpoint entry, enqueue index outbox]
+      invariants: [one viewpoint per proposal, index event created in same transaction]
+    code:
+      entrypoints:
+        - file: services/artifacts/viewpoints.py
+    tests: [tests/test_claim_snapshot_port.py]
+    falsify: []

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "cf0543054579aeae915c1fc2d6b4633bbf82e49c461c20e9949d539ca2d12db8"
+    "source_sha256": "cd5d1228b2f3dc65cff28b186539a98c886a52c1d6a413029405e3ea5cf1deb6"
   },
   "cycles": [
     [
@@ -2000,6 +2000,10 @@
     },
     {
       "from": "services.proposals.review",
+      "to": "services.artifacts.viewpoints"
+    },
+    {
+      "from": "services.proposals.review",
       "to": "services.db.pg_pool"
     },
     {
@@ -3551,6 +3555,7 @@
     "services.artifacts.release",
     "services.artifacts.renditions",
     "services.artifacts.store",
+    "services.artifacts.viewpoints",
     "services.audit",
     "services.audit.claim_audit",
     "services.audit.error_lifecycle",
@@ -3966,8 +3971,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 835,
-    "modules": 539,
+    "internal_imports": 836,
+    "modules": 540,
     "parse_errors": 6
   }
 }

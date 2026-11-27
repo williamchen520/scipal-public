@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 
 from psycopg.rows import dict_row
 
+from services.artifacts.viewpoints import publish_viewpoint
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 
@@ -93,20 +94,7 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
     task_id = None
     viewpoint_id = None
     if action == "approve":
-        viewpoint_id = uuid4()
-        conn.execute(
-            """INSERT INTO viewpoint_entries
-               (viewpoint_id,proposal_id,workspace_id,claim_id,title,claim_text,evidence_root_id,
-                evidence_hash,approved_by,approved_at)
-               VALUES (%s,%s,'ws_default',%s,%s,%s,%s,%s,%s,%s)""",
-            (viewpoint_id, proposal_id, proposal["claim_id"], proposal["title"], proposal["claim_text"],
-             proposal["evidence_root_id"], proposal["evidence_hash"], actor, now),
-        )
-        conn.execute(
-            """INSERT INTO viewpoint_outbox(event_id,viewpoint_id,workspace_id,event_type,status)
-               VALUES (%s,%s,'ws_default','index','queued')""",
-            (uuid4(), viewpoint_id),
-        )
+        viewpoint_id = publish_viewpoint(conn, proposal=proposal, actor=actor)
         conn.execute(
             """UPDATE claim_proposals SET state='approved',state_version=state_version+1,
                decided_by=%s,decided_at=%s,approved_viewpoint_id=%s,updated_at=now()
