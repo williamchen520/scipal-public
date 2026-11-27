@@ -284,3 +284,18 @@ capabilities:
         - file: services/projections/artifacts.py
     tests: [tests/test_artifact_projection.py]
     falsify: []
+  - id: cap.claims.evidence_audit_projection
+    name: Claim evidence audit projection
+    status: active
+    summary: Compute evidence audit checks and re-anchor candidates for the UI.
+    sdd: []
+    contract:
+      inputs: [claim_id, claim]
+      outputs: [ok, counts, checks, rows]
+      side_effects: []
+      invariants: [read-only, missing anchors may return candidates]
+    code:
+      entrypoints:
+        - file: services/projections/claim_evidence.py
+    tests: [tests/test_claim_evidence_projection.py]
+    falsify: []
