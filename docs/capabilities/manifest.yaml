@@ -238,3 +238,18 @@ capabilities:
         - file: services/governance/audit.py
     tests: [tests/test_audit_event.py]
     falsify: []
+  - id: cap.proposals.list_projection
+    name: Proposal list projection
+    status: active
+    summary: Expose a read-only proposal list for UI without SQL in the route.
+    sdd: []
+    contract:
+      inputs: [state, limit]
+      outputs: [proposal_id, state, state_version, title, claim_text]
+      side_effects: []
+      invariants: [read-only, limit <= 200, no cross-context writes]
+    code:
+      entrypoints:
+        - file: services/projections/proposals.py
+    tests: [tests/test_projection_boundary.py]
+    falsify: []

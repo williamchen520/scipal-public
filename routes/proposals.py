@@ -11,22 +11,11 @@ def build_proposals_blueprint() -> Blueprint:
 
     @bp.get("")
     def list_proposals_route():
-        from services.db.pg_pool import core_connection
-        from services.db.tenant_pilot import set_search_path
-        from psycopg.rows import dict_row
+        from services.projections.proposals import list_proposals
 
         state = str(request.args.get("state") or "pending_review")
-        with core_connection() as conn:
-            conn.row_factory = dict_row
-            set_search_path(conn, "claims")
-            rows = conn.execute(
-                """SELECT proposal_id,claim_id,root_proposal_id,parent_proposal_id,version_no,
-                          state,state_version,title,claim_text,claim_type,evidence_root_id,
-                          created_at,updated_at
-                   FROM claim_proposals WHERE state=%s ORDER BY updated_at DESC LIMIT 200""",
-                (state,),
-            ).fetchall()
-        return jsonify({"ok": True, "state": state, "proposals": [dict(row) for row in rows]})
+        limit = request.args.get("limit", 200, type=int)
+        return jsonify({"ok": True, "state": state, "proposals": list_proposals(state=state, limit=limit)})
 
     @bp.post("/drafts")
     def create_draft_route():

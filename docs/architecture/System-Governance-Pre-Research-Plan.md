@@ -16,7 +16,8 @@
 | M4a | AuditEvent 统一信封 | 审计可共享同一事件模型 | 已完成 | 新表 + Proposal/Artifact 双写；旧表未迁移 | 待定 |
 | M4b | 审计收敛 | 四套审计可迁移到统一表 | 未启动 | 等 M4a 稳定后评估 | — |
 | M5 | 按上下文拆 schema | 共享 schema 是耦合根因之一 | 未启动 | 先端口、后物理迁移 | — |
-| M6 | Read model 隔离 | UI 不应拼跨域 SQL | 未启动 | 跟 UI 需求推进 | — |
+| M6a | Proposal read projection | UI 列表可走只读 projection | 已完成 | route 不再拼 SQL | 待定 |
+| M6b | 全站 read model | 其他 UI 也可隔离 | 未启动 | 按页面推进 | — |
 
 ## 表 2：M2a 记录
 
