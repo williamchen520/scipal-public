@@ -84,6 +84,7 @@ tests / validate / sdd 全部加 timeout-minutes
 ### H2 — legacy public.claim_cards 仍可写
 
 严重度：中高
+状态：**FIXED 2026-11-27**（备份后删除 legacy 三表；orphan 已清理）
 
 ```text
 claims.claim_cards = 11
@@ -108,6 +109,7 @@ soak 期间双表可能分叉
 ### M1 — 统一审计表尚未被真实写入验证
 
 严重度：中
+状态：**FIXED 2026-11-27**（写入 smoke 通过；空 UUID 绑定 bug 已修）
 
 ```text
 public.audit_events = 0

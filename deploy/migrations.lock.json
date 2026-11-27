@@ -426,6 +426,11 @@
       "version": "084_publication_schema_move",
       "file": "deploy/sql/084_publication_schema_move.sql",
       "sha256": "f30f6b9791e71b55845150fbcf20dd9a129c51d422fbd135cbb7759d67ef82e9"
+    },
+    {
+      "version": "085_drop_legacy_claims",
+      "file": "deploy/sql/085_drop_legacy_claims.sql",
+      "sha256": "f1774e8281ea083d94f27afdfbd18ffaf72bb1ab637a3d069a3fa3ac8e997e24"
     }
   ]
 }
