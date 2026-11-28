@@ -12,6 +12,7 @@ from services.agents.contracts import (
     SubjectRef,
 )
 from services.agents.intake import ArbitrationIntake, IntakeOutcome
+from services.agents.registry import AgentAdapter, AgentRegistry
 
 __all__ = [
     "AgentContractError",
@@ -23,5 +24,7 @@ __all__ = [
     "Permissions",
     "SubjectRef",
     "ArbitrationIntake",
+    "AgentAdapter",
+    "AgentRegistry",
     "IntakeOutcome",
 ]

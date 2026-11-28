@@ -416,6 +416,8 @@ claim adapter 复用
 on_conflict 策略
 ```
 
+状态：**C2 IN REVIEW #1380**（AgentRegistry + fake agent 闭环）。
+
 ### C3 假 Agent 闭环
 
 ```text
