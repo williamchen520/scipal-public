@@ -259,9 +259,12 @@ agent_plugins/bio/          插件层
 ### 运行时契约
 
 ```text
+入口：agent_plugins/_sdk/bridge.py
 输入：BioInput
 输出：BioArtifact + EvidenceRef
 异常：BioFailure
+scope：非生信 analysis_type -> scope_rejected，不调用 plugin
+原生异常：转 tool_error，不击穿主流程
 禁止：自由文本直接进仲裁
 禁止：bio 修改 claim/arbitration 状态
 ```

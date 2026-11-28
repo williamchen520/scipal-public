@@ -41,6 +41,7 @@ harness resources: 4
 | `domain` | `services/harness/` | Harness | trial、snapshot、assertion、runner、trace | `services/db/`, `services/agents/` | `claims/publication/arbitration 物理表` | `harness` |
 | `domain` | `services/agents/` | Agents | AgentManifest/Result、registry、intake、feedback | `services/arbitration/contracts`, `services/evidence/ref` | `arbitration.cases/events 直写` | - |
 | `domain` | `agent_plugins/bio/` | BioPlugin | 插件层，只读消费者，只产出 BioArtifact；无核心状态写入权限 | `agent_plugins._sdk` | `services.*`, `routes.*`, `mcp_server.*`, `db.*`, `raw SQL`, `claim/arbitration state writes` | - |
+| `domain` | `agent_plugins/_sdk/` | BioSDK | bio 契约与 bridge；唯一允许 bio import 的入口 | - | `core services`, `raw SQL`, `claim/arbitration state writes` | - |
 | `data` | `deploy/sql/` | Data | migrations 与 schema ownership | - | `跨 schema 未授权写` | `claims`, `publication`, `arbitration`, `harness`, `public`, `auth` |
 | `execution` | `services/watch/` | Execution | watch profiles / due runs | `services/db/` | `claims 物理表` | - |
 | `execution` | `services/unified_task_manager.py` | Execution | task 状态机 / lease | `services/db/` | `claims 写路径` | - |
