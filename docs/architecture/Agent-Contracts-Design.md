@@ -424,6 +424,8 @@ on_conflict 策略
 fake agent -> result -> intake -> decision
 ```
 
+状态：**C3 IN REVIEW #1381**（ArbitrationFeedback + FeedbackRouter）。
+
 ### C4 真实 Agent
 
 ```text

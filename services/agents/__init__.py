@@ -11,6 +11,7 @@ from services.agents.contracts import (
     Permissions,
     SubjectRef,
 )
+from services.agents.feedback import FeedbackError, FeedbackHandler, FeedbackOutcome, FeedbackRouter
 from services.agents.intake import ArbitrationIntake, IntakeOutcome
 from services.agents.registry import AgentAdapter, AgentRegistry
 
@@ -26,5 +27,9 @@ __all__ = [
     "ArbitrationIntake",
     "AgentAdapter",
     "AgentRegistry",
+    "FeedbackError",
+    "FeedbackHandler",
+    "FeedbackOutcome",
+    "FeedbackRouter",
     "IntakeOutcome",
 ]
