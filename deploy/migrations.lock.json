@@ -446,6 +446,11 @@
       "version": "088_legacy_ticket_write_guard",
       "file": "deploy/sql/088_legacy_ticket_write_guard.sql",
       "sha256": "c1ebf74c77703fa7b2a16507c301bda408b80e1c66315be4e325fde531eef948"
+    },
+    {
+      "version": "089_harness_schema",
+      "file": "deploy/sql/089_harness_schema.sql",
+      "sha256": "ac6037dfcb7644a501202165bae84dfda241029c3d08f323ea3977fb124f24e7"
     }
   ]
 }
