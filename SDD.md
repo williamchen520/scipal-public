@@ -233,7 +233,71 @@ ARCHITECTURE.json             路由真相
 codemap.md                    DSH 导航投影
 ```
 
-## 11. 非目标
+## 11. 生物信息 Agent 接入 - 门禁约束
+
+### 路径与权限
+
+```text
+agent_plugins/bio/          插件层
+  只读消费者
+  只产出 BioArtifact
+  无核心状态写入权限
+  禁止向上渗透
+```
+
+### 静态门禁
+
+```text
+允许：agent_plugins._sdk + stdlib + 明确列出的科学计算库
+禁止：services.* / routes.* / mcp_server.* / db.*
+禁止：claims / arbitration / publication / harness 裸 SQL
+禁止：自定义 retry/backoff
+禁止：直调 transition / ensure_case / evaluate_subject
+注释不豁免；违规直接阻断合并
+```
+
+### 运行时契约
+
+```text
+输入：BioInput
+输出：BioArtifact + EvidenceRef
+异常：BioFailure
+禁止：自由文本直接进仲裁
+禁止：bio 修改 claim/arbitration 状态
+```
+
+### Harness
+
+```text
+核心基线：
+  arbitration case -> decision
+  claims working -> formal gate
+  HITL pending -> reviewing -> accepted/rejected
+bio 断言：
+  BioArtifact schema / audit fields / BioFailure
+```
+
+### 升级路径
+
+如果确实需要修改 domain 仲裁、状态机或主表结构：
+
+```text
+1. 架构评审
+2. 更新 SDD.md
+3. 更新门禁规则与测试
+4. 人类批准
+5. 再开发
+```
+
+禁止：
+
+```text
+先开发再补评审
+用临时分支/注释绕过
+擅自放宽 allowlist
+```
+
+## 12. 非目标
 
 ```text
 不替代 ARCHITECTURE.json
