@@ -22,11 +22,30 @@ class ClaimsPGWriteTests(unittest.TestCase):
         self.assertEqual(result["claim_id"], "c1")
         write.assert_called_once()
 
-    def test_decide(self):
-        with mock.patch.object(pg_write.pg_read, "get_claim", return_value={"claim_id": "c1"}):
-            with mock.patch.object(pg_write.pg_writes, "update_claim") as write:
-                pg_write.decide("c1", "accept")
+    def test_decide_requires_formal(self):
+        card = {"claim_id": "c1", "claim_text": "x", "scope": "formal", "evidence": [{"relation": "supports"}]}
+        with mock.patch.object(pg_write.pg_read, "get_claim", return_value=card):
+            with mock.patch(
+                "services.claims.service.formal_gate",
+                return_value={"ok": True, "checks": {}, "arbitration_state": "none"},
+            ):
+                with mock.patch.object(pg_write.pg_writes, "update_claim") as write:
+                    pg_write.decide("c1", "accept")
         write.assert_called_once()
+
+    def test_accept_opens_arbitration_once(self):
+        card = {"claim_id": "c1", "claim_text": "x", "scope": "formal", "evidence": [{"relation": "supports"}, {"relation": "opposes"}]}
+        with mock.patch.object(pg_write.pg_read, "get_claim", return_value=card):
+            with mock.patch(
+                "services.claims.service.formal_gate",
+                return_value={"ok": False, "arbitration_required": True, "checks": {}, "arbitration_state": "none"},
+            ):
+                with mock.patch(
+                    "services.arbitration.service.ArbitrationService.ensure_claim_case"
+                ) as open_case:
+                    with self.assertRaises(ValueError):
+                        pg_write.decide("c1", "accept")
+        open_case.assert_called_once()
 
     def test_invalid_relation(self):
         with self.assertRaises(ValueError):

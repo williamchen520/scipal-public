@@ -1,0 +1,301 @@
+version: 1
+capabilities:
+  - id: cap.claims.evidence_reanchor
+    name: Claim evidence reanchor
+    status: active
+    summary: Repair one evidence anchor after corpus or paper version change.
+    sdd: []
+    contract:
+      inputs: [claim_id, evidence_id, sentence_id]
+      outputs: [status, anchor]
+      side_effects: [update claim evidence anchor, append claim event]
+      invariants: [quote must match normalized corpus sentence, old anchor retained in audit]
+    code:
+      entrypoints:
+        - route: POST /api/claims/<claim_id>/evidence/<evidence_id>/reanchor
+        - file: services/evidence/reanchor.py
+    tests: []
+    falsify: []
+
+  - id: cap.claims.formal_gate
+    name: Claim formal gate
+    status: active
+    summary: Evaluate whether a claim has enough evidence and provenance to be formalized.
+    sdd: []
+    contract:
+      inputs: [claim_id]
+      outputs: [pass, blockers]
+      side_effects: []
+      invariants: [missing anchor blocks, missing provenance blocks]
+    code:
+      entrypoints:
+        - route: GET /api/claims/<claim_id>/formal-gate
+        - file: services/claims/service.py
+    tests: []
+    falsify: []
+
+  - id: cap.artifacts.publication_gate
+    name: Artifact publication gate
+    status: active
+    summary: Decide whether an artifact may be exported as a formal publication.
+    sdd: []
+    contract:
+      inputs: [artifact_id]
+      outputs: [publication_record, blockers]
+      side_effects: [read claim snapshot, read artifact manifest]
+      invariants: [formal scope requires claim snapshot, signoff must match latest revision]
+    code:
+      entrypoints:
+        - route: GET /api/artifacts/<artifact_id>/export
+        - file: services/artifacts/publication.py
+    tests: []
+    falsify: []
+
+  - id: cap.artifacts.renditions
+    name: Artifact renditions
+    status: active
+    summary: Render one artifact as PDF, Markdown, or DOCX.
+    sdd: []
+    contract:
+      inputs: [artifact_id, format]
+      outputs: [bytes, content_type, filename]
+      side_effects: [read artifact payload]
+      invariants: [rendition must use latest payload, DOI must be included when assigned]
+    code:
+      entrypoints:
+        - route: GET /api/artifacts/<artifact_id>/pdf
+        - route: GET /api/artifacts/<artifact_id>/markdown
+        - route: GET /api/artifacts/<artifact_id>/docx
+        - file: services/artifacts/pdf.py
+        - file: services/artifacts/renditions.py
+    tests: []
+    falsify: []
+
+  - id: cap.artifacts.kb_bundle
+    name: Artifact KB bundle
+    status: active
+    summary: Build a knowledge-base bundle with manifest, identifiers, and citation metadata.
+    sdd: []
+    contract:
+      inputs: [artifact_id]
+      outputs: [bundle]
+      side_effects: [read artifact, read release identifiers]
+      invariants: [bundle hash must match manifest hash]
+    code:
+      entrypoints:
+        - route: GET /api/artifacts/<artifact_id>/kb
+        - file: services/artifacts/kb_bundle.py
+    tests: []
+    falsify: []
+
+  - id: cap.artifacts.release
+    name: Artifact release approval
+    status: active
+    summary: Approve or inspect a release gate for one artifact.
+    sdd: []
+    contract:
+      inputs: [artifact_id, actor, reason]
+      outputs: [release_record, status]
+      side_effects: [append release event]
+      invariants: [release requires human action token, formal artifact requires publication gate]
+    code:
+      entrypoints:
+        - route: POST /api/artifacts/<artifact_id>/release
+        - route: GET /api/artifacts/<artifact_id>/release
+        - file: services/artifacts/release.py
+    tests: []
+    falsify: []
+
+  - id: cap.proposals.draft_submit
+    name: Proposal draft submit
+    status: active
+    summary: Create and submit an immutable proposal from an editable draft.
+    sdd:
+      - docs/architecture/Arbitration-Proposal-Review.md
+    contract:
+      inputs: [claim_id, title, claim_text, evidence_tree]
+      outputs: [proposal_id, state]
+      side_effects: [insert proposal, evidence, submit audit]
+      invariants: [submitted proposal immutable, evidence root and hash required]
+    code:
+      entrypoints:
+        - route: POST /api/claim-proposals/drafts
+        - route: POST /api/claim-proposals/drafts/<draft_id>/submit
+        - file: services/proposals/drafts.py
+    tests: [tests/test_proposal_submit.py]
+    falsify: []
+
+  - id: cap.proposals.batch_review
+    name: Proposal batch review
+    status: active
+    summary: Approve or reject multiple pending proposals with per-item transactions.
+    sdd:
+      - docs/architecture/Arbitration-Proposal-Review.md
+    contract:
+      inputs: [batch_op_id, action, items]
+      outputs: [summary, results]
+      side_effects: [update proposal state, append audit, insert viewpoint or regeneration task]
+      invariants: [reject requires reason, one regeneration child, batch idempotency]
+    code:
+      entrypoints:
+        - route: POST /api/claim-proposals/batch-review
+        - file: services/proposals/review.py
+    tests: [tests/test_proposal_batch_review.py]
+    falsify: []
+
+  - id: cap.proposals.regeneration
+    name: Proposal regeneration worker
+    status: active
+    summary: Lease a rejected proposal task and create one editable child draft.
+    sdd:
+      - docs/architecture/Arbitration-Proposal-Review.md
+    contract:
+      inputs: [task_id]
+      outputs: [child_draft_id, status]
+      side_effects: [update task state, create draft, append audit]
+      invariants: [parent stays rejected, one child draft per parent, retry respects max_attempts]
+    code:
+      entrypoints:
+        - file: services/proposals/worker.py
+        - file: scripts/run_regeneration_worker.py
+    tests: [tests/test_regeneration_worker.py]
+    falsify: []
+
+  - id: cap.proposals.viewpoint_index
+    name: Approved viewpoint index
+    status: active
+    summary: Project an approved viewpoint into the searchable viewpoint index through the outbox.
+    sdd:
+      - docs/architecture/Arbitration-Proposal-Review.md
+    contract:
+      inputs: [viewpoint_id]
+      outputs: [indexed, status]
+      side_effects: [upsert viewpoint_index, update outbox]
+      invariants: [only approved viewpoints indexed, outbox idempotency]
+    code:
+      entrypoints:
+        - file: services/proposals/viewpoint_outbox.py
+        - file: scripts/run_viewpoint_outbox_worker.py
+    tests: [tests/test_viewpoint_outbox.py]
+    falsify: []
+  - id: cap.claims.snapshot
+    name: Read-only claim snapshot port
+    status: active
+    summary: Expose a frozen claim projection to Publication without direct claim table access.
+    sdd: []
+    contract:
+      inputs: [claim_id]
+      outputs: [claim_id, scope, status, claim_text, content_hash, evidence]
+      side_effects: []
+      invariants: [content hash is derived from claim text, consumers must not mutate snapshot]
+    code:
+      entrypoints:
+        - file: services/claims/snapshot.py
+    tests: [tests/test_claim_snapshot_port.py]
+    falsify: []
+  - id: cap.artifacts.viewpoint_publish
+    name: Approved viewpoint publisher
+    status: active
+    summary: Publish an approved proposal visibility entry through the Publication port.
+    sdd: []
+    contract:
+      inputs: [proposal_id, claim_id, title, claim_text, evidence_root_id, evidence_hash]
+      outputs: [viewpoint_id]
+      side_effects: [insert viewpoint entry, enqueue index outbox]
+      invariants: [one viewpoint per proposal, index event created in same transaction]
+    code:
+      entrypoints:
+        - file: services/artifacts/viewpoints.py
+    tests: [tests/test_claim_snapshot_port.py]
+    falsify: []
+  - id: cap.evidence.ref
+    name: Canonical evidence reference
+    status: active
+    summary: Convert claim evidence rows and proposal evidence trees into one read-only EvidenceRef.
+    sdd: []
+    contract:
+      inputs: [claim_evidence_row OR evidence_tree]
+      outputs: [source_kind, document_id, anchor, quote, section_path, relation]
+      side_effects: []
+      invariants: [literature anchor requires char offsets, code anchor requires file/line range]
+    code:
+      entrypoints:
+        - file: services/evidence/ref.py
+    tests: [tests/test_evidence_ref.py]
+    falsify: []
+  - id: cap.governance.audit
+    name: Unified audit envelope
+    status: active
+    summary: Write cross-context audit events with one immutable envelope.
+    sdd: []
+    contract:
+      inputs: [aggregate_type, aggregate_id, action, result, actor]
+      outputs: [event_id]
+      side_effects: [insert audit_events]
+      invariants: [caller owns transaction, event is append-only]
+    code:
+      entrypoints:
+        - file: services/governance/audit.py
+    tests: [tests/test_audit_event.py]
+    falsify: []
+  - id: cap.proposals.list_projection
+    name: Proposal list projection
+    status: active
+    summary: Expose a read-only proposal list for UI without SQL in the route.
+    sdd: []
+    contract:
+      inputs: [state, limit]
+      outputs: [proposal_id, state, state_version, title, claim_text]
+      side_effects: []
+      invariants: [read-only, limit <= 200, no cross-context writes]
+    code:
+      entrypoints:
+        - file: services/projections/proposals.py
+    tests: [tests/test_projection_boundary.py]
+    falsify: []
+  - id: cap.claims.detail_projection
+    name: Claim detail projection
+    status: active
+    summary: Build the claim detail read model, including optional anchors, for the UI.
+    sdd: []
+    contract:
+      inputs: [claim_id, include_anchors]
+      outputs: [claim card, evidence, events]
+      side_effects: []
+      invariants: [read-only, anchors only when requested]
+    code:
+      entrypoints:
+        - file: services/projections/claims.py
+    tests: [tests/test_claim_projection.py]
+    falsify: []
+  - id: cap.artifacts.detail_projection
+    name: Artifact detail projection
+    status: active
+    summary: Combine artifact manifest, revisions, events, and publication state for the UI.
+    sdd: []
+    contract:
+      inputs: [artifact_id]
+      outputs: [artifact, revisions, events, publication]
+      side_effects: []
+      invariants: [read-only, missing artifact returns None, publication errors are reported without failing the projection]
+    code:
+      entrypoints:
+        - route: GET /api/artifacts/<artifact_id>/projection
+        - file: services/projections/artifacts.py
+    tests: [tests/test_artifact_projection.py]
+    falsify: []
+  - id: cap.claims.evidence_audit_projection
+    name: Claim evidence audit projection
+    status: active
+    summary: Compute evidence audit checks and re-anchor candidates for the UI.
+    sdd: []
+    contract:
+      inputs: [claim_id, claim]
+      outputs: [ok, counts, checks, rows]
+      side_effects: []
+      invariants: [read-only, missing anchors may return candidates]
+    code:
+      entrypoints:
+        - file: services/projections/claim_evidence.py
+    tests: [tests/test_claim_evidence_projection.py]
+    falsify: []

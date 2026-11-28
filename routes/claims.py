@@ -7,6 +7,7 @@ from flask import Blueprint, jsonify, request
 import os
 
 from services.claims import service as default_service
+from services.security.human_action import require_human_action
 
 
 def _pg_read() -> bool:
@@ -33,12 +34,23 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
         finally:
             conn.close()
 
+    def _with_anchors(claim: dict) -> dict:
+        if request.args.get("include_anchors") != "1":
+            return claim
+        from services.evidence.anchors import attach_anchors
+
+        claim["evidence"] = attach_anchors(list(claim.get("evidence") or []))
+        return claim
+
     @bp.get("/<claim_id>")
     def detail(claim_id: str):
         if _pg_read():
-            from services.claims import pg_read
+            from services.projections.claims import claim_detail
 
-            claim = pg_read.get_claim(claim_id)
+            claim = claim_detail(
+                claim_id,
+                include_anchors=request.args.get("include_anchors") == "1",
+            )
             if not claim:
                 return jsonify({"error": "claim not found"}), 404
             return jsonify(claim)
@@ -47,9 +59,47 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             claim = service.get_claim(conn, claim_id)
             if not claim:
                 return jsonify({"error": "claim not found"}), 404
-            return jsonify(claim)
+            return jsonify(_with_anchors(claim))
         finally:
             conn.close()
+
+
+    @bp.get("/<claim_id>/evidence-audit")
+    def evidence_audit(claim_id: str):
+        claim = None
+        if _pg_read():
+            from services.projections.claims import claim_detail
+
+            claim = claim_detail(claim_id)
+        else:
+            conn = service.connect(db_path)
+            try:
+                claim = service.get_claim(conn, claim_id)
+            finally:
+                conn.close()
+        if not claim:
+            return jsonify({"error": "claim not found"}), 404
+        from services.projections.claim_evidence import evidence_audit
+
+        return jsonify(evidence_audit(claim_id, claim))
+
+    @bp.post("/<claim_id>/evidence/<evidence_id>/reanchor")
+    def reanchor_evidence(claim_id: str, evidence_id: str):
+        from services.security.human_action import require_human_action
+
+        require_human_action()
+        data = request.get_json(silent=True) or {}
+        sentence_id = str(data.get("sentence_id") or "").strip()
+        if not sentence_id:
+            return jsonify({"error": "sentence_id required"}), 400
+        if not _pg_read():
+            return jsonify({"error": "re-anchor requires PostgreSQL claims backend"}), 400
+        from services.evidence.reanchor import apply_candidate
+
+        try:
+            return jsonify(apply_candidate(claim_id, evidence_id, sentence_id))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
 
     @bp.post("/<claim_id>/search")
     def search(claim_id: str):
@@ -140,6 +190,7 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
                             relation,
                             rationale=str(data.get("rationale") or ""),
                             strength=float(data.get("strength") or 0.5),
+                            corpus_snapshot_id=str(data.get("corpus_snapshot_id") or ""),
                         )
                     ),
                     201,
@@ -155,6 +206,7 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
                 relation,
                 rationale=str(data.get("rationale") or ""),
                 strength=float(data.get("strength") or 0.5),
+                corpus_snapshot_id=str(data.get("corpus_snapshot_id") or ""),
             )
             return jsonify(result), 201
         except ValueError as exc:
@@ -165,6 +217,10 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
     @bp.post("/<claim_id>/decision")
     def decision(claim_id: str):
         data = request.get_json(silent=True) or {}
+        if str(data.get("decision") or "") == "accept":
+            from services.security.human_action import require_human_action
+
+            require_human_action()
         if _pg_read():
             from services.claims import pg_write
 
@@ -194,6 +250,39 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             except Exception:
                 pass
 
+    @bp.post("/<claim_id>/scope")
+    def set_scope(claim_id: str):
+        from services.security.human_action import require_human_action
+
+        require_human_action()
+        if not _pg_read():
+            return jsonify({"error": "scope requires PostgreSQL claim backend"}), 409
+        data = request.get_json(silent=True) or {}
+        from services.claims import service as claims_service
+
+        try:
+            return jsonify(
+                claims_service.set_scope(
+                    claim_id,
+                    str(data.get("scope") or ""),
+                    actor=str(data.get("actor") or "human"),
+                    note=str(data.get("note") or ""),
+                )
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @bp.get("/<claim_id>/formal-gate")
+    def formal_gate(claim_id: str):
+        if not _pg_read():
+            return jsonify({"error": "formal gate requires PostgreSQL claim backend"}), 409
+        from services.claims.service import formal_gate as check
+
+        try:
+            return jsonify(check(claim_id))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 404
+
     @bp.post("/<claim_id>/note")
     def note(claim_id: str):
         data = request.get_json(silent=True) or {}
@@ -214,6 +303,32 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             return jsonify({"error": str(exc)}), 404
         finally:
             conn.close()
+
+    @bp.get("/<claim_id>/disposition")
+    def disposition(claim_id: str):
+        from services.claims.disposition import get_disposition
+
+        try:
+            return jsonify(get_disposition(claim_id))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 404
+
+    @bp.post("/<claim_id>/disposition")
+    def set_disposition_route(claim_id: str):
+        require_human_action()
+        from services.claims.disposition import set_disposition
+
+        data = request.get_json(silent=True) or {}
+        try:
+            result = set_disposition(
+                claim_id,
+                str(data.get("choice") or ""),
+                str(data.get("note") or ""),
+                actor=str(data.get("actor") or "human"),
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({"ok": True, "disposition": result}), 201
 
     @bp.get("/<claim_id>/events")
     def events(claim_id: str):

@@ -1,0 +1,43 @@
+name: sdd-falsify
+
+# Full SDD-pipeline self-check. Running on every push is stricter than the
+# PRE-002/SDD rule's 20-commit maximum interval; the daily schedule covers
+# periods with no pushes. Governance must be trusted before business merges.
+on:
+  pull_request:
+    paths:
+      - ".dsh_rules"
+      - "scripts/**"
+      - ".githooks/**"
+      - "tests/**"
+      - "docs/sdd/**"
+      - "ARCHITECTURE.json"
+      - "ARCHITECTURE.md"
+      - ".github/workflows/sdd-falsify.yml"
+  push:
+    branches: [dev, master, main]
+  schedule:
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdd-pipeline-falsify:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run SDD falsify self-check
+        run: python scripts/sdd_falsify.py --report reports/sdd-falsify-latest.md --json reports/sdd-falsify-latest.json
+      - name: Upload credibility report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdd-falsify-report
+          path: |
+            reports/sdd-falsify-latest.md
+            reports/sdd-falsify-latest.json

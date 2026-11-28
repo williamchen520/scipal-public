@@ -1,0 +1,197 @@
+"""PostgreSQL persistence for independent arbitration (Phase B)."""
+from __future__ import annotations
+
+import json
+import uuid
+from typing import Any
+
+from services.arbitration.contracts import (
+    ArbitrationCase,
+    ArbitrationPolicy,
+    ArbitrationSubject,
+    EvidencePosition,
+)
+from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
+from services.evidence.ref import EvidenceRef
+
+
+def _ref_to_json(ref: EvidenceRef) -> dict[str, Any]:
+    return ref.to_tree()
+
+
+def _ref_from_json(data: dict[str, Any]) -> EvidenceRef:
+    return EvidenceRef(
+        source_kind=str(data.get("source_kind") or "literature"),
+        document_id=str(data.get("document_id") or ""),
+        node_id=str(data.get("node_id") or ""),
+        quote=str(data.get("quote") or ""),
+        anchor=dict(data.get("anchor") or {}),
+        section_path=tuple(str(item) for item in (data.get("section_path") or [])),
+        source_marker=dict(data.get("source_marker") or {}),
+        relation=str(data.get("relation") or ""),
+        strength=float(data["strength"]) if data.get("strength") is not None else None,
+        tree_hash=str(data.get("tree_hash") or ""),
+    )
+
+
+class PostgresArbitrationStore:
+    """Minimal store; state transitions remain in the engine."""
+
+    def create_case(self, case: ArbitrationCase) -> ArbitrationCase:
+        case_id = case.case_id or f"case_{uuid.uuid4().hex[:16]}"
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            pg.execute(
+                "INSERT INTO arbitration.cases "
+                "(case_id, subject_type, subject_id, workspace_id, policy_id, state, opened_by, created_at, updated_at) "
+                "VALUES (%s,%s,%s,%s,%s,'pending',%s,COALESCE(%s::timestamptz, now()),now()) "
+                "ON CONFLICT (case_id) DO NOTHING",
+                (
+                    case_id,
+                    case.subject.subject_type,
+                    case.subject.subject_id,
+                    case.subject.workspace_id,
+                    case.policy.policy_id,
+                    case.opened_by,
+                    case.opened_at or None,
+                ),
+            )
+        return self.get_case(case_id) or case
+
+    def add_position(self, case_id: str, position: EvidencePosition) -> None:
+        position_id = position.position_id or f"pos_{uuid.uuid4().hex[:16]}"
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            pg.execute(
+                "INSERT INTO arbitration.positions "
+                "(position_id, case_id, agent_id, agent_version, stance, evidence_refs, rationale, confidence) "
+                "VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s,%s) "
+                "ON CONFLICT (position_id) DO NOTHING",
+                (
+                    position_id,
+                    case_id,
+                    position.agent_id,
+                    position.agent_version,
+                    position.stance,
+                    json.dumps([_ref_to_json(ref) for ref in position.evidence_refs], ensure_ascii=False),
+                    position.rationale,
+                    position.confidence,
+                ),
+            )
+
+    def append_event(
+        self,
+        case_id: str,
+        action: str,
+        *,
+        actor: str = "",
+        payload: dict[str, Any] | None = None,
+        event_id: str = "",
+        legacy_source: str = "",
+        created_at: str = "",
+    ) -> str:
+        event_id = event_id or f"evt_{uuid.uuid4().hex[:16]}"
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            pg.execute(
+                "INSERT INTO arbitration.events "
+                "(event_id, case_id, action, actor, payload_json, legacy_source, created_at) "
+                "VALUES (%s,%s,%s,%s,%s::jsonb,%s,COALESCE(%s::timestamptz, now())) "
+                "ON CONFLICT (event_id) DO NOTHING",
+                (
+                    event_id,
+                    case_id,
+                    action,
+                    actor,
+                    json.dumps(payload or {}, ensure_ascii=False),
+                    legacy_source or None,
+                    created_at or None,
+                ),
+            )
+        return event_id
+
+    def update_state(self, case_id: str, state: str) -> None:
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            pg.execute(
+                "UPDATE arbitration.cases SET state=%s, updated_at=now() WHERE case_id=%s",
+                (state, case_id),
+            )
+
+    def state(self, case_id: str) -> str | None:
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            row = pg.execute(
+                "SELECT state FROM arbitration.cases WHERE case_id=%s",
+                (case_id,),
+            ).fetchone()
+        return str(row["state"]) if row else None
+
+    def get_case(self, case_id: str) -> ArbitrationCase | None:
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            row = pg.execute(
+                "SELECT case_id, subject_type, subject_id, workspace_id, policy_id, state, opened_by, created_at "
+                "FROM arbitration.cases WHERE case_id=%s",
+                (case_id,),
+            ).fetchone()
+            if not row:
+                return None
+            positions = pg.execute(
+                "SELECT position_id, agent_id, agent_version, stance, evidence_refs, rationale, confidence "
+                "FROM arbitration.positions WHERE case_id=%s ORDER BY created_at, position_id",
+                (case_id,),
+            ).fetchall()
+        parsed = tuple(
+            EvidencePosition(
+                position_id=str(item["position_id"]),
+                agent_id=str(item["agent_id"]),
+                agent_version=str(item["agent_version"] or ""),
+                stance=str(item["stance"]),
+                evidence_refs=tuple(_ref_from_json(ref) for ref in (item["evidence_refs"] or [])),
+                rationale=str(item["rationale"] or ""),
+                confidence=float(item["confidence"]) if item["confidence"] is not None else None,
+            )
+            for item in positions
+        )
+        return ArbitrationCase(
+            case_id=str(row["case_id"]),
+            subject=ArbitrationSubject(
+                subject_type=str(row["subject_type"]),
+                subject_id=str(row["subject_id"]),
+                workspace_id=str(row["workspace_id"] or ""),
+            ),
+            policy=ArbitrationPolicy(policy_id=str(row["policy_id"] or "default")),
+            positions=parsed,
+            opened_by=str(row["opened_by"] or ""),
+            opened_at=str(row["created_at"]),
+        )
+
+    def list_cases(self, subject_type: str = "", subject_id: str = "") -> list[ArbitrationCase]:
+        clauses = []
+        params: list[Any] = []
+        if subject_type:
+            clauses.append("subject_type=%s")
+            params.append(subject_type)
+        if subject_id:
+            clauses.append("subject_id=%s")
+            params.append(subject_id)
+        where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            rows = pg.execute(
+                "SELECT case_id FROM arbitration.cases" + where + " ORDER BY created_at DESC",
+                tuple(params),
+            ).fetchall()
+        return [case for row in rows if (case := self.get_case(str(row["case_id"])))]
+
+    def events(self, case_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            rows = pg.execute(
+                "SELECT event_id, action, actor, payload_json, legacy_source, created_at "
+                "FROM arbitration.events WHERE case_id=%s ORDER BY created_at, event_id",
+                (case_id,),
+            ).fetchall()
+        return [dict(row) for row in rows]

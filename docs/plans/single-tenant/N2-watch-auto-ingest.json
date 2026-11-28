@@ -1,0 +1,68 @@
+{
+  "plan_id": "N2",
+  "title": "Watch Auto Ingest via ImportSession",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "N1"
+  ],
+  "objective": "Route watch full-text candidates through the same ImportSession pipeline, auto-stage only, and never auto-publish.",
+  "decisions": [
+    "N2-1 watch full-text candidates are the entry",
+    "N2-2 use ImportSession",
+    "N2-3 auto_stage=true",
+    "N2-4 auto_publish=false",
+    "N2-5 resulting review state is draft",
+    "N2-6 enable with SCIPAL_WATCH_IMPORT_SESSION=1",
+    "N2-7 legacy direct JATS import remains fallback"
+  ],
+  "tasks": [
+    {
+      "id": "N2.1",
+      "title": "Watch JATS staging bridge",
+      "file": "services/watch/import_session.py",
+      "status": "done"
+    },
+    {
+      "id": "N2.2",
+      "title": "Runner hook",
+      "file": "services/watch/runner.py",
+      "status": "done"
+    },
+    {
+      "id": "N2.3",
+      "title": "Tests",
+      "file": "tests/test_watch_import_session.py",
+      "status": "done"
+    }
+  ],
+  "flow": [
+    "watch run",
+    "selected candidate",
+    "Europe PMC JATS",
+    "ImportSession",
+    "paper build",
+    "review draft"
+  ],
+  "acceptance": [
+    "watch JATS goes through ImportSession",
+    "paper builds",
+    "review is draft",
+    "no published",
+    "legacy path still works",
+    "import_id traceable"
+  ],
+  "out_of_scope": [
+    "auto publish",
+    "watch UI changes",
+    "abstract-only ingestion",
+    "external PDF batch"
+  ],
+  "verification": {
+    "tests": "2 passed",
+    "import_id": "imp_2477d1d0d965474b",
+    "paper_id": "paper_import_6fb7a09b1bab",
+    "review": "draft",
+    "published": false
+  }
+}

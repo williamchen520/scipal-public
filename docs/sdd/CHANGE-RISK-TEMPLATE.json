@@ -1,0 +1,21 @@
+{
+  "change": "one-line description of the change",
+  "domains": [
+    "database"
+  ],
+  "operations": [
+    "drop_database"
+  ],
+  "blast_radius": "production-data",
+  "reversible": false,
+  "backup_verified": false,
+  "unknowns": [
+    "I am not sure whether this touches the production database"
+  ],
+  "not_checked": [
+    "backup restore has not been tested"
+  ],
+  "required_confirmations": [
+    "confirm deleting scipal_bench"
+  ]
+}

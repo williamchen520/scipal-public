@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SciPal · H5 仲裁工作台</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#131c31; --line:#1e3a5f; --text:#e2e8f0; --muted:#94a3b8; --gold:#f5c542; --blue:#38bdf8; --red:#f87171; --green:#4ade80; --orange:#fb923c; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Microsoft YaHei",sans-serif; }
+    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
+    h1 { margin:0; font-size:18px; color:var(--gold); }
+    a { color:var(--blue); text-decoration:none; }
+    main { max-width:1320px; margin:0 auto; padding:20px 18px 60px; }
+    .grid { display:grid; grid-template-columns:380px 1fr; gap:18px; align-items:start; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .stack { display:flex; flex-direction:column; gap:9px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    button { padding:8px 13px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
+    button.secondary { background:#1e3a5f; color:var(--text); }
+    button.danger { background:#7f1d1d; color:#fecaca; }
+    button.small { padding:5px 9px; font-size:12px; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    input, textarea { padding:8px 10px; border-radius:8px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); font:inherit; }
+    input[type=password] { width:200px; }
+    textarea { width:100%; min-height:64px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
+    .pill.pending { background:#713f12; color:#fde68a; }
+    .pill.reviewing { background:#1e3a5f; color:#bae6fd; }
+    .pill.disputed, .pill.overdue { background:#7f1d1d; color:#fecaca; }
+    .pill.accepted_main, .pill.accepted_side { background:#14532d; color:#86efac; }
+    .pill.rejected_rerun { background:#78350f; color:#fdba74; }
+    .pill.none { background:#334155; color:#cbd5e1; }
+    .pill.working { background:#78350f; color:#fde68a; }
+    .pill.formal { background:#14532d; color:#86efac; }
+    .item { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
+    .item:hover, .item.active { border-color:var(--gold); }
+    .item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+    .claim-text { font-size:16px; line-height:1.65; background:#0f1a2e; border-left:3px solid var(--gold); padding:10px 12px; border-radius:6px; }
+    .status { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; font-size:13px; }
+    .status.ok { border-color:var(--green); } .status.bad { border-color:var(--red); }
+    .evidence-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .evidence-col { border:1px solid var(--line); border-radius:10px; padding:10px; background:#0f1a2e; }
+    .evidence-col h4 { margin:0 0 8px; font-size:13px; }
+    .quote { border-left:2px solid #334155; padding:7px 9px; margin:7px 0; background:#0b1020; border-radius:4px; font-size:13px; line-height:1.55; }
+    .quote.support { border-color:var(--green); } .quote.oppose { border-color:var(--red); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; }
+    .hidden { display:none !important; }
+    .filters button.active { outline:2px solid var(--gold); }
+    .digest { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0 10px; }
+    .digest button { text-align:left; background:#0f1a2e; color:var(--text); border:1px solid var(--line); padding:8px 10px; }
+    .digest button strong { display:block; font-size:20px; color:var(--gold); }
+    .digest button.overdue strong { color:var(--red); }
+    @media (max-width:700px) { .digest { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .template-row { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+    @media (max-width:1000px) { .grid, .evidence-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="row"><h1>SciPal · H5 仲裁工作台</h1><span class="pill" id="state-pill">加载中</span></div>
+  <div class="row">
+    <input id="human-token" type="password" placeholder="Human action token" autocomplete="off">
+    <a href="/">首页</a><a href="/claims.html">Claims</a><a href="/artifacts.html">Artifacts</a><a href="/watch.html">文献监控</a>
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <section class="panel">
+      <h2>仲裁票据</h2>
+      <p class="muted">先看两边证据，再做裁决。pending/reviewing 超过 24h 标红。</p>
+      <div class="digest" id="digest"></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <span class="muted">今日待办摘要</span>
+        <button class="secondary small" onclick="exportDigest()">导出摘要</button>
+      </div>
+      <div class="row filters" id="filters" style="margin-bottom:10px">
+        <button class="secondary small active" data-filter="all">全部</button>
+        <button class="secondary small" data-filter="pending">待处理</button>
+        <button class="secondary small" data-filter="reviewing">复核中</button>
+        <button class="secondary small" data-filter="disputed">争议</button>
+        <button class="secondary small" data-filter="accepted">已裁决</button>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <input id="claim-input" placeholder="claim_id">
+        <button class="secondary" onclick="openClaim()">打开 claim</button>
+      </div>
+      <div class="stack" id="tickets"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="panel">
+      <div id="empty" class="muted">选择一张 ticket，或输入 claim_id 打开。</div>
+      <div id="detail" class="hidden">
+        <div class="row" style="justify-content:space-between">
+          <div><h2 id="claim-id"></h2><div class="muted" id="claim-meta"></div></div>
+          <div class="row"><span class="pill" id="scope-badge"></span><span class="pill" id="ticket-state"></span></div>
+        </div>
+        <div class="claim-text" id="claim-text" style="margin-top:10px"></div>
+        <div class="row" style="margin-top:8px">
+          <span class="pill" id="age-badge">age</span>
+          <span class="muted" id="evidence-summary"></span>
+        </div>
+
+        <h3>证据对照</h3>
+        <div class="evidence-grid">
+          <div class="evidence-col"><h4 style="color:var(--green)">支持 / supports</h4><div id="supports"></div></div>
+          <div class="evidence-col"><h4 style="color:var(--red)">反对 / opposes</h4><div id="opposes"></div></div>
+        </div>
+
+        <h3>裁决动作</h3>
+        <div class="template-row" id="templates"></div>
+        <div class="row">
+          <button class="secondary" onclick="act('reviewing')">开始复核</button>
+          <button onclick="act('accept_main')">接受主结论</button>
+          <button class="secondary" onclick="act('accept_side')">接受侧结论</button>
+          <button class="danger" onclick="act('reject_rerun')">打回重跑</button>
+          <button class="danger" onclick="act('disputed')">标记争议</button>
+        </div>
+        <textarea id="reason" placeholder="裁决理由（会写入 audit event）" style="margin-top:10px"></textarea>
+        <div class="status" id="action-status" style="margin-top:10px">未执行动作</div>
+
+        <h3>Ticket 事件</h3>
+        <table><thead><tr><th>时间</th><th>动作</th><th>actor</th><th>note</th></tr></thead><tbody id="events"></tbody></table>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let allTickets = [];
+let current = null;
+let filter = "all";
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function token() {
+  return ($("human-token").value || sessionStorage.getItem("scipal-human-token") || "").trim();
+}
+$("human-token").addEventListener("change", () => sessionStorage.setItem("scipal-human-token", token()));
+
+async function api(path, options = {}) {
+  const headers = Object.assign({}, options.headers || {});
+  if (options.body) headers["Content-Type"] = "application/json";
+  if (options.method && options.method !== "GET") headers["X-SCIPAL-Human-Action"] = token();
+  const res = await fetch(path, Object.assign({}, options, {headers}));
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+
+function ageText(hours) {
+  if (hours === null || hours === undefined) return "age unknown";
+  if (hours < 24) return `${hours.toFixed(1)} h`;
+  return `${(hours / 24).toFixed(1)} d`;
+}
+
+function statePill(state, overdue) {
+  return `<span class="pill ${overdue ? "overdue" : state}">${overdue ? "OVERDUE" : state}</span>`;
+}
+
+function renderTickets() {
+  const counts = {
+    pending: allTickets.filter((t) => t.state === "pending").length,
+    reviewing: allTickets.filter((t) => t.state === "reviewing").length,
+    overdue: allTickets.filter((t) => t.overdue).length,
+    disputed: allTickets.filter((t) => t.state === "disputed").length,
+  };
+  $("digest").innerHTML = `
+    <button data-digest="pending"><strong>${counts.pending}</strong><span class="muted">pending</span></button>
+    <button data-digest="reviewing"><strong>${counts.reviewing}</strong><span class="muted">reviewing</span></button>
+    <button data-digest="overdue" class="${counts.overdue ? "overdue" : ""}"><strong>${counts.overdue}</strong><span class="muted">overdue</span></button>
+    <button data-digest="disputed"><strong>${counts.disputed}</strong><span class="muted">disputed</span></button>`;
+  document.querySelectorAll("[data-digest]").forEach((el) => el.addEventListener("click", () => {
+    filter = el.dataset.digest;
+    document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("active", b.dataset.filter === filter));
+    renderTickets();
+  }));
+  const rows = allTickets.filter((t) => {
+    if (filter === "all") return true;
+    if (filter === "overdue") return !!t.overdue;
+    if (filter === "accepted") return t.state.startsWith("accepted");
+    return t.state === filter;
+  }).sort((a, b) => Number(b.overdue) - Number(a.overdue) || (b.age_hours || 0) - (a.age_hours || 0));
+  $("tickets").innerHTML = rows.length ? rows.map((t) => `
+    <div class="item" data-claim="${esc(t.claim_id)}" onclick="loadTicket('${esc(t.claim_id)}')">
+      <div><strong>${esc(t.claim_id)}</strong></div>
+      <div class="meta">${statePill(t.state, t.overdue)} · ${ageText(t.age_hours)}</div>
+    </div>`).join("") : '<p class="muted">该过滤条件下没有 ticket。</p>';
+  $("state-pill").textContent = `${rows.length}/${allTickets.length} tickets`;
+}
+
+function evidenceBlock(items, cls) {
+  if (!items.length) return '<p class="muted">暂无证据</p>';
+  return items.map((item) => `
+    <div class="quote ${cls}">
+      <div>${esc(item.quote || "（无引用）")}</div>
+      <div class="muted" style="margin-top:4px">${esc(item.paper_id || "")} · ${esc(item.relation || "")}${item.rationale ? " · " + esc(item.rationale) : ""}</div>
+    </div>`).join("");
+}
+
+function exportDigest() {
+  const now = new Date().toISOString();
+  const pending = allTickets.filter((t) => t.state === "pending");
+  const reviewing = allTickets.filter((t) => t.state === "reviewing");
+  const disputed = allTickets.filter((t) => t.state === "disputed");
+  const overdue = allTickets.filter((t) => t.overdue);
+  const lines = [
+    "# SciPal H5 Daily Digest",
+    "",
+    `generated_at: ${now}`,
+    `total: ${allTickets.length}`,
+    `pending: ${pending.length}`,
+    `reviewing: ${reviewing.length}`,
+    `disputed: ${disputed.length}`,
+    `overdue: ${overdue.length}`,
+    "",
+    "## Overdue",
+    "",
+    ...(overdue.length ? overdue.map((t) => `- ${t.claim_id} · ${ageText(t.age_hours)}`) : ["- none"]),
+    "",
+    "## Pending",
+    "",
+    ...(pending.length ? pending.map((t) => `- ${t.claim_id} · ${ageText(t.age_hours)}`) : ["- none"]),
+    "",
+  ];
+  const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "scipal-h5-digest.md";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function loadTickets() {
+  try {
+    const data = await api("/api/arbitration/tickets");
+    allTickets = data.tickets || [];
+    renderTickets();
+  } catch (e) {
+    $("tickets").innerHTML = `<p class="status bad">${esc(e.message)}</p>`;
+  }
+}
+
+function openClaim() {
+  const id = $("claim-input").value.trim();
+  if (id) loadTicket(id);
+}
+
+async function loadTicket(claimId) {
+  try {
+    const d = await api("/api/arbitration/tickets/" + encodeURIComponent(claimId));
+    current = d;
+    $("empty").classList.add("hidden");
+    $("detail").classList.remove("hidden");
+    $("claim-id").textContent = d.claim_id;
+    $("claim-meta").textContent = `status=${d.status} · scope=${d.scope}`;
+    $("scope-badge").textContent = d.scope || "working";
+    $("scope-badge").className = `pill ${d.scope || "working"}`;
+    $("ticket-state").textContent = d.ticket.state;
+    $("ticket-state").className = `pill ${d.ticket.state}`;
+    $("claim-text").textContent = d.claim_text || "";
+    $("age-badge").textContent = d.overdue ? `OVERDUE · ${ageText(d.age_hours)}` : `年龄 ${ageText(d.age_hours)}`;
+    $("age-badge").className = `pill ${d.overdue ? "overdue" : "none"}`;
+    const ev = d.evidence || {};
+    $("evidence-summary").textContent = `supports=${ev.supports || 0} · opposes=${ev.opposes || 0} · neutral=${ev.neutral || 0} · total=${ev.total || 0}`;
+    const items = ev.items || [];
+    $("supports").innerHTML = evidenceBlock(items.filter((x) => x.relation === "supports"), "support");
+    $("opposes").innerHTML = evidenceBlock(items.filter((x) => x.relation === "opposes"), "oppose");
+    renderTemplates();
+    $("events").innerHTML = (d.ticket.events || []).map((e) => `<tr><td>${esc(e.created_at)}</td><td>${esc(e.action)}</td><td>${esc(e.actor)}</td><td>${esc(e.note || "")}</td></tr>`).join("");
+    $("action-status").textContent = "未执行动作";
+    $("action-status").className = "status";
+  } catch (e) {
+    $("detail").classList.add("hidden");
+    $("empty").classList.remove("hidden");
+    $("empty").textContent = e.message;
+  }
+}
+
+const templates = {
+  "补充证据": "当前支持/反对证据不足，需要补充检索后再裁决。",
+  "主结论成立": "支持证据在数量和质量上占优，接受主结论；反对证据作为限定条件保留。",
+  "侧结论成立": "反对证据更强，接受侧结论；原主结论降级为待验证假设。",
+  "打回重跑": "证据冲突未解决，打回重跑检索与证据抽取。",
+  "争议": "现有证据无法裁决，标记争议并等待第三方复核。",
+};
+
+function renderTemplates() {
+  $("templates").innerHTML = Object.keys(templates).map((name) =>
+    `<button class="secondary small" onclick="useTemplate('${name}')">${name}</button>`
+  ).join("");
+}
+
+function useTemplate(name) {
+  $("reason").value = templates[name] || "";
+  $("reason").focus();
+}
+
+async function act(action) {
+  if (!current) return;
+  const reason = $("reason").value.trim();
+  $("action-status").textContent = "提交中…";
+  try {
+    await api("/api/arbitration/tickets/" + encodeURIComponent(current.claim_id) + "/action", {
+      method: "POST", body: JSON.stringify({action, reason, actor: "human"})
+    });
+    $("action-status").textContent = `已执行：${action}`;
+    $("action-status").className = "status ok";
+    $("reason").value = "";
+    await loadTicket(current.claim_id);
+    await loadTickets();
+  } catch (e) {
+    $("action-status").textContent = e.message;
+    $("action-status").className = "status bad";
+  }
+}
+
+$("filters").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-filter]");
+  if (!button) return;
+  filter = button.dataset.filter;
+  document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("active", b === button));
+  renderTickets();
+});
+
+loadTickets();
+</script>
+</body>
+</html>

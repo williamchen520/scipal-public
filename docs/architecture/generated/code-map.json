@@ -1,0 +1,260 @@
+{
+  "_generated": {
+    "do_not_edit": true,
+    "generated_by": "scripts/export_code_map.py",
+    "source": "ARCHITECTURE.json",
+    "source_sha256": "0a8d3d516e6a9d0bacb7aff8aaccb1e1f51eaaf010898afd69de6bbc9640d7e6"
+  },
+  "api": {
+    "blueprints": 31,
+    "endpoints": 353,
+    "groups": [
+      {
+        "name": "core/system",
+        "prefix": "/api",
+        "representative_routes": 4,
+        "sample_routes": [
+          "/api/health",
+          "/api/retrieve",
+          "/api/graph/stats"
+        ]
+      },
+      {
+        "name": "papers",
+        "prefix": "/api/papers",
+        "representative_routes": 7,
+        "sample_routes": [
+          "/api/papers",
+          "/api/papers/<id>",
+          "/api/papers/<id>/graph"
+        ]
+      },
+      {
+        "name": "search",
+        "prefix": "/api/search",
+        "representative_routes": 5,
+        "sample_routes": [
+          "/api/search/hybrid",
+          "/api/search/federated",
+          "/api/search/online"
+        ]
+      },
+      {
+        "name": "ingest-tracking",
+        "prefix": "/api/ingest-tracking",
+        "representative_routes": 6,
+        "sample_routes": [
+          "/api/ingest-tracking/batches",
+          "/api/ingest-tracking/batches/<batch_id>",
+          "/api/ingest-tracking/batches/<batch_id>/items"
+        ]
+      },
+      {
+        "name": "evidence/qa",
+        "prefix": "/api/evidence,/api/qa",
+        "representative_routes": 5,
+        "sample_routes": [
+          "/api/evidence/search",
+          "/api/evidence/context",
+          "/api/qa/ask"
+        ]
+      },
+      {
+        "name": "review",
+        "prefix": "/api/reviews,/api/review-projects",
+        "representative_routes": 7,
+        "sample_routes": [
+          "/api/reviews",
+          "/api/reviews/<id>",
+          "/api/review-projects"
+        ]
+      },
+      {
+        "name": "projects/experiments",
+        "prefix": "/api/projects,/api/experiments",
+        "representative_routes": 6,
+        "sample_routes": [
+          "/api/projects",
+          "/api/projects/<id>",
+          "/api/projects/<id>/experiments"
+        ]
+      },
+      {
+        "name": "claims",
+        "prefix": "/api/claims",
+        "representative_routes": 7,
+        "sample_routes": [
+          "/api/claims",
+          "/api/claims/<id>",
+          "/api/claims/<id>/events"
+        ]
+      },
+      {
+        "name": "watch",
+        "prefix": "/api/watch",
+        "representative_routes": 3,
+        "sample_routes": [
+          "/api/watch/profiles",
+          "/api/watch/profiles/<id>/latest",
+          "/api/watch/profiles/<id>/runs"
+        ]
+      },
+      {
+        "name": "tenancy",
+        "prefix": "/api/auth,/api/workspaces",
+        "representative_routes": 3,
+        "sample_routes": [
+          "/api/auth/me",
+          "/api/workspaces",
+          "/api/workspaces/<id>/members"
+        ]
+      },
+      {
+        "name": "tasks/ingest/guard",
+        "prefix": "/api/tasks,/api/ingest,/api/guard",
+        "representative_routes": 4,
+        "sample_routes": [
+          "/api/tasks",
+          "/api/ingest/<task_id>",
+          "/api/guard/check"
+        ]
+      },
+      {
+        "name": "agent_tasks",
+        "prefix": "/api/agent-tasks",
+        "representative_routes": 4,
+        "sample_routes": [
+          "/api/agent-tasks",
+          "/api/agent-tasks/<task_id>",
+          "/api/agent-tasks/<task_id>/cancel"
+        ]
+      },
+      {
+        "name": "hypotheses",
+        "prefix": "/api/hypotheses",
+        "representative_routes": 6,
+        "sample_routes": [
+          "/api/hypotheses",
+          "/api/hypotheses/<hypothesis_id>",
+          "/api/hypotheses/<hypothesis_id>/actions"
+        ]
+      },
+      {
+        "name": "artifacts",
+        "prefix": "/api/artifacts",
+        "representative_routes": 17,
+        "sample_routes": [
+          "/api/artifacts",
+          "/api/artifacts/<artifact_id>",
+          "/api/artifacts/<artifact_id>/payload"
+        ]
+      },
+      {
+        "name": "arbitration",
+        "prefix": "/api/arbitration",
+        "representative_routes": 3,
+        "sample_routes": [
+          "/api/arbitration/tickets",
+          "/api/arbitration/tickets/<claim_id>",
+          "/api/arbitration/tickets/<claim_id>/action"
+        ]
+      },
+      {
+        "name": "webhooks",
+        "prefix": "",
+        "representative_routes": 1,
+        "sample_routes": [
+          "/api/webhooks/h5-digest"
+        ]
+      },
+      {
+        "name": "proposal_review",
+        "prefix": "",
+        "representative_routes": 4,
+        "sample_routes": [
+          "/api/claim-proposals/drafts",
+          "/api/claim-proposals/drafts/<draft_id>/submit",
+          "/api/claim-proposals/batch-review"
+        ]
+      }
+    ],
+    "routes": 231
+  },
+  "layer_edges": [
+    [
+      "client",
+      "api"
+    ],
+    [
+      "api",
+      "services"
+    ],
+    [
+      "services",
+      "build"
+    ],
+    [
+      "build",
+      "storage"
+    ]
+  ],
+  "layers": [
+    {
+      "components": [
+        "browser",
+        "DSH/MCP"
+      ],
+      "name": "client"
+    },
+    {
+      "components": [
+        "Flask blueprints",
+        "session/tenancy",
+        "task API"
+      ],
+      "name": "api"
+    },
+    {
+      "components": [
+        "search",
+        "evidence",
+        "review",
+        "claims",
+        "watch",
+        "projects",
+        "experiments",
+        "ingest",
+        "guard"
+      ],
+      "name": "services"
+    },
+    {
+      "components": [
+        "parsers",
+        "JATS import",
+        "structure rebuild",
+        "embedding backfill"
+      ],
+      "name": "build"
+    },
+    {
+      "components": [
+        "PostgreSQL + pgvector",
+        "documents filesystem",
+        "archived SQLite/Chroma"
+      ],
+      "name": "storage"
+    }
+  ],
+  "node_count": 29,
+  "project": "SciPal",
+  "retrieval_pipeline": [
+    "query normalization + entity extraction",
+    "pgvector paragraph recall",
+    "PostgreSQL FTS/BM25 paragraph recall",
+    "RRF fusion",
+    "cross-encoder rerank",
+    "section/context expansion",
+    "evidence envelope with page/bbox"
+  ]
+}

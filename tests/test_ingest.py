@@ -31,7 +31,7 @@ def wait_for(service: IngestService, task_id: str, timeout: float = 10.0) -> dic
 
 class IngestServiceTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.db = self.root / "research.db"

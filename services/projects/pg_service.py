@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import json
 import uuid
 from typing import Any, Dict, List, Optional
 
@@ -196,8 +197,65 @@ def add_member(
             "ON CONFLICT (project_id, user_id) DO UPDATE SET role = EXCLUDED.role",
             (project_id, target_user_id, role),
         )
+        pg.execute(
+            "SELECT setval(pg_get_serial_sequence('tenancy_audit', 'id'), "
+            "COALESCE((SELECT max(id) FROM tenancy_audit), 0) + 1, false)"
+        )
+        pg.execute(
+            "INSERT INTO tenancy_audit (workspace_id, actor_user_id, action, target, detail) "
+            "VALUES (%s, %s, 'project.member.upsert', %s, %s)",
+            (workspace_id, actor_user_id, project_id, json.dumps({"user_id": target_user_id, "role": role})),
+        )
         pg.commit()
         return {"project_id": project_id, "user_id": target_user_id, "role": role}
+    finally:
+        pg.close()
+
+
+def remove_member(
+    project_id: str,
+    workspace_id: str,
+    actor_user_id: str,
+    target_user_id: str,
+) -> Optional[Dict[str, Any]]:
+    pg = _pg()
+    try:
+        project = pg.execute(
+            "SELECT 1 FROM projects WHERE project_id = %s AND workspace_id = %s",
+            (project_id, workspace_id),
+        ).fetchone()
+        if not project:
+            return None
+        if _project_role(pg, project_id, actor_user_id) != "owner":
+            return None
+        target = pg.execute(
+            "SELECT role FROM project_members WHERE project_id = %s AND user_id = %s",
+            (project_id, target_user_id),
+        ).fetchone()
+        if not target:
+            raise ValueError("target user is not a project member")
+        if target["role"] == "owner":
+            owners = pg.execute(
+                "SELECT count(*) AS n FROM project_members WHERE project_id = %s AND role = 'owner'",
+                (project_id,),
+            ).fetchone()["n"]
+            if owners <= 1:
+                raise ValueError("cannot remove the last owner")
+        pg.execute(
+            "DELETE FROM project_members WHERE project_id = %s AND user_id = %s",
+            (project_id, target_user_id),
+        )
+        pg.execute(
+            "SELECT setval(pg_get_serial_sequence('tenancy_audit', 'id'), "
+            "COALESCE((SELECT max(id) FROM tenancy_audit), 0) + 1, false)"
+        )
+        pg.execute(
+            "INSERT INTO tenancy_audit (workspace_id, actor_user_id, action, target, detail) "
+            "VALUES (%s, %s, 'project.member.remove', %s, %s)",
+            (workspace_id, actor_user_id, project_id, json.dumps({"user_id": target_user_id})),
+        )
+        pg.commit()
+        return {"project_id": project_id, "user_id": target_user_id, "removed": True}
     finally:
         pg.close()
 

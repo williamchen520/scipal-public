@@ -1,0 +1,4290 @@
+{
+  "_generated": {
+    "do_not_edit": true,
+    "generated_by": "scripts/export_code_graph.py",
+    "source": "routes/services/code_rag/build_db",
+    "source_sha256": "baf9ed53e6174645eaa1300f231f8e54f70383ca9fae5ce60d202f2097e6d010"
+  },
+  "cycles": [
+    [
+      "services.claims.pg_write",
+      "services.claims.service"
+    ],
+    [
+      "services.search.hybrid_search",
+      "services.search.pg_paragraph_retriever",
+      "services.search.reranker"
+    ],
+    [
+      "services.search.agentic_search",
+      "services.search.unified_retriever"
+    ],
+    [
+      "services.imports.paper_lane",
+      "services.pipeline.builtin",
+      "services.pipeline.registry"
+    ],
+    [
+      "services.review.pg_tasks",
+      "services.review.task_manager"
+    ]
+  ],
+  "edges": [
+    {
+      "from": "build_db.backfill_grobid_mentions",
+      "to": "build_db.parsers.grobid_parser"
+    },
+    {
+      "from": "build_db.backfill_grobid_mentions",
+      "to": "build_db.parsers.pipeline"
+    },
+    {
+      "from": "build_db.backfill_grobid_mentions",
+      "to": "build_db.rebuild_sentence_links"
+    },
+    {
+      "from": "build_db.backfill_jats_figure_links",
+      "to": "build_db.mention_patterns"
+    },
+    {
+      "from": "build_db.backfill_metadata",
+      "to": "services.search.metadata_sources"
+    },
+    {
+      "from": "build_db.build_chunks",
+      "to": "services.search.chunker"
+    },
+    {
+      "from": "build_db.build_claims",
+      "to": "build_db.claims_schema"
+    },
+    {
+      "from": "build_db.build_database",
+      "to": "build_db.doi"
+    },
+    {
+      "from": "build_db.build_database",
+      "to": "build_db.parsers.grobid_parser"
+    },
+    {
+      "from": "build_db.build_database_pg",
+      "to": "build_db.parse_service"
+    },
+    {
+      "from": "build_db.build_database_pg",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "build_db.build_domain_profiles",
+      "to": "services.search.domain_taxonomy"
+    },
+    {
+      "from": "build_db.build_embeddings",
+      "to": "build_db.build_embeddings_pg"
+    },
+    {
+      "from": "build_db.build_embeddings_pg",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "build_db.build_embeddings_pg",
+      "to": "services.ingest_quality.paragraph_filter"
+    },
+    {
+      "from": "build_db.build_external_edges",
+      "to": "services.search.metadata_sources"
+    },
+    {
+      "from": "build_db.build_figure_links",
+      "to": "services.search.reference_filter"
+    },
+    {
+      "from": "build_db.build_fts_pg",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "build_db.build_llm_summaries",
+      "to": "services.search.summary_llm"
+    },
+    {
+      "from": "build_db.build_paper",
+      "to": "build_db.db_writer"
+    },
+    {
+      "from": "build_db.build_paper",
+      "to": "build_db.parsers.parser_orchestrator"
+    },
+    {
+      "from": "build_db.build_sections_tree",
+      "to": "build_db.structure_v3"
+    },
+    {
+      "from": "build_db.build_sections_tree",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "build_db.build_sections_tree",
+      "to": "services.papers.pg_writes"
+    },
+    {
+      "from": "build_db.build_sentences",
+      "to": "services.papers.pg_writes"
+    },
+    {
+      "from": "build_db.build_sentences_pg",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "build_db.build_unified_index_pg",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "build_db.build_xml_db_pg",
+      "to": "build_db.import_jats_pg"
+    },
+    {
+      "from": "build_db.build_xml_db_pg",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "build_db.check_retractions",
+      "to": "build_db.trust_schema"
+    },
+    {
+      "from": "build_db.check_retractions",
+      "to": "services.trust.retraction"
+    },
+    {
+      "from": "build_db.citation_intent_schema",
+      "to": "services.search.citation_intent"
+    },
+    {
+      "from": "build_db.db_writer",
+      "to": "services.papers.library_identity"
+    },
+    {
+      "from": "build_db.db_writer",
+      "to": "services.papers.pg_links"
+    },
+    {
+      "from": "build_db.db_writer",
+      "to": "services.papers.pg_writes"
+    },
+    {
+      "from": "build_db.db_writer",
+      "to": "services.papers.preflight"
+    },
+    {
+      "from": "build_db.fix_figure_numbers",
+      "to": "build_db.mention_patterns"
+    },
+    {
+      "from": "build_db.fix_missing_dois",
+      "to": "build_db.doi"
+    },
+    {
+      "from": "build_db.import_jats",
+      "to": "build_db.import_jats_pg"
+    },
+    {
+      "from": "build_db.import_jats",
+      "to": "build_db.jats_parser"
+    },
+    {
+      "from": "build_db.import_jats",
+      "to": "build_db.mention_patterns"
+    },
+    {
+      "from": "build_db.import_jats",
+      "to": "build_db.sentence_geometry"
+    },
+    {
+      "from": "build_db.import_jats",
+      "to": "build_db.structure_v3"
+    },
+    {
+      "from": "build_db.import_jats",
+      "to": "services.papers.pg_writes"
+    },
+    {
+      "from": "build_db.import_jats",
+      "to": "services.papers.preflight"
+    },
+    {
+      "from": "build_db.import_jats_copy",
+      "to": "build_db.jats_parser"
+    },
+    {
+      "from": "build_db.import_jats_copy",
+      "to": "build_db.sentence_geometry"
+    },
+    {
+      "from": "build_db.import_jats_pg",
+      "to": "build_db.jats_parser"
+    },
+    {
+      "from": "build_db.import_jats_pg",
+      "to": "build_db.sentence_geometry"
+    },
+    {
+      "from": "build_db.import_jats_pg",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "build_db.import_jats_pg",
+      "to": "services.papers.library_identity"
+    },
+    {
+      "from": "build_db.import_jats_pg",
+      "to": "services.papers.pg_writes"
+    },
+    {
+      "from": "build_db.jats_parser",
+      "to": "build_db.doi"
+    },
+    {
+      "from": "build_db.parse_service",
+      "to": "build_db.db_writer"
+    },
+    {
+      "from": "build_db.parse_service",
+      "to": "build_db.parsers.parser_orchestrator"
+    },
+    {
+      "from": "build_db.parse_service",
+      "to": "build_db.parsers.pipeline"
+    },
+    {
+      "from": "build_db.parsers.grobid_parser",
+      "to": "build_db.doi"
+    },
+    {
+      "from": "build_db.parsers.mineru_parser",
+      "to": "build_db.parsers.base_parser"
+    },
+    {
+      "from": "build_db.parsers.parser_orchestrator",
+      "to": "build_db.parsers.pipeline"
+    },
+    {
+      "from": "build_db.parsers.pdfplumber_parser",
+      "to": "build_db.parsers.base_parser"
+    },
+    {
+      "from": "build_db.parsers.pipeline",
+      "to": "build_db.parsers.docling_parser"
+    },
+    {
+      "from": "build_db.parsers.pipeline",
+      "to": "build_db.parsers.grobid_parser"
+    },
+    {
+      "from": "build_db.parsers.pipeline",
+      "to": "build_db.parsers.journal_optimizer"
+    },
+    {
+      "from": "build_db.parsers.pipeline",
+      "to": "build_db.parsers.mineru_parser"
+    },
+    {
+      "from": "build_db.parsers.pipeline",
+      "to": "build_db.parsers.pdf_metadata"
+    },
+    {
+      "from": "build_db.pg_v2_import_xml",
+      "to": "build_db.jats_parser"
+    },
+    {
+      "from": "build_db.pg_v2_import_xml",
+      "to": "build_db.sentence_geometry"
+    },
+    {
+      "from": "build_db.rebuild_sentence_links",
+      "to": "build_db.mention_patterns"
+    },
+    {
+      "from": "build_db.rebuild_sentence_links",
+      "to": "services.search.citation_intent"
+    },
+    {
+      "from": "build_db.resolve_ref_dois",
+      "to": "build_db.build_database"
+    },
+    {
+      "from": "build_db.seed_test_data",
+      "to": "build_db.db_writer"
+    },
+    {
+      "from": "build_db.test_intext_citations",
+      "to": "build_db.parsers.grobid_parser"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.authz"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.bm25"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.context"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.executions"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.feedback"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.hybrid"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.query"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.repomap"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.rerank"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.search"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.service"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.source_link"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.trace"
+    },
+    {
+      "from": "code_rag.api",
+      "to": "code_rag.zoekt"
+    },
+    {
+      "from": "code_rag.eval_search",
+      "to": "code_rag.search"
+    },
+    {
+      "from": "code_rag.hybrid",
+      "to": "code_rag.bm25"
+    },
+    {
+      "from": "code_rag.hybrid",
+      "to": "code_rag.search"
+    },
+    {
+      "from": "code_rag.ingest",
+      "to": "code_rag.environments"
+    },
+    {
+      "from": "code_rag.ingest",
+      "to": "code_rag.parsers"
+    },
+    {
+      "from": "code_rag.ingest",
+      "to": "code_rag.source_meta"
+    },
+    {
+      "from": "code_rag.ingest",
+      "to": "code_rag.symbols"
+    },
+    {
+      "from": "code_rag.repomap",
+      "to": "code_rag.symbols"
+    },
+    {
+      "from": "code_rag.search",
+      "to": "code_rag.aliases"
+    },
+    {
+      "from": "code_rag.search",
+      "to": "code_rag.ranking"
+    },
+    {
+      "from": "code_rag.search",
+      "to": "code_rag.symbols"
+    },
+    {
+      "from": "routes.abstracts",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "routes.agent_tasks",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "routes.agent_tasks",
+      "to": "services.scheduler.hitl"
+    },
+    {
+      "from": "routes.agent_tasks",
+      "to": "services.scheduler.task_trace"
+    },
+    {
+      "from": "routes.arbitration",
+      "to": "services.arbitration.service"
+    },
+    {
+      "from": "routes.arbitration",
+      "to": "services.claims.pg_read"
+    },
+    {
+      "from": "routes.arbitration",
+      "to": "services.review.tickets"
+    },
+    {
+      "from": "routes.arbitration",
+      "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.artifacts.kb_bundle"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.artifacts.pdf"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.artifacts.publication"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.artifacts.release"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.artifacts.renditions"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.artifacts.store"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.projections.artifacts"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.audit_queue",
+      "to": "services.audit.queue"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.claims.disposition"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.claims.pg_read"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.claims.pg_search"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.claims.pg_write"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.claims.service"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.evidence.anchors"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.evidence.reanchor"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.projections.claim_evidence"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.projections.claims"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.code_libraries",
+      "to": "code_rag.answer"
+    },
+    {
+      "from": "routes.code_libraries",
+      "to": "code_rag.implement"
+    },
+    {
+      "from": "routes.code_libraries",
+      "to": "services.platform.libraries"
+    },
+    {
+      "from": "routes.code_libraries",
+      "to": "services.tenancy.service"
+    },
+    {
+      "from": "routes.code_libraries",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.core",
+      "to": "services.db.fallback_stats"
+    },
+    {
+      "from": "routes.core",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "routes.domain_packs",
+      "to": "services.domain_packs"
+    },
+    {
+      "from": "routes.evidence",
+      "to": "services.audit.queue"
+    },
+    {
+      "from": "routes.evidence",
+      "to": "services.audit.retrieval_audit"
+    },
+    {
+      "from": "routes.evidence",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "routes.evidence",
+      "to": "services.qa.verify"
+    },
+    {
+      "from": "routes.evidence",
+      "to": "services.search.context_expander"
+    },
+    {
+      "from": "routes.experiments",
+      "to": "services.experiments"
+    },
+    {
+      "from": "routes.experiments",
+      "to": "services.experiments.pg_read"
+    },
+    {
+      "from": "routes.experiments",
+      "to": "services.experiments.pg_write"
+    },
+    {
+      "from": "routes.experiments",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.guard",
+      "to": "services.quality.abbreviations"
+    },
+    {
+      "from": "routes.hypotheses",
+      "to": "services.hypothesis.candidates"
+    },
+    {
+      "from": "routes.hypotheses",
+      "to": "services.hypothesis.evidence"
+    },
+    {
+      "from": "routes.hypotheses",
+      "to": "services.hypothesis.registry"
+    },
+    {
+      "from": "routes.imports",
+      "to": "services.imports.code_lane"
+    },
+    {
+      "from": "routes.imports",
+      "to": "services.imports.orchestrator"
+    },
+    {
+      "from": "routes.imports",
+      "to": "services.imports.paper_lane"
+    },
+    {
+      "from": "routes.imports",
+      "to": "services.imports.queue"
+    },
+    {
+      "from": "routes.imports",
+      "to": "services.imports.session"
+    },
+    {
+      "from": "routes.imports",
+      "to": "services.imports.upload"
+    },
+    {
+      "from": "routes.imports",
+      "to": "services.tenancy.context"
+    },
+    {
+      "from": "routes.imports",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.ledger",
+      "to": "services.audit.error_lifecycle"
+    },
+    {
+      "from": "routes.ledger",
+      "to": "services.audit.event_chain"
+    },
+    {
+      "from": "routes.ledger",
+      "to": "services.audit.ledger_revision"
+    },
+    {
+      "from": "routes.ledger",
+      "to": "services.audit.ledger_store"
+    },
+    {
+      "from": "routes.ledger",
+      "to": "services.audit.ledger_verification"
+    },
+    {
+      "from": "routes.ledger",
+      "to": "services.audit.pg_store"
+    },
+    {
+      "from": "routes.ledger",
+      "to": "services.audit.review_actions"
+    },
+    {
+      "from": "routes.ledger",
+      "to": "services.qa.evidence_rewrite"
+    },
+    {
+      "from": "routes.libraries",
+      "to": "services.platform.libraries"
+    },
+    {
+      "from": "routes.libraries",
+      "to": "services.tenancy.service"
+    },
+    {
+      "from": "routes.libraries",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.notes",
+      "to": "services.notes.service"
+    },
+    {
+      "from": "routes.notes",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.papers",
+      "to": "services.db.fallback_stats"
+    },
+    {
+      "from": "routes.papers",
+      "to": "services.db.read_router"
+    },
+    {
+      "from": "routes.papers",
+      "to": "services.search.graph_traverser_pg"
+    },
+    {
+      "from": "routes.papers",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.papers_actions",
+      "to": "routes.papers_actions_context"
+    },
+    {
+      "from": "routes.papers_actions",
+      "to": "routes.papers_actions_local"
+    },
+    {
+      "from": "routes.papers_actions",
+      "to": "routes.papers_actions_reader"
+    },
+    {
+      "from": "routes.papers_actions",
+      "to": "routes.papers_actions_review"
+    },
+    {
+      "from": "routes.papers_actions",
+      "to": "services.papers.lookup"
+    },
+    {
+      "from": "routes.papers_actions",
+      "to": "services.papers.paper_store"
+    },
+    {
+      "from": "routes.papers_actions",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.papers_actions_annotations",
+      "to": "routes.papers_actions_context"
+    },
+    {
+      "from": "routes.papers_actions_annotations",
+      "to": "services.papers.annotations"
+    },
+    {
+      "from": "routes.papers_actions_annotations",
+      "to": "services.pdf.annotator"
+    },
+    {
+      "from": "routes.papers_actions_local",
+      "to": "routes.papers_actions_annotations"
+    },
+    {
+      "from": "routes.papers_actions_local",
+      "to": "routes.papers_actions_context"
+    },
+    {
+      "from": "routes.papers_actions_local",
+      "to": "routes.papers_actions_parse"
+    },
+    {
+      "from": "routes.papers_actions_local",
+      "to": "routes.papers_actions_pdf"
+    },
+    {
+      "from": "routes.papers_actions_local",
+      "to": "routes.papers_actions_supplementary"
+    },
+    {
+      "from": "routes.papers_actions_local",
+      "to": "routes.papers_actions_trace"
+    },
+    {
+      "from": "routes.papers_actions_parse",
+      "to": "build_db.parse_service"
+    },
+    {
+      "from": "routes.papers_actions_parse",
+      "to": "routes.papers_actions_context"
+    },
+    {
+      "from": "routes.papers_actions_pdf",
+      "to": "routes.papers_actions_context"
+    },
+    {
+      "from": "routes.papers_actions_pdf",
+      "to": "services.security.signed_url"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.analysis"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.bindings"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.code_links"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.evidence"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.federation"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.flow"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.html_native"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.jats"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.modules"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.pdf_native"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.reader"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.replication"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.sections"
+    },
+    {
+      "from": "routes.papers_actions_reader",
+      "to": "services.papers.sources"
+    },
+    {
+      "from": "routes.papers_actions_review",
+      "to": "services.papers.annotations"
+    },
+    {
+      "from": "routes.papers_actions_review",
+      "to": "services.papers.citations"
+    },
+    {
+      "from": "routes.papers_actions_review",
+      "to": "services.papers.enrich"
+    },
+    {
+      "from": "routes.papers_actions_review",
+      "to": "services.papers.external_ids"
+    },
+    {
+      "from": "routes.papers_actions_review",
+      "to": "services.papers.review"
+    },
+    {
+      "from": "routes.papers_actions_supplementary",
+      "to": "build_db.db_writer"
+    },
+    {
+      "from": "routes.papers_actions_supplementary",
+      "to": "routes.papers_actions_context"
+    },
+    {
+      "from": "routes.papers_actions_trace",
+      "to": "routes.papers_actions_context"
+    },
+    {
+      "from": "routes.papers_actions_trace",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "routes.papers_actions_trace",
+      "to": "services.security.signed_url"
+    },
+    {
+      "from": "routes.projects",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "routes.projects",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "routes.projects",
+      "to": "services.projects.pg_service"
+    },
+    {
+      "from": "routes.projects",
+      "to": "services.review.tickets"
+    },
+    {
+      "from": "routes.projects",
+      "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.projects",
+      "to": "services.tenancy"
+    },
+    {
+      "from": "routes.projects",
+      "to": "services.tenancy.permissions"
+    },
+    {
+      "from": "routes.projects",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.proposals",
+      "to": "services.projections.proposals"
+    },
+    {
+      "from": "routes.proposals",
+      "to": "services.proposals.drafts"
+    },
+    {
+      "from": "routes.proposals",
+      "to": "services.proposals.review"
+    },
+    {
+      "from": "routes.proposals",
+      "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.protocols",
+      "to": "services.protocols.from_review"
+    },
+    {
+      "from": "routes.qa",
+      "to": "services.search.agentic_search"
+    },
+    {
+      "from": "routes.qa",
+      "to": "services.tenancy.scoping"
+    },
+    {
+      "from": "routes.qa",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.adjudication"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.agreement"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.assignments"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.audit"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.finalization"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.gateway"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.keys"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.ledger"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.models"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.plans"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.rag_control.registry"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.tenancy.service"
+    },
+    {
+      "from": "routes.references",
+      "to": "services.references.interchange"
+    },
+    {
+      "from": "routes.review_actions",
+      "to": "services.papers.lookup"
+    },
+    {
+      "from": "routes.review_actions",
+      "to": "services.review.review_generator"
+    },
+    {
+      "from": "routes.reviews",
+      "to": "services.review.review_repository"
+    },
+    {
+      "from": "routes.runs",
+      "to": "services.experiments.compare"
+    },
+    {
+      "from": "routes.runs",
+      "to": "services.experiments.pg_runs"
+    },
+    {
+      "from": "routes.runs",
+      "to": "services.experiments.runs"
+    },
+    {
+      "from": "routes.runs",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.search",
+      "to": "services.online.search_bridge"
+    },
+    {
+      "from": "routes.search",
+      "to": "services.search.federated_retriever"
+    },
+    {
+      "from": "routes.search",
+      "to": "services.search.online_search"
+    },
+    {
+      "from": "routes.search",
+      "to": "services.tenancy.scoping"
+    },
+    {
+      "from": "routes.search",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.search_downloads",
+      "to": "services.papers.lookup"
+    },
+    {
+      "from": "routes.search_downloads",
+      "to": "services.search.online_downloader"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.brief"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.docx_report"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.evidence_rules"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.export"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.importers"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.kappa"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.notifications"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.pdf_report"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.pg_pdf"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.pg_report"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.pg_systematic"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.pico"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.prisma_svg"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.report"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.review.risk_of_bias"
+    },
+    {
+      "from": "routes.tenancy",
+      "to": "services.tenancy"
+    },
+    {
+      "from": "routes.tenancy",
+      "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.watch",
+      "to": "services.watch.discovery"
+    },
+    {
+      "from": "routes.watch",
+      "to": "services.watch.pg_read"
+    },
+    {
+      "from": "routes.watch",
+      "to": "services.watch.pg_store"
+    },
+    {
+      "from": "routes.watch",
+      "to": "services.watch.repo"
+    },
+    {
+      "from": "routes.watch",
+      "to": "services.watch.runner"
+    },
+    {
+      "from": "routes.webhooks",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "routes.webhooks",
+      "to": "services.h5_webhook"
+    },
+    {
+      "from": "services.agents",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents",
+      "to": "services.agents.feedback"
+    },
+    {
+      "from": "services.agents",
+      "to": "services.agents.intake"
+    },
+    {
+      "from": "services.agents",
+      "to": "services.agents.registry"
+    },
+    {
+      "from": "services.agents.contracts",
+      "to": "services.evidence.ref"
+    },
+    {
+      "from": "services.agents.feedback",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.feedback",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.agents.intake",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.intake",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.agents.intake",
+      "to": "services.arbitration.service"
+    },
+    {
+      "from": "services.agents.reference",
+      "to": "services.agents.reference.clustering"
+    },
+    {
+      "from": "services.agents.reference.clustering",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.reference.clustering",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.agents.registry",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.arbitration",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.arbitration",
+      "to": "services.arbitration.engine"
+    },
+    {
+      "from": "services.arbitration",
+      "to": "services.arbitration.service"
+    },
+    {
+      "from": "services.arbitration.adapters",
+      "to": "services.arbitration.adapters.claims"
+    },
+    {
+      "from": "services.arbitration.adapters.claims",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.arbitration.adapters.claims",
+      "to": "services.arbitration.store"
+    },
+    {
+      "from": "services.arbitration.adapters.claims",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.arbitration.adapters.claims",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.arbitration.adapters.claims",
+      "to": "services.evidence.ref"
+    },
+    {
+      "from": "services.arbitration.contracts",
+      "to": "services.evidence.ref"
+    },
+    {
+      "from": "services.arbitration.engine",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.arbitration.service",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.arbitration.service",
+      "to": "services.arbitration.engine"
+    },
+    {
+      "from": "services.arbitration.service",
+      "to": "services.arbitration.store"
+    },
+    {
+      "from": "services.arbitration.service",
+      "to": "services.evidence.ref"
+    },
+    {
+      "from": "services.arbitration.store",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.arbitration.store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.arbitration.store",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.arbitration.store",
+      "to": "services.evidence.ref"
+    },
+    {
+      "from": "services.artifacts.identifiers",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "services.artifacts.kb_bundle",
+      "to": "services.artifacts.identifiers"
+    },
+    {
+      "from": "services.artifacts.kb_bundle",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "services.artifacts.kb_bundle",
+      "to": "services.artifacts.publication"
+    },
+    {
+      "from": "services.artifacts.kb_bundle",
+      "to": "services.artifacts.renditions"
+    },
+    {
+      "from": "services.artifacts.kb_bundle",
+      "to": "services.artifacts.store"
+    },
+    {
+      "from": "services.artifacts.manifest",
+      "to": "services.artifacts.policy"
+    },
+    {
+      "from": "services.artifacts.manifest",
+      "to": "services.claims.snapshot"
+    },
+    {
+      "from": "services.artifacts.manifest",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.artifacts.manifest",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.artifacts.manifest",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.artifacts.pdf",
+      "to": "services.artifacts.identifiers"
+    },
+    {
+      "from": "services.artifacts.pdf",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "services.artifacts.pdf",
+      "to": "services.artifacts.publication"
+    },
+    {
+      "from": "services.artifacts.pdf",
+      "to": "services.artifacts.store"
+    },
+    {
+      "from": "services.artifacts.publication",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "services.artifacts.publication",
+      "to": "services.artifacts.store"
+    },
+    {
+      "from": "services.artifacts.publication",
+      "to": "services.claims.snapshot"
+    },
+    {
+      "from": "services.artifacts.release",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "services.artifacts.release",
+      "to": "services.artifacts.publication"
+    },
+    {
+      "from": "services.artifacts.renditions",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "services.artifacts.renditions",
+      "to": "services.artifacts.publication"
+    },
+    {
+      "from": "services.artifacts.renditions",
+      "to": "services.artifacts.store"
+    },
+    {
+      "from": "services.audit.claim_audit",
+      "to": "services.qa.semantic_grounding"
+    },
+    {
+      "from": "services.audit.claim_audit",
+      "to": "services.qa.verify"
+    },
+    {
+      "from": "services.audit.error_lifecycle",
+      "to": "services.audit.pg_store"
+    },
+    {
+      "from": "services.audit.event_chain",
+      "to": "services.audit.pg_store"
+    },
+    {
+      "from": "services.audit.evidence_ledger",
+      "to": "services.audit.ledger_contract"
+    },
+    {
+      "from": "services.audit.human_actions",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.audit.ledger_revision",
+      "to": "services.audit.evidence_ledger"
+    },
+    {
+      "from": "services.audit.ledger_revision",
+      "to": "services.audit.ledger_contract"
+    },
+    {
+      "from": "services.audit.ledger_store",
+      "to": "services.audit.pg_store"
+    },
+    {
+      "from": "services.audit.metrics",
+      "to": "services.audit.error_lifecycle"
+    },
+    {
+      "from": "services.audit.metrics",
+      "to": "services.audit.ledger_store"
+    },
+    {
+      "from": "services.audit.metrics",
+      "to": "services.audit.review_actions"
+    },
+    {
+      "from": "services.audit.metrics",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.audit.outbox",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.audit.pg_store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.audit.regen_handler",
+      "to": "services.audit.error_lifecycle"
+    },
+    {
+      "from": "services.audit.regen_handler",
+      "to": "services.audit.ledger_revision"
+    },
+    {
+      "from": "services.audit.regen_handler",
+      "to": "services.audit.ledger_store"
+    },
+    {
+      "from": "services.audit.regen_handler",
+      "to": "services.audit.ledger_verification"
+    },
+    {
+      "from": "services.audit.regen_handler",
+      "to": "services.qa.evidence_rewrite"
+    },
+    {
+      "from": "services.audit.regen_handler",
+      "to": "services.qa.qa_service"
+    },
+    {
+      "from": "services.audit.review_actions",
+      "to": "services.audit.pg_store"
+    },
+    {
+      "from": "services.claims.disposition",
+      "to": "services.claims.pg_read"
+    },
+    {
+      "from": "services.claims.disposition",
+      "to": "services.claims.pg_writes"
+    },
+    {
+      "from": "services.claims.pg_read",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.claims.pg_read",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.claims.pg_search",
+      "to": "services.claims.nli"
+    },
+    {
+      "from": "services.claims.pg_search",
+      "to": "services.claims.pg_read"
+    },
+    {
+      "from": "services.claims.pg_search",
+      "to": "services.claims.retrieval"
+    },
+    {
+      "from": "services.claims.pg_search",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.claims.pg_write",
+      "to": "services.arbitration.service"
+    },
+    {
+      "from": "services.claims.pg_write",
+      "to": "services.claims.pg_read"
+    },
+    {
+      "from": "services.claims.pg_write",
+      "to": "services.claims.pg_writes"
+    },
+    {
+      "from": "services.claims.pg_write",
+      "to": "services.claims.service"
+    },
+    {
+      "from": "services.claims.pg_write",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.claims.pg_writes",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.claims.pg_writes",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.claims.service",
+      "to": "services.arbitration.service"
+    },
+    {
+      "from": "services.claims.service",
+      "to": "services.claims.pg_read"
+    },
+    {
+      "from": "services.claims.service",
+      "to": "services.claims.pg_search"
+    },
+    {
+      "from": "services.claims.service",
+      "to": "services.claims.pg_write"
+    },
+    {
+      "from": "services.claims.service",
+      "to": "services.claims.pg_writes"
+    },
+    {
+      "from": "services.claims.service",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.claims.service",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.claims.snapshot",
+      "to": "services.claims.pg_read"
+    },
+    {
+      "from": "services.claims.snapshot",
+      "to": "services.evidence.anchors"
+    },
+    {
+      "from": "services.db.pg_sqlite_compat",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.db.read_router",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.domain_packs.cli",
+      "to": "services.domain_packs"
+    },
+    {
+      "from": "services.evidence.aggregator",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.evidence.dataset_versions",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.evidence.reanchor",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.evidence.reanchor",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.evidence.reanchor",
+      "to": "services.evidence.anchors"
+    },
+    {
+      "from": "services.experiments.model",
+      "to": "services.tenancy.pg_service"
+    },
+    {
+      "from": "services.experiments.pg_read",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.experiments.pg_read",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.experiments.pg_runs",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.experiments.pg_runs",
+      "to": "services.experiments.pg_read"
+    },
+    {
+      "from": "services.experiments.pg_service",
+      "to": "services.experiments.model"
+    },
+    {
+      "from": "services.experiments.pg_service",
+      "to": "services.experiments.pg_read"
+    },
+    {
+      "from": "services.experiments.pg_service",
+      "to": "services.experiments.pg_write"
+    },
+    {
+      "from": "services.experiments.pg_write",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.experiments.pg_write",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.experiments.pg_write",
+      "to": "services.experiments.model"
+    },
+    {
+      "from": "services.experiments.pg_write",
+      "to": "services.experiments.pg_read"
+    },
+    {
+      "from": "services.experiments.pg_write",
+      "to": "services.experiments.pg_writes"
+    },
+    {
+      "from": "services.experiments.pg_writes",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.federation.catalog",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.federation.catalog",
+      "to": "services.tenancy.capabilities"
+    },
+    {
+      "from": "services.harness",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness",
+      "to": "services.harness.evaluator"
+    },
+    {
+      "from": "services.harness",
+      "to": "services.harness.service"
+    },
+    {
+      "from": "services.harness",
+      "to": "services.harness.store"
+    },
+    {
+      "from": "services.harness.adapters",
+      "to": "services.harness.adapters.base"
+    },
+    {
+      "from": "services.harness.adapters",
+      "to": "services.harness.adapters.local"
+    },
+    {
+      "from": "services.harness.adapters.base",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.adapters.local",
+      "to": "services.harness.adapters.base"
+    },
+    {
+      "from": "services.harness.adapters.local",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.compare",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.evaluator",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.runner",
+      "to": "services.harness.adapters.base"
+    },
+    {
+      "from": "services.harness.runner",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.runner",
+      "to": "services.harness.evaluator"
+    },
+    {
+      "from": "services.harness.runner",
+      "to": "services.harness.store"
+    },
+    {
+      "from": "services.harness.service",
+      "to": "services.harness.compare"
+    },
+    {
+      "from": "services.harness.service",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.service",
+      "to": "services.harness.evaluator"
+    },
+    {
+      "from": "services.harness.service",
+      "to": "services.harness.store"
+    },
+    {
+      "from": "services.harness.store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.harness.store",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.harness.store",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.hypothesis.candidates",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.hypothesis.candidates",
+      "to": "services.evidence.anchors"
+    },
+    {
+      "from": "services.hypothesis.candidates",
+      "to": "services.hypothesis.registry"
+    },
+    {
+      "from": "services.hypothesis.candidates",
+      "to": "services.search.unified_retriever"
+    },
+    {
+      "from": "services.hypothesis.evidence",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.hypothesis.evidence",
+      "to": "services.evidence.aggregator"
+    },
+    {
+      "from": "services.hypothesis.registry",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.imports.code_lane",
+      "to": "code_rag.index"
+    },
+    {
+      "from": "services.imports.code_lane",
+      "to": "code_rag.parsers"
+    },
+    {
+      "from": "services.imports.code_lane",
+      "to": "services.imports.code_build"
+    },
+    {
+      "from": "services.imports.code_lane",
+      "to": "services.imports.session"
+    },
+    {
+      "from": "services.imports.html_batch",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.imports.html_batch",
+      "to": "services.imports.orchestrator"
+    },
+    {
+      "from": "services.imports.html_batch",
+      "to": "services.imports.paper_lane"
+    },
+    {
+      "from": "services.imports.html_batch",
+      "to": "services.imports.session"
+    },
+    {
+      "from": "services.imports.orchestrator",
+      "to": "services.imports.html_quality"
+    },
+    {
+      "from": "services.imports.orchestrator",
+      "to": "services.imports.router"
+    },
+    {
+      "from": "services.imports.orchestrator",
+      "to": "services.imports.session"
+    },
+    {
+      "from": "services.imports.orchestrator",
+      "to": "services.imports.tracking"
+    },
+    {
+      "from": "services.imports.orchestrator",
+      "to": "services.observability.tracing"
+    },
+    {
+      "from": "services.imports.paper_build",
+      "to": "services.observability.tracing"
+    },
+    {
+      "from": "services.imports.paper_build",
+      "to": "services.papers.review"
+    },
+    {
+      "from": "services.imports.paper_build",
+      "to": "services.papers.sentences"
+    },
+    {
+      "from": "services.imports.paper_lane",
+      "to": "build_db.parse_service"
+    },
+    {
+      "from": "services.imports.paper_lane",
+      "to": "services.imports.html_quality"
+    },
+    {
+      "from": "services.imports.paper_lane",
+      "to": "services.imports.paper_build"
+    },
+    {
+      "from": "services.imports.paper_lane",
+      "to": "services.imports.session"
+    },
+    {
+      "from": "services.imports.paper_lane",
+      "to": "services.papers.pdf_fast"
+    },
+    {
+      "from": "services.imports.paper_lane",
+      "to": "services.papers.review"
+    },
+    {
+      "from": "services.imports.paper_lane",
+      "to": "services.papers.sentences"
+    },
+    {
+      "from": "services.imports.paper_lane",
+      "to": "services.pipeline.contracts"
+    },
+    {
+      "from": "services.imports.paper_lane",
+      "to": "services.pipeline.registry"
+    },
+    {
+      "from": "services.imports.queue",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.imports.queue",
+      "to": "services.imports.code_lane"
+    },
+    {
+      "from": "services.imports.queue",
+      "to": "services.imports.orchestrator"
+    },
+    {
+      "from": "services.imports.queue",
+      "to": "services.imports.paper_lane"
+    },
+    {
+      "from": "services.imports.queue",
+      "to": "services.imports.session"
+    },
+    {
+      "from": "services.imports.session",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.imports.session",
+      "to": "services.imports.detector"
+    },
+    {
+      "from": "services.imports.session",
+      "to": "services.imports.libraries"
+    },
+    {
+      "from": "services.imports.session",
+      "to": "services.imports.router"
+    },
+    {
+      "from": "services.imports.session",
+      "to": "services.imports.tracking"
+    },
+    {
+      "from": "services.imports.upload",
+      "to": "services.imports.session"
+    },
+    {
+      "from": "services.notes.pg_service",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.notes.pg_service",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.notes.service",
+      "to": "services.notes.pg_service"
+    },
+    {
+      "from": "services.observability.tracing",
+      "to": "services.observability.trace_store"
+    },
+    {
+      "from": "services.online.abstract_paper",
+      "to": "services.papers.external_ids"
+    },
+    {
+      "from": "services.online.abstract_paper",
+      "to": "services.papers.review"
+    },
+    {
+      "from": "services.online.candidates",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.online.ingest",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.online.ingest",
+      "to": "services.imports.orchestrator"
+    },
+    {
+      "from": "services.online.ingest",
+      "to": "services.imports.paper_build"
+    },
+    {
+      "from": "services.online.ingest",
+      "to": "services.imports.paper_lane"
+    },
+    {
+      "from": "services.online.ingest",
+      "to": "services.imports.session"
+    },
+    {
+      "from": "services.online.ingest",
+      "to": "services.online.abstract_paper"
+    },
+    {
+      "from": "services.online.ingest",
+      "to": "services.online.candidates"
+    },
+    {
+      "from": "services.online.ingest",
+      "to": "services.online.formats"
+    },
+    {
+      "from": "services.online.search_bridge",
+      "to": "services.online.candidates"
+    },
+    {
+      "from": "services.papers.analysis",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.analysis",
+      "to": "services.papers.bindings"
+    },
+    {
+      "from": "services.papers.analysis",
+      "to": "services.papers.code_links"
+    },
+    {
+      "from": "services.papers.analysis",
+      "to": "services.papers.evidence"
+    },
+    {
+      "from": "services.papers.analysis",
+      "to": "services.papers.flow"
+    },
+    {
+      "from": "services.papers.analysis",
+      "to": "services.papers.reader"
+    },
+    {
+      "from": "services.papers.bindings",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.code_links",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.enrich",
+      "to": "services.papers.citations"
+    },
+    {
+      "from": "services.papers.enrich",
+      "to": "services.papers.external_ids"
+    },
+    {
+      "from": "services.papers.enrich",
+      "to": "services.search.metadata_sources"
+    },
+    {
+      "from": "services.papers.evidence",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.evidence",
+      "to": "services.search.pg_vector"
+    },
+    {
+      "from": "services.papers.federation",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.federation",
+      "to": "services.papers.html_native"
+    },
+    {
+      "from": "services.papers.federation",
+      "to": "services.papers.jats"
+    },
+    {
+      "from": "services.papers.federation",
+      "to": "services.papers.pdf_native"
+    },
+    {
+      "from": "services.papers.federation",
+      "to": "services.papers.sources"
+    },
+    {
+      "from": "services.papers.flow",
+      "to": "services.papers.bindings"
+    },
+    {
+      "from": "services.papers.flow",
+      "to": "services.papers.modules"
+    },
+    {
+      "from": "services.papers.html_native",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.html_parser",
+      "to": "services.papers.html_adapters"
+    },
+    {
+      "from": "services.papers.jats",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.library_identity",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.lookup",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.modules",
+      "to": "services.papers.bindings"
+    },
+    {
+      "from": "services.papers.paper_store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.pdf_fast",
+      "to": "build_db.parsers.pdf_metadata"
+    },
+    {
+      "from": "services.papers.pdf_native",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.pg_links",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.pg_writes",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.reader",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.reference_backfill",
+      "to": "services.papers.citations"
+    },
+    {
+      "from": "services.papers.reference_backfill",
+      "to": "services.papers.external_ids"
+    },
+    {
+      "from": "services.papers.reference_backfill",
+      "to": "services.search.metadata_sources"
+    },
+    {
+      "from": "services.papers.replication",
+      "to": "services.papers.flow"
+    },
+    {
+      "from": "services.papers.replication",
+      "to": "services.papers.modules"
+    },
+    {
+      "from": "services.papers.sections",
+      "to": "services.papers.reader"
+    },
+    {
+      "from": "services.papers.sources",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.pdf.annotator",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.pipeline",
+      "to": "services.pipeline.contracts"
+    },
+    {
+      "from": "services.pipeline",
+      "to": "services.pipeline.registry"
+    },
+    {
+      "from": "services.pipeline.builtin",
+      "to": "services.imports.code_build"
+    },
+    {
+      "from": "services.pipeline.builtin",
+      "to": "services.imports.html_quality"
+    },
+    {
+      "from": "services.pipeline.builtin",
+      "to": "services.imports.paper_build"
+    },
+    {
+      "from": "services.pipeline.builtin",
+      "to": "services.imports.paper_lane"
+    },
+    {
+      "from": "services.pipeline.builtin",
+      "to": "services.metadata.normalizer"
+    },
+    {
+      "from": "services.pipeline.builtin",
+      "to": "services.observability.tracing"
+    },
+    {
+      "from": "services.pipeline.builtin",
+      "to": "services.papers.html_parser"
+    },
+    {
+      "from": "services.pipeline.builtin",
+      "to": "services.papers.md_parser"
+    },
+    {
+      "from": "services.pipeline.builtin",
+      "to": "services.pipeline.contracts"
+    },
+    {
+      "from": "services.pipeline.registry",
+      "to": "services.pipeline.builtin"
+    },
+    {
+      "from": "services.pipeline.registry",
+      "to": "services.pipeline.contracts"
+    },
+    {
+      "from": "services.platform.libraries",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.plugins.registry",
+      "to": "services.plugins.contracts"
+    },
+    {
+      "from": "services.plugins.runner",
+      "to": "services.plugins.contracts"
+    },
+    {
+      "from": "services.plugins.runner",
+      "to": "services.plugins.registry"
+    },
+    {
+      "from": "services.projections.artifacts",
+      "to": "services.artifacts.manifest"
+    },
+    {
+      "from": "services.projections.artifacts",
+      "to": "services.artifacts.publication"
+    },
+    {
+      "from": "services.projections.claim_evidence",
+      "to": "services.evidence.anchors"
+    },
+    {
+      "from": "services.projections.claim_evidence",
+      "to": "services.evidence.reanchor"
+    },
+    {
+      "from": "services.projections.claims",
+      "to": "services.claims.pg_read"
+    },
+    {
+      "from": "services.projections.claims",
+      "to": "services.evidence.anchors"
+    },
+    {
+      "from": "services.projections.proposals",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.projections.proposals",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.projects.pg_service",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.projects.pg_service",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.projects.pg_service",
+      "to": "services.tenancy.permissions"
+    },
+    {
+      "from": "services.projects.pg_writes",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.proposals.drafts",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.proposals.drafts",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.proposals.drafts",
+      "to": "services.evidence.ref"
+    },
+    {
+      "from": "services.proposals.review",
+      "to": "services.artifacts.viewpoints"
+    },
+    {
+      "from": "services.proposals.review",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.proposals.review",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.proposals.review",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.proposals.viewpoint_outbox",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.proposals.viewpoint_outbox",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.proposals.worker",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.proposals.worker",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.proposals.worker",
+      "to": "services.proposals.drafts"
+    },
+    {
+      "from": "services.protocols.pg_attachments",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.protocols.pg_attachments",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.protocols.pg_attachments",
+      "to": "services.protocols.helpers"
+    },
+    {
+      "from": "services.protocols.pg_export",
+      "to": "services.protocols.pg_read"
+    },
+    {
+      "from": "services.protocols.pg_export",
+      "to": "services.protocols.pg_runs"
+    },
+    {
+      "from": "services.protocols.pg_export",
+      "to": "services.protocols.render"
+    },
+    {
+      "from": "services.protocols.pg_import",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.protocols.pg_import",
+      "to": "services.protocols.helpers"
+    },
+    {
+      "from": "services.protocols.pg_read",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.protocols.pg_runs",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.protocols.pg_runs",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.protocols.pg_runs",
+      "to": "services.protocols.helpers"
+    },
+    {
+      "from": "services.protocols.pg_service",
+      "to": "services.protocols.pg_attachments"
+    },
+    {
+      "from": "services.protocols.pg_service",
+      "to": "services.protocols.pg_export"
+    },
+    {
+      "from": "services.protocols.pg_service",
+      "to": "services.protocols.pg_import"
+    },
+    {
+      "from": "services.protocols.pg_service",
+      "to": "services.protocols.pg_read"
+    },
+    {
+      "from": "services.protocols.pg_service",
+      "to": "services.protocols.pg_runs"
+    },
+    {
+      "from": "services.qa.citations",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.qa.llm_grounding",
+      "to": "services.qa.semantic_grounding"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.ai.rag_validator"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.audit.claim_audit"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.audit.evidence_ledger"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.audit.ledger_store"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.audit.queue"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.qa.budget"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.qa.citations"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.qa.grounding"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.qa.llm_grounding"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.qa.semantic_grounding"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.qa.sufficiency"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.qa.verify"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.review.llm_client"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.search.domain_router"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.search.unified_retriever"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.tenancy.scoping"
+    },
+    {
+      "from": "services.qa.sentence_retriever",
+      "to": "services.search.sentence_hybrid"
+    },
+    {
+      "from": "services.quality.guard",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.quality.guard",
+      "to": "services.quality.abbreviations"
+    },
+    {
+      "from": "services.quality.guard",
+      "to": "services.quality.lexicon"
+    },
+    {
+      "from": "services.rag_control.adjudication",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.adjudication",
+      "to": "services.rag_control.ledger"
+    },
+    {
+      "from": "services.rag_control.agreement",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.assignments",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.assignments",
+      "to": "services.tenancy.service"
+    },
+    {
+      "from": "services.rag_control.audit",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.audit",
+      "to": "services.rag_control.adjudication"
+    },
+    {
+      "from": "services.rag_control.audit",
+      "to": "services.rag_control.agreement"
+    },
+    {
+      "from": "services.rag_control.audit",
+      "to": "services.rag_control.finalization"
+    },
+    {
+      "from": "services.rag_control.finalization",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.finalization",
+      "to": "services.rag_control.adjudication"
+    },
+    {
+      "from": "services.rag_control.finalization",
+      "to": "services.rag_control.agreement"
+    },
+    {
+      "from": "services.rag_control.finalization",
+      "to": "services.rag_control.assignments"
+    },
+    {
+      "from": "services.rag_control.finalization",
+      "to": "services.rag_control.keys"
+    },
+    {
+      "from": "services.rag_control.finalization",
+      "to": "services.rag_control.signing"
+    },
+    {
+      "from": "services.rag_control.gateway",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.gateway",
+      "to": "services.rag_control.ledger"
+    },
+    {
+      "from": "services.rag_control.gateway",
+      "to": "services.rag_control.models"
+    },
+    {
+      "from": "services.rag_control.gateway",
+      "to": "services.rag_control.registry"
+    },
+    {
+      "from": "services.rag_control.keys",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.ledger",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.models",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.plans",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.rag_control.plans",
+      "to": "services.rag_control.registry"
+    },
+    {
+      "from": "services.rag_control.registry",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.records.citation_graph",
+      "to": "services.records.provenance"
+    },
+    {
+      "from": "services.references.library",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.references.library",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.review.brief",
+      "to": "services.review.risk_of_bias"
+    },
+    {
+      "from": "services.review.brief",
+      "to": "services.review.systematic"
+    },
+    {
+      "from": "services.review.citation_verifier",
+      "to": "services.review.llm_client"
+    },
+    {
+      "from": "services.review.citation_verifier",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.conflict_detector",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.docx_report",
+      "to": "services.review.risk_of_bias"
+    },
+    {
+      "from": "services.review.docx_report",
+      "to": "services.review.systematic"
+    },
+    {
+      "from": "services.review.evidence_card_incremental_manager",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.evidence_extractor",
+      "to": "services.review.llm_client"
+    },
+    {
+      "from": "services.review.evidence_extractor",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.evidence_extractor",
+      "to": "services.review.sentence_locator"
+    },
+    {
+      "from": "services.review.export",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.export",
+      "to": "services.review.pg_systematic"
+    },
+    {
+      "from": "services.review.export",
+      "to": "services.review.systematic"
+    },
+    {
+      "from": "services.review.export_manager",
+      "to": "services.references.interchange"
+    },
+    {
+      "from": "services.review.kappa",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.notifications",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.notifications",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.review.outline_generator",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.paper_assignment",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.paper_assignment",
+      "to": "services.review.query_builder"
+    },
+    {
+      "from": "services.review.paper_assignment",
+      "to": "services.review.title_recall"
+    },
+    {
+      "from": "services.review.paper_assignment",
+      "to": "services.workflow.cancel"
+    },
+    {
+      "from": "services.review.pdf_report",
+      "to": "services.review.risk_of_bias"
+    },
+    {
+      "from": "services.review.pdf_report",
+      "to": "services.review.systematic"
+    },
+    {
+      "from": "services.review.pg_pdf",
+      "to": "services.review.docx_report"
+    },
+    {
+      "from": "services.review.pg_pdf",
+      "to": "services.review.pdf_report"
+    },
+    {
+      "from": "services.review.pg_pdf",
+      "to": "services.review.pg_report"
+    },
+    {
+      "from": "services.review.pg_pdf",
+      "to": "services.review.pg_systematic"
+    },
+    {
+      "from": "services.review.pg_report",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.pg_report",
+      "to": "services.review.pg_systematic"
+    },
+    {
+      "from": "services.review.pg_report",
+      "to": "services.review.prisma_svg"
+    },
+    {
+      "from": "services.review.pg_report",
+      "to": "services.review.risk_of_bias"
+    },
+    {
+      "from": "services.review.pg_report",
+      "to": "services.review.rob_svg"
+    },
+    {
+      "from": "services.review.pg_systematic",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.pg_systematic",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.review.pg_tasks",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.pg_tasks",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.review.pg_tasks",
+      "to": "services.review.task_manager"
+    },
+    {
+      "from": "services.review.pg_writes",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.pico",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.pico",
+      "to": "services.review.pg_writes"
+    },
+    {
+      "from": "services.review.reference_link",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.relation_extractor",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.report",
+      "to": "services.review.prisma_svg"
+    },
+    {
+      "from": "services.review.report",
+      "to": "services.review.risk_of_bias"
+    },
+    {
+      "from": "services.review.report",
+      "to": "services.review.rob_svg"
+    },
+    {
+      "from": "services.review.report",
+      "to": "services.review.systematic"
+    },
+    {
+      "from": "services.review.review_citation",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.review_draft",
+      "to": "services.review.llm_client"
+    },
+    {
+      "from": "services.review.review_draft",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.review_draft",
+      "to": "services.review.paper_assignment"
+    },
+    {
+      "from": "services.review.review_draft",
+      "to": "services.review.review_prompts"
+    },
+    {
+      "from": "services.review.review_draft",
+      "to": "services.review.section_loop"
+    },
+    {
+      "from": "services.review.review_draft",
+      "to": "services.review.section_prompts"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.citation_formatter"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.citation_verifier"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.conflict_detector"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.evidence_extractor"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.llm_client"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.outline_generator"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.paper_assignment"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.query_builder"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.relation_extractor"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.review_citation"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.review_draft"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.review_prompts"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.review_render"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.section_loop"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.section_prompts"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.task_manager"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.title_recall"
+    },
+    {
+      "from": "services.review.review_render",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.review_render",
+      "to": "services.review.citation_formatter"
+    },
+    {
+      "from": "services.review.review_render",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.review_repository",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.review_repository",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.review.review_store",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.review.risk_of_bias",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.risk_of_bias",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.review.systematic",
+      "to": "services.review.pg_writes"
+    },
+    {
+      "from": "services.review.task_manager",
+      "to": "services.review.pg_tasks"
+    },
+    {
+      "from": "services.review.tickets",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.tickets",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.review.title_recall",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.title_recall",
+      "to": "services.review.query_builder"
+    },
+    {
+      "from": "services.scheduler.hitl",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.evidence.anchors"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.hypothesis.candidates"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.scheduler.hitl"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.scheduler.sandbox"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.scheduler.task_trace"
+    },
+    {
+      "from": "services.search.agentic_search",
+      "to": "services.search.unified_retriever"
+    },
+    {
+      "from": "services.search.auto_merger",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.context_expander",
+      "to": "services.db.pg_sqlite_compat"
+    },
+    {
+      "from": "services.search.context_expander",
+      "to": "services.search.boilerplate_filter"
+    },
+    {
+      "from": "services.search.context_expander",
+      "to": "services.search.sentence_roles"
+    },
+    {
+      "from": "services.search.diversity",
+      "to": "services.search.dedup"
+    },
+    {
+      "from": "services.search.domain_router",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.domain_router",
+      "to": "services.search.domain_taxonomy"
+    },
+    {
+      "from": "services.search.federated_retriever",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.graph_traverser",
+      "to": "services.db.pg_sqlite_compat"
+    },
+    {
+      "from": "services.search.graph_traverser_pg",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.hybrid_retriever",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.hybrid_retriever",
+      "to": "services.search.hybrid_search"
+    },
+    {
+      "from": "services.search.hybrid_retriever",
+      "to": "services.search.online_search"
+    },
+    {
+      "from": "services.search.hybrid_retriever",
+      "to": "services.search.protocols_io_client"
+    },
+    {
+      "from": "services.search.hybrid_retriever",
+      "to": "services.search.shared"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.boilerplate_filter"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.dedup"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.fts_query_builder"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.mmr_diversifier"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.pg_fts"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.pg_paragraph_retriever"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.pg_vector"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.query_expander"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.reference_filter"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.reranker"
+    },
+    {
+      "from": "services.search.hybrid_search",
+      "to": "services.search.retrieval_diagnostics"
+    },
+    {
+      "from": "services.search.ingest",
+      "to": "build_db.import_jats"
+    },
+    {
+      "from": "services.search.ingest",
+      "to": "build_db.sentence_geometry"
+    },
+    {
+      "from": "services.search.ingest",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.ingest",
+      "to": "services.papers.pg_writes"
+    },
+    {
+      "from": "services.search.ingest",
+      "to": "services.papers.preflight"
+    },
+    {
+      "from": "services.search.ingest",
+      "to": "services.search.ingest_tasks"
+    },
+    {
+      "from": "services.search.ingest",
+      "to": "services.search.ingest_writer"
+    },
+    {
+      "from": "services.search.ingest_tasks",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.online_downloader",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.online_downloader",
+      "to": "services.papers.pg_writes"
+    },
+    {
+      "from": "services.search.online_downloader",
+      "to": "services.unified_task_manager"
+    },
+    {
+      "from": "services.search.paper_quota",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.paper_quota",
+      "to": "services.search.paper_vector"
+    },
+    {
+      "from": "services.search.paper_quota",
+      "to": "services.search.result"
+    },
+    {
+      "from": "services.search.paper_quota",
+      "to": "services.search.sentence_hybrid"
+    },
+    {
+      "from": "services.search.paper_quota",
+      "to": "services.search.sentence_window"
+    },
+    {
+      "from": "services.search.paper_vector",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.paper_vector",
+      "to": "services.search.pg_vector"
+    },
+    {
+      "from": "services.search.pg_fts",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.pg_fts",
+      "to": "services.search.fts_query_builder"
+    },
+    {
+      "from": "services.search.pg_paragraph_retriever",
+      "to": "services.search.pg_fts"
+    },
+    {
+      "from": "services.search.pg_paragraph_retriever",
+      "to": "services.search.reranker"
+    },
+    {
+      "from": "services.search.pg_vector",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.pg_vector",
+      "to": "services.search.pg_fts"
+    },
+    {
+      "from": "services.search.preprint_ingest",
+      "to": "build_db.parse_service"
+    },
+    {
+      "from": "services.search.preprint_ingest",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.preprint_ingest",
+      "to": "services.search.preprint_sources"
+    },
+    {
+      "from": "services.search.query_expander",
+      "to": "services.search.abbreviation_expander"
+    },
+    {
+      "from": "services.search.reranker",
+      "to": "services.search.hybrid_search"
+    },
+    {
+      "from": "services.search.retrieval_nodes",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.sentence_fts",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.sentence_fts",
+      "to": "services.search.fts_query_builder"
+    },
+    {
+      "from": "services.search.sentence_hybrid",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.sentence_hybrid",
+      "to": "services.search.paper_vector"
+    },
+    {
+      "from": "services.search.sentence_hybrid",
+      "to": "services.search.pg_vector"
+    },
+    {
+      "from": "services.search.sentence_hybrid",
+      "to": "services.search.query_expander"
+    },
+    {
+      "from": "services.search.sentence_hybrid",
+      "to": "services.search.reranker"
+    },
+    {
+      "from": "services.search.sentence_hybrid",
+      "to": "services.search.result"
+    },
+    {
+      "from": "services.search.sentence_hybrid",
+      "to": "services.search.retrieval_trace"
+    },
+    {
+      "from": "services.search.sentence_hybrid",
+      "to": "services.search.sentence_window"
+    },
+    {
+      "from": "services.search.sentence_roles",
+      "to": "services.search.section_types"
+    },
+    {
+      "from": "services.search.sentence_seeds",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.shared",
+      "to": "services.search.hybrid_search"
+    },
+    {
+      "from": "services.search.summary_search",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.tree_context",
+      "to": "services.db.pg_sqlite_compat"
+    },
+    {
+      "from": "services.search.tree_router",
+      "to": "services.db.pg_sqlite_compat"
+    },
+    {
+      "from": "services.search.tree_router",
+      "to": "services.search.section_types"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.db.pg_sqlite_compat"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.qa.budget"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.qa.sufficiency"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.abstract_search"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.agentic_search"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.anchor_sentences"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.auto_merger"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.context_expander"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.domain_router"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.entity_boost"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.graph_traverser"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.hybrid_search"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.query_router"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.reranker"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.retrieval_diagnostics"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.section_types"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.sentence_seeds"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.shared"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.summary_search"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.summary_vector_search"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.tree_context"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.tree_router"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.tenancy.scoping"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.trust.injection"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.trust.retraction"
+    },
+    {
+      "from": "services.task_lookup",
+      "to": "services.review.export_manager"
+    },
+    {
+      "from": "services.task_lookup",
+      "to": "services.review.task_manager"
+    },
+    {
+      "from": "services.task_lookup",
+      "to": "services.search.ingest"
+    },
+    {
+      "from": "services.task_lookup",
+      "to": "services.unified_task_manager"
+    },
+    {
+      "from": "services.tenancy.context",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.tenancy.permissions",
+      "to": "services.tenancy.pg_writes"
+    },
+    {
+      "from": "services.tenancy.pg_service",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.tenancy.pg_service",
+      "to": "services.tenancy.pg_writes"
+    },
+    {
+      "from": "services.tenancy.pg_service",
+      "to": "services.tenancy.schema"
+    },
+    {
+      "from": "services.tenancy.pg_writes",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.tenancy.provisioning",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.tenancy.provisioning",
+      "to": "services.tenancy.capabilities"
+    },
+    {
+      "from": "services.tenancy.scoping",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.tenancy.service",
+      "to": "services.tenancy.pg_service"
+    },
+    {
+      "from": "services.tenancy.web",
+      "to": "services.tenancy.service"
+    },
+    {
+      "from": "services.trust.retraction",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.unified_task_manager",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.unified_task_manager",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.watch.discovery",
+      "to": "services.watch.pg_store"
+    },
+    {
+      "from": "services.watch.discovery",
+      "to": "services.watch.pg_writes"
+    },
+    {
+      "from": "services.watch.discovery",
+      "to": "services.watch.repo"
+    },
+    {
+      "from": "services.watch.import_session",
+      "to": "services.imports.orchestrator"
+    },
+    {
+      "from": "services.watch.import_session",
+      "to": "services.imports.paper_lane"
+    },
+    {
+      "from": "services.watch.import_session",
+      "to": "services.imports.session"
+    },
+    {
+      "from": "services.watch.pg_fulltext",
+      "to": "build_db.jats_parser"
+    },
+    {
+      "from": "services.watch.pg_fulltext",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.watch.pg_fulltext",
+      "to": "services.papers.pg_writes"
+    },
+    {
+      "from": "services.watch.pg_read",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.watch.pg_read",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.watch.pg_store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.watch.pg_store",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.watch.pg_store",
+      "to": "services.watch.pg_read"
+    },
+    {
+      "from": "services.watch.pg_store",
+      "to": "services.watch.pg_writes"
+    },
+    {
+      "from": "services.watch.pg_store",
+      "to": "services.watch.repo"
+    },
+    {
+      "from": "services.watch.pg_writes",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.watch.pg_writes",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.search.europe_pmc"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.search.preprint_ingest"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.watch.discovery"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.watch.import_session"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.watch.pg_fulltext"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.watch.pg_store"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.watch.pg_writes"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.watch.repo"
+    },
+    {
+      "from": "services.watch.scheduler",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.watch.scheduler",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.watch.scheduler",
+      "to": "services.watch.pg_store"
+    },
+    {
+      "from": "services.watch.scheduler",
+      "to": "services.watch.runner"
+    },
+    {
+      "from": "services.workflow",
+      "to": "services.workflow.runner"
+    },
+    {
+      "from": "services.workflow",
+      "to": "services.workflow.stages"
+    },
+    {
+      "from": "services.workflow",
+      "to": "services.workflow.types"
+    },
+    {
+      "from": "services.workflow.run",
+      "to": "services.workflow"
+    },
+    {
+      "from": "services.workflow.run",
+      "to": "services.workflow.stages"
+    },
+    {
+      "from": "services.workflow.runner",
+      "to": "services.workflow.cancel"
+    },
+    {
+      "from": "services.workflow.runner",
+      "to": "services.workflow.types"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.quality.guard"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.review.citation_verifier"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.review.evidence_extractor"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.review.export_manager"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.review.llm_client"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.review.models"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.review.reference_link"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.review.review_generator"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.review.review_repository"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.review.review_store"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.search.unified_retriever"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.workflow.cancel"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.workflow.runner"
+    },
+    {
+      "from": "services.workflow.stages",
+      "to": "services.workflow.types"
+    },
+    {
+      "from": "services.workflow.worker",
+      "to": "services.search.ingest"
+    },
+    {
+      "from": "services.workflow.worker",
+      "to": "services.workflow"
+    },
+    {
+      "from": "services.workflow.worker",
+      "to": "services.workflow.run"
+    }
+  ],
+  "nodes": [
+    "build_db",
+    "build_db.analyze_quality",
+    "build_db.audit_structure",
+    "build_db.backfill_grobid_mentions",
+    "build_db.backfill_jats_figure_links",
+    "build_db.backfill_metadata",
+    "build_db.backfill_xml_figures",
+    "build_db.batch_download_from_snapshot",
+    "build_db.batch_parse_all",
+    "build_db.build_abstracts_db",
+    "build_db.build_chunks",
+    "build_db.build_citation_index",
+    "build_db.build_claims",
+    "build_db.build_communities",
+    "build_db.build_contextual_paragraph_index",
+    "build_db.build_database",
+    "build_db.build_database_pg",
+    "build_db.build_domain_profiles",
+    "build_db.build_embeddings",
+    "build_db.build_embeddings_pg",
+    "build_db.build_external_edges",
+    "build_db.build_figure_links",
+    "build_db.build_fts",
+    "build_db.build_fts_pg",
+    "build_db.build_llm_summaries",
+    "build_db.build_paper",
+    "build_db.build_paper_graph",
+    "build_db.build_sections_tree",
+    "build_db.build_sentence_links",
+    "build_db.build_sentences",
+    "build_db.build_sentences_pg",
+    "build_db.build_summaries",
+    "build_db.build_summary_vector_index",
+    "build_db.build_unified_index",
+    "build_db.build_unified_index_pg",
+    "build_db.build_xml_db",
+    "build_db.build_xml_db_pg",
+    "build_db.build_xml_fts",
+    "build_db.build_xml_indexes",
+    "build_db.check_pdf_bookmarks",
+    "build_db.check_retractions",
+    "build_db.citation_intent_schema",
+    "build_db.claim_pilot_schema",
+    "build_db.claims_schema",
+    "build_db.db_writer",
+    "build_db.dedup_papers",
+    "build_db.doi",
+    "build_db.download_test_papers",
+    "build_db.explore_docling_structure",
+    "build_db.extract_captions",
+    "build_db.fix_figure_numbers",
+    "build_db.fix_missing_dois",
+    "build_db.fix_sections_from_bookmarks",
+    "build_db.generate_postgres_schema",
+    "build_db.import_jats",
+    "build_db.import_jats_copy",
+    "build_db.import_jats_pg",
+    "build_db.jats_parser",
+    "build_db.match_captions_to_figures",
+    "build_db.mention_patterns",
+    "build_db.parse_service",
+    "build_db.parsers",
+    "build_db.parsers.base_parser",
+    "build_db.parsers.docling_parser",
+    "build_db.parsers.grobid_parser",
+    "build_db.parsers.journal_optimizer",
+    "build_db.parsers.mineru_parser",
+    "build_db.parsers.parser_orchestrator",
+    "build_db.parsers.pdf_metadata",
+    "build_db.parsers.pdfplumber_parser",
+    "build_db.parsers.pipeline",
+    "build_db.pg_v2_import_missing",
+    "build_db.pg_v2_import_pdf",
+    "build_db.pg_v2_import_xml",
+    "build_db.rebuild_sentence_links",
+    "build_db.resolve_ref_dois",
+    "build_db.review_schema",
+    "build_db.seed_test_data",
+    "build_db.sentence_geometry",
+    "build_db.structure_v2",
+    "build_db.structure_v3",
+    "build_db.sync_paper_links",
+    "build_db.test_docling",
+    "build_db.test_hierarchical_pdf",
+    "build_db.test_image_export",
+    "build_db.test_intext_citations",
+    "build_db.trust_schema",
+    "build_db.validate_section_tree",
+    "build_db.verify_database",
+    "build_db.watch_schema",
+    "code_rag",
+    "code_rag.aliases",
+    "code_rag.answer",
+    "code_rag.api",
+    "code_rag.authz",
+    "code_rag.bm25",
+    "code_rag.context",
+    "code_rag.environments",
+    "code_rag.eval_search",
+    "code_rag.executions",
+    "code_rag.feedback",
+    "code_rag.hybrid",
+    "code_rag.implement",
+    "code_rag.index",
+    "code_rag.ingest",
+    "code_rag.parsers",
+    "code_rag.query",
+    "code_rag.ranking",
+    "code_rag.repomap",
+    "code_rag.rerank",
+    "code_rag.resolve",
+    "code_rag.search",
+    "code_rag.service",
+    "code_rag.source_link",
+    "code_rag.source_meta",
+    "code_rag.symbols",
+    "code_rag.trace",
+    "code_rag.zoekt",
+    "routes",
+    "routes.abstracts",
+    "routes.agent_tasks",
+    "routes.arbitration",
+    "routes.artifacts",
+    "routes.audit_queue",
+    "routes.claims",
+    "routes.code_libraries",
+    "routes.core",
+    "routes.domain_packs",
+    "routes.evidence",
+    "routes.experiments",
+    "routes.guard",
+    "routes.hypotheses",
+    "routes.imports",
+    "routes.ingest",
+    "routes.ledger",
+    "routes.libraries",
+    "routes.notes",
+    "routes.papers",
+    "routes.papers_actions",
+    "routes.papers_actions_annotations",
+    "routes.papers_actions_context",
+    "routes.papers_actions_local",
+    "routes.papers_actions_parse",
+    "routes.papers_actions_pdf",
+    "routes.papers_actions_reader",
+    "routes.papers_actions_review",
+    "routes.papers_actions_supplementary",
+    "routes.papers_actions_trace",
+    "routes.projects",
+    "routes.proposals",
+    "routes.protocols",
+    "routes.qa",
+    "routes.rag_control",
+    "routes.references",
+    "routes.review_actions",
+    "routes.reviews",
+    "routes.runs",
+    "routes.search",
+    "routes.search_downloads",
+    "routes.system",
+    "routes.systematic_review",
+    "routes.tasks",
+    "routes.tenancy",
+    "routes.watch",
+    "routes.webhooks",
+    "services",
+    "services.agents",
+    "services.agents.contracts",
+    "services.agents.feedback",
+    "services.agents.intake",
+    "services.agents.reference",
+    "services.agents.reference.clustering",
+    "services.agents.registry",
+    "services.ai",
+    "services.ai.envelope_builder",
+    "services.ai.rag_validator",
+    "services.arbitration",
+    "services.arbitration.adapters",
+    "services.arbitration.adapters.claims",
+    "services.arbitration.contracts",
+    "services.arbitration.engine",
+    "services.arbitration.service",
+    "services.arbitration.store",
+    "services.artifacts",
+    "services.artifacts.identifiers",
+    "services.artifacts.kb_bundle",
+    "services.artifacts.manifest",
+    "services.artifacts.pdf",
+    "services.artifacts.policy",
+    "services.artifacts.publication",
+    "services.artifacts.release",
+    "services.artifacts.renditions",
+    "services.artifacts.store",
+    "services.artifacts.viewpoints",
+    "services.audit",
+    "services.audit.claim_audit",
+    "services.audit.error_lifecycle",
+    "services.audit.event_chain",
+    "services.audit.evidence_ledger",
+    "services.audit.human_actions",
+    "services.audit.ledger_contract",
+    "services.audit.ledger_revision",
+    "services.audit.ledger_store",
+    "services.audit.ledger_verification",
+    "services.audit.metrics",
+    "services.audit.outbox",
+    "services.audit.pg_store",
+    "services.audit.queue",
+    "services.audit.regen_handler",
+    "services.audit.retrieval_audit",
+    "services.audit.review_actions",
+    "services.claims",
+    "services.claims.disposition",
+    "services.claims.nli",
+    "services.claims.pg_read",
+    "services.claims.pg_search",
+    "services.claims.pg_write",
+    "services.claims.pg_writes",
+    "services.claims.retrieval",
+    "services.claims.semantic",
+    "services.claims.service",
+    "services.claims.snapshot",
+    "services.data",
+    "services.data.version_manager",
+    "services.db",
+    "services.db.env_guard",
+    "services.db.fallback_stats",
+    "services.db.pg_pool",
+    "services.db.pg_sqlite_compat",
+    "services.db.read_router",
+    "services.db.sqlite_guard",
+    "services.db.tenant_pilot",
+    "services.domain_packs",
+    "services.domain_packs.cli",
+    "services.domain_packs.loader",
+    "services.evidence",
+    "services.evidence.aggregator",
+    "services.evidence.anchors",
+    "services.evidence.dataset_versions",
+    "services.evidence.reanchor",
+    "services.evidence.ref",
+    "services.experiments",
+    "services.experiments.compare",
+    "services.experiments.model",
+    "services.experiments.pg_read",
+    "services.experiments.pg_runs",
+    "services.experiments.pg_service",
+    "services.experiments.pg_write",
+    "services.experiments.pg_writes",
+    "services.experiments.runs",
+    "services.experiments.service",
+    "services.federation",
+    "services.federation.catalog",
+    "services.governance",
+    "services.governance.audit",
+    "services.h5_webhook",
+    "services.harness",
+    "services.harness.adapters",
+    "services.harness.adapters.base",
+    "services.harness.adapters.local",
+    "services.harness.compare",
+    "services.harness.contracts",
+    "services.harness.evaluator",
+    "services.harness.runner",
+    "services.harness.service",
+    "services.harness.store",
+    "services.hypothesis",
+    "services.hypothesis.candidates",
+    "services.hypothesis.evidence",
+    "services.hypothesis.registry",
+    "services.imports",
+    "services.imports.code_build",
+    "services.imports.code_lane",
+    "services.imports.detector",
+    "services.imports.html_access",
+    "services.imports.html_batch",
+    "services.imports.html_quality",
+    "services.imports.libraries",
+    "services.imports.orchestrator",
+    "services.imports.paper_build",
+    "services.imports.paper_lane",
+    "services.imports.queue",
+    "services.imports.router",
+    "services.imports.session",
+    "services.imports.tracking",
+    "services.imports.upload",
+    "services.ingest_quality",
+    "services.ingest_quality.paragraph_filter",
+    "services.l3",
+    "services.metadata",
+    "services.metadata.normalizer",
+    "services.model_serial",
+    "services.notes",
+    "services.notes.pg_service",
+    "services.notes.service",
+    "services.observability",
+    "services.observability.alerting",
+    "services.observability.trace_query",
+    "services.observability.trace_store",
+    "services.observability.tracing",
+    "services.online",
+    "services.online.abstract_paper",
+    "services.online.candidates",
+    "services.online.formats",
+    "services.online.ingest",
+    "services.online.search_bridge",
+    "services.papers",
+    "services.papers.analysis",
+    "services.papers.annotations",
+    "services.papers.bindings",
+    "services.papers.citations",
+    "services.papers.code_links",
+    "services.papers.enrich",
+    "services.papers.evidence",
+    "services.papers.external_ids",
+    "services.papers.federation",
+    "services.papers.flow",
+    "services.papers.html_adapters",
+    "services.papers.html_native",
+    "services.papers.html_parser",
+    "services.papers.jats",
+    "services.papers.library_identity",
+    "services.papers.lookup",
+    "services.papers.md_parser",
+    "services.papers.modules",
+    "services.papers.paper_store",
+    "services.papers.pdf_fast",
+    "services.papers.pdf_native",
+    "services.papers.pg_links",
+    "services.papers.pg_writes",
+    "services.papers.preflight",
+    "services.papers.reader",
+    "services.papers.reference_backfill",
+    "services.papers.replication",
+    "services.papers.review",
+    "services.papers.sections",
+    "services.papers.sentences",
+    "services.papers.sources",
+    "services.pdf",
+    "services.pdf.annotator",
+    "services.pipeline",
+    "services.pipeline.builtin",
+    "services.pipeline.contracts",
+    "services.pipeline.registry",
+    "services.platform",
+    "services.platform.libraries",
+    "services.plugins",
+    "services.plugins.claim_contracts",
+    "services.plugins.contracts",
+    "services.plugins.registry",
+    "services.plugins.retriever_contracts",
+    "services.plugins.runner",
+    "services.projections",
+    "services.projections.artifacts",
+    "services.projections.claim_evidence",
+    "services.projections.claims",
+    "services.projections.proposals",
+    "services.projects",
+    "services.projects.pg_service",
+    "services.projects.pg_writes",
+    "services.proposals",
+    "services.proposals.drafts",
+    "services.proposals.review",
+    "services.proposals.viewpoint_outbox",
+    "services.proposals.worker",
+    "services.protocols",
+    "services.protocols.from_review",
+    "services.protocols.helpers",
+    "services.protocols.pg_attachments",
+    "services.protocols.pg_export",
+    "services.protocols.pg_import",
+    "services.protocols.pg_read",
+    "services.protocols.pg_runs",
+    "services.protocols.pg_service",
+    "services.protocols.render",
+    "services.qa",
+    "services.qa.budget",
+    "services.qa.citations",
+    "services.qa.evidence_rewrite",
+    "services.qa.grounding",
+    "services.qa.llm_grounding",
+    "services.qa.qa_service",
+    "services.qa.semantic_grounding",
+    "services.qa.sentence_retriever",
+    "services.qa.sufficiency",
+    "services.qa.verify",
+    "services.quality",
+    "services.quality.abbreviations",
+    "services.quality.benchmark_db",
+    "services.quality.guard",
+    "services.quality.lexicon",
+    "services.quality.reference_verifier",
+    "services.quality.stop_loss",
+    "services.query",
+    "services.rag_control",
+    "services.rag_control.adjudication",
+    "services.rag_control.agreement",
+    "services.rag_control.assignments",
+    "services.rag_control.audit",
+    "services.rag_control.finalization",
+    "services.rag_control.gateway",
+    "services.rag_control.keys",
+    "services.rag_control.ledger",
+    "services.rag_control.models",
+    "services.rag_control.plans",
+    "services.rag_control.registry",
+    "services.rag_control.signing",
+    "services.records",
+    "services.records.citation_graph",
+    "services.records.provenance",
+    "services.references",
+    "services.references.interchange",
+    "services.references.library",
+    "services.review",
+    "services.review.brief",
+    "services.review.citation_formatter",
+    "services.review.citation_verifier",
+    "services.review.conflict_detector",
+    "services.review.docx_report",
+    "services.review.evidence_card_incremental_manager",
+    "services.review.evidence_extractor",
+    "services.review.evidence_rules",
+    "services.review.export",
+    "services.review.export_manager",
+    "services.review.impact_analyzer",
+    "services.review.importers",
+    "services.review.kappa",
+    "services.review.llm_client",
+    "services.review.models",
+    "services.review.notifications",
+    "services.review.outline_generator",
+    "services.review.outline_store",
+    "services.review.paper_assignment",
+    "services.review.pdf_report",
+    "services.review.pg_pdf",
+    "services.review.pg_report",
+    "services.review.pg_systematic",
+    "services.review.pg_tasks",
+    "services.review.pg_writes",
+    "services.review.pico",
+    "services.review.prisma_svg",
+    "services.review.query_builder",
+    "services.review.reference_link",
+    "services.review.relation_extractor",
+    "services.review.report",
+    "services.review.review_citation",
+    "services.review.review_draft",
+    "services.review.review_generator",
+    "services.review.review_prompts",
+    "services.review.review_render",
+    "services.review.review_repository",
+    "services.review.review_store",
+    "services.review.risk_of_bias",
+    "services.review.rob_svg",
+    "services.review.section_loop",
+    "services.review.section_prompts",
+    "services.review.sentence_locator",
+    "services.review.systematic",
+    "services.review.task_manager",
+    "services.review.tickets",
+    "services.review.title_recall",
+    "services.review.user_feedback",
+    "services.scheduler",
+    "services.scheduler.client",
+    "services.scheduler.hitl",
+    "services.scheduler.sandbox",
+    "services.scheduler.task_trace",
+    "services.scheduler.worker",
+    "services.search.abbreviation_expander",
+    "services.search.abstract_search",
+    "services.search.agentic_search",
+    "services.search.anchor_sentences",
+    "services.search.auto_merger",
+    "services.search.boilerplate_filter",
+    "services.search.chunker",
+    "services.search.citation_intent",
+    "services.search.context_expander",
+    "services.search.dedup",
+    "services.search.determinism",
+    "services.search.diversity",
+    "services.search.domain_router",
+    "services.search.domain_taxonomy",
+    "services.search.entity_boost",
+    "services.search.europe_pmc",
+    "services.search.federated_retriever",
+    "services.search.filters",
+    "services.search.fts_query_builder",
+    "services.search.graph_traverser",
+    "services.search.graph_traverser_pg",
+    "services.search.hybrid_retriever",
+    "services.search.hybrid_search",
+    "services.search.ingest",
+    "services.search.ingest_tasks",
+    "services.search.ingest_writer",
+    "services.search.metadata_sources",
+    "services.search.mmr_diversifier",
+    "services.search.online_downloader",
+    "services.search.online_search",
+    "services.search.paper_quota",
+    "services.search.paper_vector",
+    "services.search.pg_fts",
+    "services.search.pg_paragraph_retriever",
+    "services.search.pg_vector",
+    "services.search.preprint_ingest",
+    "services.search.preprint_sources",
+    "services.search.protocols_io_client",
+    "services.search.query_expander",
+    "services.search.query_router",
+    "services.search.reference_filter",
+    "services.search.rerank_client",
+    "services.search.rerank_worker",
+    "services.search.reranker",
+    "services.search.result",
+    "services.search.retrieval_diagnostics",
+    "services.search.retrieval_nodes",
+    "services.search.retrieval_observability",
+    "services.search.retrieval_trace",
+    "services.search.section_types",
+    "services.search.sentence_fts",
+    "services.search.sentence_hybrid",
+    "services.search.sentence_relation_classifier",
+    "services.search.sentence_roles",
+    "services.search.sentence_seeds",
+    "services.search.sentence_window",
+    "services.search.shared",
+    "services.search.summary_llm",
+    "services.search.summary_search",
+    "services.search.summary_vector_search",
+    "services.search.tree_context",
+    "services.search.tree_router",
+    "services.search.unified_retriever",
+    "services.security.human_action",
+    "services.security.signed_url",
+    "services.task_lookup",
+    "services.tenancy",
+    "services.tenancy.capabilities",
+    "services.tenancy.context",
+    "services.tenancy.permissions",
+    "services.tenancy.pg_service",
+    "services.tenancy.pg_writes",
+    "services.tenancy.provisioning",
+    "services.tenancy.schema",
+    "services.tenancy.scoping",
+    "services.tenancy.service",
+    "services.tenancy.web",
+    "services.trust",
+    "services.trust.injection",
+    "services.trust.retraction",
+    "services.unified_task_manager",
+    "services.user",
+    "services.utils",
+    "services.utils.retry_utils",
+    "services.utils.structured_logger",
+    "services.watch",
+    "services.watch.discovery",
+    "services.watch.import_session",
+    "services.watch.pg_fulltext",
+    "services.watch.pg_read",
+    "services.watch.pg_store",
+    "services.watch.pg_writes",
+    "services.watch.repo",
+    "services.watch.runner",
+    "services.watch.scheduler",
+    "services.workflow",
+    "services.workflow.cancel",
+    "services.workflow.run",
+    "services.workflow.runner",
+    "services.workflow.stages",
+    "services.workflow.types",
+    "services.workflow.worker",
+    "services.writing",
+    "services.writing.writing_service"
+  ],
+  "package_edges": [
+    {
+      "from": "build_db",
+      "to": "services"
+    },
+    {
+      "from": "routes",
+      "to": "build_db"
+    },
+    {
+      "from": "routes",
+      "to": "code_rag"
+    },
+    {
+      "from": "routes",
+      "to": "services"
+    },
+    {
+      "from": "services",
+      "to": "build_db"
+    },
+    {
+      "from": "services",
+      "to": "code_rag"
+    }
+  ],
+  "parse_errors": [
+    {
+      "error": "invalid non-printable character U+FEFF (rerank.py, line 1)",
+      "module": "code_rag.rerank"
+    },
+    {
+      "error": "invalid non-printable character U+FEFF (runs.py, line 1)",
+      "module": "services.experiments.runs"
+    },
+    {
+      "error": "invalid non-printable character U+FEFF (service.py, line 1)",
+      "module": "services.experiments.service"
+    },
+    {
+      "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
+      "module": "services.papers"
+    },
+    {
+      "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
+      "module": "services.platform"
+    },
+    {
+      "error": "invalid non-printable character U+FEFF (retry_utils.py, line 1)",
+      "module": "services.utils.retry_utils"
+    }
+  ],
+  "stats": {
+    "cycles": 5,
+    "internal_imports": 906,
+    "modules": 572,
+    "parse_errors": 6
+  }
+}

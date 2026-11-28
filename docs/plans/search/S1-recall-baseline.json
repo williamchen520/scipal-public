@@ -1,0 +1,133 @@
+{
+  "plan_id": "S1",
+  "title": "Recall Baseline Evaluation",
+  "version": 1,
+  "status": "done",
+  "objective": "Map production retrieval paths, establish reproducible recall baselines, and decide whether sentence-window needs tuning before changing algorithms.",
+  "principles": [
+    "no production default changes during baseline",
+    "no tuning on a single paper",
+    "path mapping before parameter tuning",
+    "metrics must be reproducible"
+  ],
+  "paths": [
+    "/api/search",
+    "/api/evidence",
+    "/api/qa/ask",
+    "SentenceHybridRetriever",
+    "UnifiedRetriever"
+  ],
+  "datasets": {
+    "public": [
+      "SciFact",
+      "LitQA2"
+    ],
+    "internal": {
+      "total": 50,
+      "factoid": 20,
+      "method": 10,
+      "dataset": 10,
+      "comparison": 5,
+      "contradiction": 5
+    }
+  },
+  "metrics": [
+    "Evidence Recall@10",
+    "Evidence Recall@20",
+    "nDCG@10",
+    "MRR",
+    "citation_coverage",
+    "answer_support_rate",
+    "p50_latency",
+    "p95_latency"
+  ],
+  "tasks": [
+    {
+      "id": "S1.0",
+      "title": "Path inventory",
+      "status": "done"
+    },
+    {
+      "id": "S1.1",
+      "title": "Internal question set with gold sentence IDs",
+      "status": "done"
+    },
+    {
+      "id": "S1.2",
+      "title": "Run public sets",
+      "status": "blocked"
+    },
+    {
+      "id": "S1.3",
+      "title": "Run internal set",
+      "status": "blocked"
+    },
+    {
+      "id": "S1.4",
+      "title": "Window ablation if sentence path is live",
+      "status": "skipped"
+    },
+    {
+      "id": "S1.5",
+      "title": "Failure taxonomy",
+      "status": "done"
+    },
+    {
+      "id": "S1.6",
+      "title": "Decision report",
+      "status": "done"
+    },
+    {
+      "id": "S1.7",
+      "title": "label/gold alignment audit",
+      "status": "done"
+    },
+    {
+      "id": "S1.8",
+      "title": "v1.1 corrected labels",
+      "status": "done"
+    }
+  ],
+  "experiments": [
+    "S1-A path baseline",
+    "S1-B window 0/1/2/3",
+    "S1-C OR vs AND/phrase",
+    "S1-D rerank pool 30/50/80",
+    "S1-E section routing",
+    "S1-F dedupe",
+    "S1-G query expansion"
+  ],
+  "outputs": [
+    "eval/results/s1_baseline.json",
+    "eval/results/s1_window_ablation.json",
+    "docs/experiments/S1-report.md",
+    "docs/experiments/S1-failure-taxonomy.md"
+  ],
+  "acceptance": [
+    "four paths have baselines",
+    "metrics reproducible",
+    "50 internal questions",
+    "failure taxonomy counted",
+    "sentence-window decision stated",
+    "no production default changed"
+  ],
+  "out_of_scope": [
+    "new embedding model",
+    "reranker rewrite",
+    "new vector DB",
+    "production tuning",
+    "single-paper tuning"
+  ],
+  "current_phase": "DONE",
+  "verification": {
+    "s1_0": "docs/experiments/S1-path-map.md",
+    "s1_1": "50 questions; 20/10/10/5/5; gold sentences valid",
+    "s1_2": "SciFact 693: doc_recall=0.8283 sentence_recall=0.7951 mrr=0.6334; LitQA2 blocked by Europe PMC timeout",
+    "s1_3": "sentence: R@10=0.6 R@20=0.62 MRR=0.4329 nDCG=0.6021; unified blocked Chroma missing",
+    "s1_4": "skipped: window context_scored=False; cannot affect recall",
+    "s1_5": "20 misses: retrieval 16, paper_sentence 2, ranking 1, context 1; window not implicated",
+    "s1_6": "decision: no window tuning; paper-level recall first; unified/QA blocked",
+    "s1_7": "50 gold structural valid; 20 misses: 16 true, 1 FN, 3 ambiguous; strict 0.60",
+    "s1_8": "v1 strict 0.60; v1.1 corrected 0.68; +8pt from 4 label fixes"
+  }
+}

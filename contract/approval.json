@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "spec_sha256": "344c726803ffaab5b6fbf592082d97355e7b1acf7a5116452f440a9bbbac60d3",
+  "spec_sha256": "5e189b5cd05d53d69c17836007129fdb97a5d0f1584ca86a49536e1d7d4aa029",
   "approved_by": "human",
-  "approved_on": "2026-11-20",
-  "note": "runtime contract app root_arg"
+  "approved_on": "2026-11-25",
+  "note": "remove dead source_commit; approval re-bound to spec sha256"
 }

@@ -23,10 +23,23 @@ def build_imports_blueprint() -> Blueprint:
     def _allowed() -> bool:
         return bool(session.get("user_id")) or not auth_required()
 
+    def _auth_error():
+        return jsonify(
+            {
+                "error": "unauthorized",
+                "code": "auth_required",
+                "hint": (
+                    "Use Authorization: Bearer <SCIPAL_API_TOKEN> or "
+                    "X-SCIPAL-Internal-Token: <SCIPAL_INTERNAL_TOKEN>. "
+                    "Confirm the token is configured, not expired, and allowed to import."
+                ),
+            }
+        ), 401
+
     @bp.post("/api/imports/local")
     def import_local_paths():
         if not _allowed():
-            return jsonify({"error": "login required"}), 401
+            return _auth_error()
         payload = request.get_json(silent=True) or {}
         try:
             result = save_local_paths(
@@ -43,7 +56,7 @@ def build_imports_blueprint() -> Blueprint:
     @bp.post("/api/imports/upload")
     def upload_import():
         if not _allowed():
-            return jsonify({"error": "login required"}), 401
+            return _auth_error()
         files = request.files.getlist("files")
         try:
             result = save_uploaded_files(
@@ -60,7 +73,7 @@ def build_imports_blueprint() -> Blueprint:
     @bp.post("/api/imports")
     def create_import():
         if not _allowed():
-            return jsonify({"error": "login required"}), 401
+            return _auth_error()
         payload = request.get_json(silent=True) or {}
         try:
             result = import_session.create_import(
@@ -77,7 +90,7 @@ def build_imports_blueprint() -> Blueprint:
     @bp.post("/api/imports/<import_id>/enqueue")
     def enqueue_import(import_id: str):
         if not _allowed():
-            return jsonify({"error": "login required"}), 401
+            return _auth_error()
         try:
             current = import_session.get_import(import_id)
             if current.get("tenant_id") != _tenant():
@@ -92,7 +105,7 @@ def build_imports_blueprint() -> Blueprint:
     @bp.post("/api/imports/<import_id>/process")
     def process_import_route(import_id: str):
         if not _allowed():
-            return jsonify({"error": "login required"}), 401
+            return _auth_error()
         try:
             current = import_session.get_import(import_id)
             if current.get("tenant_id") != _tenant():
@@ -109,7 +122,7 @@ def build_imports_blueprint() -> Blueprint:
     @bp.get("/api/imports/<import_id>")
     def get_import(import_id: str):
         if not _allowed():
-            return jsonify({"error": "login required"}), 401
+            return _auth_error()
         try:
             result = import_session.get_import(import_id)
         except import_session.ImportSessionError:
@@ -121,7 +134,7 @@ def build_imports_blueprint() -> Blueprint:
     @bp.get("/api/imports/<import_id>/items")
     def get_items(import_id: str):
         if not _allowed():
-            return jsonify({"error": "login required"}), 401
+            return _auth_error()
         try:
             result = import_session.get_import(import_id)
         except import_session.ImportSessionError:
@@ -130,10 +143,30 @@ def build_imports_blueprint() -> Blueprint:
             return jsonify({"error": "import not found"}), 404
         return jsonify({"import_id": import_id, "items": result["items"]})
 
+    @bp.patch("/api/imports/<import_id>/items/<item_id>/metadata")
+    def update_item_metadata_route(import_id: str, item_id: str):
+        if not _allowed():
+            return _auth_error()
+        payload = request.get_json(silent=True) or {}
+        try:
+            current = import_session.get_import(import_id)
+            if current.get("tenant_id") != _tenant():
+                return jsonify({"error": "import not found"}), 404
+            result = import_session.update_item_metadata(
+                import_id,
+                item_id,
+                payload,
+                actor=str(session.get("user_id") or ""),
+            )
+        except import_session.ImportSessionError as exc:
+            status = 404 if "not found" in str(exc) else 400
+            return jsonify({"error": str(exc)}), status
+        return jsonify(result)
+
     @bp.post("/api/imports/<import_id>/retry")
     def retry_import(import_id: str):
         if not _allowed():
-            return jsonify({"error": "login required"}), 401
+            return _auth_error()
         try:
             result = import_session.retry_items(import_id)
         except import_session.ImportSessionError:
@@ -141,5 +174,12 @@ def build_imports_blueprint() -> Blueprint:
         if result.get("tenant_id") != _tenant():
             return jsonify({"error": "import not found"}), 404
         return jsonify(result)
+
+    @bp.after_request
+    def mark_legacy_entries(response):
+        if request.endpoint in {"imports.import_local_paths", "imports.create_import"}:
+            response.headers["Deprecation"] = "true"
+            response.headers["Link"] = '</api/imports/upload>; rel="successor-version"'
+        return response
 
     return bp

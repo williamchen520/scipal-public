@@ -207,3 +207,11 @@ packages/dsh-scipal/
 - 未写入 `~/.dsh/` 下任何文件
 - 未执行 `install_bundle`
 - 未修改 `mcp_server/`、`services/`、`api_server.py`
+
+
+## scipal-scheduler
+
+`task_create` / `task_get` / `task_cancel` / `task_decide`，薄转发到
+`/api/agent-tasks`。MCP server 不运行 worker。
+
+修改 patch 后必须完整退出 DSH 再启动。

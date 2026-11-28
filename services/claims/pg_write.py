@@ -30,6 +30,7 @@ def add_evidence(
     rationale: str = "",
     strength: float = 0.5,
     actor: str = "human",
+    corpus_snapshot_id: str = "",
 ) -> Dict[str, Any]:
     if relation not in RELATIONS:
         raise ValueError("invalid relation")
@@ -53,6 +54,7 @@ def add_evidence(
         "quote": sentence["text"],
         "rationale": rationale,
         "source_type": "literature",
+        "corpus_snapshot_id": str(corpus_snapshot_id or "").strip() or None,
         "created_at": now,
     }
     event = {
@@ -78,8 +80,25 @@ def decide(
 ) -> Dict[str, Any]:
     if decision not in DECISIONS:
         raise ValueError("invalid decision")
-    if not pg_read.get_claim(claim_id):
+    card = pg_read.get_claim(claim_id)
+    if not card:
         raise ValueError("claim not found")
+    if decision == "accept":
+        from services.claims.service import formal_gate
+
+        gate = formal_gate(claim_id)
+        if gate.get("arbitration_required"):
+            from services.arbitration.service import ArbitrationService, positions_for_claim
+
+            ArbitrationService().ensure_claim_case(
+                claim_id,
+                positions_for_claim(card),
+                actor=actor,
+                reason="auto: support and oppose evidence present",
+            )
+            raise ValueError("formal gate: conflicting evidence; H5 ticket opened")
+        if not gate["ok"]:
+            raise ValueError(f"formal gate failed: {gate['checks']}")
     status = {
         "accept": "accepted",
         "revise": "revised",

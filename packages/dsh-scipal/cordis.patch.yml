@@ -189,3 +189,61 @@
 #
 # 说明：旧的单进程 server（mcp_server/scipal_server.py → serverName `scipal`）已移除，
 #       该文件仍保留在仓库中作为回退入口，改 args 指回去即可恢复。
+
+
+# ===== SciPal scheduler task tools =====
+- insert:
+    - id: mcp-scipal-scheduler
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: scipal-scheduler
+        transport: stdio
+        command: 'D:/sciPal/venv_sciPal_py312/Scripts/python.exe'
+        args: ['D:/sciPal/mcp_server/scheduler_server.py']
+        cwd: 'D:/sciPal'
+        env:
+          PYTHONUTF8: '1'
+          no_proxy: '127.0.0.1,localhost'
+          NO_PROXY: '127.0.0.1,localhost'
+          SCIPAL_API_ENV_FILE: 'G:/sciPal_deploy/deploy/.env'
+          SCIPAL_BASE_URL: 'http://127.0.0.1:5000'
+        toolCallTimeoutMs: 60000
+        failOnStartupError: false
+
+# ===== SciPal single-user hypothesis workbench =====
+- insert:
+    - id: mcp-scipal-hypothesis
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: scipal-hypothesis
+        transport: stdio
+        command: 'D:/sciPal/venv_sciPal_py312/Scripts/python.exe'
+        args: ['D:/sciPal/mcp_server/hypothesis_server.py']
+        cwd: 'D:/sciPal'
+        env:
+          PYTHONUTF8: '1'
+          no_proxy: '127.0.0.1,localhost'
+          NO_PROXY: '127.0.0.1,localhost'
+          SCIPAL_API_ENV_FILE: 'G:/sciPal_deploy/deploy/.env'
+          SCIPAL_BASE_URL: 'http://127.0.0.1:5000'
+        toolCallTimeoutMs: 120000
+        failOnStartupError: false
+
+# ===== SciPal artifact manifest queries =====
+- insert:
+    - id: mcp-scipal-artifact
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: scipal-artifact
+        transport: stdio
+        command: 'D:/sciPal/venv_sciPal_py312/Scripts/python.exe'
+        args: ['D:/sciPal/mcp_server/artifact_server.py']
+        cwd: 'D:/sciPal'
+        env:
+          PYTHONUTF8: '1'
+          no_proxy: '127.0.0.1,localhost'
+          NO_PROXY: '127.0.0.1,localhost'
+          SCIPAL_API_ENV_FILE: 'G:/sciPal_deploy/deploy/.env'
+          SCIPAL_BASE_URL: 'http://127.0.0.1:5000'
+        toolCallTimeoutMs: 60000
+        failOnStartupError: false

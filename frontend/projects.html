@@ -25,6 +25,13 @@
     button.danger { background:#7f1d1d; color:#fecaca; }
     button:disabled { opacity:.5; cursor:wait; }
     .list { display:flex; flex-direction:column; gap:8px; }
+    #activity-filters button.active { outline:2px solid var(--gold); }
+    .timeline-day { border-left:2px solid var(--line); padding-left:12px; margin:8px 0; }
+    .timeline-date { color:var(--gold); font-size:13px; font-weight:700; margin-bottom:6px; }
+    .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:12px 0; }
+    .metric { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#0f1a2e; }
+    .metric strong { display:block; font-size:22px; color:var(--gold); }
+    @media (max-width:900px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .item { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#0f1a2e; cursor:pointer; }
     .item:hover { border-color:var(--blue); }
     .item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
@@ -32,6 +39,7 @@
     .muted { color:var(--muted); font-size:13px; }
     .workspace-select { width:auto; padding:6px 9px; font-size:13px; }
     button.small { padding:6px 10px; font-size:13px; }
+    .bad { color:var(--red); }
     .error { color:var(--red); min-height:20px; font-size:13px; }
     .hidden { display:none !important; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
@@ -52,7 +60,7 @@
     <button id="new-workspace" class="secondary small" type="button">+ 工作区</button>
     <span class="pill" id="who"></span>
   </div>
-  <div class="row"><a href="/">首页</a><a href="/reviews.html">综述</a><a href="/watch.html">文献监控</a><a href="/login.html">切换账号</a></div>
+  <div class="row"><input id="human-action" type="password" placeholder="Human action token" autocomplete="off"><a href="/">首页</a><a href="/reviews.html">综述</a><a href="/watch.html">文献监控</a><a href="/login.html">切换账号</a></div>
 </header>
 
 <main>
@@ -65,7 +73,16 @@
         <input id="project-desc" placeholder="一句话描述">
         <button type="submit">创建项目</button>
       </form>
-      <div class="list" id="projects" style="margin-top:14px"></div>
+      <div class="row" style="margin-top:10px">
+  <input id="import-file" type="file" accept=".json,application/json" style="width:auto">
+  <button class="secondary" onclick="previewImport()">预览导入</button>
+  <button class="secondary" onclick="importProjectJson()">导入 JSON</button>
+  <button class="secondary hidden" id="import-confirm" onclick="importProjectJson()">确认导入</button>
+</div>
+<div class="status hidden" id="import-preview"></div>
+<div class="status hidden" id="import-report"></div>
+<input id="project-search" placeholder="搜索项目名称 / 描述 / project_id" style="margin-top:10px">
+<div class="list" id="projects" style="margin-top:14px"></div>
     </section>
 
     <section class="panel" id="project-view">
@@ -80,16 +97,23 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [] };
+const state = { user: null, workspaceId: null, workspaceRole: null, workspaces: [], projects: [], project: null, experiments: [], experiment: null, runs: [], revisions: [], audit: [], workspaceMembers: [], signatures: [], requests: [], claims: [], reviews: [], artifacts: [], links: {claims: [], reviews: [], artifacts: []}, runTotal: 0, h5Pending: 0, h5Overdue: 0, h5Tickets: [], assetsError: null, activityFilter: "all", activityWindow: "all", activityLimit: 8, activityView: "list", pendingImport: null, projectQuery: "", audit: [] };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
+function humanToken() {
+  return ($("human-action")?.value || sessionStorage.getItem("scipal-human-token") || "").trim();
+}
+$("human-action")?.addEventListener("change", () => sessionStorage.setItem("scipal-human-token", humanToken()));
+
 async function api(path, options = {}) {
+  const headers = options.body ? { "Content-Type": "application/json" } : {};
+  if (options.method && options.method !== "GET") headers["X-SCIPAL-Human-Action"] = humanToken();
   const response = await fetch(path, {
     credentials: "same-origin",
-    headers: options.body ? { "Content-Type": "application/json" } : {},
+    headers,
     ...options,
   });
   if (response.status === 401) {
@@ -108,21 +132,161 @@ function showError(error) {
 async function loadProjects() {
   const body = await api("/api/projects");
   state.projects = body.projects || [];
-  $("projects").innerHTML = state.projects.length
-    ? state.projects.map((p) => `
+  const query = ($("project-search")?.value || "").trim().toLowerCase();
+  const visible = query
+    ? state.projects.filter((p) => `${p.name || ""} ${p.description || ""} ${p.project_id}`.toLowerCase().includes(query))
+    : state.projects;
+  $("projects").innerHTML = visible.length
+    ? visible.map((p) => `
       <div class="item" data-project="${esc(p.project_id)}">
         <strong>${esc(p.name)}</strong>
         <div class="meta"><span class="pill">${esc(p.status)}</span> ${esc(p.description || "")}</div>
       </div>`).join("")
-    : '<p class="muted">还没有项目。</p>';
+    : '<p class="muted">没有匹配的项目。</p>';
 }
 
+async function loadWorkspaceAssets(projectId) {
+  state.assetsError = null;
+  try {
+    const body = await api(`/api/projects/${encodeURIComponent(projectId)}/links`);
+    state.links = body.links || {claims: [], reviews: [], artifacts: []};
+  } catch (error) {
+    state.assetsError = error.message;
+    state.links = {claims: [], reviews: [], artifacts: []};
+  }
+}
+async function loadProjectH5() {
+  state.h5Pending = 0;
+  state.h5Overdue = 0;
+  state.h5Tickets = [];
+  const claimIds = new Set((state.links.claims || []).map((c) => c.claim_id));
+  if (!claimIds.size) return;
+  try {
+    const body = await api("/api/arbitration/tickets");
+    const rows = (body.tickets || []).filter((t) => claimIds.has(t.claim_id));
+    state.h5Tickets = rows;
+    state.h5Pending = rows.filter((t) => t.state === "pending" || t.state === "reviewing").length;
+    state.h5Overdue = rows.filter((t) => t.overdue).length;
+  } catch (error) { /* optional digest */ }
+}
+
+function activityPrefsKey(projectId) {
+  return `scipal.project.activity.${projectId}`;
+}
+
+function loadActivityPrefs(projectId) {
+  try {
+    const raw = localStorage.getItem(activityPrefsKey(projectId));
+    if (!raw) return;
+    const prefs = JSON.parse(raw);
+    if (prefs.filter) state.activityFilter = prefs.filter;
+    if (prefs.window) state.activityWindow = prefs.window;
+    if (prefs.view) state.activityView = prefs.view;
+  } catch { /* ignore malformed prefs */ }
+}
+
+function saveActivityPrefs(projectId) {
+  try {
+    localStorage.setItem(activityPrefsKey(projectId), JSON.stringify({
+      filter: state.activityFilter,
+      window: state.activityWindow,
+      view: state.activityView,
+    }));
+  } catch { /* storage may be unavailable */ }
+}
+
+async function previewImport() {
+  const input = $("import-file");
+  if (!input.files || !input.files.length) return showError(new Error("选择 JSON 文件"));
+  try {
+    const data = JSON.parse(await input.files[0].text());
+    state.pendingImport = data;
+    const project = data.project || data;
+    const links = data.links || {};
+    const counts = {
+      claims: (links.claims || []).length,
+      reviews: (links.reviews || []).length,
+      artifacts: (links.artifacts || []).length,
+    };
+    const el = $("import-preview");
+    el.classList.remove("hidden");
+    el.className = "status";
+    el.innerHTML = `将创建项目：<strong>${esc(project.name || "Imported project")}</strong><br>` +
+      `links: claims=${counts.claims} reviews=${counts.reviews} artifacts=${counts.artifacts}<br>` +
+      "确认后会创建项目并逐条关联。";
+    $("import-confirm").classList.remove("hidden");
+  } catch (error) { showError(error); }
+}
+
+async function importProjectJson() {
+  const input = $("import-file");
+  if (!input.files || !input.files.length) return showError(new Error("选择 JSON 文件"));
+  const report = { linked: 0, skipped: [] };
+  try {
+    const data = state.pendingImport || JSON.parse(await input.files[0].text());
+    state.pendingImport = null;
+    $("import-preview").classList.add("hidden");
+    $("import-confirm").classList.add("hidden");
+    const project = data.project || data;
+    const created = await api("/api/projects", {
+      method: "POST",
+      body: JSON.stringify({
+        name: project.name || "Imported project",
+        description: project.description || "",
+        status: project.status || "active",
+      }),
+    });
+    const links = data.links || {};
+    const kinds = [
+      ["claims", "claim_id", "claim"],
+      ["reviews", "review_id", "review"],
+      ["artifacts", "artifact_id", "artifact"],
+    ];
+    for (const [key, idKey, kind] of kinds) {
+      for (const row of links[key] || []) {
+        const target = row[idKey] || row.target_id;
+        if (!target) continue;
+        try {
+          await api(`/api/projects/${encodeURIComponent(created.project_id)}/links`, {
+            method: "POST",
+            body: JSON.stringify({kind, target_id: target}),
+          });
+          report.linked += 1;
+        } catch (error) {
+          report.skipped.push(`${kind}:${target} (${error.message})`);
+        }
+      }
+    }
+    const el = $("import-report");
+    el.classList.remove("hidden");
+    el.className = `status ${report.skipped.length ? "bad" : "ok"}`;
+    el.innerHTML = `linked=${report.linked} skipped=${report.skipped.length}` +
+      (report.skipped.length ? `<br>${report.skipped.map(esc).join("<br>")}` : "");
+    await loadProjects();
+    await openProject(created.project_id);
+  } catch (error) { showError(error); }
+}
 async function openProject(projectId) {
   showError(null);
   state.project = await api(`/api/projects/${encodeURIComponent(projectId)}`);
+  state.activityFilter = "all";
+  state.activityWindow = "all";
+  state.activityLimit = 8;
+  loadActivityPrefs(projectId);
   state.experiments = (await api(`/api/projects/${encodeURIComponent(projectId)}/experiments`)).experiments || [];
   state.workspaceMembers = (await api(`/api/workspaces/${encodeURIComponent(state.project.workspace_id)}/members`)).members || [];
+  try { state.audit = (await api(`/api/projects/${encodeURIComponent(projectId)}/audit`)).events || []; } catch { state.audit = []; }
   state.experiment = null;
+  state.runTotal = 0;
+  try {
+    const counts = await Promise.all(state.experiments.slice(0, 20).map(async (e) => {
+      const body = await api(`/api/experiments/${encodeURIComponent(e.experiment_id)}/runs`);
+      return (body.runs || []).length;
+    }));
+    state.runTotal = counts.reduce((a, b) => a + b, 0);
+  } catch (error) { state.runTotal = 0; }
+  await loadWorkspaceAssets(state.project.project_id);
+  await loadProjectH5();
   renderProject();
 }
 
@@ -132,11 +296,41 @@ function renderProject() {
   $("project-view").innerHTML = `
     <div class="row wrap" style="justify-content:space-between">
       <div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.description || "无描述")} · <span class="pill">${esc(p.status)}</span></p></div>
-      <button class="secondary" id="refresh-project">刷新</button>
+      <div class="row"><button class="secondary" id="refresh-project">刷新</button><button class="secondary" onclick="copyProject()">复制项目</button><button class="secondary" onclick="exportProjectSummary()">导出项目摘要</button><button class="secondary" onclick="exportProjectJson()">导出 JSON</button><a class="secondary" id="export-xlsx" href="#" style="padding:8px 13px;border-radius:8px;text-decoration:none">导出 XLSX</a></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><strong>${state.experiments.length}</strong><span class="muted">experiments</span></div>
+      <div class="metric"><strong>${state.runTotal}</strong><span class="muted">runs</span></div>
+      <div class="metric"><strong>${state.links.claims.length}</strong><span class="muted">claims</span></div>
+      <div class="metric"><strong>${state.links.reviews.length}</strong><span class="muted">reviews</span></div>
+      <div class="metric"><strong>${state.links.artifacts.length}</strong><span class="muted">artifacts</span></div>
+    </div>
+    <h3 style="margin-top:18px">最近活动</h3>
+    <div class="row" id="activity-filters" style="margin-bottom:8px">
+      <button class="secondary small active" data-activity="all">全部</button>
+      <button class="secondary small" data-activity="claim">claim</button>
+      <button class="secondary small" data-activity="review">review</button>
+      <button class="secondary small" data-activity="artifact">artifact</button>
+      <button class="secondary small" data-activity="experiment">experiment</button>
+      <select id="activity-window" style="width:auto">
+        <option value="all">全部时间</option>
+        <option value="7">近 7 天</option>
+        <option value="30">近 30 天</option>
+      </select>
+      <button class="secondary small" onclick="exportActivity()">导出活动</button>
+      <button class="secondary small" onclick="exportActivityCsv()">导出 CSV</button>
+      <button class="secondary small" id="activity-view" onclick="toggleActivityView()">时间线</button>
+    </div>
+    <div class="list" id="recent-activity"><p class="muted">加载中…</p></div>
+    <div class="row" style="margin-top:8px"><button class="secondary small hidden" id="activity-more" onclick="moreActivity()">加载更多</button><span class="muted" id="activity-count"></span></div>
+    <div class="metrics">
+      <div class="metric"><strong>${state.h5Pending}</strong><span class="muted">H5 pending/reviewing</span></div>
+      <div class="metric"><strong class="${state.h5Overdue ? "bad" : ""}">${state.h5Overdue}</strong><span class="muted">H5 overdue</span></div>
+      <div class="metric"><a href="/arbitration.html">打开 H5 仲裁</a><span class="muted">只统计已关联 claims</span></div>
     </div>
     <h3 style="margin-top:18px">成员</h3>
-    <table><thead><tr><th>用户</th><th>项目角色</th></tr></thead><tbody>
-      ${(p.members || []).map((m) => `<tr><td>${esc(m.username)}</td><td>${esc(m.role)}</td></tr>`).join("")}
+    <table><thead><tr><th>用户</th><th>项目角色</th><th></th></tr></thead><tbody>
+      ${(p.members || []).map((m) => `<tr><td>${esc(m.username)}</td><td>${esc(m.role)}</td><td>${p.owner_user_id === state.user && m.user_id !== p.owner_user_id ? `<button class="secondary small" onclick="removeMember('${esc(m.user_id)}')">移除</button>` : ""}</td></tr>`).join("")}
     </tbody></table>
     ${p.owner_user_id === state.user ? `
       <form id="member-form" class="row" style="margin-top:10px">
@@ -144,6 +338,24 @@ function renderProject() {
         <select id="member-role"><option value="member">member</option><option value="reviewer">reviewer</option><option value="viewer">viewer</option></select>
         <button type="submit">加入项目</button>
       </form>` : ""}
+    <div class="row" style="justify-content:space-between;margin-top:18px"><h3 style="margin:0">项目审计</h3><button class="secondary small" onclick="exportAuditCsv()">导出审计 CSV</button></div>
+    <table><thead><tr><th>时间</th><th>actor</th><th>action</th><th>target</th><th>detail</th></tr></thead><tbody>
+      ${state.audit.length ? state.audit.map((e) => `<tr><td>${esc(e.created_at)}</td><td>${esc(e.actor_user_id)}</td><td>${esc(e.action)}</td><td>${esc(e.target)}</td><td>${esc(e.detail || "")}</td></tr>`).join("") : '<tr><td colspan="5" class="muted">暂无项目审计事件</td></tr>'}
+    </tbody></table>
+
+    <h3 style="margin-top:18px">关联资产 <span class="muted">显式 project 链接</span></h3>
+    <div class="list" id="workspace-assets">
+      ${state.assetsError ? `<p class="muted">关联资产加载失败：${esc(state.assetsError)}</p>` : `
+      <div class="item"><strong>Claims (${state.links.claims.length})</strong><div class="meta">${state.links.claims.map((c) => `<a href="/claims.html">${esc(c.claim_id)}</a> <button class="secondary small" onclick="unlinkAsset('claim','${esc(c.claim_id)}')">解除</button>`).join(" · ") || "无"}</div></div>
+      <div class="item"><strong>Reviews (${state.links.reviews.length})</strong><div class="meta">${state.links.reviews.map((r) => `<a href="/reviews.html">${esc(r.review_id || r.topic)}</a> <button class="secondary small" onclick="unlinkAsset('review','${esc(r.review_id)}')">解除</button>`).join(" · ") || "无"}</div></div>
+      <div class="item"><strong>Artifacts (${state.links.artifacts.length})</strong><div class="meta">${state.links.artifacts.map((a) => `<a href="/artifacts.html?artifact=${encodeURIComponent(a.artifact_id)}">${esc(a.artifact_id)}</a> <button class="secondary small" onclick="unlinkAsset('artifact','${esc(a.artifact_id)}')">解除</button>`).join(" · ") || "无"}</div></div>`}
+    </div>
+    <div class="row" style="margin-top:8px">
+      <select id="link-kind"><option value="claim">claim</option><option value="review">review</option><option value="artifact">artifact</option></select>
+      <input id="link-target" placeholder="target id">
+      <button class="secondary" onclick="linkAsset()">关联</button>
+    </div>
+
     <h3 style="margin-top:18px">实验</h3>
     <div class="list" id="experiments">
       ${state.experiments.length ? state.experiments.map((e) => `
@@ -163,11 +375,278 @@ function renderProject() {
     </form>
     <div id="experiment-view" style="margin-top:18px"></div>`;
   $("refresh-project").addEventListener("click", () => openProject(p.project_id).catch(showError));
+  $("export-xlsx").href = `/api/projects/${encodeURIComponent(p.project_id)}/export.xlsx`;
   $("experiment-form").addEventListener("submit", createExperiment);
   if ($("member-form")) $("member-form").addEventListener("submit", addProjectMember);
   document.querySelectorAll("[data-experiment]").forEach((el) => {
     el.addEventListener("click", () => openExperiment(el.dataset.experiment).catch(showError));
   });
+  document.querySelectorAll("[data-activity]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.activity === state.activityFilter);
+    el.addEventListener("click", () => {
+      state.activityFilter = el.dataset.activity;
+      state.activityLimit = 8;
+      document.querySelectorAll("[data-activity]").forEach((b) => b.classList.toggle("active", b === el));
+      saveActivityPrefs(state.project.project_id);
+      renderRecentActivity();
+    });
+  });
+  $("activity-window").value = state.activityWindow;
+  $("activity-window").addEventListener("change", () => {
+    state.activityWindow = $("activity-window").value;
+    state.activityLimit = 8;
+    saveActivityPrefs(state.project.project_id);
+    renderRecentActivity();
+  });
+  $("activity-view").textContent = state.activityView === "timeline" ? "列表" : "时间线";
+  renderRecentActivity();
+}
+
+function activityItems() {
+  const items = [];
+  for (const c of state.links.claims || []) items.push({kind: "claim", at: c.linked_at, label: `claim ${c.claim_id}`, href: "/claims.html"});
+  for (const r of state.links.reviews || []) items.push({kind: "review", at: r.linked_at, label: `review ${r.review_id || r.topic}`, href: "/reviews.html"});
+  for (const a of state.links.artifacts || []) items.push({kind: "artifact", at: a.linked_at, label: `artifact ${a.artifact_id}`, href: `/artifacts.html?artifact=${encodeURIComponent(a.artifact_id)}`});
+  for (const e of state.experiments || []) items.push({kind: "experiment", at: e.updated_at || e.created_at, label: `experiment ${e.title}`, href: "#"});
+  items.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  return items;
+}
+
+function filteredActivity() {
+  let filtered = state.activityFilter === "all" ? activityItems() : activityItems().filter((x) => x.kind === state.activityFilter);
+  if (state.activityWindow !== "all") {
+    const cutoff = Date.now() - Number(state.activityWindow) * 24 * 3600 * 1000;
+    filtered = filtered.filter((x) => {
+      const time = Date.parse(x.at || "");
+      return Number.isFinite(time) && time >= cutoff;
+    });
+  }
+  return filtered;
+}
+
+function exportProjectJson() {
+  if (!state.project) return;
+  const payload = {
+    schema_version: 1,
+    generated_at: new Date().toISOString(),
+    project: state.project,
+    metrics: {
+      experiments: state.experiments.length,
+      runs: state.runTotal,
+      claims: state.links.claims.length,
+      reviews: state.links.reviews.length,
+      artifacts: state.links.artifacts.length,
+      h5_pending_reviewing: state.h5Pending,
+      h5_overdue: state.h5Overdue,
+    },
+    experiments: state.experiments,
+    h5_digest: {pending_reviewing: state.h5Pending, overdue: state.h5Overdue},
+    h5_tickets: state.h5Tickets,
+    links: state.links,
+    activity: filteredActivity().slice(0, 200),
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${state.project.project_id}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportAuditCsv() {
+  if (!state.project) return;
+  const escCsv = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const lines = [
+    ["timestamp", "actor", "action", "target", "detail"].map(escCsv).join(","),
+    ...state.audit.map((e) => [e.created_at || "", e.actor_user_id || "", e.action || "", e.target || "", e.detail || ""].map(escCsv).join(",")),
+  ];
+  const blob = new Blob([lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${state.project.project_id}-audit.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportProjectSummary() {
+  if (!state.project) return;
+  const p = state.project;
+  const lines = [
+    `# Project summary: ${p.name}`,
+    "",
+    `project_id: ${p.project_id}`,
+    `workspace_id: ${p.workspace_id}`,
+    `status: ${p.status}`,
+    `generated_at: ${new Date().toISOString()}`,
+    "",
+    "## Metrics",
+    "",
+    `experiments: ${state.experiments.length}`,
+    `runs: ${state.runTotal}`,
+    `claims: ${state.links.claims.length}`,
+    `reviews: ${state.links.reviews.length}`,
+    `artifacts: ${state.links.artifacts.length}`,
+    `h5_pending_reviewing: ${state.h5Pending}`,
+    `h5_overdue: ${state.h5Overdue}`,
+    "",
+    "## H5 digest",
+    "",
+    `pending_reviewing: ${state.h5Pending}`,
+    `overdue: ${state.h5Overdue}`,
+    "",
+    "## H5 tickets",
+    "",
+    ...(state.h5Tickets.length ? state.h5Tickets.map((h) => `- ${h.claim_id} · ${h.state} · overdue=${h.overdue ? "yes" : "no"} · age=${h.age_hours ?? ""}h`) : ["- none"]),
+    "",
+    "## Experiments",
+    "",
+    ...(state.experiments.length ? state.experiments.map((e) => `- ${e.title} · ${e.status} · ${e.experiment_id}`) : ["- none"]),
+    "",
+    "## Linked claims",
+    "",
+    ...(state.links.claims.length ? state.links.claims.map((c) => `- ${c.claim_id} · ${c.scope || ""} · ${c.status || ""}`) : ["- none"]),
+    "",
+    "## Linked reviews",
+    "",
+    ...(state.links.reviews.length ? state.links.reviews.map((r) => `- ${r.review_id || r.topic} · ${r.created_at || ""}`) : ["- none"]),
+    "",
+    "## Linked artifacts",
+    "",
+    ...(state.links.artifacts.length ? state.links.artifacts.map((a) => `- ${a.artifact_id} · ${a.artifact_class || ""} · ${a.state || ""} · ${a.scope || ""}`) : ["- none"]),
+    "",
+    "## Recent activity",
+    "",
+    ...filteredActivity().slice(0, 30).map((x) => `- ${x.at || ""} · ${x.kind} · ${x.label}`),
+    "",
+  ];
+  const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${p.project_id}-summary.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportActivityCsv() {
+  if (!state.project) return;
+  const escCsv = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const rows = filteredActivity();
+  const lines = [
+    ["timestamp", "kind", "label", "project_id"].map(escCsv).join(","),
+    ...rows.map((x) => [x.at || "", x.kind, x.label, state.project.project_id].map(escCsv).join(",")),
+  ];
+  const blob = new Blob([lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${state.project.project_id}-activity.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportActivity() {
+  if (!state.project) return;
+  const rows = filteredActivity();
+  const lines = [
+    `# Project activity: ${state.project.name}`,
+    "",
+    `project_id: ${state.project.project_id}`,
+    `filter: ${state.activityFilter}`,
+    `window: ${state.activityWindow}`,
+    `generated_at: ${new Date().toISOString()}`,
+    "",
+    ...rows.map((x) => `- ${x.at || ""} · ${x.kind} · ${x.label}`),
+  ];
+  const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `project-${state.project.project_id}-activity.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function toggleActivityView() {
+  state.activityView = state.activityView === "timeline" ? "list" : "timeline";
+  $("activity-view").textContent = state.activityView === "timeline" ? "列表" : "时间线";
+  saveActivityPrefs(state.project.project_id);
+  renderRecentActivity();
+}
+
+function moreActivity() {
+  state.activityLimit += 8;
+  renderRecentActivity();
+}
+
+function renderRecentActivity() {
+  const filtered = filteredActivity();
+  const page = filtered.slice(0, state.activityLimit);
+  if (state.activityView === "timeline") {
+    const groups = new Map();
+    for (const item of page) {
+      const day = String(item.at || "").slice(0, 10) || "(unknown)";
+      if (!groups.has(day)) groups.set(day, []);
+      groups.get(day).push(item);
+    }
+    $("recent-activity").innerHTML = groups.size
+      ? [...groups.entries()].map(([day, rows]) => `
+        <div class="timeline-day">
+          <div class="timeline-date">${esc(day)}</div>
+          ${rows.map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")}
+        </div>`).join("")
+      : '<p class="muted">该类型没有活动。</p>';
+  } else {
+    $("recent-activity").innerHTML = page.length
+      ? page.map((x) => `<div class="item"><a href="${x.href}">${esc(x.label)}</a><div class="meta">${esc(x.at || "")}</div></div>`).join("")
+      : '<p class="muted">该类型没有活动。</p>';
+  }
+  $("activity-count").textContent = filtered.length ? `${page.length}/${filtered.length}` : "";
+  $("activity-more").classList.toggle("hidden", page.length >= filtered.length);
+}
+
+async function linkAsset() {
+  if (!state.project) return;
+  const kind = $("link-kind").value;
+  const target = $("link-target").value.trim();
+  if (!target) return showError(new Error("target id required"));
+  try {
+    await api(`/api/projects/${encodeURIComponent(state.project.project_id)}/links`, {
+      method: "POST",
+      body: JSON.stringify({kind, target_id: target}),
+    });
+    $("link-target").value = "";
+    await openProject(state.project.project_id);
+  } catch (error) { showError(error); }
+}
+
+async function unlinkAsset(kind, target) {
+  if (!state.project) return;
+  try {
+    await api(`/api/projects/${encodeURIComponent(state.project.project_id)}/links/${kind}/${encodeURIComponent(target)}`, {method: "DELETE"});
+    await openProject(state.project.project_id);
+  } catch (error) { showError(error); }
+}
+
+async function copyProject() {
+  if (!state.project) return;
+  try {
+    const row = await api(`/api/projects/${encodeURIComponent(state.project.project_id)}/copy`, {method: "POST"});
+    await loadProjects();
+    await openProject(row.project_id);
+  } catch (error) { showError(error); }
 }
 
 async function createExperiment(event) {
@@ -447,6 +926,22 @@ $("new-workspace").addEventListener("click", async () => {
 
 (async function init() {
   try {
+    state.projectQuery = localStorage.getItem("scipal.project.search") || "";
+    $("project-search").value = state.projectQuery;
+    $("project-search").addEventListener("input", (event) => {
+      state.projectQuery = event.target.value;
+      localStorage.setItem("scipal.project.search", state.projectQuery);
+      loadProjects();
+    });
+    document.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        $("project-search").focus();
+        $("project-search").select();
+      }
+    });
+    const tokenInput = $("human-action");
+    if (tokenInput) tokenInput.value = sessionStorage.getItem("scipal-human-token") || "";
     await refreshSession();
     await loadProjects();
     await loadAccessRequests();

@@ -1,0 +1,1908 @@
+{
+  "generated_from": "Flask url_map",
+  "count": 317,
+  "routes": [
+    {
+      "rule": "/",
+      "method": "GET",
+      "endpoint": "index",
+      "blueprint": "index"
+    },
+    {
+      "rule": "/<path:path>",
+      "method": "GET",
+      "endpoint": "static_files",
+      "blueprint": "static_files"
+    },
+    {
+      "rule": "/api/abstracts/<paper_id>",
+      "method": "GET",
+      "endpoint": "abstracts.get_abstract",
+      "blueprint": "abstracts"
+    },
+    {
+      "rule": "/api/abstracts/list",
+      "method": "GET",
+      "endpoint": "abstracts.list_abstracts",
+      "blueprint": "abstracts"
+    },
+    {
+      "rule": "/api/agentic/search",
+      "method": "GET",
+      "endpoint": "qa.agentic_search",
+      "blueprint": "qa"
+    },
+    {
+      "rule": "/api/agentic/search",
+      "method": "POST",
+      "endpoint": "qa.agentic_search",
+      "blueprint": "qa"
+    },
+    {
+      "rule": "/api/agentic/search_async",
+      "method": "POST",
+      "endpoint": "qa.agentic_search_async",
+      "blueprint": "qa"
+    },
+    {
+      "rule": "/api/audit/errors",
+      "method": "GET",
+      "endpoint": "ledger.error_list",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/errors",
+      "method": "POST",
+      "endpoint": "ledger.error_create",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/errors/<error_id>/transition",
+      "method": "POST",
+      "endpoint": "ledger.error_transition",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/ledgers",
+      "method": "GET",
+      "endpoint": "ledger.ledger_list",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/ledgers/<answer_id>",
+      "method": "GET",
+      "endpoint": "ledger.ledger_detail",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/ledgers/<answer_id>/actions",
+      "method": "GET",
+      "endpoint": "ledger.ledger_actions",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/ledgers/<answer_id>/actions",
+      "method": "POST",
+      "endpoint": "ledger.ledger_action",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/ledgers/<answer_id>/chain",
+      "method": "GET",
+      "endpoint": "ledger.ledger_chain",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/ledgers/<answer_id>/revisions",
+      "method": "POST",
+      "endpoint": "ledger.ledger_revision",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/ledgers/<answer_id>/rewrite",
+      "method": "POST",
+      "endpoint": "ledger.ledger_rewrite",
+      "blueprint": "ledger"
+    },
+    {
+      "rule": "/api/audit/queue",
+      "method": "GET",
+      "endpoint": "audit_queue.audit_queue",
+      "blueprint": "audit_queue"
+    },
+    {
+      "rule": "/api/audit/queue/<queue_id>",
+      "method": "POST",
+      "endpoint": "audit_queue.audit_mark",
+      "blueprint": "audit_queue"
+    },
+    {
+      "rule": "/api/auth/login",
+      "method": "POST",
+      "endpoint": "tenancy.login",
+      "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/auth/logout",
+      "method": "POST",
+      "endpoint": "tenancy.logout",
+      "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/auth/me",
+      "method": "GET",
+      "endpoint": "tenancy.me",
+      "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/auth/workspace",
+      "method": "POST",
+      "endpoint": "tenancy.switch_workspace",
+      "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/claims",
+      "method": "GET",
+      "endpoint": "claims.listing",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/",
+      "method": "GET",
+      "endpoint": "claims.listing",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>",
+      "method": "GET",
+      "endpoint": "claims.detail",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/decision",
+      "method": "POST",
+      "endpoint": "claims.decision",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/events",
+      "method": "GET",
+      "endpoint": "claims.events",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/evidence",
+      "method": "POST",
+      "endpoint": "claims.evidence",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/interrogate",
+      "method": "POST",
+      "endpoint": "claims.interrogate",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/note",
+      "method": "POST",
+      "endpoint": "claims.note",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/search",
+      "method": "POST",
+      "endpoint": "claims.search",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/code/libraries",
+      "method": "GET",
+      "endpoint": "code_libraries.libraries",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/answer",
+      "method": "POST",
+      "endpoint": "code_libraries.answer",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/context",
+      "method": "GET",
+      "endpoint": "code_libraries.context",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/environment",
+      "method": "GET",
+      "endpoint": "code_libraries.environment",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/executions",
+      "method": "GET",
+      "endpoint": "code_libraries.execution_list",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/executions",
+      "method": "POST",
+      "endpoint": "code_libraries.execution_create",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/executions/stats",
+      "method": "GET",
+      "endpoint": "code_libraries.execution_stats",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/feedback",
+      "method": "POST",
+      "endpoint": "code_libraries.feedback",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/implement",
+      "method": "POST",
+      "endpoint": "code_libraries.implement",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/implement/execute",
+      "method": "POST",
+      "endpoint": "code_libraries.implement_execute",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/map",
+      "method": "GET",
+      "endpoint": "code_libraries.repomap",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/outline",
+      "method": "GET",
+      "endpoint": "code_libraries.outline",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/search",
+      "method": "POST",
+      "endpoint": "code_libraries.search",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/status",
+      "method": "GET",
+      "endpoint": "code_libraries.status",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/trace",
+      "method": "GET",
+      "endpoint": "code_libraries.trace",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/code/libraries/<library_id>/tree",
+      "method": "GET",
+      "endpoint": "code_libraries.tree",
+      "blueprint": "code_libraries"
+    },
+    {
+      "rule": "/api/communities",
+      "method": "GET",
+      "endpoint": "system.list_communities",
+      "blueprint": "system"
+    },
+    {
+      "rule": "/api/data/aggregate",
+      "method": "POST",
+      "endpoint": "data.aggregate",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/artifacts",
+      "method": "GET",
+      "endpoint": "data.artifacts",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/artifacts/<artifact_id>",
+      "method": "GET",
+      "endpoint": "data.artifact",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/artifacts/<artifact_id>",
+      "method": "PUT",
+      "endpoint": "data.artifact",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/artifacts/<artifact_id>/validate",
+      "method": "POST",
+      "endpoint": "data.validate",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/audit",
+      "method": "GET",
+      "endpoint": "data.audit_log",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/classify",
+      "method": "GET",
+      "endpoint": "data.classify",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/cloud-gate",
+      "method": "POST",
+      "endpoint": "data.cloud_gate",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/cloud-send",
+      "method": "POST",
+      "endpoint": "data.cloud_send",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/profile",
+      "method": "POST",
+      "endpoint": "data.profile",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/projects",
+      "method": "GET",
+      "endpoint": "data.projects",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/sample",
+      "method": "POST",
+      "endpoint": "data.sample",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/data/session",
+      "method": "POST",
+      "endpoint": "data.open_session",
+      "blueprint": "data"
+    },
+    {
+      "rule": "/api/domain-packs",
+      "method": "GET",
+      "endpoint": "domain_packs.packs",
+      "blueprint": "domain_packs"
+    },
+    {
+      "rule": "/api/domain-packs/",
+      "method": "GET",
+      "endpoint": "domain_packs.packs",
+      "blueprint": "domain_packs"
+    },
+    {
+      "rule": "/api/domain-packs/<pack_id>",
+      "method": "GET",
+      "endpoint": "domain_packs.detail",
+      "blueprint": "domain_packs"
+    },
+    {
+      "rule": "/api/domain-packs/<pack_id>/validate",
+      "method": "GET",
+      "endpoint": "domain_packs.validate",
+      "blueprint": "domain_packs"
+    },
+    {
+      "rule": "/api/embed",
+      "method": "POST",
+      "endpoint": "ingest.embed",
+      "blueprint": "ingest"
+    },
+    {
+      "rule": "/api/evidence/context",
+      "method": "GET",
+      "endpoint": "evidence.evidence_context",
+      "blueprint": "evidence"
+    },
+    {
+      "rule": "/api/evidence/search",
+      "method": "GET",
+      "endpoint": "evidence.evidence_search",
+      "blueprint": "evidence"
+    },
+    {
+      "rule": "/api/evidence/search",
+      "method": "POST",
+      "endpoint": "evidence.evidence_search",
+      "blueprint": "evidence"
+    },
+    {
+      "rule": "/api/experiment-access-requests",
+      "method": "GET",
+      "endpoint": "experiments.experiment_access_requests",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments",
+      "method": "GET",
+      "endpoint": "protocols.recent_runs",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>",
+      "method": "GET",
+      "endpoint": "experiments.experiments_detail",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>",
+      "method": "PUT",
+      "endpoint": "experiments.experiments_update",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>/access-requests",
+      "method": "GET",
+      "endpoint": "experiments.experiment_list_access",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>/access-requests",
+      "method": "POST",
+      "endpoint": "experiments.experiment_request_access",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>/access-requests/<request_id>/decide",
+      "method": "POST",
+      "endpoint": "experiments.experiment_decide_access",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>/audit",
+      "method": "GET",
+      "endpoint": "experiments.experiment_audit",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>/revisions",
+      "method": "GET",
+      "endpoint": "experiments.experiment_revisions",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>/runs",
+      "method": "GET",
+      "endpoint": "experiment_runs.runs_list",
+      "blueprint": "experiment_runs"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>/runs",
+      "method": "POST",
+      "endpoint": "experiment_runs.runs_create",
+      "blueprint": "experiment_runs"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>/sign",
+      "method": "POST",
+      "endpoint": "experiments.experiment_sign",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments/<experiment_id>/signatures",
+      "method": "GET",
+      "endpoint": "experiments.experiment_signatures",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/experiments/<run_id>",
+      "method": "DELETE",
+      "endpoint": "protocols.delete_run",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/experiments/<run_id>",
+      "method": "PATCH",
+      "endpoint": "protocols.update_run",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/experiments/<run_id>/attachments",
+      "method": "GET",
+      "endpoint": "protocols.list_attachments",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/experiments/<run_id>/attachments",
+      "method": "POST",
+      "endpoint": "protocols.upload_attachment",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/experiments/<run_id>/attachments/<file_id>",
+      "method": "DELETE",
+      "endpoint": "protocols.delete_attachment",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/experiments/<run_id>/attachments/<file_id>",
+      "method": "GET",
+      "endpoint": "protocols.download_attachment",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/graph/stats",
+      "method": "GET",
+      "endpoint": "system.graph_stats",
+      "blueprint": "system"
+    },
+    {
+      "rule": "/api/guard/check",
+      "method": "POST",
+      "endpoint": "guard.check",
+      "blueprint": "guard"
+    },
+    {
+      "rule": "/api/guard/stats",
+      "method": "GET",
+      "endpoint": "guard.stats",
+      "blueprint": "guard"
+    },
+    {
+      "rule": "/api/guard/term/<term>",
+      "method": "GET",
+      "endpoint": "guard.term",
+      "blueprint": "guard"
+    },
+    {
+      "rule": "/api/health",
+      "method": "GET",
+      "endpoint": "core.health",
+      "blueprint": "core"
+    },
+    {
+      "rule": "/api/imports",
+      "method": "POST",
+      "endpoint": "imports.create_import",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/imports/<import_id>",
+      "method": "GET",
+      "endpoint": "imports.get_import",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/imports/<import_id>/enqueue",
+      "method": "POST",
+      "endpoint": "imports.enqueue_import",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/imports/<import_id>/items",
+      "method": "GET",
+      "endpoint": "imports.get_items",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/imports/<import_id>/items/<item_id>/metadata",
+      "method": "PATCH",
+      "endpoint": "imports.update_item_metadata_route",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/imports/<import_id>/process",
+      "method": "POST",
+      "endpoint": "imports.process_import_route",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/imports/<import_id>/retry",
+      "method": "POST",
+      "endpoint": "imports.retry_import",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/imports/local",
+      "method": "POST",
+      "endpoint": "imports.import_local_paths",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/imports/upload",
+      "method": "POST",
+      "endpoint": "imports.upload_import",
+      "blueprint": "imports"
+    },
+    {
+      "rule": "/api/ingest",
+      "method": "POST",
+      "endpoint": "ingest.start_ingest",
+      "blueprint": "ingest"
+    },
+    {
+      "rule": "/api/ingest/<task_id>",
+      "method": "GET",
+      "endpoint": "ingest.ingest_status",
+      "blueprint": "ingest"
+    },
+    {
+      "rule": "/api/ingest/<task_id>/cancel",
+      "method": "POST",
+      "endpoint": "ingest.cancel_ingest",
+      "blueprint": "ingest"
+    },
+    {
+      "rule": "/api/libraries",
+      "method": "GET",
+      "endpoint": "libraries.list_all",
+      "blueprint": "libraries"
+    },
+    {
+      "rule": "/api/libraries",
+      "method": "POST",
+      "endpoint": "libraries.create",
+      "blueprint": "libraries"
+    },
+    {
+      "rule": "/api/libraries/<library_id>",
+      "method": "DELETE",
+      "endpoint": "libraries.remove",
+      "blueprint": "libraries"
+    },
+    {
+      "rule": "/api/libraries/<library_id>",
+      "method": "GET",
+      "endpoint": "libraries.detail",
+      "blueprint": "libraries"
+    },
+    {
+      "rule": "/api/notes",
+      "method": "GET",
+      "endpoint": "notes.notes_list",
+      "blueprint": "notes"
+    },
+    {
+      "rule": "/api/notes",
+      "method": "POST",
+      "endpoint": "notes.notes_create",
+      "blueprint": "notes"
+    },
+    {
+      "rule": "/api/notes/<note_id>",
+      "method": "DELETE",
+      "endpoint": "notes.notes_delete",
+      "blueprint": "notes"
+    },
+    {
+      "rule": "/api/notes/<note_id>",
+      "method": "PUT",
+      "endpoint": "notes.notes_update",
+      "blueprint": "notes"
+    },
+    {
+      "rule": "/api/papers",
+      "method": "GET",
+      "endpoint": "papers.list_papers",
+      "blueprint": "papers"
+    },
+    {
+      "rule": "/api/papers/<paper_id>",
+      "method": "GET",
+      "endpoint": "papers.paper_detail",
+      "blueprint": "papers"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/analysis",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_analysis",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/annotate",
+      "method": "POST",
+      "endpoint": "papers_actions.annotate_pdf",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/annotations",
+      "method": "GET",
+      "endpoint": "papers_actions.list_pdf_annotations",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/annotations",
+      "method": "POST",
+      "endpoint": "papers_actions.create_paper_annotation",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/annotations/<annotation_id>",
+      "method": "DELETE",
+      "endpoint": "papers_actions.delete_paper_annotation",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/annotations/<annotation_id>",
+      "method": "PATCH",
+      "endpoint": "papers_actions.update_paper_annotation",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/citations",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_citations",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/code-libraries",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_code_libraries",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/code-links",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_code_links",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/code-links",
+      "method": "POST",
+      "endpoint": "papers_actions.add_paper_code_link",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/code-links/<link_id>/bind",
+      "method": "POST",
+      "endpoint": "papers_actions.bind_paper_code_link",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/code-links/<link_id>/validate",
+      "method": "POST",
+      "endpoint": "papers_actions.validate_paper_code_link",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/code-links/extract",
+      "method": "POST",
+      "endpoint": "papers_actions.extract_paper_code_links",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/data-flow",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_data_flow",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/enrich",
+      "method": "POST",
+      "endpoint": "papers_actions.post_paper_enrich",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/evidence",
+      "method": "POST",
+      "endpoint": "papers_actions.get_paper_evidence",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/external-ids",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_external_ids",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/federated",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_federated",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/graph",
+      "method": "GET",
+      "endpoint": "papers.paper_graph",
+      "blueprint": "papers"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/html",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_html",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/jats",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_jats",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/modules",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_modules",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/outline",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_outline",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/paragraphs",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_paragraphs",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/paragraphs/<para_id>/sentences",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paragraph_sentences",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/paragraphs/first",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_first_paragraph",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/pdf",
+      "method": "GET",
+      "endpoint": "papers_actions.serve_pdf",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/pdf-native",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_pdf_native",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/publish",
+      "method": "POST",
+      "endpoint": "papers_actions.post_paper_publish",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/references",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_references",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/replication-plan",
+      "method": "POST",
+      "endpoint": "papers_actions.build_replication_plan",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/review",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_review",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/review",
+      "method": "POST",
+      "endpoint": "papers_actions.post_paper_review",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/sections/<section_type>",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_section",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/sources",
+      "method": "GET",
+      "endpoint": "papers_actions.get_paper_sources",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/supplementary",
+      "method": "GET",
+      "endpoint": "papers_actions.list_supplementary_files",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/supplementary",
+      "method": "POST",
+      "endpoint": "papers_actions.upload_supplementary_file",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/supplementary/<supp_id>",
+      "method": "DELETE",
+      "endpoint": "papers_actions.delete_supplementary_file",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/supplementary/<supp_id>/download",
+      "method": "GET",
+      "endpoint": "papers_actions.download_supplementary_file",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/supplementary/link",
+      "method": "POST",
+      "endpoint": "papers_actions.link_supplementary_file",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/trace",
+      "method": "GET",
+      "endpoint": "papers_actions.sentence_trace",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/<paper_id>/trace.png",
+      "method": "GET",
+      "endpoint": "papers_actions.sentence_trace_image",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/import",
+      "method": "POST",
+      "endpoint": "papers_actions.import_paper",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/local",
+      "method": "GET",
+      "endpoint": "papers_actions.list_local_papers",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/parse",
+      "method": "POST",
+      "endpoint": "papers_actions.parse_local_paper",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/papers/parse_async",
+      "method": "POST",
+      "endpoint": "papers_actions.parse_local_paper_async",
+      "blueprint": "papers_actions"
+    },
+    {
+      "rule": "/api/projects",
+      "method": "GET",
+      "endpoint": "projects.projects_list",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/projects",
+      "method": "POST",
+      "endpoint": "projects.projects_create",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/projects/<project_id>",
+      "method": "GET",
+      "endpoint": "projects.projects_detail",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/projects/<project_id>",
+      "method": "PUT",
+      "endpoint": "projects.projects_update",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/projects/<project_id>/copy",
+      "method": "POST",
+      "endpoint": "projects.projects_copy",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/projects/<project_id>/experiments",
+      "method": "GET",
+      "endpoint": "experiments.experiments_list",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/projects/<project_id>/experiments",
+      "method": "POST",
+      "endpoint": "experiments.experiments_create",
+      "blueprint": "experiments"
+    },
+    {
+      "rule": "/api/projects/<project_id>/members",
+      "method": "POST",
+      "endpoint": "projects.projects_add_member",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/protocols",
+      "method": "GET",
+      "endpoint": "protocols.list_protocols",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/protocols/<protocol_id>",
+      "method": "GET",
+      "endpoint": "protocols.get_protocol",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/protocols/<protocol_id>/export",
+      "method": "GET",
+      "endpoint": "protocols.export_protocol",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/protocols/<protocol_id>/runs",
+      "method": "GET",
+      "endpoint": "protocols.list_runs",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/protocols/<protocol_id>/runs",
+      "method": "POST",
+      "endpoint": "protocols.add_run",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/protocols/import",
+      "method": "POST",
+      "endpoint": "protocols.import_protocol",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/qa/ask",
+      "method": "POST",
+      "endpoint": "qa.qa_ask",
+      "blueprint": "qa"
+    },
+    {
+      "rule": "/api/qa/ask_async",
+      "method": "POST",
+      "endpoint": "qa.qa_ask_async",
+      "blueprint": "qa"
+    },
+    {
+      "rule": "/api/qa/status",
+      "method": "GET",
+      "endpoint": "qa.qa_status",
+      "blueprint": "qa"
+    },
+    {
+      "rule": "/api/rag/audit/adjudications",
+      "method": "GET",
+      "endpoint": "rag_control.audit_adjudications",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/audit/adjudications.csv",
+      "method": "GET",
+      "endpoint": "rag_control.audit_adjudications_csv",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/audit/conflicts",
+      "method": "GET",
+      "endpoint": "rag_control.audit_conflicts",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/audit/conflicts.csv",
+      "method": "GET",
+      "endpoint": "rag_control.audit_conflicts_csv",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/index-bindings",
+      "method": "GET",
+      "endpoint": "rag_control.bindings",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/index-bindings",
+      "method": "POST",
+      "endpoint": "rag_control.binding_register",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/jobs/<job_id>",
+      "method": "GET",
+      "endpoint": "rag_control.job_get",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/jobs/<job_id>/complete",
+      "method": "POST",
+      "endpoint": "rag_control.job_complete",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/jobs/<job_id>/fail",
+      "method": "POST",
+      "endpoint": "rag_control.job_fail",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/jobs/<job_id>/heartbeat",
+      "method": "POST",
+      "endpoint": "rag_control.job_heartbeat",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/jobs/lease",
+      "method": "POST",
+      "endpoint": "rag_control.job_lease",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/models",
+      "method": "GET",
+      "endpoint": "rag_control.models",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/models/<model_id>",
+      "method": "GET",
+      "endpoint": "rag_control.model",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi",
+      "method": "GET",
+      "endpoint": "rag_control.multi_list",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>",
+      "method": "GET",
+      "endpoint": "rag_control.multi_get",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/adjudications",
+      "method": "POST",
+      "endpoint": "rag_control.multi_adjudicate",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/agreement",
+      "method": "GET",
+      "endpoint": "rag_control.multi_agreement",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/assignments",
+      "method": "GET",
+      "endpoint": "rag_control.assignments_list",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/assignments",
+      "method": "POST",
+      "endpoint": "rag_control.assignments_create",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/conflicts",
+      "method": "POST",
+      "endpoint": "rag_control.multi_conflict",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/export.json",
+      "method": "GET",
+      "endpoint": "rag_control.multi_export",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/export/evidence.csv",
+      "method": "GET",
+      "endpoint": "rag_control.multi_evidence_csv",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/export/ro-crate.zip",
+      "method": "GET",
+      "endpoint": "rag_control.multi_ro_crate",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/finalization",
+      "method": "GET",
+      "endpoint": "rag_control.finalization_get",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/finalize",
+      "method": "POST",
+      "endpoint": "rag_control.multi_finalize",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/multi/<multi_run_id>/verify-seal",
+      "method": "GET",
+      "endpoint": "rag_control.verify_seal_route",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/plans",
+      "method": "GET",
+      "endpoint": "rag_control.plans_list",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/plans",
+      "method": "POST",
+      "endpoint": "rag_control.plan_create",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/plans/<plan_id>",
+      "method": "GET",
+      "endpoint": "rag_control.plan_get",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/plans/<plan_id>/approve",
+      "method": "POST",
+      "endpoint": "rag_control.plan_approve",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/plans/<plan_id>/cancel",
+      "method": "POST",
+      "endpoint": "rag_control.plan_cancel",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/plans/<plan_id>/dispatch",
+      "method": "POST",
+      "endpoint": "rag_control.plan_dispatch",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/providers",
+      "method": "GET",
+      "endpoint": "rag_control.providers",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/providers/<rag_id>",
+      "method": "GET",
+      "endpoint": "rag_control.provider",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/providers/<rag_id>/health",
+      "method": "GET",
+      "endpoint": "rag_control.health",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/query",
+      "method": "POST",
+      "endpoint": "rag_control.rag_query",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/runs/<run_id>/artifacts",
+      "method": "GET",
+      "endpoint": "rag_control.artifacts_list",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/runs/<run_id>/artifacts",
+      "method": "POST",
+      "endpoint": "rag_control.artifact_append",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/runs/<run_id>/evidence",
+      "method": "GET",
+      "endpoint": "rag_control.evidence_list",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/runs/<run_id>/evidence",
+      "method": "POST",
+      "endpoint": "rag_control.evidence_append",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/rag/seal-keys",
+      "method": "GET",
+      "endpoint": "rag_control.seal_keys",
+      "blueprint": "rag_control"
+    },
+    {
+      "rule": "/api/references",
+      "method": "GET",
+      "endpoint": "references.list_references",
+      "blueprint": "references"
+    },
+    {
+      "rule": "/api/references/import",
+      "method": "POST",
+      "endpoint": "references.import_references",
+      "blueprint": "references"
+    },
+    {
+      "rule": "/api/retrieve",
+      "method": "GET",
+      "endpoint": "core.retrieve",
+      "blueprint": "core"
+    },
+    {
+      "rule": "/api/retrieve",
+      "method": "POST",
+      "endpoint": "core.retrieve",
+      "blueprint": "core"
+    },
+    {
+      "rule": "/api/review-projects",
+      "method": "GET",
+      "endpoint": "review_projects.projects",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects",
+      "method": "POST",
+      "endpoint": "review_projects.projects",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>",
+      "method": "GET",
+      "endpoint": "review_projects.project",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/adjudicate",
+      "method": "POST",
+      "endpoint": "review_projects.adjudicate",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/brief",
+      "method": "GET",
+      "endpoint": "review_projects.review_brief",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/conflicts",
+      "method": "GET",
+      "endpoint": "review_projects.screening_conflicts",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/events",
+      "method": "GET",
+      "endpoint": "review_projects.review_events",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/evidence",
+      "method": "GET",
+      "endpoint": "review_projects.evidence",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/evidence",
+      "method": "POST",
+      "endpoint": "review_projects.evidence",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/evidence.csv",
+      "method": "GET",
+      "endpoint": "review_projects.evidence_csv",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/export.json",
+      "method": "GET",
+      "endpoint": "review_projects.export_project",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/from-watch",
+      "method": "POST",
+      "endpoint": "review_projects.from_watch",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/import-file",
+      "method": "POST",
+      "endpoint": "review_projects.import_file",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/import-records",
+      "method": "POST",
+      "endpoint": "review_projects.import_records",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/kappa",
+      "method": "GET",
+      "endpoint": "review_projects.screening_kappa",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/members",
+      "method": "GET",
+      "endpoint": "review_projects.project_members",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/members",
+      "method": "POST",
+      "endpoint": "review_projects.project_members",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/papers",
+      "method": "POST",
+      "endpoint": "review_projects.papers",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/pico",
+      "method": "POST",
+      "endpoint": "review_projects.extract_pico",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/prisma",
+      "method": "GET",
+      "endpoint": "review_projects.prisma",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/prisma.svg",
+      "method": "GET",
+      "endpoint": "review_projects.prisma_diagram",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/report.docx",
+      "method": "GET",
+      "endpoint": "review_projects.review_report_docx",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/report.html",
+      "method": "GET",
+      "endpoint": "review_projects.review_report",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/report.pdf",
+      "method": "GET",
+      "endpoint": "review_projects.review_report_pdf",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/risk-of-bias",
+      "method": "GET",
+      "endpoint": "review_projects.rob",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/risk-of-bias",
+      "method": "POST",
+      "endpoint": "review_projects.rob",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/screen",
+      "method": "POST",
+      "endpoint": "review_projects.screen",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/webhooks",
+      "method": "GET",
+      "endpoint": "review_projects.webhooks",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/webhooks",
+      "method": "POST",
+      "endpoint": "review_projects.webhooks",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/<project_id>/webhooks/<int:webhook_id>",
+      "method": "DELETE",
+      "endpoint": "review_projects.delete_webhook",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review-projects/import",
+      "method": "POST",
+      "endpoint": "review_projects.import_project",
+      "blueprint": "review_projects"
+    },
+    {
+      "rule": "/api/review/<review_id>",
+      "method": "GET",
+      "endpoint": "reviews.review_detail",
+      "blueprint": "reviews"
+    },
+    {
+      "rule": "/api/review/<review_id>/sentence/<sentence_id>",
+      "method": "GET",
+      "endpoint": "reviews.review_sentence",
+      "blueprint": "reviews"
+    },
+    {
+      "rule": "/api/review/assign_papers",
+      "method": "POST",
+      "endpoint": "review_actions.assign_papers_to_outline_route",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/cancel/<task_id>",
+      "method": "POST",
+      "endpoint": "reviews.review_cancel",
+      "blueprint": "reviews"
+    },
+    {
+      "rule": "/api/review/generate",
+      "method": "GET",
+      "endpoint": "review_actions.generate_review",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/generate",
+      "method": "POST",
+      "endpoint": "review_actions.generate_review",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/generate_async",
+      "method": "POST",
+      "endpoint": "review_actions.generate_review_async",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/llm_status",
+      "method": "GET",
+      "endpoint": "reviews.review_llm_status",
+      "blueprint": "reviews"
+    },
+    {
+      "rule": "/api/review/outline",
+      "method": "GET",
+      "endpoint": "review_actions.generate_outline",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/outline",
+      "method": "POST",
+      "endpoint": "review_actions.generate_outline",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/outline/save",
+      "method": "POST",
+      "endpoint": "review_actions.save_outline",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/outline/saved",
+      "method": "GET",
+      "endpoint": "review_actions.list_saved_outlines",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/outline/saved/<name>",
+      "method": "DELETE",
+      "endpoint": "review_actions.delete_saved_outline",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/outline/saved/<name>",
+      "method": "GET",
+      "endpoint": "review_actions.load_saved_outline",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/running_task",
+      "method": "GET",
+      "endpoint": "reviews.review_running_task",
+      "blueprint": "reviews"
+    },
+    {
+      "rule": "/api/review/search_and_assign",
+      "method": "POST",
+      "endpoint": "review_actions.search_and_assign_route",
+      "blueprint": "review_actions"
+    },
+    {
+      "rule": "/api/review/task/<task_id>",
+      "method": "GET",
+      "endpoint": "reviews.review_task",
+      "blueprint": "reviews"
+    },
+    {
+      "rule": "/api/reviews",
+      "method": "GET",
+      "endpoint": "reviews.list_reviews",
+      "blueprint": "reviews"
+    },
+    {
+      "rule": "/api/reviews/<review_id>",
+      "method": "GET",
+      "endpoint": "reviews.get_review",
+      "blueprint": "reviews"
+    },
+    {
+      "rule": "/api/reviews/<review_id>/to-protocol",
+      "method": "POST",
+      "endpoint": "protocols.review_to_protocol",
+      "blueprint": "protocols"
+    },
+    {
+      "rule": "/api/runs/<run_id>",
+      "method": "GET",
+      "endpoint": "experiment_runs.runs_detail",
+      "blueprint": "experiment_runs"
+    },
+    {
+      "rule": "/api/runs/<run_id>",
+      "method": "PUT",
+      "endpoint": "experiment_runs.runs_update",
+      "blueprint": "experiment_runs"
+    },
+    {
+      "rule": "/api/runs/<run_id>/comparison",
+      "method": "GET",
+      "endpoint": "experiment_runs.runs_comparison",
+      "blueprint": "experiment_runs"
+    },
+    {
+      "rule": "/api/search/clear_download_history",
+      "method": "POST",
+      "endpoint": "search_downloads.clear_download_history",
+      "blueprint": "search_downloads"
+    },
+    {
+      "rule": "/api/search/download_history",
+      "method": "GET",
+      "endpoint": "search.download_history",
+      "blueprint": "search"
+    },
+    {
+      "rule": "/api/search/download_online",
+      "method": "POST",
+      "endpoint": "search_downloads.download_online_papers",
+      "blueprint": "search_downloads"
+    },
+    {
+      "rule": "/api/search/download_queue",
+      "method": "GET",
+      "endpoint": "search.download_queue_status",
+      "blueprint": "search"
+    },
+    {
+      "rule": "/api/search/download_status",
+      "method": "GET",
+      "endpoint": "search.download_status",
+      "blueprint": "search"
+    },
+    {
+      "rule": "/api/search/federated",
+      "method": "GET",
+      "endpoint": "search.federated_search",
+      "blueprint": "search"
+    },
+    {
+      "rule": "/api/search/federated",
+      "method": "POST",
+      "endpoint": "search.federated_search",
+      "blueprint": "search"
+    },
+    {
+      "rule": "/api/search/hybrid",
+      "method": "GET",
+      "endpoint": "search.hybrid_search",
+      "blueprint": "search"
+    },
+    {
+      "rule": "/api/search/hybrid",
+      "method": "POST",
+      "endpoint": "search.hybrid_search",
+      "blueprint": "search"
+    },
+    {
+      "rule": "/api/search/online",
+      "method": "GET",
+      "endpoint": "search.online_search",
+      "blueprint": "search"
+    },
+    {
+      "rule": "/api/search/online",
+      "method": "POST",
+      "endpoint": "search.online_search",
+      "blueprint": "search"
+    },
+    {
+      "rule": "/api/search/retry_download",
+      "method": "POST",
+      "endpoint": "search_downloads.retry_download",
+      "blueprint": "search_downloads"
+    },
+    {
+      "rule": "/api/tasks",
+      "method": "GET",
+      "endpoint": "tasks.list_all",
+      "blueprint": "tasks"
+    },
+    {
+      "rule": "/api/tasks/<task_id>",
+      "method": "GET",
+      "endpoint": "tasks.detail",
+      "blueprint": "tasks"
+    },
+    {
+      "rule": "/api/tasks/<task_id>/events",
+      "method": "GET",
+      "endpoint": "tasks.events",
+      "blueprint": "tasks"
+    },
+    {
+      "rule": "/api/verify",
+      "method": "POST",
+      "endpoint": "evidence.verify",
+      "blueprint": "evidence"
+    },
+    {
+      "rule": "/api/watch/items/<int:item_id>/feedback",
+      "method": "POST",
+      "endpoint": "watch.feedback",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/items/<int:item_id>/read",
+      "method": "POST",
+      "endpoint": "watch.read_item",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles",
+      "method": "GET",
+      "endpoint": "watch.profiles",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles",
+      "method": "POST",
+      "endpoint": "watch.profiles",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles/<int:profile_id>",
+      "method": "DELETE",
+      "endpoint": "watch.profile",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles/<int:profile_id>",
+      "method": "GET",
+      "endpoint": "watch.profile",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles/<int:profile_id>",
+      "method": "PUT",
+      "endpoint": "watch.profile",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles/<int:profile_id>/discover",
+      "method": "POST",
+      "endpoint": "watch.discover",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles/<int:profile_id>/journals",
+      "method": "GET",
+      "endpoint": "watch.journals",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles/<int:profile_id>/journals",
+      "method": "PUT",
+      "endpoint": "watch.journals",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles/<int:profile_id>/latest",
+      "method": "GET",
+      "endpoint": "watch.latest_profile",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles/<int:profile_id>/run",
+      "method": "POST",
+      "endpoint": "watch.run",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/profiles/<int:profile_id>/runs",
+      "method": "GET",
+      "endpoint": "watch.runs",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/runs/<int:run_id>",
+      "method": "GET",
+      "endpoint": "watch.run_detail",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/runs/<int:run_id>/digest.md",
+      "method": "GET",
+      "endpoint": "watch.digest",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/runs/<int:run_id>/latest",
+      "method": "GET",
+      "endpoint": "watch.latest",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/runs/<int:run_id>/read-all",
+      "method": "POST",
+      "endpoint": "watch.read_all",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/watch/topics",
+      "method": "GET",
+      "endpoint": "watch.topics",
+      "blueprint": "watch"
+    },
+    {
+      "rule": "/api/workspaces",
+      "method": "GET",
+      "endpoint": "tenancy.workspaces",
+      "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/workspaces",
+      "method": "POST",
+      "endpoint": "tenancy.create",
+      "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/workspaces/<workspace_id>/members",
+      "method": "GET",
+      "endpoint": "tenancy.members",
+      "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/workspaces/<workspace_id>/members",
+      "method": "POST",
+      "endpoint": "tenancy.add",
+      "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/workspaces/<workspace_id>/role",
+      "method": "GET",
+      "endpoint": "tenancy.role",
+      "blueprint": "tenancy"
+    }
+  ]
+}

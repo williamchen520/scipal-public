@@ -17,6 +17,7 @@ titles and abstracts for this corpus).
 from __future__ import annotations
 
 import csv
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,6 +32,7 @@ HGNC_LEXICON = Path(__file__).resolve().parent / "data" / "hgnc_symbols.tsv"
 MESH_LEXICON = Path(__file__).resolve().parent / "data" / "mesh_descriptors.tsv"
 #: Curated brand -> generic drug names (small; openFDA bulk fetch is unreliable).
 DRUG_BRANDS = Path(__file__).resolve().parent / "data" / "drug_brands.tsv"
+LEXICON_MANIFEST = Path(__file__).resolve().parent / "data" / "lexicon_manifest.json"
 
 #: Terms that are real entities but too generic to validate against.
 BROAD_TERMS = frozenset(
@@ -64,6 +66,15 @@ GREEK = {
     "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon",
     "κ": "kappa", "λ": "lambda", "μ": "mu", "σ": "sigma", "τ": "tau",
 }
+
+
+def load_manifest() -> dict:
+    if not LEXICON_MANIFEST.exists():
+        return {}
+    try:
+        return json.loads(LEXICON_MANIFEST.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
 
 
 def normalize_surface(text: str) -> str:
@@ -102,6 +113,7 @@ class Lexicon:
     entries: list[Entry] = field(default_factory=list)
     #: normalized surface -> entries (may be several when ambiguous)
     index: dict[str, list[Entry]] = field(default_factory=dict)
+    manifest: dict = field(default_factory=dict)
 
     @classmethod
     def load(cls, path: str | Path | None = None, *, source: str = "pubtator") -> "Lexicon":
@@ -141,6 +153,7 @@ class Lexicon:
             lexicon.merge(cls.load(MESH_LEXICON, source="mesh"))
         if DRUG_BRANDS.exists():
             lexicon.merge(cls.load(DRUG_BRANDS, source="fda"))
+        lexicon.manifest = load_manifest()
         return lexicon
 
     def merge(self, other: "Lexicon") -> "Lexicon":

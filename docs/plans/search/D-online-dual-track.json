@@ -1,0 +1,141 @@
+{
+  "plan_id": "D",
+  "title": "Online Hit Auto-Localization (Dual Track)",
+  "version": 1,
+  "status": "done",
+  "objective": "Turn online hits into local draft papers automatically, while keeping online as a candidate layer and never auto-publishing.",
+  "decisions": [
+    "D-1 online results enter candidates, not canonical",
+    "D-2 local and online relevance are never merged",
+    "D-3 auto-ingest stops at draft, never publishes",
+    "D-4 online evidence is abstract-level only",
+    "D-5 abstract-only paper is allowed when no OA full text exists",
+    "D-6 no paywall bypass, no non-OA fetching",
+    "D-7 deduplicate by DOI/PMID/PMCID",
+    "D-8 full-text upgrade of a published paper returns to draft",
+    "D-9 all online data carries source/fetched_at/TTL/provenance",
+    "D-10 store query_hash, not raw query"
+  ],
+  "phases": [
+    {
+      "id": "D0",
+      "title": "Split search response into local/online buckets",
+      "status": "done"
+    },
+    {
+      "id": "D1",
+      "title": "online_search_runs, online_candidates, origin=online",
+      "status": "done"
+    },
+    {
+      "id": "D2",
+      "title": "Format resolver and Markdown paper parser",
+      "status": "done"
+    },
+    {
+      "id": "D3",
+      "title": "Async auto-ingest queue and worker",
+      "status": "done"
+    },
+    {
+      "id": "D4",
+      "title": "Abstract fallback and full-text upgrade",
+      "status": "done"
+    },
+    {
+      "id": "D5",
+      "title": "Dual-track search and frontend display",
+      "status": "done"
+    },
+    {
+      "id": "D6",
+      "title": "Tests and acceptance",
+      "status": "done"
+    }
+  ],
+  "hit_policy": {
+    "auto_ingest_top_n": 3,
+    "clicked_priority": true,
+    "daily_budget_per_source": 50,
+    "non_oa": "skip"
+  },
+  "formats": {
+    "priority": [
+      "jats",
+      "html",
+      "md",
+      "pdf"
+    ],
+    "new_parser": "services/papers/md_parser.py",
+    "unknown": "candidate_only"
+  },
+  "schema": {
+    "online_search_runs": [
+      "run_id",
+      "query_hash",
+      "source",
+      "status",
+      "fetched_at",
+      "expires_at",
+      "counts_json"
+    ],
+    "online_candidates": [
+      "candidate_id",
+      "run_id",
+      "source",
+      "external_id",
+      "doi",
+      "pmid",
+      "pmcid",
+      "title",
+      "abstract",
+      "authors",
+      "year",
+      "journal",
+      "url",
+      "oa_status",
+      "has_fulltext",
+      "best_format",
+      "local_paper_id",
+      "ingest_status",
+      "ingest_error",
+      "fetched_at",
+      "expires_at",
+      "provenance"
+    ],
+    "origin": "online",
+    "acquisition": [
+      "fulltext",
+      "abstract"
+    ]
+  },
+  "candidate_states": [
+    "queued",
+    "fetching",
+    "staged",
+    "parsed",
+    "draft",
+    "failed",
+    "skipped"
+  ],
+  "acceptance": [
+    "local and online scores never merged",
+    "candidate idempotent",
+    "top N enforced",
+    "JATS/HTML/MD/PDF each handled",
+    "non-OA skipped",
+    "abstract-only has no sentences",
+    "fulltext upgrade keeps paper_id and returns review to draft",
+    "auto-ingest never publishes",
+    "network failure does not block search"
+  ],
+  "out_of_scope": [
+    "ingest every hit",
+    "paywall bypass",
+    "auto publish",
+    "abstract as fulltext",
+    "cross-source score merge",
+    "unbounded crawling"
+  ],
+  "current_phase": "DONE"
+}

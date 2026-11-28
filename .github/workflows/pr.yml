@@ -8,20 +8,40 @@ jobs:
   tests:
     # Needs a self-hosted runner with SciPal dependencies.
     runs-on: [self-hosted, Windows]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Classify changes
+        id: changes
+        shell: powershell
+        run: python scripts/classify_changes.py --base "origin/${{ github.base_ref || 'dev' }}" --github-output
       - name: SQL guard
+        if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
         run: python scripts/sql_guard.py --changed --forbid-schema public --allow-destructive
       - name: Architecture coupling guard
-        run: python scripts/guard.py --base-ref origin/${{ github.base_ref }}
+        if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
+        run: python scripts/guard.py --base-ref origin/${{ github.base_ref || 'dev' }}
       - name: Import boundary guard
+        if: steps.changes.outputs.code == 'true'
         run: python scripts/check_import_boundaries.py --strict
+      - name: Drift guard
+        if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
+        run: python scripts/drift_guard.py --base "origin/${{ github.base_ref || 'dev' }}" --strict
+      - name: Reuse declaration
+        if: steps.changes.outputs.code == 'true'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python scripts/reuse_gate.py --base "origin/${{ github.base_ref || 'dev' }}"
+      - name: Capability binding
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/capability_binding_guard.py
       - name: Unit tests (timed)
+        if: steps.changes.outputs.tests_required == 'true'
         run: python scripts/run_tests.py --output artifacts/test-duration.json
       - name: Upload test duration
-        if: always()
+        if: always() && steps.changes.outputs.tests_required == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: test-duration

@@ -1,0 +1,14 @@
+[Unit]
+Description=SciPal alert health checks
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/scipal
+EnvironmentFile=/opt/scipal/deploy/.env
+ExecStart=/opt/scipal/venv/bin/python /opt/scipal/scripts/alert_health.py
+# Optional latency probe:
+# ExecStart=/opt/scipal/venv/bin/python /opt/scipal/scripts/alert_health.py --p95
+User=scipal
+Group=scipal

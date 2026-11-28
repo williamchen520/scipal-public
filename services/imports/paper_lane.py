@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 from pathlib import Path
 from typing import Any
@@ -59,11 +60,42 @@ def parse_jats(path: Path) -> dict[str, Any]:
                 "paragraphs": paragraphs,
             }
         )
+    doi = ""
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] == "article-id" and node.get("pub-id-type") == "doi":
+            doi = _text(node)
+            break
+    year = ""
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] == "pub-date":
+            year_node = _first(node, "year")
+            if year_node is not None and _text(year_node):
+                year = _text(year_node)
+                break
+    if not doi:
+        doi = _text(_first(root, "doi"))
+    if not year:
+        year = _text(_first(root, "year"))
+    abstract_node = _first(root, "abstract")
     return {
         "source_kind": "jats",
+        "content_hash": hashlib.sha256(path.read_bytes()).hexdigest(),
         "article_type": root.get("article-type") or "",
         "title": _text(_first(root, "article-title")),
         "journal": _text(_first(root, "journal-title")),
+        "doi": doi,
+        "year": year,
+        "volume": _text(_first(root, "volume")),
+        "issue": _text(_first(root, "issue")),
+        "pages": "-".join(
+            part for part in (_text(_first(root, "fpage")), _text(_first(root, "lpage"))) if part
+        ),
+        "abstract": _text(abstract_node),
+        "authors": [
+            _text(node)
+            for node in root.iter()
+            if node.tag.rsplit("}", 1)[-1] == "contrib" and _text(node)
+        ],
         "sections": sections,
     }
 

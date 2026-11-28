@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime, timezone
 from typing import Any, Iterable
 
 from services.db.pg_pool import core_connection
 from services.imports.detector import detect
 from services.imports.router import route
+from services.imports.libraries import resolve_library_id
 
 
 class ImportSessionError(ValueError):
@@ -33,6 +35,8 @@ def create_import(
         raise ImportSessionError("at most 1000 items per import session")
     if origin not in {"manual", "dsh", "api", "online"}:
         raise ImportSessionError(f"invalid origin: {origin}")
+    if library_id:
+        library_id = resolve_library_id(library_id)
     if not tenant_id or not library_id:
         raise ImportSessionError("tenant_id and library_id are required")
 
@@ -87,6 +91,115 @@ def create_import(
     return get_import(import_id)
 
 
+_STAGES = {
+    "received": "received",
+    "detected": "detected",
+    "routed": "routing",
+    "parsed": "parsed",
+    "built": "built",
+    "indexed": "indexed",
+    "draft": "draft",
+    "needs_review": "needs_review",
+    "quarantined": "quarantined",
+    "failed": "failed",
+}
+
+
+def stage_for(status: str) -> str:
+    return _STAGES.get(status, "unknown")
+
+
+def error_code_for(error: str) -> str:
+    value = (error or "").lower()
+    if not value:
+        return ""
+    if "abstract too short" in value:
+        return "abstract_too_short"
+    if "no paragraphs" in value:
+        return "empty_document"
+    if "file not found" in value:
+        return "file_not_found"
+    if "unsupported" in value or "format not recognized" in value:
+        return "unsupported_format"
+    if "parse" in value or "parser" in value:
+        return "parse_error"
+    return "import_error"
+
+
+_METADATA_FIELDS = {"doi", "year", "title", "journal", "abstract"}
+
+
+def apply_metadata_fields(
+    parsed: dict[str, Any] | None, fields: dict[str, Any], *, actor: str
+) -> dict[str, Any]:
+    """Validate and merge review metadata; keep a compact audit trail."""
+    payload = dict(parsed or {})
+    clean: dict[str, Any] = {}
+    for key, value in (fields or {}).items():
+        if key not in _METADATA_FIELDS:
+            raise ImportSessionError(f"unsupported metadata field: {key}")
+        if key == "year":
+            try:
+                year = int(value)
+            except (TypeError, ValueError):
+                raise ImportSessionError("year must be an integer") from None
+            if not 1900 <= year <= 2100:
+                raise ImportSessionError("year out of range")
+            clean[key] = year
+        else:
+            text = str(value or "").strip()
+            if key in {"doi", "title"} and not text:
+                raise ImportSessionError(f"{key} cannot be empty")
+            clean[key] = text
+    if not clean:
+        raise ImportSessionError("no metadata fields")
+    before = {}
+    after = {}
+    for key, value in clean.items():
+        old = payload.get(key)
+        if old != value:
+            before[key] = old
+            after[key] = (f"<{len(value)} chars>" if key == "abstract" else value)
+    payload.update(clean)
+    history = list(payload.get("metadata_audit") or [])
+    history.append(
+        {
+            "by": actor or "unknown",
+            "at": datetime.now(timezone.utc).isoformat(),
+            "fields": sorted(clean),
+            "before": before,
+            "after": after,
+        }
+    )
+    payload["metadata_audit"] = history[-20:]
+    return payload
+
+
+def update_item_metadata(
+    import_id: str, item_id: str, fields: dict[str, Any], *, actor: str = ""
+) -> dict[str, Any]:
+    with core_connection() as pg:
+        row = pg.execute(
+            "SELECT parsed_json FROM import_items WHERE import_id=%s AND item_id=%s",
+            (import_id, item_id),
+        ).fetchone()
+        if not row:
+            raise ImportSessionError(f"item not found: {item_id}")
+        payload = apply_metadata_fields(row["parsed_json"], fields, actor=actor)
+        import json
+
+        pg.execute(
+            "UPDATE import_items SET parsed_json=%s::jsonb,status='detected',"
+            "error=NULL,updated_at=now() WHERE import_id=%s AND item_id=%s",
+            (json.dumps(payload, ensure_ascii=False), import_id, item_id),
+        )
+    result = get_import(import_id)
+    from services.imports import tracking
+
+    tracking.sync_created(result)
+    return result
+
+
 def get_import(import_id: str) -> dict[str, Any]:
     with core_connection() as pg:
         session = pg.execute(
@@ -104,6 +217,8 @@ def get_import(import_id: str) -> dict[str, Any]:
         value = dict(item)
         value["tenant_id"] = result["tenant_id"]
         value["library_id"] = result["library_id"]
+        value["stage"] = stage_for(str(value.get("status") or ""))
+        value["error_code"] = error_code_for(str(value.get("error") or ""))
         result["items"].append(value)
     return result
 
@@ -121,7 +236,7 @@ def retry_items(import_id: str) -> dict[str, Any]:
     with core_connection() as pg:
         rows = pg.execute(
             "SELECT item_id,source_kind FROM import_items "
-            "WHERE import_id=%s AND status IN ('failed','quarantined')",
+            "WHERE import_id=%s AND status IN ('failed','quarantined','needs_review')",
             (import_id,),
         ).fetchall()
         for row in rows:
@@ -150,6 +265,7 @@ def set_item_status(import_id: str, item_id: str, status: str, error: str = "") 
         "indexed",
         "draft",
         "failed",
+        "needs_review",
         "quarantined",
     }
     if status not in allowed:

@@ -50,5 +50,36 @@ class HtmlParserTests(unittest.TestCase):
         self.assertEqual(first, second)
 
 
+class RepoLinkContextTests(unittest.TestCase):
+    def test_ncbi_footer_is_not_code_link(self) -> None:
+        from services.papers.html_parser import parse_html
+
+        html = """<html><body><section data-title="Code availability">
+        <h2>Code availability</h2><a href="https://github.com/example/repo">GitHub</a>
+        </section><footer><a href="https://github.com/ncbi">NCBI on GitHub</a></footer></body></html>"""
+        data = parse_html(html)
+        self.assertIn("https://github.com/example/repo", data["repo_links"])
+        self.assertNotIn("https://github.com/ncbi", data["repo_links"])
+
+
+class AbstractSourceTests(unittest.TestCase):
+    def test_citation_abstract_meta_preferred(self) -> None:
+        html = """<html><head>
+        <meta name="citation_title" content="A test paper">
+        <meta name="citation_abstract" content="Meta abstract text that is long enough.">
+        </head><body><section data-title="Abstract"><p>Section abstract.</p></section></body></html>"""
+        data = parse_html(html)
+        self.assertIn("Meta abstract", data["abstract"])
+
+    def test_publisher_footer_is_not_abstract(self) -> None:
+        html = """<html><head><meta name="citation_title" content="A test paper"></head><body>
+        <section data-title="Abstract"><p>Real abstract text.</p></section>
+        <footer>Articles from Frontiers in Immunology are provided here courtesy of Frontiers Media SA</footer>
+        </body></html>"""
+        data = parse_html(html)
+        self.assertTrue(data["abstract"].startswith("Real abstract"))
+        self.assertNotIn("provided here courtesy", data["abstract"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -245,9 +245,9 @@
     "claims.html"
   ],
   "api": {
-    "blueprints": 26,
-    "routes": 185,
-    "get_routes": 108,
+    "blueprints": 31,
+    "routes": 231,
+    "get_routes": 135,
     "groups": [
       {
         "name": "core/system",
@@ -337,7 +337,11 @@
         "routes": [
           "/api/claims",
           "/api/claims/<id>",
-          "/api/claims/<id>/events"
+          "/api/claims/<id>/events",
+          "/api/claims/<claim_id>/formal-gate",
+          "/api/claims/<claim_id>/evidence-audit",
+          "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor",
+          "/api/claims/<claim_id>/disposition"
         ]
       },
       {
@@ -366,6 +370,75 @@
           "/api/ingest/<task_id>",
           "/api/guard/check",
           "/api/guard/term/<term>"
+        ]
+      },
+      {
+        "name": "agent_tasks",
+        "prefix": "/api/agent-tasks",
+        "routes": [
+          "/api/agent-tasks",
+          "/api/agent-tasks/<task_id>",
+          "/api/agent-tasks/<task_id>/cancel",
+          "/api/agent-tasks/<task_id>/decision"
+        ]
+      },
+      {
+        "name": "hypotheses",
+        "prefix": "/api/hypotheses",
+        "routes": [
+          "/api/hypotheses",
+          "/api/hypotheses/<hypothesis_id>",
+          "/api/hypotheses/<hypothesis_id>/actions",
+          "/api/hypotheses/<hypothesis_id>/candidates",
+          "/api/hypotheses/<hypothesis_id>/coverage",
+          "/api/hypotheses/<hypothesis_id>/evidence"
+        ]
+      },
+      {
+        "name": "artifacts",
+        "prefix": "/api/artifacts",
+        "routes": [
+          "/api/artifacts",
+          "/api/artifacts/<artifact_id>",
+          "/api/artifacts/<artifact_id>/payload",
+          "/api/artifacts/<artifact_id>/promote",
+          "/api/claims/<claim_id>/scope",
+          "/api/artifacts/<artifact_id>/scope",
+          "/api/artifacts/<artifact_id>/export",
+          "/api/artifacts/<artifact_id>/events",
+          "/api/artifacts/<artifact_id>/revisions",
+          "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
+          "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore",
+          "/api/artifacts/<artifact_id>/pdf",
+          "/api/artifacts/<artifact_id>/markdown",
+          "/api/artifacts/<artifact_id>/docx",
+          "/api/artifacts/<artifact_id>/kb",
+          "/api/artifacts/<artifact_id>/release",
+          "/api/artifacts/<artifact_id>/projection"
+        ]
+      },
+      {
+        "name": "arbitration",
+        "prefix": "/api/arbitration",
+        "routes": [
+          "/api/arbitration/tickets",
+          "/api/arbitration/tickets/<claim_id>",
+          "/api/arbitration/tickets/<claim_id>/action"
+        ]
+      },
+      {
+        "name": "webhooks",
+        "routes": [
+          "/api/webhooks/h5-digest"
+        ]
+      },
+      {
+        "name": "proposal_review",
+        "routes": [
+          "/api/claim-proposals/drafts",
+          "/api/claim-proposals/drafts/<draft_id>/submit",
+          "/api/claim-proposals/batch-review",
+          "/api/claim-proposals"
         ]
       }
     ],
@@ -717,73 +790,97 @@
       },
       {
         "rule": "/api/audit/ledgers",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.ledger_list",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.ledger_detail",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/chain",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.ledger_chain",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/rewrite",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.ledger_rewrite",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/revisions",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.ledger_revision",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/actions",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.ledger_actions",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/ledgers/<answer_id>/actions",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.ledger_action",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/errors",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "ledger.error_list",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/errors",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.error_create",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/errors/<error_id>/transition",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "ledger.error_transition",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/queue",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "audit_queue.audit_queue",
         "status": "implemented"
       },
       {
         "rule": "/api/audit/queue/<queue_id>",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "audit_queue.audit_mark",
         "status": "implemented"
       },
@@ -2456,19 +2553,25 @@
       },
       {
         "rule": "/api/code/libraries/<library_id>/executions",
-        "methods": ["POST"],
+        "methods": [
+          "POST"
+        ],
         "endpoint": "code_libraries.execution_create",
         "status": "implemented"
       },
       {
         "rule": "/api/code/libraries/<library_id>/executions/stats",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "code_libraries.execution_stats",
         "status": "implemented"
       },
       {
         "rule": "/api/code/libraries/<library_id>/executions",
-        "methods": ["GET"],
+        "methods": [
+          "GET"
+        ],
         "endpoint": "code_libraries.execution_list",
         "status": "implemented"
       },
@@ -3017,6 +3120,14 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/imports/<import_id>/items/<item_id>/metadata",
+        "methods": [
+          "PATCH"
+        ],
+        "endpoint": "imports.update_item_metadata_route",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/imports/<import_id>/retry",
         "methods": [
           "POST"
@@ -3135,6 +3246,521 @@
         ],
         "endpoint": "papers_actions.get_paper_citations",
         "status": "implemented"
+      },
+      {
+        "rule": "/api/agent-tasks",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "agent_tasks.create",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/agent-tasks/<task_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "agent_tasks.detail",
+        "status": "implemented",
+        "parameters": [
+          "task_id"
+        ]
+      },
+      {
+        "rule": "/api/agent-tasks/<task_id>/cancel",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "agent_tasks.cancel",
+        "status": "implemented",
+        "parameters": [
+          "task_id"
+        ]
+      },
+      {
+        "rule": "/api/agent-tasks/<task_id>/decision",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "agent_tasks.decision",
+        "status": "implemented",
+        "parameters": [
+          "task_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "hypotheses.create_hypothesis",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/hypotheses",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.list_hypotheses",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.get_hypothesis",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>/actions",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "hypotheses.action",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>/candidates",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.list_candidates",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>/coverage",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.coverage",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/hypotheses/<hypothesis_id>/evidence",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "hypotheses.evidence",
+        "status": "implemented",
+        "parameters": [
+          "hypothesis_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.list_artifacts",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.get_artifact",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/payload",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.get_artifact_payload",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/promote",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.promote_artifact",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/claims/<claim_id>/scope",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "claims.set_scope",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/claims/<claim_id>/formal-gate",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "claims.formal_gate",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/scope",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.set_artifact_scope",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/export",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.export_artifact",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/arbitration/tickets",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "arbitration.list_tickets",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/arbitration/tickets/<claim_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "arbitration.get_ticket",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/arbitration/tickets/<claim_id>/action",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "arbitration.action",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.create_artifact",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/projects/<project_id>/links",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "projects.project_links",
+        "status": "implemented",
+        "parameters": [
+          "project_id"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/links",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "projects.project_link_create",
+        "status": "implemented",
+        "parameters": [
+          "project_id"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/links/<kind>/<target_id>",
+        "methods": [
+          "DELETE"
+        ],
+        "endpoint": "projects.project_link_delete",
+        "status": "implemented",
+        "parameters": [
+          "project_id",
+          "kind",
+          "target_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/events",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_events",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/revisions",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_revisions",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/revisions",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.artifact_revision_create",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_revision_payload",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id",
+          "revision"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "artifacts.artifact_revision_restore",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id",
+          "revision"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/export.xlsx",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "projects.project_export_xlsx",
+        "status": "implemented",
+        "parameters": [
+          "project_id"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/audit",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "projects.project_audit",
+        "status": "implemented",
+        "parameters": [
+          "project_id"
+        ]
+      },
+      {
+        "rule": "/api/projects/<project_id>/members/<user_id>",
+        "methods": [
+          "DELETE"
+        ],
+        "endpoint": "projects.projects_remove_member",
+        "status": "implemented",
+        "parameters": [
+          "project_id",
+          "user_id"
+        ]
+      },
+      {
+        "rule": "/api/webhooks/h5-digest",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "webhooks.h5_digest",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/claims/<claim_id>/evidence-audit",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "claims.evidence_audit",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "claims.reanchor_evidence",
+        "status": "implemented",
+        "parameters": [
+          "claim_id",
+          "evidence_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/pdf",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_pdf",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/markdown",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_markdown",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/docx",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_docx",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/kb",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_kb",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/release",
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "endpoint": "artifacts.artifact_release",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
+      },
+      {
+        "rule": "/api/claims/<claim_id>/disposition",
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "endpoint": "claims.disposition",
+        "status": "implemented",
+        "parameters": [
+          "claim_id"
+        ]
+      },
+      {
+        "rule": "/api/claim-proposals/drafts",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "proposal_review.create_draft_route",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/claim-proposals/drafts/<draft_id>/submit",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "proposal_review.submit_draft_route",
+        "status": "implemented",
+        "parameters": [
+          "draft_id"
+        ]
+      },
+      {
+        "rule": "/api/claim-proposals/batch-review",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "proposal_review.batch_review_route",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/claim-proposals",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "proposal_review.list_proposals_route",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/artifacts/<artifact_id>/projection",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "artifacts.artifact_projection",
+        "status": "implemented",
+        "parameters": [
+          "artifact_id"
+        ]
       }
     ]
   },

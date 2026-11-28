@@ -5,6 +5,20 @@
 # the message file exists). The message-tag enforcement is therefore in
 # .githooks/commit-msg. This hook validates the staged JSON and warns loudly.
 
+sentinel="$(git rev-parse --git-path SCIPAL_OVERWRITE_ALLOW)"
+bulk_sentinel="$(git rev-parse --git-path SCIPAL_BULK_CHANGE_APPROVED)"
+rm -f "$sentinel" "$bulk_sentinel"
+if command -v python >/dev/null 2>&1; then
+    python scripts/precheck_stock_module.py --staged || {
+        echo "pre-commit: stock-module overwrite precheck failed; refusing commit." >&2
+        exit 1
+    }
+    python scripts/precheck_change_size.py --staged || {
+        echo "pre-commit: PRE-002 change-size gate failed; refusing commit." >&2
+        exit 1
+    }
+fi
+
 new_services=$(git diff --cached --name-only --diff-filter=A -- services)
 if [ -n "$new_services" ] && command -v python >/dev/null 2>&1; then
     python scripts/guard.py --rule new-file-no-sqlite --staged || {
@@ -13,6 +27,8 @@ if [ -n "$new_services" ] && command -v python >/dev/null 2>&1; then
     }
 fi
 
+# route-unique-owner is enforced by arch-guard CI. The pre-commit scan cannot
+# import plugin routes, so it would report false duplicates for this checkout.
 if command -v python >/dev/null 2>&1; then
     python scripts/guard.py --staged --skip-rule route-unique-owner || {
         echo "pre-commit: architecture coupling rule violated; refusing commit." >&2
@@ -24,6 +40,14 @@ sqlite_changed=$(git diff --cached --name-only --diff-filter=ACMR -- services ro
 if [ -n "$sqlite_changed" ] && command -v python >/dev/null 2>&1; then
     python scripts/audit_sqlite.py || {
         echo "pre-commit: new sqlite3.connect outside allowlist; refusing commit." >&2
+        exit 1
+    }
+fi
+
+boundary_changed=$(git diff --cached --name-only --diff-filter=ACMR -- services routes plugins api_server.py api_server_factory.py scripts)
+if [ -n "$boundary_changed" ] && command -v python >/dev/null 2>&1; then
+    python scripts/check_scripts_boundary.py || {
+        echo "pre-commit: app/scripts boundary violated; refusing commit." >&2
         exit 1
     }
 fi
@@ -70,10 +94,26 @@ if [ -n "$changed" ]; then
             echo "pre-commit: update ARCHITECTURE.json or fix the route mismatch." >&2
             exit 1
         }
+        python scripts/export_code_map.py --check || {
+            echo "pre-commit: global code map is stale; run python scripts/export_code_map.py --write" >&2
+            exit 1
+        }
+        python scripts/export_code_graph.py --check || {
+            echo "pre-commit: code graph is stale; run python scripts/export_code_graph.py --write" >&2
+            exit 1
+        }
+        python scripts/check_spec_trace.py || {
+            echo "pre-commit: spec acceptance traceability is incomplete" >&2
+            exit 1
+        }
     else
         echo "pre-commit: python not found; cannot validate architecture." >&2
         exit 1
     fi
+fi
+
+if command -v python >/dev/null 2>&1; then
+    python scripts/remind_code_graph.py --staged || true
 fi
 
 exit 0

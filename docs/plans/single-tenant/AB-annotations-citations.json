@@ -1,0 +1,69 @@
+{
+  "plan_id": "AB",
+  "title": "Annotations and Citation Network",
+  "version": 1,
+  "status": "done",
+  "current_phase": "DONE",
+  "depends_on": [
+    "N3"
+  ],
+  "principles": [
+    "do not modify canonical paragraphs or sentences",
+    "do not overwrite publisher metadata",
+    "do not mix citation counts into retrieval scores",
+    "external API failure must not break local data",
+    "tests must not require network"
+  ],
+  "phases": [
+    {
+      "id": "A",
+      "title": "Annotation Layer",
+      "status": "done",
+      "plan_files": {
+        "md": "docs/plans/single-tenant/A-annotations.md",
+        "json": "docs/plans/single-tenant/A-annotations.json",
+        "exists": true
+      },
+      "acceptance": [
+        "CRUD",
+        "target ownership validation",
+        "soft delete",
+        "canonical unchanged"
+      ]
+    },
+    {
+      "id": "B",
+      "title": "External IDs and Citation Edges",
+      "status": "done",
+      "plan_files": {
+        "md": "docs/plans/single-tenant/B-citations.md",
+        "json": "docs/plans/single-tenant/B-citations.json",
+        "exists": true
+      },
+      "acceptance": [
+        "external IDs",
+        "references",
+        "citations",
+        "offline tests"
+      ]
+    }
+  ],
+  "execution_order": [
+    "A0",
+    "A1",
+    "A2",
+    "A3",
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "B4"
+  ],
+  "out_of_scope": [
+    "frontend annotation UI",
+    "BibTeX/RIS/CSL export",
+    "claim-evidence labels",
+    "citation graph UI",
+    "multi-user collaboration"
+  ]
+}

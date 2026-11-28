@@ -23,7 +23,7 @@ class FakePG:
 
 class SentenceSeedTests(unittest.TestCase):
     def test_search(self) -> None:
-        with mock.patch("services.db.pg_pool.pg_connection", return_value=FakePG()):
+        with mock.patch("services.db.pg_pool.corpus_connection", return_value=FakePG()):
             results = SentenceSeedSearch().search("response rate", top_k=10)
         self.assertEqual(results[0]["para_id"], "p1")
         self.assertEqual(results[0]["rank"], 1)

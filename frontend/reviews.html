@@ -40,6 +40,19 @@
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
     th { color:var(--muted); font-weight:600; }
+    .sentence { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#0f1a2e; cursor:pointer; font-size:13px; line-height:1.5; }
+    .sentence:hover { border-color:var(--gold); }
+    .sentence .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+    .sentence.verified { border-left:3px solid var(--green); }
+    .sentence.rejected { border-left:3px solid var(--red); }
+    .sentence.weak { border-left:3px solid var(--orange); }
+    .section-block { border:1px solid var(--line); border-radius:9px; padding:8px 10px; background:#0b1020; }
+    .section-block summary { cursor:pointer; color:#cbd5e1; font-weight:700; font-size:13px; }
+    .section-block .stack { margin-top:8px; }
+    .evidence-card { padding:9px 11px; border-left:3px solid var(--blue); background:#0f1a2e; border-radius:6px; margin:8px 0; font-size:13px; line-height:1.55; }
+    .evidence-card .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+    .cite { color:var(--gold); cursor:pointer; border-bottom:1px dotted var(--gold); }
+    .cite:hover { color:#fff; background:#713f12; }
     .hidden { display:none !important; }
     @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
   </style>
@@ -47,7 +60,7 @@
 <body>
 <header>
   <div class="row"><h1>SciPal · 综述写作</h1><span class="pill" id="who"></span></div>
-  <div class="row"><a href="/">首页</a><a href="/projects.html">项目</a><a href="/login.html">切换账号</a></div>
+  <div class="row"><input id="human-action" type="password" placeholder="Human action token" autocomplete="off"><a href="/">首页</a><a href="/projects.html">项目</a><a href="/claims.html">Claims</a><a href="/arbitration.html">H5 仲裁</a><a href="/artifacts.html">Artifacts</a><a href="/login.html">切换账号</a></div>
 </header>
 
 <main>
@@ -108,6 +121,8 @@
             <button class="secondary small" id="download-btn">下载 Markdown</button>
             <button class="secondary small" id="copy-btn">复制</button>
             <button class="secondary small" id="verify-refs-btn">核验引用</button>
+            <button class="secondary small" id="artifact-btn">生成 artifact</button>
+            <button class="secondary small" id="appendix-btn">下载证据附录</button>
           </div>
         </div>
         <pre class="markdown" id="markdown"></pre>
@@ -120,16 +135,27 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { taskId: null, outline: null, result: null, poll: null };
+const state = { taskId: null, outline: null, result: null, reviewRecord: null, poll: null };
+document.addEventListener("DOMContentLoaded", () => {
+  const input = $("human-action");
+  if (input) input.value = sessionStorage.getItem("scipal-human-token") || "";
+});
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
+function humanToken() {
+  return ($("human-action")?.value || sessionStorage.getItem("scipal-human-token") || "").trim();
+}
+$("human-action")?.addEventListener("change", () => sessionStorage.setItem("scipal-human-token", humanToken()));
+
 async function api(path, options = {}) {
+  const headers = options.body ? { "Content-Type": "application/json" } : {};
+  if (options.method && options.method !== "GET") headers["X-SCIPAL-Human-Action"] = humanToken();
   const response = await fetch(path, {
     credentials: "same-origin",
-    headers: options.body ? { "Content-Type": "application/json" } : {},
+    headers,
     ...options,
   });
   if (response.status === 401) {
@@ -247,13 +273,37 @@ async function generateReview() {
     custom_outline: custom,
   });
   if (!result) return;
-  state.result = result;
-  renderReview(result);
+  const record = result.review_id ? await fetchReviewRecord(result.review_id) : null;
+  state.result = record || result;
+  renderReview(state.result);
+}
+
+function renderMarkdownWithCitations(markdown, references) {
+  const escaped = esc(markdown);
+  const cited = new Set();
+  const html = escaped.replace(/\[(\d+)\]/g, (whole, number) => {
+    const index = Number(number) - 1;
+    if (index < 0 || index >= references.length) return whole;
+    cited.add(index);
+    return `<span class="cite" data-cite="${index}">[${number}]</span>`;
+  });
+  const coverage = references.length ? `${cited.size}/${references.length}` : "0/0";
+  $("markdown").dataset.coverage = coverage;
+  $("markdown").title = `citation coverage ${coverage}`;
+  setTimeout(() => {
+    document.querySelectorAll("[data-cite]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const row = document.querySelector(`[data-ref-row="${el.dataset.cite}"]`);
+        if (row) row.scrollIntoView({behavior: "smooth", block: "center"});
+      });
+    });
+  }, 0);
+  return html;
 }
 
 function renderReview(result) {
   $("review-panel").classList.remove("hidden");
-  $("markdown").textContent = result.markdown || "";
+  $("markdown").innerHTML = renderMarkdownWithCitations(result.markdown || "", result.references || []);
   const refs = result.references || [];
   state.refs = refs;
   $("verify-refs-btn").disabled = !refs.length;
@@ -262,7 +312,186 @@ function renderReview(result) {
     ? refs.map((ref, index) => `<tr><td>${index + 1}</td><td>${esc(ref.title || ref.paper_id || "")}</td><td>${esc(ref.year || "")}</td><td>${esc(ref.doi || "")}</td><td data-ref-check="${index}">未核验</td></tr>`).join("")
     : '<tr><td colspan="5" class="muted">无参考文献</td></tr>';
   const stats = result.stats || {};
-  setStatus(`综述完成：${stats.total_citations ?? refs.length} 条引用`, "done");
+  const coverage = $("markdown").dataset.coverage || "0/0";
+  setStatus(`综述完成：${stats.total_citations ?? refs.length} 条引用 · coverage ${coverage}`, "done");
+  renderEvidence(result);
+}
+
+async function fetchReviewRecord(reviewId) {
+  try {
+    return await api(`/api/reviews/${encodeURIComponent(reviewId)}`);
+  } catch (error) {
+    return null;
+  }
+}
+
+function renderEvidence(record) {
+  state.reviewRecord = record;
+  const sentences = record.sentences || [];
+  if (!sentences.length) {
+    $("evidence-panel").classList.add("hidden");
+    return;
+  }
+  const cards = record.evidence_cards || {};
+  const verified = sentences.filter((s) => s.status === "verified").length;
+  const rejected = sentences.filter((s) => s.status === "rejected").length;
+  const noEvidence = sentences.filter((s) => !(s.evidence_ids || []).length).length;
+  const coverage = sentences.length ? Math.round(((sentences.length - noEvidence) / sentences.length) * 100) : 0;
+  $("evidence-panel").classList.remove("hidden");
+  $("evidence-summary").textContent = `${sentences.length} sentences · ${verified} verified · ${rejected} rejected · ${noEvidence} no-evidence · coverage ${coverage}%`;
+
+  const weakOnly = $("weak-only").checked;
+  const groups = new Map();
+  for (const sentence of sentences) {
+    if (weakOnly && sentence.status !== "rejected" && (sentence.evidence_ids || []).length) continue;
+    const key = sentence.section_id || "(unassigned)";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(sentence);
+  }
+  if (!groups.size) {
+    $("sentences").innerHTML = '<p class="muted">没有符合条件的句子。</p>';
+    $("evidence-detail").classList.add("hidden");
+    return;
+  }
+  $("sentences").innerHTML = [...groups.entries()].map(([sectionId, rows]) => `
+    <details class="section-block" open>
+      <summary>${esc(sectionId)} · ${rows.length} sentences</summary>
+      <div class="stack">
+        ${rows.map((sentence) => {
+          const count = (sentence.evidence_ids || []).length;
+          const cls = sentence.status === "rejected" ? "rejected" : (count ? "verified" : "weak");
+          return `<div class="sentence ${cls}" data-sentence="${esc(sentence.sentence_id)}">
+            <div>${esc(sentence.text)}</div>
+            <div class="meta">${esc(sentence.sentence_id)} · ${esc(sentence.status)} · evidence=${count}${count ? "" : " · NO EVIDENCE"}</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </details>`).join("");
+  document.querySelectorAll("[data-sentence]").forEach((el) => {
+    el.addEventListener("click", () => loadSentence(record.review_id, el.dataset.sentence));
+  });
+  $("evidence-detail").classList.add("hidden");
+}
+
+async function loadSentence(reviewId, sentenceId) {
+  try {
+    const data = await api(`/api/reviews/${encodeURIComponent(reviewId)}/sentence/${encodeURIComponent(sentenceId)}`);
+    $("evidence-detail").classList.remove("hidden");
+    $("sentence-title").textContent = data.sentence?.sentence_id || sentenceId;
+    $("evidence-cards").innerHTML = (data.evidences || []).length
+      ? data.evidences.map((ev) => `
+        <div class="evidence-card">
+          <div>${esc(ev.content || ev.original_quote || "")}</div>
+          <div class="meta">${esc(ev.paper_title || ev.paper_id || "")} · p.${esc(ev.page ?? "")} · ${esc(ev.evidence_type || "")}</div>
+        </div>`).join("")
+      : '<p class="muted">该句子没有关联证据卡。</p>';
+  } catch (error) { showError(error); }
+}
+
+async function downloadEvidenceAppendix() {
+  const record = state.reviewRecord || state.result;
+  if (!record || !record.markdown) {
+    setStatus("先生成或加载一份综述", "failed");
+    return;
+  }
+  let full = record;
+  if (!(record.sentences || []).length && record.review_id) {
+    const fetched = await fetchReviewRecord(record.review_id);
+    if (fetched) full = fetched;
+  }
+  const sentences = full.sentences || [];
+  if (!sentences.length) {
+    setStatus("没有句子级证据可导出（可能已过期）", "failed");
+    return;
+  }
+  const cards = full.evidence_cards || {};
+  const lines = [
+    full.markdown || record.markdown,
+    "",
+    "---",
+    "",
+    "## Appendix: Evidence trace",
+    "",
+    `review_id: ${full.review_id || record.review_id || ""}`,
+    `topic: ${full.topic || record.topic || ""}`,
+    `sentences: ${sentences.length}`,
+    "",
+  ];
+  const groups = new Map();
+  for (const sentence of sentences) {
+    const key = sentence.section_id || "(unassigned)";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(sentence);
+  }
+  for (const [section, rows] of groups.entries()) {
+    lines.push(`### ${section}`, "");
+    for (const sentence of rows) {
+      lines.push(`- **${sentence.sentence_id}** (${sentence.status})`);
+      lines.push(`  ${sentence.text}`);
+      for (const eid of sentence.evidence_ids || []) {
+        const card = cards[eid];
+        if (!card) {
+          lines.push(`  - evidence ${eid}: missing`);
+          continue;
+        }
+        lines.push(`  - evidence ${eid}: ${card.paper_title || card.paper_id || ""} p.${card.page ?? ""}`);
+        lines.push(`    ${(card.content || card.original_quote || "").replace(/\n/g, " ")}`);
+      }
+    }
+    lines.push("");
+  }
+  const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `scipal-review-${full.review_id || record.review_id || "draft"}-evidence.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  setStatus("证据附录已下载", "done");
+}
+
+async function makeArtifact() {
+  const result = state.result;
+  if (!result || !result.markdown) {
+    setStatus("先生成或加载一份综述", "failed");
+    return;
+  }
+  const button = $("artifact-btn");
+  button.disabled = true;
+  setStatus("生成 artifact…", "running");
+  try {
+    const content = JSON.stringify({
+      schema_version: 1,
+      source: "review",
+      review_id: result.review_id || null,
+      topic: result.topic || $("topic").value || "",
+      markdown: result.markdown,
+      references: result.references || [],
+      stats: result.stats || {},
+      warnings: result.warnings || [],
+    }, null, 2);
+    const body = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        artifact_class: "other",
+        storage_mode: "classified",
+        scope: "working",
+        source_claim_ids: [],
+        content,
+        media_type: "application/json",
+        owner_id: "human",
+      }),
+    });
+    const id = body.artifact.artifact_id;
+    $("status").innerHTML = `artifact: <a href="/artifacts.html?artifact=${encodeURIComponent(id)}">${esc(id)}</a>`;
+    $("status").className = "status done";
+  } catch (error) {
+    setStatus(`artifact 失败：${error.message}`, "failed");
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function verifyReferences() {
@@ -312,6 +541,13 @@ async function cancelTask() {
   } catch (error) { showError(error); }
 }
 
+$("weak-only").addEventListener("change", () => {
+  if (state.reviewRecord) renderEvidence(state.reviewRecord);
+});
+
+$("artifact-btn").addEventListener("click", makeArtifact);
+$("appendix-btn").addEventListener("click", downloadEvidenceAppendix);
+
 async function loadHistory() {
   try {
     const body = await api("/api/reviews?limit=20");
@@ -330,9 +566,9 @@ async function loadReview(reviewId) {
   try {
     const body = await api(`/api/reviews/${encodeURIComponent(reviewId)}`);
     const record = body.data || {};
-    state.result = { markdown: record.markdown || "", references: record.references || [], stats: record.stats || {} };
+    state.result = record;
     $("topic").value = record.topic || "";
-    renderReview(state.result);
+    renderReview(record);
   } catch (error) { showError(error); }
 }
 
@@ -358,6 +594,8 @@ $("copy-btn").addEventListener("click", async () => {
     const me = await api("/api/auth/me");
     $("who").textContent = me.display_name || me.username || me.user_id;
     await loadHistory();
+    const initialReview = new URLSearchParams(location.search).get("review");
+    if (initialReview) await loadReview(initialReview);
   } catch (error) { showError(error); }
 })();
 </script>

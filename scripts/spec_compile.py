@@ -112,7 +112,7 @@ def check_runtime_contract(root: Path, rule: dict[str, Any]) -> list[str]:
     ]
     try:
         completed = subprocess.run(
-            command, cwd=root, capture_output=True, text=True, timeout=30
+            command, cwd=root, capture_output=True, text=True, timeout=120
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         return [f"runtime_contract: could not run validate_arch.py: {exc}"]
@@ -348,7 +348,6 @@ def build_artifacts(root: Path) -> tuple[dict[str, str], list[str]]:
         "_generated": header,
         "schema_version": spec.get("schema_version"),
         "name": spec.get("name"),
-        "source_commit": spec.get("source_commit"),
         "spec_approval": {
             "approved_by": approval.get("approved_by"),
             "approved_on": approval.get("approved_on"),

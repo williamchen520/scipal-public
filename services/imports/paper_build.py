@@ -10,6 +10,7 @@ from typing import Any
 import psycopg
 
 from services.papers.sentences import build_for_paper
+from services.observability.tracing import span
 
 
 class BuildError(RuntimeError):
@@ -32,6 +33,42 @@ def paper_id_for(item: dict[str, Any]) -> str:
         return override
     key = f"{item.get('source_kind')}|{item.get('source_uri')}|{item.get('content_hash')}"
     return "paper_import_" + hashlib.sha1(key.encode()).hexdigest()[:12]
+
+
+def find_existing_paper_id(
+    conn: Any,
+    doi: str,
+    fallback_id: str,
+    *,
+    content_hash: str = "",
+    source_kind: str = "",
+    source_uri: str = "",
+) -> str:
+    """Reuse by DOI, then content hash, then source URI; never duplicate."""
+    value = (doi or "").strip()
+    if value:
+        row = conn.execute(
+            "SELECT paper_id FROM papers WHERE lower(doi)=lower(%s) "
+            "AND coalesce(doi,'') <> '' AND paper_id <> %s LIMIT 1",
+            (value, fallback_id),
+        ).fetchone()
+        if row:
+            return str(row[0])
+    if content_hash:
+        row = conn.execute(
+            "SELECT paper_id FROM paper_sources WHERE metadata->>'content_hash'=%s LIMIT 1",
+            (content_hash,),
+        ).fetchone()
+        if row:
+            return str(row[0])
+    if source_uri:
+        row = conn.execute(
+            "SELECT paper_id FROM paper_sources WHERE source_kind=%s AND source_uri=%s LIMIT 1",
+            (source_kind, source_uri),
+        ).fetchone()
+        if row:
+            return str(row[0])
+    return fallback_id
 
 
 def _paragraph_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -65,16 +102,35 @@ def build_paper(
     rows = _paragraph_rows(payload)
     dsn = dsn or _dsn()
     title = str(payload.get("title") or "")
+    doi = str(payload.get("doi") or "").strip()
+    authors = str(payload.get("authors") or "")
+    year = payload.get("year") or None
+    content_hash = str(payload.get("content_hash") or "")
     parse_engine = str(payload.get("parse_engine") or f"import-{source_kind}")
-    with psycopg.connect(dsn) as conn:
+    with span("db.papers.connect", "db"):
+        connection = psycopg.connect(dsn)
+    with connection as conn:
+        paper_id = find_existing_paper_id(
+            conn,
+            doi,
+            paper_id,
+            content_hash=content_hash,
+            source_kind=source_kind,
+            source_uri=source_uri,
+        )
         conn.execute(
             """
             INSERT INTO papers
-              (paper_id,title,doi,abstract,journal,filename,parse_engine,total_paragraphs,acquisition)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'fulltext')
+              (paper_id,title,doi,abstract,journal,year,authors,filename,parse_engine,total_paragraphs,acquisition)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'fulltext')
             ON CONFLICT (paper_id) DO UPDATE SET
               title=EXCLUDED.title,
+              doi=EXCLUDED.doi,
               abstract=EXCLUDED.abstract,
+              journal=EXCLUDED.journal,
+              year=EXCLUDED.year,
+              authors=EXCLUDED.authors,
+              filename=EXCLUDED.filename,
               parse_engine=EXCLUDED.parse_engine,
               acquisition='fulltext',
               total_paragraphs=EXCLUDED.total_paragraphs
@@ -85,6 +141,8 @@ def build_paper(
                 str(payload.get("doi") or ""),
                 str(payload.get("abstract") or ""),
                 str(payload.get("journal") or ""),
+                year,
+                authors,
                 source_uri,
                 parse_engine,
                 len(rows),
@@ -106,7 +164,18 @@ def build_paper(
                 source_kind,
                 source_uri,
                 "import",
-                json.dumps({"imported": True}, ensure_ascii=False),
+                json.dumps(
+                    {
+                        "imported": True,
+                        "content_hash": content_hash,
+                        "volume": payload.get("volume") or "",
+                        "issue": payload.get("issue") or "",
+                        "pages": payload.get("pages") or "",
+                        "metadata_warnings": payload.get("metadata_warnings") or [],
+                        "metadata_errors": payload.get("metadata_errors") or [],
+                    },
+                    ensure_ascii=False,
+                ),
             ),
         )
         conn.execute("DELETE FROM sentences WHERE paper_id=%s", (paper_id,))

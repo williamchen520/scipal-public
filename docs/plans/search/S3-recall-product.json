@@ -1,0 +1,30 @@
+{
+  "id": "S3-recall-product",
+  "title": "S3 数据质量与产品收口",
+  "status": "done",
+  "current_phase": "DONE",
+  "updated": "2026-11-15",
+  "phases": [
+    {
+      "id": "S3.A",
+      "title": "paper -> sentence selector",
+      "status": "below_threshold",
+      "result": "v1.1 dev R@10 0.7000->0.7333; latency 2.39x; nDCG down"
+    },
+    {
+      "id": "S3.B",
+      "title": "data/index quality audit",
+      "status": "done",
+      "result": "index 100%; rerank max_items truncation fixed; v1.1 R@10 0.68->0.84"
+    },
+    {
+      "id": "S3.C",
+      "title": "product closeout",
+      "status": "done",
+      "result": "default path checked; 19 tests; 291 routes; known limits documented"
+    }
+  ],
+  "verification": {
+    "s3_a": "docs/experiments/S3.A-paper-sentence-selector.md"
+  }
+}

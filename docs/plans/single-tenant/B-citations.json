@@ -1,0 +1,119 @@
+{
+  "plan_id": "B",
+  "title": "External IDs and Citation Network",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "N3"
+  ],
+  "objective": "Store external identities plus directed reference and citation edges with provenance, without affecting retrieval scores.",
+  "decisions": [
+    "B-1 paper_external_ids",
+    "B-2 one directed paper_citation_edges table",
+    "B-3 source plus provenance on every edge",
+    "B-4 unresolved DOI/OpenAlex IDs are retained",
+    "B-5 citation counts never enter relevance",
+    "B-6 manual synchronous enrich with timeout",
+    "B-7 never overwrite papers.title or papers.doi",
+    "B-8 network failure leaves local data unchanged"
+  ],
+  "tables": {
+    "paper_external_ids": [
+      "paper_id",
+      "source",
+      "external_id",
+      "confidence",
+      "metadata",
+      "fetched_at"
+    ],
+    "paper_citation_edges": [
+      "edge_id",
+      "src_paper_id",
+      "dst_paper_id",
+      "src_doi",
+      "dst_doi",
+      "src_external_source",
+      "src_external_id",
+      "dst_external_source",
+      "dst_external_id",
+      "dst_title",
+      "dst_year",
+      "source",
+      "relation",
+      "provenance",
+      "created_at"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "B0",
+      "title": "Migration",
+      "file": "deploy/sql/051_paper_citations.sql",
+      "status": "done"
+    },
+    {
+      "id": "B0.5",
+      "title": "Citation projection to cross_paper_index",
+      "file": "services/papers/citations.py",
+      "status": "done"
+    },
+    {
+      "id": "B1",
+      "title": "External ID service",
+      "file": "services/papers/external_ids.py",
+      "status": "done"
+    },
+    {
+      "id": "B2",
+      "title": "Citation edge service",
+      "file": "services/papers/citations.py",
+      "status": "done"
+    },
+    {
+      "id": "B3",
+      "title": "OpenAlex/Crossref enrichment",
+      "file": "services/papers/enrich.py",
+      "status": "done"
+    },
+    {
+      "id": "B4",
+      "title": "Routes and tests",
+      "file": "routes/papers_actions.py",
+      "status": "done"
+    }
+  ],
+  "api": [
+    "GET /api/papers/<id>/external-ids",
+    "POST /api/papers/<id>/enrich",
+    "GET /api/papers/<id>/references",
+    "GET /api/papers/<id>/citations"
+  ],
+  "acceptance": [
+    "external ID upsert idempotent",
+    "references written",
+    "citations written",
+    "unresolved DOI retained",
+    "local DOI resolves dst_paper_id",
+    "network error does not return 500",
+    "repeat enrich does not duplicate edges",
+    "papers rows unchanged"
+  ],
+  "out_of_scope": [
+    "full Semantic Scholar",
+    "citation context",
+    "citation graph UI",
+    "related works",
+    "BibTeX/RIS export",
+    "LLM summaries"
+  ],
+  "current_phase": "DONE",
+  "verification": {
+    "b0": "tables+indexes+check+grants applied",
+    "invalid_edge_no_dst": "rejected",
+    "b0_5": "projected True; unresolved removes projection; delete removes projection",
+    "b1": "DOI normalized; upsert idempotent; resolve works; missing paper rejected",
+    "b2": "resolve deterministic; refs=1 cites=1; duplicate DOI handled",
+    "b3": "real OpenAlex: external_ids=2 references=69 citations=0; rerun keeps 69",
+    "b4": "4 tests; GET 200; enrich 200 ok=true refs=69"
+  }
+}
