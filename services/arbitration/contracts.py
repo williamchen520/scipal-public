@@ -93,6 +93,31 @@ class ArbitrationDecision:
     policy_id: str = "default"
     conflict: bool = False
     independent_agents: int = 0
+    feedback: tuple[ArbitrationFeedback, ...] = ()
+
+
+@dataclass(frozen=True)
+class ArbitrationFeedback:
+    feedback_id: str
+    case_id: str
+    target_agent_id: str
+    target_step: str
+    parameter: str
+    current_value: Any = None
+    suggested_value: Any = None
+    bounds: tuple[Any, Any] | None = None
+    reason: str = ""
+    evidence_refs: tuple[EvidenceRef, ...] = ()
+    confidence: float | None = None
+    requires_human: bool = True
+
+    def __post_init__(self) -> None:
+        if not self.feedback_id or not self.case_id:
+            raise ArbitrationError("feedback_id and case_id are required")
+        if not self.target_agent_id or not self.parameter:
+            raise ArbitrationError("target_agent_id and parameter are required")
+        if self.bounds is not None and len(self.bounds) != 2:
+            raise ArbitrationError("bounds must contain two values")
 
 
 @dataclass(frozen=True)

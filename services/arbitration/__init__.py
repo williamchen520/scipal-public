@@ -4,6 +4,7 @@ from __future__ import annotations
 from services.arbitration.contracts import (
     ArbitrationCase,
     ArbitrationDecision,
+    ArbitrationFeedback,
     ArbitrationError,
     ArbitrationPolicy,
     ArbitrationPort,
@@ -19,6 +20,7 @@ from services.arbitration.service import ArbitrationService
 __all__ = [
     "ArbitrationCase",
     "ArbitrationDecision",
+    "ArbitrationFeedback",
     "ArbitrationError",
     "ArbitrationPolicy",
     "ArbitrationPort",
