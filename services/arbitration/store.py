@@ -119,6 +119,15 @@ class PostgresArbitrationStore:
                 (state, case_id),
             )
 
+    def state(self, case_id: str) -> str | None:
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            row = pg.execute(
+                "SELECT state FROM arbitration.cases WHERE case_id=%s",
+                (case_id,),
+            ).fetchone()
+        return str(row["state"]) if row else None
+
     def get_case(self, case_id: str) -> ArbitrationCase | None:
         with core_connection() as pg:
             set_search_path(pg, "arbitration")

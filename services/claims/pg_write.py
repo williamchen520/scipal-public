@@ -88,14 +88,13 @@ def decide(
 
         gate = formal_gate(claim_id)
         if gate.get("arbitration_required"):
-            from services.review import tickets
+            from services.arbitration.service import ArbitrationService, positions_for_claim
 
-            tickets.transition(
+            ArbitrationService().ensure_claim_case(
                 claim_id,
-                "open",
+                positions_for_claim(card),
                 actor=actor,
                 reason="auto: support and oppose evidence present",
-                apply=True,
             )
             raise ValueError("formal gate: conflicting evidence; H5 ticket opened")
         if not gate["ok"]:

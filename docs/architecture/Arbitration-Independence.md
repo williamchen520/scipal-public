@@ -390,8 +390,8 @@ Arbiter 默认 advisory，human final
 
 ```text
 Phase A  契约 + 内存引擎   DONE  #1369
-Phase B  schema + store + backfill + dual read   IN REVIEW  #1370
-Phase C  claims 切换       TODO
+Phase B  schema + store + backfill + dual read   DONE  #1370
+Phase C  claims.formal_gate -> ArbitrationService   IN REVIEW  #1371
 Phase D  旧 ticket 写入停用 TODO
 ```
 
