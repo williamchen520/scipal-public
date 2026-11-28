@@ -7,9 +7,15 @@
 
 [简体中文](README.zh-CN.md) | **English**
 
-![SciPal human-in-the-loop architecture](docs/architecture/assets/scipal-human-in-loop-architecture-v3-en.png)
+## Architecture at a glance
 
-> Human sets goals, approves, arbitrates and makes trade-offs. Agents execute. Evidence enters the ledger. Arbitration stays independent. Decisions feed back to Agents.
+![SciPal detailed human-in-the-loop architecture](docs/architecture/assets/scipal-detailed-architecture.png)
+
+> Detailed view: human decisions, DSH/MCP orchestration, SciPal domain services, independent arbitration, Harness, data boundaries and execution loop.
+
+![SciPal five-lane architecture](docs/architecture/assets/scipal-five-lane-architecture.png)
+
+> Five lanes: **Human / Orchestration / Domain / Data / Execution**. Human owns H1–H5; DSH orchestrates but never adjudicates; scope gate and HITL state machine stay explicit.
 
 ---
 
