@@ -26,7 +26,9 @@ auditable decision chain
 
 ## Layers
 
-![Human-in-the-loop architecture](docs/architecture/assets/scipal-human-in-loop-architecture-v3-en.png)
+![Detailed architecture](docs/architecture/assets/scipal-detailed-architecture.png)
+
+![Five-lane architecture](docs/architecture/assets/scipal-five-lane-architecture.png)
 
 ```text
 Human

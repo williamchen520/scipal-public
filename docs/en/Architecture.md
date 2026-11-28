@@ -36,7 +36,9 @@ Research Workbench
 
 ## 3. Layers
 
-![Architecture](../architecture/assets/scipal-human-in-loop-architecture-v3-en.png)
+![Detailed architecture](../architecture/assets/scipal-detailed-architecture.png)
+
+![Five-lane architecture](../architecture/assets/scipal-five-lane-architecture.png)
 
 ```text
 Human

@@ -6,9 +6,15 @@
 
 **简体中文** | [English](README.md)
 
-![SciPal 人在回路的科研智能体工作台架构](docs/architecture/assets/scipal-human-in-loop-architecture-v3.png)
+## 架构总览
 
-> 目标由人定，执行由 Agent 做，证据进账本，争议由独立仲裁，结果回馈 Agent。
+![SciPal 人在回路详细架构](docs/architecture/assets/scipal-detailed-architecture.png)
+
+> 详细视图：人的判断、DSH/MCP 编排、SciPal 领域服务、独立仲裁、Harness、数据边界与执行回路。
+
+![SciPal 五 Lane 当前架构](docs/architecture/assets/scipal-five-lane-architecture.png)
+
+> 五 Lane：**Human / Orchestration / Domain / Data / Execution**。H1–H5 归人；DSH 只编排不裁决；scope gate 与 HITL 状态机显式存在。
 
 ---
 
