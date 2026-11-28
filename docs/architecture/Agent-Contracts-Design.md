@@ -433,6 +433,8 @@ bio 或 excel
 feedback
 ```
 
+状态：**C4 IN REVIEW #1382**（reference clustering resolution vertical）。
+
 ## 9. 验收
 
 ```text
