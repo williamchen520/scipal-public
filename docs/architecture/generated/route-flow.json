@@ -1,0 +1,6204 @@
+{
+  "_generated": {
+    "do_not_edit": true,
+    "generated_by": "scripts/export_code_graph.py",
+    "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
+    "source_sha256": "baf9ed53e6174645eaa1300f231f8e54f70383ca9fae5ce60d202f2097e6d010"
+  },
+  "limits": [
+    "Static AST imports only; no runtime dispatch.",
+    "Tables are SQL literals found in direct service modules, not query execution.",
+    "Indirect service-to-service calls are not expanded."
+  ],
+  "routes": [
+    {
+      "blueprint": "index",
+      "confidence": "route-only",
+      "endpoint": "index",
+      "method": "GET",
+      "rule": "/",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "static_files",
+      "confidence": "route-only",
+      "endpoint": "static_files",
+      "method": "GET",
+      "rule": "/<path:path>",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "abstracts",
+      "confidence": "direct-import",
+      "endpoint": "abstracts.get_abstract",
+      "method": "GET",
+      "rule": "/api/abstracts/<paper_id>",
+      "service_modules": [
+        "services.db.pg_pool"
+      ],
+      "source_module": "routes.abstracts",
+      "tables": []
+    },
+    {
+      "blueprint": "abstracts",
+      "confidence": "direct-import",
+      "endpoint": "abstracts.list_abstracts",
+      "method": "GET",
+      "rule": "/api/abstracts/list",
+      "service_modules": [
+        "services.db.pg_pool"
+      ],
+      "source_module": "routes.abstracts",
+      "tables": []
+    },
+    {
+      "blueprint": "qa",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "qa.agentic_search",
+      "method": "GET",
+      "rule": "/api/agentic/search",
+      "service_modules": [
+        "services.search.agentic_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.qa",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "qa",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "qa.agentic_search",
+      "method": "POST",
+      "rule": "/api/agentic/search",
+      "service_modules": [
+        "services.search.agentic_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.qa",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "qa",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "qa.agentic_search_async",
+      "method": "POST",
+      "rule": "/api/agentic/search_async",
+      "service_modules": [
+        "services.search.agentic_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.qa",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.error_list",
+      "method": "GET",
+      "rule": "/api/audit/errors",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.error_create",
+      "method": "POST",
+      "rule": "/api/audit/errors",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.error_transition",
+      "method": "POST",
+      "rule": "/api/audit/errors/<error_id>/transition",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.ledger_list",
+      "method": "GET",
+      "rule": "/api/audit/ledgers",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.ledger_detail",
+      "method": "GET",
+      "rule": "/api/audit/ledgers/<answer_id>",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.ledger_actions",
+      "method": "GET",
+      "rule": "/api/audit/ledgers/<answer_id>/actions",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.ledger_action",
+      "method": "POST",
+      "rule": "/api/audit/ledgers/<answer_id>/actions",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.ledger_chain",
+      "method": "GET",
+      "rule": "/api/audit/ledgers/<answer_id>/chain",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.ledger_revision",
+      "method": "POST",
+      "rule": "/api/audit/ledgers/<answer_id>/revisions",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "ledger",
+      "confidence": "direct-import",
+      "endpoint": "ledger.ledger_rewrite",
+      "method": "POST",
+      "rule": "/api/audit/ledgers/<answer_id>/rewrite",
+      "service_modules": [
+        "services.audit.error_lifecycle",
+        "services.audit.event_chain",
+        "services.audit.ledger_revision",
+        "services.audit.ledger_store",
+        "services.audit.ledger_verification",
+        "services.audit.pg_store",
+        "services.audit.review_actions",
+        "services.qa.evidence_rewrite"
+      ],
+      "source_module": "routes.ledger",
+      "tables": []
+    },
+    {
+      "blueprint": "audit_queue",
+      "confidence": "direct-import",
+      "endpoint": "audit_queue.audit_queue",
+      "method": "GET",
+      "rule": "/api/audit/queue",
+      "service_modules": [
+        "services.audit.queue"
+      ],
+      "source_module": "routes.audit_queue",
+      "tables": []
+    },
+    {
+      "blueprint": "audit_queue",
+      "confidence": "direct-import",
+      "endpoint": "audit_queue.audit_mark",
+      "method": "POST",
+      "rule": "/api/audit/queue/<queue_id>",
+      "service_modules": [
+        "services.audit.queue"
+      ],
+      "source_module": "routes.audit_queue",
+      "tables": []
+    },
+    {
+      "blueprint": "tenancy",
+      "confidence": "direct-import",
+      "endpoint": "tenancy.login",
+      "method": "POST",
+      "rule": "/api/auth/login",
+      "service_modules": [
+        "services.tenancy",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.tenancy",
+      "tables": []
+    },
+    {
+      "blueprint": "tenancy",
+      "confidence": "direct-import",
+      "endpoint": "tenancy.logout",
+      "method": "POST",
+      "rule": "/api/auth/logout",
+      "service_modules": [
+        "services.tenancy",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.tenancy",
+      "tables": []
+    },
+    {
+      "blueprint": "tenancy",
+      "confidence": "direct-import",
+      "endpoint": "tenancy.me",
+      "method": "GET",
+      "rule": "/api/auth/me",
+      "service_modules": [
+        "services.tenancy",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.tenancy",
+      "tables": []
+    },
+    {
+      "blueprint": "tenancy",
+      "confidence": "direct-import",
+      "endpoint": "tenancy.switch_workspace",
+      "method": "POST",
+      "rule": "/api/auth/workspace",
+      "service_modules": [
+        "services.tenancy",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.tenancy",
+      "tables": []
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.listing",
+      "method": "GET",
+      "rule": "/api/claims",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.listing",
+      "method": "GET",
+      "rule": "/api/claims/",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.detail",
+      "method": "GET",
+      "rule": "/api/claims/<claim_id>",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.decision",
+      "method": "POST",
+      "rule": "/api/claims/<claim_id>/decision",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.events",
+      "method": "GET",
+      "rule": "/api/claims/<claim_id>/events",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.evidence",
+      "method": "POST",
+      "rule": "/api/claims/<claim_id>/evidence",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.interrogate",
+      "method": "POST",
+      "rule": "/api/claims/<claim_id>/interrogate",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.note",
+      "method": "POST",
+      "rule": "/api/claims/<claim_id>/note",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.search",
+      "method": "POST",
+      "rule": "/api/claims/<claim_id>/search",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.libraries",
+      "method": "GET",
+      "rule": "/api/code/libraries",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.answer",
+      "method": "POST",
+      "rule": "/api/code/libraries/<library_id>/answer",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.context",
+      "method": "GET",
+      "rule": "/api/code/libraries/<library_id>/context",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.environment",
+      "method": "GET",
+      "rule": "/api/code/libraries/<library_id>/environment",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.execution_list",
+      "method": "GET",
+      "rule": "/api/code/libraries/<library_id>/executions",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.execution_create",
+      "method": "POST",
+      "rule": "/api/code/libraries/<library_id>/executions",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.execution_stats",
+      "method": "GET",
+      "rule": "/api/code/libraries/<library_id>/executions/stats",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.feedback",
+      "method": "POST",
+      "rule": "/api/code/libraries/<library_id>/feedback",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.implement",
+      "method": "POST",
+      "rule": "/api/code/libraries/<library_id>/implement",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.implement_execute",
+      "method": "POST",
+      "rule": "/api/code/libraries/<library_id>/implement/execute",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.repomap",
+      "method": "GET",
+      "rule": "/api/code/libraries/<library_id>/map",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.outline",
+      "method": "GET",
+      "rule": "/api/code/libraries/<library_id>/outline",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.search",
+      "method": "POST",
+      "rule": "/api/code/libraries/<library_id>/search",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.status",
+      "method": "GET",
+      "rule": "/api/code/libraries/<library_id>/status",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.trace",
+      "method": "GET",
+      "rule": "/api/code/libraries/<library_id>/trace",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.tree",
+      "method": "GET",
+      "rule": "/api/code/libraries/<library_id>/tree",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "system",
+      "confidence": "route-only",
+      "endpoint": "system.list_communities",
+      "method": "GET",
+      "rule": "/api/communities",
+      "service_modules": [],
+      "source_module": "routes.system",
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.aggregate",
+      "method": "POST",
+      "rule": "/api/data/aggregate",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.artifacts",
+      "method": "GET",
+      "rule": "/api/data/artifacts",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.artifact",
+      "method": "GET",
+      "rule": "/api/data/artifacts/<artifact_id>",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.artifact",
+      "method": "PUT",
+      "rule": "/api/data/artifacts/<artifact_id>",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.validate",
+      "method": "POST",
+      "rule": "/api/data/artifacts/<artifact_id>/validate",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.audit_log",
+      "method": "GET",
+      "rule": "/api/data/audit",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.classify",
+      "method": "GET",
+      "rule": "/api/data/classify",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.cloud_gate",
+      "method": "POST",
+      "rule": "/api/data/cloud-gate",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.cloud_send",
+      "method": "POST",
+      "rule": "/api/data/cloud-send",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.profile",
+      "method": "POST",
+      "rule": "/api/data/profile",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.projects",
+      "method": "GET",
+      "rule": "/api/data/projects",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.sample",
+      "method": "POST",
+      "rule": "/api/data/sample",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "data",
+      "confidence": "route-only",
+      "endpoint": "data.open_session",
+      "method": "POST",
+      "rule": "/api/data/session",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
+      "blueprint": "domain_packs",
+      "confidence": "direct-import",
+      "endpoint": "domain_packs.packs",
+      "method": "GET",
+      "rule": "/api/domain-packs",
+      "service_modules": [
+        "services.domain_packs"
+      ],
+      "source_module": "routes.domain_packs",
+      "tables": []
+    },
+    {
+      "blueprint": "domain_packs",
+      "confidence": "direct-import",
+      "endpoint": "domain_packs.packs",
+      "method": "GET",
+      "rule": "/api/domain-packs/",
+      "service_modules": [
+        "services.domain_packs"
+      ],
+      "source_module": "routes.domain_packs",
+      "tables": []
+    },
+    {
+      "blueprint": "domain_packs",
+      "confidence": "direct-import",
+      "endpoint": "domain_packs.detail",
+      "method": "GET",
+      "rule": "/api/domain-packs/<pack_id>",
+      "service_modules": [
+        "services.domain_packs"
+      ],
+      "source_module": "routes.domain_packs",
+      "tables": []
+    },
+    {
+      "blueprint": "domain_packs",
+      "confidence": "direct-import",
+      "endpoint": "domain_packs.validate",
+      "method": "GET",
+      "rule": "/api/domain-packs/<pack_id>/validate",
+      "service_modules": [
+        "services.domain_packs"
+      ],
+      "source_module": "routes.domain_packs",
+      "tables": []
+    },
+    {
+      "blueprint": "ingest",
+      "confidence": "route-only",
+      "endpoint": "ingest.embed",
+      "method": "POST",
+      "rule": "/api/embed",
+      "service_modules": [],
+      "source_module": "routes.ingest",
+      "tables": []
+    },
+    {
+      "blueprint": "evidence",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "evidence.evidence_context",
+      "method": "GET",
+      "rule": "/api/evidence/context",
+      "service_modules": [
+        "services.audit.queue",
+        "services.audit.retrieval_audit",
+        "services.db.pg_pool",
+        "services.qa.verify",
+        "services.search.context_expander"
+      ],
+      "source_module": "routes.evidence",
+      "tables": [
+        "paragraphs",
+        "sections",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "evidence",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "evidence.evidence_search",
+      "method": "GET",
+      "rule": "/api/evidence/search",
+      "service_modules": [
+        "services.audit.queue",
+        "services.audit.retrieval_audit",
+        "services.db.pg_pool",
+        "services.qa.verify",
+        "services.search.context_expander"
+      ],
+      "source_module": "routes.evidence",
+      "tables": [
+        "paragraphs",
+        "sections",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "evidence",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "evidence.evidence_search",
+      "method": "POST",
+      "rule": "/api/evidence/search",
+      "service_modules": [
+        "services.audit.queue",
+        "services.audit.retrieval_audit",
+        "services.db.pg_pool",
+        "services.qa.verify",
+        "services.search.context_expander"
+      ],
+      "source_module": "routes.evidence",
+      "tables": [
+        "paragraphs",
+        "sections",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiment_access_requests",
+      "method": "GET",
+      "rule": "/api/experiment-access-requests",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.recent_runs",
+      "method": "GET",
+      "rule": "/api/experiments",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiments_detail",
+      "method": "GET",
+      "rule": "/api/experiments/<experiment_id>",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiments_update",
+      "method": "PUT",
+      "rule": "/api/experiments/<experiment_id>",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiment_list_access",
+      "method": "GET",
+      "rule": "/api/experiments/<experiment_id>/access-requests",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiment_request_access",
+      "method": "POST",
+      "rule": "/api/experiments/<experiment_id>/access-requests",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiment_decide_access",
+      "method": "POST",
+      "rule": "/api/experiments/<experiment_id>/access-requests/<request_id>/decide",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiment_audit",
+      "method": "GET",
+      "rule": "/api/experiments/<experiment_id>/audit",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiment_revisions",
+      "method": "GET",
+      "rule": "/api/experiments/<experiment_id>/revisions",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiment_runs",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiment_runs.runs_list",
+      "method": "GET",
+      "rule": "/api/experiments/<experiment_id>/runs",
+      "service_modules": [
+        "services.experiments.compare",
+        "services.experiments.pg_runs",
+        "services.experiments.runs",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.runs",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "experiment_runs",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiment_runs.runs_create",
+      "method": "POST",
+      "rule": "/api/experiments/<experiment_id>/runs",
+      "service_modules": [
+        "services.experiments.compare",
+        "services.experiments.pg_runs",
+        "services.experiments.runs",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.runs",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiment_sign",
+      "method": "POST",
+      "rule": "/api/experiments/<experiment_id>/sign",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiment_signatures",
+      "method": "GET",
+      "rule": "/api/experiments/<experiment_id>/signatures",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.delete_run",
+      "method": "DELETE",
+      "rule": "/api/experiments/<run_id>",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.update_run",
+      "method": "PATCH",
+      "rule": "/api/experiments/<run_id>",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.list_attachments",
+      "method": "GET",
+      "rule": "/api/experiments/<run_id>/attachments",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.upload_attachment",
+      "method": "POST",
+      "rule": "/api/experiments/<run_id>/attachments",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.delete_attachment",
+      "method": "DELETE",
+      "rule": "/api/experiments/<run_id>/attachments/<file_id>",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.download_attachment",
+      "method": "GET",
+      "rule": "/api/experiments/<run_id>/attachments/<file_id>",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "system",
+      "confidence": "route-only",
+      "endpoint": "system.graph_stats",
+      "method": "GET",
+      "rule": "/api/graph/stats",
+      "service_modules": [],
+      "source_module": "routes.system",
+      "tables": []
+    },
+    {
+      "blueprint": "guard",
+      "confidence": "direct-import",
+      "endpoint": "guard.check",
+      "method": "POST",
+      "rule": "/api/guard/check",
+      "service_modules": [
+        "services.quality.abbreviations"
+      ],
+      "source_module": "routes.guard",
+      "tables": []
+    },
+    {
+      "blueprint": "guard",
+      "confidence": "direct-import",
+      "endpoint": "guard.stats",
+      "method": "GET",
+      "rule": "/api/guard/stats",
+      "service_modules": [
+        "services.quality.abbreviations"
+      ],
+      "source_module": "routes.guard",
+      "tables": []
+    },
+    {
+      "blueprint": "guard",
+      "confidence": "direct-import",
+      "endpoint": "guard.term",
+      "method": "GET",
+      "rule": "/api/guard/term/<term>",
+      "service_modules": [
+        "services.quality.abbreviations"
+      ],
+      "source_module": "routes.guard",
+      "tables": []
+    },
+    {
+      "blueprint": "core",
+      "confidence": "direct-import",
+      "endpoint": "core.health",
+      "method": "GET",
+      "rule": "/api/health",
+      "service_modules": [
+        "services.db.fallback_stats",
+        "services.db.pg_pool"
+      ],
+      "source_module": "routes.core",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.create_import",
+      "method": "POST",
+      "rule": "/api/imports",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.get_import",
+      "method": "GET",
+      "rule": "/api/imports/<import_id>",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.enqueue_import",
+      "method": "POST",
+      "rule": "/api/imports/<import_id>/enqueue",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.get_items",
+      "method": "GET",
+      "rule": "/api/imports/<import_id>/items",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.update_item_metadata_route",
+      "method": "PATCH",
+      "rule": "/api/imports/<import_id>/items/<item_id>/metadata",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.process_import_route",
+      "method": "POST",
+      "rule": "/api/imports/<import_id>/process",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.retry_import",
+      "method": "POST",
+      "rule": "/api/imports/<import_id>/retry",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.import_local_paths",
+      "method": "POST",
+      "rule": "/api/imports/local",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "imports",
+      "confidence": "direct-import",
+      "endpoint": "imports.upload_import",
+      "method": "POST",
+      "rule": "/api/imports/upload",
+      "service_modules": [
+        "services.imports.code_lane",
+        "services.imports.orchestrator",
+        "services.imports.paper_lane",
+        "services.imports.queue",
+        "services.imports.session",
+        "services.imports.upload",
+        "services.tenancy.context",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.imports",
+      "tables": []
+    },
+    {
+      "blueprint": "ingest",
+      "confidence": "route-only",
+      "endpoint": "ingest.start_ingest",
+      "method": "POST",
+      "rule": "/api/ingest",
+      "service_modules": [],
+      "source_module": "routes.ingest",
+      "tables": []
+    },
+    {
+      "blueprint": "ingest",
+      "confidence": "route-only",
+      "endpoint": "ingest.ingest_status",
+      "method": "GET",
+      "rule": "/api/ingest/<task_id>",
+      "service_modules": [],
+      "source_module": "routes.ingest",
+      "tables": []
+    },
+    {
+      "blueprint": "ingest",
+      "confidence": "route-only",
+      "endpoint": "ingest.cancel_ingest",
+      "method": "POST",
+      "rule": "/api/ingest/<task_id>/cancel",
+      "service_modules": [],
+      "source_module": "routes.ingest",
+      "tables": []
+    },
+    {
+      "blueprint": "libraries",
+      "confidence": "direct-import",
+      "endpoint": "libraries.list_all",
+      "method": "GET",
+      "rule": "/api/libraries",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "libraries",
+      "confidence": "direct-import",
+      "endpoint": "libraries.create",
+      "method": "POST",
+      "rule": "/api/libraries",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "libraries",
+      "confidence": "direct-import",
+      "endpoint": "libraries.remove",
+      "method": "DELETE",
+      "rule": "/api/libraries/<library_id>",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "libraries",
+      "confidence": "direct-import",
+      "endpoint": "libraries.detail",
+      "method": "GET",
+      "rule": "/api/libraries/<library_id>",
+      "service_modules": [
+        "services.platform.libraries",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "notes",
+      "confidence": "direct-import",
+      "endpoint": "notes.notes_list",
+      "method": "GET",
+      "rule": "/api/notes",
+      "service_modules": [
+        "services.notes.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.notes",
+      "tables": []
+    },
+    {
+      "blueprint": "notes",
+      "confidence": "direct-import",
+      "endpoint": "notes.notes_create",
+      "method": "POST",
+      "rule": "/api/notes",
+      "service_modules": [
+        "services.notes.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.notes",
+      "tables": []
+    },
+    {
+      "blueprint": "notes",
+      "confidence": "direct-import",
+      "endpoint": "notes.notes_delete",
+      "method": "DELETE",
+      "rule": "/api/notes/<note_id>",
+      "service_modules": [
+        "services.notes.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.notes",
+      "tables": []
+    },
+    {
+      "blueprint": "notes",
+      "confidence": "direct-import",
+      "endpoint": "notes.notes_update",
+      "method": "PUT",
+      "rule": "/api/notes/<note_id>",
+      "service_modules": [
+        "services.notes.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.notes",
+      "tables": []
+    },
+    {
+      "blueprint": "papers",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers.list_papers",
+      "method": "GET",
+      "rule": "/api/papers",
+      "service_modules": [
+        "services.db.fallback_stats",
+        "services.db.read_router",
+        "services.search.graph_traverser_pg",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers",
+      "tables": [
+        "cross_paper_index",
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "papers",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers.paper_detail",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>",
+      "service_modules": [
+        "services.db.fallback_stats",
+        "services.db.read_router",
+        "services.search.graph_traverser_pg",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers",
+      "tables": [
+        "cross_paper_index",
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_analysis",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/analysis",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.annotate_pdf",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/annotate",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.list_pdf_annotations",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/annotations",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.create_paper_annotation",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/annotations",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.delete_paper_annotation",
+      "method": "DELETE",
+      "rule": "/api/papers/<paper_id>/annotations/<annotation_id>",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.update_paper_annotation",
+      "method": "PATCH",
+      "rule": "/api/papers/<paper_id>/annotations/<annotation_id>",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_citations",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/citations",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_code_libraries",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/code-libraries",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_code_links",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/code-links",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.add_paper_code_link",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/code-links",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.bind_paper_code_link",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/code-links/<link_id>/bind",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.validate_paper_code_link",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/code-links/<link_id>/validate",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.extract_paper_code_links",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/code-links/extract",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_data_flow",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/data-flow",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.post_paper_enrich",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/enrich",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_evidence",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/evidence",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_external_ids",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/external-ids",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_federated",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/federated",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers.paper_graph",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/graph",
+      "service_modules": [
+        "services.db.fallback_stats",
+        "services.db.read_router",
+        "services.search.graph_traverser_pg",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers",
+      "tables": [
+        "cross_paper_index",
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_html",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/html",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_jats",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/jats",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_modules",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/modules",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_outline",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/outline",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_paragraphs",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/paragraphs",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paragraph_sentences",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/paragraphs/<para_id>/sentences",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_first_paragraph",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/paragraphs/first",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.serve_pdf",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/pdf",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_pdf_native",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/pdf-native",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.post_paper_publish",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/publish",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_references",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/references",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.build_replication_plan",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/replication-plan",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_review",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/review",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.post_paper_review",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/review",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_section",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/sections/<section_type>",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.get_paper_sources",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/sources",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.list_supplementary_files",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/supplementary",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.upload_supplementary_file",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/supplementary",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.delete_supplementary_file",
+      "method": "DELETE",
+      "rule": "/api/papers/<paper_id>/supplementary/<supp_id>",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.download_supplementary_file",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/supplementary/<supp_id>/download",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.link_supplementary_file",
+      "method": "POST",
+      "rule": "/api/papers/<paper_id>/supplementary/link",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.sentence_trace",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/trace",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.sentence_trace_image",
+      "method": "GET",
+      "rule": "/api/papers/<paper_id>/trace.png",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.import_paper",
+      "method": "POST",
+      "rule": "/api/papers/import",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.list_local_papers",
+      "method": "GET",
+      "rule": "/api/papers/local",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.parse_local_paper",
+      "method": "POST",
+      "rule": "/api/papers/parse",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "papers_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "papers_actions.parse_local_paper_async",
+      "method": "POST",
+      "rule": "/api/papers/parse_async",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.papers.paper_store",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.papers_actions",
+      "tables": [
+        "papers",
+        "supplementary_files"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.projects_list",
+      "method": "GET",
+      "rule": "/api/projects",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.projects_create",
+      "method": "POST",
+      "rule": "/api/projects",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.projects_detail",
+      "method": "GET",
+      "rule": "/api/projects/<project_id>",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.projects_update",
+      "method": "PUT",
+      "rule": "/api/projects/<project_id>",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.projects_copy",
+      "method": "POST",
+      "rule": "/api/projects/<project_id>/copy",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiments_list",
+      "method": "GET",
+      "rule": "/api/projects/<project_id>/experiments",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "experiments",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiments.experiments_create",
+      "method": "POST",
+      "rule": "/api/projects/<project_id>/experiments",
+      "service_modules": [
+        "services.experiments",
+        "services.experiments.pg_read",
+        "services.experiments.pg_write",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.experiments",
+      "tables": [
+        "memberships",
+        "protocol_imports",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.projects_add_member",
+      "method": "POST",
+      "rule": "/api/projects/<project_id>/members",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.list_protocols",
+      "method": "GET",
+      "rule": "/api/protocols",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.get_protocol",
+      "method": "GET",
+      "rule": "/api/protocols/<protocol_id>",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.export_protocol",
+      "method": "GET",
+      "rule": "/api/protocols/<protocol_id>/export",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.list_runs",
+      "method": "GET",
+      "rule": "/api/protocols/<protocol_id>/runs",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.add_run",
+      "method": "POST",
+      "rule": "/api/protocols/<protocol_id>/runs",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.import_protocol",
+      "method": "POST",
+      "rule": "/api/protocols/import",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "qa",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "qa.qa_ask",
+      "method": "POST",
+      "rule": "/api/qa/ask",
+      "service_modules": [
+        "services.search.agentic_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.qa",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "qa",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "qa.qa_ask_async",
+      "method": "POST",
+      "rule": "/api/qa/ask_async",
+      "service_modules": [
+        "services.search.agentic_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.qa",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "qa",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "qa.qa_status",
+      "method": "GET",
+      "rule": "/api/qa/status",
+      "service_modules": [
+        "services.search.agentic_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.qa",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.audit_adjudications",
+      "method": "GET",
+      "rule": "/api/rag/audit/adjudications",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.audit_adjudications_csv",
+      "method": "GET",
+      "rule": "/api/rag/audit/adjudications.csv",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.audit_conflicts",
+      "method": "GET",
+      "rule": "/api/rag/audit/conflicts",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.audit_conflicts_csv",
+      "method": "GET",
+      "rule": "/api/rag/audit/conflicts.csv",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.bindings",
+      "method": "GET",
+      "rule": "/api/rag/index-bindings",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.binding_register",
+      "method": "POST",
+      "rule": "/api/rag/index-bindings",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.job_get",
+      "method": "GET",
+      "rule": "/api/rag/jobs/<job_id>",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.job_complete",
+      "method": "POST",
+      "rule": "/api/rag/jobs/<job_id>/complete",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.job_fail",
+      "method": "POST",
+      "rule": "/api/rag/jobs/<job_id>/fail",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.job_heartbeat",
+      "method": "POST",
+      "rule": "/api/rag/jobs/<job_id>/heartbeat",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.job_lease",
+      "method": "POST",
+      "rule": "/api/rag/jobs/lease",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.models",
+      "method": "GET",
+      "rule": "/api/rag/models",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.model",
+      "method": "GET",
+      "rule": "/api/rag/models/<model_id>",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.multi_list",
+      "method": "GET",
+      "rule": "/api/rag/multi",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.multi_get",
+      "method": "GET",
+      "rule": "/api/rag/multi/<multi_run_id>",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.multi_adjudicate",
+      "method": "POST",
+      "rule": "/api/rag/multi/<multi_run_id>/adjudications",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.multi_agreement",
+      "method": "GET",
+      "rule": "/api/rag/multi/<multi_run_id>/agreement",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.assignments_list",
+      "method": "GET",
+      "rule": "/api/rag/multi/<multi_run_id>/assignments",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.assignments_create",
+      "method": "POST",
+      "rule": "/api/rag/multi/<multi_run_id>/assignments",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.multi_conflict",
+      "method": "POST",
+      "rule": "/api/rag/multi/<multi_run_id>/conflicts",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.multi_export",
+      "method": "GET",
+      "rule": "/api/rag/multi/<multi_run_id>/export.json",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.multi_evidence_csv",
+      "method": "GET",
+      "rule": "/api/rag/multi/<multi_run_id>/export/evidence.csv",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.multi_ro_crate",
+      "method": "GET",
+      "rule": "/api/rag/multi/<multi_run_id>/export/ro-crate.zip",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.finalization_get",
+      "method": "GET",
+      "rule": "/api/rag/multi/<multi_run_id>/finalization",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.multi_finalize",
+      "method": "POST",
+      "rule": "/api/rag/multi/<multi_run_id>/finalize",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.verify_seal_route",
+      "method": "GET",
+      "rule": "/api/rag/multi/<multi_run_id>/verify-seal",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.plans_list",
+      "method": "GET",
+      "rule": "/api/rag/plans",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.plan_create",
+      "method": "POST",
+      "rule": "/api/rag/plans",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.plan_get",
+      "method": "GET",
+      "rule": "/api/rag/plans/<plan_id>",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.plan_approve",
+      "method": "POST",
+      "rule": "/api/rag/plans/<plan_id>/approve",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.plan_cancel",
+      "method": "POST",
+      "rule": "/api/rag/plans/<plan_id>/cancel",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.plan_dispatch",
+      "method": "POST",
+      "rule": "/api/rag/plans/<plan_id>/dispatch",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.providers",
+      "method": "GET",
+      "rule": "/api/rag/providers",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.provider",
+      "method": "GET",
+      "rule": "/api/rag/providers/<rag_id>",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.health",
+      "method": "GET",
+      "rule": "/api/rag/providers/<rag_id>/health",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.rag_query",
+      "method": "POST",
+      "rule": "/api/rag/query",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.artifacts_list",
+      "method": "GET",
+      "rule": "/api/rag/runs/<run_id>/artifacts",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.artifact_append",
+      "method": "POST",
+      "rule": "/api/rag/runs/<run_id>/artifacts",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.evidence_list",
+      "method": "GET",
+      "rule": "/api/rag/runs/<run_id>/evidence",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.evidence_append",
+      "method": "POST",
+      "rule": "/api/rag/runs/<run_id>/evidence",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "rag_control",
+      "confidence": "direct-import",
+      "endpoint": "rag_control.seal_keys",
+      "method": "GET",
+      "rule": "/api/rag/seal-keys",
+      "service_modules": [
+        "services.rag_control.adjudication",
+        "services.rag_control.agreement",
+        "services.rag_control.assignments",
+        "services.rag_control.audit",
+        "services.rag_control.finalization",
+        "services.rag_control.gateway",
+        "services.rag_control.keys",
+        "services.rag_control.ledger",
+        "services.rag_control.models",
+        "services.rag_control.plans",
+        "services.rag_control.registry",
+        "services.tenancy.service"
+      ],
+      "source_module": "routes.rag_control",
+      "tables": []
+    },
+    {
+      "blueprint": "references",
+      "confidence": "direct-import",
+      "endpoint": "references.list_references",
+      "method": "GET",
+      "rule": "/api/references",
+      "service_modules": [
+        "services.references.interchange"
+      ],
+      "source_module": "routes.references",
+      "tables": []
+    },
+    {
+      "blueprint": "references",
+      "confidence": "direct-import",
+      "endpoint": "references.import_references",
+      "method": "POST",
+      "rule": "/api/references/import",
+      "service_modules": [
+        "services.references.interchange"
+      ],
+      "source_module": "routes.references",
+      "tables": []
+    },
+    {
+      "blueprint": "core",
+      "confidence": "direct-import",
+      "endpoint": "core.retrieve",
+      "method": "GET",
+      "rule": "/api/retrieve",
+      "service_modules": [
+        "services.db.fallback_stats",
+        "services.db.pg_pool"
+      ],
+      "source_module": "routes.core",
+      "tables": []
+    },
+    {
+      "blueprint": "core",
+      "confidence": "direct-import",
+      "endpoint": "core.retrieve",
+      "method": "POST",
+      "rule": "/api/retrieve",
+      "service_modules": [
+        "services.db.fallback_stats",
+        "services.db.pg_pool"
+      ],
+      "source_module": "routes.core",
+      "tables": []
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.projects",
+      "method": "GET",
+      "rule": "/api/review-projects",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.projects",
+      "method": "POST",
+      "rule": "/api/review-projects",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.project",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.adjudicate",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/adjudicate",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.review_brief",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/brief",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.screening_conflicts",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/conflicts",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.review_events",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/events",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.evidence",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/evidence",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.evidence",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/evidence",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.evidence_csv",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/evidence.csv",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.export_project",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/export.json",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.from_watch",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/from-watch",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.import_file",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/import-file",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.import_records",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/import-records",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.screening_kappa",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/kappa",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.project_members",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/members",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.project_members",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/members",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.papers",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/papers",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.extract_pico",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/pico",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.prisma",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/prisma",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.prisma_diagram",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/prisma.svg",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.review_report_docx",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/report.docx",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.review_report",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/report.html",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.review_report_pdf",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/report.pdf",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.rob",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/risk-of-bias",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.rob",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/risk-of-bias",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.screen",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/screen",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.webhooks",
+      "method": "GET",
+      "rule": "/api/review-projects/<project_id>/webhooks",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.webhooks",
+      "method": "POST",
+      "rule": "/api/review-projects/<project_id>/webhooks",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.delete_webhook",
+      "method": "DELETE",
+      "rule": "/api/review-projects/<project_id>/webhooks/<int:webhook_id>",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "review_projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_projects.import_project",
+      "method": "POST",
+      "rule": "/api/review-projects/import",
+      "service_modules": [
+        "services.review.brief",
+        "services.review.docx_report",
+        "services.review.evidence_rules",
+        "services.review.export",
+        "services.review.importers",
+        "services.review.kappa",
+        "services.review.notifications",
+        "services.review.pdf_report",
+        "services.review.pg_pdf",
+        "services.review.pg_report",
+        "services.review.pg_systematic",
+        "services.review.pico",
+        "services.review.prisma_svg",
+        "services.review.report",
+        "services.review.risk_of_bias"
+      ],
+      "source_module": "routes.systematic_review",
+      "tables": [
+        "adjudications",
+        "evidence_rows",
+        "papers",
+        "review_events",
+        "review_project_members",
+        "review_project_papers",
+        "review_projects",
+        "review_webhooks",
+        "risk_of_bias",
+        "screening_decisions",
+        "watch_items"
+      ]
+    },
+    {
+      "blueprint": "reviews",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "reviews.review_detail",
+      "method": "GET",
+      "rule": "/api/review/<review_id>",
+      "service_modules": [
+        "services.review.review_repository"
+      ],
+      "source_module": "routes.reviews",
+      "tables": [
+        "reviews"
+      ]
+    },
+    {
+      "blueprint": "reviews",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "reviews.review_sentence",
+      "method": "GET",
+      "rule": "/api/review/<review_id>/sentence/<sentence_id>",
+      "service_modules": [
+        "services.review.review_repository"
+      ],
+      "source_module": "routes.reviews",
+      "tables": [
+        "reviews"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.assign_papers_to_outline_route",
+      "method": "POST",
+      "rule": "/api/review/assign_papers",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "reviews",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "reviews.review_cancel",
+      "method": "POST",
+      "rule": "/api/review/cancel/<task_id>",
+      "service_modules": [
+        "services.review.review_repository"
+      ],
+      "source_module": "routes.reviews",
+      "tables": [
+        "reviews"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.generate_review",
+      "method": "GET",
+      "rule": "/api/review/generate",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.generate_review",
+      "method": "POST",
+      "rule": "/api/review/generate",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.generate_review_async",
+      "method": "POST",
+      "rule": "/api/review/generate_async",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "reviews",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "reviews.review_llm_status",
+      "method": "GET",
+      "rule": "/api/review/llm_status",
+      "service_modules": [
+        "services.review.review_repository"
+      ],
+      "source_module": "routes.reviews",
+      "tables": [
+        "reviews"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.generate_outline",
+      "method": "GET",
+      "rule": "/api/review/outline",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.generate_outline",
+      "method": "POST",
+      "rule": "/api/review/outline",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.save_outline",
+      "method": "POST",
+      "rule": "/api/review/outline/save",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.list_saved_outlines",
+      "method": "GET",
+      "rule": "/api/review/outline/saved",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.delete_saved_outline",
+      "method": "DELETE",
+      "rule": "/api/review/outline/saved/<name>",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.load_saved_outline",
+      "method": "GET",
+      "rule": "/api/review/outline/saved/<name>",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "reviews",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "reviews.review_running_task",
+      "method": "GET",
+      "rule": "/api/review/running_task",
+      "service_modules": [
+        "services.review.review_repository"
+      ],
+      "source_module": "routes.reviews",
+      "tables": [
+        "reviews"
+      ]
+    },
+    {
+      "blueprint": "review_actions",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "review_actions.search_and_assign_route",
+      "method": "POST",
+      "rule": "/api/review/search_and_assign",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.review.review_generator"
+      ],
+      "source_module": "routes.review_actions",
+      "tables": [
+        "papers"
+      ]
+    },
+    {
+      "blueprint": "reviews",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "reviews.review_task",
+      "method": "GET",
+      "rule": "/api/review/task/<task_id>",
+      "service_modules": [
+        "services.review.review_repository"
+      ],
+      "source_module": "routes.reviews",
+      "tables": [
+        "reviews"
+      ]
+    },
+    {
+      "blueprint": "reviews",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "reviews.list_reviews",
+      "method": "GET",
+      "rule": "/api/reviews",
+      "service_modules": [
+        "services.review.review_repository"
+      ],
+      "source_module": "routes.reviews",
+      "tables": [
+        "reviews"
+      ]
+    },
+    {
+      "blueprint": "reviews",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "reviews.get_review",
+      "method": "GET",
+      "rule": "/api/reviews/<review_id>",
+      "service_modules": [
+        "services.review.review_repository"
+      ],
+      "source_module": "routes.reviews",
+      "tables": [
+        "reviews"
+      ]
+    },
+    {
+      "blueprint": "protocols",
+      "confidence": "direct-import",
+      "endpoint": "protocols.review_to_protocol",
+      "method": "POST",
+      "rule": "/api/reviews/<review_id>/to-protocol",
+      "service_modules": [
+        "services.protocols.from_review"
+      ],
+      "source_module": "routes.protocols",
+      "tables": []
+    },
+    {
+      "blueprint": "experiment_runs",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiment_runs.runs_detail",
+      "method": "GET",
+      "rule": "/api/runs/<run_id>",
+      "service_modules": [
+        "services.experiments.compare",
+        "services.experiments.pg_runs",
+        "services.experiments.runs",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.runs",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "experiment_runs",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiment_runs.runs_update",
+      "method": "PUT",
+      "rule": "/api/runs/<run_id>",
+      "service_modules": [
+        "services.experiments.compare",
+        "services.experiments.pg_runs",
+        "services.experiments.runs",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.runs",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "experiment_runs",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "experiment_runs.runs_comparison",
+      "method": "GET",
+      "rule": "/api/runs/<run_id>/comparison",
+      "service_modules": [
+        "services.experiments.compare",
+        "services.experiments.pg_runs",
+        "services.experiments.runs",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.runs",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "search_downloads",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search_downloads.clear_download_history",
+      "method": "POST",
+      "rule": "/api/search/clear_download_history",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.search.online_downloader"
+      ],
+      "source_module": "routes.search_downloads",
+      "tables": [
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search.download_history",
+      "method": "GET",
+      "rule": "/api/search/download_history",
+      "service_modules": [
+        "services.online.search_bridge",
+        "services.search.federated_retriever",
+        "services.search.online_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.search",
+      "tables": [
+        "documents",
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search_downloads",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search_downloads.download_online_papers",
+      "method": "POST",
+      "rule": "/api/search/download_online",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.search.online_downloader"
+      ],
+      "source_module": "routes.search_downloads",
+      "tables": [
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search.download_queue_status",
+      "method": "GET",
+      "rule": "/api/search/download_queue",
+      "service_modules": [
+        "services.online.search_bridge",
+        "services.search.federated_retriever",
+        "services.search.online_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.search",
+      "tables": [
+        "documents",
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search.download_status",
+      "method": "GET",
+      "rule": "/api/search/download_status",
+      "service_modules": [
+        "services.online.search_bridge",
+        "services.search.federated_retriever",
+        "services.search.online_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.search",
+      "tables": [
+        "documents",
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search.federated_search",
+      "method": "GET",
+      "rule": "/api/search/federated",
+      "service_modules": [
+        "services.online.search_bridge",
+        "services.search.federated_retriever",
+        "services.search.online_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.search",
+      "tables": [
+        "documents",
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search.federated_search",
+      "method": "POST",
+      "rule": "/api/search/federated",
+      "service_modules": [
+        "services.online.search_bridge",
+        "services.search.federated_retriever",
+        "services.search.online_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.search",
+      "tables": [
+        "documents",
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search.hybrid_search",
+      "method": "GET",
+      "rule": "/api/search/hybrid",
+      "service_modules": [
+        "services.online.search_bridge",
+        "services.search.federated_retriever",
+        "services.search.online_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.search",
+      "tables": [
+        "documents",
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search.hybrid_search",
+      "method": "POST",
+      "rule": "/api/search/hybrid",
+      "service_modules": [
+        "services.online.search_bridge",
+        "services.search.federated_retriever",
+        "services.search.online_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.search",
+      "tables": [
+        "documents",
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search.online_search",
+      "method": "GET",
+      "rule": "/api/search/online",
+      "service_modules": [
+        "services.online.search_bridge",
+        "services.search.federated_retriever",
+        "services.search.online_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.search",
+      "tables": [
+        "documents",
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search.online_search",
+      "method": "POST",
+      "rule": "/api/search/online",
+      "service_modules": [
+        "services.online.search_bridge",
+        "services.search.federated_retriever",
+        "services.search.online_search",
+        "services.tenancy.scoping",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.search",
+      "tables": [
+        "documents",
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "search_downloads",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "search_downloads.retry_download",
+      "method": "POST",
+      "rule": "/api/search/retry_download",
+      "service_modules": [
+        "services.papers.lookup",
+        "services.search.online_downloader"
+      ],
+      "source_module": "routes.search_downloads",
+      "tables": [
+        "papers",
+        "paragraphs"
+      ]
+    },
+    {
+      "blueprint": "tasks",
+      "confidence": "route-only",
+      "endpoint": "tasks.list_all",
+      "method": "GET",
+      "rule": "/api/tasks",
+      "service_modules": [],
+      "source_module": "routes.tasks",
+      "tables": []
+    },
+    {
+      "blueprint": "tasks",
+      "confidence": "route-only",
+      "endpoint": "tasks.detail",
+      "method": "GET",
+      "rule": "/api/tasks/<task_id>",
+      "service_modules": [],
+      "source_module": "routes.tasks",
+      "tables": []
+    },
+    {
+      "blueprint": "tasks",
+      "confidence": "route-only",
+      "endpoint": "tasks.events",
+      "method": "GET",
+      "rule": "/api/tasks/<task_id>/events",
+      "service_modules": [],
+      "source_module": "routes.tasks",
+      "tables": []
+    },
+    {
+      "blueprint": "evidence",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "evidence.verify",
+      "method": "POST",
+      "rule": "/api/verify",
+      "service_modules": [
+        "services.audit.queue",
+        "services.audit.retrieval_audit",
+        "services.db.pg_pool",
+        "services.qa.verify",
+        "services.search.context_expander"
+      ],
+      "source_module": "routes.evidence",
+      "tables": [
+        "paragraphs",
+        "sections",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.feedback",
+      "method": "POST",
+      "rule": "/api/watch/items/<int:item_id>/feedback",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.read_item",
+      "method": "POST",
+      "rule": "/api/watch/items/<int:item_id>/read",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.profiles",
+      "method": "GET",
+      "rule": "/api/watch/profiles",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.profiles",
+      "method": "POST",
+      "rule": "/api/watch/profiles",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.profile",
+      "method": "DELETE",
+      "rule": "/api/watch/profiles/<int:profile_id>",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.profile",
+      "method": "GET",
+      "rule": "/api/watch/profiles/<int:profile_id>",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.profile",
+      "method": "PUT",
+      "rule": "/api/watch/profiles/<int:profile_id>",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.discover",
+      "method": "POST",
+      "rule": "/api/watch/profiles/<int:profile_id>/discover",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.journals",
+      "method": "GET",
+      "rule": "/api/watch/profiles/<int:profile_id>/journals",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.journals",
+      "method": "PUT",
+      "rule": "/api/watch/profiles/<int:profile_id>/journals",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.latest_profile",
+      "method": "GET",
+      "rule": "/api/watch/profiles/<int:profile_id>/latest",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.run",
+      "method": "POST",
+      "rule": "/api/watch/profiles/<int:profile_id>/run",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.runs",
+      "method": "GET",
+      "rule": "/api/watch/profiles/<int:profile_id>/runs",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.run_detail",
+      "method": "GET",
+      "rule": "/api/watch/runs/<int:run_id>",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.digest",
+      "method": "GET",
+      "rule": "/api/watch/runs/<int:run_id>/digest.md",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.latest",
+      "method": "GET",
+      "rule": "/api/watch/runs/<int:run_id>/latest",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.read_all",
+      "method": "POST",
+      "rule": "/api/watch/runs/<int:run_id>/read-all",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "watch",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "watch.topics",
+      "method": "GET",
+      "rule": "/api/watch/topics",
+      "service_modules": [
+        "services.watch.discovery",
+        "services.watch.pg_read",
+        "services.watch.pg_store",
+        "services.watch.repo",
+        "services.watch.runner"
+      ],
+      "source_module": "routes.watch",
+      "tables": [
+        "journal_catalog",
+        "papers",
+        "watch_items",
+        "watch_profile_journals",
+        "watch_profiles",
+        "watch_runs",
+        "watch_seen"
+      ]
+    },
+    {
+      "blueprint": "tenancy",
+      "confidence": "direct-import",
+      "endpoint": "tenancy.workspaces",
+      "method": "GET",
+      "rule": "/api/workspaces",
+      "service_modules": [
+        "services.tenancy",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.tenancy",
+      "tables": []
+    },
+    {
+      "blueprint": "tenancy",
+      "confidence": "direct-import",
+      "endpoint": "tenancy.create",
+      "method": "POST",
+      "rule": "/api/workspaces",
+      "service_modules": [
+        "services.tenancy",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.tenancy",
+      "tables": []
+    },
+    {
+      "blueprint": "tenancy",
+      "confidence": "direct-import",
+      "endpoint": "tenancy.members",
+      "method": "GET",
+      "rule": "/api/workspaces/<workspace_id>/members",
+      "service_modules": [
+        "services.tenancy",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.tenancy",
+      "tables": []
+    },
+    {
+      "blueprint": "tenancy",
+      "confidence": "direct-import",
+      "endpoint": "tenancy.add",
+      "method": "POST",
+      "rule": "/api/workspaces/<workspace_id>/members",
+      "service_modules": [
+        "services.tenancy",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.tenancy",
+      "tables": []
+    },
+    {
+      "blueprint": "tenancy",
+      "confidence": "direct-import",
+      "endpoint": "tenancy.role",
+      "method": "GET",
+      "rule": "/api/workspaces/<workspace_id>/role",
+      "service_modules": [
+        "services.tenancy",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.tenancy",
+      "tables": []
+    }
+  ],
+  "stats": {
+    "by_confidence": {
+      "direct-import": 123,
+      "direct-import+sql-literal": 170,
+      "route-only": 24
+    },
+    "mapped_to_module": 302,
+    "routes": 317,
+    "with_service": 293,
+    "with_table": 170
+  }
+}

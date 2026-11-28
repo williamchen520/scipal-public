@@ -5,6 +5,25 @@
 # the message must contain the exact approval tag.
 
 msg_file="$1"
+
+sentinel="$(git rev-parse --git-path SCIPAL_OVERWRITE_ALLOW)"
+bulk_sentinel="$(git rev-parse --git-path SCIPAL_BULK_CHANGE_APPROVED)"
+if [ -f "$bulk_sentinel" ]; then
+    if ! grep -qF "[BULK_CHANGE_APPROVED]" "$msg_file"; then
+        echo "commit-msg: PRE-002 bulk change was approved but the message lacks [BULK_CHANGE_APPROVED]." >&2
+        exit 1
+    fi
+    rm -f "$bulk_sentinel"
+fi
+if [ -f "$sentinel" ]; then
+    if ! grep -qF "[OVERWRITE_ALLOW]" "$msg_file"; then
+        echo "commit-msg: full overwrite was approved for this commit," >&2
+        echo "            but the message lacks [OVERWRITE_ALLOW]." >&2
+        exit 1
+    fi
+    rm -f "$sentinel"
+fi
+
 staged=$(git diff --cached --name-only --diff-filter=ACMRD -- ARCHITECTURE.json)
 [ -z "$staged" ] && exit 0
 

@@ -19,6 +19,11 @@
     p { line-height: 1.7; color: #94a3b8; }
     a { color: #38bdf8; }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 24px; }
+    .overview { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-top:24px; }
+    .overview .stat { padding:12px; border:1px solid #1e3a5f; border-radius:10px; background:#0f1a2e; }
+    .overview .stat strong { display:block; font-size:24px; color:#f5c542; }
+    .overview .stat span { color:#94a3b8; font-size:12px; }
+    @media (max-width:800px) { .overview { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .tile {
       display: block; padding: 18px; text-decoration: none;
       background: #0f1a2e; border: 1px solid #1e3a5f; border-radius: 12px;
@@ -49,6 +54,14 @@
       文献检索、综述、问答由 DSH 通过 MCP 调用；浏览器端可管理项目、实验、run、
       签名与句子溯源。
     </p>
+
+    <section class="overview" id="overview">
+      <div class="stat"><strong>…</strong><span>Claims</span></div>
+      <div class="stat"><strong>…</strong><span>H5 pending</span></div>
+      <div class="stat"><strong>…</strong><span>H5 overdue</span></div>
+      <div class="stat"><strong>…</strong><span>Artifacts formal</span></div>
+      <div class="stat"><strong>…</strong><span>Reviews</span></div>
+    </section>
 
     <div class="grid">
       <a class="tile" href="/libraries.html">
@@ -139,5 +152,31 @@
       })
       .catch(() => {});
   </script>
+<script>
+(async function loadOverview() {
+  const get = async (path) => {
+    try {
+      const res = await fetch(path, {credentials: "same-origin"});
+      if (!res.ok) return null;
+      return await res.json();
+    } catch { return null; }
+  };
+  const [claims, tickets, artifacts, reviews] = await Promise.all([
+    get("/api/claims"), get("/api/arbitration/tickets"), get("/api/artifacts?limit=500"), get("/api/reviews?limit=50"),
+  ]);
+  const claimRows = claims?.claims || [];
+  const ticketRows = tickets?.tickets || [];
+  const artifactRows = artifacts?.artifacts || [];
+  const reviewRows = reviews?.data?.reviews || [];
+  const values = [
+    claimRows.length,
+    ticketRows.filter((t) => t.state === "pending" || t.state === "reviewing").length,
+    ticketRows.filter((t) => t.overdue).length,
+    artifactRows.filter((a) => a.scope === "formal").length,
+    reviewRows.length,
+  ];
+  document.querySelectorAll("#overview .stat strong").forEach((el, i) => { el.textContent = values[i] ?? 0; });
+})();
+</script>
 </body>
 </html>

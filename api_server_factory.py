@@ -14,6 +14,8 @@ from typing import Any, Callable
 
 from flask import Flask, g, jsonify, request, send_from_directory, session
 
+from services.observability.alerting import register_alerting
+from services.observability.tracing import register_tracing
 from services.review.task_manager import task_manager
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -65,6 +67,8 @@ def _install_auth_hook(app: Flask) -> None:
             return None
         if path in ("/api/health", "/api/auth/login"):
             return None
+        if path == "/api/webhooks/h5-digest":
+            return None
         if path.endswith("/pdf") and request.args.get("token"):
             return None
         if session.get("user_id"):
@@ -93,7 +97,17 @@ def _install_auth_hook(app: Flask) -> None:
                 return None
         elif api_token and token == api_token:
             return None
-        return jsonify({"error": "unauthorized"}), 401
+        return jsonify(
+            {
+                "error": "unauthorized",
+                "code": "auth_required",
+                "hint": (
+                    "Use Authorization: Bearer <SCIPAL_API_TOKEN> or "
+                    "X-SCIPAL-Internal-Token: <SCIPAL_INTERNAL_TOKEN>. "
+                    "Confirm the token is configured, not expired, and allowed to import."
+                ),
+            }
+        ), 401
 
 
 def _install_static_routes(app: Flask) -> None:
@@ -109,6 +123,9 @@ def _install_static_routes(app: Flask) -> None:
 def _register_blueprints(app: Flask) -> None:
     from routes.abstracts import build_abstracts_blueprint
     from routes.audit_queue import build_audit_queue_blueprint
+    from routes.agent_tasks import build_agent_tasks_blueprint
+    from routes.arbitration import build_arbitration_blueprint
+    from routes.artifacts import build_artifacts_blueprint
     from routes.claims import build_claims_blueprint
     from routes.code_libraries import build_code_libraries_blueprint
     from routes.core import build_core_blueprint
@@ -116,6 +133,7 @@ def _register_blueprints(app: Flask) -> None:
     from routes.evidence import build_evidence_blueprint
     from routes.experiments import build_experiments_blueprint
     from routes.guard import build_guard_blueprint
+    from routes.hypotheses import build_hypotheses_blueprint
     from routes.imports import build_imports_blueprint
     from routes.ingest import build_ingest_blueprint
     from routes.ledger import build_ledger_blueprint
@@ -125,6 +143,7 @@ def _register_blueprints(app: Flask) -> None:
     from routes.papers_actions import build_papers_actions_blueprint
     from routes.projects import build_projects_blueprint
     from routes.protocols import build_protocols_blueprint
+    from routes.proposals import build_proposals_blueprint
     from routes.qa import build_qa_blueprint
     from routes.rag_control import build_rag_control_blueprint
     from routes.references import build_references_blueprint
@@ -138,6 +157,7 @@ def _register_blueprints(app: Flask) -> None:
     from routes.tasks import build_tasks_blueprint
     from routes.tenancy import build_tenancy_blueprint
     from routes.watch import build_watch_blueprint
+    from routes.webhooks import build_webhooks_blueprint
 
     app.register_blueprint(
         build_system_blueprint(db_path=DB_PATH, get_graph=_api("get_graph"), log=app.logger)
@@ -189,6 +209,11 @@ def _register_blueprints(app: Flask) -> None:
         )
     )
     app.register_blueprint(build_watch_blueprint(db_path=DB_PATH, log=app.logger))
+    app.register_blueprint(build_webhooks_blueprint())
+    app.register_blueprint(build_agent_tasks_blueprint())
+    app.register_blueprint(build_artifacts_blueprint())
+    app.register_blueprint(build_arbitration_blueprint())
+    app.register_blueprint(build_hypotheses_blueprint())
     app.register_blueprint(
         build_claims_blueprint(
             db_path=DB_PATH,
@@ -197,6 +222,7 @@ def _register_blueprints(app: Flask) -> None:
             get_retriever=_api("get_retriever"),
         )
     )
+    app.register_blueprint(build_proposals_blueprint())
     app.register_blueprint(build_domain_packs_blueprint(log=app.logger))
     app.register_blueprint(build_tenancy_blueprint(db_path=DB_PATH, log=app.logger))
     app.register_blueprint(build_libraries_blueprint(db_path=str(DB_PATH)))
@@ -311,6 +337,8 @@ def create_app(config: AppConfig | None = None) -> Flask:
             app.logger.exception("tenancy bootstrap failed")
 
     _install_auth_hook(app)
+    register_alerting(app)
+    register_tracing(app)
     _register_blueprints(app)
     _install_static_routes(app)
 

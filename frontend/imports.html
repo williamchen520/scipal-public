@@ -19,6 +19,18 @@
     pre { background: #0f1720; color: #d7e2ee; padding: 14px; border-radius: 8px; overflow: auto; max-height: 420px; }
     .muted { color: #6b7280; font-size: 13px; }
     .error { color: #b42318; white-space: pre-wrap; }
+    .timeline { display: grid; gap: 10px; }
+    .item { border: 1px solid #e3e5e8; border-radius: 8px; padding: 12px; }
+    .item.needs_review { border-color: #d97706; background: #fffbeb; }
+    .item.failed { border-color: #b42318; background: #fef3f2; }
+    .item.built, .item.indexed { border-color: #15803d; background: #f0fdf4; }
+    .item-head { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e9edf3; color: #1a5fb4; }
+    .stage { color: #6b7280; font-size: 12px; }
+    .item-error { color: #b42318; font-size: 13px; margin-top: 6px; }
+    .history { display: grid; gap: 8px; }
+    .history-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid #e3e5e8; border-radius: 8px; }
+    .history-item button { margin: 0; }
   </style>
 </head>
 <body>
@@ -30,7 +42,7 @@
   <section class="card">
     <p class="muted">支持 HTML / PDF / XML。上传只落 staging 并创建 ImportSession，不自动建库。</p>
     <label for="library">library_id</label>
-    <input id="library" type="text" value="lib_default">
+    <input id="library" type="text" value="lib_papers">
     <label for="files">选择文件（可多选）</label>
     <input id="files" type="file" multiple accept=".html,.htm,.pdf,.xml">
     <div style="margin-top:14px">
@@ -43,33 +55,215 @@
   <section class="card">
     <h3>会话</h3>
     <p id="session" class="muted">尚未上传。</p>
-    <pre id="output">{}</pre>
+    <div style="margin:10px 0">
+      <button id="retry" class="secondary" disabled>重试可修复项</button>
+    </div>
+    <div id="timeline" class="timeline"><p class="muted">尚未创建会话。</p></div>
+    <details style="margin-top:12px"><summary class="muted">原始响应</summary><pre id="output">{}</pre></details>
+  </section>
+
+  <section class="card">
+    <h3>最近导入</h3>
+    <div id="history" class="history"><p class="muted">暂无历史。</p></div>
+  </section>
+
+  <section class="card">
+    <h3>P7 入库追踪</h3>
+    <p id="batch-status" class="muted">处理完成后显示 batch / item / finding。</p>
+    <pre id="batch-output">{}</pre>
   </section>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
 let importId = null;
+let pollTimer = null;
+let pollDelay = 3000;
+const HISTORY_KEY = 'scipal.imports.history.v1';
 
 async function request(url, options = {}) {
   const response = await fetch(url, options);
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || `HTTP ${response.status}`);
+  if (!response.ok) throw new Error(body.hint || body.error || `HTTP ${response.status}`);
   return body;
+}
+
+const stageText = (item) => item.stage || item.status || 'unknown';
+const errorText = (item) => item.error || item.error_code || '';
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+}
+
+function saveHistory(body) {
+  if (!body.import_id) return;
+  const rows = loadHistory().filter((x) => x.import_id !== body.import_id);
+  rows.unshift({
+    import_id: body.import_id,
+    status: body.status || 'unknown',
+    items: (body.items || []).length,
+    at: new Date().toISOString(),
+  });
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(rows.slice(0, 10))); } catch {}
+  renderHistory();
+}
+
+function renderHistory() {
+  const rows = loadHistory();
+  if (!rows.length) { $('history').innerHTML = '<p class="muted">暂无历史。</p>'; return; }
+  $('history').innerHTML = rows.map((row) => `<div class="history-item">
+    <span><code>${row.import_id}</code> · ${row.status} · ${row.items} items</span>
+    <button class="secondary" onclick="loadHistoryItem('${row.import_id}')">打开</button>
+  </div>`).join('');
+}
+
+async function loadHistoryItem(id) {
+  importId = id;
+  pollDelay = 3000;
+  $('process').disabled = false;
+  await refresh();
+  await refreshBatch();
+}
+
+function validLibrary(value) {
+  return /^[A-Za-z0-9._-]{1,64}$/.test(value);
+}
+
+function validFiles(files) {
+  if (!files.length) return '请选择文件';
+  if (files.length > 50) return '一次最多 50 个文件';
+  for (const file of files) {
+    if (!/\.(html?|pdf|xml|md)$/i.test(file.name)) return `不支持的文件类型：${file.name}`;
+    if (file.size > 50 * 1024 * 1024) return `文件过大（>50MB）：${file.name}`;
+  }
+  return '';
+}
+
+function renderSession(body) {
+  importId = body.import_id || importId;
+  const items = body.items || [];
+  const status = body.status || 'unknown';
+  $('session').textContent = `import_id=${importId} status=${status} items=${items.length}`;
+  $('output').textContent = JSON.stringify(body, null, 2);
+  saveHistory(body);
+  $('retry').disabled = !items.some((x) => ['failed','needs_review','quarantined'].includes(x.status));
+  if (!items.length) {
+    $('timeline').innerHTML = '<p class="muted">会话已创建，等待 item 数据。</p>';
+    schedulePoll(status);
+    return;
+  }
+  $('timeline').innerHTML = items.map((item) => {
+    const cls = ['needs_review','failed','built','indexed'].includes(item.status) ? item.status : '';
+    const err = errorText(item);
+    const fix = item.status === 'needs_review'
+      ? `<button class="secondary" onclick="fixMetadata('${item.item_id}')">修正元数据</button>`
+      : '';
+    return `<div class="item ${cls}">
+      <div class="item-head">
+        <strong>${item.item_id}</strong>
+        <span class="badge">${item.status}</span>
+      </div>
+      <div class="stage">stage=${stageText(item)} · kind=${item.source_kind || ''} · ${item.source_uri || ''}</div>
+      ${err ? `<div class="item-error">${err}${item.error_code ? ` (${item.error_code})` : ''}</div>` : ''}
+      <div style="margin-top:8px">${fix}</div>
+    </div>`;
+  }).join('');
+  schedulePoll(status);
+}
+
+function schedulePoll(status) {
+  if (pollTimer) clearTimeout(pollTimer);
+  pollTimer = null;
+  if (!importId || !['queued','running','review'].includes(status)) {
+    pollDelay = 3000;
+    return;
+  }
+  const delay = pollDelay;
+  pollDelay = Math.min(pollDelay * 2, 30000);
+  pollTimer = setTimeout(refresh, delay);
+}
+
+async function refresh() {
+  if (!importId) return;
+  try {
+    const body = await request(`/api/imports/${importId}`);
+    renderSession(body);
+  } catch (err) {
+    $('error').textContent = err.message;
+  }
+}
+
+async function fixMetadata(itemId) {
+  const doi = prompt('DOI（可留空）');
+  if (doi === null) return;
+  const year = prompt('年份（可留空）');
+  if (year === null) return;
+  const title = prompt('标题（可留空）');
+  if (title === null) return;
+  const journal = prompt('期刊（可留空）');
+  if (journal === null) return;
+  const abstract = prompt('摘要（可留空）');
+  if (abstract === null) return;
+  const fields = {};
+  if (doi.trim()) fields.doi = doi.trim();
+  if (year.trim()) {
+    const parsed = Number(year.trim());
+    if (!Number.isInteger(parsed) || parsed < 1900 || parsed > 2100) {
+      $('error').textContent = '年份必须是 1900–2100 的整数';
+      return;
+    }
+    fields.year = parsed;
+  }
+  if (title.trim()) fields.title = title.trim();
+  if (journal.trim()) fields.journal = journal.trim();
+  if (abstract.trim()) fields.abstract = abstract.trim();
+  if (!Object.keys(fields).length) { $('error').textContent = '至少填写一个字段'; return; }
+  try {
+    await request(`/api/imports/${importId}/items/${itemId}/metadata`, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(fields),
+    });
+    await refresh();
+  } catch (err) {
+    $('error').textContent = err.message;
+  }
+}
+
+async function refreshBatch() {
+  if (!importId) return;
+  try {
+    const response = await fetch(`/api/ingest-tracking/batches/${importId}`);
+    if (response.status === 404 || response.status === 503) {
+      $('batch-status').textContent = 'P7 tracking 未启用或尚未创建 batch。';
+      $('batch-output').textContent = '{}';
+      return;
+    }
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || `HTTP ${response.status}`);
+    const items = body.items || [];
+    const findings = body.findings || [];
+    $('batch-status').textContent = `batch=${body.batch_id} status=${body.status || ''} items=${items.length} findings=${findings.length}`;
+    $('batch-output').textContent = JSON.stringify(body, null, 2);
+  } catch (err) {
+    $('batch-status').textContent = `P7 batch 读取失败：${err.message}`;
+  }
 }
 
 $('upload').addEventListener('click', async () => {
   $('error').textContent = '';
   const files = $('files').files;
-  if (!files.length) { $('error').textContent = '请选择文件'; return; }
+  const fileError = validFiles(files);
+  if (fileError) { $('error').textContent = fileError; return; }
+  const library = $('library').value.trim() || 'lib_papers';
+  if (!validLibrary(library)) { $('error').textContent = 'library_id 只能包含字母、数字、点、下划线、短横线'; return; }
   const form = new FormData();
-  form.append('library_id', $('library').value.trim() || 'lib_default');
+  form.append('library_id', library);
   for (const file of files) form.append('files', file);
   $('upload').disabled = true;
   try {
     const body = await request('/api/imports/upload', { method: 'POST', body: form });
-    importId = body.import_id;
-    $('session').textContent = `import_id=${importId} status=${body.status} items=${body.total_items}`;
-    $('output').textContent = JSON.stringify(body, null, 2);
+    renderSession(body);
+    await refreshBatch();
     $('process').disabled = false;
   } catch (err) {
     $('error').textContent = err.message;
@@ -84,12 +278,25 @@ $('process').addEventListener('click', async () => {
   $('process').disabled = true;
   try {
     const body = await request(`/api/imports/${importId}/process`, { method: 'POST' });
-    $('output').textContent = JSON.stringify(body, null, 2);
-    $('session').textContent = `import_id=${importId} status=${body.status}`;
+    renderSession(body);
+    await refreshBatch();
   } catch (err) {
     $('error').textContent = err.message;
   } finally {
     $('process').disabled = false;
+  }
+});
+
+renderHistory();
+
+$('retry').addEventListener('click', async () => {
+  if (!importId) return;
+  $('error').textContent = '';
+  try {
+    const body = await request(`/api/imports/${importId}/retry`, { method: 'POST' });
+    renderSession(body);
+  } catch (err) {
+    $('error').textContent = err.message;
   }
 });
 </script>

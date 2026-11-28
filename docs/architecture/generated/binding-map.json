@@ -1,0 +1,6058 @@
+{
+  "_generated": {
+    "do_not_edit": true,
+    "generated_by": "scripts/code_graph_bindings.py",
+    "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
+    "source_sha256": "d87eca86e3828bd6a062abaa089dd2f8c29eff73cd74559d80670ac787a51bd9"
+  },
+  "bindings": [
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\artifact_server.py",
+      "kind": "decorator",
+      "line": 39,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.artifact_server",
+      "target_module": "",
+      "target_symbol": "artifact_list"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\artifact_server.py",
+      "kind": "decorator",
+      "line": 45,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.artifact_server",
+      "target_module": "",
+      "target_symbol": "artifact_get"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\artifact_server.py",
+      "kind": "decorator",
+      "line": 50,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.artifact_server",
+      "target_module": "",
+      "target_symbol": "artifact_export"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\artifact_server.py",
+      "kind": "decorator",
+      "line": 55,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.artifact_server",
+      "target_module": "",
+      "target_symbol": "artifact_set_scope"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\artifact_server.py",
+      "kind": "decorator",
+      "line": 60,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.artifact_server",
+      "target_module": "",
+      "target_symbol": "artifact_promote"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\code_server.py",
+      "kind": "decorator",
+      "line": 75,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": "code_search"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\code_server.py",
+      "kind": "decorator",
+      "line": 95,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": "code_status"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\code_server.py",
+      "kind": "decorator",
+      "line": 127,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": "code_context"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\code_server.py",
+      "kind": "decorator",
+      "line": 146,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": "code_trace"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\code_server.py",
+      "kind": "decorator",
+      "line": 195,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": "rag_plan"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\code_server.py",
+      "kind": "decorator",
+      "line": 209,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": "rag_plan_status"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\code_server.py",
+      "kind": "decorator",
+      "line": 223,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": "rag_dispatch"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\code_server.py",
+      "kind": "decorator",
+      "line": 235,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": "rag_job_status"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\code_server.py",
+      "kind": "decorator",
+      "line": 251,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": "rag_query"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 38,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "open_session"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 43,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "data_classify"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 53,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "data_profile"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 67,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "data_aggregate"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 86,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "data_sample"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 95,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "artifact_list"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 100,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "artifact_read"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 113,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "artifact_update"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 122,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "artifact_validate"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 135,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "cloud_gate"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 148,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "cloud_send"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\data_server.py",
+      "kind": "decorator",
+      "line": 157,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.data_server",
+      "target_module": "",
+      "target_symbol": "artifact_audit"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\generate_server.py",
+      "kind": "decorator",
+      "line": 65,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.generate_server",
+      "target_module": "",
+      "target_symbol": "health"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\generate_server.py",
+      "kind": "decorator",
+      "line": 71,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.generate_server",
+      "target_module": "",
+      "target_symbol": "list_saved_outlines"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\generate_server.py",
+      "kind": "decorator",
+      "line": 77,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.generate_server",
+      "target_module": "",
+      "target_symbol": "get_saved_outline"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\generate_server.py",
+      "kind": "decorator",
+      "line": 88,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.generate_server",
+      "target_module": "",
+      "target_symbol": "get_review"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\generate_server.py",
+      "kind": "decorator",
+      "line": 99,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.generate_server",
+      "target_module": "",
+      "target_symbol": "paper_citation_graph"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\generate_server.py",
+      "kind": "decorator",
+      "line": 124,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.generate_server",
+      "target_module": "",
+      "target_symbol": "review_task_status"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\generate_server.py",
+      "kind": "decorator",
+      "line": 137,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.generate_server",
+      "target_module": "",
+      "target_symbol": "generate_outline"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\generate_server.py",
+      "kind": "decorator",
+      "line": 163,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.generate_server",
+      "target_module": "",
+      "target_symbol": "cancel_review_task"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\generate_server.py",
+      "kind": "decorator",
+      "line": 178,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.generate_server",
+      "target_module": "",
+      "target_symbol": "generate_review"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\guard_server.py",
+      "kind": "decorator",
+      "line": 48,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.guard_server",
+      "target_module": "",
+      "target_symbol": "guard_check"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\guard_server.py",
+      "kind": "decorator",
+      "line": 59,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.guard_server",
+      "target_module": "",
+      "target_symbol": "guard_term"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\guard_server.py",
+      "kind": "decorator",
+      "line": 65,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.guard_server",
+      "target_module": "",
+      "target_symbol": "guard_stats"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 132,
+      "name": "mcp.resource",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "trial_resource"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 138,
+      "name": "mcp.resource",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "run_resource"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 144,
+      "name": "mcp.resource",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "trace_resource"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 153,
+      "name": "mcp.resource",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "compare_resource"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 77,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_list_trials"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 82,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_get_trial"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 90,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_submit_trial"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 95,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_get_run"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 103,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_cancel_run"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 111,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_get_trace"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 119,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_evaluate_run"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 127,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_replay_run"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\hypothesis_server.py",
+      "kind": "decorator",
+      "line": 49,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.hypothesis_server",
+      "target_module": "",
+      "target_symbol": "hypothesis_create"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\hypothesis_server.py",
+      "kind": "decorator",
+      "line": 63,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.hypothesis_server",
+      "target_module": "",
+      "target_symbol": "hypothesis_list"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\hypothesis_server.py",
+      "kind": "decorator",
+      "line": 68,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.hypothesis_server",
+      "target_module": "",
+      "target_symbol": "hypothesis_get"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\hypothesis_server.py",
+      "kind": "decorator",
+      "line": 73,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.hypothesis_server",
+      "target_module": "",
+      "target_symbol": "hypothesis_action"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\hypothesis_server.py",
+      "kind": "decorator",
+      "line": 85,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.hypothesis_server",
+      "target_module": "",
+      "target_symbol": "hypothesis_candidates"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\hypothesis_server.py",
+      "kind": "decorator",
+      "line": 91,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.hypothesis_server",
+      "target_module": "",
+      "target_symbol": "hypothesis_coverage"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\hypothesis_server.py",
+      "kind": "decorator",
+      "line": 96,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.hypothesis_server",
+      "target_module": "",
+      "target_symbol": "hypothesis_evidence"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 66,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_import_local"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 91,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_health"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 96,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_outline"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 106,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_first_paragraph"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 114,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_analysis"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 138,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_evidence"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 147,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_code_links"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 152,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_code_libraries"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 162,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_section"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 183,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_sources"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 188,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_jats"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 193,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_federated"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 200,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_pdf"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 206,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_html"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 212,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_modules"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 217,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_data_flow"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\paper_server.py",
+      "kind": "decorator",
+      "line": 227,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.paper_server",
+      "target_module": "",
+      "target_symbol": "paper_replication_plan"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scheduler_server.py",
+      "kind": "decorator",
+      "line": 61,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scheduler_server",
+      "target_module": "",
+      "target_symbol": "task_create"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scheduler_server.py",
+      "kind": "decorator",
+      "line": 81,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scheduler_server",
+      "target_module": "",
+      "target_symbol": "task_get"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scheduler_server.py",
+      "kind": "decorator",
+      "line": 86,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scheduler_server",
+      "target_module": "",
+      "target_symbol": "task_cancel"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scheduler_server.py",
+      "kind": "decorator",
+      "line": 91,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scheduler_server",
+      "target_module": "",
+      "target_symbol": "task_decide"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scipal_server.py",
+      "kind": "decorator",
+      "line": 163,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scipal_server",
+      "target_module": "",
+      "target_symbol": "health"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scipal_server.py",
+      "kind": "decorator",
+      "line": 175,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scipal_server",
+      "target_module": "",
+      "target_symbol": "search_papers"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scipal_server.py",
+      "kind": "decorator",
+      "line": 185,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scipal_server",
+      "target_module": "",
+      "target_symbol": "get_paper"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scipal_server.py",
+      "kind": "decorator",
+      "line": 196,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scipal_server",
+      "target_module": "",
+      "target_symbol": "get_abstract"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\scipal_server.py",
+      "kind": "decorator",
+      "line": 207,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.scipal_server",
+      "target_module": "",
+      "target_symbol": "task_status"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 62,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "health"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 74,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "search_hybrid"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 92,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "search_federated"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 119,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "search_online"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 141,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "get_paper"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 152,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "download_online_papers"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 160,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "download_status"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 177,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "ask_question"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 194,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "agentic_search"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 224,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "list_local_papers"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 304,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "parse_paper"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 318,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "download_and_index"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 334,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "check_ingest_status"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 345,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "search_evidence"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 360,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "get_context"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 388,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "verify_answer"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 394,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "watch_profiles"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 405,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "watch_run"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 413,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "watch_latest"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 419,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_project_create"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 428,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_screen"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 437,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_prisma"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 442,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_evidence"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 447,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_evidence_csv"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 452,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_extract_pico"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 457,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_kappa"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 462,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_risk_of_bias"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 471,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_import_watch"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 480,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_brief"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 485,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_report_html"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 490,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_conflicts"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 495,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_adjudicate"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 504,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_events"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 509,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_export"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\search_server.py",
+      "kind": "decorator",
+      "line": 514,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.search_server",
+      "target_module": "",
+      "target_symbol": "review_import_records"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\explore_docling_structure.py",
+      "kind": "dynamic_getattr",
+      "line": 149,
+      "name": "children",
+      "source_module": "build_db.explore_docling_structure",
+      "target_module": "",
+      "target_symbol": "children"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 206,
+      "name": "b",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "b"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 197,
+      "name": "bbox",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "bbox"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 235,
+      "name": "doc_items",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "doc_items"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 203,
+      "name": "l",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "l"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 212,
+      "name": "page_no",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "page_no"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 237,
+      "name": "page_no",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "page_no"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 196,
+      "name": "prov",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "prov"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 205,
+      "name": "r",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "r"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\parsers\\docling_parser.py",
+      "kind": "dynamic_getattr",
+      "line": 204,
+      "name": "t",
+      "source_module": "build_db.parsers.docling_parser",
+      "target_module": "",
+      "target_symbol": "t"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\test_image_export.py",
+      "kind": "dynamic_getattr",
+      "line": 18,
+      "name": "generate_picture_images",
+      "source_module": "build_db.test_image_export",
+      "target_module": "",
+      "target_symbol": "generate_picture_images"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "build_db\\test_image_export.py",
+      "kind": "dynamic_getattr",
+      "line": 19,
+      "name": "images_scale",
+      "source_module": "build_db.test_image_export",
+      "target_module": "",
+      "target_symbol": "images_scale"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\selftest.py",
+      "kind": "dynamic_getattr",
+      "line": 287,
+      "name": "is_error",
+      "source_module": "mcp_server.selftest",
+      "target_module": "",
+      "target_symbol": "is_error"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\selftest.py",
+      "kind": "dynamic_getattr",
+      "line": 208,
+      "name": "type",
+      "source_module": "mcp_server.selftest",
+      "target_module": "",
+      "target_symbol": "type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "plugins\\adapters\\claim_verifier_nli.py",
+      "kind": "dynamic_getattr",
+      "line": 37,
+      "name": "model",
+      "source_module": "plugins.adapters.claim_verifier_nli",
+      "target_module": "",
+      "target_symbol": "model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "plugins\\data_sandbox\\routes.py",
+      "kind": "dynamic_getattr",
+      "line": 14,
+      "name": "owner",
+      "source_module": "plugins.data_sandbox.routes",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\code_libraries.py",
+      "kind": "dynamic_getattr",
+      "line": 66,
+      "name": "status",
+      "source_module": "routes.code_libraries",
+      "target_module": "",
+      "target_symbol": "status"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\guard.py",
+      "kind": "dynamic_getattr",
+      "line": 43,
+      "name": "manifest",
+      "source_module": "routes.guard",
+      "target_module": "",
+      "target_symbol": "manifest"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers.py",
+      "kind": "dynamic_getattr",
+      "line": 37,
+      "name": "warning",
+      "source_module": "routes.papers",
+      "target_module": "",
+      "target_symbol": "warning"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\systematic_review.py",
+      "kind": "dynamic_getattr",
+      "line": 22,
+      "name": "owner",
+      "source_module": "routes.systematic_review",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 18,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 33,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 56,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 79,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 97,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\watch.py",
+      "kind": "dynamic_getattr",
+      "line": 113,
+      "name": "owner",
+      "source_module": "routes.watch",
+      "target_module": "",
+      "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\claims\\nli.py",
+      "kind": "dynamic_getattr",
+      "line": 55,
+      "name": "is_available",
+      "source_module": "services.claims.nli",
+      "target_module": "",
+      "target_symbol": "is_available"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\claims\\semantic.py",
+      "kind": "dynamic_getattr",
+      "line": 50,
+      "name": "is_available",
+      "source_module": "services.claims.semantic",
+      "target_module": "",
+      "target_symbol": "is_available"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\imports\\upload.py",
+      "kind": "dynamic_getattr",
+      "line": 63,
+      "name": "filename",
+      "source_module": "services.imports.upload",
+      "target_module": "",
+      "target_symbol": "filename"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\tracing.py",
+      "kind": "dynamic_getattr",
+      "line": 105,
+      "name": "codegraph_start",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": "codegraph_start"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\tracing.py",
+      "kind": "dynamic_getattr",
+      "line": 106,
+      "name": "codegraph_trace_id",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": "codegraph_trace_id"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\plugins\\registry.py",
+      "kind": "dynamic_getattr",
+      "line": 139,
+      "name": "run",
+      "source_module": "services.plugins.registry",
+      "target_module": "",
+      "target_symbol": "run"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\protocols\\pg_import.py",
+      "kind": "dynamic_getattr",
+      "line": 105,
+      "name": "fetch_protocol",
+      "source_module": "services.protocols.pg_import",
+      "target_module": "",
+      "target_symbol": "fetch_protocol"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\quality\\guard.py",
+      "kind": "dynamic_getattr",
+      "line": 130,
+      "name": "manifest",
+      "source_module": "services.quality.guard",
+      "target_module": "",
+      "target_symbol": "manifest"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 52,
+      "name": "abstract",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "abstract"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 93,
+      "name": "authors",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "authors"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 36,
+      "name": "doi",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "doi"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 50,
+      "name": "journal",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "journal"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 37,
+      "name": "title",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "title"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\references\\library.py",
+      "kind": "dynamic_getattr",
+      "line": 100,
+      "name": "year",
+      "source_module": "services.references.library",
+      "target_module": "",
+      "target_symbol": "year"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\paper_assignment.py",
+      "kind": "dynamic_getattr",
+      "line": 359,
+      "name": "abstract_searcher",
+      "source_module": "services.review.paper_assignment",
+      "target_module": "",
+      "target_symbol": "abstract_searcher"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\review_generator.py",
+      "kind": "dynamic_getattr",
+      "line": 443,
+      "name": "source_type",
+      "source_module": "services.review.review_generator",
+      "target_module": "",
+      "target_symbol": "source_type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\review_render.py",
+      "kind": "dynamic_getattr",
+      "line": 141,
+      "name": "conflict_type",
+      "source_module": "services.review.review_render",
+      "target_module": "",
+      "target_symbol": "conflict_type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\review_render.py",
+      "kind": "dynamic_getattr",
+      "line": 142,
+      "name": "conflict_type",
+      "source_module": "services.review.review_render",
+      "target_module": "",
+      "target_symbol": "conflict_type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\review_render.py",
+      "kind": "dynamic_getattr",
+      "line": 97,
+      "name": "sides",
+      "source_module": "services.review.review_render",
+      "target_module": "",
+      "target_symbol": "sides"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "dynamic_getattr",
+      "line": 347,
+      "name": "_paradedb_paragraph_fts",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": "_paradedb_paragraph_fts"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "dynamic_getattr",
+      "line": 243,
+      "name": "_pg_vector",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": "_pg_vector"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\ingest.py",
+      "kind": "dynamic_getattr",
+      "line": 517,
+      "name": "_model",
+      "source_module": "services.search.ingest",
+      "target_module": "",
+      "target_symbol": "_model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\ingest.py",
+      "kind": "dynamic_getattr",
+      "line": 552,
+      "name": "_model",
+      "source_module": "services.search.ingest",
+      "target_module": "",
+      "target_symbol": "_model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\online_downloader.py",
+      "kind": "dynamic_getattr",
+      "line": 588,
+      "name": "_model",
+      "source_module": "services.search.online_downloader",
+      "target_module": "",
+      "target_symbol": "_model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "dynamic_getattr",
+      "line": 127,
+      "name": "contextual_collection",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": "contextual_collection"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "dynamic_getattr",
+      "line": 856,
+      "name": "model",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": "model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "dynamic_getattr",
+      "line": 884,
+      "name": "reranker",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": "reranker"
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\pg_store.py",
+      "kind": "dynamic_import",
+      "line": 111,
+      "name": "__import__",
+      "source_module": "services.audit.pg_store",
+      "target_module": "",
+      "target_symbol": "datetime"
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\hypothesis\\candidates.py",
+      "kind": "dynamic_import",
+      "line": 155,
+      "name": "__import__",
+      "source_module": "services.hypothesis.candidates",
+      "target_module": "",
+      "target_symbol": "json"
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\pg_writes.py",
+      "kind": "dynamic_import",
+      "line": 362,
+      "name": "__import__",
+      "source_module": "services.papers.pg_writes",
+      "target_module": "",
+      "target_symbol": "json"
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\task_lookup.py",
+      "kind": "dynamic_import",
+      "line": 60,
+      "name": "__import__",
+      "source_module": "services.task_lookup",
+      "target_module": "",
+      "target_symbol": "pathlib"
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_abstracts_db.py",
+      "kind": "env",
+      "line": 32,
+      "name": "SCIPAL_EMBEDDING_MODEL",
+      "source_module": "build_db.build_abstracts_db",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_contextual_paragraph_index.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_EMBEDDING_MODEL",
+      "source_module": "build_db.build_contextual_paragraph_index",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_database.py",
+      "kind": "env",
+      "line": 639,
+      "name": "SCIPAL_DOCLING_DEVICE",
+      "source_module": "build_db.build_database",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_database.py",
+      "kind": "env",
+      "line": 640,
+      "name": "SCIPAL_DOCLING_THREADS",
+      "source_module": "build_db.build_database",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_database_pg.py",
+      "kind": "env",
+      "line": 41,
+      "name": "SCIPAL_INGEST_PG_ONLY",
+      "source_module": "build_db.build_database_pg",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_embeddings.py",
+      "kind": "env",
+      "line": 15,
+      "name": "SCIPAL_EMBEDDING_MODEL",
+      "source_module": "build_db.build_embeddings",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_embeddings.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_VECTOR_BUILD_BACKEND",
+      "source_module": "build_db.build_embeddings",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_embeddings_pg.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_EMBEDDING_DEVICE",
+      "source_module": "build_db.build_embeddings_pg",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_embeddings_pg.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_EMBEDDING_MODEL",
+      "source_module": "build_db.build_embeddings_pg",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_fts_pg.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "build_db.build_fts_pg",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_fts_pg.py",
+      "kind": "env",
+      "line": 43,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "build_db.build_fts_pg",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_summary_vector_index.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_EMBEDDING_MODEL",
+      "source_module": "build_db.build_summary_vector_index",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_unified_index_pg.py",
+      "kind": "env",
+      "line": 12,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "build_db.build_unified_index_pg",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\build_unified_index_pg.py",
+      "kind": "env",
+      "line": 40,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "build_db.build_unified_index_pg",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\db_writer.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_INGEST_PG_ONLY",
+      "source_module": "build_db.db_writer",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\db_writer.py",
+      "kind": "env",
+      "line": 56,
+      "name": "SCIPAL_INGEST_PG_ONLY",
+      "source_module": "build_db.db_writer",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\import_jats.py",
+      "kind": "env",
+      "line": 83,
+      "name": "SCIPAL_INGEST_PG_ONLY",
+      "source_module": "build_db.import_jats",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\import_jats.py",
+      "kind": "env",
+      "line": 376,
+      "name": "SCIPAL_INGEST_PG_ONLY",
+      "source_module": "build_db.import_jats",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\parsers\\grobid_parser.py",
+      "kind": "env",
+      "line": 19,
+      "name": "SCIPAL_GROBID_URL",
+      "source_module": "build_db.parsers.grobid_parser",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\parsers\\pipeline.py",
+      "kind": "env",
+      "line": 91,
+      "name": "SCIPAL_GROBID_URL",
+      "source_module": "build_db.parsers.pipeline",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\parsers\\pipeline.py",
+      "kind": "env",
+      "line": 96,
+      "name": "SCIPAL_GROBID_URL_FULL",
+      "source_module": "build_db.parsers.pipeline",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 80,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 80,
+      "name": "SCIPAL_CODE_READ_DSN",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 38,
+      "name": "SCIPAL_CODE_SEARCH_BACKEND",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 288,
+      "name": "SCIPAL_CODE_SEARCH_BACKEND",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 70,
+      "name": "SCIPAL_CODE_WORKSPACE_REQUIRED",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 61,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\authz.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_CORE_DSN",
+      "source_module": "code_rag.authz",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\authz.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "code_rag.authz",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\bm25.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_CODE_BM25_DSN",
+      "source_module": "code_rag.bm25",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\bm25.py",
+      "kind": "env",
+      "line": 119,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.bm25",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\context.py",
+      "kind": "env",
+      "line": 40,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.context",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\context.py",
+      "kind": "env",
+      "line": 40,
+      "name": "SCIPAL_CODE_READ_DSN",
+      "source_module": "code_rag.context",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\index.py",
+      "kind": "env",
+      "line": 30,
+      "name": "SCIPAL_CODE_DEVICE",
+      "source_module": "code_rag.index",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\index.py",
+      "kind": "env",
+      "line": 85,
+      "name": "SCIPAL_CODE_DEVICE",
+      "source_module": "code_rag.index",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\index.py",
+      "kind": "env",
+      "line": 81,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.index",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\index.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_CODE_EMBED_MODEL",
+      "source_module": "code_rag.index",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\ingest.py",
+      "kind": "env",
+      "line": 200,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\repomap.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.repomap",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\repomap.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_CODE_READ_DSN",
+      "source_module": "code_rag.repomap",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\resolve.py",
+      "kind": "env",
+      "line": 287,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.resolve",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\search.py",
+      "kind": "env",
+      "line": 29,
+      "name": "SCIPAL_CODE_DEVICE",
+      "source_module": "code_rag.search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\search.py",
+      "kind": "env",
+      "line": 41,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\search.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_CODE_EMBED_MODEL",
+      "source_module": "code_rag.search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\search.py",
+      "kind": "env",
+      "line": 41,
+      "name": "SCIPAL_CODE_READ_DSN",
+      "source_module": "code_rag.search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\service.py",
+      "kind": "env",
+      "line": 21,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\service.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_CODE_READ_DSN",
+      "source_module": "code_rag.service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\trace.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.trace",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\trace.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_CODE_READ_DSN",
+      "source_module": "code_rag.trace",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\zoekt.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_ZOekt_REPO_MAP",
+      "source_module": "code_rag.zoekt",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\zoekt.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_ZOekt_URL",
+      "source_module": "code_rag.zoekt",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\_forward.py",
+      "kind": "env",
+      "line": 41,
+      "name": "SCIPAL_API_BASE",
+      "source_module": "mcp_server._forward",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\_forward.py",
+      "kind": "env",
+      "line": 70,
+      "name": "SCIPAL_API_TOKEN",
+      "source_module": "mcp_server._forward",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\_forward.py",
+      "kind": "env",
+      "line": 133,
+      "name": "SCIPAL_API_TOKEN",
+      "source_module": "mcp_server._forward",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\_forward.py",
+      "kind": "env",
+      "line": 42,
+      "name": "SCIPAL_BASE_URL",
+      "source_module": "mcp_server._forward",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\_forward.py",
+      "kind": "env",
+      "line": 166,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "mcp_server._forward",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\_forward.py",
+      "kind": "env",
+      "line": 73,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "mcp_server._forward",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\_forward.py",
+      "kind": "env",
+      "line": 136,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "mcp_server._forward",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\artifact_server.py",
+      "kind": "env",
+      "line": 16,
+      "name": "SCIPAL_API_ENV_FILE",
+      "source_module": "mcp_server.artifact_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\code_server.py",
+      "kind": "env",
+      "line": 168,
+      "name": "SCIPAL_API_URL",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\code_server.py",
+      "kind": "env",
+      "line": 103,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\code_server.py",
+      "kind": "env",
+      "line": 103,
+      "name": "SCIPAL_CODE_READ_DSN",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\code_server.py",
+      "kind": "env",
+      "line": 45,
+      "name": "SCIPAL_CODE_WORKSPACE_ID",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\code_server.py",
+      "kind": "env",
+      "line": 169,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\code_server.py",
+      "kind": "env",
+      "line": 46,
+      "name": "SCIPAL_WORKSPACE_ID",
+      "source_module": "mcp_server.code_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\hypothesis_server.py",
+      "kind": "env",
+      "line": 26,
+      "name": "SCIPAL_API_ENV_FILE",
+      "source_module": "mcp_server.hypothesis_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\scheduler_server.py",
+      "kind": "env",
+      "line": 26,
+      "name": "SCIPAL_API_ENV_FILE",
+      "source_module": "mcp_server.scheduler_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\scipal_server.py",
+      "kind": "env",
+      "line": 71,
+      "name": "SCIPAL_BASE_URL",
+      "source_module": "mcp_server.scipal_server",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\selftest.py",
+      "kind": "env",
+      "line": 135,
+      "name": "SCIPAL_BASE_URL",
+      "source_module": "mcp_server.selftest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "plugins\\adapters\\retriever_bm25.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_DB",
+      "source_module": "plugins.adapters.retriever_bm25",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "plugins\\bayes_lab\\routes.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_BAYES_AUDIT_PATH",
+      "source_module": "plugins.bayes_lab.routes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "plugins\\citation_integrity\\service.py",
+      "kind": "env",
+      "line": 24,
+      "name": "SCIPAL_CITATION_CACHE_TTL",
+      "source_module": "plugins.citation_integrity.service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "plugins\\data_sandbox\\policy.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_CLOUD_PROVIDERS",
+      "source_module": "plugins.data_sandbox.policy",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "plugins\\data_sandbox\\policy.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_MAX_SAMPLE_ROWS",
+      "source_module": "plugins.data_sandbox.policy",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "plugins\\data_sandbox\\policy.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_MIN_AGG_N",
+      "source_module": "plugins.data_sandbox.policy",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "plugins\\data_sandbox\\store.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_DATA_ROOT",
+      "source_module": "plugins.data_sandbox.store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "plugins\\ingest_tracking\\store.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_INGEST_TRACKING",
+      "source_module": "plugins.ingest_tracking.store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "plugins\\registry.py",
+      "kind": "env",
+      "line": 25,
+      "name": "SCIPAL_PLUGINS",
+      "source_module": "plugins.registry",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\agent_tasks.py",
+      "kind": "env",
+      "line": 59,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "routes.agent_tasks",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\claims.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_CLAIMS_BACKEND",
+      "source_module": "routes.claims",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\code_libraries.py",
+      "kind": "env",
+      "line": 27,
+      "name": "SCIPAL_CODE_API_URL",
+      "source_module": "routes.code_libraries",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\code_libraries.py",
+      "kind": "env",
+      "line": 52,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "routes.code_libraries",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\code_libraries.py",
+      "kind": "env",
+      "line": 283,
+      "name": "SCIPAL_SANDBOX_24H_LIMIT",
+      "source_module": "routes.code_libraries",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\code_libraries.py",
+      "kind": "env",
+      "line": 269,
+      "name": "SCIPAL_SANDBOX_TOKEN",
+      "source_module": "routes.code_libraries",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\code_libraries.py",
+      "kind": "env",
+      "line": 268,
+      "name": "SCIPAL_SANDBOX_URL",
+      "source_module": "routes.code_libraries",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\code_libraries.py",
+      "kind": "env",
+      "line": 273,
+      "name": "SCIPAL_SANDBOX_USE_LIBRARY_IMAGE",
+      "source_module": "routes.code_libraries",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\evidence.py",
+      "kind": "env",
+      "line": 143,
+      "name": "SCIPAL_EVIDENCE_AUDIT",
+      "source_module": "routes.evidence",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\evidence.py",
+      "kind": "env",
+      "line": 153,
+      "name": "SCIPAL_RETRIEVAL_CONFIG_ID",
+      "source_module": "routes.evidence",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\experiments.py",
+      "kind": "env",
+      "line": 31,
+      "name": "SCIPAL_EXPERIMENTS_BACKEND",
+      "source_module": "routes.experiments",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\ingest.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "routes.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\ledger.py",
+      "kind": "env",
+      "line": 133,
+      "name": "SCIPAL_AUDIT_PG",
+      "source_module": "routes.ledger",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\papers.py",
+      "kind": "env",
+      "line": 43,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "routes.papers",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\papers.py",
+      "kind": "env",
+      "line": 48,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "routes.papers",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\papers.py",
+      "kind": "env",
+      "line": 43,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "routes.papers",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\papers.py",
+      "kind": "env",
+      "line": 48,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "routes.papers",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\papers.py",
+      "kind": "env",
+      "line": 44,
+      "name": "SCIPAL_READ_CANARY_PERCENT",
+      "source_module": "routes.papers",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\papers.py",
+      "kind": "env",
+      "line": 49,
+      "name": "SCIPAL_READ_DETAIL_PERCENT",
+      "source_module": "routes.papers",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\papers.py",
+      "kind": "env",
+      "line": 101,
+      "name": "SCIPAL_READ_GRAPH_PERCENT",
+      "source_module": "routes.papers",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\papers_actions.py",
+      "kind": "env",
+      "line": 21,
+      "name": "SCIPAL_PAPERS_READ_BACKEND",
+      "source_module": "routes.papers_actions",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\papers_actions_pdf.py",
+      "kind": "env",
+      "line": 24,
+      "name": "SCIPAL_REQUIRE_SIGNED_PDF",
+      "source_module": "routes.papers_actions_pdf",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\rag_control.py",
+      "kind": "env",
+      "line": 40,
+      "name": "SCIPAL_RAG_WORKER_TOKEN",
+      "source_module": "routes.rag_control",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\webhooks.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_H5_DIGEST_WEBHOOK_SECRET",
+      "source_module": "routes.webhooks",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\webhooks.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_H5_WEBHOOK_SECRET",
+      "source_module": "routes.webhooks",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\artifacts\\store.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_ARTIFACTS_DSN",
+      "source_module": "services.artifacts.store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\artifacts\\store.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_ARTIFACTS_READER_DSN",
+      "source_module": "services.artifacts.store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\error_lifecycle.py",
+      "kind": "env",
+      "line": 27,
+      "name": "SCIPAL_AUDIT_PG",
+      "source_module": "services.audit.error_lifecycle",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\error_lifecycle.py",
+      "kind": "env",
+      "line": 31,
+      "name": "SCIPAL_ERRORS_PATH",
+      "source_module": "services.audit.error_lifecycle",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\event_chain.py",
+      "kind": "env",
+      "line": 19,
+      "name": "SCIPAL_AUDIT_PG",
+      "source_module": "services.audit.event_chain",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\event_chain.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_EVENT_CHAIN_PATH",
+      "source_module": "services.audit.event_chain",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\ledger_store.py",
+      "kind": "env",
+      "line": 15,
+      "name": "SCIPAL_AUDIT_PG",
+      "source_module": "services.audit.ledger_store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\ledger_store.py",
+      "kind": "env",
+      "line": 19,
+      "name": "SCIPAL_LEDGER_PATH",
+      "source_module": "services.audit.ledger_store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\metrics.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_AUDIT_PG",
+      "source_module": "services.audit.metrics",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\queue.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_AUDIT_QUEUE_PATH",
+      "source_module": "services.audit.queue",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\queue.py",
+      "kind": "env",
+      "line": 21,
+      "name": "SCIPAL_AUDIT_QUEUE_STATE_PATH",
+      "source_module": "services.audit.queue",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\review_actions.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_AUDIT_PG",
+      "source_module": "services.audit.review_actions",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\audit\\review_actions.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_LEDGER_ACTIONS_PATH",
+      "source_module": "services.audit.review_actions",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\claims\\pg_writes.py",
+      "kind": "env",
+      "line": 16,
+      "name": "SCIPAL_CLAIM_WRITE_BACKEND",
+      "source_module": "services.claims.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\claims\\pg_writes.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.claims.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\env_guard.py",
+      "kind": "env",
+      "line": 69,
+      "name": "SCIPAL_ALLOW_LOOPBACK_DSN",
+      "source_module": "services.db.env_guard",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\env_guard.py",
+      "kind": "env",
+      "line": 40,
+      "name": "SCIPAL_ENV",
+      "source_module": "services.db.env_guard",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 127,
+      "name": "SCIPAL_AUTH_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 128,
+      "name": "SCIPAL_CORE_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 140,
+      "name": "SCIPAL_CORE_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 186,
+      "name": "SCIPAL_CORE_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 208,
+      "name": "SCIPAL_CORE_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 184,
+      "name": "SCIPAL_PG_ADMIN_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 152,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 164,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 176,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 197,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 29,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 129,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 142,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 38,
+      "name": "SCIPAL_PG_IDLE_TX_TIMEOUT_MS",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 174,
+      "name": "SCIPAL_PG_INGEST_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 196,
+      "name": "SCIPAL_PG_INGEST_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 151,
+      "name": "SCIPAL_PG_MAIN_READ_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 166,
+      "name": "SCIPAL_PG_MAIN_READ_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 195,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_PG_POOL_MAX",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_PG_POOL_MIN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 24,
+      "name": "SCIPAL_PG_POOL_TIMEOUT",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 37,
+      "name": "SCIPAL_PG_STATEMENT_TIMEOUT_MS",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "env",
+      "line": 206,
+      "name": "SCIPAL_PG_TENANT_WRITE_DSN",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\read_router.py",
+      "kind": "env",
+      "line": 59,
+      "name": "SCIPAL_READ_CANARY_SEED",
+      "source_module": "services.db.read_router",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\sqlite_guard.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_SQLITE_RUNTIME",
+      "source_module": "services.db.sqlite_guard",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\db\\tenant_pilot.py",
+      "kind": "env",
+      "line": 11,
+      "name": "SCIPAL_TENANT_PILOT",
+      "source_module": "services.db.tenant_pilot",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\domain_packs\\loader.py",
+      "kind": "env",
+      "line": 68,
+      "name": "SCIPAL_PACKS_DIR",
+      "source_module": "services.domain_packs.loader",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\evidence\\anchors.py",
+      "kind": "env",
+      "line": 37,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.evidence.anchors",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\evidence\\anchors.py",
+      "kind": "env",
+      "line": 38,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.evidence.anchors",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\experiments\\pg_runs.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_RUNS_BACKEND",
+      "source_module": "services.experiments.pg_runs",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\experiments\\pg_writes.py",
+      "kind": "env",
+      "line": 19,
+      "name": "SCIPAL_EXPERIMENT_WRITE_BACKEND",
+      "source_module": "services.experiments.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\experiments\\pg_writes.py",
+      "kind": "env",
+      "line": 21,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.experiments.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\code_build.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "services.imports.code_build",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\code_build.py",
+      "kind": "env",
+      "line": 24,
+      "name": "SCIPAL_TENANT_CODE_DSN",
+      "source_module": "services.imports.code_build",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\code_lane.py",
+      "kind": "env",
+      "line": 92,
+      "name": "SCIPAL_CODE_DEVICE",
+      "source_module": "services.imports.code_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\code_lane.py",
+      "kind": "env",
+      "line": 81,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "services.imports.code_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\code_lane.py",
+      "kind": "env",
+      "line": 91,
+      "name": "SCIPAL_CODE_EMBED_MODEL",
+      "source_module": "services.imports.code_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\code_lane.py",
+      "kind": "env",
+      "line": 82,
+      "name": "SCIPAL_CODE_INDEX",
+      "source_module": "services.imports.code_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\paper_build.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.imports.paper_build",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\paper_build.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.imports.paper_build",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\paper_lane.py",
+      "kind": "env",
+      "line": 112,
+      "name": "SCIPAL_PDF_FAST",
+      "source_module": "services.imports.paper_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\paper_lane.py",
+      "kind": "env",
+      "line": 28,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.imports.paper_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\paper_lane.py",
+      "kind": "env",
+      "line": 149,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.imports.paper_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\paper_lane.py",
+      "kind": "env",
+      "line": 27,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.imports.paper_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\paper_lane.py",
+      "kind": "env",
+      "line": 148,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.imports.paper_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\queue.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_IMPORT_LEASE_SECONDS",
+      "source_module": "services.imports.queue",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\upload.py",
+      "kind": "env",
+      "line": 26,
+      "name": "SCIPAL_IMPORT_STAGING_ROOT",
+      "source_module": "services.imports.upload",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\model_serial.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_MODEL_LOCK",
+      "source_module": "services.model_serial",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\alerting.py",
+      "kind": "env",
+      "line": 157,
+      "name": "SCIPAL_ALERT_AUTH_THRESHOLD",
+      "source_module": "services.observability.alerting",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\alerting.py",
+      "kind": "env",
+      "line": 158,
+      "name": "SCIPAL_ALERT_AUTH_WINDOW_SECONDS",
+      "source_module": "services.observability.alerting",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\alerting.py",
+      "kind": "env",
+      "line": 152,
+      "name": "SCIPAL_ALERT_MIN_INTERVAL_SECONDS",
+      "source_module": "services.observability.alerting",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\alerting.py",
+      "kind": "env",
+      "line": 153,
+      "name": "SCIPAL_ALERT_TIMEOUT_SECONDS",
+      "source_module": "services.observability.alerting",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\alerting.py",
+      "kind": "env",
+      "line": 147,
+      "name": "SCIPAL_ALERT_WEBHOOK_URL",
+      "source_module": "services.observability.alerting",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\trace_query.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_TRACE_DSN",
+      "source_module": "services.observability.trace_query",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\trace_query.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_TRACE_READER_DSN",
+      "source_module": "services.observability.trace_query",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\trace_store.py",
+      "kind": "env",
+      "line": 30,
+      "name": "SCIPAL_TRACE_DSN",
+      "source_module": "services.observability.trace_store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\trace_store.py",
+      "kind": "env",
+      "line": 74,
+      "name": "SCIPAL_TRACE_DSN",
+      "source_module": "services.observability.trace_store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\trace_store.py",
+      "kind": "env",
+      "line": 61,
+      "name": "SCIPAL_TRACE_SERVICE",
+      "source_module": "services.observability.trace_store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\tracing.py",
+      "kind": "env",
+      "line": 27,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\tracing.py",
+      "kind": "env",
+      "line": 34,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\tracing.py",
+      "kind": "env",
+      "line": 94,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\tracing.py",
+      "kind": "env",
+      "line": 103,
+      "name": "SCIPAL_CODEGRAPH_TRACE",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\online\\abstract_paper.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.online.abstract_paper",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\online\\abstract_paper.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.online.abstract_paper",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\online\\ingest.py",
+      "kind": "env",
+      "line": 45,
+      "name": "SCIPAL_ONLINE_ALLOW_CIDRS",
+      "source_module": "services.online.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\online\\ingest.py",
+      "kind": "env",
+      "line": 40,
+      "name": "SCIPAL_ONLINE_STAGING_ROOT",
+      "source_module": "services.online.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\online\\search_bridge.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_ONLINE_DAILY_INGEST_BUDGET",
+      "source_module": "services.online.search_bridge",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\online\\search_bridge.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_ONLINE_INGEST_TOP_N",
+      "source_module": "services.online.search_bridge",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\annotations.py",
+      "kind": "env",
+      "line": 33,
+      "name": "SCIPAL_PAPER_DSN",
+      "source_module": "services.papers.annotations",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\annotations.py",
+      "kind": "env",
+      "line": 35,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.papers.annotations",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\annotations.py",
+      "kind": "env",
+      "line": 34,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.papers.annotations",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\bindings.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "services.papers.bindings",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\bindings.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_CODE_READ_DSN",
+      "source_module": "services.papers.bindings",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\citations.py",
+      "kind": "env",
+      "line": 19,
+      "name": "SCIPAL_PAPER_DSN",
+      "source_module": "services.papers.citations",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\citations.py",
+      "kind": "env",
+      "line": 21,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.papers.citations",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\citations.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.papers.citations",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\enrich.py",
+      "kind": "env",
+      "line": 21,
+      "name": "SCIPAL_PAPER_DSN",
+      "source_module": "services.papers.enrich",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\enrich.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.papers.enrich",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\enrich.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.papers.enrich",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\evidence.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_EMBEDDING_MODEL",
+      "source_module": "services.papers.evidence",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\evidence.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_PAPER_EMBEDDING_DEVICE",
+      "source_module": "services.papers.evidence",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\external_ids.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_PAPER_DSN",
+      "source_module": "services.papers.external_ids",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\external_ids.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.papers.external_ids",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\external_ids.py",
+      "kind": "env",
+      "line": 19,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.papers.external_ids",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\library_identity.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_DOCUMENTS_DIR",
+      "source_module": "services.papers.library_identity",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\library_identity.py",
+      "kind": "env",
+      "line": 19,
+      "name": "SCIPAL_DOCUMENTS_XML_DIR",
+      "source_module": "services.papers.library_identity",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\pg_writes.py",
+      "kind": "env",
+      "line": 30,
+      "name": "SCIPAL_INGEST_PG_ONLY",
+      "source_module": "services.papers.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\pg_writes.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_PAPER_WRITE_BACKEND",
+      "source_module": "services.papers.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\pg_writes.py",
+      "kind": "env",
+      "line": 25,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.papers.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\preflight.py",
+      "kind": "env",
+      "line": 43,
+      "name": "SCIPAL_INGEST_PREFLIGHT",
+      "source_module": "services.papers.preflight",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\reference_backfill.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_PAPER_DSN",
+      "source_module": "services.papers.reference_backfill",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\reference_backfill.py",
+      "kind": "env",
+      "line": 24,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.papers.reference_backfill",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\reference_backfill.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.papers.reference_backfill",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\review.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_PAPER_DSN",
+      "source_module": "services.papers.review",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\review.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.papers.review",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\papers\\review.py",
+      "kind": "env",
+      "line": 19,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.papers.review",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\plugins\\registry.py",
+      "kind": "env",
+      "line": 28,
+      "name": "SCIPAL_PLUGINS_DIR",
+      "source_module": "services.plugins.registry",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\projects\\pg_service.py",
+      "kind": "env",
+      "line": 15,
+      "name": "SCIPAL_PROJECTS_BACKEND",
+      "source_module": "services.projects.pg_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\projects\\pg_writes.py",
+      "kind": "env",
+      "line": 23,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.projects.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\projects\\pg_writes.py",
+      "kind": "env",
+      "line": 21,
+      "name": "SCIPAL_PROJECT_WRITE_BACKEND",
+      "source_module": "services.projects.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\protocols\\pg_attachments.py",
+      "kind": "env",
+      "line": 26,
+      "name": "SCIPAL_PROTOCOL_STORAGE_ROOT",
+      "source_module": "services.protocols.pg_attachments",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\budget.py",
+      "kind": "env",
+      "line": 32,
+      "name": "SCIPAL_QA_ADAPTIVE_TOPK",
+      "source_module": "services.qa.budget",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 504,
+      "name": "SCIPAL_CLAIM_AUDIT",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 545,
+      "name": "SCIPAL_CORPUS_SNAPSHOT_ID",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 233,
+      "name": "SCIPAL_DOMAIN_REFUSAL",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 521,
+      "name": "SCIPAL_EVIDENCE_LEDGER",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 393,
+      "name": "SCIPAL_GROUNDED_ANSWER",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 390,
+      "name": "SCIPAL_GROUNDING_MIN_RATIO",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 388,
+      "name": "SCIPAL_GROUNDING_MIN_SUPPORT",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 112,
+      "name": "SCIPAL_LLM_API_KEY",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 108,
+      "name": "SCIPAL_LLM_BASE_URL",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 444,
+      "name": "SCIPAL_LLM_GROUNDING",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 454,
+      "name": "SCIPAL_LLM_GROUNDING_RATIO",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 123,
+      "name": "SCIPAL_LLM_HOST",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 113,
+      "name": "SCIPAL_LLM_MODEL",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 124,
+      "name": "SCIPAL_LLM_MODEL",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 104,
+      "name": "SCIPAL_LLM_PROVIDER",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 204,
+      "name": "SCIPAL_QA_COMPLEX_TOPK",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 546,
+      "name": "SCIPAL_RETRIEVAL_CONFIG_ID",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 413,
+      "name": "SCIPAL_SEMANTIC_GROUNDING",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 425,
+      "name": "SCIPAL_SEMANTIC_MIN_RATIO",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\qa_service.py",
+      "kind": "env",
+      "line": 423,
+      "name": "SCIPAL_SEMANTIC_MIN_SUPPORT",
+      "source_module": "services.qa.qa_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\semantic_grounding.py",
+      "kind": "env",
+      "line": 29,
+      "name": "SCIPAL_GROUNDING_MODEL",
+      "source_module": "services.qa.semantic_grounding",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\sufficiency.py",
+      "kind": "env",
+      "line": 27,
+      "name": "SCIPAL_SUFFICIENCY_MIN_COVERAGE",
+      "source_module": "services.qa.sufficiency",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\qa\\sufficiency.py",
+      "kind": "env",
+      "line": 26,
+      "name": "SCIPAL_SUFFICIENCY_MIN_SCORE",
+      "source_module": "services.qa.sufficiency",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\rag_control\\gateway.py",
+      "kind": "env",
+      "line": 47,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "services.rag_control.gateway",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\rag_control\\gateway.py",
+      "kind": "env",
+      "line": 46,
+      "name": "SCIPAL_SELF_URL",
+      "source_module": "services.rag_control.gateway",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\rag_control\\signing.py",
+      "kind": "env",
+      "line": 17,
+      "name": "SCIPAL_RAG_SIGNING_KEY",
+      "source_module": "services.rag_control.signing",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 364,
+      "name": "SCIPAL_LLM_API_KEY",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 360,
+      "name": "SCIPAL_LLM_BASE_URL",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 366,
+      "name": "SCIPAL_LLM_HOST",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 354,
+      "name": "SCIPAL_LLM_LIGHT_MODEL",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 376,
+      "name": "SCIPAL_LLM_MAX_RETRIES",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 357,
+      "name": "SCIPAL_LLM_MODEL",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 348,
+      "name": "SCIPAL_LLM_PROVIDER",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 389,
+      "name": "SCIPAL_LLM_PROVIDER",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 81,
+      "name": "SCIPAL_LLM_RETRIES",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 377,
+      "name": "SCIPAL_LLM_TEMPERATURE",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 78,
+      "name": "SCIPAL_LLM_TIMEOUT",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\llm_client.py",
+      "kind": "env",
+      "line": 375,
+      "name": "SCIPAL_LLM_TIMEOUT",
+      "source_module": "services.review.llm_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\paper_assignment.py",
+      "kind": "env",
+      "line": 127,
+      "name": "SCIPAL_TITLE_RECALL_LIMIT",
+      "source_module": "services.review.paper_assignment",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\paper_assignment.py",
+      "kind": "env",
+      "line": 128,
+      "name": "SCIPAL_TITLE_RECALL_MAX",
+      "source_module": "services.review.paper_assignment",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\pg_writes.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.review.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\review\\pg_writes.py",
+      "kind": "env",
+      "line": 16,
+      "name": "SCIPAL_REVIEW_WRITE_BACKEND",
+      "source_module": "services.review.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\scheduler\\client.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_BASE_URL",
+      "source_module": "services.scheduler.client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\scheduler\\client.py",
+      "kind": "env",
+      "line": 15,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "services.scheduler.client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\agentic_search.py",
+      "kind": "env",
+      "line": 48,
+      "name": "SCIPAL_DISABLE_NER",
+      "source_module": "services.search.agentic_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\agentic_search.py",
+      "kind": "env",
+      "line": 52,
+      "name": "SCIPAL_ENABLE_NER",
+      "source_module": "services.search.agentic_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\context_expander.py",
+      "kind": "env",
+      "line": 141,
+      "name": "SCIPAL_ANCHOR_ROLES",
+      "source_module": "services.search.context_expander",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\dedup.py",
+      "kind": "env",
+      "line": 135,
+      "name": "SCIPAL_NEAR_DUP_THRESHOLD",
+      "source_module": "services.search.dedup",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\entity_boost.py",
+      "kind": "env",
+      "line": 70,
+      "name": "SCIPAL_ENTITY_BOOST_MODE",
+      "source_module": "services.search.entity_boost",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\entity_boost.py",
+      "kind": "env",
+      "line": 75,
+      "name": "SCIPAL_ENTITY_BOOST_WEIGHT",
+      "source_module": "services.search.entity_boost",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\federated_retriever.py",
+      "kind": "env",
+      "line": 36,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.search.federated_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\graph_traverser_pg.py",
+      "kind": "env",
+      "line": 12,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.search.graph_traverser_pg",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\graph_traverser_pg.py",
+      "kind": "env",
+      "line": 12,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.search.graph_traverser_pg",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 61,
+      "name": "SCIPAL_DYNAMIC_RRF_WEIGHTS",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 417,
+      "name": "SCIPAL_FTS_BACKEND",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 420,
+      "name": "SCIPAL_FTS_PARADEDB_PERCENT",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 440,
+      "name": "SCIPAL_FTS_SQLITE_FALLBACK",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 733,
+      "name": "SCIPAL_NEAR_DUP_THRESHOLD",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 97,
+      "name": "SCIPAL_PARAGRAPH_COLLECTION",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 167,
+      "name": "SCIPAL_SEARCH_META_BACKEND",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 849,
+      "name": "SCIPAL_SEARCH_META_BACKEND",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 81,
+      "name": "SCIPAL_VECTOR_BACKEND",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 235,
+      "name": "SCIPAL_VECTOR_BACKEND",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 237,
+      "name": "SCIPAL_VECTOR_ENABLED",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\hybrid_search.py",
+      "kind": "env",
+      "line": 222,
+      "name": "SCIPAL_VECTOR_TRACE_PATH",
+      "source_module": "services.search.hybrid_search",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\ingest.py",
+      "kind": "env",
+      "line": 77,
+      "name": "SCIPAL_DOWNLOAD_RETRIES",
+      "source_module": "services.search.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\ingest.py",
+      "kind": "env",
+      "line": 519,
+      "name": "SCIPAL_INGEST_DEVICE",
+      "source_module": "services.search.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\ingest.py",
+      "kind": "env",
+      "line": 556,
+      "name": "SCIPAL_INGEST_DEVICE",
+      "source_module": "services.search.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\ingest.py",
+      "kind": "env",
+      "line": 510,
+      "name": "SCIPAL_VECTOR_BACKEND",
+      "source_module": "services.search.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\online_downloader.py",
+      "kind": "env",
+      "line": 590,
+      "name": "SCIPAL_INGEST_DEVICE",
+      "source_module": "services.search.online_downloader",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\online_downloader.py",
+      "kind": "env",
+      "line": 579,
+      "name": "SCIPAL_VECTOR_BACKEND",
+      "source_module": "services.search.online_downloader",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\paper_quota.py",
+      "kind": "env",
+      "line": 30,
+      "name": "SCIPAL_PAPER_QUOTA",
+      "source_module": "services.search.paper_quota",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\paper_vector.py",
+      "kind": "env",
+      "line": 31,
+      "name": "SCIPAL_PGVECTOR_EF_SEARCH",
+      "source_module": "services.search.paper_vector",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\pg_fts.py",
+      "kind": "env",
+      "line": 320,
+      "name": "SCIPAL_PARADEDB_DSN",
+      "source_module": "services.search.pg_fts",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\pg_fts.py",
+      "kind": "env",
+      "line": 320,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.search.pg_fts",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\pg_paragraph_retriever.py",
+      "kind": "env",
+      "line": 16,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.search.pg_paragraph_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\pg_paragraph_retriever.py",
+      "kind": "env",
+      "line": 16,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.search.pg_paragraph_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\pg_paragraph_retriever.py",
+      "kind": "env",
+      "line": 38,
+      "name": "SCIPAL_PG_FTS_CANDIDATES",
+      "source_module": "services.search.pg_paragraph_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\pg_paragraph_retriever.py",
+      "kind": "env",
+      "line": 41,
+      "name": "SCIPAL_PG_FTS_TERM_LIMIT",
+      "source_module": "services.search.pg_paragraph_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\pg_vector.py",
+      "kind": "env",
+      "line": 71,
+      "name": "SCIPAL_PGVECTOR_EF_SEARCH",
+      "source_module": "services.search.pg_vector",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\protocols_io_client.py",
+      "kind": "env",
+      "line": 196,
+      "name": "SCIPAL_PROTOCOLS_IO_ENABLED",
+      "source_module": "services.search.protocols_io_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\protocols_io_client.py",
+      "kind": "env",
+      "line": 177,
+      "name": "SCIPAL_PROTOCOLS_IO_TOKEN",
+      "source_module": "services.search.protocols_io_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\rerank_worker.py",
+      "kind": "env",
+      "line": 46,
+      "name": "SCIPAL_RERANK_MODEL",
+      "source_module": "services.search.rerank_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\reranker.py",
+      "kind": "env",
+      "line": 19,
+      "name": "SCIPAL_RERANK_DEVICE",
+      "source_module": "services.search.reranker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\reranker.py",
+      "kind": "env",
+      "line": 46,
+      "name": "SCIPAL_RERANK_MAX_CHARS",
+      "source_module": "services.search.reranker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\reranker.py",
+      "kind": "env",
+      "line": 45,
+      "name": "SCIPAL_RERANK_MAX_ITEMS",
+      "source_module": "services.search.reranker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\retrieval_trace.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_RETRIEVAL_TRACE",
+      "source_module": "services.search.retrieval_trace",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\retrieval_trace.py",
+      "kind": "env",
+      "line": 31,
+      "name": "SCIPAL_RETRIEVAL_TRACE_PATH",
+      "source_module": "services.search.retrieval_trace",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_fts.py",
+      "kind": "env",
+      "line": 37,
+      "name": "SCIPAL_PG_CORPUS_DSN",
+      "source_module": "services.search.sentence_fts",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_fts.py",
+      "kind": "env",
+      "line": 37,
+      "name": "SCIPAL_PG_V2_DSN",
+      "source_module": "services.search.sentence_fts",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_hybrid.py",
+      "kind": "env",
+      "line": 97,
+      "name": "SCIPAL_EMBEDDING_MODEL",
+      "source_module": "services.search.sentence_hybrid",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_hybrid.py",
+      "kind": "env",
+      "line": 121,
+      "name": "SCIPAL_PAPER_CANDIDATES",
+      "source_module": "services.search.sentence_hybrid",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_hybrid.py",
+      "kind": "env",
+      "line": 128,
+      "name": "SCIPAL_PAPER_VECTOR",
+      "source_module": "services.search.sentence_hybrid",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_hybrid.py",
+      "kind": "env",
+      "line": 115,
+      "name": "SCIPAL_SECTION_ROUTING",
+      "source_module": "services.search.sentence_hybrid",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_hybrid.py",
+      "kind": "env",
+      "line": 108,
+      "name": "SCIPAL_SENTENCE_EXPANSION",
+      "source_module": "services.search.sentence_hybrid",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_window.py",
+      "kind": "env",
+      "line": 59,
+      "name": "SCIPAL_CONTEXT_LOGIC_TERMS",
+      "source_module": "services.search.sentence_window",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_window.py",
+      "kind": "env",
+      "line": 63,
+      "name": "SCIPAL_CONTEXT_MAX_CHARS",
+      "source_module": "services.search.sentence_window",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\sentence_window.py",
+      "kind": "env",
+      "line": 52,
+      "name": "SCIPAL_CONTEXT_POLICY",
+      "source_module": "services.search.sentence_window",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 855,
+      "name": "SCIPAL_ANCHOR_EMBEDDING",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 816,
+      "name": "SCIPAL_ANCHOR_MODE",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 831,
+      "name": "SCIPAL_ANCHOR_PARAGRAPH",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 835,
+      "name": "SCIPAL_ANCHOR_PARAGRAPH_LIMIT",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 851,
+      "name": "SCIPAL_ANCHOR_PER_EVIDENCE",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 877,
+      "name": "SCIPAL_ANCHOR_PER_EVIDENCE",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 897,
+      "name": "SCIPAL_ANCHOR_PER_EVIDENCE",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 883,
+      "name": "SCIPAL_ANCHOR_RERANK",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 797,
+      "name": "SCIPAL_ANCHOR_SENTENCES",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 836,
+      "name": "SCIPAL_ANCHOR_WINDOW",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 838,
+      "name": "SCIPAL_ANCHOR_WINDOW",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 844,
+      "name": "SCIPAL_ANCHOR_WINDOW",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 471,
+      "name": "SCIPAL_AUTO_MERGE",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 476,
+      "name": "SCIPAL_AUTO_MERGE_MIN_HITS",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 477,
+      "name": "SCIPAL_AUTO_MERGE_TOKENS",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 118,
+      "name": "SCIPAL_CONTEXTUAL_MODE",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 923,
+      "name": "SCIPAL_CONTEXT_LIMIT",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 449,
+      "name": "SCIPAL_CONTEXT_MODE",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 456,
+      "name": "SCIPAL_CONTEXT_PARAS",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 464,
+      "name": "SCIPAL_CONTEXT_PARAS",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 463,
+      "name": "SCIPAL_CONTEXT_SECTIONS",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 465,
+      "name": "SCIPAL_CONTEXT_SENTENCES",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 454,
+      "name": "SCIPAL_CONTEXT_TOKENS",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 462,
+      "name": "SCIPAL_CONTEXT_TOKENS",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 908,
+      "name": "SCIPAL_CONTEXT_WINDOW",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 922,
+      "name": "SCIPAL_CONTEXT_WINDOW",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 292,
+      "name": "SCIPAL_DOMAIN_PRIOR",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 289,
+      "name": "SCIPAL_DOMAIN_ROUTING",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 779,
+      "name": "SCIPAL_EVIDENCE_ORDER",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 829,
+      "name": "SCIPAL_HIGHLIGHT_LIMIT",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 798,
+      "name": "SCIPAL_HIGHLIGHT_WINDOW",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 823,
+      "name": "SCIPAL_HIGHLIGHT_WINDOW",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 828,
+      "name": "SCIPAL_HIGHLIGHT_WINDOW",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 267,
+      "name": "SCIPAL_RERANK_K_MULT",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 683,
+      "name": "SCIPAL_SEARCH_META_BACKEND",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 399,
+      "name": "SCIPAL_SECTION_ROUTING",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 214,
+      "name": "SCIPAL_SENTENCE_SEEDS",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 228,
+      "name": "SCIPAL_SENTENCE_SEED_MAX_ADD",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 220,
+      "name": "SCIPAL_SENTENCE_SEED_TOPK",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 321,
+      "name": "SCIPAL_SUMMARY_PRIOR",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 314,
+      "name": "SCIPAL_SUMMARY_VECTOR",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 487,
+      "name": "SCIPAL_SUMMARY_VECTOR",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 375,
+      "name": "SCIPAL_TREE_BEAM",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 376,
+      "name": "SCIPAL_TREE_DEPTH",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 386,
+      "name": "SCIPAL_TREE_PRIOR",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 353,
+      "name": "SCIPAL_TREE_ROUTER",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\search\\unified_retriever.py",
+      "kind": "env",
+      "line": 377,
+      "name": "SCIPAL_TREE_SECTIONS",
+      "source_module": "services.search.unified_retriever",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\security\\signed_url.py",
+      "kind": "env",
+      "line": 14,
+      "name": "SCIPAL_SECRET_KEY",
+      "source_module": "services.security.signed_url",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\security\\signed_url.py",
+      "kind": "env",
+      "line": 13,
+      "name": "SCIPAL_URL_SECRET",
+      "source_module": "services.security.signed_url",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\context.py",
+      "kind": "env",
+      "line": 91,
+      "name": "SCIPAL_TENANT_DB_DSN_REF",
+      "source_module": "services.tenancy.context",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\context.py",
+      "kind": "env",
+      "line": 82,
+      "name": "SCIPAL_TENANT_ID",
+      "source_module": "services.tenancy.context",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\context.py",
+      "kind": "env",
+      "line": 96,
+      "name": "SCIPAL_TENANT_INDEX_PREFIX",
+      "source_module": "services.tenancy.context",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\context.py",
+      "kind": "env",
+      "line": 88,
+      "name": "SCIPAL_TENANT_MAIN_FEDERATION",
+      "source_module": "services.tenancy.context",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\context.py",
+      "kind": "env",
+      "line": 85,
+      "name": "SCIPAL_TENANT_STORAGE_ROOT",
+      "source_module": "services.tenancy.context",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\pg_writes.py",
+      "kind": "env",
+      "line": 20,
+      "name": "SCIPAL_AUTH_DSN",
+      "source_module": "services.tenancy.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\pg_writes.py",
+      "kind": "env",
+      "line": 21,
+      "name": "SCIPAL_CORE_DSN",
+      "source_module": "services.tenancy.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\pg_writes.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.tenancy.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\pg_writes.py",
+      "kind": "env",
+      "line": 18,
+      "name": "SCIPAL_TENANCY_WRITE_BACKEND",
+      "source_module": "services.tenancy.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\provisioning.py",
+      "kind": "env",
+      "line": 35,
+      "name": "SCIPAL_TENANT_STORAGE_ROOT",
+      "source_module": "services.tenancy.provisioning",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\tenancy\\web.py",
+      "kind": "env",
+      "line": 16,
+      "name": "SCIPAL_AUTH_REQUIRED",
+      "source_module": "services.tenancy.web",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\trust\\retraction.py",
+      "kind": "env",
+      "line": 64,
+      "name": "SCIPAL_SEARCH_META_BACKEND",
+      "source_module": "services.trust.retraction",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\watch\\import_session.py",
+      "kind": "env",
+      "line": 15,
+      "name": "SCIPAL_WATCH_IMPORT_SESSION",
+      "source_module": "services.watch.import_session",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\watch\\pg_read.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_WATCH_BACKEND",
+      "source_module": "services.watch.pg_read",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\watch\\pg_store.py",
+      "kind": "env",
+      "line": 24,
+      "name": "SCIPAL_WATCH_ALLOW_SQLITE_REPO",
+      "source_module": "services.watch.pg_store",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\watch\\pg_writes.py",
+      "kind": "env",
+      "line": 24,
+      "name": "SCIPAL_PG_DSN",
+      "source_module": "services.watch.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\watch\\pg_writes.py",
+      "kind": "env",
+      "line": 22,
+      "name": "SCIPAL_WATCH_WRITE_BACKEND",
+      "source_module": "services.watch.pg_writes",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\watch\\runner.py",
+      "kind": "env",
+      "line": 233,
+      "name": "SCIPAL_UNPAYWALL_EMAIL",
+      "source_module": "services.watch.runner",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\workflow\\stages.py",
+      "kind": "env",
+      "line": 178,
+      "name": "SCIPAL_GUARD_MAX_UNKNOWN",
+      "source_module": "services.workflow.stages",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\workflow\\stages.py",
+      "kind": "env",
+      "line": 175,
+      "name": "SCIPAL_GUARD_MODE",
+      "source_module": "services.workflow.stages",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\workflow\\worker.py",
+      "kind": "env",
+      "line": 106,
+      "name": "SCIPAL_BASE_URL",
+      "source_module": "services.workflow.worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\workflow\\worker.py",
+      "kind": "env",
+      "line": 145,
+      "name": "SCIPAL_INGEST_EMBED",
+      "source_module": "services.workflow.worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\workflow\\worker.py",
+      "kind": "env",
+      "line": 124,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "services.workflow.worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\workflow\\worker.py",
+      "kind": "env",
+      "line": 151,
+      "name": "SCIPAL_VECTOR_BACKEND",
+      "source_module": "services.workflow.worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\workflow\\worker.py",
+      "kind": "env",
+      "line": 158,
+      "name": "SCIPAL_VECTOR_BACKEND",
+      "source_module": "services.workflow.worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "heuristic",
+      "file": "plugins\\sdk.py",
+      "kind": "registry",
+      "line": 71,
+      "name": "register",
+      "source_module": "plugins.sdk",
+      "target_module": "",
+      "target_symbol": "context"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "plugins\\sdk.py",
+      "kind": "registry",
+      "line": 73,
+      "name": "register_blueprint",
+      "source_module": "plugins.sdk",
+      "target_module": "",
+      "target_symbol": "result"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers_actions.py",
+      "kind": "registry",
+      "line": 100,
+      "name": "register_paper_local_routes",
+      "source_module": "routes.papers_actions",
+      "target_module": "",
+      "target_symbol": "bp"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers_actions.py",
+      "kind": "registry",
+      "line": 50,
+      "name": "register_paper_reader_routes",
+      "source_module": "routes.papers_actions",
+      "target_module": "",
+      "target_symbol": "bp"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers_actions.py",
+      "kind": "registry",
+      "line": 49,
+      "name": "register_paper_review_routes",
+      "source_module": "routes.papers_actions",
+      "target_module": "",
+      "target_symbol": "bp"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers_actions_local.py",
+      "kind": "registry",
+      "line": 20,
+      "name": "register_annotations_routes",
+      "source_module": "routes.papers_actions_local",
+      "target_module": "",
+      "target_symbol": "bp"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers_actions_local.py",
+      "kind": "registry",
+      "line": 17,
+      "name": "register_parse_routes",
+      "source_module": "routes.papers_actions_local",
+      "target_module": "",
+      "target_symbol": "bp"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers_actions_local.py",
+      "kind": "registry",
+      "line": 18,
+      "name": "register_pdf_routes",
+      "source_module": "routes.papers_actions_local",
+      "target_module": "",
+      "target_symbol": "bp"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers_actions_local.py",
+      "kind": "registry",
+      "line": 19,
+      "name": "register_supplementary_routes",
+      "source_module": "routes.papers_actions_local",
+      "target_module": "",
+      "target_symbol": "bp"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\papers_actions_local.py",
+      "kind": "registry",
+      "line": 21,
+      "name": "register_trace_routes",
+      "source_module": "routes.papers_actions_local",
+      "target_module": "",
+      "target_symbol": "bp"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\agents\\registry.py",
+      "kind": "registry",
+      "line": 43,
+      "name": "register",
+      "source_module": "services.agents.registry",
+      "target_module": "",
+      "target_symbol": "adapter"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\artifacts\\pdf.py",
+      "kind": "registry",
+      "line": 38,
+      "name": "registerFont",
+      "source_module": "services.artifacts.pdf",
+      "target_module": "",
+      "target_symbol": "UnicodeCIDFont"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\trace_store.py",
+      "kind": "registry",
+      "line": 141,
+      "name": "register",
+      "source_module": "services.observability.trace_store",
+      "target_module": "",
+      "target_symbol": "stop"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\pipeline\\registry.py",
+      "kind": "registry",
+      "line": 54,
+      "name": "register_gate",
+      "source_module": "services.pipeline.registry",
+      "target_module": "",
+      "target_symbol": "html"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\pipeline\\registry.py",
+      "kind": "registry",
+      "line": 55,
+      "name": "register_gate",
+      "source_module": "services.pipeline.registry",
+      "target_module": "",
+      "target_symbol": "md"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\pipeline\\registry.py",
+      "kind": "registry",
+      "line": 51,
+      "name": "register_parser",
+      "source_module": "services.pipeline.registry",
+      "target_module": "",
+      "target_symbol": "HtmlParserAdapter"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\pipeline\\registry.py",
+      "kind": "registry",
+      "line": 52,
+      "name": "register_parser",
+      "source_module": "services.pipeline.registry",
+      "target_module": "",
+      "target_symbol": "JatsParserAdapter"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\pipeline\\registry.py",
+      "kind": "registry",
+      "line": 53,
+      "name": "register_parser",
+      "source_module": "services.pipeline.registry",
+      "target_module": "",
+      "target_symbol": "MarkdownParserAdapter"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\pipeline\\registry.py",
+      "kind": "registry",
+      "line": 56,
+      "name": "register_sink",
+      "source_module": "services.pipeline.registry",
+      "target_module": "",
+      "target_symbol": "PaperSink"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\pipeline\\registry.py",
+      "kind": "registry",
+      "line": 57,
+      "name": "register_sink",
+      "source_module": "services.pipeline.registry",
+      "target_module": "",
+      "target_symbol": "CodeSink"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\citation_formatter.py",
+      "kind": "registry",
+      "line": 396,
+      "name": "register",
+      "source_module": "services.review.citation_formatter",
+      "target_module": "",
+      "target_symbol": "Citation"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\export_manager.py",
+      "kind": "registry",
+      "line": 508,
+      "name": "registerFont",
+      "source_module": "services.review.export_manager",
+      "target_module": "",
+      "target_symbol": "UnicodeCIDFont"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\pdf_report.py",
+      "kind": "registry",
+      "line": 24,
+      "name": "registerFont",
+      "source_module": "services.review.pdf_report",
+      "target_module": "",
+      "target_symbol": "UnicodeCIDFont"
+    }
+  ],
+  "limits": [
+    "Static declarations only; not a runtime call graph.",
+    "Dynamic importlib/getattr/string dispatch is unresolved.",
+    "JSON/TOML only; YAML config is not parsed yet."
+  ],
+  "stats": {
+    "bindings": 593,
+    "by_kind": {
+      "decorator": 118,
+      "dynamic_getattr": 53,
+      "dynamic_import": 4,
+      "env": 395,
+      "registry": 23
+    },
+    "unresolved_dynamic": 9,
+    "unresolved_target": 198
+  },
+  "unresolved_dynamic": [
+    {
+      "confidence": "unresolved",
+      "file": "build_db\\explore_docling_structure.py",
+      "kind": "unresolved_dynamic",
+      "line": 47,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "build_db.explore_docling_structure",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "build_db\\explore_docling_structure.py",
+      "kind": "unresolved_dynamic",
+      "line": 162,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "build_db.explore_docling_structure",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "build_db\\test_image_export.py",
+      "kind": "unresolved_dynamic",
+      "line": 34,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "build_db.test_image_export",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "plugins\\sdk.py",
+      "kind": "unresolved_dynamic",
+      "line": 67,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "plugins.sdk",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "plugins\\sdk.py",
+      "kind": "unresolved_dynamic",
+      "line": 66,
+      "name": "import_module",
+      "reason": "non-literal module argument",
+      "source_module": "plugins.sdk",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\db\\pg_pool.py",
+      "kind": "unresolved_dynamic",
+      "line": 77,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\plugins\\registry.py",
+      "kind": "unresolved_dynamic",
+      "line": 130,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.plugins.registry",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\plugins\\registry.py",
+      "kind": "unresolved_dynamic",
+      "line": 124,
+      "name": "import_module",
+      "reason": "non-literal module argument",
+      "source_module": "services.plugins.registry",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\review\\section_prompts.py",
+      "kind": "unresolved_dynamic",
+      "line": 101,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.review.section_prompts",
+      "target_module": "",
+      "target_symbol": ""
+    }
+  ]
+}

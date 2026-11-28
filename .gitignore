@@ -98,18 +98,5 @@ deploy/.env.staging
 logs/deploy-events.jsonl
 
 logs/sandbox-events.jsonl
-/papers/
-/documents/
-/data/
-/artifacts/
-/logs/
-/images/
-/packs/
-/docs/papers/
-/deploy/.env
-
-# SciFact raw data: not redistributed
-/eval/data/scifact*
-/eval/gold/scifact_300.jsonl
-/eval/results/scifact_verification_*.json
-/eval/results/s1_scifact.json
+deploy/.env.test
+!services/quality/data/lexicon_manifest.json

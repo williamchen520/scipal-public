@@ -1,0 +1,72 @@
+{
+  "plan_id": "N3",
+  "title": "Thin Parser/Review/Sink Adapter Layer",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "N0"
+  ],
+  "objective": "Define thin ParserAdapter, ReviewGate, and Sink protocols with built-in adapters and an in-memory registry, without a plugin market.",
+  "decisions": [
+    "N3-1 ParserAdapter.parse(SourceRef)",
+    "N3-2 ReviewGate.evaluate(payload)",
+    "N3-3 Sink.write(payload, context)",
+    "N3-4 in-memory registry",
+    "N3-5 built-ins for HTML/JATS/paper/code",
+    "N3-6 no entry points or third-party market",
+    "N3-7 existing lane behavior preserved"
+  ],
+  "tasks": [
+    {
+      "id": "N3.1",
+      "title": "Contracts",
+      "file": "services/pipeline/contracts.py",
+      "status": "done"
+    },
+    {
+      "id": "N3.2",
+      "title": "Built-in adapters",
+      "file": "services/pipeline/builtin.py",
+      "status": "done"
+    },
+    {
+      "id": "N3.3",
+      "title": "Registry",
+      "file": "services/pipeline/registry.py",
+      "status": "done"
+    },
+    {
+      "id": "N3.4",
+      "title": "Wire paper lane",
+      "file": "services/imports/paper_lane.py",
+      "status": "done"
+    },
+    {
+      "id": "N3.5",
+      "title": "Tests",
+      "file": "tests/test_pipeline_adapters.py",
+      "status": "done"
+    }
+  ],
+  "acceptance": [
+    "HTML adapter parses",
+    "JATS adapter parses",
+    "quality gate rejects",
+    "registry resolves built-ins",
+    "paper sink calls build_paper",
+    "existing lane tests pass",
+    "no third-party loading"
+  ],
+  "out_of_scope": [
+    "plugin market",
+    "entry points",
+    "remote plugins",
+    "PDF parser refactor"
+  ],
+  "verification": {
+    "tests": "4 passed",
+    "lane_tests": "11 passed",
+    "paper_id": "paper_import_3fe95c49a7b7",
+    "review": "draft"
+  }
+}

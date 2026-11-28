@@ -1,287 +1,277 @@
-# SciPal — 检索增强的科研工作台
+# SciPal — 人在回路的科研智能体工作台
 
-> **状态：开发中 / PG-only。** 尚无稳定版本；CodeRAG 检索/上下文/回答/版本/反馈已闭环，执行沙箱暂缓。  
-> 不要用于临床或受监管决策。
+> **状态：架构已稳定，后续主要通过 Agent 插件增加功能。**
+> SciPal 是可本地部署的科研工作台：文献/代码 RAG、Claims 与证据、综述与 artifact、
+> 独立仲裁回路、Harness 试验台。不是临床或受监管决策系统。
 
-[English](README.md) | **简体中文**
+**简体中文** | [English](README.md)
 
-SciPal 是一个可本地部署的科研系统，用于文献检索、结构化证据抽取、系统综述与可追溯写作。核心是确定性检索层：pgvector 向量召回、PostgreSQL 全文检索、RRF 融合、可选 cross-encoder 重排，以及按句子编号的上下文扩展。
+![SciPal 人在回路的科研智能体工作台架构](docs/architecture/assets/scipal-human-in-loop-architecture-v3.png)
 
-生成层可选、可插拔：小模型做编排，云端或 DSH 模型做推理。
+> 目标由人定，执行由 Agent 做，证据进账本，争议由独立仲裁，结果回馈 Agent。
 
 ---
 
-## 架构
+## 1. SciPal 是什么
+
+SciPal 不是单一聊天机器人，也不是把主系统改造成 Harness。它是**工作台 + 独立控制面**：
 
 ```text
-浏览器 / DSH / MCP
-        │
-        ▼
-      Caddy
-        │  HTTPS、安全头
-        ▼
-   Flask API（26 蓝图，316 route+method）
-        │
-        ├── scipal_core
-        │     用户 / 鉴权 / 工作区 / 项目 / 实验
-        │     笔记 / 任务 / claim / 综述 / 审计
-        │
-        ├── scipal_rebuild
-        │     论文 / 章节 / 段落 / 句子
-        │     向量 / 引用 / 图 / 表
-        │
-        ├── code-api
-        │     scipal_code（代码库/上下文/版本/反馈）
-        │     ParadeDB BM25（scipal_g0）
-        │     Zoekt（regex/symbol）
+人
+  └─ DSH / 浏览器
+       └─ MCP gateway
+            └─ SciPal 工作台
+                 ├─ 文献 RAG / 代码 RAG
+                 ├─ Claims / Evidence
+                 ├─ Review / Artifacts
+                 ├─ 独立仲裁
+                 ├─ Harness 试验台
+                 └─ Agent 插件
 ```
 
-检索：
+核心规则：
 
 ```text
-pgvector HNSW + PostgreSQL GIN FTS + RRF
-句子级证据
-句子窗口上下文
-```
-
-运维：
-
-```text
-worker          长任务
-pg-backup       加密 PostgreSQL 备份
-watch-cron      文献监测
-```
-
-数据归属是物理隔离，不是命名约定：
-
-```text
-core / corpus / code / BM25 是独立存储
-没有跨库外键
-只用逻辑 ID（paper_id / user_id / library_id）
-业务读路径不碰语料库
-code-api 只读 core.libraries 做 workspace 校验
+人负责目标、审批、取舍
+Agent 负责执行
+SciPal 负责证据、账本、审计、状态
+仲裁负责冲突判断，且不依赖任何 Agent
 ```
 
 ---
 
-## 当前数据
+## 2. 当前架构
 
-| 项目 | 数量 |
-|---|---:|
-| 论文 | 13,201 |
-| 段落 | 410,270 |
-| 句子 | 1,780,306 |
-| 章节 | 156,208 |
-| 段落向量 | 343,546 |
-| HNSW 索引 | 1.326 GB，valid |
-| PostgreSQL（rebuild） | 约 5.5 GB |
+| 层 | 职责 | 关键模块 |
+|---|---|---|
+| 交互 | 人机界面与编排 | `frontend/`、`routes/` |
+| 协议 | MCP 边界 | `mcp_server/` |
+| 工作台 | 科研交互 | `services/search/`、`services/review/` |
+| 证据 | Claims 与溯源 | `claims` schema、`services/claims/` |
+| 发布 | Artifact 与 rendition | `publication` schema、`services/artifacts/` |
+| 仲裁 | 冲突 case 与 decision | `arbitration` schema、`services/arbitration/` |
+| Harness | trial、snapshot、assertion、trace | `harness` schema、`services/harness/` |
+| Agent | 插件契约与注册 | `services/agents/` |
+| 平台 | 审计、outbox、auth、tenancy | `services/governance/`、`services/db/` |
+| 数据 | PostgreSQL 16 + pgvector | `deploy/sql/` |
 
----
-
-## 能力
-
-| 能力 | 说明 |
-|---|---|
-| 文献检索 | pgvector + PG FTS + RRF + 可选 rerank |
-| 结构化解析 | 多 PDF 引擎 + 原生 JATS XML |
-| 句子溯源 | `/api/papers/<id>/trace`，page/bbox |
-| 证据包 | 命中句 + 父级上下文 + 链接 |
-| RAG 问答 | 引用、拒答、本地或云端模型 |
-| 综述生成 | 大纲 → 章节检索 → 写作 → 校验 |
-| 系统综述 | 筛选、PRISMA、证据、风险偏倚 |
-| Claim | claim 卡、限定词、支持/反对证据 |
-| 项目 / 实验 | 成员、运行、修订、审计 |
-| 文献监测 | profile、期刊、运行、简报 |
-| 多用户隔离 | 用户、工作区、角色、最小权限 DSN |
-| 领域包 | 分类、章节类型、证据 schema |
-| CodeRAG | BM25 + bm25_map、Zoekt regex、文件树/符号/上下文/回答/版本/反馈 |
-| 可选插件 | ingest tracking、实验性 GraphRAG/RAPTOR |
-
----
-
-## 安全与运维
+Schema：
 
 ```text
-全局 API 鉴权         session / bearer / 内部服务 token
-内部端点              /api/ingest、/api/embed 需要内部 token
-数据库角色            core_app / corpus_reader / corpus_writer / code_reader（无 DDL）
-code-api              内部 token + workspace；只读 code/core DSN
-环境守卫              生产拒绝 loopback / 错库 DSN
-备份                  core 每 6h（保留 7d），corpus 每 7d（保留 28d）
-备份加密              AES-256-CBC + PBKDF2，文件 600
-恢复演练              数据 + GIN + HNSW，2026-11-12 通过
-治理门禁              高风险 PR 需要人类批准
+claims
+publication
+arbitration
+harness
+public
+auth
+lib_ws_default
 ```
-
-不要把生产凭据提交到 git。
 
 ---
 
-## 快速开始
+## 3. 独立仲裁
 
-### Docker Compose
+仲裁是一等公民，不是某个 RAG Agent 的功能。
+
+```text
+Agent / Claim
+  -> 规范化 EvidencePosition
+  -> ArbitrationCase
+  -> ArbitrationDecision
+  -> 可选 ArbitrationFeedback
+```
+
+保证：
+
+```text
+仲裁核心不 import claims / review / agents
+Agent 不直接写 arbitration 表
+legacy claim ticket 写入已由代码 + DB trigger 停用
+正式决策仍需人工批准
+```
+
+详见 [Arbitration-Independence.md](docs/architecture/Arbitration-Independence.md)。
+
+---
+
+## 4. Agent 插件模型
+
+新增 Agent 不需要修改仲裁核心。
+
+```text
+AgentManifest
+  身份、schema、引擎、执行适配器、
+  可调参数、仲裁策略
+
+AgentResult
+  subject、actual、evidence_refs、artifacts、metrics、trace
+
+ArbitrationIntake
+  校验并翻译成 ArbitrationCase
+```
+
+契约设计：[Agent-Contracts-Design.md](docs/architecture/Agent-Contracts-Design.md)。
+
+当前 reference vertical：
+
+```text
+reference_clustering
+  resolution=0.8 -> clusters=4
+  -> 仲裁 case
+  -> feedback resolution=1.0
+  -> rerun -> clusters=5
+```
+
+这是 reference vertical，不是生产级生信 Agent。
+
+---
+
+## 5. Harness
+
+Harness 是受控试验台，不是整个系统。
+
+```text
+Harness
+  ├─ TrialService
+  ├─ SnapshotStore
+  ├─ AssertionEvaluator
+  ├─ TraceStore
+  ├─ TrialRunner（local）
+  └─ MCP gateway（8 tools / 4 resource templates）
+```
+
+用途：
+
+```text
+Agent 回归
+fixture 驱动评测
+trace 捕获
+replay / compare
+DSH 侧调试
+```
+
+边界：[Harness-Boundary-and-MCP-Contract.md](docs/architecture/Harness-Boundary-and-MCP-Contract.md)。
+
+---
+
+## 6. 治理
+
+开发由确定性门禁约束，而不是模型自审。
+
+```text
+SDD 契约
+capability manifest（18 条）
+capability search / reuse 声明
+schema ownership guard
+exact contract duplicate guard
+drift guard
+migration lock
+300 行预警 / 500 行拦截
+stock module 200 行高风险
+人工合并批准
+```
+
+详见：
+
+- [开发流程规范](docs/开发流程规范.md)
+- [工程治理门禁规范](docs/工程治理门禁规范.md)
+- [开发-模块手册](docs/开发-模块手册.md)
+
+---
+
+## 7. 仓库地图
+
+```text
+api_server_factory.py     Flask app factory
+routes/                   HTTP endpoints
+services/                 领域服务
+  search/ review/ claims/ artifacts/
+  arbitration/ harness/ agents/
+mcp_server/               MCP servers
+plugins/                  运行时插件与 adapter
+frontend/                 Web UI
+deploy/sql/               migrations 001–090
+tests/                    单元/集成测试
+scripts/                  guards、导出、runner
+docs/architecture/        架构决策
+docs/capabilities/        capability manifest
+```
+
+当前规模（2026-11-28）：
+
+```text
+367 route+method
+31 blueprints
+90 migrations
+18 capability entries
+112,115 行生产代码（上限 150,000）
+```
+
+---
+
+## 8. 快速开始
 
 ```bash
-cp deploy/.env.example deploy/.env
-# 配置 DSN、SCIPAL_SECRET_KEY、备份 passphrase
-docker compose -f deploy/docker-compose.yml up -d --build
-curl http://127.0.0.1/api/health
-```
-
-必需 DSN：
-
-```text
-SCIPAL_CORE_DSN            -> scipal_core（业务/鉴权）
-SCIPAL_AUTH_DSN            -> scipal_core（auth schema）
-SCIPAL_PG_DSN              -> scipal_core（兼容默认）
-SCIPAL_PG_CORPUS_DSN       -> scipal_rebuild（读）
-SCIPAL_PG_MAIN_READ_DSN    -> scipal_rebuild（读）
-SCIPAL_PG_OWNER_DSN        -> scipal_rebuild（写，无 DDL）
-SCIPAL_PG_INGEST_DSN       -> scipal_rebuild（入库写）
-```
-
-服务：
-
-```text
-app         Flask API
-postgres    PostgreSQL 16 + pgvector
-pg-backup   加密备份
-watch-cron  文献监测
-caddy       反向代理 / TLS
-```
-
-### 本地开发
-
-```bash
-python -m venv venv
-venv\Scripts\activate          # Windows
+# Python 环境
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-# 配置 .env 或环境变量
-python api_server.py
+
+# PostgreSQL 16 + pgvector
+python scripts/migration_status.py --check
+
+# Web
+python api_server_factory.py
+
+# Harness MCP（stdio）
+python mcp_server/harness_server.py
 ```
 
-仅用于开发。生产使用 `APP_MODE=PROD_MODE` + gunicorn。
+部署与恢复：[RUNBOOK.md](docs/RUNBOOK.md)。
 
 ---
 
-## 测试
+## 9. 状态与边界
 
-```bash
-python -m unittest discover -s tests -p "test_*.py"
-python scripts/smoke_http.py        # A：27 个轻量 GET
-python scripts/smoke_group_b.py     # B：13 个中等 GET
-python scripts/check_data_boundary.py
-python scripts/validate_arch.py
-```
-
-当前 smoke：
+已实现：
 
 ```text
-A 27/27 200
-B 13/13 200
+文献/代码 RAG
+Claims 与证据
+Review 与 Artifacts
+独立仲裁
+Harness H1–H4
+AgentManifest / AgentResult / Intake / Feedback
+reference clustering vertical
+DSH MCP 回归
 ```
 
-路由计数：
+尚未实现：
 
 ```text
-26 蓝图 / 204 route+method（默认）
-27 蓝图 / 210 route+method（SCIPAL_INGEST_TRACKING=1）
+生产级生信 Agent
+生产级 Excel 图表 Agent
+Nextflow / TES 执行适配器
+Harness MCP 的 GUI profile 挂载
 ```
 
-已记录的检索结果：
+非目标：
 
 ```text
-SciFact 300        Recall@10 0.8669 / nDCG@10 0.7458
-rebuild_20 hybrid  Recall@10 0.7000 / nDCG@10 0.4894
-```
-
----
-
-## 配置
-
-PG-only 默认：
-
-```text
-SCIPAL_VECTOR_BACKEND=pgvector
-SCIPAL_FTS_BACKEND=postgres
-SCIPAL_SEARCH_META_BACKEND=postgres
-SCIPAL_PAPERS_READ_BACKEND=postgres
-SCIPAL_INGEST_PG_ONLY=1
-SCIPAL_TENANCY_PG_ONLY=1
-SCIPAL_AUTH_REQUIRED=1
-SCIPAL_ENV=production
-```
-
-鉴权相关：
-
-```text
-SCIPAL_AUTH_DSN
-SCIPAL_INTERNAL_TOKEN
-SCIPAL_INTERNAL_USER_ID
-SCIPAL_INTERNAL_WORKSPACE_ID
-```
-
-备份：
-
-```text
-SCIPAL_BACKUP_PASSPHRASE
-```
-
-不要提交真实值。
-
----
-
-## 目录
-
-```text
-api_server.py              Flask 入口与蓝图注册
-routes/                    26 个蓝图
-services/                  search、review、claims、projects、watch...
-services/db/               连接工厂、环境守卫、连接池
-eval/                      检索/问答评估、公共数据集 loader
-build_db/                  解析、JATS 导入、PG 写入
-plugins/                   可选插件
-frontend/                  HTML/CSS/JS
-docs/                      架构、迁移、运维、研究
-scripts/                   smoke、审计、回填、治理门禁
-deploy/                    Dockerfile、compose、env、SQL
-tests/                     unittest/pytest
-config/                    治理门禁配置
+不为 Harness 而重写主系统
+不做第二套证据账本
+不做自动批准
+不用于临床或受监管决策
 ```
 
 ---
 
-## 文档
+## 10. 设计文档
 
-| 文档 | 用途 |
-|---|---|
-| [文档总索引](docs/README.md) | 全部分类与完整清单 |
-| [研发时间轴](docs/Changelog.md) | WorkBuddy 到 DSH 的重大决策 |
-| [架构说明](ARCHITECTURE.md) | 路由、分层、数据流 |
-| [开发-模块手册](docs/开发-模块手册.md) | 模块职责与入口 |
-| [ARCHITECTURE.json](ARCHITECTURE.json) | 机器可读契约 |
-| [数据层隔离审计](docs/数据层隔离审计.md) | 表/DSN 归属 |
-| [备份策略](docs/备份策略-双库.md) | 备份与恢复 |
-| [恢复演练 2026-11-12](docs/恢复演练-20261112.md) | 数据 + GIN + HNSW 验证 |
-| [代码审查 2026-11-12](docs/代码审查-20261112.md) | P0/P1 findings |
-| [工程治理门禁](docs/工程治理门禁规范.md) | 预检与批准 |
-| [公共测试集选型](docs/公共测试集选型.md) | SciFact / LitQA2 / QASPER |
+- [架构说明](docs/架构说明.md)
+- [仲裁独立化](docs/architecture/Arbitration-Independence.md)
+- [Harness 边界与 MCP 契约](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
+- [Agent 三契约](docs/architecture/Agent-Contracts-Design.md)
+- [治理门禁计划](docs/architecture/Governance-Gates-Plan.md)
 
----
-
-## 已知限制
-
-```text
-LitQA2 本地 82/199 可评估
-QASPER 证据是段落级，不是句级
-SciFact claim 的全文 benchmark 还没有
-GraphRAG / RAPTOR 仍是实验，不在核心路径
-客户端 ingest tracking 需要单独迁移
-无稳定版本；API 和 schema 可能变化
-```
-
----
-
-## License
-
-见 [LICENSE](LICENSE)。
+许可证：[docs/许可证说明.md](docs/许可证说明.md)。

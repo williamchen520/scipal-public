@@ -55,9 +55,23 @@ def _repo_links(soup: BeautifulSoup) -> list[str]:
     links: list[str] = []
     for anchor in soup.find_all("a", href=True):
         href = str(anchor.get("href") or "").strip()
-        if re.search(r"(github\.com|gitlab\.com|bitbucket\.org|zenodo\.org|doi\.org/10\.5281)", href, re.I):
-            if href not in links:
-                links.append(href)
+        if re.search(r"ncbi\.nlm\.nih\.gov|github\.com/ncbi(?:/|$)", href, re.I):
+            continue
+        if not re.search(r"(github\.com|gitlab\.com|bitbucket\.org|zenodo\.org|doi\.org/10\.5281)", href, re.I):
+            continue
+        section = anchor.find_parent("section")
+        heading = section.find(["h1", "h2", "h3"]) if section else None
+        context = " ".join(
+            [
+                _text(anchor.get_text(" ", strip=True)),
+                _text(heading.get_text(" ", strip=True)) if heading else "",
+                _text(section.get_text(" ", strip=True))[:500] if section else "",
+            ]
+        )
+        if not re.search(r"code|data|software|repository|source|github|gitlab|zenodo", context, re.I):
+            continue
+        if href not in links:
+            links.append(href)
     return links
 
 
@@ -82,6 +96,8 @@ def parse_html(html: str | bytes, *, source_url: str = "") -> dict[str, Any]:
     ]
     journal = _meta(soup, "citation_journal_title")
     published = _meta(soup, "citation_publication_date") or _meta(soup, "citation_online_date")
+    first_page = _meta(soup, "citation_firstpage")
+    last_page = _meta(soup, "citation_lastpage")
     license_value = _meta(soup, "citation_license")
 
     sections: list[dict[str, Any]] = []
@@ -103,17 +119,27 @@ def parse_html(html: str | bytes, *, source_url: str = "") -> dict[str, Any]:
     publisher = detect_publisher(source_url, text)
     sections = normalize_sections(soup, publisher, sections)
 
-    abstract = ""
-    for section in sections:
-        if section["title"].lower() == "abstract":
-            abstract = " ".join(section["paragraphs"])
-            break
+    abstract = (
+        _meta(soup, "citation_abstract")
+        or _meta(soup, "dc.description")
+        or _meta(soup, "description")
+    )
+    if not abstract:
+        for section in sections:
+            if section["title"].lower() == "abstract":
+                abstract = " ".join(section["paragraphs"])
+                break
     if not abstract:
         abstract_node = soup.select_one(
-            "#Abs1-content, section[data-title='Abstract'], section.abstract, div.abstract"
+            "#Abs1-content, #abstract, section#abstract, section[data-title='Abstract'], "
+            "section.abstract, div.abstract, div#abstract"
         )
         if abstract_node:
             abstract = _text(abstract_node.get_text(" ", strip=True))
+    # Publisher footers are not abstracts; leave empty so the quality gate can
+    # mark the item needs_review instead of building a wrong paper.
+    if re.search(r"articles from .* are provided here courtesy|provided here courtesy", abstract, re.I):
+        abstract = ""
 
     figures = []
     for figure in soup.find_all("figure"):
@@ -145,6 +171,9 @@ def parse_html(html: str | bytes, *, source_url: str = "") -> dict[str, Any]:
         "doi": doi,
         "journal": journal,
         "published": published,
+        "volume": _meta(soup, "citation_volume"),
+        "issue": _meta(soup, "citation_issue"),
+        "pages": "-".join(part for part in (first_page, last_page) if part),
         "authors": authors,
         "license": license_value,
         "abstract": abstract,

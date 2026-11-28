@@ -1,0 +1,110 @@
+{
+  "domains": [
+    {
+      "id": "platform",
+      "owner": "williamchen520",
+      "paths": [
+        "services/platform",
+        "services/tenancy",
+        "routes/libraries.py",
+        "routes/tenancy.py",
+        "routes/rag_control.py",
+        "api_server.py"
+      ],
+      "depends_on": [],
+      "tests": [
+        "tests/test_architecture_contract.py",
+        "tests/test_libraries_routes.py",
+        "tests/test_tenancy.py"
+      ]
+    },
+    {
+      "id": "literature",
+      "owner": "williamchen520",
+      "paths": [
+        "services/papers",
+        "services/search",
+        "build_db",
+        "routes/papers_actions.py",
+        "routes/papers_actions_local.py",
+        "routes/papers_actions_parse.py",
+        "routes/papers_actions_pdf.py",
+        "routes/papers_actions_supplementary.py",
+        "routes/papers_actions_annotations.py",
+        "routes/papers_actions_trace.py",
+        "routes/search.py",
+        "routes/imports.py",
+        "routes/abstracts.py"
+      ],
+      "depends_on": [
+        "platform"
+      ],
+      "tests": [
+        "tests/test_papers_routes.py",
+        "tests/test_paper_reader.py",
+        "tests/test_build_database_characterization.py"
+      ]
+    },
+    {
+      "id": "code_rag",
+      "owner": "williamchen520",
+      "paths": [
+        "code_rag",
+        "routes/code_libraries.py"
+      ],
+      "depends_on": [
+        "platform"
+      ],
+      "tests": [
+        "tests/test_codebase_intelligence.py",
+        "tests/test_code_answer.py",
+        "tests/test_environments.py",
+        "tests/test_code_libraries_routes.py"
+      ]
+    },
+    {
+      "id": "review",
+      "owner": "williamchen520",
+      "paths": [
+        "services/review",
+        "services/writing",
+        "routes/reviews.py",
+        "routes/review_actions.py"
+      ],
+      "depends_on": [
+        "platform",
+        "literature"
+      ],
+      "tests": [
+        "tests/test_review_generator_characterization.py",
+        "tests/test_write_draft_loop.py",
+        "tests/test_review_actions_routes.py"
+      ]
+    },
+    {
+      "id": "data",
+      "owner": "williamchen520",
+      "paths": [
+        "plugins/data_sandbox"
+      ],
+      "depends_on": [
+        "platform"
+      ],
+      "tests": [
+        "tests/test_data_sandbox.py",
+        "tests/test_data_routes.py",
+        "tests/test_data_e2e.py",
+        "tests/test_audit_pg.py"
+      ]
+    },
+    {
+      "id": "frontend",
+      "owner": "williamchen520",
+      "paths": [
+        "frontend"
+      ],
+      "depends_on": [],
+      "tests": []
+    }
+  ]
+}

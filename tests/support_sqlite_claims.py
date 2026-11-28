@@ -192,6 +192,7 @@ def add_evidence(
     rationale: str = "",
     strength: float = 0.5,
     actor: str = "human",
+    corpus_snapshot_id: str = "",
 ) -> Dict[str, Any]:
     if relation not in RELATIONS:
         raise ValueError("invalid relation")
@@ -216,6 +217,7 @@ def add_evidence(
         "quote": sentence["text"],
         "rationale": rationale,
         "source_type": "literature",
+        "corpus_snapshot_id": corpus_snapshot_id or None,
         "created_at": now,
     }
     event = {

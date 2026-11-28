@@ -1,102 +1,279 @@
-# SciPal
+# SciPal — Human-in-the-Loop Research Agent Workbench
 
-> Public code snapshot of an auditable scientific RAG and agent platform.  
-> Research preview, not production.  
-> License: AGPL-3.0-or-later.
+> **Status: architecture stable; features are added through Agent plugins.**
+> SciPal is a local-first research workbench: literature/code RAG, claims and evidence,
+> review and artifacts, an independent arbitration loop, and a Harness test bench.
+> Not a clinical or regulated decision system.
 
-## What it is
+[简体中文](README.zh-CN.md) | **English**
 
-SciPal combines:
+![SciPal human-in-the-loop architecture](docs/architecture/assets/scipal-human-in-loop-architecture-v3-en.png)
 
-```text
-scientific retrieval
-evidence ledger (claim -> evidence)
-human review actions
-error lifecycle + outbox worker
-PostgreSQL audit storage
-MCP / plugin boundaries
-local-only deployment
-```
+> Human sets goals, approves, arbitrates and makes trade-offs. Agents execute. Evidence enters the ledger. Arbitration stays independent. Decisions feed back to Agents.
 
-The core principle:
+---
+
+## 1. What SciPal is
+
+SciPal is not a single chatbot and not a Harness-only framework. It is a **workbench plus independent control planes**:
 
 ```text
-machine retrieves and organizes
-human judges and takes responsibility
-system records, verifies, and reproduces
+Human
+  └─ DSH / Browser
+       └─ MCP gateway
+            └─ SciPal Workbench
+                 ├─ Literature RAG
+                 ├─ Code RAG
+                 ├─ Claims / Evidence
+                 ├─ Review / Artifacts
+                 ├─ Independent Arbitration
+                 ├─ Harness Test Bench
+                 └─ Agent Plugins
 ```
 
-## Quickstart
+Core rule:
+
+```text
+Human owns goals and final decisions.
+Agents own execution.
+SciPal owns evidence, ledger, audit and state.
+Arbitration owns conflict decisions — and does not depend on any Agent.
+```
+
+---
+
+## 2. Current architecture
+
+| Layer | Responsibility | Key modules |
+|---|---|---|
+| Interaction | Human UI and orchestration | `frontend/`, `routes/` |
+| Protocol | MCP boundary | `mcp_server/` |
+| Workbench | Research surfaces | `services/search/`, `services/review/` |
+| Evidence | Claims and provenance | `claims` schema, `services/claims/` |
+| Publication | Artifacts and renditions | `publication` schema, `services/artifacts/` |
+| Arbitration | Conflict cases and decisions | `arbitration` schema, `services/arbitration/` |
+| Harness | Trials, snapshots, assertions, trace | `harness` schema, `services/harness/` |
+| Agents | Plugin contracts and registry | `services/agents/` |
+| Platform | Audit, outbox, auth, tenancy | `services/governance/`, `services/db/` |
+| Data | PostgreSQL 16 + pgvector | `deploy/sql/` |
+
+Schemas:
+
+```text
+claims
+publication
+arbitration
+harness
+public
+auth
+lib_ws_default
+```
+
+---
+
+## 3. Independent arbitration
+
+Arbitration is a first-class bounded context, not a feature of a RAG agent.
+
+```text
+Agent / Claim
+  -> normalized EvidencePosition
+  -> ArbitrationCase
+  -> ArbitrationDecision
+  -> optional ArbitrationFeedback
+```
+
+Guarantees:
+
+```text
+arbitration core does not import claims / review / agents
+agents never write arbitration tables directly
+legacy claim ticket writes are disabled in code and by DB trigger
+human approval remains required for formal decisions
+```
+
+See [Arbitration-Independence.md](docs/architecture/Arbitration-Independence.md).
+
+---
+
+## 4. Agent plugin model
+
+Every new capability can be an Agent plugin without modifying the arbitration core.
+
+```text
+AgentManifest
+  identity, schemas, engine, execution adapter,
+  adjustable parameters, arbitration policy
+
+AgentResult
+  subject, actual output, evidence refs, artifacts, metrics, trace
+
+ArbitrationIntake
+  validates and translates AgentResult into an ArbitrationCase
+```
+
+Contract design: [Agent-Contracts-Design.md](docs/architecture/Agent-Contracts-Design.md).
+
+Current reference vertical:
+
+```text
+reference_clustering
+  resolution=0.8 -> clusters=4
+  -> arbitration case
+  -> feedback resolution=1.0
+  -> rerun -> clusters=5
+```
+
+This is a reference vertical, not a production bioinformatics agent.
+
+---
+
+## 5. Harness
+
+Harness is a controlled test bench, not the whole system.
+
+```text
+Harness
+  ├─ TrialService
+  ├─ SnapshotStore
+  ├─ AssertionEvaluator
+  ├─ TraceStore
+  ├─ TrialRunner (local)
+  └─ MCP gateway (8 tools / 4 resource templates)
+```
+
+It is used for:
+
+```text
+Agent regression
+fixture-driven evaluation
+trace capture
+replay / compare
+DSH-side debugging
+```
+
+Boundary: [Harness-Boundary-and-MCP-Contract.md](docs/architecture/Harness-Boundary-and-MCP-Contract.md).
+
+---
+
+## 6. Governance
+
+Development is gated, not model-self-certified.
+
+```text
+SDD contracts
+capability manifest (18 entries)
+capability search / reuse declaration
+schema ownership guard
+exact contract duplicate guard
+drift guard
+migration lock
+300 warn / 500 block per change
+200 high-risk stock-module threshold
+human merge approval
+```
+
+Details:
+
+- [Development Process](docs/en/Development-Process.md)
+- [Engineering Governance Gates](docs/en/Engineering-Governance-Gates.md)
+- [Module Handbook](docs/en/Module-Handbook.md)
+
+---
+
+## 7. Repository map
+
+```text
+api_server_factory.py     Flask app factory
+routes/                   HTTP endpoints
+services/                 domain services
+  search/ review/ claims/ artifacts/
+  arbitration/ harness/ agents/
+mcp_server/               MCP servers
+plugins/                  runtime plugins and adapters
+frontend/                 web UI
+deploy/sql/               migrations 001–090
+tests/                    unit and integration tests
+scripts/                  guards, exports, runners
+docs/architecture/        architecture decisions
+docs/capabilities/        capability manifest
+```
+
+Current scale (2026-11-28):
+
+```text
+367 route+method
+31 blueprints
+90 migrations
+18 capability entries
+112,115 production lines (limit 150,000)
+```
+
+---
+
+## 8. Quick start
 
 ```bash
-cp deploy/.env.example deploy/.env
-# edit DSNs and secrets
-docker compose -f deploy/docker-compose.yml up -d --build
-curl http://127.0.0.1:5000/api/health
+# Python environment
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# PostgreSQL 16 + pgvector, then:
+python scripts/migration_status.py --check
+
+# Web
+python api_server_factory.py
+
+# Harness MCP (stdio)
+python mcp_server/harness_server.py
 ```
 
-## Tests
+Deployment and recovery: [RUNBOOK.md](docs/RUNBOOK.md).
 
-```bash
-python -m unittest discover -s tests -p "test_*.py"
-```
+---
 
-The full suite requires the local PostgreSQL DSNs and test fixtures. A code-only mirror is not a complete data distribution.
+## 9. Status and limits
 
-## Audit loop
+Implemented:
 
 ```text
-answer
-  -> ledger
-  -> human review
-  -> action + error + outbox (one transaction)
-  -> worker rewrite
-  -> new ledger version
-  -> server-side verification + diff
-  -> closed / unresolved
+literature/code RAG
+claims and evidence
+review and artifacts
+independent arbitration
+Harness H1–H4
+AgentManifest / AgentResult / Intake / Feedback
+reference clustering vertical
+DSH MCP regression
 ```
 
-Start with:
+Not implemented yet:
 
 ```text
-examples/audit-ledger-sample.json
-docs/architecture/Evidence-Ledger-Schema.md
-docs/architecture/Routing-and-Data-Flow.md
+production bioinformatics Agent
+production Excel chart Agent
+Nextflow / TES execution adapters
+GUI mount of Harness MCP profile
 ```
 
-## Repository layout
+Non-goals:
 
 ```text
-routes/              Flask blueprints
-services/            search, QA, audit, tenancy, review
-plugins/             optional plugin SDK packages
-frontend/            static UI
-deploy/              compose and SQL migrations
-tests/               unit/integration tests
-examples/            synthetic audit/polish samples
-contract/            executable contract spec + generated artifacts
-docs/architecture/   selected public design notes
+not a Harness-only rewrite
+not a second evidence ledger
+not an autonomous approval system
+not for clinical or regulated decisions
 ```
 
-## Status
+---
 
-```text
-v0.1.4-research-preview
-1496 tests OK on the private development tree
-316 route+method
-61 migrations
-contract app / runtime route gate
-```
+## 10. Design documents
 
-## Limits
+- [Architecture](docs/en/Architecture.md)
+- [Arbitration Independence](docs/architecture/Arbitration-Independence.md)
+- [Harness Boundary and MCP Contract](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
+- [Agent Contracts](docs/architecture/Agent-Contracts-Design.md)
+- [Governance Gates Plan](docs/architecture/Governance-Gates-Plan.md)
 
-```text
-not production
-S1 benchmark is small
-no external user study
-no manuscript, private corpus, or SciFact dataset in this repository
-```
-
-See `CITATION.cff`, `LICENSE`, `PUBLIC-MIRROR.md`, `THIRD_PARTY_NOTICES.md`, and `docs/releases/v0.1.4.md`.
-
-SciFact results are metrics-only; see `eval/SCIFACT.md`.
+License: see [docs/许可证说明.md](docs/许可证说明.md).

@@ -11,6 +11,7 @@ from pathlib import Path
 from flask import Flask
 
 from routes.evidence import build_evidence_blueprint
+from services.search.context_expander import ContextExpander
 
 
 @unittest.skipIf(os.environ.get("SCIPAL_PG_DSN"), "legacy SQLite fixture")
@@ -65,6 +66,8 @@ class EvidenceRouteTests(unittest.TestCase):
             finally:
                 conn.close()
 
+        expander_conn = sqlite3.connect(self.db)
+        expander_conn.row_factory = sqlite3.Row
         app = Flask(__name__)
         app.register_blueprint(
             build_evidence_blueprint(
@@ -72,6 +75,7 @@ class EvidenceRouteTests(unittest.TestCase):
                 get_retriever=lambda: None,
                 log=app.logger,
                 sentence_lookup=sentence_lookup,
+                context_expander=ContextExpander(conn=expander_conn),
             )
         )
         self.client = app.test_client()

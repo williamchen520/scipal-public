@@ -26,6 +26,12 @@
     .pill.contested, .pill.revised { background:#713f12; color:#fde68a; }
     .pill.underdetermined, .pill.draft { background:#334155; color:#cbd5e1; }
     .pill.rejected { background:#7f1d1d; color:#fecaca; }
+    .pill.working { background:#78350f; color:#fde68a; }
+    .pill.formal { background:#14532d; color:#86efac; }
+    .working-banner { border:1px solid #b45309; background:#2a1a07; color:#fde68a; padding:8px 11px; border-radius:8px; font-weight:700; }
+    .gate-list { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; margin:8px 0; font-size:13px; }
+    .gate-ok { color:var(--green); } .gate-bad { color:var(--red); }
+    input[type=password] { padding:7px 9px; border-radius:7px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); width:180px; }
     .claim-item { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
     .claim-item:hover, .claim-item.active { border-color:var(--gold); }
     .claim-item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
@@ -50,7 +56,7 @@
 <body>
 <header>
   <div class="row"><h1>SciPal · Claim 试点</h1><span class="pill" id="who"></span></div>
-  <div class="row"><a href="/">首页</a><a href="/packs.html">领域包</a><a href="/watch.html">文献监控</a><a href="/login.html">切换账号</a></div>
+  <div class="row"><input id="human-action" type="password" placeholder="Human action token" autocomplete="off"><a href="/">首页</a><a href="/arbitration.html">H5 仲裁</a><a href="/artifacts.html">Artifacts</a><a href="/proposals.html">Proposals</a><a href="/packs.html">领域包</a><a href="/watch.html">文献监控</a><a href="/login.html">切换账号</a></div>
 </header>
 <main>
   <div class="grid">
@@ -70,6 +76,17 @@
           <span class="pill" id="claim-status"></span>
         </div>
         <div class="claim-text" id="claim-text"></div>
+        <div id="scope-panel" class="status" style="margin-top:10px">
+          <div class="row" style="justify-content:space-between">
+            <div><span class="pill" id="scope-badge">working</span> <span class="muted" id="scope-note"></span></div>
+            <button class="small" id="formalize-btn" onclick="formalizeClaim()">设为 formal</button>
+            <button class="small hidden" id="signoff-btn" onclick="signoffClaim()">生成 sign-off artifact</button>
+          </div>
+          <div id="scope-working-banner" class="working-banner" style="margin-top:8px">WORKING — not for citation / not for external release</div>
+          <div class="muted" id="scope-gate-hint" style="margin-top:6px">Formal gate 未检查</div>
+          <div id="scope-gate" class="gate-list"></div>
+          <div class="status hidden" id="signoff-status"></div>
+        </div>
         <div id="writing-brief" class="hidden" style="margin-top:12px">
           <h3>写作口径</h3>
           <div class="status" id="brief-safe"></div>
@@ -83,6 +100,9 @@
 
         <h3>Warrant</h3>
         <p class="muted" id="warrant"></p>
+
+        <h3>证据审计</h3>
+        <div class="status hidden" id="evidence-audit">未检查</div>
 
         <h3>证据</h3>
         <div class="two">
@@ -107,6 +127,19 @@
           <button class="secondary" id="reject">拒绝</button>
         </div>
 
+        <h3>证据缺口处置</h3>
+        <div class="row">
+          <select id="disposition-choice">
+            <option value="">请选择 A / B / C</option>
+            <option value="A">A. 补独立证据</option>
+            <option value="B">B. 降级表述</option>
+            <option value="C">C. retire</option>
+          </select>
+          <input id="disposition-note" placeholder="处置理由（可选）">
+          <button class="secondary" onclick="saveDisposition()">记录处置</button>
+        </div>
+        <div class="status" id="disposition-status">未记录处置</div>
+
         <h3>事件</h3>
         <div id="events" class="muted"></div>
       </div>
@@ -116,15 +149,28 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const state = { claims: [], current: null, candidates: [] };
+document.addEventListener("DOMContentLoaded", () => {
+  const input = $("human-action");
+  if (input) {
+    input.value = sessionStorage.getItem("scipal-human-token") || "";
+    input.addEventListener("change", () => sessionStorage.setItem("scipal-human-token", input.value.trim()));
+  }
+});
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
+function humanToken() {
+  return ($("human-action")?.value || sessionStorage.getItem("scipal-human-token") || "").trim();
+}
+
 async function api(path, options = {}) {
+  const headers = options.body ? { "Content-Type": "application/json" } : {};
+  if (options.method && options.method !== "GET") headers["X-SCIPAL-Human-Action"] = humanToken();
   const response = await fetch(path, {
     credentials: "same-origin",
-    headers: options.body ? { "Content-Type": "application/json" } : {},
+    headers,
     ...options,
   });
   if (response.status === 401) {
@@ -176,6 +222,16 @@ async function loadClaim(claimId) {
     $("claim-status").textContent = claim.status;
     $("claim-status").className = `pill ${claim.status}`;
     $("claim-text").textContent = claim.claim_text;
+    const scope = claim.scope || "working";
+    $("scope-badge").textContent = scope;
+    $("scope-badge").className = `pill ${scope}`;
+    $("scope-note").textContent = scope === "working" ? "探索 / 草稿，不可 accepted" : "正式输出，必须过 gate";
+    $("scope-working-banner").classList.toggle("hidden", scope !== "working");
+    $("formalize-btn").classList.toggle("hidden", scope === "formal");
+    $("signoff-btn").classList.toggle("hidden", scope !== "formal");
+    $("signoff-status").classList.add("hidden");
+    loadFormalGate(claim.claim_id);
+    loadEvidenceAudit(claim.claim_id);
     const brief = claim.writing_brief || {};
     if (brief.safe_claim) {
       $("writing-brief").classList.remove("hidden");
@@ -200,6 +256,146 @@ async function loadClaim(claimId) {
     $("candidates").innerHTML = "";
     $("decision-note").value = "";
   } catch (error) { showError(error); }
+}
+
+async function loadEvidenceAudit(claimId) {
+  try {
+    const audit = await api(`/api/claims/${encodeURIComponent(claimId)}/evidence-audit`);
+    const labels = {
+      has_evidence: "有证据",
+      has_support: "有支持证据",
+      has_opposition: "有反对/削弱",
+      all_anchored: "全部 anchor 完整",
+      strength_valid: "strength 合法",
+      no_duplicate_nodes: "无重复句",
+    };
+    const checks = Object.entries(audit.checks || {}).map(([key, ok]) =>
+      `<span class="${ok ? "gate-ok" : "gate-bad"}">${ok ? "✓" : "✗"} ${esc(labels[key] || key)}</span>`
+    ).join(" · ");
+    const rows = (audit.rows || []).map((row) => {
+      const anchor = row.anchor || {};
+      return `<div class="candidate">
+        <div class="meta">${esc(row.evidence_id)} · ${esc(row.sentence_id || "")} · ${esc(row.relation)} · strength=${esc(row.strength ?? "")}</div>
+        <div class="meta">${esc(row.paper_id)} · anchor=${esc(anchor.status || "missing")} · page=${esc(anchor.page ?? "—")} · ${esc(row.source_type || "")}</div>
+        ${(row.reanchor_candidates || []).length ? `<div class="meta">re-anchor 候选：${row.reanchor_candidates.map((c) => `${esc(c.sentence_id)} (p${esc(c.page ?? "—")}) <button class="secondary small" onclick="applyReanchor('${esc(row.evidence_id)}','${esc(c.sentence_id)}')">采用</button>`).join(" · ")}</div>` : ""}
+        <div class="quote">“${esc(row.quote)}”</div>
+      </div>`;
+    }).join("") || '<p class="muted">没有证据行。</p>';
+    const c = audit.counts || {};
+    $("evidence-audit").className = `status ${audit.ok ? "ok" : "bad"}`;
+    $("evidence-audit").innerHTML = `${audit.ok ? "EVIDENCE AUDIT PASS" : "EVIDENCE AUDIT BLOCKED"} · total=${c.total ?? 0} supports=${c.supports ?? 0} opposes=${c.opposes ?? 0} missing_anchor=${c.missing_anchor ?? 0}<br>${checks}${rows}`;
+    $("evidence-audit").classList.remove("hidden");
+  } catch (error) {
+    $("evidence-audit").textContent = `证据审计不可用：${error.message}`;
+    $("evidence-audit").className = "status bad";
+    $("evidence-audit").classList.remove("hidden");
+  }
+}
+
+async function applyReanchor(evidenceId, sentenceId) {
+  if (!state.current) return;
+  if (!confirm(`采用 ${sentenceId} 作为该证据的新 anchor？`)) return;
+  try {
+    await api(`/api/claims/${encodeURIComponent(state.current.claim_id)}/evidence/${encodeURIComponent(evidenceId)}/reanchor`, {
+      method: "POST",
+      body: JSON.stringify({sentence_id: sentenceId}),
+    });
+    await loadClaim(state.current.claim_id);
+  } catch (error) { showError(error); }
+}
+
+async function loadFormalGate(claimId) {
+  try {
+    const gate = await api(`/api/claims/${encodeURIComponent(claimId)}/formal-gate`);
+    const labels = {
+      claim_text: "claim text",
+      scope_formal: "scope=formal",
+      has_evidence: ">=1 evidence",
+      evidence_snapshot: "evidence snapshot",
+      independent_papers: ">=2 papers",
+      anchors: "sentence anchor",
+      arbitration_resolved: "H5 resolved",
+    };
+    $("scope-gate").innerHTML = Object.entries(gate.checks || {}).map(([key, ok]) =>
+      `<div class="${ok ? "gate-ok" : "gate-bad"}">${ok ? "✓" : "✗"} ${esc(labels[key] || key)}</div>`
+    ).join("");
+    $("scope-gate-hint").textContent = gate.ok ? "Formal gate: PASS" : "Formal gate: BLOCKED";
+  } catch (e) {
+    $("scope-gate-hint").textContent = `Formal gate 不可用：${e.message}`;
+  }
+}
+
+async function signoffClaim() {
+  if (!state.current) return;
+  try {
+    const gate = await api(`/api/claims/${encodeURIComponent(state.current.claim_id)}/formal-gate`);
+    if (!gate.ok) {
+      $("signoff-status").textContent = "Formal gate 未通过，不能生成 sign-off。";
+      $("signoff-status").className = "status bad";
+      $("signoff-status").classList.remove("hidden");
+      return;
+    }
+    const audit = await api(`/api/claims/${encodeURIComponent(state.current.claim_id)}/evidence-audit`);
+    if (!audit.ok) {
+      $("signoff-status").textContent = "Evidence audit 未通过：请先修复 anchor / strength / 重复句，再生成 sign-off。";
+      $("signoff-status").className = "status bad";
+      $("signoff-status").classList.remove("hidden");
+      return;
+    }
+    const claim = state.current;
+    const evidence = (claim.evidence || []).map((item) => ({
+      evidence_id: item.evidence_id || item.sentence_id || item.para_id || "",
+      relation: item.relation || "",
+      quote: item.quote || item.text || "",
+    })).filter((item) => item.evidence_id);
+    const payload = {
+      schema_version: 1,
+      kind: "claim_signoff",
+      claim_id: claim.claim_id,
+      title: claim.title,
+      claim_text: claim.claim_text,
+      claim_type: claim.claim_type,
+      scope: claim.scope,
+      status: claim.status,
+      decision: claim.decision,
+      decision_note: claim.decision_note || "",
+      qualifiers: claim.qualifiers || {},
+      warrant: claim.warrant || "",
+      evidence,
+      formal_gate: {ok: gate.ok, checks: gate.checks || {}},
+      evidence_audit: {ok: audit.ok, checks: audit.checks || {}, counts: audit.counts || {}},
+      signed_by: "human",
+      signed_at: new Date().toISOString(),
+    };
+    const body = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        content: JSON.stringify(payload, null, 2),
+        artifact_class: "claim_signoff",
+        storage_mode: "classified",
+        scope: "working",
+        media_type: "application/json",
+        source_claim_ids: [claim.claim_id],
+        owner_id: "human",
+      }),
+    });
+    const artifactId = body.artifact.artifact_id;
+    $("signoff-status").innerHTML = `sign-off artifact 已生成：<a href="/artifacts.html?artifact=${encodeURIComponent(artifactId)}">${esc(artifactId)}</a> <span class="muted">working；需在 Artifact Center 审核后提升 formal</span>`;
+    $("signoff-status").className = "status ok";
+    $("signoff-status").classList.remove("hidden");
+  } catch (error) { showError(error); }
+}
+
+async function formalizeClaim() {
+  if (!state.current) return;
+  try {
+    await api(`/api/claims/${encodeURIComponent(state.current.claim_id)}/scope`, {
+      method: "POST",
+      body: JSON.stringify({scope: "formal", actor: "human"}),
+    });
+    await loadClaim(state.current.claim_id);
+    await loadClaims();
+  } catch (e) { showError(e); }
 }
 
 async function search(direction) {

@@ -1,7 +1,6 @@
 {
   "schema_version": 1,
   "name": "SciPal executable contract pilot",
-  "source_commit": "6cb0a41",
   "architecture": "ARCHITECTURE.json",
   "approval": "contract/approval.json",
   "exceptions": "contract/exceptions.json",

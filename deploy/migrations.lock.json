@@ -306,6 +306,151 @@
       "version": "056_audit_outbox_idempotency",
       "file": "deploy/sql/056_audit_outbox_idempotency.sql",
       "sha256": "789185df17807a345f382db9497302a0e3cfbdc03cda1b8c54a775b6676253a6"
+    },
+    {
+      "version": "061_hypotheses",
+      "file": "deploy/sql/061_hypotheses.sql",
+      "sha256": "15108ca88d2e201bd44143351583c798d7a0e89d3a5ce092d947b29b4b8dab09"
+    },
+    {
+      "version": "062_hypothesis_candidates",
+      "file": "deploy/sql/062_hypothesis_candidates.sql",
+      "sha256": "b4baa6302df09838dbbdfe611a9c24fb911dcb3988f05a0f655e055934c80fc4"
+    },
+    {
+      "version": "063_hypothesis_mechanisms",
+      "file": "deploy/sql/063_hypothesis_mechanisms.sql",
+      "sha256": "e59bef073dc2017d22e263d16b3f49b391883c0d56ea2a2e8257e932ed3f9a03"
+    },
+    {
+      "version": "064_tenant_claims_snapshot",
+      "file": "deploy/sql/064_tenant_claims_snapshot.sql",
+      "sha256": "9c18629df042be64716b19bb71eae832a820611a53990e06f80a51908cef71b4"
+    },
+    {
+      "version": "065_artifact_manifest",
+      "file": "deploy/sql/065_artifact_manifest.sql",
+      "sha256": "28d40d672103387abf40da766d605e296dd7e62e41f6b51cf5304e69bb98b315"
+    },
+    {
+      "version": "066_artifact_manifest_events",
+      "file": "deploy/sql/066_artifact_manifest_events.sql",
+      "sha256": "712e4ed9297a6ceaf072fbd00eb7c432509aaddbbb4e7023f83bb9d29fc2571e"
+    },
+    {
+      "version": "067_hitl_decisions",
+      "file": "deploy/sql/067_hitl_decisions.sql",
+      "sha256": "6cdabcd860266b2395d04a4b288610c2d9290e7f9c2a0598b6a2e7a3546273a1"
+    },
+    {
+      "version": "068_hypothesis_version_binding",
+      "file": "deploy/sql/068_hypothesis_version_binding.sql",
+      "sha256": "478598cda4d13769f3240dc6cf1462844033f1f0a40311dfb66661e608f6d921"
+    },
+    {
+      "version": "069_working_formal_scope",
+      "file": "deploy/sql/069_working_formal_scope.sql",
+      "sha256": "b83061d8fe167c8e927d078dc69a2859c971bf2b01df399d0edf2d526a0cbfeb"
+    },
+    {
+      "version": "070_artifact_source_claim_hashes",
+      "file": "deploy/sql/070_artifact_source_claim_hashes.sql",
+      "sha256": "84bc0d486d00989023385237b255cff11eda9fc5e903e508fd4bae6e40f3fcf9"
+    },
+    {
+      "version": "071_project_links",
+      "file": "deploy/sql/071_project_links.sql",
+      "sha256": "f1772bc9e4e1740ae65c7776a8119f28bcfab1eaf828d31a9d73e1c2b1036e70"
+    },
+    {
+      "version": "072_artifact_revisions",
+      "file": "deploy/sql/072_artifact_revisions.sql",
+      "sha256": "a766e7c634a52ead4adceac4082e9eb223a70b71d32f56c4c3b3df57927f5421"
+    },
+    {
+      "version": "073_artifact_payload_revisions",
+      "file": "deploy/sql/073_artifact_payload_revisions.sql",
+      "sha256": "3b156a0d2f1a0ee82c700be91e40980712123c5b0c31d699fa5d84f718e9f656"
+    },
+    {
+      "version": "074_artifact_revision_note",
+      "file": "deploy/sql/074_artifact_revision_note.sql",
+      "sha256": "792ab8d4b277e81a754c742b58a3892c3ddfd0bc089d3feec260ccdaccb2a06c"
+    },
+    {
+      "version": "075_h5_webhook_delivery",
+      "file": "deploy/sql/075_h5_webhook_delivery.sql",
+      "sha256": "da60cc8aa0fd824921e4c46dee19191d995409b7712a3dcb9404f82c2b162a59"
+    },
+    {
+      "version": "076_artifact_class_claim_signoff",
+      "file": "deploy/sql/076_artifact_class_claim_signoff.sql",
+      "sha256": "376ab0f1bc7a0c20928353fef999c0880b34c40cd380f8fde431007f4d395abe"
+    },
+    {
+      "version": "077_proposal_review_foundation",
+      "file": "deploy/sql/077_proposal_review_foundation.sql",
+      "sha256": "575325e2f0cfae3aa30b2e49ed969943ea3d755ac2a3dd7bfd508e429ec0c58b"
+    },
+    {
+      "version": "078_regeneration_child_draft",
+      "file": "deploy/sql/078_regeneration_child_draft.sql",
+      "sha256": "dd899e58b3d3f33b6f37ad5927cb4d9c5bda0bd3d2efe7e255c9cbe8b0dfaadf"
+    },
+    {
+      "version": "079_viewpoint_outbox_index",
+      "file": "deploy/sql/079_viewpoint_outbox_index.sql",
+      "sha256": "347db7b9ce579feca6f89f309c4f1538dfe8cd57502a0a2ccf5e3fbae9f4a33e"
+    },
+    {
+      "version": "080_artifact_claim_snapshots",
+      "file": "deploy/sql/080_artifact_claim_snapshots.sql",
+      "sha256": "3e2fb46cae1c24a05b686e9ed190bde45334ab55c6e46924c19e52c027f72732"
+    },
+    {
+      "version": "081_audit_events",
+      "file": "deploy/sql/081_audit_events.sql",
+      "sha256": "26f9a29d434c640ac252eddb0f8edf948670fc24d354d03d3f3cbac274275d21"
+    },
+    {
+      "version": "082_claims_schema_views",
+      "file": "deploy/sql/082_claims_schema_views.sql",
+      "sha256": "a8b8ea61aa84002c2162d631bbe7a6cd50f005ce24fcbc8a317abd20ea181382"
+    },
+    {
+      "version": "083_claims_schema_move",
+      "file": "deploy/sql/083_claims_schema_move.sql",
+      "sha256": "675cab3b41b2bea60bdc79a21f04e29a89e6efbcb382bb3b9ddbf48d3654ec66"
+    },
+    {
+      "version": "084_publication_schema_move",
+      "file": "deploy/sql/084_publication_schema_move.sql",
+      "sha256": "f30f6b9791e71b55845150fbcf20dd9a129c51d422fbd135cbb7759d67ef82e9"
+    },
+    {
+      "version": "085_drop_legacy_claims",
+      "file": "deploy/sql/085_drop_legacy_claims.sql",
+      "sha256": "f1774e8281ea083d94f27afdfbd18ffaf72bb1ab637a3d069a3fa3ac8e997e24"
+    },
+    {
+      "version": "086_drop_legacy_public_claims",
+      "file": "deploy/sql/086_drop_legacy_public_claims.sql",
+      "sha256": "67de265d572ba648698496f6400ec10d84ae3b5595859777141d90b11a0b20c8"
+    },
+    {
+      "version": "087_arbitration_schema",
+      "file": "deploy/sql/087_arbitration_schema.sql",
+      "sha256": "ce0056df4b897a5d72cb923e18ce927640ed2072dd1c872d92314814691c6d8a"
+    },
+    {
+      "version": "088_legacy_ticket_write_guard",
+      "file": "deploy/sql/088_legacy_ticket_write_guard.sql",
+      "sha256": "c1ebf74c77703fa7b2a16507c301bda408b80e1c66315be4e325fde531eef948"
+    },
+    {
+      "version": "089_harness_schema",
+      "file": "deploy/sql/089_harness_schema.sql",
+      "sha256": "ac6037dfcb7644a501202165bae84dfda241029c3d08f323ea3977fb124f24e7"
     }
   ]
 }

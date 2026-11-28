@@ -1,0 +1,29 @@
+name: PR green notifier
+
+on:
+  check_suite:
+    types: [completed]
+
+permissions:
+  contents: read
+  checks: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  notify:
+    if: github.event.check_suite.pull_requests[0].number != null
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Notify once per SHA/state
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/pr_green_notifier.py \
+            --repo "${{ github.repository }}" \
+            --pr "${{ github.event.check_suite.pull_requests[0].number }}" \
+            --sha "${{ github.event.check_suite.head_sha }}"

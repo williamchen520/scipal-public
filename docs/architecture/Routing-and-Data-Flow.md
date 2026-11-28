@@ -274,7 +274,38 @@ citation 不存在
 
 ---
 
-## 9. 一句话
+## 9. 假说工作台与 DSH 面板
+
+```mermaid
+flowchart LR
+    H["Researcher"] -->|创建假说 / 机制| API["Flask API /api/hypotheses"]
+    API --> CORE[("scipal_core<br/>hypotheses / candidates / claims")]
+    H -->|collect| API
+    API --> RET["UnifiedRetriever"]
+    RET --> CAND["candidate pool<br/>proposed only"]
+    CAND --> H
+    H -->|review / promote| CAND
+    CAND --> CLAIM["claim_card + evidence"]
+    CLAIM --> CORE
+    H -->|personal assessment| CORE
+    CORE --> EVID["read-only evidence aggregation"]
+    EVID --> H
+```
+
+边界：
+
+```text
+candidate 不自动变成 claim
+promote 必须由人提供 claim 文本
+assessment 是 personal，不是 consensus
+evidence aggregation 只读，不产生 truth score
+```
+
+DSH 只通过 MCP 调用这些 API；DSH 版本升级不改变 SciPal 证据逻辑。
+
+---
+
+## 10. 一句话
 
 ```text
 润色是作者平面

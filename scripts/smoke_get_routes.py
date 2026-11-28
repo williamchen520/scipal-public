@@ -56,7 +56,7 @@ def main() -> int:
     TOKENS["experiment_id"] = _one("SELECT experiment_id FROM experiments LIMIT 1", "experiment_id")
     TOKENS["run_id"] = _one("SELECT run_id FROM experiment_runs LIMIT 1", "run_id")
     TOKENS["review_id"] = _one("SELECT review_id FROM reviews LIMIT 1", "review_id")
-    TOKENS["claim_id"] = _one("SELECT claim_id FROM claim_cards LIMIT 1", "claim_id")
+    TOKENS["claim_id"] = _one("SELECT claim_id FROM claims.claim_cards LIMIT 1", "claim_id")
     TOKENS["protocol_id"] = _one("SELECT protocol_id FROM protocol_imports LIMIT 1", "protocol_id")
 
     client = app.test_client()

@@ -11,6 +11,7 @@ Hard rules:
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -20,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
-from _forward import _call, _path_segment  # noqa: E402
+from _forward import _call, _path_segment, _upload  # noqa: E402
 
 
 def _load_env_file() -> None:
@@ -58,14 +59,31 @@ def _paper(paper_id: str) -> str:
 
 @mcp.tool(
     description=(
-        "本地路径批量导入（POST /api/imports/local）：只创建 queued ImportSession。"
+        "上传本地文件内容到 SciPal（POST /api/imports/upload）。"
+        "客户端不传服务器路径；服务端负责 staging 和 ImportSession。"
     )
 )
-def paper_import_local(paths: list[str], library_id: str = "lib_default") -> str:
-    return _call(
-        "POST",
-        "/api/imports/local",
-        {"library_id": library_id, "paths": paths, "origin": "dsh"},
+def paper_import_local(paths: list[str], library_id: str = "lib_papers") -> str:
+    files = []
+    for raw in paths:
+        path = Path(raw).expanduser()
+        if not path.is_file():
+            return json.dumps(
+                {"ok": False, "status": 400, "error": f"file not found: {path}"},
+                ensure_ascii=False,
+                indent=2,
+            )
+        files.append(path)
+    if not files:
+        return json.dumps(
+            {"ok": False, "status": 400, "error": "no files"},
+            ensure_ascii=False,
+            indent=2,
+        )
+    return _upload(
+        "/api/imports/upload",
+        files,
+        {"library_id": library_id, "origin": "dsh"},
     )
 
 

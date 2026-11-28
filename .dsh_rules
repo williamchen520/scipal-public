@@ -4,6 +4,34 @@
 > 本文件优先于 README、AGENTS.md、docs/ 下的任何其他说明。
 > 详细解释见 [docs/协作规范.md](docs/协作规范.md)。
 
+## SDD-Pipeline-Falsify 自检（元治理层，最高优先级）
+
+> 归属：元治理层，高于业务功能验收。项目超过 10w 行，治理管线本身也有腐化风险。
+
+- 自动触发：
+  1. 每次系统迭代完成；
+  2. 每累计 20 次提交（CI 每次 push 运行，严格小于该间隔）；
+  3. 每一次门禁 / 预检 / 仲裁规则修改；
+  4. 每日定时与手动 `workflow_dispatch`。
+- 固定四项爆破：
+  - 阈值边界：300 预警、500 拦截、存量 200 告警，逐条证伪；
+  - 环境一致性：local / CI / DSH 三环境输出哈希比对；
+  - 原子回滚：临时仓库破坏性变异后 100% 复原；
+  - 守卫语义：normal=0 / hit=1 / error=2。
+- 失败优先级：
+
+  ```text
+  SDD falsify FAILED
+  => 禁止合并任何业务代码
+  => 治理可信性 > 业务功能
+  ```
+
+- 禁止跳过、延后、用业务优先掩盖管线腐化；禁止为适配业务悄悄放宽门禁底层规则。
+- 每次输出《SDD 管线可信性自检报告》：
+  `reports/sdd-falsify-latest.md` / `.json`，包含规则一致性、环境一致性、原子性、语义正确性、腐化风险点。
+- 执行：`python scripts/sdd_falsify.py`；CI 检查名 `sdd-pipeline-falsify`，应设为必需检查。
+- 详细说明：[docs/sdd/SDD-Pipeline-Falsify.md](docs/sdd/SDD-Pipeline-Falsify.md)。
+
 ## 规则 0：ARCHITECTURE.json 只读与人工审批（最高安全红线）
 
 - `ARCHITECTURE.json` 是系统唯一宪法。**AI 绝对禁止擅自修改。**
@@ -84,6 +112,56 @@ schema
 - 变更必须有回滚方案；不可逆变更必须单独列出。
 - 人类批准后，commit message 含 `[APPROVED_BY_HUMAN]`。
 - 首批已确认决策：D1-D8（2026-11-08），见 `docs/数据层与评测工作计划.md`。
+
+## 规则 0B：存量模块覆盖前置预检（分级门禁）
+
+- 修改任何文件前，先运行并输出预检报告：
+
+  ```powershell
+  python scripts/precheck_stock_module.py --files <path>
+  ```
+
+- 分级（脚本只读 git/tests/diff 元数据）：
+
+  ```text
+  GREEN   新建文件，或删除比例 0 的纯增量
+  YELLOW  存量无测试；或删除 <20% 的小增量
+  ORANGE  存量 + 测试，删除 20%–79%：默认阻断，需评审/覆盖审批
+  RED     存量 + 测试，删除 >=80%：全量覆盖，阻断
+  ```
+
+- 默认失败级别：
+
+  ```text
+  SCIPAL_PRECHECK_FAIL_LEVEL=orange
+  ```
+
+  即 YELLOW 只提醒，ORANGE/RED 阻断。可用 `--fail-level red` 放宽，或 `yellow/green` 收紧。
+
+- 禁止 DSH 直接全量覆写存量且带测试契约的模块；优先增量新增函数，保留原有接口。
+- 确需 ORANGE/RED 级重构时：
+  1. 暂存 `docs/refactor-<topic>.md`，正文包含 `[OVERWRITE_ALLOW]` 和重构说明；
+  2. 等待人类明确回复“批准覆盖”；
+  3. 使用 `SCIPAL_OVERWRITE_ALLOW=1 git commit ... [OVERWRITE_ALLOW]`；
+  4. pre-commit 写一次性 sentinel，commit-msg 校验 tag 后删除。
+- 存量文件无配套测试默认只黄色提醒。
+- 物理拦截：`.githooks/pre-commit`、`.githooks/commit-msg`、`arch-guard` 的 `--base` 检查。
+
+## PRE-002：变更体量审批门禁
+
+- 触发：预提交阶段，与 PRE-006 存量模块预检同步执行。
+- 统计口径：有效代码行（新增 + 修改，剔除空行、单行注释；删除行不计）。
+- 阈值：
+  - 单次提交累计有效代码 `>=300` 行：黄色预警，报告高亮，**不阻断**。
+  - 单次提交累计有效代码 `>=500` 行：红色强制拦截，DSH 不可自主提交/合并；
+    必须添加 `[BULK_CHANGE_APPROVED]` 标签，附带复核说明，人工审批通过后放行。
+- 联动 PRE-006：存量带测试契约模块，单文件有效变更 `>=200` 行，
+  独立标记 `HIGH` 高风险告警，不管总行数多少。
+- 反规避：禁止 DSH 把同一连贯需求、同一套逻辑拆成多次提交规避 500 行拦截；
+  禁止切割接口或配套测试来拆分行数。脚本只校验单次提交，本条是行为约束。
+- 输出必须包含：总有效变更行数、等级（`NORMAL/WARN/BLOCK`）、存量单文件风险；
+  以 `scripts/precheck_change_size.py` 输出为唯一判定，禁止模型估算。
+- 物理拦截：`.githooks/pre-commit`、`.githooks/commit-msg`、`arch-guard`。
 
 ## 规则 1：一个 PR 一个主题
 
@@ -313,3 +391,77 @@ P6 SQLite 归档
 [ ] 净变更是否 >300 行？如是，标记 [LARGE]
 [ ] 结束时回答：做了什么 / 证据 / 需要决定什么
 ```
+
+
+---
+
+## Rule 11: physical-moat merge order
+
+For changes that add a new service under `services/` or otherwise trigger the
+governance gate's physical-moat rule:
+
+```text
+1. human says "批准执行" for the change
+2. add the `governance-approved` label to the PR
+3. push a commit or otherwise trigger a synchronize event so the gate
+   receives the label in its event payload
+4. wait for the governance gate to pass
+5. only after a green gate may the human say "批准合并"
+6. AI must not merge while the gate is red
+```
+
+Merged PRs cannot be retroactively fixed by adding a label: GitHub rejects
+reopening a merged PR, and rerunning a workflow reuses the original event
+payload. Record such cases in `docs/sdd/GOVERNANCE-EXCEPTIONS.md`; do not fake
+a green check.
+
+
+---
+
+## Rule 12: no merge while any check is red or pending
+
+Before any merge, enumerate the check runs for the PR head SHA:
+
+```text
+all check runs must be completed
+all conclusions must be success, neutral, or skipped
+any failure, cancelled, timed_out, action_required, queued, or in_progress
+  -> do not merge
+```
+
+The governance gate alone is not enough. A green gate does not cancel a red
+`check`, `tests`, `validate`, or `contract` job. If a PR body check is red,
+fix the body and wait for a new successful run; do not merge on the old run.
+
+AI must report the check list it observed before merging. "CI passed" without
+the list is not evidence.
+
+
+---
+
+## Rule 13: conditional merge approval
+
+A human may pre-approve a merge that a waiter executes later, but only under
+these conditions:
+
+```text
+1. human says: 批准合并；条件：head SHA <sha>，全绿
+2. human adds label: merge-approved
+3. the waiter verifies the label and the exact head SHA
+4. every latest check run is completed success / neutral / skipped
+5. mergeable is true and mergeable_state is not blocked
+6. merge uses the approved SHA as a guard
+```
+
+Any of these invalidates the approval and blocks merge:
+
+```text
+new commit / head SHA changed
+any failure, cancelled, timed_out, action_required, stale, startup_failure
+any queued or in_progress check
+mergeable is false or unknown
+timeout
+```
+
+AI must not add `merge-approved` itself. The label is the human approval; the
+waiter is only the executor. A green PR without the label is not mergeable.

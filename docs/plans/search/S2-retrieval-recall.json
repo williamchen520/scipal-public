@@ -1,0 +1,67 @@
+{
+  "id": "S2-retrieval-recall",
+  "title": "S2 召回改进方案",
+  "status": "closed",
+  "current_phase": "DONE",
+  "updated": "2026-11-15",
+  "goal": "先修 unified/QA 依赖，再做 paper 级召回，不调 sentence-window",
+  "phases": [
+    {
+      "id": "S2.0",
+      "title": "UnifiedRetriever Chroma/PG fallback",
+      "status": "done",
+      "acceptance": "Chroma missing -> pgvector, no 500"
+    },
+    {
+      "id": "S2.1",
+      "title": "query expansion / abbreviation",
+      "status": "rejected",
+      "result": "dev R@10 0.60 unchanged; 0 hit changes; latency 1.94x"
+    },
+    {
+      "id": "S2.2",
+      "title": "section-aware routing",
+      "status": "rejected",
+      "result": "dev R@10 0.6000->0.6333 (+3.33pt), below +5; latency 1.56x"
+    },
+    {
+      "id": "S2.3",
+      "title": "paper-level candidate generation",
+      "status": "rejected",
+      "result": "paper FTS OR 10/30, plainto 0/30; sentence no gain"
+    },
+    {
+      "id": "S2.4",
+      "title": "50 dev + held-out retest",
+      "status": "skipped",
+      "result": "no accepted retrieval change to retest"
+    },
+    {
+      "id": "S2.5",
+      "title": "window context utility",
+      "status": "blocked",
+      "result": "QA/unified latency too high"
+    },
+    {
+      "id": "S2.3b",
+      "title": "paper title/abstract embeddings",
+      "status": "rejected",
+      "result": "paper vec R@8 14/30, R@50 20/30; union 21/30; top8 hurts sentence"
+    },
+    {
+      "id": "S2.3c",
+      "title": "paper candidate fusion + quota",
+      "status": "failed",
+      "result": "quota shared pool; 3-query smoke 0/3; code reverted"
+    },
+    {
+      "id": "S2.3d",
+      "title": "separate base/paper rerank",
+      "status": "rejected",
+      "result": "R@10 0.6 unchanged; nDCG 0.6268; latency 3.56x"
+    }
+  ],
+  "verification": {
+    "s2_0": "single unified query 200; fallback test passed; full 50 aborted"
+  }
+}

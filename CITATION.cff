@@ -1,22 +1,23 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite this metadata."
-title: "SciPal: an auditable scientific RAG and agent platform"
+title: "SciPal: an auditable scientific RAG and evidence workbench"
 type: software
-version: "0.1.4-research-preview"
-date-released: "2026-11-20"
+version: "V33.96"
+doi: "10.5281/zenodo.24546120"
+date-released: "2026-11-26"
 license: "AGPL-3.0-or-later"
-repository-code: "https://github.com/williamchen520/scipal-public"
-url: "https://github.com/williamchen520/scipal-public"
+repository-code: "https://github.com/williamchen520/sci-pal"
+url: "https://doi.org/10.5281/zenodo.24546120"
 abstract: >-
-  SciPal is a local-first scientific retrieval and agent platform with
-  evidence ledgers, provenance, claim audits, human review actions, and
-  an optional evidence-constrained rewrite loop. This is a research
-  preview, not a production service.
+  SciPal is a local-first scientific retrieval and evidence workbench with
+  claim/evidence ledgers, provenance, evidence audits, human review actions,
+  publication gates, KB bundles, and DOI-bearing claim sign-offs. This is a
+  research preview, not a production service.
 authors:
-  - name: "SciPal contributors"
+  - name: "Wei Chen"
 keywords:
   - scientific RAG
   - evidence ledger
   - auditability
-  - MCP
-  - code RAG
+  - claim verification
+  - reproducible research

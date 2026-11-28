@@ -1,0 +1,94 @@
+{
+  "plan_id": "A",
+  "title": "Annotation Layer",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "N3"
+  ],
+  "objective": "Store highlights, notes, and questions against paragraphs or sentences without modifying canonical rows.",
+  "decisions": [
+    "A-1 separate paper_annotations table",
+    "A-2 target para_id or sentence_id",
+    "A-3 kinds highlight/note/question",
+    "A-4 color whitelist",
+    "A-5 tags as JSONB",
+    "A-6 soft delete via deleted_at",
+    "A-7 record created_by from login",
+    "A-8 canonical rows are read-only"
+  ],
+  "schema": {
+    "table": "paper_annotations",
+    "columns": [
+      "annotation_id",
+      "paper_id",
+      "para_id",
+      "sentence_id",
+      "kind",
+      "color",
+      "comment",
+      "tags",
+      "created_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "A0",
+      "title": "Migration",
+      "file": "deploy/sql/050_paper_annotations.sql",
+      "status": "done"
+    },
+    {
+      "id": "A1",
+      "title": "Annotation service",
+      "file": "services/papers/annotations.py",
+      "status": "done"
+    },
+    {
+      "id": "A2",
+      "title": "Annotation routes",
+      "file": "routes/papers_actions.py",
+      "status": "done"
+    },
+    {
+      "id": "A3",
+      "title": "Tests",
+      "file": "tests/test_paper_annotations.py",
+      "status": "done"
+    }
+  ],
+  "api": [
+    "GET /api/papers/<id>/annotations?scope=paper",
+    "POST /api/papers/<id>/annotations",
+    "PATCH /api/papers/<id>/annotations/<annotation_id>",
+    "DELETE /api/papers/<id>/annotations/<annotation_id>"
+  ],
+  "acceptance": [
+    "sentence annotation",
+    "paragraph annotation",
+    "paper-level note",
+    "target ownership rejected",
+    "invalid kind/color rejected",
+    "soft-deleted excluded",
+    "canonical row counts unchanged"
+  ],
+  "out_of_scope": [
+    "frontend highlight UI",
+    "PDF selection geometry",
+    "annotation export",
+    "claim citation",
+    "multi-user sharing"
+  ],
+  "current_phase": "DONE",
+  "verification": {
+    "a0": "table+indexes+check+grants applied",
+    "invalid_highlight_no_target": "rejected",
+    "valid_note": "ok",
+    "a1": "CRUD + tag filter + ownership rejection smoke passed",
+    "a2": "scoped CRUD smoke passed; legacy PDF annotations preserved",
+    "a3": "8 tests passed (3 unit + 5 integration)"
+  }
+}

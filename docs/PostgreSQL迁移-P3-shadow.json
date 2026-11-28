@@ -1,0 +1,97 @@
+{
+  "source": "G:\\runs\\p3_snapshot.db",
+  "limit": 200,
+  "ignored_fields": [
+    "created_at",
+    "updated_at"
+  ],
+  "tables": [
+    {
+      "table": "papers",
+      "sqlite_rows": 3313,
+      "postgres_rows": 3313,
+      "compared": 200,
+      "common_keys": 3313,
+      "missing_in_pg": 0,
+      "extra_in_pg": 0,
+      "field_diffs": 0,
+      "samples": [],
+      "status": "ok"
+    },
+    {
+      "table": "sections",
+      "sqlite_rows": 69128,
+      "postgres_rows": 69128,
+      "compared": 200,
+      "common_keys": 69128,
+      "missing_in_pg": 0,
+      "extra_in_pg": 0,
+      "field_diffs": 0,
+      "samples": [],
+      "status": "ok"
+    },
+    {
+      "table": "paragraphs",
+      "sqlite_rows": 167388,
+      "postgres_rows": 167388,
+      "compared": 200,
+      "common_keys": 167388,
+      "missing_in_pg": 0,
+      "extra_in_pg": 0,
+      "field_diffs": 0,
+      "samples": [],
+      "status": "ok"
+    },
+    {
+      "table": "sentences",
+      "sqlite_rows": 862677,
+      "postgres_rows": 862677,
+      "compared": 200,
+      "common_keys": 862677,
+      "missing_in_pg": 0,
+      "extra_in_pg": 0,
+      "field_diffs": 0,
+      "samples": [],
+      "status": "ok"
+    },
+    {
+      "table": "citations",
+      "sqlite_rows": 182817,
+      "postgres_rows": 182817,
+      "compared": 200,
+      "common_keys": 182817,
+      "missing_in_pg": 0,
+      "extra_in_pg": 0,
+      "field_diffs": 0,
+      "samples": [],
+      "status": "ok"
+    },
+    {
+      "table": "sentence_links",
+      "sqlite_rows": 296951,
+      "postgres_rows": 296951,
+      "compared": 200,
+      "common_keys": 296951,
+      "missing_in_pg": 0,
+      "extra_in_pg": 0,
+      "field_diffs": 0,
+      "samples": [],
+      "status": "ok"
+    },
+    {
+      "table": "paper_links",
+      "sqlite_rows": 164802,
+      "postgres_rows": 164802,
+      "compared": 200,
+      "common_keys": 164802,
+      "missing_in_pg": 0,
+      "extra_in_pg": 0,
+      "field_diffs": 0,
+      "samples": [],
+      "status": "ok"
+    }
+  ],
+  "fts": [],
+  "status": "ok",
+  "generated_at": "2026-11-03T13:45:26.134566+00:00"
+}

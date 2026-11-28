@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-26",
+  "status": "in_progress",
+  "milestones": [
+    {
+      "id": "R1",
+      "title": "Release-gated external renditions",
+      "status": "done",
+      "tasks": [
+        {
+          "id": "R1.1",
+          "title": "Require release approval for PDF",
+          "status": "done"
+        },
+        {
+          "id": "R1.2",
+          "title": "Require release approval for markdown/docx/kb",
+          "status": "done"
+        },
+        {
+          "id": "R1.3",
+          "title": "Docs and tests for release gate",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "DOI automation",
+      "status": "done",
+      "tasks": [
+        {
+          "id": "R2.1",
+          "title": "Zenodo deposit script",
+          "status": "done"
+        },
+        {
+          "id": "R2.2",
+          "title": "Dry-run/reserve/publish gate",
+          "status": "done"
+        },
+        {
+          "id": "R2.3",
+          "title": "Mock API tests",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "DOI in KB/citation",
+      "status": "done",
+      "tasks": [
+        {
+          "id": "R3.1",
+          "title": "Artifact JSON DOI",
+          "status": "done"
+        },
+        {
+          "id": "R3.2",
+          "title": "Citation DOI",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "DOI versioning",
+      "status": "done",
+      "tasks": [
+        {
+          "id": "R4.1",
+          "title": "Concept/version DOI policy",
+          "status": "done"
+        },
+        {
+          "id": "R4.2",
+          "title": "New version flow",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Batch claim evidence coverage",
+      "status": "done",
+      "tasks": [
+        {
+          "id": "R5.1",
+          "title": "Missing-anchor queue",
+          "status": "done"
+        },
+        {
+          "id": "R5.2",
+          "title": "Batch snapshot/audit",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "title": "CI enforcement",
+      "status": "blocked",
+      "tasks": [
+        {
+          "id": "R6.1",
+          "title": "Private required check",
+          "status": "blocked"
+        },
+        {
+          "id": "R6.2",
+          "title": "Merge bot fallback",
+          "status": "done"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "plan_id": "mainline-2026-11-25",
+  "generated_at": "2026-11-25T20:55:00+08:00",
+  "goal": "Run one real claim through evidence audit, sign-off, publication gate, and formal citation output.",
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Evidence anchor controlled repair",
+      "status": "done",
+      "acceptance": "At least one real claim has missing_anchor=0 and evidence audit PASS.",
+      "tasks": [
+        {
+          "id": "M1.1",
+          "title": "Read-only reanchor candidates",
+          "status": "done"
+        },
+        {
+          "id": "M1.2",
+          "title": "Single-evidence controlled reanchor API",
+          "status": "done"
+        },
+        {
+          "id": "M1.3",
+          "title": "Claims UI apply-candidate action",
+          "status": "done"
+        },
+        {
+          "id": "M1.4",
+          "title": "Real claim acceptance",
+          "status": "done"
+        },
+        {
+          "id": "M1.5",
+          "title": "Regression tests",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Sign-off to publication closure",
+      "status": "done",
+      "acceptance": "A sign-off artifact passes the publication gate and emits a citation record.",
+      "tasks": [
+        {
+          "id": "M2.1",
+          "title": "Publication gate checks sign-off evidence audit",
+          "status": "done"
+        },
+        {
+          "id": "M2.2",
+          "title": "Sign-off artifact formal review flow",
+          "status": "done"
+        },
+        {
+          "id": "M2.3",
+          "title": "Claim-level citation record",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Publication deliverables",
+      "status": "done",
+      "acceptance": "Formal PDF/DOI or equivalent citable deliverable exists.",
+      "tasks": [
+        {
+          "id": "M3.1",
+          "title": "PDF/Markdown/DOCX optional renditions",
+          "status": "done"
+        },
+        {
+          "id": "M3.2",
+          "title": "KB bundle artifact.json + artifact.md + citation.txt",
+          "status": "done"
+        },
+        {
+          "id": "M3.3",
+          "title": "Human sign-off before irreversible external release",
+          "status": "done"
+        },
+        {
+          "id": "M3.4",
+          "title": "Zenodo DOI published and verified",
+          "status": "done"
+        }
+      ]
+    }
+  ],
+  "known_data": {
+    "claim_hcc_triple_os": {
+      "scope": "formal",
+      "status": "accepted",
+      "decision": "accept",
+      "artifact_id": "art_887c5237c7df48d8",
+      "publication_gate": "pass",
+      "text": "safe_claim"
+    },
+    "claim_sbrt_ici_watch": {
+      "candidates_found": "1/2",
+      "audit": "blocked_missing_anchor"
+    },
+    "claim_formal_c65daef8": {
+      "note": "synthetic test claim, not a mainline acceptance target"
+    },
+    "claim_hcc_dtace_haic": {
+      "scope": "formal",
+      "status": "accepted",
+      "decision": "accept",
+      "artifact_id": "art_d77a7535c5ad457f",
+      "publication_gate": "pass",
+      "validation": "docs/validation/Second-Claim-DTACE.md",
+      "doi": "10.5281/zenodo.24544884",
+      "concept_doi": "10.5281/zenodo.24544883",
+      "doi_url": "https://doi.org/10.5281/zenodo.24544884",
+      "zenodo_record": "https://zenodo.org/records/24544884"
+    }
+  },
+  "constraints": [
+    "No automatic anchor writeback; a human must select a candidate.",
+    "No new Project/H5 presentation/export work unless it blocks M1-M3.",
+    "CI green is not a substitute for a real claim end-to-end acceptance.",
+    "Do not split one coherent requirement to avoid PRE-002."
+  ],
+  "risks": [
+    "claim_text says improve OS while decision_note/writing_brief say OS is immature and not significant; fix wording before external PDF/DOI."
+  ]
+}

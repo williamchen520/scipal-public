@@ -32,7 +32,7 @@ class RetrievalNodeTests(unittest.TestCase):
             def close(self):
                 pass
 
-        with mock.patch("services.db.pg_pool.pg_connection", return_value=FakePG()):
+        with mock.patch("services.db.pg_pool.corpus_connection", return_value=FakePG()):
             nodes = paragraph_nodes("unused.db", ["sec"])
         self.assertEqual(len(nodes), 1)
         self.assertEqual(nodes[0].text, "body")

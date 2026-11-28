@@ -60,7 +60,8 @@ class AdjudicationRouteTests(unittest.TestCase):
             session["user_id"] = "u"
         with mock.patch("routes.rag_control.get_multi", return_value={"workspace_id": "ws"}), \
              mock.patch("routes.rag_control.authorize", return_value=True), \
-             mock.patch("routes.rag_control.add_adjudication", return_value={"adjudication_id": "a"}):
+             mock.patch("routes.rag_control.add_adjudication", return_value={"adjudication_id": "a"}), \
+             mock.patch("routes.rag_control.complete_assignment", return_value=None):
             response = self.client.post(
                 "/api/rag/multi/m/adjudications",
                 json={"rag_id": "code", "decision": "accept"},

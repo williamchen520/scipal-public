@@ -20,7 +20,11 @@ import json
 import os
 import urllib.error
 import urllib.parse
+import time
 import urllib.request
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -89,6 +93,99 @@ def _http_raw(method: str, path: str, payload: dict[str, Any] | None = None) -> 
         ) from None
 
 
+def _auth_hint() -> str:
+    return (
+        "认证失败：请设置 SCIPAL_INTERNAL_TOKEN（SciPal 内部 token）"
+        "或 SCIPAL_API_TOKEN（用户 token），并确认 token 未过期、scope 允许 import。"
+    )
+
+
+def _encode_multipart(
+    files: list[Path], fields: dict[str, str]
+) -> tuple[bytes, str]:
+    """Build a stdlib multipart body; no requests dependency."""
+    boundary = f"----scipal{uuid.uuid4().hex}"
+    chunks: list[bytes] = []
+    for key, value in fields.items():
+        chunks.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n'
+            f"{value}\r\n".encode("utf-8")
+        )
+    for path in files:
+        data = path.read_bytes()
+        chunks.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="files"; '
+            f'filename="{path.name}"\r\nContent-Type: application/octet-stream\r\n\r\n'.encode(
+                "utf-8"
+            )
+        )
+        chunks.append(data)
+        chunks.append(b"\r\n")
+    chunks.append(f"--{boundary}--\r\n".encode("utf-8"))
+    return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
+
+
+def _upload(path: str, files: list[Path], fields: dict[str, str]) -> str:
+    """Upload file bytes to SciPal; the server owns staging paths."""
+    url = f"{base_url()}{path}"
+    body, content_type = _encode_multipart(files, fields)
+    headers = {"Accept": "application/json", "Content-Type": content_type}
+    token = os.environ.get("SCIPAL_API_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    internal_token = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+    if internal_token:
+        headers["X-SCIPAL-Internal-Token"] = internal_token
+    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    started = time.perf_counter()
+    try:
+        with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_SECONDS) as response:
+            status, raw = response.status, response.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        status, raw = exc.code, exc.read().decode("utf-8", errors="replace")
+    except urllib.error.URLError as exc:
+        raise _not_running_error(str(exc.reason)) from None
+    except (TimeoutError, OSError) as exc:
+        raise ToolError(f"SciPal upload timeout/network error: {url} ({exc})") from None
+    _emit_tool_trace(path, status, started)
+    try:
+        parsed: Any = json.loads(raw) if raw else None
+    except json.JSONDecodeError:
+        parsed = raw
+    if status >= 500:
+        raise ToolError(f"SciPal API returned {status}: {str(parsed)[:500]}")
+    if status >= 400:
+        result = {"ok": False, "status": status, "detail": parsed}
+        if status == 401:
+            result["hint"] = _auth_hint()
+        return json.dumps(result, ensure_ascii=False, indent=2)
+    return json.dumps({"ok": True, "status": status, "data": parsed}, ensure_ascii=False, indent=2)
+
+
+def _emit_tool_trace(path: str, status: int, started: float) -> None:
+    target = os.environ.get("SCIPAL_CODEGRAPH_TRACE", "").strip()
+    if not target:
+        return
+    try:
+        from pathlib import Path
+
+        record = {
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "kind": "tool",
+            "trace_id": uuid.uuid4().hex,
+            "route": path.split("?", 1)[0],
+            "tool": path.split("?", 1)[0].strip("/").replace("/", "."),
+            "status": status,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 3),
+        }
+        file = Path(target).expanduser()
+        file.parent.mkdir(parents=True, exist_ok=True)
+        with file.open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+    except Exception:
+        pass
+
+
 def _call(method: str, path: str, payload: dict[str, Any] | None = None) -> str:
     """转发一次调用，统一包装成 JSON 文本。
 
@@ -97,7 +194,9 @@ def _call(method: str, path: str, payload: dict[str, Any] | None = None) -> str:
     - 5xx      → ToolError（服务端故障，is_error=True）
     - 连不上   → ToolError（明确提示 Flask 未启动）
     """
+    started = time.perf_counter()
     status, body = _http_raw(method, path, payload)
+    _emit_tool_trace(path, status, started)
     try:
         parsed: Any = json.loads(body) if body else None
     except json.JSONDecodeError:
@@ -107,11 +206,10 @@ def _call(method: str, path: str, payload: dict[str, Any] | None = None) -> str:
         raise ToolError(f"SciPal API 返回 {status}：{str(parsed)[:500]}")
 
     if status >= 400:
-        return json.dumps(
-            {"ok": False, "status": status, "detail": parsed},
-            ensure_ascii=False,
-            indent=2,
-        )
+        result = {"ok": False, "status": status, "detail": parsed}
+        if status == 401:
+            result["hint"] = _auth_hint()
+        return json.dumps(result, ensure_ascii=False, indent=2)
 
     return json.dumps(
         {"ok": True, "status": status, "data": parsed},

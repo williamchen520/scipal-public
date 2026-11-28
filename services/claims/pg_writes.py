@@ -29,20 +29,22 @@ def _pg():
 
 
 def create_claim(card: dict, event: dict) -> None:
+    card = dict(card)
+    card.setdefault("scope", "working")
     try:
         with _pg() as pg:
             pg.execute(
                 "INSERT INTO claim_cards "
-                "(claim_id, workspace_id, title, claim_text, claim_type, status, confidence, "
+                "(claim_id, workspace_id, title, claim_text, claim_type, status, scope, confidence, "
                 "qualifiers_json, corpus_json, warrant, backing, rebuttal, strongest_counter, "
                 "writing_brief, decision, created_at, updated_at) "
                 "VALUES (%(claim_id)s, %(workspace_id)s, %(title)s, %(claim_text)s, %(claim_type)s, "
-                "%(status)s, %(confidence)s, %(qualifiers_json)s, %(corpus_json)s, %(warrant)s, "
+                "%(status)s, %(scope)s, %(confidence)s, %(qualifiers_json)s, %(corpus_json)s, %(warrant)s, "
                 "%(backing)s, %(rebuttal)s, %(strongest_counter)s, %(writing_brief)s, "
                 "%(decision)s, %(created_at)s, %(updated_at)s) "
                 "ON CONFLICT (claim_id) DO UPDATE SET "
                 "title=EXCLUDED.title, claim_text=EXCLUDED.claim_text, claim_type=EXCLUDED.claim_type, "
-                "status=EXCLUDED.status, confidence=EXCLUDED.confidence, "
+                "status=EXCLUDED.status, scope=EXCLUDED.scope, confidence=EXCLUDED.confidence, "
                 "qualifiers_json=EXCLUDED.qualifiers_json, corpus_json=EXCLUDED.corpus_json, "
                 "warrant=EXCLUDED.warrant, backing=EXCLUDED.backing, rebuttal=EXCLUDED.rebuttal, "
                 "strongest_counter=EXCLUDED.strongest_counter, writing_brief=EXCLUDED.writing_brief, "
@@ -65,11 +67,13 @@ def add_evidence(evidence: dict, event: dict) -> None:
             pg.execute(
                 "INSERT INTO claim_card_evidence "
                 "(evidence_id, claim_id, paper_id, node_type, node_id, relation, strength, quote, "
-                "rationale, source_type, created_at) "
+                "rationale, source_type, corpus_snapshot_id, created_at) "
                 "VALUES (%(evidence_id)s, %(claim_id)s, %(paper_id)s, %(node_type)s, %(node_id)s, "
-                "%(relation)s, %(strength)s, %(quote)s, %(rationale)s, %(source_type)s, %(created_at)s) "
+                "%(relation)s, %(strength)s, %(quote)s, %(rationale)s, %(source_type)s, "
+                "%(corpus_snapshot_id)s, %(created_at)s) "
                 "ON CONFLICT (evidence_id) DO UPDATE SET "
-                "strength=EXCLUDED.strength, quote=EXCLUDED.quote, rationale=EXCLUDED.rationale",
+                "strength=EXCLUDED.strength, quote=EXCLUDED.quote, rationale=EXCLUDED.rationale, "
+                "corpus_snapshot_id=COALESCE(EXCLUDED.corpus_snapshot_id, claim_card_evidence.corpus_snapshot_id)",
                 evidence,
             )
             pg.execute(

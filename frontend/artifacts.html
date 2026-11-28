@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SciPal · Artifact Center</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#131c31; --line:#1e3a5f; --text:#e2e8f0; --muted:#94a3b8; --gold:#f5c542; --blue:#38bdf8; --red:#f87171; --green:#4ade80; --orange:#fb923c; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Microsoft YaHei",sans-serif; }
+    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
+    h1 { margin:0; font-size:18px; color:var(--gold); }
+    a { color:var(--blue); text-decoration:none; }
+    main { max-width:1320px; margin:0 auto; padding:20px 18px 60px; }
+    .grid { display:grid; grid-template-columns:380px 1fr; gap:18px; align-items:start; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .stack { display:flex; flex-direction:column; gap:8px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    button { padding:8px 13px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
+    button.secondary { background:#1e3a5f; color:var(--text); }
+    button.small { padding:5px 9px; font-size:12px; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    input, select, textarea { padding:7px 9px; border-radius:7px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); font:inherit; }
+    input[type=password] { width:200px; }
+    textarea { width:100%; min-height:48px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
+    .pill.draft { background:#713f12; color:#fde68a; }
+    .pill.accepted, .pill.formal { background:#14532d; color:#86efac; }
+    .pill.deprecated { background:#7f1d1d; color:#fecaca; }
+    .pill.working { background:#78350f; color:#fde68a; }
+    .pill.private { background:#1e3a5f; color:#bae6fd; }
+    .pill.classified { background:#312e81; color:#c7d2fe; }
+    .pill.ephemeral { background:#334155; color:#cbd5e1; }
+    .item { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
+    .item:hover, .item.active { border-color:var(--gold); }
+    .item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+    .kv { display:grid; grid-template-columns:150px 1fr; gap:4px 10px; font-size:13px; }
+    .kv div:nth-child(odd) { color:var(--muted); }
+    .checks { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; font-size:13px; margin:8px 0; }
+    .ok { color:var(--green); } .bad { color:var(--red); }
+    .status { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; font-size:13px; }
+    .status.ok { border-color:var(--green); } .status.bad { border-color:var(--red); }
+    pre { white-space:pre-wrap; word-break:break-word; background:#0b1020; border:1px solid var(--line); padding:10px; border-radius:8px; font-size:12px; max-height:360px; overflow:auto; }
+    .hidden { display:none !important; }
+    @media (max-width:1000px) { .grid, .checks { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="row"><h1>SciPal · Artifact Center</h1><span class="pill" id="count-pill">加载中</span></div>
+  <div class="row"><input id="human-token" type="password" placeholder="Human action token" autocomplete="off"><a href="/">首页</a><a href="/claims.html">Claims</a><a href="/proposals.html">Proposals</a><a href="/arbitration.html">H5 仲裁</a></div>
+</header>
+<main>
+  <div class="grid">
+    <section class="panel">
+      <div class="row" style="justify-content:space-between"><h2>Artifacts</h2><button class="secondary small" onclick="loadArtifacts()">刷新</button></div>
+      <div class="row" style="margin:8px 0">
+        <select id="state-filter"><option value="all">全部 state</option><option>draft</option><option>accepted</option><option>deprecated</option></select>
+        <select id="scope-filter"><option value="all">全部 scope</option><option>working</option><option>formal</option></select>
+        <select id="class-filter"><option value="all">全部 class</option><option>claim</option><option>claim_signoff</option><option>assessment</option><option>code</option><option>dataset</option><option>other</option></select>
+      </div>
+      <details style="margin:8px 0">
+        <summary class="muted" style="cursor:pointer">新建 artifact</summary>
+        <div class="stack" style="margin-top:8px">
+          <div class="row">
+            <select id="new-class"><option>other</option><option>claim</option><option>claim_signoff</option><option>assessment</option><option>code</option><option>dataset</option></select>
+            <select id="new-mode"><option>classified</option><option>private</option><option>ephemeral</option></select>
+            <select id="new-scope"><option>working</option><option>formal</option></select>
+          </div>
+          <input id="new-claims" placeholder="source claim ids, comma separated">
+          <textarea id="new-content" placeholder="artifact content (JSON / text)" style="min-height:100px"></textarea>
+          <button class="secondary" onclick="createArtifact()">创建 artifact</button>
+        </div>
+      </details>
+      <div class="stack" id="artifacts"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="panel">
+      <div id="empty" class="muted">选择一个 artifact。</div>
+      <div id="detail" class="hidden">
+        <div class="row" style="justify-content:space-between">
+          <h2 id="artifact-id"></h2>
+          <div class="row"><span class="pill" id="scope-pill"></span><span class="pill" id="state-pill"></span><span class="pill" id="mode-pill"></span></div>
+        </div>
+        <div class="kv" style="margin-top:10px">
+          <div>class</div><div id="artifact-class"></div>
+          <div>owner</div><div id="owner"></div>
+          <div>content_hash</div><div id="hash"></div>
+          <div>storage_ref</div><div id="storage-ref"></div>
+          <div>source claims</div><div id="source-claims"></div>
+          <div>created / updated</div><div id="timestamps"></div>
+        </div>
+
+        <h3>Publication gate</h3>
+        <div class="checks" id="checks"></div>
+        <div class="status" id="publication-status">未检查</div>
+        <pre id="citation" class="hidden"></pre>
+
+        <h3>Deliverables</h3>
+        <div class="row">
+          <button class="secondary" onclick="downloadRendition('pdf')">PDF</button>
+          <button class="secondary" onclick="downloadRendition('markdown')">Markdown</button>
+          <button class="secondary" onclick="downloadRendition('docx')">DOCX</button>
+          <button class="secondary" onclick="downloadRendition('kb')">KB bundle</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <select id="release-target"><option>external</option><option>pdf</option><option>kb</option><option>docx</option></select>
+          <input id="release-note" placeholder="release note (required)">
+          <button onclick="approveRelease()">记录 release approval</button>
+        </div>
+        <div class="status" id="release-status">release 未检查</div>
+
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">版本历史</h3><div class="row"><button class="secondary small" onclick="exportArtifactMetadata()">导出元数据 JSON</button><input id="metadata-file" type="file" accept=".json,application/json" style="width:auto"><button class="secondary small" onclick="validateArtifactMetadata()">校验元数据</button></div></div>
+        <div class="status hidden" id="metadata-check"></div>
+        <div class="status hidden" id="bundle-preview"></div>
+        <div class="row"><button class="secondary" onclick="snapshotCurrent()">快照当前 payload</button><button class="secondary" onclick="exportRevisionHistory()">导出修订历史</button><button class="secondary" onclick="exportBundle()">导出 bundle</button><input id="bundle-file" type="file" accept=".json,application/json" style="width:auto"><button class="secondary" onclick="previewBundle()">预览 bundle</button><button class="secondary hidden" id="bundle-confirm" onclick="importBundle()">确认导入 bundle</button></div>
+        <div class="row" style="margin-top:8px">
+          <select id="rev-a"></select>
+          <select id="rev-b"></select>
+          <button class="secondary" onclick="compareRevisions()">对比 revision</button>
+        </div>
+        <pre id="rev-diff" class="hidden"></pre>
+        <div class="list" id="revisions" style="margin-top:8px"><p class="muted">加载中…</p></div>
+
+        <h3>来源链</h3>
+        <div class="status" id="source-chain">未检查</div>
+
+        <h3>历史时间线</h3>
+        <div class="list" id="history-timeline"><p class="muted">加载中…</p></div>
+
+        <h3>Payload</h3>
+        <div class="row"><button class="secondary" onclick="previewPayload()">预览</button><a id="download-link" class="muted" href="#" download>下载</a></div>
+        <pre id="payload-preview" class="hidden"></pre>
+
+        <h3>Human actions</h3>
+        <div class="row">
+          <button class="secondary" onclick="setFormal()">设为 formal</button>
+          <button class="secondary" onclick="loadPublication()">刷新 gate</button>
+          <button onclick="promoteArtifact()">promote accepted</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <select id="storage-mode"><option>classified</option><option>private</option></select>
+          <input id="promote-claims" placeholder="source claim ids, comma separated">
+        </div>
+        <div class="status" id="action-status" style="margin-top:8px">未执行动作</div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let all = [];
+let current = null;
+let currentPayload = null;
+let pendingBundle = null;
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function token() {
+  return ($("human-token").value || sessionStorage.getItem("scipal-human-token") || "").trim();
+}
+$("human-token").addEventListener("change", () => sessionStorage.setItem("scipal-human-token", token()));
+
+async function api(path, options = {}) {
+  const headers = Object.assign({}, options.headers || {});
+  if (options.body) headers["Content-Type"] = "application/json";
+  if (options.method && options.method !== "GET") headers["X-SCIPAL-Human-Action"] = token();
+  const res = await fetch(path, Object.assign({}, options, {headers}));
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+
+function pill(value) { return `<span class="pill ${esc(value)}">${esc(value)}</span>`; }
+
+function render() {
+  const state = $("state-filter").value;
+  const scope = $("scope-filter").value;
+  const cls = $("class-filter").value;
+  const rows = all.filter((a) =>
+    (state === "all" || a.state === state) &&
+    (scope === "all" || a.scope === scope) &&
+    (cls === "all" || a.artifact_class === cls)
+  );
+  $("artifacts").innerHTML = rows.length ? rows.map((a) => `
+    <div class="item" onclick="loadArtifact('${esc(a.artifact_id)}')">
+      <div><strong>${esc(a.artifact_class)}</strong> <span class="muted">${esc(a.artifact_id)}</span></div>
+      <div class="meta">${pill(a.scope)} ${pill(a.state)} ${pill(a.storage_mode)}</div>
+    </div>`).join("") : '<p class="muted">没有匹配的 artifact。</p>';
+  $("count-pill").textContent = `${rows.length}/${all.length}`;
+}
+
+async function createArtifact() {
+  const content = $("new-content").value;
+  if (!content.trim()) { showActionError(new Error("content is required")); return; }
+  try {
+    const body = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        artifact_class: $("new-class").value,
+        storage_mode: $("new-mode").value,
+        scope: $("new-scope").value,
+        source_claim_ids: $("new-claims").value.split(",").map((x) => x.trim()).filter(Boolean),
+        content,
+        media_type: "application/json",
+        owner_id: "human",
+      }),
+    });
+    $("new-content").value = "";
+    $("action-status").textContent = `created ${body.artifact.artifact_id}`;
+    $("action-status").className = "status ok";
+    await loadArtifacts();
+    await loadArtifact(body.artifact.artifact_id);
+  } catch (e) { showActionError(e); }
+}
+
+async function loadArtifacts() {
+  try {
+    const data = await api("/api/artifacts?limit=200");
+    all = data.artifacts || [];
+    render();
+  } catch (e) { $("artifacts").innerHTML = `<p class="status bad">${esc(e.message)}</p>`; }
+}
+
+async function loadArtifact(id) {
+  try {
+    const data = await api("/api/artifacts/" + encodeURIComponent(id));
+    current = data.artifact;
+    $("empty").classList.add("hidden");
+    $("detail").classList.remove("hidden");
+    $("artifact-id").textContent = current.artifact_id;
+    $("scope-pill").textContent = current.scope;
+    $("scope-pill").className = `pill ${current.scope}`;
+    $("state-pill").textContent = current.state;
+    $("state-pill").className = `pill ${current.state}`;
+    $("mode-pill").textContent = current.storage_mode;
+    $("mode-pill").className = `pill ${current.storage_mode}`;
+    $("artifact-class").textContent = current.artifact_class;
+    $("owner").textContent = current.owner_id || "";
+    $("hash").textContent = current.content_hash || "";
+    $("storage-ref").textContent = current.storage_ref || "";
+    $("source-claims").textContent = (current.source_claim_ids || []).join(", ") || "—";
+    $("timestamps").textContent = `${current.created_at || ""} / ${current.updated_at || ""}`;
+    $("promote-claims").value = (current.source_claim_ids || []).join(",");
+    $("download-link").href = `/api/artifacts/${encodeURIComponent(id)}/payload`;
+    $("download-link").classList.toggle("hidden", !String(current.storage_ref || "").startsWith("artifact://"));
+    $("payload-preview").classList.add("hidden");
+    $("citation").classList.add("hidden");
+    currentPayload = null;
+    await loadSourceChain();
+    await loadRevisions();
+    await loadHistoryTimeline();
+    await loadPublication();
+  } catch (e) {
+    $("detail").classList.add("hidden");
+    $("empty").classList.remove("hidden");
+    $("empty").textContent = e.message;
+  }
+}
+
+async function loadPublication() {
+  if (!current) return;
+  const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/export`);
+  const body = await res.json().catch(() => ({}));
+  const pub = body.publication || body;
+  const checks = pub.checks || {};
+  const labels = {
+    scope_formal: "scope=formal",
+    state_accepted: "state=accepted",
+    not_ephemeral: "not ephemeral",
+    content_hash: "content hash",
+    payload_hash_valid: "payload hash",
+    sources_nonempty: "source claims",
+    sources_exist: "sources exist",
+    sources_formal: "sources formal",
+    sources_accepted: "sources accepted",
+    sources_frozen: "sources frozen",
+    revision_payloads_valid: "revision payloads valid",
+    current_matches_latest_revision: "current = latest revision",
+    claim_signoff_evidence_audit: "sign-off evidence audit",
+  };
+  $("checks").innerHTML = Object.entries(labels).map(([key, label]) => {
+    const ok = !!checks[key];
+    return `<div class="${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"} ${esc(label)}</div>`;
+  }).join("");
+  $("publication-status").textContent = `${pub.ok ? "PUBLICATION PASS" : "PUBLICATION BLOCKED"} · revisions=${pub.revision_count ?? 0}`;
+  $("publication-status").className = `status ${pub.ok ? "ok" : "bad"}`;
+  if (pub.citation) {
+    $("citation").textContent = pub.citation;
+    $("citation").classList.remove("hidden");
+  }
+}
+
+function b64encode(text) {
+  return btoa(unescape(encodeURIComponent(text)));
+}
+
+function b64decode(encoded) {
+  return decodeURIComponent(escape(atob(encoded)));
+}
+
+async function exportBundle() {
+  if (!current) return;
+  try {
+    const revs = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`);
+    const revisionRows = (revs.revisions || []).slice().sort((a, b) => a.revision - b.revision);
+    const currentRes = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`);
+    if (!currentRes.ok) throw new Error("current payload unavailable");
+    const revisionPayloads = await Promise.all(revisionRows.map(async (rev) => {
+      const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${rev.revision}/payload`);
+      if (!res.ok) throw new Error(`revision r${rev.revision} payload unavailable`);
+      return {revision: rev.revision, note: rev.note || "", media_type: rev.media_type, content_base64: b64encode(await res.text())};
+    }));
+    const bundle = {
+      schema_version: 1,
+      generated_at: new Date().toISOString(),
+      artifact: {
+        artifact_class: current.artifact_class,
+        media_type: current.media_type,
+        storage_mode: current.storage_mode,
+        source_claim_ids: current.source_claim_ids || [],
+      },
+      current: {content_base64: b64encode(await currentRes.text()), media_type: current.media_type},
+      revisions: revisionPayloads,
+    };
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], {type: "application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${current.artifact_id}-bundle.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { showActionError(e); }
+}
+
+async function previewBundle() {
+  const input = $("bundle-file");
+  if (!input.files || !input.files.length) return showActionError(new Error("选择 bundle JSON"));
+  try {
+    const data = JSON.parse(await input.files[0].text());
+    pendingBundle = data;
+    const meta = data.artifact || {};
+    const revisions = data.revisions || [];
+    const el = $("bundle-preview");
+    el.classList.remove("hidden");
+    el.className = "status";
+    el.innerHTML = `将创建 working artifact<br>class: <strong>${esc(meta.artifact_class || "other")}</strong><br>` +
+      `revisions: ${revisions.length}<br>` +
+      `current payload: ${data.current ? "yes" : "no"}`;
+    $("bundle-confirm").classList.remove("hidden");
+  } catch (e) { showActionError(e); }
+}
+
+async function importBundle() {
+  const input = $("bundle-file");
+  if (!input.files || !input.files.length) return showActionError(new Error("选择 bundle JSON"));
+  try {
+    const data = pendingBundle || JSON.parse(await input.files[0].text());
+    pendingBundle = null;
+    $("bundle-preview").classList.add("hidden");
+    $("bundle-confirm").classList.add("hidden");
+    const meta = data.artifact || {};
+    const revisions = (data.revisions || []).slice().sort((a, b) => a.revision - b.revision);
+    const first = revisions.length ? b64decode(revisions[0].content_base64) : b64decode(data.current.content_base64);
+    const created = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        content: first,
+        artifact_class: meta.artifact_class || "other",
+        storage_mode: meta.storage_mode || "classified",
+        scope: "working",
+        media_type: meta.media_type || "application/json",
+        source_claim_ids: meta.source_claim_ids || [],
+        owner_id: "human",
+      }),
+    });
+    const artifactId = created.artifact.artifact_id;
+    for (const rev of revisions.slice(1)) {
+      await api(`/api/artifacts/${encodeURIComponent(artifactId)}/revisions`, {
+        method: "POST",
+        body: JSON.stringify({content: b64decode(rev.content_base64), media_type: rev.media_type || meta.media_type || "application/json", actor: "human", note: rev.note || `imported r${rev.revision}`}),
+      });
+    }
+    const currentText = data.current ? b64decode(data.current.content_base64) : first;
+    if (currentText !== first) {
+      const last = revisions.length ? revisions[revisions.length - 1] : null;
+      if (!last || currentText !== b64decode(last.content_base64)) {
+        await api(`/api/artifacts/${encodeURIComponent(artifactId)}/revisions`, {
+          method: "POST",
+          body: JSON.stringify({content: currentText, media_type: meta.media_type || "application/json", actor: "human", note: "imported current payload"}),
+        });
+      }
+    }
+    $("action-status").textContent = `bundle imported -> ${artifactId}`;
+    $("action-status").className = "status ok";
+    await loadArtifacts();
+    await loadArtifact(artifactId);
+  } catch (e) { showActionError(e); }
+}
+
+async function cloneArtifact() {
+  if (!current) return;
+  try {
+    const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`, {credentials: "same-origin"});
+    if (!res.ok) throw new Error(`payload ${res.status}`);
+    const text = await res.text();
+    const body = await api("/api/artifacts", {
+      method: "POST",
+      body: JSON.stringify({
+        content: text,
+        artifact_class: current.artifact_class,
+        storage_mode: current.storage_mode,
+        scope: "working",
+        media_type: current.media_type || "application/json",
+        source_claim_ids: current.source_claim_ids || [],
+        owner_id: "human",
+      }),
+    });
+    await loadArtifacts();
+    await loadArtifact(body.artifact.artifact_id);
+  } catch (e) { showActionError(e); }
+}
+
+async function exportArtifactMetadata() {
+  if (!current) return;
+  try {
+    const data = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/projection`);
+    const payload = {
+      schema_version: 1,
+      generated_at: new Date().toISOString(),
+      artifact: data.artifact,
+      revisions: data.revisions || [],
+      events: data.events || [],
+      publication: data.publication || {ok: false},
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${current.artifact_id}-metadata.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { showActionError(e); }
+}
+
+async function validateArtifactMetadata() {
+  if (!current) return;
+  const input = $("metadata-file");
+  if (!input.files || !input.files.length) return showActionError(new Error("选择元数据 JSON"));
+  try {
+    const data = JSON.parse(await input.files[0].text());
+    const manifest = data.artifact || data.manifest || {};
+    const revisions = data.revisions || [];
+    const local = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}`);
+    const localRevisions = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`);
+    const issues = [];
+    if ((manifest.artifact_id || "") !== current.artifact_id) issues.push("artifact_id 不一致");
+    if ((manifest.content_hash || "") !== (local.artifact.content_hash || "")) issues.push("manifest content_hash 不一致");
+    if (revisions.length !== (localRevisions.revisions || []).length) issues.push("revision 数量不一致");
+    const localHashes = new Set((localRevisions.revisions || []).map((r) => r.content_hash));
+    for (const r of revisions) {
+      if (!localHashes.has(r.content_hash)) issues.push(`revision r${r.revision} hash 不在本地`);
+    }
+    const el = $("metadata-check");
+    el.classList.remove("hidden");
+    el.className = `status ${issues.length ? "bad" : "ok"}`;
+    el.innerHTML = issues.length
+      ? `校验失败：<br>${issues.map(esc).join("<br>")}`
+      : `校验通过：${revisions.length} revisions，manifest 一致`;
+  } catch (e) { showActionError(e); }
+}
+
+async function exportRevisionHistory() {
+  if (!current) return;
+  try {
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`);
+    const rows = body.revisions || [];
+    const lines = [
+      `# Artifact revisions: ${current.artifact_id}`,
+      "",
+      `artifact_class: ${current.artifact_class}`,
+      `scope: ${current.scope}`,
+      `state: ${current.state}`,
+      `current_hash: ${current.content_hash}`,
+      `generated_at: ${new Date().toISOString()}`,
+      "",
+      "| rev | hash | size | media_type | created_by | created_at | note |",
+      "| --- | --- | --- | --- | --- | --- | --- |",
+      ...rows.map((r) => `| r${r.revision} | ${r.content_hash} | ${r.size_bytes} | ${r.media_type} | ${r.created_by} | ${r.created_at} | ${(r.note || "").replace(/\|/g, "\\|")} |`),
+      "",
+    ];
+    const blob = new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${current.artifact_id}-revisions.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { showActionError(e); }
+}
+
+async function loadRevisions() {
+  try {
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`);
+    const rows = body.revisions || [];
+    $("rev-a").innerHTML = rows.map((r) => `<option value="${r.revision}">r${r.revision}</option>`).join("");
+    $("rev-b").innerHTML = rows.map((r) => `<option value="${r.revision}" ${r === rows[rows.length - 1] ? "selected" : ""}>r${r.revision}</option>`).join("");
+    $("revisions").innerHTML = rows.length ? rows.map((r) => `
+      <div class="item">
+        <strong>r${r.revision}</strong> <span class="muted">${esc(r.media_type)} · ${r.size_bytes} bytes</span>
+        <div class="meta">${esc(r.content_hash)} · ${esc(r.created_by)} · ${esc(r.created_at)}</div>
+        ${r.note ? `<div class="meta">note: ${esc(r.note)}</div>` : ""}
+        <a href="/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${r.revision}/payload">下载 r${r.revision}</a>
+        <button class="secondary small" onclick="restoreRevision(${r.revision})">恢复为当前</button>
+      </div>`).join("") : '<p class="muted">还没有 revision 快照。</p>';
+  } catch (e) {
+    $("revisions").innerHTML = `<p class="status bad">${esc(e.message)}</p>`;
+  }
+}
+
+async function restoreRevision(revision) {
+  if (!current) return;
+  if (!confirm(`恢复 r${revision} 为当前 payload？这会更新 manifest content_hash。`)) return;
+  try {
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${revision}/restore`, {
+      method: "POST", body: JSON.stringify({actor: "human"})
+    });
+    $("action-status").textContent = `restored r${body.restored_revision}`;
+    $("action-status").className = "status ok";
+    await loadArtifact(current.artifact_id);
+  } catch (e) { showActionError(e); }
+}
+
+async function compareRevisions() {
+  if (!current) return;
+  const a = $("rev-a").value;
+  const b = $("rev-b").value;
+  if (!a || !b) return showActionError(new Error("需要两个 revision"));
+  try {
+    const [ra, rb] = await Promise.all([
+      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${a}/payload`),
+      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${b}/payload`),
+    ]);
+    if (!ra.ok || !rb.ok) throw new Error("revision payload 读取失败");
+    const ta = await ra.text();
+    const tb = await rb.text();
+    const linesA = ta.split("\n");
+    const linesB = tb.split("\n");
+    const out = [`--- r${a}`, `+++ r${b}`, `lines: ${linesA.length} -> ${linesB.length}`, ""];
+    const n = Math.max(linesA.length, linesB.length);
+    for (let i = 0; i < n; i++) {
+      const left = linesA[i] ?? "";
+      const right = linesB[i] ?? "";
+      if (left === right) continue;
+      if (left) out.push(`- ${left}`);
+      if (right) out.push(`+ ${right}`);
+    }
+    $("rev-diff").textContent = out.join("\n").slice(0, 20000);
+    $("rev-diff").classList.remove("hidden");
+  } catch (e) { showActionError(e); }
+}
+
+async function snapshotCurrent() {
+  if (!current) return;
+  try {
+    const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`);
+    if (!res.ok) throw new Error("artifact 没有可快照的 payload");
+    const text = await res.text();
+    const note = prompt("revision 变更说明（可留空）") || "";
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`, {
+      method: "POST",
+      body: JSON.stringify({content: text, media_type: "application/json", actor: "human", note}),
+    });
+    $("action-status").textContent = `revision r${body.revision.revision} created`;
+    $("action-status").className = "status ok";
+    await loadRevisions();
+    await loadHistoryTimeline();
+  } catch (e) { showActionError(e); }
+}
+
+async function loadSourceChain() {
+  const claims = current?.source_claim_ids || [];
+  const evidence = current?.source_evidence_ids || [];
+  let reviewId = null;
+  if (String(current?.storage_ref || "").startsWith("artifact://")) {
+    try {
+      const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`);
+      if (res.ok) {
+        const text = await res.text();
+        try { currentPayload = JSON.parse(text); } catch { currentPayload = null; }
+        if (currentPayload && currentPayload.source === "review") reviewId = currentPayload.review_id || null;
+      }
+    } catch { /* payload preview is optional */ }
+  }
+  const bits = [];
+  if (reviewId) bits.push(`review: <a href="/reviews.html?review=${encodeURIComponent(reviewId)}">${esc(reviewId)}</a>`);
+  if (claims.length) bits.push(`claims: ${claims.map((id) => `<a href="/claims.html">${esc(id)}</a>`).join(" · ")}`);
+  if (evidence.length) bits.push(`evidence: ${evidence.map(esc).join(" · ")}`);
+  $("source-chain").innerHTML = bits.length ? bits.join("<br>") : "无显式来源链";
+  $("source-chain").className = "status";
+}
+
+async function loadHistoryTimeline() {
+  try {
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/events`);
+    const events = body.events || [];
+    $("history-timeline").innerHTML = events.length ? events.map((event) => `
+      <div class="item">
+        <strong>${esc(event.action)}</strong> <span class="muted">${esc(event.actor)}</span>
+        <div class="meta">${esc(event.created_at)}${event.note ? " · " + esc(event.note) : ""}</div>
+      </div>`).join("") : '<p class="muted">还没有 manifest 事件。</p>';
+  } catch (e) {
+    $("history-timeline").innerHTML = `<p class="status bad">${esc(e.message)}</p>`;
+  }
+}
+
+async function previewPayload() {
+  if (!current) return;
+  try {
+    const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`);
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || res.statusText);
+    }
+    const type = res.headers.get("content-type") || "";
+    const text = await res.text();
+    $("payload-preview").textContent = type.includes("json") || type.startsWith("text/")
+      ? text.slice(0, 20000)
+      : `binary payload; use download link (${text.length} chars as text)`;
+    $("payload-preview").classList.remove("hidden");
+  } catch (e) {
+    $("payload-preview").textContent = e.message;
+    $("payload-preview").classList.remove("hidden");
+  }
+}
+
+async function setFormal() {
+  if (!current) return;
+  try {
+    await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/scope`, {
+      method: "POST", body: JSON.stringify({scope: "formal", actor: "human"})
+    });
+    $("action-status").textContent = "scope -> formal";
+    $("action-status").className = "status ok";
+    await loadArtifact(current.artifact_id); await loadArtifacts();
+  } catch (e) { showActionError(e); }
+}
+
+async function promoteArtifact() {
+  if (!current) return;
+  const claims = $("promote-claims").value.split(",").map((x) => x.trim()).filter(Boolean);
+  try {
+    await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/promote`, {
+      method: "POST",
+      body: JSON.stringify({storage_mode: $("storage-mode").value, source_claim_ids: claims, actor: "human"})
+    });
+    $("action-status").textContent = "promoted accepted";
+    $("action-status").className = "status ok";
+    await loadArtifact(current.artifact_id); await loadArtifacts();
+  } catch (e) { showActionError(e); }
+}
+
+function showActionError(e) {
+  $("action-status").textContent = e.message;
+  $("action-status").className = "status bad";
+}
+
+["state-filter", "scope-filter", "class-filter"].forEach((id) => $(id).addEventListener("change", render));
+const initialArtifact = new URLSearchParams(location.search).get("artifact");
+loadArtifacts().then(() => { if (initialArtifact) loadArtifact(initialArtifact); });
+
+</script>
+</body>
+</html>

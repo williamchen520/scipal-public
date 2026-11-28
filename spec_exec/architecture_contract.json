@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/spec_compile.py",
     "source": "contract/spec.json",
-    "source_sha256": "344c726803ffaab5b6fbf592082d97355e7b1acf7a5116452f440a9bbbac60d3"
+    "source_sha256": "5e189b5cd05d53d69c17836007129fdb97a5d0f1584ca86a49536e1d7d4aa029"
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 304,
+  "endpoint_count": 353,
   "endpoints": [
     {
       "methods": [
@@ -2052,6 +2052,13 @@
     },
     {
       "methods": [
+        "PATCH"
+      ],
+      "rule": "/api/imports/<import_id>/items/<item_id>/metadata",
+      "status": "implemented"
+    },
+    {
+      "methods": [
         "POST"
       ],
       "rule": "/api/imports/<import_id>/retry",
@@ -2153,6 +2160,344 @@
         "GET"
       ],
       "rule": "/api/papers/<paper_id>/citations",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/agent-tasks",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/agent-tasks/<task_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/agent-tasks/<task_id>/cancel",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/agent-tasks/<task_id>/decision",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/hypotheses",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/hypotheses",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/hypotheses/<hypothesis_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/hypotheses/<hypothesis_id>/actions",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/hypotheses/<hypothesis_id>/candidates",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/hypotheses/<hypothesis_id>/coverage",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/hypotheses/<hypothesis_id>/evidence",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/payload",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/promote",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/claims/<claim_id>/scope",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/claims/<claim_id>/formal-gate",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/scope",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/export",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/arbitration/tickets",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/arbitration/tickets/<claim_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/arbitration/tickets/<claim_id>/action",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/artifacts",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/projects/<project_id>/links",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/projects/<project_id>/links",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "DELETE"
+      ],
+      "rule": "/api/projects/<project_id>/links/<kind>/<target_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/events",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/revisions",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/revisions",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/projects/<project_id>/export.xlsx",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/projects/<project_id>/audit",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "DELETE"
+      ],
+      "rule": "/api/projects/<project_id>/members/<user_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/webhooks/h5-digest",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/claims/<claim_id>/evidence-audit",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/pdf",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/markdown",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/docx",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/kb",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/release",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "rule": "/api/claims/<claim_id>/disposition",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/claim-proposals/drafts",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/claim-proposals/drafts/<draft_id>/submit",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/claim-proposals/batch-review",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/claim-proposals",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/artifacts/<artifact_id>/projection",
       "status": "implemented"
     }
   ]

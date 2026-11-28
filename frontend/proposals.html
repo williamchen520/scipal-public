@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SciPal · Proposal Review</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#131c31; --line:#1e3a5f; --text:#e2e8f0; --muted:#94a3b8; --gold:#f5c542; --blue:#38bdf8; --red:#f87171; --green:#4ade80; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Microsoft YaHei",sans-serif; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
+    h1 { margin:0; font-size:18px; color:var(--gold); }
+    main { max-width:1100px; margin:0 auto; padding:20px 18px 60px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    button { padding:8px 13px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
+    button.secondary { background:#1e3a5f; color:var(--text); }
+    button:disabled { opacity:.5; cursor:wait; }
+    a { color:var(--blue); text-decoration:none; }
+    input[type=password], select, textarea { padding:7px 9px; border-radius:7px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); font:inherit; }
+    input[type=password] { width:190px; }
+    textarea { width:100%; min-height:52px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .proposal { border:1px solid var(--line); border-radius:10px; background:#0f1a2e; padding:12px; margin:10px 0; }
+    .proposal h3 { margin:0 0 4px; font-size:15px; }
+    .proposal .text { margin:8px 0; line-height:1.55; white-space:pre-wrap; }
+    .status { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; font-size:13px; margin-top:10px; }
+    .status.ok { border-color:var(--green); }
+    .status.bad { border-color:var(--red); }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="row"><h1>SciPal · Proposal Review</h1><span class="pill">pending_review</span></div>
+  <div class="row"><input id="human-action" type="password" placeholder="Human action token" autocomplete="off"><a href="/claims.html">Claims</a><a href="/artifacts.html">Artifacts</a><a href="/">首页</a></div>
+</header>
+<main>
+  <section class="panel">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 style="margin:0 0 4px">待仲裁提案</h2><div class="muted">批量通过/驳回；每条独立意见，独立事务。</div></div>
+      <button class="secondary" onclick="loadProposals()">刷新</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <select id="batch-action"><option value="approve">批量通过</option><option value="reject">批量驳回</option></select>
+      <button id="submit-batch" onclick="submitBatch()">提交选中</button>
+      <span class="muted" id="selected-count">0 selected</span>
+    </div>
+    <div id="results" class="status hidden"></div>
+    <div id="proposals"><p class="muted">加载中…</p></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let proposals = [];
+function token() { return ($("human-action").value || sessionStorage.getItem("scipal-human-token") || "").trim(); }
+$("human-action").addEventListener("change", () => sessionStorage.setItem("scipal-human-token", token()));
+function esc(value) { return String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+async function api(path, options = {}) {
+  const headers = options.body ? {"Content-Type": "application/json"} : {};
+  if (options.method && options.method !== "GET") headers["X-SCIPAL-Human-Action"] = token();
+  const res = await fetch(path, {credentials:"same-origin", headers, ...options});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function updateCount() {
+  const n = document.querySelectorAll(".proposal input[type=checkbox]:checked").length;
+  $("selected-count").textContent = `${n} selected`;
+}
+
+async function loadProposals() {
+  try {
+    const data = await api("/api/claim-proposals?state=pending_review");
+    proposals = data.proposals || [];
+    $("proposals").innerHTML = proposals.length ? proposals.map((p) => `
+      <div class="proposal">
+        <div class="row" style="justify-content:space-between">
+          <label><input type="checkbox" data-id="${esc(p.proposal_id)}" onchange="updateCount()"> <strong>${esc(p.title)}</strong></label>
+          <span class="pill">v${esc(p.version_no)} · ${esc(p.claim_id)}</span>
+        </div>
+        <div class="text">${esc(p.claim_text)}</div>
+        <textarea data-reason="${esc(p.proposal_id)}" placeholder="本条意见（驳回必填）"></textarea>
+      </div>`).join("") : '<p class="muted">没有 pending_review 提案。</p>';
+    updateCount();
+  } catch (e) {
+    $("proposals").textContent = e.message;
+  }
+}
+
+async function submitBatch() {
+  const action = $("batch-action").value;
+  const selected = [...document.querySelectorAll(".proposal input[type=checkbox]:checked")].map((el) => el.dataset.id);
+  if (!selected.length) { $("results").textContent = "至少选择一条提案"; $("results").className = "status bad"; $("results").classList.remove("hidden"); return; }
+  const items = selected.map((id) => {
+    const p = proposals.find((x) => x.proposal_id === id);
+    const reason = (document.querySelector(`[data-reason="${id}"]`)?.value || "").trim();
+    if (action === "reject" && !reason) throw new Error(`${id}: 驳回必须填写意见`);
+    return {proposal_id: id, expected_state: "pending_review", expected_state_version: p.state_version, reason};
+  });
+  $("submit-batch").disabled = true;
+  try {
+    const result = await api("/api/claim-proposals/batch-review", {
+      method:"POST",
+      body: JSON.stringify({batch_op_id: crypto.randomUUID(), action, items}),
+    });
+    $("results").className = "status " + (result.summary.failed ? "bad" : "ok");
+    $("results").textContent = JSON.stringify(result, null, 2);
+    $("results").classList.remove("hidden");
+    await loadProposals();
+  } catch (e) {
+    $("results").className = "status bad"; $("results").textContent = e.message; $("results").classList.remove("hidden");
+  } finally {
+    $("submit-batch").disabled = false;
+  }
+}
+loadProposals();
+</script>
+</body>
+</html>

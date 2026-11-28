@@ -1,0 +1,148 @@
+"""S9 Phase 1: durable agent task API. No worker."""
+from __future__ import annotations
+
+import json
+import os
+import uuid
+from typing import Any
+
+from flask import Blueprint, jsonify, request
+
+from services.db.pg_pool import core_connection
+from services.scheduler.task_trace import trace_event
+
+MODES = {"research", "engineering"}
+TYPES = {"literature_review", "paper_analysis", "code_rag", "evidence_check", "hypothesis_collect"}
+TERMINAL = {"completed", "failed", "cancelled"}
+
+
+def _error(message: str, code: int = 400) -> tuple[Any, int]:
+    return jsonify({"error": message}), code
+
+
+def _json(value: Any) -> Any:
+    if value is None:
+        return {}
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except ValueError:
+            return {}
+    return value
+
+
+def _trace(task: dict[str, Any], event: str) -> None:
+    try:
+        trace_event(
+            str(task.get("task_id") or ""),
+            event,
+            run_id=str(task.get("run_id") or ""),
+            status=str(task.get("status") or ""),
+            worker="api",
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _row(row: Any) -> dict[str, Any]:
+    task = dict(row)
+    task["input"] = _json(task.pop("input_json", {}))
+    task["result"] = _json(task.pop("result_json", None))
+    return task
+
+
+def build_agent_tasks_blueprint() -> Blueprint:
+    bp = Blueprint("agent_tasks", __name__, url_prefix="/api/agent-tasks")
+
+    @bp.before_request
+    def _auth() -> Any:
+        expected = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+        if expected and request.headers.get("X-SCIPAL-Internal-Token", request.headers.get("X-Scipal-Token", "")) != expected:
+            return _error("unauthorized", 401)
+        return None
+
+    @bp.post("")
+    def create():
+        data = request.get_json(silent=True) or {}
+        mode = str(data.get("mode") or "").strip()
+        task_type = str(data.get("type") or "").strip()
+        if mode not in MODES:
+            return _error("mode must be research or engineering")
+        if task_type not in TYPES:
+            return _error("unsupported task type")
+        payload = data.get("input")
+        if payload is not None and not isinstance(payload, dict):
+            return _error("input must be an object")
+        timeout = int(data.get("timeout_seconds") or 3600)
+        if timeout < 1 or timeout > 86400:
+            return _error("timeout_seconds must be 1..86400")
+        key = str(data.get("idempotency_key") or "").strip() or None
+        created_by = str(data.get("created_by") or "local").strip() or "local"
+        with core_connection() as pg:
+            if key:
+                existing = pg.execute(
+                    "SELECT * FROM agent_tasks WHERE idempotency_key=%s", (key,)
+                ).fetchone()
+                if existing:
+                    return jsonify(_row(existing)), 200
+            task_id = "task_" + uuid.uuid4().hex[:16]
+            run_id = "run_" + uuid.uuid4().hex[:16]
+            row = pg.execute(
+                """
+                INSERT INTO agent_tasks
+                  (task_id,run_id,mode,type,status,input_json,idempotency_key,created_by)
+                VALUES (%s,%s,%s,%s,'queued',%s::jsonb,%s,%s)
+                RETURNING *
+                """,
+                (task_id, run_id, mode, task_type, json.dumps(payload or {}), key, created_by),
+            ).fetchone()
+            pg.commit()
+            _trace(_row(row), "created")
+            return jsonify(_row(row)), 201
+
+    @bp.get("/<task_id>")
+    def detail(task_id: str):
+        with core_connection() as pg:
+            row = pg.execute("SELECT * FROM agent_tasks WHERE task_id=%s", (task_id,)).fetchone()
+        if not row:
+            return _error("task not found", 404)
+        return jsonify(_row(row))
+
+    @bp.post("/<task_id>/cancel")
+    def cancel(task_id: str):
+        with core_connection() as pg:
+            row = pg.execute(
+                "SELECT * FROM agent_tasks WHERE task_id=%s FOR UPDATE", (task_id,)
+            ).fetchone()
+            if not row:
+                return _error("task not found", 404)
+            status = str(row["status"])
+            if status in TERMINAL:
+                return _error(f"task already {status}", 409)
+            if status == "running":
+                return _error("running task requires cooperative cancel; not supported in Phase 1", 409)
+            updated = pg.execute(
+                "UPDATE agent_tasks SET status='cancelled', updated_at=now() "
+                "WHERE task_id=%s RETURNING *",
+                (task_id,),
+            ).fetchone()
+            pg.commit()
+        _trace(_row(updated), "cancelled")
+        return jsonify(_row(updated))
+
+    @bp.post("/<task_id>/decision")
+    def decision(task_id: str):
+        data = request.get_json(silent=True) or {}
+        value = str(data.get("decision") or "").strip()
+        actor = str(data.get("actor") or "human").strip() or "human"
+        reason = str(data.get("reason") or "")
+        try:
+            from services.scheduler.hitl import decide
+
+            result = decide(task_id, value, actor=actor, reason=reason)
+        except ValueError as exc:
+            return _error(str(exc), 409)
+        _trace(_row(result["task"]), "decision")
+        return jsonify(result)
+
+    return bp

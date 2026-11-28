@@ -28,6 +28,15 @@
 - [ ] 若命中，已获人类“批准执行”，并给 PR 加 `governance-approved` 标签
 - [ ] CI `governance-gate` 通过，或已按标签批准
 
+### 0.3) 复用检查（新增核心模块必填）
+
+<!--
+只在 services/ routes/ code_rag/ plugins/adapters/ plugins/ports/ 新增文件时必填。
+-->
+
+- 检索了：____
+- 未复用原因：____
+
 ### 1) 这个 PR 解决了什么单一主题？（对应规则 1）
 
 <!-- 一句话说明。若包含多个主题，拆成多个 PR。 -->

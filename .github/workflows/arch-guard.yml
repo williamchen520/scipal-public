@@ -4,12 +4,17 @@ on:
   pull_request:
     paths:
       - "ARCHITECTURE.json"
+      - "README.md"
+      - "README.zh-CN.md"
       - "ARCH_CONTRACT.json"
-      - "scripts/guard.py"
+      - "scripts/**"
       - "api_server.py"
       - "routes/**"
       - "scripts/validate_arch.py"
       - "scripts/export_routes.py"
+      - "scripts/export_code_map.py"
+      - "scripts/export_code_graph.py"
+      - "scripts/check_spec_trace.py"
       - "scripts/check_import_boundaries.py"
       - "scripts/code_budget.py"
       - "scripts/check_plugins.py"
@@ -20,6 +25,8 @@ on:
       - "deploy/sql/**"
       - "docs/architecture/domains.json"
       - "docs/architecture/generated/**"
+      - "docs/sdd/**"
+      - "contract/spec.json"
       - "services/**"
       - "code_rag/**"
       - "build_db/**"
@@ -29,21 +36,54 @@ jobs:
   validate:
     # Same self-hosted Windows runner used by the eval workflow.
     runs-on: [self-hosted, Windows]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install git hooks
+        run: python scripts/install_hooks.py
+      - name: Verify git hooks path
+        run: python scripts/install_hooks.py --check
+      - name: Enumerate active rules
+        run: python scripts/rules_view.py
+      - name: Check README image parity
+        run: python scripts/check_readme_parity.py
       - name: Validate ARCHITECTURE.json against Flask routes
         run: python scripts/validate_arch.py
       - name: Check generated route manifest
         run: python scripts/export_routes.py --check
+      - name: Check generated global code map
+        run: python scripts/export_code_map.py --check
+      - name: Check generated import/route graph
+        run: python scripts/export_code_graph.py --check
+      - name: Check capability manifest
+        run: python scripts/capability_guard.py
+      - name: Check schema migration guard
+        run: python scripts/schema_migration_guard.py
+      - name: Check exact contract duplicates
+        run: python scripts/contract_duplicate_guard.py
+      - name: Check spec acceptance traceability
+        run: python scripts/check_spec_trace.py
       - name: Check production code budget
         run: python scripts/code_budget.py --strict
       - name: Check plugin boundary
         run: python scripts/check_plugins.py
       - name: Check import boundaries
         run: python scripts/check_import_boundaries.py --strict
+      - name: Check subsystem boundaries
+        run: python scripts/check_boundaries.py
       - name: Check domain ownership
         run: python scripts/check_domains.py --strict
       - name: Check migration lock
         run: python scripts/migration_status.py --check
       - name: Run architecture guard
         run: python scripts/guard.py --json
+      - name: Check scripts boundary
+        run: python scripts/check_scripts_boundary.py
+      - name: Check stock module overwrite gate
+        run: python scripts/precheck_stock_module.py --base origin/${{ github.base_ref || 'dev' }}
+      - name: Check PRE-002 change-size gate
+        env:
+          SCIPAL_BULK_CHANGE_APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'BULK_CHANGE_APPROVED') && '1' || '0' }}
+        run: python scripts/precheck_change_size.py --base origin/${{ github.base_ref || 'dev' }}
