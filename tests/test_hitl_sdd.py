@@ -47,6 +47,8 @@ class HitlSddTest(unittest.TestCase):
         self.assertFalse(bio["state_write"])
         self.assertEqual(bio["artifact"], "BioArtifact")
         self.assertEqual(bio["failure"], "BioFailure")
+        self.assertEqual(bio["bridge"], "agent_plugins/_sdk/bridge.py")
+        self.assertEqual(bio["scope_rejection"], "scope_rejected")
 
 
 if __name__ == "__main__":

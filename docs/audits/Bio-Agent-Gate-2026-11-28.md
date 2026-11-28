@@ -1,18 +1,20 @@
-# Bio Agent 门禁 P0/P1 变更日志
+# Bio Agent 门禁 P0/P1/P2 变更日志
 
 > 日期：2026-11-28
-> 范围：bio 插件契约 + 静态边界门禁
-> 状态：P0/P1 完成；P2/P3 待做
+> 范围：bio 插件契约 + 静态边界门禁 + bridge 运行时契约
+> 状态：P0/P1/P2 完成；P3 待做
 
 ## 新增
 
 ```text
 agent_plugins/bio/                      插件根，当前仅 __init__
 agent_plugins/_sdk/contracts.py         BioInput / BioArtifact / BioFailure
+agent_plugins/_sdk/bridge.py            运行时校验 / scope 拒绝 / 异常信封
 agent_plugins/_sdk/fixtures/            三个合成 fixture
 scripts/bio_boundary_guard.py           AST 静态边界门禁
 tests/test_bio_contracts.py             5 个契约测试
 tests/test_bio_boundary_guard.py        7 个门禁测试
+tests/test_bio_bridge.py                7 个运行时测试
 docs/architecture/Bio-Agent-Gate-Decision.md  决策表
 ```
 
@@ -48,17 +50,29 @@ block:
 ```text
 bio boundary OK
 codemap OK
-17 tests pass
+28 tests pass
+```
+
+## P2 运行时契约
+
+```text
+BioBridge.dispatch
+  validate_input
+  scope_rejected（不调用 plugin）
+  plugin.run
+  validate_output / validate_failure
+  native exception -> tool_error
+  自由文本 -> tool_error
+  artifact 携带 claim/arbitration 状态 -> tool_error
 ```
 
 ## 未做
 
 ```text
-P2 bridge runtime validate
 P3 core baseline 三条 + bio harness assertions
 真实 bio agent
 ```
 
 ## 说明
 
-本轮只建立契约和静态门禁，不接入真实生信执行器。P2/P3 完成前，bio 插件不能进入生产分派。
+本轮只建立契约、静态门禁和 bridge 运行时校验，不接入真实生信执行器。P3 完成前，bio 插件不能进入生产分派。

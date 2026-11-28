@@ -16,6 +16,14 @@ FAILURE_CODES = {
     "tool_error",
     "invalid_input",
     "timeout",
+    "scope_rejected",
+}
+SCOPE_TYPES = {
+    "bulk_rnaseq",
+    "single_cell",
+    "spatial",
+    "variant",
+    "proteomics",
 }
 FORBIDDEN_STATE_KEYS = {
     "claim_state",
@@ -34,6 +42,7 @@ class BioContractError(ValueError):
 @dataclass(frozen=True)
 class BioInput:
     hypothesis_id: str
+    analysis_type: str = ""
     evidence_ids: tuple[str, ...] = ()
     dataset_refs: tuple[str, ...] = ()
     parameters: dict[str, Any] = field(default_factory=dict)
@@ -48,6 +57,7 @@ class BioInput:
     def from_dict(cls, data: dict[str, Any]) -> "BioInput":
         return cls(
             hypothesis_id=str(data.get("hypothesis_id") or ""),
+            analysis_type=str(data.get("analysis_type") or ""),
             evidence_ids=tuple(data.get("evidence_ids") or ()),
             dataset_refs=tuple(data.get("dataset_refs") or ()),
             parameters=dict(data.get("parameters") or {}),
@@ -56,6 +66,7 @@ class BioInput:
     def to_dict(self) -> dict[str, Any]:
         return {
             "hypothesis_id": self.hypothesis_id,
+            "analysis_type": self.analysis_type,
             "evidence_ids": list(self.evidence_ids),
             "dataset_refs": list(self.dataset_refs),
             "parameters": self.parameters,
