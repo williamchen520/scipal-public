@@ -1,16 +1,12 @@
-"""S3 arbitration tickets over claim_card_events.
+"""Read-only legacy arbitration ticket view over claim_card_events.
 
-No new table: ticket lifecycle is an append-only event stream. A ticket never
-writes a claim decision; the existing claims decision path remains separate.
+Phase D disabled the write path. New tickets live in arbitration.cases/events;
+this module only keeps historical ticket:* rows readable.
 """
 from __future__ import annotations
 
-import hashlib
-import json
-from datetime import datetime, timezone
 from typing import Any
 
-from services.claims import pg_read
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 
@@ -30,10 +26,6 @@ TRANSITIONS = {
     "accepted_side": {"disputed"},
     "rejected_rerun": {"reviewing"},
 }
-
-
-def _event_id(claim_id: str, action: str, at: str) -> str:
-    return "evt_" + hashlib.sha1(f"ticket:{claim_id}:{action}:{at}".encode()).hexdigest()[:12]
 
 
 def state_from_events(events: list[dict[str, Any]]) -> str:
@@ -80,32 +72,10 @@ def get_ticket(claim_id: str) -> dict[str, Any]:
 
 
 def transition(claim_id: str, name: str, *, actor: str, reason: str = "", apply: bool = False) -> dict[str, Any]:
-    if name not in TICKET_ACTIONS:
-        raise ValueError(f"unknown ticket action: {name}")
-    if not pg_read.get_claim(claim_id):
-        raise ValueError("claim not found")
-    current = get_ticket(claim_id)
-    if not can_transition(current["state"], name):
-        raise ValueError(f"invalid transition: {current['state']} -> {TICKET_ACTIONS[name]}")
-    at = datetime.now(timezone.utc).isoformat()
-    event = {
-        "event_id": _event_id(claim_id, name, at),
-        "claim_id": claim_id,
-        "action": f"ticket:{name}",
-        "actor": actor or "unknown",
-        "note": json.dumps({"reason": reason}, ensure_ascii=False),
-        "created_at": at,
-    }
-    if apply:
-        with core_connection() as pg:
-            set_search_path(pg, "claims")
-            pg.execute(
-                "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
-                "VALUES (%s,%s,%s,%s,%s,%s)",
-                (event["event_id"], claim_id, event["action"], event["actor"], event["note"], event["created_at"]),
-            )
-            pg.commit()
-    return {"ticket": event, "state": TICKET_ACTIONS[name], "applied": apply}
+    """Legacy write path, disabled in Phase D."""
+    raise RuntimeError(
+        "legacy claim ticket writes are disabled; use services.arbitration.service.ArbitrationService"
+    )
 
 
 def list_tickets(limit: int = 100) -> list[dict[str, Any]]:

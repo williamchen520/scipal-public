@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from services.review.tickets import can_transition, state_from_events
+from services.review.tickets import can_transition, state_from_events, transition
 
 
 class TicketStateTests(unittest.TestCase):
@@ -15,6 +15,10 @@ class TicketStateTests(unittest.TestCase):
             {"action": "ticket:accept_main"},
         ]
         self.assertEqual(state_from_events(events), "accepted_main")
+
+    def test_legacy_write_is_disabled(self) -> None:
+        with self.assertRaises(RuntimeError):
+            transition("c1", "open", actor="human", apply=True)
 
     def test_invalid_transition(self) -> None:
         self.assertFalse(can_transition("none", "accept_main"))
