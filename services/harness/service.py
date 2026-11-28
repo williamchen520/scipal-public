@@ -1,8 +1,11 @@
 """Harness TrialService (H1). No MCP, no agent runtime."""
 from __future__ import annotations
 
+import uuid
+
 from typing import Any
 
+from services.harness.compare import compare_runs
 from services.harness.contracts import HarnessError, Snapshot, TraceEvent, TrialRun, TrialSpec
 from services.harness.evaluator import evaluate
 from services.harness.store import HarnessStore
@@ -57,3 +60,23 @@ class TrialService:
 
     def trace(self, run_id: str) -> list[dict[str, Any]]:
         return self.store.list_trace(run_id)
+
+    def replay(self, run_id: str, actual: Any = None, *, trace: tuple[TraceEvent, ...] = ()) -> TrialRun:
+        original = self.store.get_run(run_id)
+        if not original:
+            raise HarnessError(f"run not found: {run_id}")
+        replayed = self.store.create_run(
+            original.trial_id,
+            snapshot_id=original.snapshot_id,
+            idempotency_key=f"replay:{run_id}:{uuid.uuid4().hex[:8]}",
+        )
+        if actual is not None:
+            return self.execute(replayed.run_id, actual, trace=trace)
+        return replayed
+
+    def compare(self, left_run_id: str, right_run_id: str) -> dict[str, Any]:
+        left = self.store.get_run(left_run_id)
+        right = self.store.get_run(right_run_id)
+        if not left or not right:
+            raise HarnessError("both runs are required")
+        return compare_runs(left, right)

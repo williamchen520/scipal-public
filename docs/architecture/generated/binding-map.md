@@ -6,16 +6,16 @@
 ## Snapshot
 
 ```text
-bindings:          591
-unresolved target: 196
+bindings:          592
+unresolved target: 197
 unresolved dynamic: 9
-source SHA-256:    4dde15a3b910b450047ccca62401abf2eee2dd2345d3fd98d27cd745e427394a
+source SHA-256:    d9f2190c760d718152970d2369f42df87b4239bbdbaba1f37ecf16047bdf504e
 ```
 
 ## By kind
 
 ```text
-decorator: 117
+decorator: 118
 dynamic_getattr: 53
 dynamic_import: 4
 env: 395
@@ -64,17 +64,18 @@ registry: 22
 | decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_check` | `mcp_server\guard_server.py:48` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_term` | `mcp_server\guard_server.py:59` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_stats` | `mcp_server\guard_server.py:65` | heuristic |
-| decorator | `mcp.resource` | `mcp_server.harness_server` | `trial_resource` | `mcp_server\harness_server.py:129` | heuristic |
-| decorator | `mcp.resource` | `mcp_server.harness_server` | `run_resource` | `mcp_server\harness_server.py:135` | heuristic |
-| decorator | `mcp.resource` | `mcp_server.harness_server` | `trace_resource` | `mcp_server\harness_server.py:141` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_health` | `mcp_server\harness_server.py:77` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_list_trials` | `mcp_server\harness_server.py:82` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_trial` | `mcp_server\harness_server.py:87` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_submit_trial` | `mcp_server\harness_server.py:95` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_run` | `mcp_server\harness_server.py:100` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_cancel_run` | `mcp_server\harness_server.py:108` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_trace` | `mcp_server\harness_server.py:116` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_evaluate_run` | `mcp_server\harness_server.py:124` | heuristic |
+| decorator | `mcp.resource` | `mcp_server.harness_server` | `trial_resource` | `mcp_server\harness_server.py:132` | heuristic |
+| decorator | `mcp.resource` | `mcp_server.harness_server` | `run_resource` | `mcp_server\harness_server.py:138` | heuristic |
+| decorator | `mcp.resource` | `mcp_server.harness_server` | `trace_resource` | `mcp_server\harness_server.py:144` | heuristic |
+| decorator | `mcp.resource` | `mcp_server.harness_server` | `compare_resource` | `mcp_server\harness_server.py:153` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_list_trials` | `mcp_server\harness_server.py:77` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_trial` | `mcp_server\harness_server.py:82` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_submit_trial` | `mcp_server\harness_server.py:90` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_run` | `mcp_server\harness_server.py:95` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_cancel_run` | `mcp_server\harness_server.py:103` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_trace` | `mcp_server\harness_server.py:111` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_evaluate_run` | `mcp_server\harness_server.py:119` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_replay_run` | `mcp_server\harness_server.py:127` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_create` | `mcp_server\hypothesis_server.py:49` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_list` | `mcp_server\hypothesis_server.py:63` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_get` | `mcp_server\hypothesis_server.py:68` | heuristic |
@@ -105,8 +106,7 @@ registry: 22
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_decide` | `mcp_server\scheduler_server.py:91` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `health` | `mcp_server\scipal_server.py:163` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `search_papers` | `mcp_server\scipal_server.py:175` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.scipal_server` | `get_paper` | `mcp_server\scipal_server.py:185` | heuristic |
-| … | 511 more | | | | |
+| … | 512 more | | | | |
 
 ## Unresolved dynamic dispatch
 
