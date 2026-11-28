@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "4d0b565389bfe6db082333f65a5dfa41b35cb99db9724eb635cfa220aef2cf67"
+    "source_sha256": "6916ff0c441dbbf81fe8ad4a219c95685b6e31c20e052e6a4387c8a53a4d3e30"
   },
   "cycles": [
     [
@@ -1643,6 +1643,10 @@
       "to": "services.harness.contracts"
     },
     {
+      "from": "services.harness.compare",
+      "to": "services.harness.contracts"
+    },
+    {
       "from": "services.harness.evaluator",
       "to": "services.harness.contracts"
     },
@@ -1661,6 +1665,10 @@
     {
       "from": "services.harness.runner",
       "to": "services.harness.store"
+    },
+    {
+      "from": "services.harness.service",
+      "to": "services.harness.compare"
     },
     {
       "from": "services.harness.service",
@@ -3845,6 +3853,7 @@
     "services.harness.adapters",
     "services.harness.adapters.base",
     "services.harness.adapters.local",
+    "services.harness.compare",
     "services.harness.contracts",
     "services.harness.evaluator",
     "services.harness.runner",
@@ -4211,8 +4220,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 890,
-    "modules": 564,
+    "internal_imports": 892,
+    "modules": 565,
     "parse_errors": 6
   }
 }

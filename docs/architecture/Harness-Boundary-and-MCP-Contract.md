@@ -349,6 +349,20 @@ replay
 compare
 ```
 
+状态：**IN REVIEW #1377**，tools=8，resource templates=4。
+
+DSH 回归闭环：
+
+```text
+harness_list_trials
+harness_submit_trial -> run_id
+DSH 运行 agent，得到 actual
+harness_evaluate_run(run_id, actual)
+harness_get_trace(run_id)
+harness_replay_run(run_id, actual2) -> run_id_2
+resource harness://runs/<a>/compare/<b>
+```
+
 ## 11. 验收
 
 ```text

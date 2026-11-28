@@ -97,6 +97,23 @@ class HarnessCoreTest(unittest.TestCase):
         self.assertTrue(result.assertions[0].passed)
         self.assertTrue(service.trace(run.run_id))
 
+    def test_replay_and_compare(self):
+        store = FakeStore()
+        service = TrialService(store)
+        service.create_trial(
+            TrialSpec(
+                trial_id="t1",
+                name="mapping smoke",
+                assertions=({"name": "mapping", "kind": "range", "path": "mapping_rate", "min": 0.8},),
+            )
+        )
+        first = service.submit("t1")
+        first = service.execute(first.run_id, {"mapping_rate": 0.91})
+        second = service.replay(first.run_id, {"mapping_rate": 0.41})
+        self.assertEqual(second.status, "failed")
+        diff = service.compare(first.run_id, second.run_id)
+        self.assertEqual(diff["changed_assertions"], 1)
+
     def test_failed_assertion_marks_failed(self):
         store = FakeStore()
         service = TrialService(store)

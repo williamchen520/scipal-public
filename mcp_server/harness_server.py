@@ -73,11 +73,6 @@ def _safe(fn) -> str:
         return json.dumps({"ok": False, "error": type(exc).__name__, "message": str(exc)[:500]}, ensure_ascii=False)
 
 
-@mcp.tool(name="harness_health", description="Harness 网关健康检查；不访问数据库。")
-def harness_health() -> str:
-    return json.dumps({"ok": True, "server": SERVER_NAME, "version": SERVER_VERSION}, ensure_ascii=False)
-
-
 @mcp.tool(name="harness_list_trials", description="列出已登记的 trial。")
 def harness_list_trials() -> str:
     return _safe(lambda: [ _trial_dict(spec) for spec in TrialService().list_trials() ])
@@ -125,6 +120,14 @@ def harness_evaluate_run(run_id: str, actual: dict[str, Any]) -> str:
     return _safe(lambda: _run_dict(TrialService().execute(run_id, actual)))
 
 
+@mcp.tool(
+    name="harness_replay_run",
+    description="基于同一 trial/snapshot 创建 replay run；actual 省略则留在 queued 交给 runner。",
+)
+def harness_replay_run(run_id: str, actual: dict[str, Any] | None = None) -> str:
+    return _safe(lambda: _run_dict(TrialService().replay(run_id, actual)))
+
+
 @mcp.resource("harness://trials/{trial_id}", name="harness_trial", description="Trial 定义 JSON。")
 def trial_resource(trial_id: str) -> str:
     spec = TrialService().store.get_trial(trial_id)
@@ -140,6 +143,15 @@ def run_resource(run_id: str) -> str:
 @mcp.resource("harness://runs/{run_id}/trace", name="harness_trace", description="Run trace JSON。")
 def trace_resource(run_id: str) -> str:
     return json.dumps(TrialService().trace(run_id), ensure_ascii=False, default=str)
+
+
+@mcp.resource(
+    "harness://runs/{run_id}/compare/{other_run_id}",
+    name="harness_compare",
+    description="Compare two runs (status + assertions).",
+)
+def compare_resource(run_id: str, other_run_id: str) -> str:
+    return json.dumps(TrialService().compare(run_id, other_run_id), ensure_ascii=False, default=str)
 
 
 def main() -> None:

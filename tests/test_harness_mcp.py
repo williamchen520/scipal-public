@@ -10,14 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from mcp_server.harness_server import harness_health, mcp  # noqa: E402
+from mcp_server.harness_server import mcp  # noqa: E402
 
 
 class HarnessMCPTest(unittest.TestCase):
-    def test_health(self):
-        body = json.loads(harness_health())
-        self.assertTrue(body["ok"])
-
     def test_tool_count_and_names(self):
         tools = asyncio.run(mcp.list_tools())
         names = {tool.name for tool in tools}
@@ -25,7 +21,6 @@ class HarnessMCPTest(unittest.TestCase):
         self.assertEqual(
             names,
             {
-                "harness_health",
                 "harness_list_trials",
                 "harness_get_trial",
                 "harness_submit_trial",
@@ -33,6 +28,7 @@ class HarnessMCPTest(unittest.TestCase):
                 "harness_cancel_run",
                 "harness_get_trace",
                 "harness_evaluate_run",
+                "harness_replay_run",
             },
         )
 
@@ -41,6 +37,7 @@ class HarnessMCPTest(unittest.TestCase):
         uris = {item.uri_template for item in templates}
         self.assertIn("harness://runs/{run_id}/trace", uris)
         self.assertIn("harness://trials/{trial_id}", uris)
+        self.assertIn("harness://runs/{run_id}/compare/{other_run_id}", uris)
 
 
 if __name__ == "__main__":
