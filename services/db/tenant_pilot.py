@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-TABLES = {"reviews", "notes", "projects", "experiments", "claims", "publication", "arbitration", "tasks", "watch", "systematic", "references", "protocols"}
+TABLES = {"reviews", "notes", "projects", "experiments", "claims", "publication", "arbitration", "harness", "tasks", "watch", "systematic", "references", "protocols"}
 
 
 def enabled_tables() -> set[str]:
@@ -18,8 +18,8 @@ def set_search_path(pg, table: str) -> None:
         pg.execute("SET search_path TO claims, lib_ws_default, public")
     elif table == "publication":
         pg.execute("SET search_path TO publication, lib_ws_default, public")
-    elif table == "arbitration":
-        pg.execute("SET search_path TO arbitration, public")
+    elif table in {"arbitration", "harness"}:
+        pg.execute(f"SET search_path TO {table}, public")
     elif table in enabled_tables():
         pg.execute("SET search_path TO lib_ws_default, public")
     else:
