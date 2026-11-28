@@ -97,5 +97,13 @@
     "rerun",
     "publish",
     "merge"
-  ]
+  ],
+  "bio_agent": {
+    "path": "agent_plugins/bio/",
+    "allowed_imports": ["agent_plugins._sdk"],
+    "forbidden_prefixes": ["services", "routes", "mcp_server", "db"],
+    "artifact": "BioArtifact",
+    "failure": "BioFailure",
+    "state_write": false
+  }
 }
