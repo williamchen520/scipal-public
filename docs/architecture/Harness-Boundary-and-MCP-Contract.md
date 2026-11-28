@@ -349,7 +349,7 @@ replay
 compare
 ```
 
-状态：**IN REVIEW #1377**，tools=8，resource templates=4。
+状态：**VALIDATED #1383**（真实 MCP stdio 回归），tools=8，resource templates=4。
 
 DSH 回归闭环：
 
