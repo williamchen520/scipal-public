@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "name": "SciPal human-in-the-loop pipeline",
+  "version": "1.0",
+  "normative_doc": "SDD.md",
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "H1 to H5 order cannot be skipped; every transition emits an event",
+      "scope": ["hypothesis", "claim", "arbitration"]
+    },
+    {
+      "id": "I2",
+      "statement": "Arbitration does not import claims, review or agents",
+      "scope": ["services/arbitration"]
+    },
+    {
+      "id": "I3",
+      "statement": "Agents do not write arbitration.cases or arbitration.events directly",
+      "scope": ["services/agents"]
+    },
+    {
+      "id": "I4",
+      "statement": "working to formal requires the scope gate",
+      "scope": ["claims", "publication"]
+    },
+    {
+      "id": "I5",
+      "statement": "Formal requires evidence, snapshot and anchor; stale anchors are blocked",
+      "scope": ["claims", "evidence"]
+    },
+    {
+      "id": "I6",
+      "statement": "Unresolved H5 blocks formal accept",
+      "scope": ["arbitration", "claims", "publication"]
+    },
+    {
+      "id": "I7",
+      "statement": "Execution failure goes to retry or waiting_human, never fake success",
+      "scope": ["execution"]
+    },
+    {
+      "id": "I8",
+      "statement": "HITL states transition only through human action",
+      "scope": ["hitl"]
+    },
+    {
+      "id": "I9",
+      "statement": "DSH orchestrates but does not adjudicate claims, evidence or publication",
+      "scope": ["orchestration"]
+    },
+    {
+      "id": "I10",
+      "statement": "Every state transition writes an audit event",
+      "scope": ["audit"]
+    },
+    {
+      "id": "I11",
+      "statement": "Harness is not the production Agent runtime and does not write claims, publication or arbitration tables",
+      "scope": ["harness"]
+    }
+  ],
+  "hitl_states": [
+    "none",
+    "pending",
+    "reviewing",
+    "accepted_main",
+    "accepted_side",
+    "rejected_rerun",
+    "disputed"
+  ],
+  "hitl_transitions": [
+    ["none", "pending"],
+    ["pending", "reviewing"],
+    ["reviewing", "accepted_main"],
+    ["reviewing", "accepted_side"],
+    ["reviewing", "rejected_rerun"],
+    ["reviewing", "disputed"],
+    ["disputed", "reviewing"]
+  ],
+  "scope_gate": [
+    "working",
+    "formal_requested",
+    "formal_ready",
+    "formal"
+  ],
+  "failure_paths": {
+    "execution": ["error", "retry", "failed", "waiting_human", "queued_rerun", "closed"],
+    "mcp": ["mcp_down", "no_adjudication", "task_persisted", "human_retry"],
+    "arbitration": ["disputed", "accept_blocked", "hitl_queue"],
+    "evidence": ["stale_anchor", "reanchor", "resnapshot", "scope_gate"]
+  },
+  "human_actions": [
+    "approve",
+    "reject",
+    "arbitrate",
+    "rerun",
+    "publish",
+    "merge"
+  ]
+}
