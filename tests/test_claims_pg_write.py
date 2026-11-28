@@ -40,10 +40,12 @@ class ClaimsPGWriteTests(unittest.TestCase):
                 "services.claims.service.formal_gate",
                 return_value={"ok": False, "arbitration_required": True, "checks": {}, "arbitration_state": "none"},
             ):
-                with mock.patch("services.review.tickets.transition") as open_ticket:
+                with mock.patch(
+                    "services.arbitration.service.ArbitrationService.ensure_claim_case"
+                ) as open_case:
                     with self.assertRaises(ValueError):
                         pg_write.decide("c1", "accept")
-        open_ticket.assert_called_once()
+        open_case.assert_called_once()
 
     def test_invalid_relation(self):
         with self.assertRaises(ValueError):

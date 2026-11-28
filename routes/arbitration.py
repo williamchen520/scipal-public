@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, request
 
+from services.arbitration.service import ArbitrationService, positions_for_claim
 from services.claims import pg_read
 from services.review import tickets
 from services.security.human_action import require_human_action
@@ -30,7 +31,19 @@ def build_arbitration_blueprint() -> Blueprint:
 
     @bp.get("/tickets")
     def list_tickets():
-        rows = tickets.list_tickets(limit=200)
+        legacy = tickets.list_tickets(limit=200)
+        service = ArbitrationService()
+        merged = {str(row["claim_id"]): {**row, "source": "legacy"} for row in legacy}
+        for case in service.list_cases(subject_type="claim"):
+            claim_id = case.subject.subject_id
+            merged[claim_id] = {
+                "claim_id": claim_id,
+                "state": service.store.state(case.case_id) or "none",
+                "created_at": case.opened_at,
+                "updated_at": case.opened_at,
+                "source": "arbitration",
+            }
+        rows = list(merged.values())
         for row in rows:
             row["age_hours"] = _age_hours(row)
             row["overdue"] = bool(
@@ -45,7 +58,17 @@ def build_arbitration_blueprint() -> Blueprint:
         claim = pg_read.get_claim(claim_id)
         if not claim:
             return jsonify({"error": "claim not found"}), 404
-        ticket = tickets.get_ticket(claim_id)
+        service = ArbitrationService()
+        case = service.latest_case(claim_id)
+        if case:
+            ticket = {
+                "claim_id": claim_id,
+                "state": service.store.state(case.case_id) or "none",
+                "events": service.store.events(case.case_id),
+                "source": "arbitration",
+            }
+        else:
+            ticket = {**tickets.get_ticket(claim_id), "source": "legacy"}
         evidence = list(claim.get("evidence") or [])
         counts = Counter(str(item.get("relation") or "") for item in evidence)
         items = [
@@ -93,9 +116,33 @@ def build_arbitration_blueprint() -> Blueprint:
         reason = str(data.get("reason") or "").strip()
         actor = str(data.get("actor") or "human").strip()
         try:
-            result = tickets.transition(claim_id, name, actor=actor, reason=reason, apply=True)
+            service = ArbitrationService()
+            if name == "open":
+                claim = pg_read.get_claim(claim_id)
+                if not claim:
+                    return jsonify({"error": "claim not found"}), 404
+                case = service.ensure_claim_case(
+                    claim_id,
+                    positions_for_claim(claim),
+                    actor=actor,
+                    reason=reason,
+                )
+                state = service.store.state(case.case_id) or "pending"
+                return jsonify(
+                    {
+                        "ticket": {
+                            "claim_id": claim_id,
+                            "case_id": case.case_id,
+                            "state": state,
+                            "source": "arbitration",
+                        },
+                        "state": state,
+                        "applied": True,
+                    }
+                )
+            decision = service.transition_claim(claim_id, name, actor=actor, reason=reason)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
-        return jsonify(result)
+        return jsonify({"ticket": {"claim_id": claim_id, "state": decision.state}, "state": decision.state, "applied": True})
 
     return bp

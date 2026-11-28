@@ -120,14 +120,14 @@ def formal_gate(claim_id: str) -> Dict[str, Any]:
     for item in evidence:
         key = str(item.get("relation") or "")
         relations[key] = relations.get(key, 0) + 1
-    from services.review.tickets import arbitration_allows_accept, get_ticket, requires_arbitration
+    from services.arbitration.service import ArbitrationService, positions_for_claim
 
-    ticket = get_ticket(claim_id)
-    supports = int(relations.get("supports", 0))
-    opposes = int(relations.get("opposes", 0))
-    state = str(ticket["state"])
-    conflict = supports > 0 and opposes > 0
-    arbitration_required = requires_arbitration(supports, opposes, state)
+    positions = positions_for_claim(card)
+    decision = ArbitrationService().evaluate_claim(claim_id, positions)
+    state = str(decision.state)
+    conflict = bool(decision.conflict)
+    arbitration_required = conflict and state == "none"
+    arbitration_resolved = (not conflict) or state in {"none", "accepted_main", "accepted_side"}
     papers = {
         canonical_paper_id(str(item.get("paper_id") or ""))
         for item in evidence
@@ -160,7 +160,7 @@ def formal_gate(claim_id: str) -> Dict[str, Any]:
             and bool(str(item.get("node_id") or "").strip())
             for item in evidence
         ),
-        "arbitration_resolved": (not conflict) or arbitration_allows_accept(state),
+        "arbitration_resolved": arbitration_resolved,
         "not_stale": not stale_hypotheses,
     }
     return {

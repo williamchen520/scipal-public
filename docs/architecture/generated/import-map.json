@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "aeb69de707adf455b2c7f7c68b61123e68c10183ab2eddf21e0d4d74052489e2"
+    "source_sha256": "8bb2ca3f5a12a92b787bd21c1e9ffa35706b3f3e8b3bfe79e3f80feae90270bb"
   },
   "cycles": [
     [
@@ -433,6 +433,10 @@
     {
       "from": "routes.agent_tasks",
       "to": "services.scheduler.task_trace"
+    },
+    {
+      "from": "routes.arbitration",
+      "to": "services.arbitration.service"
     },
     {
       "from": "routes.arbitration",
@@ -1163,6 +1167,10 @@
       "to": "services.arbitration.engine"
     },
     {
+      "from": "services.arbitration",
+      "to": "services.arbitration.service"
+    },
+    {
       "from": "services.arbitration.adapters",
       "to": "services.arbitration.adapters.claims"
     },
@@ -1193,6 +1201,22 @@
     {
       "from": "services.arbitration.engine",
       "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.arbitration.service",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.arbitration.service",
+      "to": "services.arbitration.engine"
+    },
+    {
+      "from": "services.arbitration.service",
+      "to": "services.arbitration.store"
+    },
+    {
+      "from": "services.arbitration.service",
+      "to": "services.evidence.ref"
     },
     {
       "from": "services.arbitration.store",
@@ -1424,6 +1448,10 @@
     },
     {
       "from": "services.claims.pg_write",
+      "to": "services.arbitration.service"
+    },
+    {
+      "from": "services.claims.pg_write",
       "to": "services.claims.pg_read"
     },
     {
@@ -1439,16 +1467,16 @@
       "to": "services.db.pg_pool"
     },
     {
-      "from": "services.claims.pg_write",
-      "to": "services.review.tickets"
-    },
-    {
       "from": "services.claims.pg_writes",
       "to": "services.db.pg_pool"
     },
     {
       "from": "services.claims.pg_writes",
       "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.claims.service",
+      "to": "services.arbitration.service"
     },
     {
       "from": "services.claims.service",
@@ -1473,10 +1501,6 @@
     {
       "from": "services.claims.service",
       "to": "services.db.tenant_pilot"
-    },
-    {
-      "from": "services.claims.service",
-      "to": "services.review.tickets"
     },
     {
       "from": "services.claims.snapshot",
@@ -3666,6 +3690,7 @@
     "services.arbitration.adapters.claims",
     "services.arbitration.contracts",
     "services.arbitration.engine",
+    "services.arbitration.service",
     "services.arbitration.store",
     "services.artifacts",
     "services.artifacts.identifiers",
@@ -4101,8 +4126,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 865,
-    "modules": 554,
+    "internal_imports": 871,
+    "modules": 555,
     "parse_errors": 6
   }
 }

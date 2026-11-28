@@ -14,6 +14,7 @@ from services.arbitration.contracts import (
     EvidenceProvider,
 )
 from services.arbitration.engine import InMemoryArbitrationEngine
+from services.arbitration.service import ArbitrationService
 
 __all__ = [
     "ArbitrationCase",
@@ -21,6 +22,7 @@ __all__ = [
     "ArbitrationError",
     "ArbitrationPolicy",
     "ArbitrationPort",
+    "ArbitrationService",
     "ArbitrationSubject",
     "ArbiterPlugin",
     "Assessment",
