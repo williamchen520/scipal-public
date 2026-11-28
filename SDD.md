@@ -278,6 +278,11 @@ scope：非生信 analysis_type -> scope_rejected，不调用 plugin
   HITL pending -> reviewing -> accepted/rejected
 bio 断言：
   BioArtifact schema / audit fields / BioFailure
+
+实现：
+  services/harness/baselines.py
+  scripts/seed_harness_baselines.py
+  故障隔离：bio 断言失败不改变 core run 状态
 ```
 
 ### 升级路径
