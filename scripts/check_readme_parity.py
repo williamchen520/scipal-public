@@ -10,8 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
 
 
+def _logical(ref: str) -> str:
+    # Allow locale-specific images: foo-en.png and foo.png are the same slot.
+    return ref[:-7] + ".png" if ref.endswith("-en.png") else ref
+
+
 def refs(path: Path) -> set[str]:
-    return {m.group(1) for m in IMAGE.finditer(path.read_text(encoding="utf-8"))}
+    return {_logical(m.group(1)) for m in IMAGE.finditer(path.read_text(encoding="utf-8"))}
 
 
 def main() -> int:
