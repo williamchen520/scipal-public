@@ -10,6 +10,7 @@ from services.harness.contracts import (
     TrialSpec,
 )
 from services.harness.evaluator import evaluate, evaluate_one
+from services.harness.service import TrialService
 from services.harness.store import HarnessStore
 
 __all__ = [
@@ -19,6 +20,7 @@ __all__ = [
     "Snapshot",
     "TraceEvent",
     "TrialRun",
+    "TrialService",
     "TrialSpec",
     "evaluate",
     "evaluate_one",
