@@ -441,6 +441,11 @@
       "version": "087_arbitration_schema",
       "file": "deploy/sql/087_arbitration_schema.sql",
       "sha256": "ce0056df4b897a5d72cb923e18ce927640ed2072dd1c872d92314814691c6d8a"
+    },
+    {
+      "version": "088_legacy_ticket_write_guard",
+      "file": "deploy/sql/088_legacy_ticket_write_guard.sql",
+      "sha256": "c1ebf74c77703fa7b2a16507c301bda408b80e1c66315be4e325fde531eef948"
     }
   ]
 }
