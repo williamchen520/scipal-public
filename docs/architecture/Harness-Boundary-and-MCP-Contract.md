@@ -329,6 +329,8 @@ resources
 异步 run_id
 ```
 
+状态：**IN REVIEW #1375**，tools=8，resource templates=3。
+
 ### H3 执行适配
 
 ```text
