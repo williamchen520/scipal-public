@@ -35,6 +35,11 @@ def _case_id(claim_id: str) -> str:
     return "case_claim_" + hashlib.sha1(claim_id.encode()).hexdigest()[:16]
 
 
+def _subject_case_id(subject: ArbitrationSubject) -> str:
+    raw = f"{subject.subject_type}:{subject.subject_id}"
+    return f"case_{subject.subject_type}_" + hashlib.sha1(raw.encode()).hexdigest()[:16]
+
+
 def positions_for_claim(claim: dict[str, Any]) -> tuple[EvidencePosition, ...]:
     claim_id = str(claim.get("claim_id") or "")
     positions = []
@@ -61,23 +66,33 @@ class ArbitrationService:
         self.store = store or PostgresArbitrationStore()
         self.engine = InMemoryArbitrationEngine()
 
-    def latest_case(self, claim_id: str) -> ArbitrationCase | None:
-        cases = self.store.list_cases(subject_type="claim", subject_id=claim_id)
+    def latest_for(self, subject_type: str, subject_id: str) -> ArbitrationCase | None:
+        cases = self.store.list_cases(subject_type=subject_type, subject_id=subject_id)
         return cases[0] if cases else None
 
-    def state(self, claim_id: str) -> str:
-        case = self.latest_case(claim_id)
+    def latest_case(self, claim_id: str) -> ArbitrationCase | None:
+        return self.latest_for("claim", claim_id)
+
+    def state_for(self, subject_type: str, subject_id: str) -> str:
+        case = self.latest_for(subject_type, subject_id)
         if not case:
             return "none"
         return self.store.state(case.case_id) or "none"
 
-    def evaluate_claim(self, claim_id: str, positions: tuple[EvidencePosition, ...] | None = None) -> ArbitrationDecision:
+    def state(self, claim_id: str) -> str:
+        return self.state_for("claim", claim_id)
+
+    def evaluate_subject(
+        self,
+        subject: ArbitrationSubject,
+        positions: tuple[EvidencePosition, ...] | None = None,
+    ) -> ArbitrationDecision:
         positions = positions if positions is not None else ()
-        case = self.latest_case(claim_id)
+        case = self.latest_for(subject.subject_type, subject.subject_id)
         if case is None:
             case = ArbitrationCase(
-                case_id=_case_id(claim_id),
-                subject=ArbitrationSubject(subject_type="claim", subject_id=claim_id),
+                case_id=_subject_case_id(subject),
+                subject=subject,
                 policy=ArbitrationPolicy(),
                 positions=positions,
             )
@@ -97,21 +112,27 @@ class ArbitrationService:
             )
         return decision
 
-    def ensure_claim_case(
+    def evaluate_claim(self, claim_id: str, positions: tuple[EvidencePosition, ...] | None = None) -> ArbitrationDecision:
+        return self.evaluate_subject(
+            ArbitrationSubject(subject_type="claim", subject_id=claim_id),
+            positions,
+        )
+
+    def ensure_case(
         self,
-        claim_id: str,
+        subject: ArbitrationSubject,
         positions: tuple[EvidencePosition, ...],
         *,
         actor: str = "system",
-        reason: str = "conflicting claim evidence",
+        reason: str = "conflicting agent evidence",
     ) -> ArbitrationCase:
-        existing = self.latest_case(claim_id)
+        existing = self.latest_for(subject.subject_type, subject.subject_id)
         if existing:
             return existing
         case = self.store.create_case(
             ArbitrationCase(
-                case_id=_case_id(claim_id),
-                subject=ArbitrationSubject(subject_type="claim", subject_id=claim_id),
+                case_id=_subject_case_id(subject),
+                subject=subject,
                 policy=ArbitrationPolicy(),
                 positions=positions,
                 opened_by=actor,
@@ -127,6 +148,21 @@ class ArbitrationService:
         )
         self.store.update_state(case.case_id, "pending")
         return case
+
+    def ensure_claim_case(
+        self,
+        claim_id: str,
+        positions: tuple[EvidencePosition, ...],
+        *,
+        actor: str = "system",
+        reason: str = "conflicting claim evidence",
+    ) -> ArbitrationCase:
+        return self.ensure_case(
+            ArbitrationSubject(subject_type="claim", subject_id=claim_id),
+            positions,
+            actor=actor,
+            reason=reason,
+        )
 
     def transition_claim(self, claim_id: str, action: str, *, actor: str, reason: str = "") -> ArbitrationDecision:
         case = self.latest_case(claim_id)

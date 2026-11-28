@@ -406,6 +406,8 @@ result schema
 capability binding
 ```
 
+状态：**C1a DONE #1378 / C1b IN REVIEW #1379**。
+
 ### C2 Intake
 
 ```text
