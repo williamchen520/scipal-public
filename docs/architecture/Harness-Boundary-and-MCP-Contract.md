@@ -338,6 +338,8 @@ local adapter
 Nextflow / TES
 ```
 
+状态：**H3a IN REVIEW #1376**（local adapter + TrialRunner）；Nextflow/TES 留 H3b。
+
 ### H4 DSH 回归
 
 ```text

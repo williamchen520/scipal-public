@@ -162,6 +162,25 @@ class HarnessStore:
             ),
         )
 
+    def claim_queued(self, run_id: str = "") -> TrialRun | None:
+        with core_connection() as pg:
+            set_search_path(pg, "harness")
+            if run_id:
+                row = pg.execute(
+                    "UPDATE harness.runs SET status='running', started_at=now() "
+                    "WHERE run_id=%s AND status='queued' RETURNING run_id",
+                    (run_id,),
+                ).fetchone()
+            else:
+                row = pg.execute(
+                    "WITH next AS ("
+                    "SELECT run_id FROM harness.runs WHERE status='queued' "
+                    "ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1"
+                    ") UPDATE harness.runs r SET status='running', started_at=now() "
+                    "FROM next WHERE r.run_id=next.run_id RETURNING r.run_id"
+                ).fetchone()
+        return self.get_run(str(row["run_id"])) if row else None
+
     def mark_running(self, run_id: str) -> None:
         with core_connection() as pg:
             set_search_path(pg, "harness")
