@@ -23,6 +23,9 @@ class TrialService:
             raise HarnessError(f"trial not found: {trial_id}")
         return self.store.create_run(trial_id, snapshot_id=snapshot_id, idempotency_key=idempotency_key)
 
+    def list_trials(self) -> list[TrialSpec]:
+        return self.store.list_trials()
+
     def get_run(self, run_id: str) -> TrialRun | None:
         return self.store.get_run(run_id)
 

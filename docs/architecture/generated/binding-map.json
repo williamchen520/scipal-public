@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "d5c5180c27ca0e39686ad16c3f264ce74021fe2a161fe5d353a040cc0847e0ba"
+    "source_sha256": "4dde15a3b910b450047ccca62401abf2eee2dd2345d3fd98d27cd745e427394a"
   },
   "bindings": [
     {
@@ -385,6 +385,116 @@
       "source_module": "mcp_server.guard_server",
       "target_module": "",
       "target_symbol": "guard_stats"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 129,
+      "name": "mcp.resource",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "trial_resource"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 135,
+      "name": "mcp.resource",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "run_resource"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 141,
+      "name": "mcp.resource",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "trace_resource"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 77,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_health"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 82,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_list_trials"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 87,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_get_trial"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 95,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_submit_trial"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 100,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_get_run"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 108,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_cancel_run"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 116,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_get_trace"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "mcp_server\\harness_server.py",
+      "kind": "decorator",
+      "line": 124,
+      "name": "mcp.tool",
+      "source_module": "mcp_server.harness_server",
+      "target_module": "",
+      "target_symbol": "harness_evaluate_run"
     },
     {
       "confidence": "heuristic",
@@ -5813,16 +5923,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 580,
+    "bindings": 591,
     "by_kind": {
-      "decorator": 106,
+      "decorator": 117,
       "dynamic_getattr": 53,
       "dynamic_import": 4,
       "env": 395,
       "registry": 22
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 185
+    "unresolved_target": 196
   },
   "unresolved_dynamic": [
     {

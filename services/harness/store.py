@@ -55,6 +55,14 @@ class HarnessStore:
             snapshot_policy=dict(row["snapshot_policy"] or {}),
         )
 
+    def list_trials(self) -> list[TrialSpec]:
+        with core_connection() as pg:
+            set_search_path(pg, "harness")
+            rows = pg.execute(
+                "SELECT trial_id FROM harness.trials ORDER BY created_at, trial_id"
+            ).fetchall()
+        return [trial for row in rows if (trial := self.get_trial(str(row["trial_id"])))]
+
     def create_snapshot(self, snapshot: Snapshot) -> Snapshot:
         with core_connection() as pg:
             set_search_path(pg, "harness")
