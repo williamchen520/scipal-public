@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "d9f2190c760d718152970d2369f42df87b4239bbdbaba1f37ecf16047bdf504e"
+    "source_sha256": "d87eca86e3828bd6a062abaa089dd2f8c29eff73cd74559d80670ac787a51bd9"
   },
   "bindings": [
     {
@@ -5808,6 +5808,16 @@
     },
     {
       "confidence": "heuristic",
+      "file": "services\\agents\\registry.py",
+      "kind": "registry",
+      "line": 43,
+      "name": "register",
+      "source_module": "services.agents.registry",
+      "target_module": "",
+      "target_symbol": "adapter"
+    },
+    {
+      "confidence": "heuristic",
       "file": "services\\artifacts\\pdf.py",
       "kind": "registry",
       "line": 38,
@@ -5933,16 +5943,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 592,
+    "bindings": 593,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 53,
       "dynamic_import": 4,
       "env": 395,
-      "registry": 22
+      "registry": 23
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 197
+    "unresolved_target": 198
   },
   "unresolved_dynamic": [
     {
