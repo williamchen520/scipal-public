@@ -16,6 +16,8 @@ the batch and rollback behaviour can be tested without network or models.
 
 from __future__ import annotations
 
+from services.security.path_guard import PathGuardError, validate_pmcid
+
 import json
 import os
 import sqlite3
@@ -86,7 +88,10 @@ class IngestService:
         *,
         batch_size: int | None = None,
     ) -> str:
-        ids = [str(value).strip() for value in pmc_ids if str(value).strip()]
+        try:
+            ids = [validate_pmcid(value) for value in pmc_ids if str(value).strip()]
+        except PathGuardError as exc:
+            raise ValueError(str(exc)) from exc
         if not ids:
             raise ValueError("pmc_ids must not be empty")
 

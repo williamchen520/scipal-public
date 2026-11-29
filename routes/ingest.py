@@ -10,6 +10,8 @@ from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
+from services.security.path_guard import PathGuardError, validate_pmcid
+
 
 def build_ingest_blueprint(
     *,
@@ -59,7 +61,10 @@ def build_ingest_blueprint(
         if not isinstance(pmc_ids, list) or not pmc_ids:
             return jsonify({"ok": False, "error": "pmc_ids must be a non-empty list"}), 400
         try:
+            pmc_ids = [validate_pmcid(value) for value in pmc_ids]
             task_id = get_service().start(pmc_ids, batch_size=body.get("batch_size"))
+        except PathGuardError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
         except (TypeError, ValueError) as exc:
             return jsonify({"ok": False, "error": str(exc)}), 400
         return jsonify({"ok": True, "task_id": task_id}), 202

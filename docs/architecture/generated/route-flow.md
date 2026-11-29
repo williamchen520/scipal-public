@@ -8,16 +8,16 @@
 ```text
 routes:            317
 mapped to module:  302
-with services:     293
+with services:     297
 with tables:       170
 ```
 
 ## Confidence
 
 ```text
-direct-import: 123
+direct-import: 127
 direct-import+sql-literal: 170
-route-only: 24
+route-only: 20
 ```
 
 ## Sample routes

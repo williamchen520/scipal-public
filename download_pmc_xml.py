@@ -36,6 +36,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import quote_plus
 
+from services.security.path_guard import PathGuardError, validate_pmcid
+
 import requests
 
 # V2.1: Windows 控制台编码修复（cp1252 不支持 emoji 和中文，强制用 utf-8）
@@ -57,8 +59,8 @@ EUTILS_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
 # 工具标识
 DEFAULT_TOOL = "scipal-pmc-xml-downloader"
-DEFAULT_EMAIL = "chenwei-ucas@outlook.com"
-DEFAULT_API_KEY = "76012a329673a2911604807c76294bf98507"
+DEFAULT_EMAIL = os.environ.get("NCBI_EMAIL", "")
+DEFAULT_API_KEY = os.environ.get("NCBI_API_KEY", "")
 
 # 速率限制
 RATE_LIMIT_NO_KEY = 0.35
@@ -201,6 +203,10 @@ class PMCXMLDownloader:
 
     def download_xml(self, pmc_id: str) -> bool:
         """下载单篇论文的 JATS XML 全文"""
+        try:
+            pmc_id = validate_pmcid(pmc_id)
+        except PathGuardError:
+            return False
         output_file = self.output_dir / f"{pmc_id}.xml"
 
         # 断点续传

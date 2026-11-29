@@ -25,7 +25,7 @@ import requests
 
 # ── Config ──────────────────────────────────────────────────────────────────
 
-EMAIL = "chenwei-ucas@outlook.com"
+EMAIL = os.environ.get("NCBI_EMAIL", "")
 SNAPSHOT_DIR = Path("data/openalex_data/light_OpenAlex_works")
 OUTPUT_DIR = Path("documents")
 CACHE_FILE = Path("data/snapshot_work_ids_cache.json")
@@ -196,7 +196,7 @@ def download_pdf(pdf_url: str, doi: str) -> Path | None:
 
     try:
         r = requests.get(pdf_url, timeout=60, stream=True,
-                         headers={"User-Agent": "SciPal/1.0 (mailto:chenwei-ucas@outlook.com)"})
+                         headers={"User-Agent": f"SciPal/1.0 (mailto:{os.environ.get('NCBI_EMAIL', '')})"})
         if r.status_code == 200 and "pdf" in r.headers.get("Content-Type", "").lower():
             with open(filepath, "wb") as f:
                 for chunk in r.iter_content(chunk_size=8192):

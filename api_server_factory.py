@@ -70,7 +70,11 @@ def _install_auth_hook(app: Flask) -> None:
         if path == "/api/webhooks/h5-digest":
             return None
         if path.endswith("/pdf") and request.args.get("token"):
-            return None
+            from services.security.signed_url import verify_path
+
+            if verify_path(path, request.args.get("token"), request.args.get("expires")):
+                return None
+            return jsonify({"error": "invalid or expired token"}), 403
         if session.get("user_id"):
             return None
         auth = request.headers.get("Authorization", "")
@@ -319,7 +323,20 @@ def create_app(config: AppConfig | None = None) -> Flask:
 
         check_env()
 
-    app.secret_key = os.environ.get("SCIPAL_SECRET_KEY") or os.urandom(32)
+    secret = os.environ.get("SCIPAL_SECRET_KEY", "").strip()
+    weak = {
+        "replace-with-32-byte-random",
+        "replace-with-a-long-random-string",
+        "CHANGE_ME_STAGING_SECRET",
+    }
+    if secret in weak or (secret and len(secret.encode("utf-8")) < 32):
+        raise RuntimeError("SCIPAL_SECRET_KEY is a placeholder or shorter than 32 bytes")
+    if not secret:
+        if os.environ.get("SCIPAL_ENV", "").strip().lower() == "production":
+            raise RuntimeError("SCIPAL_SECRET_KEY is required in production")
+        secret = os.urandom(32)
+    app.secret_key = secret
+
     try:
         max_body_mb = max(1, int(os.environ.get("SCIPAL_MAX_CONTENT_LENGTH_MB", "128")))
     except ValueError:

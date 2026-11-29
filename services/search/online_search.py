@@ -8,6 +8,7 @@ V1.0 - 混合检索系统 P0 模块
 跟本地搜索结果格式统一，方便 hybrid_retriever 合并去重。
 """
 
+import os
 import time
 import hashlib
 import json
@@ -25,8 +26,8 @@ EUTILS_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
 # 工具标识（NCBI 要求每个请求带 tool 和 email）
 DEFAULT_TOOL = "scipal-online-search"
-DEFAULT_EMAIL = "chenwei-ucas@outlook.com"
-DEFAULT_API_KEY = "76012a329673a2911604807c76294bf98507"
+DEFAULT_EMAIL = os.environ.get("NCBI_EMAIL", "")
+DEFAULT_API_KEY = os.environ.get("NCBI_API_KEY", "")
 
 # 速率限制（秒/请求）
 RATE_LIMIT_NO_KEY = 0.35   # 3次/秒
@@ -107,15 +108,15 @@ class OnlineSearcher:
 
     def __init__(
         self,
-        api_key: str = DEFAULT_API_KEY,
+        api_key: str | None = None,
         tool: str = DEFAULT_TOOL,
-        email: str = DEFAULT_EMAIL,
+        email: str | None = None,
         cache_enabled: bool = True,
-        verbose: bool = True,
+        verbose: bool = False,
     ):
-        self.api_key = api_key
+        self.api_key = api_key if api_key is not None else os.environ.get("NCBI_API_KEY", "")
         self.tool = tool
-        self.email = email
+        self.email = email if email is not None else os.environ.get("NCBI_EMAIL", "")
         self.cache_enabled = cache_enabled
         self.verbose = verbose
 
@@ -164,7 +165,7 @@ class OnlineSearcher:
                     time.sleep(RETRY_DELAY)
             except requests.RequestException as e:
                 if self.verbose:
-                    print(f"  ⚠️  请求异常: {e}，重试 ({attempt+1}/{MAX_RETRIES})")
+                    print(f"  ⚠️  请求异常: {type(e).__name__}，重试 ({attempt+1}/{MAX_RETRIES})")
                 time.sleep(RETRY_DELAY)
         return None
 

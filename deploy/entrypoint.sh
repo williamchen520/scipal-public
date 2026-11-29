@@ -1,12 +1,12 @@
 #!/bin/sh
 set -eu
 
-MODE="${APP_MODE:-DEV_MODE}"
+MODE="${APP_MODE:-PROD_MODE}"
 PORT="${PORT:-5000}"
 
 case "$MODE" in
   DEV_MODE|dev)
-    echo "SciPal mode: DEV_MODE (Flask development server)"
+    echo "WARNING: SciPal mode: DEV_MODE (Flask development server)"
     exec python api_server.py
     ;;
   PROD_MODE|prod)

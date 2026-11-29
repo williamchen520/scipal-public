@@ -12,6 +12,8 @@ import pandas as pd
 
 MIN_AGG_N = int(os.environ.get("SCIPAL_MIN_AGG_N", "10"))
 MAX_SAMPLE_ROWS = int(os.environ.get("SCIPAL_MAX_SAMPLE_ROWS", "5"))
+MAX_TABLE_BYTES = int(os.environ.get("SCIPAL_MAX_TABLE_BYTES", str(50 * 1024 * 1024)))
+MAX_TABLE_ROWS = int(os.environ.get("SCIPAL_MAX_TABLE_ROWS", "200000"))
 
 SENSITIVE = re.compile(
     r"(name|姓|名|id|身份证|phone|tel|mobile|手机|email|邮箱|address|地址|"
@@ -64,18 +66,40 @@ def is_sensitive_column(name: str) -> bool:
     return bool(SENSITIVE.search(str(name)))
 
 
-def load_table(path: str | Path, sheet: Optional[str] = None) -> pd.DataFrame:
-    path = Path(path)
-    suffix = path.suffix.lower()
+def _within(root: str | Path, path: str | Path) -> Path:
+    root_path = Path(root).expanduser().resolve()
+    raw = Path(str(path)).expanduser()
+    if raw.is_absolute():
+        raise ValueError("absolute paths are not allowed")
+    resolved = (root_path / raw).resolve()
+    if not resolved.is_relative_to(root_path):
+        raise ValueError("path is outside the allowed root")
+    return resolved
+
+
+def load_table(path: str | Path, sheet: Optional[str] = None, *, root: str | Path | None = None) -> pd.DataFrame:
+    if root is None:
+        from plugins.data_sandbox import store
+
+        root = store.root()
+    try:
+        safe_path = _within(root, path)
+    except ValueError as exc:
+        raise ValueError(str(exc)) from exc
+    if not safe_path.is_file():
+        raise ValueError(f"data file not found: {safe_path.name}")
+    if safe_path.stat().st_size > MAX_TABLE_BYTES:
+        raise ValueError(f"data file too large: {safe_path.name}")
+    suffix = safe_path.suffix.lower()
     if suffix in (".csv", ".tsv"):
         sep = "\t" if suffix == ".tsv" else ","
-        return pd.read_csv(path, sep=sep)
+        return pd.read_csv(safe_path, sep=sep, nrows=MAX_TABLE_ROWS)
     if suffix in (".xlsx", ".xlsm", ".xls"):
-        return pd.read_excel(path, sheet_name=sheet or 0)
+        return pd.read_excel(safe_path, sheet_name=sheet or 0, nrows=MAX_TABLE_ROWS)
     if suffix in (".docx", ".doc"):
         from docx import Document
 
-        text = "\n".join(p.text for p in Document(str(path)).paragraphs if p.text.strip())
+        text = "\n".join(p.text for p in Document(str(safe_path)).paragraphs if p.text.strip())
         return pd.DataFrame({"text": [text]})
     raise ValueError(f"unsupported data file: {suffix}")
 
