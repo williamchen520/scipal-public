@@ -39,7 +39,7 @@ docs/audits/W1.2-Route-SQL.md
 |---|---|---|---|---|
 | W1.1 | 跨 schema 写入扫描 | 报告完成，违规未清零 | 扫描 32 findings：17 跨域/route，15 同域未限定 schema | P1 报告完成；修复另开切片 |
 | W1.2 | route SQL 收编 | 清单完成，存量未清 | 7 个 route 文件、31 条 SQL 常量（含 execute 包装共 61 处模式命中） | P1 清单完成；按 route family 切片 |
-| W1.3 | SQLite 残留清理 | 未完成 | 全库 2,584 处 sqlite 引用，主要在 `build_db/`、`scripts/`、`tests/` | P0 定范围，P2 分类清理 |
+| W1.3 | SQLite 残留清理 | 盘点完成，清理未完成 | 运行时 184 refs / 22 imports；`install_sqlite_guard()` 已接 app factory | P2 报告完成；清理需按 review 模块切片 |
 
 ### W1.1 缺口
 
@@ -70,7 +70,7 @@ route 仍有 SELECT / INSERT / UPDATE / DELETE / execute
 
 | ID | 项目 | 状态 | 证据 | 处置 |
 |---|---|---|---|---|
-| W2.1 | Agent 插件契约成文 | 部分完成 | 有 `Agent-Contracts-Design.md`；`Plugin-Contract.md` 是旧 Flask 插件契约 | P2 提炼正式 `docs/contracts/agent-plugin-contract.md` |
+| W2.1 | Agent 插件契约成文 | 文档完成，待人类批准 | `docs/contracts/agent-plugin-contract.md` v1.0 | P2 文档完成；随 PR 批准 |
 | W2.2 | 证据锚点扩展 | 未完成 | `EvidenceRef` 只允许 `literature`/`code`；anchor 只有 char/line | P3 先契约，migration 单独批准 |
 | W2.3 | 渲染器契约 | 未完成 | 无 `renderer-contract.md`；只有 pdf/renditions 实现 | P3 契约 + 差异登记 |
 
@@ -139,7 +139,18 @@ W1.2 route_sql_audit.py + 收编清单
 
 ```text
 W1.3 按 P0 范围清残留
+  -> 已完成运行时盘点：184 refs / 22 imports
+  -> 已接 install_sqlite_guard 到 app factory
+  -> 清理未完成，按 review 模块切片
+
 W2.1 正式 Agent 插件契约
+  -> docs/contracts/agent-plugin-contract.md
+```
+
+W1.3 报告：
+
+```text
+docs/audits/W1.3-SQLite-Inventory.md
 ```
 
 ### P3 补断言与语义
