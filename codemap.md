@@ -21,7 +21,7 @@ harness resources: 4
 |---|---|---|
 | `human` / Human | H1–H5 判断、审批、仲裁、发布、合并 | `frontend/`, `routes/` |
 | `orchestration` / Orchestration | DSH/MCP 编排，不裁决内容 | `mcp_server/`, `packages/dsh-scipal/` |
-| `domain` / Domain | 科研领域、证据、仲裁、Harness、Agent 契约 | `services/` |
+| `domain` / Domain | 科研领域、证据、仲裁、Harness、Agent 契约 | `services/`, `agent_plugins/bio/` |
 | `data` / Data | 物理 schema 与迁移 | `deploy/sql/` |
 | `execution` / Execution | 任务、worker、sandbox、watch、失败/HITL | `services/watch/`, `services/unified_task_manager.py`, `scripts/run_watch_due.py` |
 
@@ -40,6 +40,8 @@ harness resources: 4
 | `domain` | `services/arbitration/` | Arbitration | 独立仲裁 case/decision/feedback | `services/db/`, `services/evidence/ref` | `services/claims`, `services/review`, `services/agents` | `arbitration` |
 | `domain` | `services/harness/` | Harness | trial、snapshot、assertion、runner、trace | `services/db/`, `services/agents/` | `claims/publication/arbitration 物理表` | `harness` |
 | `domain` | `services/agents/` | Agents | AgentManifest/Result、registry、intake、feedback | `services/arbitration/contracts`, `services/evidence/ref` | `arbitration.cases/events 直写` | - |
+| `domain` | `agent_plugins/bio/` | BioPlugin | 插件层，只读消费者，只产出 BioArtifact；无核心状态写入权限 | `agent_plugins._sdk` | `services.*`, `routes.*`, `mcp_server.*`, `db.*`, `raw SQL`, `claim/arbitration state writes` | - |
+| `domain` | `agent_plugins/_sdk/` | BioSDK | bio 契约与 bridge；唯一允许 bio import 的入口 | - | `core services`, `raw SQL`, `claim/arbitration state writes` | - |
 | `data` | `deploy/sql/` | Data | migrations 与 schema ownership | - | `跨 schema 未授权写` | `claims`, `publication`, `arbitration`, `harness`, `public`, `auth` |
 | `execution` | `services/watch/` | Execution | watch profiles / due runs | `services/db/` | `claims 物理表` | - |
 | `execution` | `services/unified_task_manager.py` | Execution | task 状态机 / lease | `services/db/` | `claims 写路径` | - |
@@ -55,6 +57,8 @@ harness resources: 4
 | `services/harness` | `publication.artifact_manifest` | Harness 不写 Publication |
 | `services/harness` | `arbitration.cases` | Harness 不写 Arbitration |
 | `services/agents` | `arbitration.cases` | Agent 不直接写仲裁 |
+| `agent_plugins/bio` | `services.* / routes.* / mcp_server.*` | 插件只读 SDK，禁止向上渗透 |
+| `agent_plugins/bio` | `claims / arbitration tables` | 插件无核心状态写入权限 |
 | `routes/` | `direct complex SQL` | route 调 service/projection |
 | `DSH` | `adjudication / direct writes` | DSH 只编排，不裁决 |
 

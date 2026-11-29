@@ -97,5 +97,16 @@
     "rerun",
     "publish",
     "merge"
-  ]
+  ],
+  "bio_agent": {
+    "path": "agent_plugins/bio/",
+    "allowed_imports": ["agent_plugins._sdk"],
+    "forbidden_prefixes": ["services", "routes", "mcp_server", "db"],
+    "bridge": "agent_plugins/_sdk/bridge.py",
+    "artifact": "BioArtifact",
+    "failure": "BioFailure",
+    "scope_rejection": "scope_rejected",
+    "native_exception": "tool_error",
+    "state_write": false
+  }
 }

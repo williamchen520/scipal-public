@@ -1,0 +1,7 @@
+{
+  "code": "missing_reference",
+  "message": "reference FASTA is missing",
+  "retryable": false,
+  "partial_artifacts": [],
+  "audit_trace_ref": "artifact://bio/art_bio_001/audit"
+}
