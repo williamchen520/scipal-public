@@ -41,6 +41,15 @@ class HitlSddTest(unittest.TestCase):
         self.assertIn("mcp", self.spec["failure_paths"])
         self.assertIn("arbitration", self.spec["failure_paths"])
 
+    def test_bio_agent_is_artifact_only(self):
+        bio = self.spec["bio_agent"]
+        self.assertEqual(bio["path"], "agent_plugins/bio/")
+        self.assertFalse(bio["state_write"])
+        self.assertEqual(bio["artifact"], "BioArtifact")
+        self.assertEqual(bio["failure"], "BioFailure")
+        self.assertEqual(bio["bridge"], "agent_plugins/_sdk/bridge.py")
+        self.assertEqual(bio["scope_rejection"], "scope_rejected")
+
 
 if __name__ == "__main__":
     unittest.main()

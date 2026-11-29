@@ -1,0 +1,13 @@
+{
+  "artifact_id": "art_bio_001",
+  "evidence_type": "bio_analysis",
+  "source_tool": "scanpy",
+  "tool_version": "1.10.0",
+  "run_params": {
+    "resolution": 0.8,
+    "n_neighbors": 15
+  },
+  "run_logs_ref": "artifact://bio/art_bio_001/logs",
+  "content_ref": "artifact://bio/art_bio_001/content",
+  "audit_trace_ref": "artifact://bio/art_bio_001/audit"
+}

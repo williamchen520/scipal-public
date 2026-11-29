@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "baf9ed53e6174645eaa1300f231f8e54f70383ca9fae5ce60d202f2097e6d010"
+    "source_sha256": "7eed5d77859497cd64a23e68ef7970c267f3f64f051fdb7a1c0a6c3c92b1ec79"
   },
   "cycles": [
     [
@@ -1696,6 +1696,10 @@
     },
     {
       "from": "services.harness.adapters.local",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.baselines",
       "to": "services.harness.contracts"
     },
     {
@@ -3916,6 +3920,7 @@
     "services.harness.adapters",
     "services.harness.adapters.base",
     "services.harness.adapters.local",
+    "services.harness.baselines",
     "services.harness.compare",
     "services.harness.contracts",
     "services.harness.evaluator",
@@ -4121,6 +4126,7 @@
     "services.scheduler",
     "services.scheduler.client",
     "services.scheduler.hitl",
+    "services.scheduler.hitl_policy",
     "services.scheduler.sandbox",
     "services.scheduler.task_trace",
     "services.scheduler.worker",
@@ -4283,8 +4289,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 906,
-    "modules": 572,
+    "internal_imports": 907,
+    "modules": 574,
     "parse_errors": 6
   }
 }

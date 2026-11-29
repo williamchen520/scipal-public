@@ -305,6 +305,9 @@ def _register_blueprints(app: Flask) -> None:
 
 def create_app(config: AppConfig | None = None) -> Flask:
     config = config or AppConfig()
+    from services.db.sqlite_guard import install_sqlite_guard
+
+    install_sqlite_guard()
     app = Flask(
         "api_server",
         static_folder=str(config.static_folder),

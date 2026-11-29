@@ -1,0 +1,9 @@
+{
+  "hypothesis_id": "hyp_bio_001",
+  "analysis_type": "single_cell",
+  "evidence_ids": ["ev_001"],
+  "dataset_refs": ["dataset://geo/GSE000001"],
+  "parameters": {
+    "resolution": 0.8
+  }
+}
