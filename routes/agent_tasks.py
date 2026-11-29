@@ -10,6 +10,7 @@ from flask import Blueprint, jsonify, request
 
 from services.db.pg_pool import core_connection
 from services.scheduler.task_trace import trace_event
+from services.security.principal import current
 
 MODES = {"research", "engineering"}
 TYPES = {"literature_review", "paper_analysis", "code_rag", "evidence_check", "hypothesis_collect"}
@@ -56,8 +57,7 @@ def build_agent_tasks_blueprint() -> Blueprint:
 
     @bp.before_request
     def _auth() -> Any:
-        expected = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
-        if expected and request.headers.get("X-SCIPAL-Internal-Token", request.headers.get("X-Scipal-Token", "")) != expected:
+        if current() is None:
             return _error("unauthorized", 401)
         return None
 
@@ -77,7 +77,8 @@ def build_agent_tasks_blueprint() -> Blueprint:
         if timeout < 1 or timeout > 86400:
             return _error("timeout_seconds must be 1..86400")
         key = str(data.get("idempotency_key") or "").strip() or None
-        created_by = str(data.get("created_by") or "local").strip() or "local"
+        principal = current()
+        created_by = principal.user_id if principal is not None else "local"
         with core_connection() as pg:
             if key:
                 existing = pg.execute(
@@ -134,7 +135,8 @@ def build_agent_tasks_blueprint() -> Blueprint:
     def decision(task_id: str):
         data = request.get_json(silent=True) or {}
         value = str(data.get("decision") or "").strip()
-        actor = str(data.get("actor") or "human").strip() or "human"
+        principal = current()
+        actor = principal.user_id if principal is not None else "anonymous"
         reason = str(data.get("reason") or "")
         try:
             from services.scheduler.hitl import decide

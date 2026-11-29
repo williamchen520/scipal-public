@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "c1b54c389bb63b7a26d4569dc2b76061ac946992a7b616edbf3cc3058848c1dc"
+    "source_sha256": "702e58033da5ba3834e163f63b7488110b61de830f631cf726cf81d1d60e3a04"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -1476,6 +1476,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
       ],
@@ -1495,6 +1496,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
       ],
@@ -1514,6 +1516,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
       ],
@@ -1533,6 +1536,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
       ],
@@ -1552,6 +1556,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
       ],
@@ -1571,6 +1576,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
       ],
@@ -1590,6 +1596,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
       ],
@@ -1609,6 +1616,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
       ],
@@ -1628,6 +1636,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
       ],
