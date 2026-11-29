@@ -71,8 +71,8 @@ route 仍有 SELECT / INSERT / UPDATE / DELETE / execute
 | ID | 项目 | 状态 | 证据 | 处置 |
 |---|---|---|---|---|
 | W2.1 | Agent 插件契约成文 | 文档完成，待人类批准 | `docs/contracts/agent-plugin-contract.md` v1.0 | P2 文档完成；随 PR 批准 |
-| W2.2 | 证据锚点扩展 | 未完成 | `EvidenceRef` 只允许 `literature`/`code`；anchor 只有 char/line | P3 先契约，migration 单独批准 |
-| W2.3 | 渲染器契约 | 未完成 | 无 `renderer-contract.md`；只有 pdf/renditions 实现 | P3 契约 + 差异登记 |
+| W2.2 | 证据锚点扩展 | 契约完成，migration 未做 | `docs/contracts/evidence-anchor-contract.md`；`EvidenceRef` 仍只支持 literature/code | P3 设计完成；migration 需单独批准 |
+| W2.3 | 渲染器契约 | 契约完成，迁移未做 | `docs/contracts/renderer-contract.md`；pdf/renditions 仍有差异 | P3 契约完成；不重写实现 |
 
 ### W2.2 关键判断
 
@@ -92,9 +92,9 @@ Harness 断言
 
 | ID | 项目 | 状态 | 证据 | 处置 |
 |---|---|---|---|---|
-| W3.1 | Harness 核心回路覆盖 | 低覆盖 | `baselines.py` 只有 3 条 fixture baseline；H1/H2/H4/H5、scope/publication gate 未覆盖 | P3 覆盖矩阵 |
-| W3.2 | HITL 超时语义 | 部分完成 | `scheduler/hitl.py` 只有状态迁移；无 timeout/默认拒绝/提醒/风险分级 | P3 语义文档 + 测试 |
-| W3.3 | audit_events 回放 | 未完成 | 只有 `governance/audit.py` 写入点；无三类操作回放报告 | P3 回放报告 |
+| W3.1 | Harness 核心回路覆盖 | 矩阵完成，覆盖仍低 | H1/H2/H3/H4、scope/publication gate 未覆盖 | P3 矩阵完成；补断言另开 PR |
+| W3.2 | HITL 超时语义 | 语义+测试完成，未接调度 | `hitl_policy.py` + 6 tests；watch-cron 未接入 | P3 完成语义；接入另行 |
+| W3.3 | audit_events 回放 | 回放阻塞 | audit_events=0；claim=11、arbitration=0、artifact=12 | P3 报告完成；补埋点另行 |
 
 ## 5. Definition of Ready
 
@@ -115,6 +115,26 @@ Harness 断言
 ```text
 Bio Agent 现在不能动工
 P0-P3 bio gate 不能替代 W1-W3
+```
+
+## 5.1 P3 结果
+
+```text
+W2.2 契约完成，migration 未做
+W2.3 契约完成，现有实现未迁移
+W3.1 覆盖矩阵完成，覆盖率仍低
+W3.2 超时语义完成，watch-cron 未接
+W3.3 回放阻塞：audit_events = 0
+```
+
+报告：
+
+```text
+docs/contracts/evidence-anchor-contract.md
+docs/contracts/renderer-contract.md
+docs/audits/Harness-Coverage-Matrix.md
+docs/audits/HITL-Timeout-Semantics.md
+docs/audits/Audit-Replay-2026-11-29.md
 ```
 
 ## 6. 执行顺序
