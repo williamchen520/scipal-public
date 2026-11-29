@@ -205,10 +205,22 @@ def build_artifacts_blueprint() -> Blueprint:
 
     @bp.get("/<artifact_id>/pdf")
     def artifact_pdf(artifact_id: str):
+        from flask import session
+
         from services.artifacts.pdf import render_artifact_pdf
         from services.artifacts.publication import publication_record
+        from services.security.signed_url import verify_path
 
-        if not get_manifest(artifact_id):
+        path = f"/api/artifacts/{artifact_id}/pdf"
+        token = request.args.get("token")
+        if token and not verify_path(path, token, request.args.get("expires")):
+            return _error("invalid or expired token", 403)
+        row = get_manifest(artifact_id)
+        if not row:
+            return _error("artifact not found", 404)
+        user_id = str(session.get("user_id") or "")
+        owner_id = str(row.get("owner_id") or "")
+        if user_id and owner_id and owner_id not in {user_id, "human", "local"}:
             return _error("artifact not found", 404)
         try:
             publication = publication_record(artifact_id)

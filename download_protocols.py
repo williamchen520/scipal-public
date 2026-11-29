@@ -215,8 +215,8 @@ BROWSER_HEADERS = {
 EUTILS_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
 DEFAULT_TOOL = "scipal-protocol-downloader"
-DEFAULT_EMAIL = "chenwei-ucas@outlook.com"
-DEFAULT_API_KEY = "***REMOVED***"
+DEFAULT_EMAIL = os.environ.get("NCBI_EMAIL", "")
+DEFAULT_API_KEY = os.environ.get("NCBI_API_KEY", "")
 
 RATE_LIMIT_NO_KEY = 0.35
 RATE_LIMIT_WITH_KEY = 0.12

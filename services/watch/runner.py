@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from services.security.path_guard import PathGuardError, validate_pmcid
+
 import hashlib
 import json
 import re
@@ -154,6 +156,10 @@ def try_fulltext(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: st
             pmcid = next((h.get("pmcid") for h in hits if h.get("pmcid")), None)
             if not pmcid:
                 return None
+            try:
+                pmcid = validate_pmcid(pmcid)
+            except PathGuardError:
+                return None
             xml = client.fetch_fulltext_xml(pmcid)
             if not xml:
                 return None
@@ -191,6 +197,10 @@ def try_fulltext(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: st
         hits = client.search(f'DOI:"{doi}"', page_size=3)
         pmcid = next((h.get("pmcid") for h in hits if h.get("pmcid")), None)
         if not pmcid:
+            return None
+        try:
+            pmcid = validate_pmcid(pmcid)
+        except PathGuardError:
             return None
         full_id = f"paper_watch_{pmcid.lower()}"
         conn.execute(

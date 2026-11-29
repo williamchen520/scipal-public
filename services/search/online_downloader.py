@@ -213,6 +213,10 @@ class DownloadTaskManager:
 
     def create_task(self, pmc_ids: List[str]) -> DownloadTask:
         """创建下载任务。如果当前有任务在运行，新任务进入队列。"""
+        try:
+            pmc_ids = [validate_pmcid(value) for value in pmc_ids]
+        except PathGuardError as exc:
+            raise ValueError(str(exc)) from exc
         task_id = f"dl_{uuid.uuid4().hex[:12]}"
         task = DownloadTask(task_id, pmc_ids)
 
