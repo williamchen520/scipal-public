@@ -7,18 +7,18 @@
 
 ```text
 bindings:          596
-unresolved target: 198
+unresolved target: 199
 unresolved dynamic: 9
-source SHA-256:    6ec110235e2e30a78a1388fa432ed2283928da993dc1e5f8690775c15fb0c7e0
+source SHA-256:    bf9ca0745b65a41684377bef60525b354132be9bde96726d06c9529342d35e49
 ```
 
 ## By kind
 
 ```text
 decorator: 118
-dynamic_getattr: 53
+dynamic_getattr: 54
 dynamic_import: 4
-env: 398
+env: 397
 registry: 23
 ```
 

@@ -12,6 +12,7 @@ from services.imports.queue import QueueError, requeue
 from services.imports.upload import UploadError, save_local_paths, save_uploaded_files
 from services.tenancy.context import context_from_env
 from services.tenancy.web import auth_required
+from services.security.principal import current
 
 
 def build_imports_blueprint() -> Blueprint:
@@ -21,7 +22,7 @@ def build_imports_blueprint() -> Blueprint:
         return context_from_env().tenant_id
 
     def _allowed() -> bool:
-        return bool(session.get("user_id")) or not auth_required()
+        return current() is not None or not auth_required()
 
     def _auth_error():
         return jsonify(

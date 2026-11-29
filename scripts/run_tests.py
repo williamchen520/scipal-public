@@ -28,6 +28,8 @@ def main() -> int:
     from scripts.test_env import load_env_file, validate_env
 
     child_env = os.environ.copy()
+    # Unit tests exercise single-user routes; auth-default tests set env explicitly.
+    child_env["SCIPAL_AUTH_REQUIRED"] = "0"
     if args.env_file:
         child_env.update(load_env_file(args.env_file))
     if args.require_test_db:

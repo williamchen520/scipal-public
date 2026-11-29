@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "6ec110235e2e30a78a1388fa432ed2283928da993dc1e5f8690775c15fb0c7e0"
+    "source_sha256": "bf9ca0745b65a41684377bef60525b354132be9bde96726d06c9529342d35e49"
   },
   "bindings": [
     {
@@ -1717,6 +1717,16 @@
       "target_symbol": "reranker"
     },
     {
+      "confidence": "heuristic",
+      "file": "services\\security\\principal.py",
+      "kind": "dynamic_getattr",
+      "line": 20,
+      "name": "principal",
+      "source_module": "services.security.principal",
+      "target_module": "",
+      "target_symbol": "principal"
+    },
+    {
       "confidence": "exact",
       "file": "services\\audit\\pg_store.py",
       "kind": "dynamic_import",
@@ -2553,16 +2563,6 @@
       "line": 25,
       "name": "SCIPAL_PLUGINS",
       "source_module": "plugins.registry",
-      "target_module": "",
-      "target_symbol": ""
-    },
-    {
-      "confidence": "exact",
-      "file": "routes\\agent_tasks.py",
-      "kind": "env",
-      "line": 59,
-      "name": "SCIPAL_INTERNAL_TOKEN",
-      "source_module": "routes.agent_tasks",
       "target_module": "",
       "target_symbol": ""
     },
@@ -5590,7 +5590,7 @@
       "confidence": "exact",
       "file": "services\\tenancy\\web.py",
       "kind": "env",
-      "line": 16,
+      "line": 18,
       "name": "SCIPAL_AUTH_REQUIRED",
       "source_module": "services.tenancy.web",
       "target_module": "",
@@ -5976,13 +5976,13 @@
     "bindings": 596,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 53,
+      "dynamic_getattr": 54,
       "dynamic_import": 4,
-      "env": 398,
+      "env": 397,
       "registry": 23
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 198
+    "unresolved_target": 199
   },
   "unresolved_dynamic": [
     {
