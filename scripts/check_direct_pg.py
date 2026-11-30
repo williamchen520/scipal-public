@@ -18,7 +18,6 @@ DIRS = ("services", "routes")
 PATTERN = re.compile(r"psycopg\.connect\(")
 
 ALLOWLIST = {
-    "services/artifacts/store.py": 5,
     "services/db/pg_pool.py": 1,
     "services/evidence/anchors.py": 1,
     "services/evidence/reanchor.py": 3,
