@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
@@ -53,7 +53,7 @@ def execute_paper_analysis(payload: dict[str, Any]) -> dict[str, Any]:
     paper_id = validate_paper_input(payload)
     dsn = corpus_dsn()
     if dsn:
-        with psycopg.connect(dsn) as pg:
+        with pg_connection(dsn) as pg:
             row = pg.execute(
                 "SELECT paper_id,title,doi,year,journal,authors FROM papers WHERE paper_id=%s",
                 (paper_id,),
@@ -66,8 +66,7 @@ def execute_paper_analysis(payload: dict[str, Any]) -> dict[str, Any]:
             ).fetchone()
     if not row:
         raise ValueError(f"paper not found: {paper_id}")
-    columns = ["paper_id", "title", "doi", "year", "journal", "authors"]
-    data = dict(zip(columns, row))
+    data = dict(row)
     return {
         "kind": "paper_analysis",
         "analysis_mode": "metadata_only",
