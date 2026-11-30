@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""Apply a simple PG migration file, one statement at a time."""
+"""Apply a PG migration file as one server-parsed script.
+
+Splitting on semicolons breaks PL/pgSQL bodies and explicit transaction
+boundaries. Postgres parses the whole file; keep it intact.
+"""
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
+# Kept for callers that import this legacy marker; the executor no longer splits.
 SKIP = {"BEGIN", "COMMIT"}
 
 
 def statements(sql: str) -> list[str]:
-    out = []
-    for raw in sql.split(";"):
-        statement = raw.strip()
-        if not statement or statement.upper() in SKIP:
-            continue
-        out.append(statement)
-    return out
+    """Return the migration as one script; never split on semicolons."""
+    text = sql.strip()
+    return [text] if text else []
 
 
 def main() -> int:

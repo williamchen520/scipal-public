@@ -19,7 +19,9 @@ def checksum(path: Path) -> str:
 def check(lock: Path = DEFAULT_LOCK, root: Path = ROOT) -> list[str]:
     data = json.loads(lock.read_text(encoding="utf-8"))
     errors = []
+    registered = set()
     for item in data.get("migrations", []):
+        registered.add(str(item.get("file") or "").replace("\\", "/"))
         rel = str(item.get("file") or "")
         expected = str(item.get("sha256") or "")
         path = root / rel
@@ -27,6 +29,11 @@ def check(lock: Path = DEFAULT_LOCK, root: Path = ROOT) -> list[str]:
             errors.append(f"missing: {rel}")
         elif checksum(path) != expected:
             errors.append(f"checksum drift: {rel}")
+    sql_dir = root / "deploy/sql"
+    for path in sorted(sql_dir.glob("*.sql")):
+        rel = path.relative_to(root).as_posix()
+        if rel not in registered:
+            errors.append(f"unregistered: {rel}")
     return errors
 
 
