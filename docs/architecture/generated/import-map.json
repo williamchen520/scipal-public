@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "fcd75d1e351d6ef717784dc284cef8a9eb1fdcebd9fc6322d2760986080fd8a1"
+    "source_sha256": "11f41acc71939332907674c2b8f35859008176904bfc15a5740295075848e47a"
   },
   "cycles": [
     [
@@ -2105,6 +2105,10 @@
     {
       "from": "services.papers.evidence",
       "to": "services.search.pg_vector"
+    },
+    {
+      "from": "services.papers.external_ids",
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.papers.federation",
@@ -4375,7 +4379,7 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 928,
+    "internal_imports": 929,
     "modules": 576,
     "parse_errors": 6
   }

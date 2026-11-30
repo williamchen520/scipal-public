@@ -29,7 +29,6 @@ ALLOWLIST = {
     "services/online/abstract_paper.py": 1,
     "services/online/ingest.py": 2,
     "services/papers/enrich.py": 1,
-    "services/papers/external_ids.py": 3,
     "services/papers/modules.py": 1,
     "services/papers/reference_backfill.py": 2,
     "services/papers/sentences.py": 1,
