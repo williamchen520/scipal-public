@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Optional
 
-import psycopg
+from code_rag.db import connection
 
 
 def _core_dsn() -> str:
@@ -19,13 +19,13 @@ def library_workspace(library_id: str) -> Optional[str]:
     dsn = _core_dsn()
     if not dsn:
         return None
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         row = conn.execute(
             "SELECT workspace_id FROM libraries "
             "WHERE library_id=%s AND status <> 'deleted'",
             (library_id,),
         ).fetchone()
-    return row[0] if row else None
+    return row["workspace_id"] if row else None
 
 
 def authorize_library(library_id: str, workspace_id: str) -> bool:

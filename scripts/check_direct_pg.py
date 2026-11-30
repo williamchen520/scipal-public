@@ -19,7 +19,6 @@ PATTERN = re.compile(r"psycopg\.connect\(")
 
 ALLOWLIST = {
     "services/db/pg_pool.py": 1,
-    "code_rag/authz.py": 1,
     "code_rag/context.py": 1,
     "code_rag/index.py": 1,
     "code_rag/ingest.py": 1,
