@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import unittest
+from contextlib import nullcontext
 
 from services.arbitration.contracts import ArbitrationCase, EvidencePosition
 from services.arbitration.service import ArbitrationService, positions_for_claim
@@ -14,6 +15,12 @@ class FakeStore:
         self.positions = {}
         self.events = []
 
+    def transaction(self):
+        return nullcontext(self)
+
+    def commit(self):
+        return None
+
     def list_cases(self, subject_type="", subject_id=""):
         values = list(self.cases.values())
         if subject_type:
@@ -22,24 +29,24 @@ class FakeStore:
             values = [c for c in values if c.subject.subject_id == subject_id]
         return values
 
-    def create_case(self, case: ArbitrationCase):
+    def create_case(self, case: ArbitrationCase, *, conn=None):
         self.cases[case.case_id] = case
         self.states[case.case_id] = "pending"
         return case
 
-    def add_position(self, case_id, position):
+    def add_position(self, case_id, position, *, conn=None):
         self.positions.setdefault(case_id, []).append(position)
 
-    def append_event(self, case_id, action, **kwargs):
+    def append_event(self, case_id, action, *, conn=None, **kwargs):
         self.events.append((case_id, action, kwargs))
 
-    def update_state(self, case_id, state):
+    def update_state(self, case_id, state, *, conn=None):
         self.states[case_id] = state
 
-    def state(self, case_id):
+    def state(self, case_id, *, conn=None):
         return self.states.get(case_id)
 
-    def get_case(self, case_id):
+    def get_case(self, case_id, *, conn=None):
         return self.cases.get(case_id)
 
 

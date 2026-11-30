@@ -129,24 +129,28 @@ class ArbitrationService:
         existing = self.latest_for(subject.subject_type, subject.subject_id)
         if existing:
             return existing
-        case = self.store.create_case(
-            ArbitrationCase(
-                case_id=_subject_case_id(subject),
-                subject=subject,
-                policy=ArbitrationPolicy(),
-                positions=positions,
-                opened_by=actor,
+        with self.store.transaction() as pg:
+            case = self.store.create_case(
+                ArbitrationCase(
+                    case_id=_subject_case_id(subject),
+                    subject=subject,
+                    policy=ArbitrationPolicy(),
+                    positions=positions,
+                    opened_by=actor,
+                ),
+                conn=pg,
             )
-        )
-        for position in positions:
-            self.store.add_position(case.case_id, position)
-        self.store.append_event(
-            case.case_id,
-            "ticket:open",
-            actor=actor,
-            payload={"reason": reason},
-        )
-        self.store.update_state(case.case_id, "pending")
+            for position in positions:
+                self.store.add_position(case.case_id, position, conn=pg)
+            self.store.append_event(
+                case.case_id,
+                "ticket:open",
+                actor=actor,
+                payload={"reason": reason},
+                conn=pg,
+            )
+            self.store.update_state(case.case_id, "pending", conn=pg)
+            pg.commit()
         return case
 
     def ensure_claim_case(
@@ -168,19 +172,22 @@ class ArbitrationService:
         case = self.latest_case(claim_id)
         if case is None:
             raise ValueError("arbitration case not found")
-        current = self.store.state(case.case_id) or "none"
-        target = ACTION_TARGET.get(action)
-        if not target:
-            raise ValueError(f"unknown arbitration action: {action}")
-        if target not in TRANSITIONS.get(current, set()):
-            raise ValueError(f"invalid transition: {current} -> {target}")
-        self.store.update_state(case.case_id, target)
-        self.store.append_event(
-            case.case_id,
-            f"ticket:{action}",
-            actor=actor,
-            payload={"reason": reason},
-        )
+        with self.store.transaction() as pg:
+            current = self.store.state(case.case_id, conn=pg) or "none"
+            target = ACTION_TARGET.get(action)
+            if not target:
+                raise ValueError(f"unknown arbitration action: {action}")
+            if target not in TRANSITIONS.get(current, set()):
+                raise ValueError(f"invalid transition: {current} -> {target}")
+            self.store.update_state(case.case_id, target, conn=pg)
+            self.store.append_event(
+                case.case_id,
+                f"ticket:{action}",
+                actor=actor,
+                payload={"reason": reason},
+                conn=pg,
+            )
+            pg.commit()
         return ArbitrationDecision(
             case_id=case.case_id,
             state=target,
