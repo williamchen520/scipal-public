@@ -34,7 +34,7 @@ def _dsn(dsn: Optional[str] = None) -> str:
 
 def _configure(conn) -> None:
     """Bound every pooled session so a slow query cannot pin the pool."""
-    statement_ms = max(1000, int(os.environ.get("SCIPAL_PG_STATEMENT_TIMEOUT_MS", "300000")))
+    statement_ms = max(1000, int(os.environ.get("SCIPAL_PG_STATEMENT_TIMEOUT_MS", "30000")))
     idle_ms = max(1000, int(os.environ.get("SCIPAL_PG_IDLE_TX_TIMEOUT_MS", "60000")))
     with conn.cursor() as cur:
         cur.execute(f"SET statement_timeout = {statement_ms}")
