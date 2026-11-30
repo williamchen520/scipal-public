@@ -99,8 +99,6 @@ H1 定义假说/机制
 
 ```text
 working
-  -> formal_requested
-  -> formal_ready
   -> formal
 
 阻断条件：

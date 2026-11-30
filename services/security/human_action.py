@@ -10,11 +10,16 @@ import os
 
 from flask import abort, request
 
+from services.security.principal import current
+
 TOKEN_ENV = "SCIPAL_HUMAN_ACTION_TOKEN"
 HEADER = "X-SCIPAL-Human-Action"
 
 
 def require_human_action() -> None:
+    principal = current()
+    if principal is not None and principal.kind == "user":
+        return
     expected = os.environ.get(TOKEN_ENV, "").strip()
     if not expected:
         abort(503, description=f"{TOKEN_ENV} is not configured")

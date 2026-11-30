@@ -80,8 +80,6 @@
   ],
   "scope_gate": [
     "working",
-    "formal_requested",
-    "formal_ready",
     "formal"
   ],
   "failure_paths": {

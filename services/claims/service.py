@@ -100,6 +100,10 @@ def set_scope(claim_id: str, scope: str, *, actor: str = "human", note: str = ""
         raise ValueError("scope must be working/formal")
     if not pg_read.get_claim(claim_id):
         raise ValueError("claim not found")
+    if scope == "formal":
+        gate = formal_gate(claim_id, require_scope=False)
+        if not gate.get("ok"):
+            raise ValueError(f"formal gate failed: {gate.get('checks')}")
     now = _now()
     fields = {"scope": scope, "updated_at": now}
     if scope == "formal":
@@ -109,7 +113,7 @@ def set_scope(claim_id: str, scope: str, *, actor: str = "human", note: str = ""
     return pg_read.get_claim(claim_id) or {}
 
 
-def formal_gate(claim_id: str) -> Dict[str, Any]:
+def formal_gate(claim_id: str, *, require_scope: bool = True) -> Dict[str, Any]:
     from services.claims import pg_read
 
     card = pg_read.get_claim(claim_id)
@@ -149,7 +153,7 @@ def formal_gate(claim_id: str) -> Dict[str, Any]:
 
     checks = {
         "claim_text": bool(str(card.get("claim_text") or "").strip()),
-        "scope_formal": str(card.get("scope") or "") == "formal",
+        "scope_formal": (not require_scope) or str(card.get("scope") or "") == "formal",
         "has_evidence": len(evidence) > 0,
         "evidence_snapshot": bool(evidence)
         and all(str(item.get("corpus_snapshot_id") or "").strip() for item in evidence),

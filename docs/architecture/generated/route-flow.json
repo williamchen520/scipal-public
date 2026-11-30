@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "702e58033da5ba3834e163f63b7488110b61de830f631cf726cf81d1d60e3a04"
+    "source_sha256": "b71b6370c79ae92fb1059ce86032dec5a3f3c9839c47f9c2373c40797ced8a22"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -385,7 +385,8 @@
         "services.evidence.reanchor",
         "services.projections.claim_evidence",
         "services.projections.claims",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -412,7 +413,8 @@
         "services.evidence.reanchor",
         "services.projections.claim_evidence",
         "services.projections.claims",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -439,7 +441,8 @@
         "services.evidence.reanchor",
         "services.projections.claim_evidence",
         "services.projections.claims",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -466,7 +469,8 @@
         "services.evidence.reanchor",
         "services.projections.claim_evidence",
         "services.projections.claims",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -493,7 +497,8 @@
         "services.evidence.reanchor",
         "services.projections.claim_evidence",
         "services.projections.claims",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -520,7 +525,8 @@
         "services.evidence.reanchor",
         "services.projections.claim_evidence",
         "services.projections.claims",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -547,7 +553,8 @@
         "services.evidence.reanchor",
         "services.projections.claim_evidence",
         "services.projections.claims",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -574,7 +581,8 @@
         "services.evidence.reanchor",
         "services.projections.claim_evidence",
         "services.projections.claims",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.claims",
       "tables": [
@@ -601,7 +609,8 @@
         "services.evidence.reanchor",
         "services.projections.claim_evidence",
         "services.projections.claims",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.claims",
       "tables": [
