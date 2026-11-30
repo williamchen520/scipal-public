@@ -9,6 +9,10 @@ jobs:
     # Needs a self-hosted runner with SciPal dependencies.
     runs-on: [self-hosted, Windows]
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["a-m", "n-z"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,12 +47,12 @@ jobs:
         run: python scripts/capability_binding_guard.py
       - name: Unit tests (timed)
         if: steps.changes.outputs.tests_required == 'true'
-        run: python scripts/run_tests.py --output artifacts/test-duration.json
+        run: python scripts/run_tests.py --pattern "test_[${{ matrix.shard }}]*.py" --output artifacts/test-duration-${{ matrix.shard }}.json
       - name: Upload test duration
         if: always() && steps.changes.outputs.tests_required == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: test-duration
-          path: artifacts/test-duration.json
+          name: test-duration-${{ matrix.shard }}
+          path: artifacts/test-duration-${{ matrix.shard }}.json
           if-no-files-found: warn
 

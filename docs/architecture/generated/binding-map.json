@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "67901059e6a45da9de311160910c268953ed7ba9f1714578d105a1f3d0b40206"
+    "source_sha256": "7bba30b52674be95035eb6b9aa72fa5c08a8184024757a11d731199f777d0f64"
   },
   "bindings": [
     {
@@ -5728,6 +5728,16 @@
     },
     {
       "confidence": "heuristic",
+      "file": "code_rag\\db.py",
+      "kind": "registry",
+      "line": 29,
+      "name": "register",
+      "source_module": "code_rag.db",
+      "target_module": "",
+      "target_symbol": "_close_pools"
+    },
+    {
+      "confidence": "heuristic",
       "file": "plugins\\sdk.py",
       "kind": "registry",
       "line": 71,
@@ -5963,16 +5973,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 595,
+    "bindings": 596,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 54,
       "dynamic_import": 4,
       "env": 396,
-      "registry": 23
+      "registry": 24
     },
     "unresolved_dynamic": 9,
-    "unresolved_target": 199
+    "unresolved_target": 200
   },
   "unresolved_dynamic": [
     {

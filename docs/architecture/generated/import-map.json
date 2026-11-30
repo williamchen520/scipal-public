@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "582a6f78e51ba1c6d24d813e09da7136be3339e53f070b8a102e1306a01267cc"
+    "source_sha256": "2d870fb7628e4332955187dbd41a08d1b5369655015ead759b719558d6a91257"
   },
   "cycles": [
     [
@@ -405,6 +405,10 @@
     {
       "from": "code_rag.hybrid",
       "to": "code_rag.search"
+    },
+    {
+      "from": "code_rag.index",
+      "to": "code_rag.db"
     },
     {
       "from": "code_rag.ingest",
@@ -4444,7 +4448,7 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 945,
+    "internal_imports": 946,
     "modules": 577,
     "parse_errors": 6
   }
