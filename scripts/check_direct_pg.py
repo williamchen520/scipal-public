@@ -27,7 +27,6 @@ ALLOWLIST = {
     "code_rag/resolve.py": 1,
     "code_rag/search.py": 1,
     "code_rag/service.py": 1,
-    "code_rag/trace.py": 2,
 }
 
 
