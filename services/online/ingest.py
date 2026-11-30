@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
-import psycopg
+from services.db.pg_pool import pg_connection
 import requests
 
 from services.db.pg_pool import core_connection
@@ -110,11 +110,11 @@ def _format(candidate: dict[str, Any], content_type: str) -> str | None:
 def _local_acquisition(paper_id: str) -> str:
     from services.imports.paper_build import _dsn
 
-    with psycopg.connect(_dsn()) as conn:
+    with pg_connection(_dsn()) as conn:
         row = conn.execute(
             "SELECT acquisition FROM papers WHERE paper_id=%s", (paper_id,)
         ).fetchone()
-    return (row[0] or "") if row else ""
+    return (row["acquisition"] or "") if row else ""
 
 
 def _local_by_doi(doi: str) -> str:
@@ -122,13 +122,13 @@ def _local_by_doi(doi: str) -> str:
         return ""
     from services.imports.paper_build import _dsn
 
-    with psycopg.connect(_dsn()) as conn:
+    with pg_connection(_dsn()) as conn:
         row = conn.execute(
             "SELECT paper_id FROM papers WHERE lower(doi)=lower(%s) "
             "ORDER BY (acquisition='fulltext') DESC,paper_id LIMIT 1",
             (doi,),
         ).fetchone()
-    return row[0] if row else ""
+    return row["paper_id"] if row else ""
 
 
 def _abstract(candidate: dict[str, Any]) -> dict[str, Any]:

@@ -7,7 +7,7 @@ import json
 import os
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 from services.papers import external_ids, review
 
@@ -33,7 +33,7 @@ def _existing_by_doi(conn, doi: str) -> tuple[str, str] | None:
         "ORDER BY (acquisition='fulltext') DESC,paper_id LIMIT 1",
         (doi,),
     ).fetchone()
-    return (row[0], row[1] or "") if row else None
+    return {"paper_id": row["paper_id"], "acquisition": row["acquisition"] or ""} if row else None
 
 
 def ensure_abstract_paper(candidate: dict[str, Any], *, dsn: str = "") -> dict[str, Any]:
@@ -42,11 +42,11 @@ def ensure_abstract_paper(candidate: dict[str, Any], *, dsn: str = "") -> dict[s
     external_id = str(candidate.get("external_id") or "").strip()
     if not source or not external_id:
         raise ValueError("source and external_id are required")
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         existing = _existing_by_doi(conn, str(candidate.get("doi") or ""))
-        if existing and existing[1] == "fulltext":
-            return {"paper_id": existing[0], "already_fulltext": True}
-        paper_id = existing[0] if existing else abstract_paper_id(source, external_id)
+        if existing and existing["acquisition"] == "fulltext":
+            return {"paper_id": existing["paper_id"], "already_fulltext": True}
+        paper_id = existing["paper_id"] if existing else abstract_paper_id(source, external_id)
         conn.execute(
             "INSERT INTO papers "
             "(paper_id,title,doi,abstract,journal,year,authors,filename,"

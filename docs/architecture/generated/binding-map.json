@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "6b36718a394081b9f2595d0d618a7c2a2e012f4e8feae80493997e4bfdef967d"
+    "source_sha256": "c225fc98a6d2e4e38680809eb547133565e2067a827deabfa45827798ad56f56"
   },
   "bindings": [
     {
@@ -3260,7 +3260,7 @@
       "confidence": "exact",
       "file": "services\\evidence\\anchors.py",
       "kind": "env",
-      "line": 37,
+      "line": 36,
       "name": "SCIPAL_PG_CORPUS_DSN",
       "source_module": "services.evidence.anchors",
       "target_module": "",
@@ -3270,7 +3270,7 @@
       "confidence": "exact",
       "file": "services\\evidence\\anchors.py",
       "kind": "env",
-      "line": 38,
+      "line": 37,
       "name": "SCIPAL_PG_OWNER_DSN",
       "source_module": "services.evidence.anchors",
       "target_module": "",
@@ -3530,7 +3530,7 @@
       "confidence": "exact",
       "file": "services\\observability\\trace_query.py",
       "kind": "env",
-      "line": 14,
+      "line": 13,
       "name": "SCIPAL_TRACE_DSN",
       "source_module": "services.observability.trace_query",
       "target_module": "",
@@ -3540,7 +3540,7 @@
       "confidence": "exact",
       "file": "services\\observability\\trace_query.py",
       "kind": "env",
-      "line": 13,
+      "line": 12,
       "name": "SCIPAL_TRACE_READER_DSN",
       "source_module": "services.observability.trace_query",
       "target_module": "",

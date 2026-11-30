@@ -7,7 +7,7 @@ import json
 import os
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 from services.papers.sentences import build_for_paper
 from services.observability.tracing import span
@@ -108,7 +108,7 @@ def build_paper(
     content_hash = str(payload.get("content_hash") or "")
     parse_engine = str(payload.get("parse_engine") or f"import-{source_kind}")
     with span("db.papers.connect", "db"):
-        connection = psycopg.connect(dsn)
+        connection = pg_connection(dsn)
     with connection as conn:
         paper_id = find_existing_paper_id(
             conn,

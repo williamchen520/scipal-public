@@ -20,16 +20,11 @@ PATTERN = re.compile(r"psycopg\.connect\(")
 ALLOWLIST = {
     "services/db/pg_pool.py": 1,
     "services/evidence/anchors.py": 1,
-    "services/evidence/reanchor.py": 3,
-    "services/hypothesis/candidates.py": 1,
     "services/imports/code_build.py": 1,
     "services/imports/paper_build.py": 1,
     "services/observability/trace_query.py": 1,
     "services/observability/trace_store.py": 1,
-    "services/online/abstract_paper.py": 1,
-    "services/online/ingest.py": 2,
     "services/rag_control/registry.py": 1,
-    "services/scheduler/worker.py": 1,
 }
 
 

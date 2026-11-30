@@ -294,15 +294,15 @@ def promote_candidate(
         if not sentence_id:
             raise ValueError("candidate has no sentence_id")
         from services.evidence.anchors import corpus_dsn
-        import psycopg
+        from services.db.pg_pool import pg_connection
 
-        with psycopg.connect(corpus_dsn()) as corpus:
+        with pg_connection(corpus_dsn()) as corpus:
             sentence = corpus.execute(
                 "SELECT paper_id,text FROM sentences WHERE sentence_id=%s", (sentence_id,)
             ).fetchone()
         if not sentence:
             raise ValueError("candidate sentence not found in corpus")
-        paper_id, quote = str(sentence[0]), str(sentence[1])
+        paper_id, quote = str(sentence["paper_id"]), str(sentence["text"])
         now = datetime.now(timezone.utc).isoformat()
         claim_id = "claim_" + hashlib.sha1(f"{claim_text}:{sentence_id}".encode()).hexdigest()[:12]
         evidence_id = "cev_" + hashlib.sha1(f"{claim_id}:{sentence_id}:{relation}".encode()).hexdigest()[:14]

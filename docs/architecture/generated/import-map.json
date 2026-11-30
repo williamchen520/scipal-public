@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "8476d93db64166333c0875cf35023605740f8809ec97b64157af4c577db8238f"
+    "source_sha256": "cf424f050766e66c8cb1235c81314cc5f48b08ff657c0ba7ebde4058944c4a2f"
   },
   "cycles": [
     [
@@ -1635,6 +1635,10 @@
       "to": "services.db.pg_pool"
     },
     {
+      "from": "services.evidence.anchors",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.evidence.dataset_versions",
       "to": "services.db.pg_pool"
     },
@@ -1835,6 +1839,10 @@
       "to": "services.db.pg_pool"
     },
     {
+      "from": "services.imports.code_build",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.imports.code_lane",
       "to": "code_rag.index"
     },
@@ -1885,6 +1893,10 @@
     {
       "from": "services.imports.orchestrator",
       "to": "services.observability.tracing"
+    },
+    {
+      "from": "services.imports.paper_build",
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.imports.paper_build",
@@ -1995,8 +2007,20 @@
       "to": "services.notes.pg_service"
     },
     {
+      "from": "services.observability.trace_query",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.observability.trace_store",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.observability.tracing",
       "to": "services.observability.trace_store"
+    },
+    {
+      "from": "services.online.abstract_paper",
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.online.abstract_paper",
@@ -4395,7 +4419,7 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 933,
+    "internal_imports": 939,
     "modules": 576,
     "parse_errors": 6
   }
