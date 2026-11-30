@@ -30,7 +30,6 @@ ALLOWLIST = {
     "services/online/ingest.py": 2,
     "services/papers/enrich.py": 1,
     "services/papers/modules.py": 1,
-    "services/papers/reference_backfill.py": 2,
     "services/papers/sentences.py": 1,
     "services/rag_control/registry.py": 1,
     "services/scheduler/worker.py": 1,
