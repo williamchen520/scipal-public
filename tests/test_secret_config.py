@@ -16,6 +16,16 @@ class SecretConfigTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 create_app(AppConfig(strict_env=False, bootstrap_tenancy=False, load_plugins=False))
 
+    def test_production_requires_url_secret(self):
+        with mock.patch.dict(
+            os.environ,
+            {"SCIPAL_ENV": "production", "SCIPAL_SECRET_KEY": "x" * 40},
+            clear=False,
+        ):
+            os.environ.pop("SCIPAL_URL_SECRET", None)
+            with self.assertRaises(RuntimeError):
+                create_app(AppConfig(strict_env=False, bootstrap_tenancy=False, load_plugins=False))
+
     def test_placeholder_secret_rejected(self):
         with mock.patch.dict(os.environ, {"SCIPAL_SECRET_KEY": "replace-with-32-byte-random"}, clear=False):
             with self.assertRaises(RuntimeError):
