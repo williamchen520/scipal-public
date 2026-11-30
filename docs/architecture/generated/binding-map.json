@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "1422afe97bb7e47a8b43027bc77b5ca994993ac476901d0a53c33487d4da4e1c"
+    "source_sha256": "6b36718a394081b9f2595d0d618a7c2a2e012f4e8feae80493997e4bfdef967d"
   },
   "bindings": [
     {
@@ -3710,7 +3710,7 @@
       "confidence": "exact",
       "file": "services\\papers\\bindings.py",
       "kind": "env",
-      "line": 20,
+      "line": 18,
       "name": "SCIPAL_CODE_DSN",
       "source_module": "services.papers.bindings",
       "target_module": "",
@@ -3720,7 +3720,7 @@
       "confidence": "exact",
       "file": "services\\papers\\bindings.py",
       "kind": "env",
-      "line": 20,
+      "line": 18,
       "name": "SCIPAL_CODE_READ_DSN",
       "source_module": "services.papers.bindings",
       "target_module": "",
