@@ -9,7 +9,7 @@
 bindings:          595
 unresolved target: 199
 unresolved dynamic: 9
-source SHA-256:    31bde972f2181b36310346dc9a42563536b28d0139bbe646e00dc44d76f8a0d5
+source SHA-256:    1422afe97bb7e47a8b43027bc77b5ca994993ac476901d0a53c33487d4da4e1c
 ```
 
 ## By kind
@@ -117,7 +117,7 @@ registry: 23
 | `getattr` | `build_db.test_image_export` | `build_db\test_image_export.py:34` | non-literal attribute name |
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:67` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:66` | non-literal module argument |
-| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:77` | non-literal attribute name |
+| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
 | `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |
 | `getattr` | `services.review.section_prompts` | `services\review\section_prompts.py:101` | non-literal attribute name |

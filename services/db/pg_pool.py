@@ -42,6 +42,17 @@ def _configure(conn) -> None:
     conn.commit()
 
 
+def _reset(conn) -> None:
+    """Reset pooled session state before returning it to the pool."""
+    try:
+        conn.rollback()
+    except Exception:  # noqa: BLE001
+        pass
+    with conn.cursor() as cur:
+        cur.execute("SET search_path TO public")
+    conn.commit()
+
+
 def _get_pool(dsn: str):
     """Lazy-import psycopg_pool so non-PG installs still import this module."""
     with _LOCK:
@@ -58,6 +69,7 @@ def _get_pool(dsn: str):
             timeout=cfg["timeout"],
             kwargs={"row_factory": dict_row},
             configure=_configure,
+            reset=_reset,
             name="scipal-pg",
             open=True,
         )
@@ -80,23 +92,24 @@ class PooledConnection:
         return self
 
     def __exit__(self, exc_type, exc, tb):
-        self._finish(exc_type is not None)
+        self._finish(commit=exc_type is None)
         return False
 
-    def _finish(self, failed: bool) -> None:
+    def _finish(self, *, commit: bool) -> None:
         if self._closed:
             return
         self._closed = True
         try:
-            if failed:
-                self._conn.rollback()
-            else:
+            if commit:
                 self._conn.commit()
+            else:
+                self._conn.rollback()
         finally:
             self._pool.putconn(self._conn)
 
     def close(self) -> None:
-        self._finish(False)
+        """Return the lease; never commit uncommitted work."""
+        self._finish(commit=False)
 
 
 def pg_connection(dsn: Optional[str] = None):
