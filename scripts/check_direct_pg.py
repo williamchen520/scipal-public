@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fail when new direct psycopg.connect calls bypass the shared pool.
 
-The allowlist is explicit debt from the W4 H3 baseline. Convert a file, lower
-its count, then remove the entry; new files or increased counts fail CI.
+The allowlist is explicit debt from the W4 H3/DOS-07 baseline. Convert a file,
+lower its count, then remove the entry; new files or increased counts fail CI.
 """
 
 from __future__ import annotations
@@ -14,17 +14,23 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DIRS = ("services", "routes")
+DIRS = ("services", "routes", "code_rag")
 PATTERN = re.compile(r"psycopg\.connect\(")
 
 ALLOWLIST = {
     "services/db/pg_pool.py": 1,
-    "services/evidence/anchors.py": 1,
-    "services/imports/code_build.py": 1,
-    "services/imports/paper_build.py": 1,
-    "services/observability/trace_query.py": 1,
-    "services/observability/trace_store.py": 1,
-    "services/rag_control/registry.py": 1,
+    "code_rag/authz.py": 1,
+    "code_rag/bm25.py": 3,
+    "code_rag/context.py": 1,
+    "code_rag/executions.py": 3,
+    "code_rag/feedback.py": 3,
+    "code_rag/index.py": 1,
+    "code_rag/ingest.py": 1,
+    "code_rag/repomap.py": 1,
+    "code_rag/resolve.py": 1,
+    "code_rag/search.py": 1,
+    "code_rag/service.py": 1,
+    "code_rag/trace.py": 2,
 }
 
 

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "c225fc98a6d2e4e38680809eb547133565e2067a827deabfa45827798ad56f56"
+    "source_sha256": "52e8fcd972f325c022236572633ad215e8547f05c34936ac779a5acf8a148c8c"
   },
   "bindings": [
     {
@@ -2010,7 +2010,7 @@
       "confidence": "exact",
       "file": "code_rag\\api.py",
       "kind": "env",
-      "line": 288,
+      "line": 295,
       "name": "SCIPAL_CODE_SEARCH_BACKEND",
       "source_module": "code_rag.api",
       "target_module": "",
