@@ -31,6 +31,7 @@ from services.rag_control.ledger import LedgerError, append_artifact, append_evi
 from services.rag_control.models import ModelError, get_model, list_bindings, list_models, register_binding
 from services.rag_control.registry import check_health, get_provider, list_providers
 from services.tenancy.service import authorize
+from services.security.principal import current
 
 
 def build_rag_control_blueprint() -> Blueprint:
@@ -45,7 +46,47 @@ def build_rag_control_blueprint() -> Blueprint:
         # A request carrying the internal agent token cannot self-approve.
         if request.headers.get("X-SCIPAL-Internal-Token"):
             return None
+        principal = current()
+        if principal is not None:
+            return principal.user_id if principal.kind == "user" else None
         return session.get("user_id")
+
+    WORKER_ENDPOINTS = {
+        "rag_control.job_lease",
+        "rag_control.job_heartbeat",
+        "rag_control.job_complete",
+        "rag_control.job_fail",
+    }
+    HUMAN_CONTROL = {
+        "rag_control.plan_dispatch",
+        "rag_control.plan_cancel",
+        "rag_control.plan_approve",
+        "rag_control.multi_adjudicate",
+        "rag_control.multi_conflict",
+        "rag_control.assignments_create",
+        "rag_control.multi_finalize",
+    }
+
+    @bp.before_request
+    def _rag_access():
+        principal = current()
+        if principal is None:
+            return None
+        endpoint = request.endpoint or ""
+        if principal.kind == "worker" and endpoint not in WORKER_ENDPOINTS:
+            return jsonify({"error": "worker token is limited to job lease/heartbeat/complete/fail"}), 401
+        if principal.kind != "user" and endpoint in HUMAN_CONTROL:
+            return jsonify({"error": "human identity required"}), 403
+        multi_run_id = (request.view_args or {}).get("multi_run_id")
+        if multi_run_id:
+            multi = get_multi(str(multi_run_id))
+            if not multi or (
+                principal.workspace_id
+                and multi.get("workspace_id")
+                and multi["workspace_id"] != principal.workspace_id
+            ):
+                return jsonify({"error": "multi run not found"}), 404
+        return None
 
     @bp.get("/api/rag/providers")
     def providers():
@@ -72,7 +113,7 @@ def build_rag_control_blueprint() -> Blueprint:
             plan = create_plan(
                 intent=str(body.get("intent") or ""),
                 steps=body.get("steps") or [],
-                created_by=session.get("user_id") or "internal",
+                created_by=current().user_id if current() is not None else (session.get("user_id") or "internal"),
             )
         except PlanError as exc:
             return jsonify({"error": str(exc)}), 400
@@ -262,7 +303,7 @@ def build_rag_control_blueprint() -> Blueprint:
                     query_text=str(body.get("query") or ""),
                     top_k=int(body.get("top_k") or 10),
                     timeout=int(body.get("timeout") or 30),
-                    created_by=session.get("user_id") or "internal",
+                    created_by=current().user_id if current() is not None else (session.get("user_id") or "internal"),
                     workspace_id=session.get("workspace_id") or "ws_default",
                 )
             else:
@@ -290,7 +331,11 @@ def build_rag_control_blueprint() -> Blueprint:
 
     @bp.get("/api/rag/multi")
     def multi_list():
-        return jsonify({"multi_runs": list_multi()})
+        rows = list_multi()
+        principal = current()
+        if principal is not None:
+            rows = [row for row in rows if not row.get("workspace_id") or row["workspace_id"] == principal.workspace_id]
+        return jsonify({"multi_runs": rows})
 
     @bp.get("/api/rag/multi/<multi_run_id>")
     def multi_get(multi_run_id: str):

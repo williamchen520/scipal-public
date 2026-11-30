@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "fd6ed0cc204cbe81b0067e05b9561d095b50fb460dad410a3a12cf0b7723fd54"
+    "source_sha256": "31bde972f2181b36310346dc9a42563536b28d0139bbe646e00dc44d76f8a0d5"
   },
   "bindings": [
     {
@@ -2780,7 +2780,7 @@
       "confidence": "exact",
       "file": "routes\\rag_control.py",
       "kind": "env",
-      "line": 40,
+      "line": 41,
       "name": "SCIPAL_RAG_WORKER_TOKEN",
       "source_module": "routes.rag_control",
       "target_module": "",

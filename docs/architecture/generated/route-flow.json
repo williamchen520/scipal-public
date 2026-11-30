@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "c2410feb8da830dc4922b6638a3e60013617d6ec0fd0f583673311a47af53f3b"
+    "source_sha256": "5b82afe59d84ebfa6ef2c78412721d581190ba66fe904555450a7cf3eaee2514"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -2947,6 +2947,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -2970,6 +2971,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -2993,6 +2995,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3016,6 +3019,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3039,6 +3043,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3062,6 +3067,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3085,6 +3091,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3108,6 +3115,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3131,6 +3139,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3154,6 +3163,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3177,6 +3187,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3200,6 +3211,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3223,6 +3235,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3246,6 +3259,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3269,6 +3283,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3292,6 +3307,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3315,6 +3331,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3338,6 +3355,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3361,6 +3379,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3384,6 +3403,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3407,6 +3427,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3430,6 +3451,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3453,6 +3475,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3476,6 +3499,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3499,6 +3523,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3522,6 +3547,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3545,6 +3571,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3568,6 +3595,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3591,6 +3619,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3614,6 +3643,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3637,6 +3667,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3660,6 +3691,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3683,6 +3715,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3706,6 +3739,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3729,6 +3763,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3752,6 +3787,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3775,6 +3811,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3798,6 +3835,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3821,6 +3859,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3844,6 +3883,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
@@ -3867,6 +3907,7 @@
         "services.rag_control.models",
         "services.rag_control.plans",
         "services.rag_control.registry",
+        "services.security.principal",
         "services.tenancy.service"
       ],
       "source_module": "routes.rag_control",
