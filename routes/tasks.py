@@ -7,6 +7,8 @@ from typing import Any, Callable
 
 from flask import Blueprint, Response, jsonify, request
 
+from services.security.principal import current
+
 
 def build_tasks_blueprint(
     *,
@@ -25,12 +27,20 @@ def build_tasks_blueprint(
         except (TypeError, ValueError):
             limit = 50
         tasks = list_tasks(task_type=task_type, status=status, limit=limit)
+        principal = current()
+        if principal is not None:
+            tasks = [row for row in tasks if not row.get("workspace_id") or row["workspace_id"] == principal.workspace_id]
         return jsonify({"tasks": tasks, "count": len(tasks)})
 
     @bp.get("/tasks/<task_id>")
     def detail(task_id: str):
         task = get_task(task_id)
-        if not task:
+        principal = current()
+        if not task or (
+            principal is not None
+            and task.get("workspace_id")
+            and task["workspace_id"] != principal.workspace_id
+        ):
             return jsonify({"error": "task not found"}), 404
         return jsonify(task)
 

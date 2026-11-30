@@ -20,6 +20,7 @@ SCHEMA = (
         references_json TEXT,
         warnings_json   TEXT,
         guard_json      TEXT,
+        workspace_id    TEXT NOT NULL DEFAULT 'ws_default',
         created_at      TEXT NOT NULL
     )
     """,
@@ -36,7 +37,7 @@ class SqliteReviewRepository:
             for statement in SCHEMA:
                 conn.execute(statement)
             try:
-                conn.execute("ALTER TABLE reviews ADD COLUMN guard_json TEXT")
+                conn.execute("ALTER TABLE reviews ADD COLUMN guard_json TEXT")  # sql_guard: allow
             except sqlite3.OperationalError:
                 pass
 
@@ -76,20 +77,32 @@ class SqliteReviewRepository:
             )
         return review_id
 
-    def get(self, review_id: str) -> dict[str, Any] | None:
+    def get(self, review_id: str, workspace_id: str = "") -> dict[str, Any] | None:
         self.ensure_schema()
         with self._session() as conn:
-            row = conn.execute(
-                "SELECT * FROM reviews WHERE review_id = ?", (review_id,)
-            ).fetchone()
+            if workspace_id:
+                row = conn.execute(
+                    "SELECT * FROM reviews WHERE review_id = ? AND workspace_id = ?",
+                    (review_id, workspace_id),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT * FROM reviews WHERE review_id = ?", (review_id,)
+                ).fetchone()
         return _row_to_dict(row) if row else None
 
-    def list(self, limit: int = 20) -> list[dict[str, Any]]:
+    def list(self, limit: int = 20, workspace_id: str = "") -> list[dict[str, Any]]:
         self.ensure_schema()
         with self._session() as conn:
-            rows = conn.execute(
-                "SELECT * FROM reviews ORDER BY created_at DESC LIMIT ?", (max(1, limit),)
-            ).fetchall()
+            if workspace_id:
+                rows = conn.execute(
+                    "SELECT * FROM reviews WHERE workspace_id = ? ORDER BY created_at DESC LIMIT ?",
+                    (workspace_id, max(1, limit)),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM reviews ORDER BY created_at DESC LIMIT ?", (max(1, limit),)
+                ).fetchall()
         return [_row_to_dict(row) for row in rows]
 
     def _connect(self) -> sqlite3.Connection:
@@ -118,6 +131,7 @@ def _row_to_dict(row) -> dict[str, Any]:
         "warnings": _load(row["warnings_json"], []),
         "guard": _load(row["guard_json"], None),
         "created_at": row["created_at"],
+        "workspace_id": row["workspace_id"] if "workspace_id" in row.keys() else "ws_default",
     }
 
 

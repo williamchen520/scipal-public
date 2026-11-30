@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "5b82afe59d84ebfa6ef2c78412721d581190ba66fe904555450a7cf3eaee2514"
+    "source_sha256": "ddfc6a362fd9958a6b3fa1125404a103fcff5a9723c6b2218c0a56a07bfdd706"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -5148,7 +5148,8 @@
       "method": "GET",
       "rule": "/api/review/<review_id>",
       "service_modules": [
-        "services.review.review_repository"
+        "services.review.review_repository",
+        "services.security.principal"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -5162,7 +5163,8 @@
       "method": "GET",
       "rule": "/api/review/<review_id>/sentence/<sentence_id>",
       "service_modules": [
-        "services.review.review_repository"
+        "services.review.review_repository",
+        "services.security.principal"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -5191,7 +5193,8 @@
       "method": "POST",
       "rule": "/api/review/cancel/<task_id>",
       "service_modules": [
-        "services.review.review_repository"
+        "services.review.review_repository",
+        "services.security.principal"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -5250,7 +5253,8 @@
       "method": "GET",
       "rule": "/api/review/llm_status",
       "service_modules": [
-        "services.review.review_repository"
+        "services.review.review_repository",
+        "services.security.principal"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -5354,7 +5358,8 @@
       "method": "GET",
       "rule": "/api/review/running_task",
       "service_modules": [
-        "services.review.review_repository"
+        "services.review.review_repository",
+        "services.security.principal"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -5383,7 +5388,8 @@
       "method": "GET",
       "rule": "/api/review/task/<task_id>",
       "service_modules": [
-        "services.review.review_repository"
+        "services.review.review_repository",
+        "services.security.principal"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -5397,7 +5403,8 @@
       "method": "GET",
       "rule": "/api/reviews",
       "service_modules": [
-        "services.review.review_repository"
+        "services.review.review_repository",
+        "services.security.principal"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -5411,7 +5418,8 @@
       "method": "GET",
       "rule": "/api/reviews/<review_id>",
       "service_modules": [
-        "services.review.review_repository"
+        "services.review.review_repository",
+        "services.security.principal"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -5711,31 +5719,37 @@
     },
     {
       "blueprint": "tasks",
-      "confidence": "route-only",
+      "confidence": "direct-import",
       "endpoint": "tasks.list_all",
       "method": "GET",
       "rule": "/api/tasks",
-      "service_modules": [],
+      "service_modules": [
+        "services.security.principal"
+      ],
       "source_module": "routes.tasks",
       "tables": []
     },
     {
       "blueprint": "tasks",
-      "confidence": "route-only",
+      "confidence": "direct-import",
       "endpoint": "tasks.detail",
       "method": "GET",
       "rule": "/api/tasks/<task_id>",
-      "service_modules": [],
+      "service_modules": [
+        "services.security.principal"
+      ],
       "source_module": "routes.tasks",
       "tables": []
     },
     {
       "blueprint": "tasks",
-      "confidence": "route-only",
+      "confidence": "direct-import",
       "endpoint": "tasks.events",
       "method": "GET",
       "rule": "/api/tasks/<task_id>/events",
-      "service_modules": [],
+      "service_modules": [
+        "services.security.principal"
+      ],
       "source_module": "routes.tasks",
       "tables": []
     },
@@ -6259,13 +6273,13 @@
   ],
   "stats": {
     "by_confidence": {
-      "direct-import": 127,
+      "direct-import": 130,
       "direct-import+sql-literal": 170,
-      "route-only": 20
+      "route-only": 17
     },
     "mapped_to_module": 302,
     "routes": 317,
-    "with_service": 297,
+    "with_service": 300,
     "with_table": 170
   }
 }

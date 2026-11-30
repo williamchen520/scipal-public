@@ -17,6 +17,7 @@ from flask import Blueprint, jsonify, request
 
 from contracts import InternalError, NotFound, fail, ok
 from services.review.review_repository import ReviewRepository
+from services.security.principal import current
 
 
 def build_reviews_blueprint(
@@ -30,11 +31,15 @@ def build_reviews_blueprint(
 ) -> Blueprint:
     bp = Blueprint("reviews", __name__, url_prefix="/api")
 
+    def _workspace() -> str:
+        principal = current()
+        return principal.workspace_id if principal is not None else ""
+
     @bp.get("/reviews")
     def list_reviews():
         limit = _int_arg("limit", 20, minimum=1, maximum=100)
         try:
-            records = repository_factory(db_path).list(limit=limit)
+            records = repository_factory(db_path).list(limit=limit, workspace_id=_workspace())
         except Exception:
             log.exception("list_reviews failed")
             error = InternalError("Failed to list reviews")
@@ -49,7 +54,7 @@ def build_reviews_blueprint(
     @bp.get("/reviews/<review_id>")
     def get_review(review_id: str):
         try:
-            record = repository_factory(db_path).get(review_id)
+            record = repository_factory(db_path).get(review_id, workspace_id=_workspace())
         except Exception:
             log.exception("get_review failed")
             error = InternalError("Failed to load review")
