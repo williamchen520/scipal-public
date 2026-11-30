@@ -31,7 +31,6 @@ ALLOWLIST = {
     "services/online/ingest.py": 2,
     "services/papers/annotations.py": 4,
     "services/papers/bindings.py": 1,
-    "services/papers/citations.py": 6,
     "services/papers/enrich.py": 1,
     "services/papers/external_ids.py": 3,
     "services/papers/modules.py": 1,
