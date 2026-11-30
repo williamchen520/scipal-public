@@ -8,6 +8,7 @@ from __future__ import annotations
 from flask import Blueprint, jsonify, request
 
 from services.hypothesis import candidates, registry
+from services.security.principal import current
 from services.hypothesis.evidence import hypothesis_evidence
 
 
@@ -27,6 +28,27 @@ def _error(exc: Exception):
 def build_hypotheses_blueprint() -> Blueprint:
     bp = Blueprint("hypotheses", __name__, url_prefix="/api/hypotheses")
 
+    def _actor() -> str:
+        principal = current()
+        return principal.user_id if principal is not None else "local"
+
+    def _visible(row: dict) -> bool:
+        principal = current()
+        if principal is None:
+            return True
+        workspace = str(row.get("workspace_id") or "")
+        return not workspace or not principal.workspace_id or workspace == principal.workspace_id
+
+    @bp.before_request
+    def _hypothesis_owner():
+        hypothesis_id = (request.view_args or {}).get("hypothesis_id")
+        if not hypothesis_id or current() is None:
+            return None
+        row = registry.get_hypothesis(str(hypothesis_id))
+        if not row or not _visible(row):
+            return jsonify({"ok": False, "error": "hypothesis not found"}), 404
+        return None
+
     @bp.post("")
     def create_hypothesis():
         try:
@@ -34,9 +56,9 @@ def build_hypotheses_blueprint() -> Blueprint:
             row = registry.create_hypothesis(
                 str(data.get("title") or ""),
                 str(data.get("statement") or ""),
-                owner_id=str(data.get("owner_id") or "local"),
+                owner_id=_actor(),
                 rationale=str(data.get("rationale") or ""),
-                workspace_id=str(data.get("workspace_id") or "ws_default"),
+                workspace_id=current().workspace_id if current() is not None else "ws_default",
             )
             return jsonify({"ok": True, "hypothesis": row}), 201
         except Exception as exc:  # noqa: BLE001
@@ -45,7 +67,9 @@ def build_hypotheses_blueprint() -> Blueprint:
     @bp.get("")
     def list_hypotheses():
         limit = request.args.get("limit", 50, type=int)
-        return jsonify({"ok": True, "hypotheses": registry.list_hypotheses(limit)})
+        principal = current()
+        rows = registry.list_hypotheses(limit, workspace_id=principal.workspace_id if principal is not None else "")
+        return jsonify({"ok": True, "hypotheses": rows})
 
     @bp.get("/<hypothesis_id>")
     def get_hypothesis(hypothesis_id: str):
@@ -64,7 +88,7 @@ def build_hypotheses_blueprint() -> Blueprint:
                     hypothesis_id,
                     str(data.get("statement") or ""),
                     rationale=str(data.get("rationale") or ""),
-                    actor=str(data.get("actor") or "local"),
+                    actor=_actor(),
                 )
             elif name == "add_mechanism":
                 result = candidates.add_mechanism(
@@ -78,26 +102,26 @@ def build_hypotheses_blueprint() -> Blueprint:
                     str(data.get("query") or ""),
                     limit=int(data.get("limit") or 10),
                     mechanism_id=str(data.get("mechanism_id") or ""),
-                    actor=str(data.get("actor") or "local"),
+                    actor=_actor(),
                 )
             elif name == "assess":
                 result = registry.assess(
                     hypothesis_id,
                     str(data.get("status") or ""),
                     rationale=str(data.get("rationale") or ""),
-                    assessor_id=str(data.get("assessor_id") or "local"),
+                    assessor_id=_actor(),
                 )
             elif name == "review":
                 result = candidates.review(
                     str(data.get("candidate_id") or ""),
                     str(data.get("status") or ""),
-                    actor=str(data.get("actor") or "local"),
+                    actor=_actor(),
                     rationale=str(data.get("rationale") or ""),
                 )
             elif name == "reopen":
                 result = candidates.reopen(
                     str(data.get("candidate_id") or ""),
-                    actor=str(data.get("actor") or "local"),
+                    actor=_actor(),
                 )
             elif name == "promote":
                 result = candidates.promote_candidate(
@@ -105,7 +129,7 @@ def build_hypotheses_blueprint() -> Blueprint:
                     str(data.get("claim_text") or ""),
                     title=str(data.get("title") or ""),
                     relation=str(data.get("relation") or "neutral"),
-                    actor=str(data.get("actor") or "local"),
+                    actor=_actor(),
                     rationale=str(data.get("rationale") or ""),
                 )
             else:

@@ -378,6 +378,10 @@ def create_app(config: AppConfig | None = None) -> Flask:
             raise RuntimeError("SCIPAL_SECRET_KEY is required in production")
         secret = os.urandom(32)
     app.secret_key = secret
+    if os.environ.get("SCIPAL_ENV", "").strip().lower() == "production" and not os.environ.get(
+        "SCIPAL_URL_SECRET", ""
+    ).strip():
+        raise RuntimeError("SCIPAL_URL_SECRET is required in production")
 
     try:
         max_body_mb = max(1, int(os.environ.get("SCIPAL_MAX_CONTENT_LENGTH_MB", "128")))

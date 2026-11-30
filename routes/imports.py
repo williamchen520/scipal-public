@@ -169,6 +169,9 @@ def build_imports_blueprint() -> Blueprint:
         if not _allowed():
             return _auth_error()
         try:
+            current = import_session.get_import(import_id)
+            if current.get("tenant_id") != _tenant():
+                return jsonify({"error": "import not found"}), 404
             result = import_session.retry_items(import_id)
         except import_session.ImportSessionError:
             return jsonify({"error": "import not found"}), 404

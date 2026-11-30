@@ -21,7 +21,7 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
         if token:
             if not verify_path(path, token, request.args.get("expires")):
                 return jsonify({"error": "invalid or expired token"}), 403
-        elif os.environ.get("SCIPAL_REQUIRE_SIGNED_PDF") == "1":
+        elif os.environ.get("SCIPAL_REQUIRE_SIGNED_PDF", "1") != "0":
             return jsonify({"error": "signed URL required"}), 403
 
         row = ctx.paper_filename(paper_id)

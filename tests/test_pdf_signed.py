@@ -15,6 +15,7 @@ from tests.support_sqlite_paper_store import SqlitePaperStore
 import os
 
 os.environ.setdefault("SCIPAL_URL_SECRET", "test-signed-url-secret")
+os.environ.setdefault("SCIPAL_AUTH_REQUIRED", "0")
 
 from services.security.signed_url import sign_path, verify_path
 
@@ -76,6 +77,10 @@ class PdfServeTests(unittest.TestCase):
 
     def test_requires_signed_url(self) -> None:
         os.environ["SCIPAL_REQUIRE_SIGNED_PDF"] = "1"
+        self.assertEqual(self.client.get("/api/papers/p1/pdf").status_code, 403)
+
+    def test_signed_url_is_default(self) -> None:
+        os.environ.pop("SCIPAL_REQUIRE_SIGNED_PDF", None)
         self.assertEqual(self.client.get("/api/papers/p1/pdf").status_code, 403)
 
     def test_signed_url_and_range(self) -> None:

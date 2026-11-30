@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "64285b1826d2ee37182b75a91d15a938290e4435d655901e2f659cd59c58e9ac"
+    "source_sha256": "fd6ed0cc204cbe81b0067e05b9561d095b50fb460dad410a3a12cf0b7723fd54"
   },
   "bindings": [
     {
@@ -5470,17 +5470,7 @@
       "confidence": "exact",
       "file": "services\\security\\signed_url.py",
       "kind": "env",
-      "line": 14,
-      "name": "SCIPAL_SECRET_KEY",
-      "source_module": "services.security.signed_url",
-      "target_module": "",
-      "target_symbol": ""
-    },
-    {
-      "confidence": "exact",
-      "file": "services\\security\\signed_url.py",
-      "kind": "env",
-      "line": 13,
+      "line": 12,
       "name": "SCIPAL_URL_SECRET",
       "source_module": "services.security.signed_url",
       "target_module": "",
@@ -5973,12 +5963,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 596,
+    "bindings": 595,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 54,
       "dynamic_import": 4,
-      "env": 397,
+      "env": 396,
       "registry": 23
     },
     "unresolved_dynamic": 9,

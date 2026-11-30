@@ -21,6 +21,13 @@ def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
     def _owner() -> str:
         return getattr(g, 'owner', 'default')
 
+    @bp.before_request
+    def _project_owner():
+        project_id = (request.view_args or {}).get('project_id')
+        if project_id and not pg_systematic.can_access(str(project_id), _owner()):
+            return (jsonify({'error': 'project not found'}), 404)
+        return None
+
     def _audit(conn, project_id, action, target='', detail=''):
         pg_systematic.log_event(project_id, _owner(), action, target, detail)
         try:
