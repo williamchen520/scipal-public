@@ -35,7 +35,6 @@ ALLOWLIST = {
     "services/papers/external_ids.py": 3,
     "services/papers/modules.py": 1,
     "services/papers/reference_backfill.py": 2,
-    "services/papers/review.py": 5,
     "services/papers/sentences.py": 1,
     "services/rag_control/registry.py": 1,
     "services/scheduler/worker.py": 1,
