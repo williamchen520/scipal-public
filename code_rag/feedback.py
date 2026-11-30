@@ -6,7 +6,7 @@ import os
 import uuid
 from typing import Any
 
-import psycopg
+from code_rag.db import connection
 
 _SCHEMA_READY = False
 
@@ -15,11 +15,12 @@ def ensure_schema(dsn: str) -> None:
     global _SCHEMA_READY
     if _SCHEMA_READY:
         return
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         exists = conn.execute(
-            "SELECT to_regclass('code_rag.search_events'), to_regclass('code_rag.search_feedback')"
+            "SELECT to_regclass('code_rag.search_events') AS events, "
+            "to_regclass('code_rag.search_feedback') AS feedback"
         ).fetchone()
-        if all(exists):
+        if all(exists.values()):
             _SCHEMA_READY = True
             return
         conn.execute(
@@ -59,7 +60,7 @@ def record_event(
         ensure_schema(dsn)
         event_id = uuid.uuid4().hex
         top = hits[0] if hits else {}
-        with psycopg.connect(dsn) as conn:
+        with connection(dsn) as conn:
             conn.execute(
                 "INSERT INTO code_rag.search_events (event_id,library_id,query,mode,backend,"
                 "top_k,latency_ms,hit_count,top_unit_id,top_path,workspace_id) "
@@ -97,12 +98,12 @@ def record_feedback(
     if verdict not in {"wrong", "missing", "good"}:
         return False, "invalid verdict"
     try:
-        with psycopg.connect(dsn) as conn:
+        with connection(dsn) as conn:
             row = conn.execute(
                 "SELECT library_id FROM code_rag.search_events WHERE event_id=%s",
                 (event_id,),
             ).fetchone()
-            if not row or row[0] != library_id:
+            if not row or row["library_id"] != library_id:
                 return False, "event not found"
             conn.execute(
                 "INSERT INTO code_rag.search_feedback (feedback_id,event_id,verdict,expected_path,note) "
