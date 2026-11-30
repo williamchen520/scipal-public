@@ -26,6 +26,10 @@ jobs:
       - name: Import boundary guard
         if: steps.changes.outputs.code == 'true'
         run: python scripts/check_import_boundaries.py --strict
+      - name: Direct PG guard
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/check_direct_pg.py
+
       - name: Drift guard
         if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
         run: python scripts/drift_guard.py --base "origin/${{ github.base_ref || 'dev' }}" --strict
