@@ -19,6 +19,28 @@ def _pg_read() -> bool:
 
 def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=None, service=None) -> Blueprint:
     bp = Blueprint("claims", __name__, url_prefix="/api/claims")
+
+    @bp.before_request
+    def _claim_owner():
+        claim_id = (request.view_args or {}).get("claim_id")
+        if not claim_id:
+            return None
+        principal = current()
+        if principal is None:
+            return None
+        try:
+            claim = service.get_claim(None, str(claim_id))
+        except Exception:  # noqa: BLE001
+            return None
+        if not claim:
+            return jsonify({"error": "claim not found"}), 404
+        workspace = str(claim.get("workspace_id") or "")
+        if workspace and principal.workspace_id and workspace != principal.workspace_id:
+            return jsonify({"error": "claim not found"}), 404
+        owner = str(claim.get("owner_id") or "")
+        if owner and principal.kind == "user" and owner != principal.user_id:
+            return jsonify({"error": "claim not found"}), 404
+        return None
     service = service or default_service
     service.ensure_schema(db_path)
 
@@ -28,12 +50,17 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
         if _pg_read():
             from services.claims import pg_read
 
-            return jsonify({"claims": pg_read.list_claims()})
-        conn = service.connect(db_path)
-        try:
-            return jsonify({"claims": service.list_claims(conn)})
-        finally:
-            conn.close()
+            rows = pg_read.list_claims()
+        else:
+            conn = service.connect(db_path)
+            try:
+                rows = service.list_claims(conn)
+            finally:
+                conn.close()
+        principal = current()
+        if principal is not None:
+            rows = [row for row in rows if str(row.get("workspace_id") or "") in {"", principal.workspace_id}]
+        return jsonify({"claims": rows})
 
     def _with_anchors(claim: dict) -> dict:
         if request.args.get("include_anchors") != "1":
