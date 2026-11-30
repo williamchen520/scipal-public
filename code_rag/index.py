@@ -7,7 +7,7 @@ import json
 import os
 from typing import Any
 
-import psycopg
+from code_rag.db import connection
 from sentence_transformers import SentenceTransformer
 
 MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", r"G:/models/bge-small-zh-v1.5")
@@ -29,7 +29,7 @@ def index_library(
     model_name = model_name or MODEL
     device = device or os.environ.get("SCIPAL_CODE_DEVICE", "cuda")
     model = SentenceTransformer(model_name, device=device)
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         params = [library_id]
         where = "library_id=%s AND unit_type <> 'file'"
         if snapshot_id:
@@ -43,9 +43,9 @@ def index_library(
             "INSERT INTO code_rag.code_ingest_runs (library_id,snapshot_id,status) "
             "VALUES (%s,%s,'running') RETURNING run_id",
             (library_id, snapshot_id),
-        ).fetchone()[0]
+        ).fetchone()["run_id"]
         vectors = model.encode(
-            [f"{row[1]}\n{row[2][:4000]}" for row in rows],
+            [f"{row['symbol_name']}\n{row['text'][:4000]}" for row in rows],
             batch_size=batch_size,
             normalize_embeddings=True,
             show_progress_bar=False,
@@ -58,7 +58,7 @@ def index_library(
                 ON CONFLICT (unit_id) DO UPDATE SET
                   embedding=EXCLUDED.embedding, model=EXCLUDED.model
                 """,
-                (row[0], library_id, model_name, json.dumps(vector.tolist())),
+                (row["unit_id"], library_id, model_name, json.dumps(vector.tolist())),
             )
         conn.execute(
             "UPDATE code_rag.code_ingest_runs SET status='completed', units=%s, finished_at=now() "

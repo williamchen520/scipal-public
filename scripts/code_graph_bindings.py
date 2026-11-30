@@ -286,15 +286,20 @@ def build_bindings(modules: dict[str, Path]) -> dict[str, Any]:
     module_set = set(modules)
     rows = []
     discovered = dict(modules)
-    result = subprocess.run(
-        ["git", "-C", str(ROOT), "ls-files", *BINDING_ROOTS],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    paths = [ROOT / line.strip() for line in result.stdout.splitlines() if line.strip().endswith(".py")]
-    if result.returncode != 0:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", *BINDING_ROOTS],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=60,
+        )
+        paths = [ROOT / line.strip() for line in result.stdout.splitlines() if line.strip().endswith(".py")]
+    except subprocess.TimeoutExpired:
+        result = None
+        paths = []
+    if result is None or result.returncode != 0:
         paths = []
         for root_name in BINDING_ROOTS:
             root = ROOT / root_name
