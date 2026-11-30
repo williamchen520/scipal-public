@@ -6,7 +6,7 @@ import os
 from collections import deque
 from typing import Any
 
-import psycopg
+from code_rag.db import connection
 
 
 def _dsn() -> str:
@@ -30,7 +30,7 @@ def trace(
     max_hops = max(1, min(int(max_hops), 3))
     max_nodes = max(1, min(int(max_nodes), 50))
     dsn = dsn or _dsn()
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         start_row = conn.execute(
             "SELECT snapshot_id FROM code_rag.code_units "
             "WHERE unit_id=%s AND library_id=%s",
@@ -46,7 +46,7 @@ def trace(
                 "truncated": False,
                 "error": "unit not found",
             }
-        snapshot_id = start_row[0]
+        snapshot_id = start_row["snapshot_id"]
         rows = conn.execute(
             "SELECT e.src_unit_id, e.dst_unit_id, e.relation, e.confidence "
             "FROM code_rag.code_edges e "
@@ -58,7 +58,11 @@ def trace(
         ).fetchall()
 
     adjacency: dict[str, list[tuple[str, str, str]]] = {}
-    for src, dst, relation, confidence in rows:
+    for edge_row in rows:
+        src = edge_row["src_unit_id"]
+        dst = edge_row["dst_unit_id"]
+        relation = edge_row["relation"]
+        confidence = edge_row["confidence"]
         if direction in {"out", "both"}:
             adjacency.setdefault(src, []).append((dst, relation, "out"))
         if direction in {"in", "both"}:
@@ -87,7 +91,7 @@ def trace(
     known = {item for item in visited if not item.startswith("unresolved:")}
     nodes = []
     if known:
-        with psycopg.connect(dsn) as conn:
+        with connection(dsn) as conn:
             rows = conn.execute(
                 "SELECT u.unit_id, u.symbol_name, u.unit_type, u.start_line, u.end_line, f.path "
                 "FROM code_rag.code_units u JOIN code_rag.code_files f ON f.file_id=u.file_id "
@@ -96,12 +100,12 @@ def trace(
             ).fetchall()
             nodes = [
                 {
-                    "unit_id": row[0],
-                    "symbol_name": row[1],
-                    "unit_type": row[2],
-                    "start_line": row[3],
-                    "end_line": row[4],
-                    "path": row[5],
+                    "unit_id": row["unit_id"],
+                    "symbol_name": row["symbol_name"],
+                    "unit_type": row["unit_type"],
+                    "start_line": row["start_line"],
+                    "end_line": row["end_line"],
+                    "path": row["path"],
                 }
                 for row in rows
             ]
