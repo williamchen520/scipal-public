@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from contextlib import nullcontext
 from typing import Any
 
 from services.arbitration.contracts import (
@@ -38,9 +39,17 @@ def _ref_from_json(data: dict[str, Any]) -> EvidenceRef:
 class PostgresArbitrationStore:
     """Minimal store; state transitions remain in the engine."""
 
-    def create_case(self, case: ArbitrationCase) -> ArbitrationCase:
+    @staticmethod
+    def _ctx(conn):
+        return nullcontext(conn) if conn is not None else core_connection()
+
+    def transaction(self):
+        """One core transaction for case + positions + event + state."""
+        return core_connection()
+
+    def create_case(self, case: ArbitrationCase, *, conn=None) -> ArbitrationCase:
         case_id = case.case_id or f"case_{uuid.uuid4().hex[:16]}"
-        with core_connection() as pg:
+        with self._ctx(conn) as pg:
             set_search_path(pg, "arbitration")
             pg.execute(
                 "INSERT INTO arbitration.cases "
@@ -57,11 +66,11 @@ class PostgresArbitrationStore:
                     case.opened_at or None,
                 ),
             )
-        return self.get_case(case_id) or case
+        return self.get_case(case_id, conn=conn) or case
 
-    def add_position(self, case_id: str, position: EvidencePosition) -> None:
+    def add_position(self, case_id: str, position: EvidencePosition, *, conn=None) -> None:
         position_id = position.position_id or f"pos_{uuid.uuid4().hex[:16]}"
-        with core_connection() as pg:
+        with self._ctx(conn) as pg:
             set_search_path(pg, "arbitration")
             pg.execute(
                 "INSERT INTO arbitration.positions "
@@ -90,9 +99,10 @@ class PostgresArbitrationStore:
         event_id: str = "",
         legacy_source: str = "",
         created_at: str = "",
+        conn=None,
     ) -> str:
         event_id = event_id or f"evt_{uuid.uuid4().hex[:16]}"
-        with core_connection() as pg:
+        with self._ctx(conn) as pg:
             set_search_path(pg, "arbitration")
             pg.execute(
                 "INSERT INTO arbitration.events "
@@ -111,16 +121,16 @@ class PostgresArbitrationStore:
             )
         return event_id
 
-    def update_state(self, case_id: str, state: str) -> None:
-        with core_connection() as pg:
+    def update_state(self, case_id: str, state: str, *, conn=None) -> None:
+        with self._ctx(conn) as pg:
             set_search_path(pg, "arbitration")
             pg.execute(
                 "UPDATE arbitration.cases SET state=%s, updated_at=now() WHERE case_id=%s",
                 (state, case_id),
             )
 
-    def state(self, case_id: str) -> str | None:
-        with core_connection() as pg:
+    def state(self, case_id: str, *, conn=None) -> str | None:
+        with self._ctx(conn) as pg:
             set_search_path(pg, "arbitration")
             row = pg.execute(
                 "SELECT state FROM arbitration.cases WHERE case_id=%s",
@@ -128,8 +138,8 @@ class PostgresArbitrationStore:
             ).fetchone()
         return str(row["state"]) if row else None
 
-    def get_case(self, case_id: str) -> ArbitrationCase | None:
-        with core_connection() as pg:
+    def get_case(self, case_id: str, *, conn=None) -> ArbitrationCase | None:
+        with self._ctx(conn) as pg:
             set_search_path(pg, "arbitration")
             row = pg.execute(
                 "SELECT case_id, subject_type, subject_id, workspace_id, policy_id, state, opened_by, created_at "
