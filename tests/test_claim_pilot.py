@@ -16,6 +16,10 @@ from tests import support_sqlite_claims as service
 
 class ClaimPilotTests(unittest.TestCase):
     def setUp(self) -> None:
+        import os
+
+        os.environ["SCIPAL_HUMAN_ACTION_TOKEN"] = "test-human"
+        self.addCleanup(os.environ.pop, "SCIPAL_HUMAN_ACTION_TOKEN", None)
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         self.db = Path(self.tmp.name) / "claims.db"
@@ -150,6 +154,7 @@ class ClaimPilotTests(unittest.TestCase):
         decided = self.client.post(
             f"/api/claims/{self.claim_id}/decision",
             json={"decision": "revise", "note": "needs more evidence"},
+            headers={"X-SCIPAL-Human-Action": "test-human"},
         )
         self.assertEqual(decided.status_code, 200)
         self.assertEqual(decided.get_json()["status"], "revised")
