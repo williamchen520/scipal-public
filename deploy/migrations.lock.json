@@ -268,36 +268,6 @@
       "sha256": "a9224175910ab2fc2622286d338c19d244379256ec05fc39ae23a3ab46a8358d"
     },
     {
-      "version": "scipal_auth_schema",
-      "file": "deploy/sql/scipal_auth_schema.sql",
-      "sha256": "214b3927bb834e004818dfa38578c050f54b945dafeb7016e730f2e46bc1e050"
-    },
-    {
-      "version": "scipal_core_schema",
-      "file": "deploy/sql/scipal_core_schema.sql",
-      "sha256": "97f5cad545113f46c19de548f4ef6bb1a011819901b8bc6e90de14be1f91c1c7"
-    },
-    {
-      "version": "scipal_corpus_schema",
-      "file": "deploy/sql/scipal_corpus_schema.sql",
-      "sha256": "b75f2fb94a248d739cd10447d3b0d4149fc95a57c21fcc37d54dc84b3fe4aef0"
-    },
-    {
-      "version": "schema",
-      "file": "code_rag/schema.sql",
-      "sha256": "916fb538283f8bd374b367ef16c59bb5f03f1cb7e2a24e9240d6102fe9cc8d5b"
-    },
-    {
-      "version": "postgres_schema_v2",
-      "file": "build_db/postgres_schema_v2.sql",
-      "sha256": "9b03619fd93b8947ae677e9deebdc99929917407beafd219b5f7145296c2ba42"
-    },
-    {
-      "version": "20261102_phase0_parity",
-      "file": "build_db/migrations/20261102_phase0_parity.sql",
-      "sha256": "85755e06b9228c72fdcd544259aa448a0c1e97523879cab02d94999b4e96328e"
-    },
-    {
       "version": "055_audit_ledger",
       "file": "deploy/sql/055_audit_ledger.sql",
       "sha256": "abc76592ae9adda599606dcae037b39a83979763b5e3c8849f0ff9f05064fdb6"
@@ -306,6 +276,21 @@
       "version": "056_audit_outbox_idempotency",
       "file": "deploy/sql/056_audit_outbox_idempotency.sql",
       "sha256": "789185df17807a345f382db9497302a0e3cfbdc03cda1b8c54a775b6676253a6"
+    },
+    {
+      "version": "057_paper_library",
+      "file": "deploy/sql/057_paper_library.sql",
+      "sha256": "aeba06aa1ac13cfaa6dd9be70e88090d7a02ec781b7080acb7c8c7aef9089866"
+    },
+    {
+      "version": "058_agent_tasks",
+      "file": "deploy/sql/058_agent_tasks.sql",
+      "sha256": "7c99579a2166ad70c2ffffc109f09826519f9edb250d003ce3bdc50cee9c1a82"
+    },
+    {
+      "version": "059_claim_evidence_snapshot",
+      "file": "deploy/sql/059_claim_evidence_snapshot.sql",
+      "sha256": "81c5b949919c8e9952ea7b92b755f6c5e8981f7ee0655a6560540b16fb6dc8a6"
     },
     {
       "version": "061_hypotheses",
@@ -451,6 +436,21 @@
       "version": "089_harness_schema",
       "file": "deploy/sql/089_harness_schema.sql",
       "sha256": "ac6037dfcb7644a501202165bae84dfda241029c3d08f323ea3977fb124f24e7"
+    },
+    {
+      "version": "scipal_auth_schema",
+      "file": "deploy/sql/scipal_auth_schema.sql",
+      "sha256": "214b3927bb834e004818dfa38578c050f54b945dafeb7016e730f2e46bc1e050"
+    },
+    {
+      "version": "scipal_core_schema",
+      "file": "deploy/sql/scipal_core_schema.sql",
+      "sha256": "97f5cad545113f46c19de548f4ef6bb1a011819901b8bc6e90de14be1f91c1c7"
+    },
+    {
+      "version": "scipal_corpus_schema",
+      "file": "deploy/sql/scipal_corpus_schema.sql",
+      "sha256": "b75f2fb94a248d739cd10447d3b0d4149fc95a57c21fcc37d54dc84b3fe4aef0"
     }
   ]
 }
