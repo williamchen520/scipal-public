@@ -46,11 +46,12 @@ def claim_event(worker_id: str, *, lease_seconds: int = 300, conn=None) -> dict 
 
 def run_once(worker_id: str = "outbox", *, conn=None) -> dict | None:
     owns = conn is None
+    event = None
     if owns:
-        event = claim_event(worker_id)
+        conn = core_connection()
+        event = claim_event(worker_id, conn=conn)
         if not event:
             return None
-        conn = core_connection()
     else:
         event = claim_event(worker_id, conn=conn)
         if not event:
