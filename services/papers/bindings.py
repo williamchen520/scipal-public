@@ -6,9 +6,7 @@ import hashlib
 import os
 from typing import Any
 
-import psycopg
-
-from services.db.pg_pool import corpus_connection, owner_connection
+from services.db.pg_pool import corpus_connection, owner_connection, pg_connection
 
 
 def _binding_id(paper_id: str, link_id: str) -> str:
@@ -24,13 +22,13 @@ def _lookup_snapshot(library_id: str) -> str | None:
     dsn = _code_dsn()
     if not dsn:
         raise RuntimeError("SCIPAL_CODE_READ_DSN is not configured")
-    with psycopg.connect(dsn, connect_timeout=10) as conn:
+    with pg_connection(dsn) as conn:
         row = conn.execute(
             "SELECT snapshot_id FROM code_rag.code_snapshots "
             "WHERE library_id=%s ORDER BY created_at DESC LIMIT 1",
             (library_id,),
         ).fetchone()
-        return row[0] if row else None
+        return row["snapshot_id"] if row else None
 
 
 def bind_link(

@@ -28,7 +28,6 @@ ALLOWLIST = {
     "services/observability/trace_store.py": 1,
     "services/online/abstract_paper.py": 1,
     "services/online/ingest.py": 2,
-    "services/papers/bindings.py": 1,
     "services/papers/enrich.py": 1,
     "services/papers/external_ids.py": 3,
     "services/papers/modules.py": 1,
