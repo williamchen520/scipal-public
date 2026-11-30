@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "85ab287907ae84a1aeb8172036fcc97d8a57accbe54de8e8d82793a1ad5355e9"
+    "source_sha256": "8476d93db64166333c0875cf35023605740f8809ec97b64157af4c577db8238f"
   },
   "cycles": [
     [
@@ -2088,6 +2088,10 @@
     },
     {
       "from": "services.papers.enrich",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.enrich",
       "to": "services.papers.citations"
     },
     {
@@ -2160,6 +2164,10 @@
     },
     {
       "from": "services.papers.modules",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.modules",
       "to": "services.papers.bindings"
     },
     {
@@ -2217,6 +2225,10 @@
     {
       "from": "services.papers.sections",
       "to": "services.papers.reader"
+    },
+    {
+      "from": "services.papers.sentences",
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.papers.sources",
@@ -4383,7 +4395,7 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 930,
+    "internal_imports": 933,
     "modules": 576,
     "parse_errors": 6
   }

@@ -26,15 +26,15 @@ class _Conn:
     def execute(self, sql, params=()):
         self.sql.append(sql)
         if "FROM code_rag.code_files" in sql:
-            return _Cursor([("f1", "Figure.1.R", "r")])
+            return _Cursor([{"file_id": "f1", "path": "Figure.1.R", "language": "r"}])
         if "symbol_name" in sql:
-            return _Cursor([("Figure.1.R",)])
+            return _Cursor([{"symbol_name": "Figure.1.R"}])
         if "SELECT text FROM code_rag.code_units" in sql:
-            return _Cursor([("RunHarmony(x, group.by.vars='orig.ident')",)])
+            return _Cursor([{"text": "RunHarmony(x, group.by.vars='orig.ident')"}])
         if "SELECT DISTINCT dst_unit_id" in sql:
-            return _Cursor([("unresolved:library:Seurat",), ("unresolved:library:harmony",)])
+            return _Cursor([{"dst_unit_id": "unresolved:library:Seurat"}, {"dst_unit_id": "unresolved:library:harmony"}])
         if "SELECT relation" in sql:
-            return _Cursor([("imports", 12)])
+            return _Cursor([{"relation": "imports", "n": 12}])
         return _Cursor([])
 
     def __enter__(self):
