@@ -89,12 +89,15 @@ def get_manifest(artifact_id: str) -> dict[str, Any] | None:
     return dict(row) if row else None
 
 
-def list_manifests(*, owner_id: str = "", state: str = "", limit: int = 100) -> list[dict[str, Any]]:
+def list_manifests(*, owner_id: str = "", workspace_id: str = "", state: str = "", limit: int = 100) -> list[dict[str, Any]]:
     sql = "SELECT * FROM artifact_manifest WHERE 1=1"
     args: list[Any] = []
     if owner_id:
         sql += " AND owner_id=%s"
         args.append(owner_id)
+    if workspace_id:
+        sql += " AND workspace_id=%s"
+        args.append(workspace_id)
     if state:
         sql += " AND state=%s"
         args.append(state)

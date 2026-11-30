@@ -10,6 +10,7 @@ from services.arbitration.service import ArbitrationService, positions_for_claim
 from services.claims import pg_read
 from services.review import tickets
 from services.security.human_action import require_human_action
+from services.security.principal import current
 
 
 def _age_hours(ticket: dict) -> float | None:
@@ -29,6 +30,23 @@ def _age_hours(ticket: dict) -> float | None:
 def build_arbitration_blueprint() -> Blueprint:
     bp = Blueprint("arbitration", __name__, url_prefix="/api/arbitration")
 
+    def _visible(claim_id: str) -> bool:
+        principal = current()
+        if principal is None:
+            return True
+        claim = pg_read.get_claim(claim_id)
+        if not claim:
+            return False
+        workspace = str(claim.get("workspace_id") or "")
+        return not workspace or not principal.workspace_id or workspace == principal.workspace_id
+
+    @bp.before_request
+    def _arbitration_owner():
+        claim_id = (request.view_args or {}).get("claim_id")
+        if claim_id and not _visible(str(claim_id)):
+            return jsonify({"error": "claim not found"}), 404
+        return None
+
     @bp.get("/tickets")
     def list_tickets():
         legacy = tickets.list_tickets(limit=200)
@@ -43,7 +61,7 @@ def build_arbitration_blueprint() -> Blueprint:
                 "updated_at": case.opened_at,
                 "source": "arbitration",
             }
-        rows = list(merged.values())
+        rows = [row for row in merged.values() if _visible(str(row["claim_id"]))]
         for row in rows:
             row["age_hours"] = _age_hours(row)
             row["overdue"] = bool(
@@ -114,7 +132,8 @@ def build_arbitration_blueprint() -> Blueprint:
         data = request.get_json(silent=True) or {}
         name = str(data.get("action") or "").strip()
         reason = str(data.get("reason") or "").strip()
-        actor = str(data.get("actor") or "human").strip()
+        principal = current()
+        actor = principal.user_id if principal is not None else "human"
         try:
             service = ArbitrationService()
             if name == "open":
