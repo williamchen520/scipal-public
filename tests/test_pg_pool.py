@@ -57,6 +57,21 @@ class PgPoolTests(unittest.TestCase):
         self.assertEqual(conn.rollbacks, 1)
         self.assertEqual(pool.returned, [conn])
 
+    def test_close_rolls_back_uncommitted(self):
+        pool, conn = FakePool(), FakeConnection()
+        PooledConnection(pool, conn).close()
+        self.assertEqual(conn.commits, 0)
+        self.assertEqual(conn.rollbacks, 1)
+        self.assertEqual(pool.returned, [conn])
+
+    def test_explicit_commit_then_close_does_not_recommit(self):
+        pool, conn = FakePool(), FakeConnection()
+        lease = PooledConnection(pool, conn)
+        lease.commit()
+        lease.close()
+        self.assertEqual(conn.commits, 1)
+        self.assertEqual(conn.rollbacks, 1)
+
     def test_requires_dsn(self):
         with patch.dict(os.environ, {"SCIPAL_PG_DSN": ""}, clear=False):
             with self.assertRaises(RuntimeError):
