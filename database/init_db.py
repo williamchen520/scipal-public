@@ -1,4 +1,7 @@
 """
+ARCHIVED: legacy SQLite bootstrap. Canonical core schema is
+deploy/sql/scipal_core_schema.sql. Do not import from application startup.
+
 Database initialization script for Sci-Pal
 Creates all tables in research.db following our 4-domain architecture:
 1. Text Domain: papers, paragraphs, chunks
