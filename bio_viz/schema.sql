@@ -1,9 +1,9 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
-CREATE SCHEMA IF NOT EXISTS code_rag;
+CREATE SCHEMA IF NOT EXISTS bio_viz;
 
-CREATE TABLE IF NOT EXISTS code_rag.recipes (
+CREATE TABLE IF NOT EXISTS bio_viz.recipes (
   recipe_id text PRIMARY KEY,
   title text NOT NULL,
   chart_type text NOT NULL,
@@ -18,27 +18,27 @@ CREATE TABLE IF NOT EXISTS code_rag.recipes (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS code_rag.styles (
+CREATE TABLE IF NOT EXISTS bio_viz.styles (
   style_id text PRIMARY KEY,
   name text NOT NULL,
   spec jsonb NOT NULL DEFAULT '{}'::jsonb
 );
 
-CREATE TABLE IF NOT EXISTS code_rag.packages (
+CREATE TABLE IF NOT EXISTS bio_viz.packages (
   package text NOT NULL,
   version_range text NOT NULL DEFAULT '',
   notes text NOT NULL DEFAULT '',
   PRIMARY KEY (package, version_range)
 );
 
-CREATE TABLE IF NOT EXISTS code_rag.embeddings (
-  recipe_id text PRIMARY KEY REFERENCES code_rag.recipes(recipe_id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS bio_viz.embeddings (
+  recipe_id text PRIMARY KEY REFERENCES bio_viz.recipes(recipe_id) ON DELETE CASCADE,
   embedding vector(512) NOT NULL,
   model text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS code_rag.ingest_runs (
+CREATE TABLE IF NOT EXISTS bio_viz.ingest_runs (
   run_id bigserial PRIMARY KEY,
   started_at timestamptz NOT NULL DEFAULT now(),
   finished_at timestamptz,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS code_rag.ingest_runs (
   status text NOT NULL DEFAULT 'running'
 );
 
-CREATE INDEX IF NOT EXISTS recipes_trgm ON code_rag.recipes
+CREATE INDEX IF NOT EXISTS recipes_trgm ON bio_viz.recipes
   USING GIN (title gin_trgm_ops, intent gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS recipe_embeddings_hnsw ON code_rag.embeddings
+CREATE INDEX IF NOT EXISTS recipe_embeddings_hnsw ON bio_viz.embeddings
   USING hnsw (embedding vector_cosine_ops) WITH (m=16, ef_construction=64);

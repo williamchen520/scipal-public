@@ -35,20 +35,20 @@ def main() -> int:
         for style in STYLES:
             conn.execute(
                 """
-                INSERT INTO code_rag.styles (style_id, name, spec)
+                INSERT INTO bio_viz.styles (style_id, name, spec)
                 VALUES (%s,%s,%s::jsonb)
                 ON CONFLICT (style_id) DO UPDATE SET name=EXCLUDED.name, spec=EXCLUDED.spec
                 """,
                 (style["style_id"], style["name"], json.dumps(style["spec"])),
             )
         run = conn.execute(
-            "INSERT INTO code_rag.ingest_runs (model, status) VALUES (%s,'running') RETURNING run_id",
+            "INSERT INTO bio_viz.ingest_runs (model, status) VALUES (%s,'running') RETURNING run_id",
             (args.model,),
         ).fetchone()[0]
         for recipe, vector in zip(RECIPES, vectors):
             conn.execute(
                 """
-                INSERT INTO code_rag.recipes
+                INSERT INTO bio_viz.recipes
                   (recipe_id, title, chart_type, intent, data_schema, code, packages, style_id)
                 VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s)
                 ON CONFLICT (recipe_id) DO UPDATE SET
@@ -69,7 +69,7 @@ def main() -> int:
             )
             conn.execute(
                 """
-                INSERT INTO code_rag.embeddings (recipe_id, embedding, model)
+                INSERT INTO bio_viz.embeddings (recipe_id, embedding, model)
                 VALUES (%s,%s::vector,%s)
                 ON CONFLICT (recipe_id) DO UPDATE SET
                   embedding=EXCLUDED.embedding, model=EXCLUDED.model
@@ -77,7 +77,7 @@ def main() -> int:
                 (recipe["recipe_id"], json.dumps(vector.tolist()), args.model),
             )
         conn.execute(
-            "UPDATE code_rag.ingest_runs SET finished_at=now(), recipes=%s, status='completed' WHERE run_id=%s",
+            "UPDATE bio_viz.ingest_runs SET finished_at=now(), recipes=%s, status='completed' WHERE run_id=%s",
             (len(RECIPES), run),
         )
         conn.commit()

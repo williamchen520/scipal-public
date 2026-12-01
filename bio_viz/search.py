@@ -23,14 +23,14 @@ def search(query: str, *, top_k: int = 5, dsn: str | None = None, model=None) ->
             """
             WITH vec AS (
               SELECT r.recipe_id, row_number() OVER (ORDER BY e.embedding <=> %s::vector) AS rnk
-              FROM code_rag.embeddings e
-              JOIN code_rag.recipes r ON r.recipe_id = e.recipe_id
+              FROM bio_viz.embeddings e
+              JOIN bio_viz.recipes r ON r.recipe_id = e.recipe_id
               ORDER BY e.embedding <=> %s::vector
               LIMIT 20
             ),
             lex AS (
               SELECT recipe_id, row_number() OVER (ORDER BY similarity(title || ' ' || intent, %s) DESC) AS rnk
-              FROM code_rag.recipes
+              FROM bio_viz.recipes
               WHERE similarity(title || ' ' || intent, %s) > 0.02
               ORDER BY similarity(title || ' ' || intent, %s) DESC
               LIMIT 20
@@ -44,7 +44,7 @@ def search(query: str, *, top_k: int = 5, dsn: str | None = None, model=None) ->
                    r.code, r.packages, r.style_id, r.source, r.license,
                    SUM(f.score) AS score
             FROM fused f
-            JOIN code_rag.recipes r ON r.recipe_id = f.recipe_id
+            JOIN bio_viz.recipes r ON r.recipe_id = f.recipe_id
             GROUP BY r.recipe_id, r.title, r.chart_type, r.intent, r.data_schema,
                      r.code, r.packages, r.style_id, r.source, r.license
             ORDER BY score DESC
