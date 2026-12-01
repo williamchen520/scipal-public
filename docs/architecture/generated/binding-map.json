@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "0c415db3bc63a994ac5161dc1c25dda9dc3fc874ce95fa705f9d54fb070938ac"
+    "source_sha256": "e56da341a2dfe87589e959dc1639ccbf9ba3df252591d76979c1c6550ed62bfb"
   },
   "bindings": [
     {
@@ -1750,7 +1750,7 @@
       "confidence": "exact",
       "file": "services\\papers\\pg_writes.py",
       "kind": "dynamic_import",
-      "line": 362,
+      "line": 366,
       "name": "__import__",
       "source_module": "services.papers.pg_writes",
       "target_module": "",

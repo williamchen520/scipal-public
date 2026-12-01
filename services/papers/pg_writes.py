@@ -183,7 +183,8 @@ def write_papers_batch(papers: list[dict], children: list[tuple[str, list[dict],
                     pg.execute(
                         "INSERT INTO paragraphs "
                         "(para_id, paper_id, section_level1, text, sequence, parse_engine) "
-                        "VALUES (%s, %s, %s, %s, %s, 'xml')",
+                        "VALUES (%s, %s, %s, %s, %s, 'xml') "
+                        "ON CONFLICT (para_id) DO NOTHING",
                         (
                             row["para_id"], paper_id, row.get("section_level1"), row["text"],
                             row["sequence"],
@@ -193,7 +194,8 @@ def write_papers_batch(papers: list[dict], children: list[tuple[str, list[dict],
                     pg.execute(
                         "INSERT INTO sentences "
                         "(sentence_id, para_id, paper_id, text, sequence) "
-                        "VALUES (%s, %s, %s, %s, %s)",
+                        "VALUES (%s, %s, %s, %s, %s) "
+                        "ON CONFLICT (sentence_id) DO NOTHING",
                         (
                             row["sentence_id"], row["para_id"], paper_id, row["text"],
                             row["sequence"],
@@ -221,7 +223,8 @@ def replace_children(paper_id: str, paragraphs: list[dict], sentences: list[dict
                 pg.execute(
                     "INSERT INTO paragraphs "
                     "(para_id, paper_id, section_level1, text, sequence, parse_engine) "
-                    "VALUES (%s, %s, %s, %s, %s, 'xml')",
+                    "VALUES (%s, %s, %s, %s, %s, 'xml') "
+                    "ON CONFLICT (para_id) DO NOTHING",
                     (
                         row["para_id"], paper_id, row.get("section_level1"), row["text"],
                         row["sequence"],
@@ -231,7 +234,8 @@ def replace_children(paper_id: str, paragraphs: list[dict], sentences: list[dict
                 pg.execute(
                     "INSERT INTO sentences "
                     "(sentence_id, para_id, paper_id, text, sequence) "
-                    "VALUES (%s, %s, %s, %s, %s)",
+                    "VALUES (%s, %s, %s, %s, %s) "
+                    "ON CONFLICT (sentence_id) DO NOTHING",
                     (
                         row["sentence_id"], row["para_id"], paper_id, row["text"],
                         row["sequence"],
@@ -421,7 +425,8 @@ def replace_sections(paper_id: str, rows: list[tuple], para_map: list[tuple[str,
                 pg.execute(
                     "INSERT INTO sections "
                     "(section_id,paper_id,parent_id,level,title,seq,page,bbox,source) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (section_id) DO NOTHING",
                     row,
                 )
             for para_id, section_id in para_map:
@@ -444,7 +449,7 @@ def replace_all_sentences(rows: list[tuple]) -> bool:
             pg.execute("DELETE FROM sentences")
             pg.executemany(
                 "INSERT INTO sentences (sentence_id,para_id,paper_id,text,sequence) "
-                "VALUES (%s,%s,%s,%s,%s)",
+                "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (sentence_id) DO NOTHING",
                 [(sid, para, paper, text, seq) for sid, para, paper, text, seq in rows],
             )
     except Exception as exc:  # noqa: BLE001
@@ -499,7 +504,8 @@ def sync_paper_graph(conn, paper_id: str) -> bool:
             for row in paragraphs:
                 pg.execute(
                     "INSERT INTO paragraphs (para_id,paper_id,section_level1,section_level2,section_level3,text,sequence,page,bbox,parse_engine,section_path,section_id) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (para_id) DO NOTHING",
                     (row["para_id"], paper_id, row.get("section_level1"), row.get("section_level2"),
                      row.get("section_level3"), row["text"], row.get("sequence"), row.get("page"),
                      row.get("bbox"), row.get("parse_engine"), row.get("section_path"), row.get("section_id")),
@@ -507,23 +513,27 @@ def sync_paper_graph(conn, paper_id: str) -> bool:
             for row in sentences:
                 pg.execute(
                     "INSERT INTO sentences (sentence_id,para_id,paper_id,text,sequence,page,bbox,section_id,char_start,char_end) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (sentence_id) DO NOTHING",
                     (row["sentence_id"], row["para_id"], paper_id, row["text"], row["sequence"],
                      row.get("page"), row.get("bbox"), row.get("section_id"), row.get("char_start"), row.get("char_end")),
                 )
             for row in figures:
                 pg.execute(
-                    "INSERT INTO figures (fig_id,paper_id,fig_number,caption,file_path,page,bbox) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                    "INSERT INTO figures (fig_id,paper_id,fig_number,caption,file_path,page,bbox) VALUES (%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (fig_id) DO NOTHING",
                     (row["fig_id"], paper_id, row.get("fig_number"), row.get("caption"), row.get("file_path"), row.get("page"), row.get("bbox")),
                 )
             for row in tables:
                 pg.execute(
-                    'INSERT INTO "tables" (table_id,paper_id,table_number,caption,markdown,page) VALUES (%s,%s,%s,%s,%s,%s)',
+                    'INSERT INTO "tables" (table_id,paper_id,table_number,caption,markdown,page) VALUES (%s,%s,%s,%s,%s,%s) '
+                    'ON CONFLICT (table_id) DO NOTHING',
                     (row["table_id"], paper_id, row.get("table_number"), row.get("caption"), row.get("markdown"), row.get("page")),
                 )
             for row in citations:
                 pg.execute(
-                    "INSERT INTO citations (citation_id,paper_id,ref_number,raw_text,doi,title,authors,journal,year) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    "INSERT INTO citations (citation_id,paper_id,ref_number,raw_text,doi,title,authors,journal,year) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (citation_id) DO NOTHING",
                     (row["citation_id"], paper_id, row.get("ref_number"), row.get("raw_text"), row.get("doi"),
                      row.get("title"), row.get("authors"), row.get("journal"), row.get("year")),
                 )
