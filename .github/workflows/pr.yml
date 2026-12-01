@@ -29,6 +29,9 @@ jobs:
       - name: Direct PG guard
         if: steps.changes.outputs.code == 'true'
         run: python scripts/check_direct_pg.py
+      - name: Insert idempotency guard
+        if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
+        run: python scripts/check_insert_idempotency.py
 
       - name: Drift guard
         if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
