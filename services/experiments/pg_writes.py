@@ -38,14 +38,16 @@ def create_experiment(experiment: dict, revision: dict, audit: dict) -> None:
                 "created_at, updated_at) "
                 "VALUES (%(experiment_id)s, %(project_id)s, %(workspace_id)s, %(owner_user_id)s, "
                 "%(title)s, %(status)s, %(protocol_id)s, %(protocol_version)s, %(content)s, "
-                "'private', 1, %(created_at)s, %(updated_at)s)",
+                "'private', 1, %(created_at)s, %(updated_at)s) "
+                "ON CONFLICT (experiment_id) DO NOTHING",
                 experiment,
             )
             pg.execute(
                 "INSERT INTO experiment_revisions "
                 "(revision_id, experiment_id, workspace_id, revision, content, hash, created_by, created_at) "
                 "VALUES (%(revision_id)s, %(experiment_id)s, %(workspace_id)s, %(revision)s, "
-                "%(content)s, %(hash)s, %(created_by)s, %(created_at)s)",
+                "%(content)s, %(hash)s, %(created_by)s, %(created_at)s) "
+                "ON CONFLICT (revision_id) DO NOTHING",
                 revision,
             )
             pg.execute(
@@ -77,7 +79,8 @@ def update_experiment(
                 "INSERT INTO experiment_revisions "
                 "(revision_id, experiment_id, workspace_id, revision, content, hash, created_by, created_at) "
                 "VALUES (%(revision_id)s, %(experiment_id)s, %(workspace_id)s, %(revision)s, "
-                "%(content)s, %(hash)s, %(created_by)s, %(created_at)s)",
+                "%(content)s, %(hash)s, %(created_by)s, %(created_at)s) "
+                "ON CONFLICT (revision_id) DO NOTHING",
                 revision,
             )
             pg.execute(
@@ -101,7 +104,8 @@ def create_access_request(request: dict) -> None:
                 "INSERT INTO experiment_access_requests "
                 "(request_id, experiment_id, workspace_id, requester_user_id, owner_user_id, status, scope, created_at) "
                 "VALUES (%(request_id)s, %(experiment_id)s, %(workspace_id)s, %(requester_user_id)s, "
-                "%(owner_user_id)s, 'pending', 'read', %(created_at)s)",
+                "%(owner_user_id)s, 'pending', 'read', %(created_at)s) "
+                "ON CONFLICT (request_id) DO NOTHING",
                 request,
             )
     except Exception as exc:  # noqa: BLE001
@@ -134,7 +138,8 @@ def create_signature(signature: dict, audit: dict) -> None:
                 "(signature_id, experiment_id, workspace_id, revision, signer_user_id, meaning, "
                 "record_hash, signature_hash, created_at) "
                 "VALUES (%(signature_id)s, %(experiment_id)s, %(workspace_id)s, %(revision)s, "
-                "%(signer_user_id)s, %(meaning)s, %(record_hash)s, %(signature_hash)s, %(created_at)s)",
+                "%(signer_user_id)s, %(meaning)s, %(record_hash)s, %(signature_hash)s, %(created_at)s) "
+                "ON CONFLICT (signature_id) DO NOTHING",
                 signature,
             )
             pg.execute(
