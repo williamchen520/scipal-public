@@ -438,6 +438,11 @@
       "sha256": "ac6037dfcb7644a501202165bae84dfda241029c3d08f323ea3977fb124f24e7"
     },
     {
+      "version": "090_claim_status_check",
+      "file": "deploy/sql/090_claim_status_check.sql",
+      "sha256": "63f7ac092cc35cd4e5ef7cc97ea3cd72146b1c6aabda1416c2bb993ca6298c85"
+    },
+    {
       "version": "scipal_auth_schema",
       "file": "deploy/sql/scipal_auth_schema.sql",
       "sha256": "214b3927bb834e004818dfa38578c050f54b945dafeb7016e730f2e46bc1e050"
