@@ -115,11 +115,12 @@ def create_project(
         project_id = f"project_{uuid.uuid4().hex}"
         pg.execute(
             "INSERT INTO projects (project_id, workspace_id, owner_user_id, name, description, status) "
-            "VALUES (%s, %s, %s, %s, %s, %s)",
+            "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (project_id) DO NOTHING",
             (project_id, workspace_id, owner_user_id, name, description, status),
         )
         pg.execute(
-            "INSERT INTO project_members (project_id, user_id, role) VALUES (%s, %s, 'owner')",
+            "INSERT INTO project_members (project_id, user_id, role) VALUES (%s, %s, 'owner') "
+            "ON CONFLICT (project_id, user_id) DO NOTHING",
             (project_id, owner_user_id),
         )
         pg.commit()
@@ -281,7 +282,7 @@ def copy_project(
         pg.execute(
             "INSERT INTO projects "
             "(project_id, workspace_id, owner_user_id, name, description, status, data_class, copied_from) "
-            "VALUES (%s, %s, %s, %s, %s, 'planning', %s, %s)",
+            "VALUES (%s, %s, %s, %s, %s, 'planning', %s, %s) ON CONFLICT (project_id) DO NOTHING",
             (
                 new_id,
                 workspace_id,
@@ -293,7 +294,8 @@ def copy_project(
             ),
         )
         pg.execute(
-            "INSERT INTO project_members (project_id, user_id, role) VALUES (%s, %s, 'owner')",
+            "INSERT INTO project_members (project_id, user_id, role) VALUES (%s, %s, 'owner') "
+            "ON CONFLICT (project_id, user_id) DO NOTHING",
             (new_id, actor_user_id),
         )
         pg.commit()

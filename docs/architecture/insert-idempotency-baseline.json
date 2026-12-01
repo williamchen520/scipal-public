@@ -118,9 +118,7 @@
       "libraries": 1
     },
     "services/projects/pg_service.py": {
-      "project_members": 2,
-      "projects": 2,
-      "tenancy_audit": 2
+      "tenancy_audit": 1
     },
     "services/projects/pg_writes.py": {
       "project_members": 1,
