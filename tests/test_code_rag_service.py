@@ -24,18 +24,18 @@ class _Conn:
     def execute(self, sql, params=None):
         self.calls += 1
         if "schema_version" in sql:
-            return _Result((SCHEMA_VERSION,))
+            return _Result({"version": SCHEMA_VERSION})
         if "code_embeddings" in sql:
-            return _Result((0,))
+            return _Result({"n": 0})
         if "unit_type <> 'file'" in sql:
-            return _Result((10,))
+            return _Result({"n": 10})
         if "is_active" in sql:
-            return _Result((2,))
+            return _Result({"n": 2})
         if "code_units" in sql:
-            return _Result((11,))
+            return _Result({"n": 11})
         if "code_snapshots" in sql:
-            return _Result((2,))
-        return _Result((1,))
+            return _Result({"n": 2})
+        return _Result({"n": 1})
 
 
 class CodeRagServiceTests(unittest.TestCase):

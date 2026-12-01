@@ -8,7 +8,7 @@
 ```text
 bindings:          596
 unresolved target: 200
-unresolved dynamic: 9
+unresolved dynamic: 10
 source SHA-256:    bc5596a5003571f7edd794bc1c41f741ed7f7a51ada38c2b2d84de4cc11fd944
 ```
 
@@ -115,6 +115,7 @@ registry: 24
 | `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:47` | non-literal attribute name |
 | `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:162` | non-literal attribute name |
 | `getattr` | `build_db.test_image_export` | `build_db\test_image_export.py:34` | non-literal attribute name |
+| `getattr` | `code_rag.db` | `code_rag\db.py:41` | non-literal attribute name |
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:67` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:66` | non-literal module argument |
 | `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
