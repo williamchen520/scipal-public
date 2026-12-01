@@ -1,3 +1,5 @@
+-- ARCHIVED: canonical core schema is deploy/sql/scipal_core_schema.sql.
+-- Do not apply this file to a new database.
 -- SciPal schema v2: source-aware structure
 -- P1: empty schema only; no data migration.
 -- XML keeps source_nodes/XPath; PDF keeps pages/blocks/bbox; figures/tables bind to sections.
