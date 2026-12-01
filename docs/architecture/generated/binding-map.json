@@ -5981,7 +5981,7 @@
       "env": 396,
       "registry": 24
     },
-    "unresolved_dynamic": 9,
+    "unresolved_dynamic": 10,
     "unresolved_target": 200
   },
   "unresolved_dynamic": [
@@ -6015,6 +6015,17 @@
       "name": "getattr",
       "reason": "non-literal attribute name",
       "source_module": "build_db.test_image_export",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "code_rag\\db.py",
+      "kind": "unresolved_dynamic",
+      "line": 41,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "code_rag.db",
       "target_module": "",
       "target_symbol": ""
     },
