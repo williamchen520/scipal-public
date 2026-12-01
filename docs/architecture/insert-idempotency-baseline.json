@@ -80,11 +80,7 @@
       "experiment_access_requests": 1
     },
     "services/experiments/pg_writes.py": {
-      "experiment_access_requests": 1,
-      "experiment_audit": 3,
-      "experiment_revisions": 2,
-      "experiment_signatures": 1,
-      "experiments": 1
+      "experiment_audit": 1
     },
     "services/governance/audit.py": {
       "public.audit_events": 1
