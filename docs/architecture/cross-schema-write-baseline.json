@@ -1,0 +1,24 @@
+{
+  "note": "R4 baseline; each entry must name a service/port fix or an explicit exemption.",
+  "counts": {
+    "routes/webhooks.py::public.h5_webhook_delivery::route_write": 1,
+    "services/artifacts/manifest.py::artifact_manifest::unqualified_same_domain": 5,
+    "services/artifacts/manifest.py::artifact_manifest_events::unqualified_same_domain": 3,
+    "services/artifacts/manifest.py::artifact_revisions::unqualified_same_domain": 1,
+    "services/claims/pg_writes.py::claim_card_events::unqualified_same_domain": 3,
+    "services/claims/pg_writes.py::claim_card_evidence::unqualified_same_domain": 1,
+    "services/claims/pg_writes.py::claim_cards::unqualified_same_domain": 2,
+    "services/evidence/reanchor.py::claims.claim_card_events::cross_domain_write": 2,
+    "services/evidence/reanchor.py::claims.claim_card_evidence::cross_domain_write": 2,
+    "services/hypothesis/candidates.py::claims.claim_card_events::cross_domain_write": 1,
+    "services/hypothesis/candidates.py::claims.claim_card_evidence::cross_domain_write": 1,
+    "services/hypothesis/candidates.py::claims.claim_cards::cross_domain_write": 1,
+    "services/observability/trace_store.py::trace_events::cross_domain_write": 1,
+    "services/proposals/viewpoint_outbox.py::viewpoint_index::cross_domain_write": 1,
+    "services/proposals/viewpoint_outbox.py::viewpoint_outbox::cross_domain_write": 3,
+    "services/rag_control/ledger.py::rag_evidence::cross_domain_write": 1,
+    "services/rag_control/plans.py::rag_evidence::cross_domain_write": 1,
+    "services/review/pg_systematic.py::evidence_rows::cross_domain_write": 1,
+    "services/review/systematic.py::evidence_rows::cross_domain_write": 1
+  }
+}

@@ -32,6 +32,9 @@ jobs:
       - name: Insert idempotency guard
         if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
         run: python scripts/check_insert_idempotency.py
+      - name: Cross-schema write guard
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/cross_schema_write_guard.py --fail
 
       - name: Drift guard
         if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
