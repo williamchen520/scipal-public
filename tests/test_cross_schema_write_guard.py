@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.cross_schema_write_guard import scan_tree
+from scripts.cross_schema_write_guard import _new_findings, scan_tree
 
 
 def _tree(files: dict[str, str]) -> Path:
@@ -15,6 +15,11 @@ def _tree(files: dict[str, str]) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
     return root
+
+
+class CrossSchemaBaselineTest(unittest.TestCase):
+    def test_repo_baseline_has_no_new_findings(self):
+        self.assertEqual(_new_findings(scan_tree()), [])
 
 
 class CrossSchemaWriteTest(unittest.TestCase):
