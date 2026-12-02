@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "docs/architecture/insert-idempotency-baseline.json"
+EXEMPTIONS = ROOT / "docs/architecture/insert-idempotency-exemptions.json"
 INSERT = re.compile(r"INSERT\s+INTO\s+([A-Za-z_][\w.]*)", re.IGNORECASE)
 ON_CONFLICT = re.compile(r"ON\s+CONFLICT", re.IGNORECASE)
 ROOTS = ("services", "routes", "deploy/sql", "code_rag")
@@ -41,6 +42,16 @@ def load_baseline() -> dict[str, dict[str, int]]:
         return {}
     data = json.loads(BASELINE.read_text(encoding="utf-8"))
     return data.get("counts", {})
+
+
+def summary() -> dict[str, int]:
+    baseline = load_baseline()
+    total = sum(sum(tables.values()) for tables in baseline.values())
+    exempt = 0
+    if EXEMPTIONS.exists():
+        data = json.loads(EXEMPTIONS.read_text(encoding="utf-8"))
+        exempt = sum(int(item.get("count", 0)) for item in data.get("items", {}).values())
+    return {"debt": total, "exempt": exempt, "actionable": max(0, total - exempt)}
 
 
 def check() -> list[str]:
@@ -83,7 +94,7 @@ def main() -> int:
         return 0
     errors = check()
     if args.json:
-        print(json.dumps({"ok": not errors, "errors": errors}, ensure_ascii=False, indent=2))
+        print(json.dumps({"ok": not errors, "errors": errors, **summary()}, ensure_ascii=False, indent=2))
     else:
         for error in errors:
             print(error)
