@@ -63,9 +63,6 @@
       "publication.viewpoint_outbox": 1
     },
     "services/audit/pg_store.py": {
-      "audit_error": 2,
-      "audit_error_event": 3,
-      "audit_event": 2,
       "audit_outbox": 1
     },
     "services/experiments/pg_runs.py": {
@@ -120,10 +117,6 @@
       "proposal_audit": 1,
       "proposal_drafts": 1,
       "proposal_evidence": 1
-    },
-    "services/proposals/review.py": {
-      "proposal_audit": 2,
-      "regeneration_tasks": 1
     },
     "services/proposals/worker.py": {
       "proposal_audit": 1

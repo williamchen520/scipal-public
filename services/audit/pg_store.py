@@ -113,7 +113,7 @@ def append_chain(chain_id: str, event_type: str, payload: dict[str, Any]) -> dic
         }
         event["event_hash"] = hashlib.sha256((prev + _canonical(event)).encode("utf-8")).hexdigest()
         conn.execute(
-            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (event["event_id"], chain_id, event["answer_id"], event_type, _json(payload), prev, event["event_hash"], event["created_at"]),
         )
     return event
@@ -143,11 +143,11 @@ def verify_chain(chain_id: str) -> dict[str, Any]:
 def create_error(event: dict[str, Any]) -> dict[str, Any]:
     with core_connection() as conn:
         conn.execute(
-            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (error_id) DO NOTHING",
             (event["error_id"], event["answer_id"], event["error_type"], event.get("target_id", ""), event["status"], event.get("revision_answer_id", ""), _json(event)),
         )
         conn.execute(
-            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s)",
+            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (f"eev_{uuid.uuid4().hex[:12]}", event["error_id"], event["status"], _json(event)),
         )
     return event
@@ -166,7 +166,7 @@ def transition_error(error_id: str, event: dict[str, Any]) -> dict[str, Any]:
             (event["status"], event.get("revision_answer_id", ""), _json(event), error_id),
         )
         conn.execute(
-            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s)",
+            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (f"eev_{uuid.uuid4().hex[:12]}", error_id, event["status"], _json(event)),
         )
     return event
@@ -231,15 +231,15 @@ def record_reject(
         }
         chain_event["event_hash"] = hashlib.sha256((prev + _canonical(chain_event)).encode("utf-8")).hexdigest()
         conn.execute(
-            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (chain_event["event_id"], answer_id, answer_id, "action", _json(chain_event["payload"]), prev, chain_event["event_hash"], now),
         )
         conn.execute(
-            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (error_id) DO NOTHING",
             (error_event["error_id"], answer_id, action, target_id, "detected", "", _json(error_event)),
         )
         conn.execute(
-            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s)",
+            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (f"eev_{uuid.uuid4().hex[:12]}", error_event["error_id"], "detected", _json(error_event)),
         )
         outbox = conn.execute(
