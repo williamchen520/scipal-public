@@ -139,9 +139,6 @@
     },
     "services/rag_control/plans.py": {
       "rag_evidence": 1,
-      "rag_jobs": 1,
-      "rag_plan_steps": 1,
-      "rag_plans": 1,
       "rag_runs": 1
     },
     "services/review/export.py": {
