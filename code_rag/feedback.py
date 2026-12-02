@@ -64,7 +64,8 @@ def record_event(
             conn.execute(
                 "INSERT INTO code_rag.search_events (event_id,library_id,query,mode,backend,"
                 "top_k,latency_ms,hit_count,top_unit_id,top_path,workspace_id) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                "ON CONFLICT (event_id) DO NOTHING",
                 (
                     event_id,
                     library_id,
@@ -107,7 +108,7 @@ def record_feedback(
                 return False, "event not found"
             conn.execute(
                 "INSERT INTO code_rag.search_feedback (feedback_id,event_id,verdict,expected_path,note) "
-                "VALUES (%s,%s,%s,%s,%s)",
+                "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (feedback_id) DO NOTHING",
                 (uuid.uuid4().hex, event_id, verdict, expected_path[:1000], note[:2000]),
             )
             conn.commit()
