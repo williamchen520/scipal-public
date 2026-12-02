@@ -9,7 +9,7 @@
 
 ```text
 endpoint definitions: 353
-migrations: 91
+migrations: 92
 capabilities: 18
 harness tools: 8
 harness resources: 4

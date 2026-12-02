@@ -20,9 +20,31 @@ def build_proposals_blueprint() -> Blueprint:
     @bp.post("/drafts")
     def create_draft_route():
         require_human_action()
+        from services.db.idempotency import (
+            SCOPE_PROPOSAL_DRAFT,
+            IdempotencyConflict,
+            IdempotencyInProgress,
+            begin,
+            complete,
+            fail,
+            request_hash,
+        )
         from services.proposals.drafts import create_draft
 
         data = request.get_json(silent=True) or {}
+        idem_key = str(request.headers.get("Idempotency-Key") or data.get("idempotency_key") or "").strip()
+        if idem_key:
+            digest = request_hash({k: v for k, v in data.items() if k != "idempotency_key"})
+            try:
+                replay = begin(scope=SCOPE_PROPOSAL_DRAFT, key=idem_key, digest=digest)
+            except IdempotencyConflict as exc:
+                return jsonify({"ok": False, "error": str(exc)}), 409
+            except IdempotencyInProgress as exc:
+                return jsonify({"ok": False, "error": str(exc)}), 409
+            if replay is not None:
+                return jsonify(replay), 201
+        else:
+            digest = ""
         try:
             result = create_draft(
                 claim_id=str(data.get("claim_id") or ""),
@@ -37,8 +59,13 @@ def build_proposals_blueprint() -> Blueprint:
                 actor=str(data.get("actor") or "human"),
             )
         except ValueError as exc:
+            if idem_key:
+                fail(scope=SCOPE_PROPOSAL_DRAFT, key=idem_key)
             return jsonify({"ok": False, "error": str(exc)}), 400
-        return jsonify({"ok": True, "draft": result}), 201
+        response = {"ok": True, "draft": result}
+        if idem_key:
+            complete(scope=SCOPE_PROPOSAL_DRAFT, key=idem_key, response=response)
+        return jsonify(response), 201
 
     @bp.post("/drafts/<draft_id>/submit")
     def submit_draft_route(draft_id: str):

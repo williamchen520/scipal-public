@@ -443,6 +443,11 @@
       "sha256": "63f7ac092cc35cd4e5ef7cc97ea3cd72146b1c6aabda1416c2bb993ca6298c85"
     },
     {
+      "version": "091_api_idempotency",
+      "file": "deploy/sql/091_api_idempotency.sql",
+      "sha256": "dfd23c56f76598326e766bff6e2e00823c62de1612da7c0f0860f72e01299d34"
+    },
+    {
       "version": "scipal_auth_schema",
       "file": "deploy/sql/scipal_auth_schema.sql",
       "sha256": "214b3927bb834e004818dfa38578c050f54b945dafeb7016e730f2e46bc1e050"
