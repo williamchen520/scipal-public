@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "10b5f45fe75bddf9dfbc9d46601e5923f5652859cff9c46bf7e0709cbffd12f6"
+    "source_sha256": "1a0246823cd519c4def417a34e1fd168720ccb35d06de083259f0b40ffdadc5c"
   },
   "cycles": [
     [
@@ -1495,6 +1495,14 @@
       "to": "services.db.pg_pool"
     },
     {
+      "from": "services.artifacts.viewpoint_outbox",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.artifacts.viewpoint_outbox",
+      "to": "services.db.tenant_pilot"
+    },
+    {
       "from": "services.audit.claim_audit",
       "to": "services.qa.semantic_grounding"
     },
@@ -2481,14 +2489,6 @@
     {
       "from": "services.proposals.review",
       "to": "services.governance.audit"
-    },
-    {
-      "from": "services.proposals.viewpoint_outbox",
-      "to": "services.db.pg_pool"
-    },
-    {
-      "from": "services.proposals.viewpoint_outbox",
-      "to": "services.db.tenant_pilot"
     },
     {
       "from": "services.proposals.worker",
@@ -4058,6 +4058,7 @@
     "services.artifacts.release",
     "services.artifacts.renditions",
     "services.artifacts.store",
+    "services.artifacts.viewpoint_outbox",
     "services.artifacts.viewpoints",
     "services.audit",
     "services.audit.claim_audit",
@@ -4231,7 +4232,6 @@
     "services.proposals",
     "services.proposals.drafts",
     "services.proposals.review",
-    "services.proposals.viewpoint_outbox",
     "services.proposals.worker",
     "services.protocols",
     "services.protocols.from_review",
