@@ -11,6 +11,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
+from services.claims.pg_writes import reanchor_evidence
 from services.db.pg_pool import core_connection, pg_connection
 from services.db.tenant_pilot import set_search_path
 from services.evidence.anchors import corpus_dsn
@@ -72,17 +73,19 @@ def repair(*, apply: bool = False) -> dict[str, Any]:
             for item in results:
                 if item["status"] != "repaired":
                     continue
-                pg.execute(
-                    "UPDATE claims.claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
-                    (item["new_paper_id"], item["new_sentence_id"], item["evidence_id"]),
-                )
                 event_id = "evt_" + hashlib.sha1(
                     f"{item['evidence_id']}:anchor_repaired:{now}".encode()
                 ).hexdigest()[:16]
-                pg.execute(
-                    "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
-                    "VALUES (%s,%s,'anchor_repaired','s2_reanchor',%s,%s) ON CONFLICT (event_id) DO NOTHING",
-                    (event_id, item["claim_id"], json.dumps(item, ensure_ascii=False), now),
+                reanchor_evidence(
+                    pg,
+                    event_id=event_id,
+                    evidence_id=item["evidence_id"],
+                    claim_id=item["claim_id"],
+                    paper_id=item["new_paper_id"],
+                    sentence_id=item["new_sentence_id"],
+                    actor="s2_reanchor",
+                    detail=json.dumps(item, ensure_ascii=False),
+                    created_at=now,
                 )
             pg.commit()
     repaired = sum(1 for item in results if item["status"] == "repaired")
@@ -135,14 +138,16 @@ def apply_candidate(
     }
     with core_connection() as pg:
         set_search_path(pg, "claims")
-        pg.execute(
-            "UPDATE claims.claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
-            (candidate_paper, candidate_sentence, evidence_id),
-        )
-        pg.execute(
-            "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
-            "VALUES (%s,%s,'anchor_repaired',%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
-            (event_id, claim_id, actor, json.dumps(detail, ensure_ascii=False), now),
+        reanchor_evidence(
+            pg,
+            event_id=event_id,
+            evidence_id=evidence_id,
+            claim_id=claim_id,
+            paper_id=candidate_paper,
+            sentence_id=candidate_sentence,
+            actor=actor,
+            detail=json.dumps(detail, ensure_ascii=False),
+            created_at=now,
         )
         pg.commit()
     return {"status": "repaired", **detail}
