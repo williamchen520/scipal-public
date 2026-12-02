@@ -1,13 +1,6 @@
 {
   "note": "H4 baseline; burn down, never grow silently.",
   "counts": {
-    "code_rag/executions.py": {
-      "code_rag.execution_events": 1
-    },
-    "code_rag/feedback.py": {
-      "code_rag.search_events": 1,
-      "code_rag.search_feedback": 1
-    },
     "code_rag/ingest.py": {
       "code_rag.code_ingest_runs": 1
     },

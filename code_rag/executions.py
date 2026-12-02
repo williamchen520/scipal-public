@@ -27,7 +27,8 @@ def record_execution(
             "INSERT INTO code_rag.execution_events "
             "(execution_id,library_id,proposal_id,status,exit_code,duration_seconds,"
             "test_module,image,workspace_id,error) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+            "ON CONFLICT (execution_id) DO NOTHING",
             (
                 execution_id, library_id, proposal_id[:128], status[:32],
                 exit_code, duration_seconds, test_module[:200], image[:300],
