@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
+from services.claims.pg_writes import promote_hypothesis_claim
 from services.db.pg_pool import core_connection
 
 CANDIDATE_STATUS = {"accepted", "rejected", "deferred"}
@@ -307,24 +308,31 @@ def promote_candidate(
         claim_id = "claim_" + hashlib.sha1(f"{claim_text}:{sentence_id}".encode()).hexdigest()[:12]
         evidence_id = "cev_" + hashlib.sha1(f"{claim_id}:{sentence_id}:{relation}".encode()).hexdigest()[:14]
         event_id = "evt_" + hashlib.sha1(f"{claim_id}:promote:{candidate_id}".encode()).hexdigest()[:12]
-        pg.execute(
-            "INSERT INTO claims.claim_cards (claim_id,workspace_id,title,claim_text,claim_type,status,confidence,"
-            "qualifiers_json,corpus_json,created_at,updated_at) "
-            "VALUES (%s,'ws_default',%s,%s,'empirical','draft',0.0,'{}','[]',%s,%s) "
-            "ON CONFLICT (claim_id) DO NOTHING",
-            (claim_id, title.strip() or claim_text.strip()[:80], claim_text.strip(), now, now),
-        )
-        pg.execute(
-            "INSERT INTO claims.claim_card_evidence "
-            "(evidence_id,claim_id,paper_id,node_type,node_id,relation,strength,quote,rationale,source_type,created_at) "
-            "VALUES (%s,%s,%s,'sentence',%s,%s,0.5,%s,%s,'literature',%s) "
-            "ON CONFLICT (evidence_id) DO NOTHING",
-            (evidence_id, claim_id, paper_id, sentence_id, relation, quote, rationale, now),
-        )
-        pg.execute(
-            "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
-            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
-            (event_id, claim_id, f"candidate_promoted:{relation}", actor, candidate_id, now),
+        promote_hypothesis_claim(
+            pg,
+            card={
+                "claim_id": claim_id,
+                "title": title.strip() or claim_text.strip()[:80],
+                "claim_text": claim_text.strip(),
+                "created_at": now,
+                "updated_at": now,
+            },
+            evidence={
+                "evidence_id": evidence_id,
+                "paper_id": paper_id,
+                "sentence_id": sentence_id,
+                "relation": relation,
+                "quote": quote,
+                "rationale": rationale,
+                "created_at": now,
+            },
+            event={
+                "event_id": event_id,
+                "action": f"candidate_promoted:{relation}",
+                "actor": actor,
+                "note": candidate_id,
+                "created_at": now,
+            },
         )
         pg.execute(
             "INSERT INTO hypothesis_claims (hypothesis_id,claim_id,relation,added_by,note,based_on_version) "
