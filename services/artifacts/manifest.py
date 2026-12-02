@@ -68,7 +68,7 @@ def create_manifest(
             "storage_ref,source_claim_ids,source_claim_hashes,source_claim_snapshots,source_evidence_ids,workspace_id,owner_id,"
             "environment_hash,test_status,license) "
             "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s) "
-            "RETURNING *",
+            "ON CONFLICT (artifact_id) DO NOTHING RETURNING *",
             (
                 artifact_id, artifact_class, storage_mode, visibility, state, scope,
                 retention_for_mode(storage_mode), content_hash, storage_ref,
@@ -125,7 +125,8 @@ def add_revision(
         row = pg.execute(
             "INSERT INTO artifact_revisions "
             "(artifact_id,revision,content_hash,size_bytes,media_type,created_by,note) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING *",
+            "VALUES (%s,%s,%s,%s,%s,%s,%s) "
+            "ON CONFLICT (artifact_id, revision) DO NOTHING RETURNING *",
             (artifact_id, revision, content_hash, size_bytes, media_type, created_by, note),
         ).fetchone()
         pg.commit()
