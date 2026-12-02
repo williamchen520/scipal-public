@@ -112,6 +112,32 @@ def reanchor_evidence(
     )
 
 
+def promote_hypothesis_claim(conn, *, card: dict, evidence: dict, event: dict) -> None:
+    """Create/reuse a claim card with evidence and event on the caller's transaction."""
+    conn.execute(
+        "INSERT INTO claims.claim_cards (claim_id,workspace_id,title,claim_text,claim_type,status,confidence,"
+        "qualifiers_json,corpus_json,created_at,updated_at) "
+        "VALUES (%s,'ws_default',%s,%s,'empirical','draft',0.0,'{}','[]',%s,%s) "
+        "ON CONFLICT (claim_id) DO NOTHING",
+        (card["claim_id"], card["title"], card["claim_text"], card["created_at"], card["updated_at"]),
+    )
+    conn.execute(
+        "INSERT INTO claims.claim_card_evidence "
+        "(evidence_id,claim_id,paper_id,node_type,node_id,relation,strength,quote,rationale,source_type,created_at) "
+        "VALUES (%s,%s,%s,'sentence',%s,%s,0.5,%s,%s,'literature',%s) "
+        "ON CONFLICT (evidence_id) DO NOTHING",
+        (
+            evidence["evidence_id"], card["claim_id"], evidence["paper_id"], evidence["sentence_id"],
+            evidence["relation"], evidence["quote"], evidence["rationale"], evidence["created_at"],
+        ),
+    )
+    conn.execute(
+        "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
+        "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
+        (event["event_id"], card["claim_id"], event["action"], event["actor"], event["note"], event["created_at"]),
+    )
+
+
 def update_claim(claim_id: str, fields: dict, event: dict) -> None:
     assignments = ", ".join(f"{key} = %s" for key in fields)
     try:
