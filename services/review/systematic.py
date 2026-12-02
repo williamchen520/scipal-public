@@ -54,7 +54,7 @@ def create_project(
     conn.execute(
         "INSERT INTO review_projects "
         "(project_id, owner, name, field_text, pico_json, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
+        "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (project_id) DO NOTHING",
         (project_id, owner, name, field_text, row["pico_json"], created_at),
     )
     conn.commit()

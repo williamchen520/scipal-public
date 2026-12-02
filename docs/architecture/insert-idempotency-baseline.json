@@ -167,7 +167,6 @@
       "adjudications": 1,
       "evidence_rows": 1,
       "review_events": 1,
-      "review_projects": 1,
       "screening_decisions": 1
     },
     "services/scheduler/hitl.py": {
