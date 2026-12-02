@@ -6,7 +6,7 @@ import os
 
 from flask import Blueprint, jsonify, request
 
-from services.db.pg_pool import core_connection
+from services.db.h5_webhook_store import store_delivery
 from services.h5_webhook import verify
 
 MAX_PAYLOAD_BYTES = 256 * 1024
@@ -50,18 +50,15 @@ def build_webhooks_blueprint() -> Blueprint:
             return jsonify({"error": "counts must be an object"}), 400
         generated_at = payload.get("generated_at") if isinstance(payload, dict) else None
         try:
-            with core_connection() as pg:
-                row = pg.execute(
-                    "INSERT INTO public.h5_webhook_delivery "
-                    "(delivery_id, generated_at, counts, payload, signature_verified) "
-                    "VALUES (%s, %s, %s, %s, true) "
-                    "ON CONFLICT (delivery_id) DO NOTHING RETURNING delivery_id",
-                    (delivery_id, generated_at, json.dumps(counts), json.dumps(payload)),
-                ).fetchone()
-                pg.commit()
+            store_delivery(
+                delivery_id=delivery_id,
+                generated_at=generated_at,
+                counts=counts,
+                payload=payload,
+            )
         except Exception:
             return jsonify({"error": "delivery store unavailable"}), 503
         # Duplicate delivery ids are idempotent successes.
-        return ("", 204) if not row else ("", 204)
+        return "", 204
 
     return bp

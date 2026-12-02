@@ -88,6 +88,30 @@ def add_evidence(evidence: dict, event: dict) -> None:
         raise ClaimWriteError("claim write backend unavailable") from exc
 
 
+def reanchor_evidence(
+    conn,
+    *,
+    event_id: str,
+    evidence_id: str,
+    claim_id: str,
+    paper_id: str,
+    sentence_id: str,
+    actor: str,
+    detail: str,
+    created_at: str,
+) -> None:
+    """Rewrite one evidence anchor and append its event on the caller's transaction."""
+    conn.execute(
+        "UPDATE claims.claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
+        (paper_id, sentence_id, evidence_id),
+    )
+    conn.execute(
+        "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
+        "VALUES (%s,%s,'anchor_repaired',%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
+        (event_id, claim_id, actor, detail, created_at),
+    )
+
+
 def update_claim(claim_id: str, fields: dict, event: dict) -> None:
     assignments = ", ".join(f"{key} = %s" for key in fields)
     try:
