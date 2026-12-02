@@ -53,7 +53,8 @@ def _blocked(conn, *, batch_op_id, proposal_id, action, reason, actor, code, mes
         """INSERT INTO proposal_audit
            (audit_id,workspace_id,batch_op_id,proposal_id,evidence_root_id,action,result,
             from_state,to_state,reason,actor_id,created_at,metadata)
-           VALUES (%s,'ws_default',%s,%s,'',%s,'blocked',NULL,NULL,%s,%s,%s,%s::jsonb)""",
+           VALUES (%s,'ws_default',%s,%s,'',%s,'blocked',NULL,NULL,%s,%s,%s,%s::jsonb)
+           ON CONFLICT (audit_id) DO NOTHING""",
         (uuid4(), batch_op_id, proposal_id, action, reason, actor, now,
          json.dumps({"error_code": code, "message": message}, ensure_ascii=False)),
     )
@@ -113,7 +114,8 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
         conn.execute(
             """INSERT INTO regeneration_tasks
                (task_id,workspace_id,parent_proposal_id,batch_op_id,status,evidence_snapshot_hash)
-               VALUES (%s,'ws_default',%s,%s,'queued',%s)""",
+               VALUES (%s,'ws_default',%s,%s,'queued',%s)
+               ON CONFLICT (task_id) DO NOTHING""",
             (task_id, proposal_id, batch_op_id, proposal["evidence_hash"]),
         )
         conn.execute(
@@ -127,7 +129,8 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
         """INSERT INTO proposal_audit
            (audit_id,workspace_id,batch_op_id,task_id,proposal_id,parent_proposal_id,
             evidence_root_id,action,result,from_state,to_state,reason,actor_id,created_at)
-           VALUES (%s,'ws_default',%s,%s,%s,%s,%s,%s,'succeeded','pending_review',%s,%s,%s,%s)""",
+           VALUES (%s,'ws_default',%s,%s,%s,%s,%s,%s,'succeeded','pending_review',%s,%s,%s,%s)
+           ON CONFLICT (audit_id) DO NOTHING""",
         (audit_id, batch_op_id, task_id, proposal_id, proposal["parent_proposal_id"],
          proposal["evidence_root_id"], action, status, reason, actor, now),
     )
@@ -143,7 +146,8 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
     conn.execute(
         """INSERT INTO proposal_operations
            (operation_id,batch_op_id,proposal_id,action,request_hash,result_status,result_json)
-           VALUES (%s,%s,%s,%s,%s,'succeeded',%s::jsonb)""",
+           VALUES (%s,%s,%s,%s,%s,'succeeded',%s::jsonb)
+           ON CONFLICT (batch_op_id, proposal_id) DO NOTHING""",
         (uuid4(), batch_op_id, proposal_id, action, item_hash, json.dumps(result, ensure_ascii=False)),
     )
     return result
