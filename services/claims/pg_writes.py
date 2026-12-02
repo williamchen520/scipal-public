@@ -53,7 +53,8 @@ def create_claim(card: dict, event: dict) -> None:
             )
             pg.execute(
                 "INSERT INTO claim_card_events (event_id, claim_id, action, actor, note, created_at) "
-                "VALUES (%(event_id)s, %(claim_id)s, %(action)s, %(actor)s, %(note)s, %(created_at)s)",
+                "VALUES (%(event_id)s, %(claim_id)s, %(action)s, %(actor)s, %(note)s, %(created_at)s) "
+                "ON CONFLICT (event_id) DO NOTHING",
                 event,
             )
     except Exception as exc:  # noqa: BLE001
@@ -78,7 +79,8 @@ def add_evidence(evidence: dict, event: dict) -> None:
             )
             pg.execute(
                 "INSERT INTO claim_card_events (event_id, claim_id, action, actor, note, created_at) "
-                "VALUES (%(event_id)s, %(claim_id)s, %(action)s, %(actor)s, %(note)s, %(created_at)s)",
+                "VALUES (%(event_id)s, %(claim_id)s, %(action)s, %(actor)s, %(note)s, %(created_at)s) "
+                "ON CONFLICT (event_id) DO NOTHING",
                 event,
             )
     except Exception as exc:  # noqa: BLE001
@@ -98,7 +100,8 @@ def update_claim(claim_id: str, fields: dict, event: dict) -> None:
                 raise ClaimWriteError("claim not found in PostgreSQL")
             pg.execute(
                 "INSERT INTO claim_card_events (event_id, claim_id, action, actor, note, created_at) "
-                "VALUES (%(event_id)s, %(claim_id)s, %(action)s, %(actor)s, %(note)s, %(created_at)s)",
+                "VALUES (%(event_id)s, %(claim_id)s, %(action)s, %(actor)s, %(note)s, %(created_at)s) "
+                "ON CONFLICT (event_id) DO NOTHING",
                 event,
             )
     except ClaimWriteError:
