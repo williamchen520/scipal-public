@@ -12,6 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 import psycopg
+from psycopg import sql
 from datasets import load_dataset
 from sentence_transformers import SentenceTransformer
 
@@ -72,7 +73,12 @@ def main() -> int:
     with psycopg.connect(dsn) as conn:
         for table in ("code_edges", "code_units", "code_files", "code_snapshots", "code_sources"):
             key = "src_unit_id" if table == "code_edges" else "library_id"
-            conn.execute(f"DELETE FROM code_rag.{table} WHERE {key}='{LIB}'")
+            conn.execute(
+                sql.SQL("DELETE FROM code_rag.{} WHERE {} = %s").format(
+                    sql.Identifier(table), sql.Identifier(key)
+                ),
+                (LIB,),
+            )
         conn.execute("INSERT INTO code_rag.code_sources (source_id,library_id,repo_url,ref,license) VALUES ('src_coir_small',%s,'bench','bench','Apache-2.0')", (LIB,))
         conn.execute("INSERT INTO code_rag.code_snapshots (snapshot_id,source_id,library_id,commit_sha,ref,is_active) VALUES (%s,'src_coir_small',%s,'small','bench',true)", (SNAP, LIB))
         for doc_id, text in docs:
@@ -89,7 +95,12 @@ def main() -> int:
     with psycopg.connect(dsn) as conn:
         for table in ("code_edges", "code_units", "code_files", "code_snapshots", "code_sources"):
             key = "src_unit_id" if table == "code_edges" else "library_id"
-            conn.execute(f"DELETE FROM code_rag.{table} WHERE {key}='{LIB}'")
+            conn.execute(
+                sql.SQL("DELETE FROM code_rag.{} WHERE {} = %s").format(
+                    sql.Identifier(table), sql.Identifier(key)
+                ),
+                (LIB,),
+            )
         conn.commit()
     result = {
         "dataset": "CoIR/CodeSearchNet-python-small",

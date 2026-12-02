@@ -11,6 +11,10 @@ from services.security.principal import current as current_principal
 
 from .service import DATABASE_PATH, DEFAULT_WORKSPACE_ID, authorize, list_workspaces
 
+def _sql_ident(name: str) -> str:
+    return '"' + str(name).replace('"', '""') + '"'
+
+
 SCOPED_TABLES = ("papers", "notes", "favorites")
 
 
@@ -31,10 +35,10 @@ def ensure_workspace_scoping(conn: sqlite3.Connection) -> None:
     for table in SCOPED_TABLES:
         if table not in tables:
             continue
-        columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        columns = {row[1] for row in conn.execute(f"PRAGMA table_info({_sql_ident(table)})")}
         if "workspace_id" not in columns:
             conn.execute(
-                f"ALTER TABLE {table} ADD COLUMN workspace_id TEXT DEFAULT '{DEFAULT_WORKSPACE_ID}'"  # sql_guard: allow
+                f"ALTER TABLE {_sql_ident(table)} ADD COLUMN workspace_id TEXT DEFAULT '{DEFAULT_WORKSPACE_ID}'"  # sql_guard: allow
             )
             changed = True
     if changed:
