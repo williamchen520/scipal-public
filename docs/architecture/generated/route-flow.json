@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "a5e1e477757b6a9c7604f466b9b2e5ee519404fec188e58210a7c2e751fd6a87"
+    "source_sha256": "b9fa2bdcfcb91ade54d929eac3963e769d077bcce5d9b87a3a538f379288d16a"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -2936,6 +2936,7 @@
       "method": "GET",
       "rule": "/api/rag/audit/adjudications",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -2960,6 +2961,7 @@
       "method": "GET",
       "rule": "/api/rag/audit/adjudications.csv",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -2984,6 +2986,7 @@
       "method": "GET",
       "rule": "/api/rag/audit/conflicts",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3008,6 +3011,7 @@
       "method": "GET",
       "rule": "/api/rag/audit/conflicts.csv",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3032,6 +3036,7 @@
       "method": "GET",
       "rule": "/api/rag/index-bindings",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3056,6 +3061,7 @@
       "method": "POST",
       "rule": "/api/rag/index-bindings",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3080,6 +3086,7 @@
       "method": "GET",
       "rule": "/api/rag/jobs/<job_id>",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3104,6 +3111,7 @@
       "method": "POST",
       "rule": "/api/rag/jobs/<job_id>/complete",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3128,6 +3136,7 @@
       "method": "POST",
       "rule": "/api/rag/jobs/<job_id>/fail",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3152,6 +3161,7 @@
       "method": "POST",
       "rule": "/api/rag/jobs/<job_id>/heartbeat",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3176,6 +3186,7 @@
       "method": "POST",
       "rule": "/api/rag/jobs/lease",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3200,6 +3211,7 @@
       "method": "GET",
       "rule": "/api/rag/models",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3224,6 +3236,7 @@
       "method": "GET",
       "rule": "/api/rag/models/<model_id>",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3248,6 +3261,7 @@
       "method": "GET",
       "rule": "/api/rag/multi",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3272,6 +3286,7 @@
       "method": "GET",
       "rule": "/api/rag/multi/<multi_run_id>",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3296,6 +3311,7 @@
       "method": "POST",
       "rule": "/api/rag/multi/<multi_run_id>/adjudications",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3320,6 +3336,7 @@
       "method": "GET",
       "rule": "/api/rag/multi/<multi_run_id>/agreement",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3344,6 +3361,7 @@
       "method": "GET",
       "rule": "/api/rag/multi/<multi_run_id>/assignments",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3368,6 +3386,7 @@
       "method": "POST",
       "rule": "/api/rag/multi/<multi_run_id>/assignments",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3392,6 +3411,7 @@
       "method": "POST",
       "rule": "/api/rag/multi/<multi_run_id>/conflicts",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3416,6 +3436,7 @@
       "method": "GET",
       "rule": "/api/rag/multi/<multi_run_id>/export.json",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3440,6 +3461,7 @@
       "method": "GET",
       "rule": "/api/rag/multi/<multi_run_id>/export/evidence.csv",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3464,6 +3486,7 @@
       "method": "GET",
       "rule": "/api/rag/multi/<multi_run_id>/export/ro-crate.zip",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3488,6 +3511,7 @@
       "method": "GET",
       "rule": "/api/rag/multi/<multi_run_id>/finalization",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3512,6 +3536,7 @@
       "method": "POST",
       "rule": "/api/rag/multi/<multi_run_id>/finalize",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3536,6 +3561,7 @@
       "method": "GET",
       "rule": "/api/rag/multi/<multi_run_id>/verify-seal",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3560,6 +3586,7 @@
       "method": "GET",
       "rule": "/api/rag/plans",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3584,6 +3611,7 @@
       "method": "POST",
       "rule": "/api/rag/plans",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3608,6 +3636,7 @@
       "method": "GET",
       "rule": "/api/rag/plans/<plan_id>",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3632,6 +3661,7 @@
       "method": "POST",
       "rule": "/api/rag/plans/<plan_id>/approve",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3656,6 +3686,7 @@
       "method": "POST",
       "rule": "/api/rag/plans/<plan_id>/cancel",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3680,6 +3711,7 @@
       "method": "POST",
       "rule": "/api/rag/plans/<plan_id>/dispatch",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3704,6 +3736,7 @@
       "method": "GET",
       "rule": "/api/rag/providers",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3728,6 +3761,7 @@
       "method": "GET",
       "rule": "/api/rag/providers/<rag_id>",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3752,6 +3786,7 @@
       "method": "GET",
       "rule": "/api/rag/providers/<rag_id>/health",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3776,6 +3811,7 @@
       "method": "POST",
       "rule": "/api/rag/query",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3800,6 +3836,7 @@
       "method": "GET",
       "rule": "/api/rag/runs/<run_id>/artifacts",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3824,6 +3861,7 @@
       "method": "POST",
       "rule": "/api/rag/runs/<run_id>/artifacts",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3848,6 +3886,7 @@
       "method": "GET",
       "rule": "/api/rag/runs/<run_id>/evidence",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3872,6 +3911,7 @@
       "method": "POST",
       "rule": "/api/rag/runs/<run_id>/evidence",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",
@@ -3896,6 +3936,7 @@
       "method": "GET",
       "rule": "/api/rag/seal-keys",
       "service_modules": [
+        "services.db.idempotency",
         "services.rag_control.adjudication",
         "services.rag_control.agreement",
         "services.rag_control.assignments",

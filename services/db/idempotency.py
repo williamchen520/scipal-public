@@ -9,6 +9,10 @@ from typing import Any
 from services.db.pg_pool import core_connection
 
 SCOPE_PROPOSAL_DRAFT = "claim_proposal.draft.create"
+SCOPE_RAG_EVIDENCE = "rag.evidence.append"
+SCOPE_RAG_ARTIFACT = "rag.artifact.append"
+SCOPE_RAG_ADJUDICATION = "rag.adjudication.create"
+SCOPE_RAG_CONFLICT = "rag.conflict.create"
 
 
 class IdempotencyConflict(RuntimeError):
@@ -45,6 +49,20 @@ def begin(*, scope: str, key: str, digest: str) -> dict[str, Any] | None:
     if row["status"] == "completed":
         return row["response_json"] or {}
     raise IdempotencyInProgress("request is still in progress")
+
+
+def execute(*, scope: str, key: str, payload: dict[str, Any], action):
+    """Run action once per key; return the stored response on replay."""
+    replay = begin(scope=scope, key=key, digest=request_hash(payload))
+    if replay is not None:
+        return replay
+    try:
+        response = action()
+    except Exception:
+        fail(scope=scope, key=key)
+        raise
+    complete(scope=scope, key=key, response=response)
+    return response
 
 
 def complete(*, scope: str, key: str, response: dict[str, Any]) -> None:
