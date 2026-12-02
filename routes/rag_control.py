@@ -31,6 +31,15 @@ from services.rag_control.ledger import LedgerError, append_artifact, append_evi
 from services.rag_control.models import ModelError, get_model, list_bindings, list_models, register_binding
 from services.rag_control.registry import check_health, get_provider, list_providers
 from services.tenancy.service import authorize
+from services.db.idempotency import (
+    SCOPE_RAG_ADJUDICATION,
+    SCOPE_RAG_ARTIFACT,
+    SCOPE_RAG_CONFLICT,
+    SCOPE_RAG_EVIDENCE,
+    IdempotencyConflict,
+    IdempotencyInProgress,
+    execute as idempotent_execute,
+)
 from services.security.principal import current
 
 
@@ -271,8 +280,20 @@ def build_rag_control_blueprint() -> Blueprint:
     def evidence_append(run_id: str):
         if not _worker_ok():
             return jsonify({"error": "worker token required"}), 403
+        body = request.get_json(silent=True) or {}
+        key = str(request.headers.get("Idempotency-Key") or "").strip()
         try:
-            value = append_evidence(run_id, request.get_json(silent=True) or {})
+            if key:
+                value = idempotent_execute(
+                    scope=SCOPE_RAG_EVIDENCE,
+                    key=key,
+                    payload={"run_id": run_id, **body},
+                    action=lambda: append_evidence(run_id, body),
+                )
+            else:
+                value = append_evidence(run_id, body)
+        except (IdempotencyConflict, IdempotencyInProgress) as exc:
+            return jsonify({"error": str(exc)}), 409
         except LedgerError as exc:
             return jsonify({"error": str(exc)}), 404
         return jsonify(value), 201
@@ -285,8 +306,20 @@ def build_rag_control_blueprint() -> Blueprint:
     def artifact_append(run_id: str):
         if not _worker_ok():
             return jsonify({"error": "worker token required"}), 403
+        body = request.get_json(silent=True) or {}
+        key = str(request.headers.get("Idempotency-Key") or "").strip()
         try:
-            value = append_artifact(run_id, request.get_json(silent=True) or {})
+            if key:
+                value = idempotent_execute(
+                    scope=SCOPE_RAG_ARTIFACT,
+                    key=key,
+                    payload={"run_id": run_id, **body},
+                    action=lambda: append_artifact(run_id, body),
+                )
+            else:
+                value = append_artifact(run_id, body)
+        except (IdempotencyConflict, IdempotencyInProgress) as exc:
+            return jsonify({"error": str(exc)}), 409
         except LedgerError as exc:
             return jsonify({"error": str(exc)}), 400
         return jsonify(value), 201
@@ -357,14 +390,29 @@ def build_rag_control_blueprint() -> Blueprint:
         body = request.get_json(silent=True) or {}
         try:
             rag_id = str(body.get("rag_id") or "")
-            value = add_adjudication(
-                multi_run_id=multi_run_id,
-                rag_id=rag_id,
-                decision=str(body.get("decision") or ""),
-                note=str(body.get("note") or ""),
-                decided_by=user_id,
+            def _action():
+                value = add_adjudication(
+                    multi_run_id=multi_run_id,
+                    rag_id=rag_id,
+                    decision=str(body.get("decision") or ""),
+                    note=str(body.get("note") or ""),
+                    decided_by=user_id,
+                )
+                complete_assignment(multi_run_id=multi_run_id, rag_id=rag_id, reviewer_user_id=user_id)
+                return value
+            key = str(request.headers.get("Idempotency-Key") or "").strip()
+            value = (
+                idempotent_execute(
+                    scope=SCOPE_RAG_ADJUDICATION,
+                    key=key,
+                    payload={"multi_run_id": multi_run_id, **body},
+                    action=_action,
+                )
+                if key
+                else _action()
             )
-            complete_assignment(multi_run_id=multi_run_id, rag_id=rag_id, reviewer_user_id=user_id)
+        except (IdempotencyConflict, IdempotencyInProgress) as exc:
+            return jsonify({"error": str(exc)}), 409
         except AdjudicationError as exc:
             return jsonify({"error": str(exc)}), 409 if "finalized" in str(exc) else 400
         return jsonify(value), 201
@@ -381,12 +429,25 @@ def build_rag_control_blueprint() -> Blueprint:
             return jsonify({"error": "reviewer permission required"}), 403
         body = request.get_json(silent=True) or {}
         try:
-            value = add_conflict(
+            action = lambda: add_conflict(
                 multi_run_id=multi_run_id,
                 rag_id=str(body.get("rag_id") or ""),
                 note=str(body.get("note") or ""),
                 flagged_by=user_id,
             )
+            key = str(request.headers.get("Idempotency-Key") or "").strip()
+            value = (
+                idempotent_execute(
+                    scope=SCOPE_RAG_CONFLICT,
+                    key=key,
+                    payload={"multi_run_id": multi_run_id, **body},
+                    action=action,
+                )
+                if key
+                else action()
+            )
+        except (IdempotencyConflict, IdempotencyInProgress) as exc:
+            return jsonify({"error": str(exc)}), 409
         except AdjudicationError as exc:
             return jsonify({"error": str(exc)}), 409 if "finalized" in str(exc) else 400
         return jsonify(value), 201
