@@ -1,6 +1,6 @@
 import unittest
 
-from services.proposals.viewpoint_outbox import next_status
+from services.artifacts.viewpoint_outbox import next_status
 
 
 class ViewpointOutboxPolicyTest(unittest.TestCase):

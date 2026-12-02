@@ -174,7 +174,7 @@ capabilities:
       invariants: [only approved viewpoints indexed, outbox idempotency]
     code:
       entrypoints:
-        - file: services/proposals/viewpoint_outbox.py
+        - file: services/artifacts/viewpoint_outbox.py
         - file: scripts/run_viewpoint_outbox_worker.py
     tests: [tests/test_viewpoint_outbox.py]
     falsify: []

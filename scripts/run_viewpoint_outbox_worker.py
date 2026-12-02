@@ -6,7 +6,7 @@ import argparse
 import json
 import time
 
-from services.proposals.viewpoint_outbox import run_once
+from services.artifacts.viewpoint_outbox import run_once
 
 
 def main() -> int:
