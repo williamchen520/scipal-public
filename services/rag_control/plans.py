@@ -138,17 +138,20 @@ def create_plan(*, intent: str, steps: list[dict[str, Any]], created_by: str) ->
                 "params": dict(step.get("params") or {}),
             }
         )
-    plan_id = "plan_" + uuid.uuid4().hex[:12]
     digest = _plan_hash(intent, clean)
+    plan_id = "plan_" + hashlib.sha256(f"{created_by}|{digest}".encode()).hexdigest()[:12]
     pg = core_connection()
     try:
-        pg.execute(
+        inserted = pg.execute(
             """
             INSERT INTO rag_plans (plan_id,intent,status,risk_level,plan_hash,created_by,payload)
             VALUES (%s,%s,'proposed',%s,%s,%s,%s::jsonb)
+            ON CONFLICT (plan_id) DO NOTHING RETURNING plan_id
             """,
             (plan_id, intent, risk, digest, created_by, json.dumps({"steps": clean}, ensure_ascii=False)),
-        )
+        ).fetchone()
+        if not inserted:
+            return _read_plan(pg, plan_id)
         for order, step in enumerate(clean, 1):
             pg.execute(
                 """
@@ -156,9 +159,10 @@ def create_plan(*, intent: str, steps: list[dict[str, Any]], created_by: str) ->
                   (step_id,plan_id,step_order,action,rag_id,library_id,query,snapshot,
                    depends_on,status,risk_level,timeout_seconds,params)
                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,'proposed',%s,%s,%s::jsonb)
+                ON CONFLICT (step_id) DO NOTHING
                 """,
                 (
-                    "step_" + uuid.uuid4().hex[:12],
+                    "step_" + hashlib.sha256(f"{plan_id}|{order}".encode()).hexdigest()[:12],
                     plan_id,
                     order,
                     step["action"],
@@ -228,9 +232,10 @@ def dispatch_plan(*, plan_id: str) -> dict[str, Any] | None:
                 INSERT INTO rag_jobs
                   (job_id,plan_id,step_id,rag_id,library_id,job_type,status,payload)
                 VALUES (%s,%s,%s,%s,%s,%s,'queued',%s::jsonb)
+                ON CONFLICT (job_id) DO NOTHING
                 """,
                 (
-                    "job_" + uuid.uuid4().hex[:12],
+                    "job_" + hashlib.sha256(f"{plan_id}|{step['step_id']}".encode()).hexdigest()[:12],
                     plan_id,
                     step["step_id"],
                     step["rag_id"],
