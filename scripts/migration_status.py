@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
+try:
+    from scripts.migration_hash import canonical_sha256
+except ModuleNotFoundError:  # direct script execution
+    from migration_hash import canonical_sha256
 import json
 from pathlib import Path
 
@@ -13,7 +16,7 @@ DEFAULT_LOCK = ROOT / "deploy/migrations.lock.json"
 
 
 def checksum(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return canonical_sha256(path)
 
 
 def check(lock: Path = DEFAULT_LOCK, root: Path = ROOT) -> list[str]:
