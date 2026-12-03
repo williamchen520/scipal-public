@@ -7,9 +7,9 @@ This is classification only; no files were moved.
 ## Counts
 
 ```text
-total: 347
+total: 282
 current: 3
-process: 152
+process: 87
 audit: 10
 unknown: 182
 ```
