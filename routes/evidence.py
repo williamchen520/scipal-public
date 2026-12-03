@@ -14,9 +14,10 @@ from flask import Blueprint, jsonify, request
 
 from services.qa.verify import verify_answer
 from services.search.context_expander import ContextExpander
+from services.tenancy.web import resolve_workspace
 
 
-def _fts_bundle(query: str, top_k: int) -> dict:
+def _fts_bundle(query: str, top_k: int, workspace_id: str = "ws_default") -> dict:
     """Last-resort evidence bundle: PostgreSQL sentence FTS only."""
     from services.db.pg_pool import corpus_connection
 
@@ -26,9 +27,10 @@ def _fts_bundle(query: str, top_k: int) -> dict:
             "SELECT sentence_id, paper_id, para_id, text, "
             "ts_rank(search_vector, plainto_tsquery('english', %s)) AS rank "
             "FROM sentences "
-            "WHERE search_vector @@ plainto_tsquery('english', %s) "
+            "WHERE workspace_id = %s "
+            "AND search_vector @@ plainto_tsquery('english', %s) "
             "ORDER BY rank DESC, sentence_id LIMIT %s",
-            (query, query, max(top_k * 3, top_k)),
+            (workspace_id, query, query, max(top_k * 3, top_k)),
         ).fetchall()
         if not rows:
             raise RuntimeError("no FTS evidence")
@@ -41,8 +43,8 @@ def _fts_bundle(query: str, top_k: int) -> dict:
             seen.add(para_id)
             siblings = pg.execute(
                 "SELECT sentence_id, text FROM sentences "
-                "WHERE para_id = %s ORDER BY seq LIMIT 3",
-                (para_id,),
+                "WHERE para_id = %s AND workspace_id = %s ORDER BY seq LIMIT 3",
+                (para_id, workspace_id),
             ).fetchall()
             evidence.append(
                 {
@@ -89,7 +91,7 @@ def build_evidence_blueprint(
     bp = Blueprint("evidence", __name__, url_prefix="/api")
     expander = context_expander or ContextExpander(db_path)
 
-    def _sentence(paper_id: str, sentence_id: str):
+    def _sentence(paper_id: str, sentence_id: str, workspace_id: str):
         if sentence_lookup is not None:
             return sentence_lookup(paper_id, sentence_id)
         from services.db.pg_pool import corpus_connection
@@ -98,8 +100,8 @@ def build_evidence_blueprint(
         try:
             return pg.execute(
                 "SELECT sentence_id, para_id, paper_id, text, page, bbox, section_id "
-                "FROM sentences WHERE paper_id = %s AND sentence_id = %s",
-                (paper_id, sentence_id),
+                "FROM sentences WHERE paper_id = %s AND sentence_id = %s AND workspace_id = %s",
+                (paper_id, sentence_id, workspace_id),
             ).fetchone()
         finally:
             pg.close()
@@ -110,6 +112,9 @@ def build_evidence_blueprint(
             data = request.get_json(silent=True) or {}
         else:
             data = request.args
+        workspace_id = resolve_workspace(db_path=db_path)
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 401
         query = (data.get("query") or data.get("q") or "").strip()
         if not query:
             return jsonify({"error": "缺少 query"}), 400
@@ -134,7 +139,7 @@ def build_evidence_blueprint(
             except Exception as fallback_exc:  # noqa: BLE001
                 log.warning("unified fallback failed; trying FTS: %s", fallback_exc)
                 try:
-                    bundle = _fts_bundle(query, top_k)
+                    bundle = _fts_bundle(query, top_k, workspace_id)
                 except Exception as fts_exc:  # noqa: BLE001
                     log.exception("evidence FTS fallback failed")
                     return jsonify({"error": str(fts_exc)[:300]}), 503
@@ -163,6 +168,9 @@ def build_evidence_blueprint(
 
     @bp.route("/evidence/context", methods=["GET"])
     def evidence_context():
+        workspace_id = resolve_workspace(db_path=db_path)
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 401
         paper_id = request.args.get("paper_id", "").strip()
         sentence_id = request.args.get("sentence_id", "").strip()
         para_id = request.args.get("para_id", "").strip()
@@ -174,7 +182,7 @@ def build_evidence_blueprint(
         if sentence_id:
             if not paper_id:
                 return jsonify({"error": "sentence_id 需要同时提供 paper_id"}), 400
-            sentence = _sentence(paper_id, sentence_id)
+            sentence = _sentence(paper_id, sentence_id, workspace_id)
             if not sentence:
                 return jsonify({"error": "sentence not found"}), 404
             para_id = sentence["para_id"]
