@@ -458,6 +458,11 @@
       "sha256": "457072ac858b2339f55ef332741d4f668375244456d14f4c8a0954056de7eaac"
     },
     {
+      "version": "094_audit_workspace",
+      "file": "deploy/sql/094_audit_workspace.sql",
+      "sha256": "962a49fff109b070f01bcfadb46b22b1ba34a3e2118f2e62a1837683c05004b7"
+    },
+    {
       "version": "scipal_auth_schema",
       "file": "deploy/sql/scipal_auth_schema.sql",
       "sha256": "214b3927bb834e004818dfa38578c050f54b945dafeb7016e730f2e46bc1e050"

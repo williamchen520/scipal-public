@@ -31,10 +31,10 @@ def save(ledger: dict[str, Any]) -> None:
             handle.write(json.dumps(ledger, ensure_ascii=False) + "\n")
 
 
-def list_ledgers(limit: int = 50) -> list[dict[str, Any]]:
+def list_ledgers(limit: int = 50, workspace_id: str | None = None) -> list[dict[str, Any]]:
     if _pg_enabled():
         from services.audit.pg_store import list_ledgers as pg_list
-        return pg_list(limit)
+        return pg_list(limit, workspace_id)
     path = ledger_path()
     if not path.exists():
         return []
@@ -53,10 +53,10 @@ def list_ledgers(limit: int = 50) -> list[dict[str, Any]]:
     return items[-max(1, min(limit, 1000)):][::-1]
 
 
-def get_ledger(answer_id: str) -> dict[str, Any] | None:
+def get_ledger(answer_id: str, workspace_id: str | None = None) -> dict[str, Any] | None:
     if _pg_enabled():
         from services.audit.pg_store import get_ledger as pg_get
-        return pg_get(answer_id)
+        return pg_get(answer_id, workspace_id)
     path = ledger_path()
     if not path.exists():
         return None

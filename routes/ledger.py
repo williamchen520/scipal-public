@@ -20,6 +20,9 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
     def _user() -> str:
         return str(session.get("user_id") or "")
 
+    def _ws() -> str:
+        return str(session.get("workspace_id") or "ws_default")
+
     @bp.get("/api/audit/ledgers")
     def ledger_list():
         if not _user():
@@ -28,13 +31,13 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
             limit = int(request.args.get("limit") or 50)
         except ValueError:
             limit = 50
-        return jsonify({"ledgers": list_ledgers(limit)})
+        return jsonify({"ledgers": list_ledgers(limit, _ws())})
 
     @bp.get("/api/audit/ledgers/<answer_id>")
     def ledger_detail(answer_id: str):
         if not _user():
             return jsonify({"error": "authentication required"}), 401
-        ledger = get_ledger(answer_id)
+        ledger = get_ledger(answer_id, _ws())
         if ledger is None:
             return jsonify({"error": "ledger not found"}), 404
         return jsonify(ledger)
@@ -49,7 +52,7 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
     def ledger_rewrite(answer_id: str):
         if not _user():
             return jsonify({"error": "authentication required"}), 401
-        ledger = get_ledger(answer_id)
+        ledger = get_ledger(answer_id, _ws())
         if ledger is None:
             return jsonify({"error": "ledger not found"}), 404
         body = request.get_json(silent=True) or {}
@@ -81,7 +84,7 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
     def ledger_revision(answer_id: str):
         if not _user():
             return jsonify({"error": "authentication required"}), 401
-        ledger = get_ledger(answer_id)
+        ledger = get_ledger(answer_id, _ws())
         if ledger is None:
             return jsonify({"error": "ledger not found"}), 404
         body = request.get_json(silent=True) or {}
@@ -119,7 +122,7 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
     def ledger_action(answer_id: str):
         if not _user():
             return jsonify({"error": "authentication required"}), 401
-        ledger = get_ledger(answer_id)
+        ledger = get_ledger(answer_id, _ws())
         if ledger is None:
             return jsonify({"error": "ledger not found"}), 404
         body = request.get_json(silent=True) or {}
@@ -169,7 +172,7 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
     def ledger_chain(answer_id: str):
         if not _user():
             return jsonify({"error": "authentication required"}), 401
-        ledger = get_ledger(answer_id)
+        ledger = get_ledger(answer_id, _ws())
         if ledger is None:
             return jsonify({"error": "ledger not found"}), 404
         chain_id = str(ledger.get("chain_id") or answer_id)
@@ -205,7 +208,7 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
         revision_answer_id = str(body.get("revision_answer_id") or "")
         if status == "closed":
             current = get_error(error_id)
-            revision = get_ledger(revision_answer_id)
+            revision = get_ledger(revision_answer_id, _ws())
             if current is None:
                 return jsonify({"error": "error not found"}), 404
             if revision is None:
@@ -215,7 +218,7 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
             verification = verify_ledger(revision)
             if not verification["ok"]:
                 return jsonify({"error": "verification failed", "verification": verification}), 400
-            diff = diff_ledgers(get_ledger(current.get("answer_id")), revision)
+            diff = diff_ledgers(get_ledger(current.get("answer_id"), _ws()), revision)
         else:
             verification = {}
             diff = ""
