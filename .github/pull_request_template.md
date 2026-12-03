@@ -82,6 +82,14 @@ AI 不得自行合并。
 
 <!-- 改了什么：模块、接口、行为、兼容性。 -->
 
+### 2.1) 影响半径（C-04）
+
+<!-- 修改 services/ routes/ code_rag/ 时必填。-->
+- [ ] 已运行 `python scripts/impact_radius.py --files <changed>`
+- 受影响路由：
+- 受影响表：
+- 建议重跑测试：
+
 ## 3. 基准测试指标变化
 
 <!--
