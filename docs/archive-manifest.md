@@ -7,16 +7,16 @@ This is classification only; no files were moved.
 ## Counts
 
 ```text
-total: 226
+total: 179
 current: 3
-process: 41
+process: 11
 audit: 0
-unknown: 182
+unknown: 165
 ```
 
 ## Unknown (manual review required)
 
-count: 182
+count: 165
 
 - `1万篇扩容结果.md`
 - `archive-manifest.md`
@@ -101,14 +101,6 @@ count: 182
 - `备份策略-双库.md`
 - `备选计划表.md`
 - `工作总结-2026-11-02.md`
-- `工作计划-DSH适配与插件化.md`
-- `工作计划-PostgreSQL迁移.md`
-- `工作计划-去学科化与领域包分发.md`
-- `工作计划-多用户与数据隔离.md`
-- `工作计划-插件端口与对比评测.md`
-- `工作计划-自适应与文献情报.md`
-- `工作计划-论证工作台改造.md`
-- `工作计划-项目跟踪与实验记录.md`
 - `工程治理门禁规范.md`
 - `开发-主线计划.md`
 - `开发-模块手册.md`
@@ -118,3 +110,11 @@ count: 182
 - `报告-PaperQA2-适配烟测.md`
 - `报告-PhaseC-SciFact.md`
 - `接口明细.md`
+- `摘要层-RAPTOR精简版.md`
+- `数据-句子ID不一致.md`
+- `数据层与评测工作计划.md`
+- `数据层隔离审计.md`
+- `数据层雏形评估.md`
+- `数据扩容-1万篇抽样与容量.md`
+- `数据树形结构迁移审计.md`
+- `数据质量与入库追踪设计.md`
