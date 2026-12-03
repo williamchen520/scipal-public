@@ -22,8 +22,9 @@ def save_ledger(ledger: dict[str, Any]) -> None:
             """
             INSERT INTO audit_ledger
               (answer_id, chain_id, parent_answer_id, revision, query, answer_text,
-               answer_text_hash, config_id, corpus_snapshot_id, payload)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+               answer_text_hash, config_id, corpus_snapshot_id, payload,
+               workspace_id, created_by)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             ON CONFLICT (answer_id) DO NOTHING
             """,
             (
@@ -37,22 +38,25 @@ def save_ledger(ledger: dict[str, Any]) -> None:
                 ledger.get("config_id", ""),
                 ledger.get("corpus_snapshot_id", ""),
                 _json(ledger),
+                str(ledger.get("workspace_id") or "ws_default"),
+                str(ledger.get("created_by") or "system"),
             ),
         )
 
 
-def list_ledgers(limit: int = 50) -> list[dict[str, Any]]:
+def list_ledgers(limit: int = 50, workspace_id: str | None = None) -> list[dict[str, Any]]:
     with core_connection() as conn:
-        rows = conn.execute(
-            """
-            SELECT answer_id, created_at, query, config_id, corpus_snapshot_id,
-                   payload->'summary' AS summary
-            FROM audit_ledger
-            ORDER BY created_at DESC
-            LIMIT %s
-            """,
-            (max(1, min(limit, 1000)),),
-        ).fetchall()
+        sql = (
+            "SELECT answer_id, created_at, query, config_id, corpus_snapshot_id, "
+            "payload->'summary' AS summary FROM audit_ledger "
+        )
+        params: list[Any] = []
+        if workspace_id:
+            sql += "WHERE workspace_id = %s "
+            params.append(workspace_id)
+        sql += "ORDER BY created_at DESC LIMIT %s"
+        params.append(max(1, min(limit, 1000)))
+        rows = conn.execute(sql, tuple(params)).fetchall()
     return [
         {
             "answer_id": row["answer_id"],
@@ -66,12 +70,14 @@ def list_ledgers(limit: int = 50) -> list[dict[str, Any]]:
     ]
 
 
-def get_ledger(answer_id: str) -> dict[str, Any] | None:
+def get_ledger(answer_id: str, workspace_id: str | None = None) -> dict[str, Any] | None:
     with core_connection() as conn:
-        row = conn.execute(
-            "SELECT payload FROM audit_ledger WHERE answer_id = %s",
-            (answer_id,),
-        ).fetchone()
+        sql = "SELECT payload FROM audit_ledger WHERE answer_id = %s"
+        params: list[Any] = [answer_id]
+        if workspace_id:
+            sql += " AND workspace_id = %s"
+            params.append(workspace_id)
+        row = conn.execute(sql, tuple(params)).fetchone()
     if not row:
         return None
     payload = row["payload"]

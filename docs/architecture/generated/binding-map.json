@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "f44a14d7b9bbcdfce0b51b7af09f2e5be2915625ef95a762a0e2ddc47713f26a"
+    "source_sha256": "f906c35eda1d216e14a9dda479e0032a52cb15466f3b3e73d7ab6d69ccfad623"
   },
   "bindings": [
     {
@@ -1730,7 +1730,7 @@
       "confidence": "exact",
       "file": "services\\audit\\pg_store.py",
       "kind": "dynamic_import",
-      "line": 111,
+      "line": 117,
       "name": "__import__",
       "source_module": "services.audit.pg_store",
       "target_module": "",
@@ -2680,7 +2680,7 @@
       "confidence": "exact",
       "file": "routes\\ledger.py",
       "kind": "env",
-      "line": 133,
+      "line": 136,
       "name": "SCIPAL_AUDIT_PG",
       "source_module": "routes.ledger",
       "target_module": "",
