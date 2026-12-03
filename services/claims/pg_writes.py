@@ -34,7 +34,7 @@ def create_claim(card: dict, event: dict) -> None:
     try:
         with _pg() as pg:
             pg.execute(
-                "INSERT INTO claim_cards "
+                "INSERT INTO claims.claim_cards "
                 "(claim_id, workspace_id, title, claim_text, claim_type, status, scope, confidence, "
                 "qualifiers_json, corpus_json, warrant, backing, rebuttal, strongest_counter, "
                 "writing_brief, decision, created_at, updated_at) "
@@ -52,7 +52,7 @@ def create_claim(card: dict, event: dict) -> None:
                 card,
             )
             pg.execute(
-                "INSERT INTO claim_card_events (event_id, claim_id, action, actor, note, created_at) "
+                "INSERT INTO claims.claim_card_events (event_id, claim_id, action, actor, note, created_at) "
                 "VALUES (%(event_id)s, %(claim_id)s, %(action)s, %(actor)s, %(note)s, %(created_at)s) "
                 "ON CONFLICT (event_id) DO NOTHING",
                 event,
@@ -66,7 +66,7 @@ def add_evidence(evidence: dict, event: dict) -> None:
     try:
         with _pg() as pg:
             pg.execute(
-                "INSERT INTO claim_card_evidence "
+                "INSERT INTO claims.claim_card_evidence "
                 "(evidence_id, claim_id, paper_id, node_type, node_id, relation, strength, quote, "
                 "rationale, source_type, corpus_snapshot_id, created_at) "
                 "VALUES (%(evidence_id)s, %(claim_id)s, %(paper_id)s, %(node_type)s, %(node_id)s, "
@@ -78,7 +78,7 @@ def add_evidence(evidence: dict, event: dict) -> None:
                 evidence,
             )
             pg.execute(
-                "INSERT INTO claim_card_events (event_id, claim_id, action, actor, note, created_at) "
+                "INSERT INTO claims.claim_card_events (event_id, claim_id, action, actor, note, created_at) "
                 "VALUES (%(event_id)s, %(claim_id)s, %(action)s, %(actor)s, %(note)s, %(created_at)s) "
                 "ON CONFLICT (event_id) DO NOTHING",
                 event,
@@ -143,13 +143,13 @@ def update_claim(claim_id: str, fields: dict, event: dict) -> None:
     try:
         with _pg() as pg:
             row = pg.execute(
-                f"UPDATE claim_cards SET {assignments} WHERE claim_id = %s RETURNING claim_id",
+                f"UPDATE claims.claim_cards SET {assignments} WHERE claim_id = %s RETURNING claim_id",
                 [*fields.values(), claim_id],
             ).fetchone()
             if not row:
                 raise ClaimWriteError("claim not found in PostgreSQL")
             pg.execute(
-                "INSERT INTO claim_card_events (event_id, claim_id, action, actor, note, created_at) "
+                "INSERT INTO claims.claim_card_events (event_id, claim_id, action, actor, note, created_at) "
                 "VALUES (%(event_id)s, %(claim_id)s, %(action)s, %(actor)s, %(note)s, %(created_at)s) "
                 "ON CONFLICT (event_id) DO NOTHING",
                 event,

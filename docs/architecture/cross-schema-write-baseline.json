@@ -1,11 +1,4 @@
 {
   "note": "R4 baseline; each entry must name a service/port fix or an explicit exemption.",
-  "counts": {
-    "services/artifacts/manifest.py::artifact_manifest::unqualified_same_domain": 5,
-    "services/artifacts/manifest.py::artifact_manifest_events::unqualified_same_domain": 3,
-    "services/artifacts/manifest.py::artifact_revisions::unqualified_same_domain": 1,
-    "services/claims/pg_writes.py::claim_card_events::unqualified_same_domain": 3,
-    "services/claims/pg_writes.py::claim_card_evidence::unqualified_same_domain": 1,
-    "services/claims/pg_writes.py::claim_cards::unqualified_same_domain": 2
-  }
+  "counts": {}
 }

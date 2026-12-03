@@ -1,6 +1,6 @@
 ﻿# R4 cross-schema write baseline
 
-`cross-schema-write-baseline.json` freezes the current 15 findings.
+`cross-schema-write-baseline.json` is now empty: zero findings.
 `--fail` now blocks only **new** path/table/kind counts.
 
 ## Buckets
@@ -14,9 +14,9 @@
 ## Current accepted findings
 
 ```text
-15 total
-  13 unqualified_same_domain
-  2 cross_domain_write
+0 total
+  0 unqualified_same_domain
+  0 cross_domain_write
   0 route_write
 ```
 
