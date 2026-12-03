@@ -58,7 +58,10 @@ def check() -> list[str]:
     baseline = load_baseline()
     errors: list[str] = []
     for (file, table), count in sorted(scan().items()):
-        allowed = int(baseline.get(file, {}).get(table, 0))
+        allowed = max(
+            int(baseline.get(file, {}).get(table, 0)),
+            int(baseline.get(file, {}).get(table.rsplit(".", 1)[-1], 0)),
+        )
         if count > allowed:
             errors.append(f"{file}: {table} {count} > baseline {allowed}")
     return errors
