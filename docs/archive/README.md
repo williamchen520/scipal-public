@@ -1,4 +1,8 @@
-# 文档归档
+﻿# Docs Archive
 
-这里是历史工单、阶段验收、旧计划与旧设计。
-当前有效的架构、评测、五份工作计划仍在 `docs/` 顶层。
+Historical process documents live here. They are kept for traceability and are
+not current specifications.
+
+- `experiments/` — experiment records (`实验-*`), moved from `docs/` root in S-04.
+
+Current specs remain in `docs/` root and are listed in `docs/archive-manifest.md`.
