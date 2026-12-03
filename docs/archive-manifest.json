@@ -1,0 +1,2186 @@
+{
+  "total": 435,
+  "counts": {
+    "unknown": 181,
+    "process": 241,
+    "current": 3,
+    "audit": 10
+  },
+  "files": [
+    {
+      "name": "1万篇扩容结果.md",
+      "class": "unknown",
+      "bytes": 2021
+    },
+    {
+      "name": "benchmark-PostgreSQL策略.md",
+      "class": "unknown",
+      "bytes": 2124
+    },
+    {
+      "name": "Changelog.md",
+      "class": "unknown",
+      "bytes": 5175
+    },
+    {
+      "name": "chroma-重建-20261026.md",
+      "class": "unknown",
+      "bytes": 1705
+    },
+    {
+      "name": "claim-evidence.md",
+      "class": "unknown",
+      "bytes": 1298
+    },
+    {
+      "name": "claim-pilot-反例标注-01.md",
+      "class": "unknown",
+      "bytes": 4396
+    },
+    {
+      "name": "claim-pilot-在线入库-01.md",
+      "class": "unknown",
+      "bytes": 3974
+    },
+    {
+      "name": "claim-pilot-审讯记录-01.md",
+      "class": "unknown",
+      "bytes": 14869
+    },
+    {
+      "name": "claim-pilot-语料扩展-01.md",
+      "class": "unknown",
+      "bytes": 3012
+    },
+    {
+      "name": "CoE-对照与借鉴.md",
+      "class": "unknown",
+      "bytes": 10734
+    },
+    {
+      "name": "Contextual-Retrieval.md",
+      "class": "unknown",
+      "bytes": 4405
+    },
+    {
+      "name": "DATA_LAYER_ARCHITECTURE_V2.md",
+      "class": "unknown",
+      "bytes": 22767
+    },
+    {
+      "name": "DSH-模型分层配置.md",
+      "class": "unknown",
+      "bytes": 4470
+    },
+    {
+      "name": "DSH契约要点.md",
+      "class": "unknown",
+      "bytes": 22095
+    },
+    {
+      "name": "G4-SciFact评测.md",
+      "class": "unknown",
+      "bytes": 1692
+    },
+    {
+      "name": "Git-分支保护与钩子.md",
+      "class": "unknown",
+      "bytes": 2307
+    },
+    {
+      "name": "GitHub主仓与Gitee镜像.md",
+      "class": "unknown",
+      "bytes": 3133
+    },
+    {
+      "name": "GraphRAG插件-预设计计划书.md",
+      "class": "unknown",
+      "bytes": 5603
+    },
+    {
+      "name": "guards.md",
+      "class": "unknown",
+      "bytes": 1406
+    },
+    {
+      "name": "HANDOVER.md",
+      "class": "unknown",
+      "bytes": 12299
+    },
+    {
+      "name": "MCP化与DSH大脑-总方案.md",
+      "class": "unknown",
+      "bytes": 6400
+    },
+    {
+      "name": "MCP化与DSH大脑-细化策略.md",
+      "class": "unknown",
+      "bytes": 8731
+    },
+    {
+      "name": "P1-主库回填结果.md",
+      "class": "process",
+      "bytes": 1743
+    },
+    {
+      "name": "P1.1测试基线分类.md",
+      "class": "unknown",
+      "bytes": 1709
+    },
+    {
+      "name": "P1.1测试基线收口.md",
+      "class": "unknown",
+      "bytes": 1265
+    },
+    {
+      "name": "P1收尾审计.md",
+      "class": "unknown",
+      "bytes": 1558
+    },
+    {
+      "name": "P2-双写结果.md",
+      "class": "process",
+      "bytes": 2127
+    },
+    {
+      "name": "P2-重建gold与before基准.md",
+      "class": "process",
+      "bytes": 2920
+    },
+    {
+      "name": "P3-sentence-backend接入.md",
+      "class": "process",
+      "bytes": 2330
+    },
+    {
+      "name": "P3a-金标映射烟测.md",
+      "class": "unknown",
+      "bytes": 1530
+    },
+    {
+      "name": "P3b-bench-smoke结果.md",
+      "class": "unknown",
+      "bytes": 1567
+    },
+    {
+      "name": "P3b-PMC-OA语料清单.md",
+      "class": "unknown",
+      "bytes": 3753
+    },
+    {
+      "name": "P4-最终切换结果.md",
+      "class": "process",
+      "bytes": 1694
+    },
+    {
+      "name": "P4a-租户隔离结果.md",
+      "class": "unknown",
+      "bytes": 1637
+    },
+    {
+      "name": "P4b-只读语料切换.md",
+      "class": "unknown",
+      "bytes": 2341
+    },
+    {
+      "name": "P4b1-连接拆分结果.md",
+      "class": "unknown",
+      "bytes": 1654
+    },
+    {
+      "name": "P4b2a-写路径归属结果.md",
+      "class": "unknown",
+      "bytes": 1676
+    },
+    {
+      "name": "P4b2b1-租户表试点结果.md",
+      "class": "unknown",
+      "bytes": 1294
+    },
+    {
+      "name": "P4b2b2-项目实验Claim结果.md",
+      "class": "unknown",
+      "bytes": 1508
+    },
+    {
+      "name": "P4b2b3-tasks-watch结果.md",
+      "class": "unknown",
+      "bytes": 1466
+    },
+    {
+      "name": "P4c-撤销public写结果.md",
+      "class": "unknown",
+      "bytes": 1783
+    },
+    {
+      "name": "P4c2-剩余业务写结果.md",
+      "class": "unknown",
+      "bytes": 1712
+    },
+    {
+      "name": "P4c3-owner写边界.md",
+      "class": "unknown",
+      "bytes": 1891
+    },
+    {
+      "name": "P4d-权限模型结果.md",
+      "class": "unknown",
+      "bytes": 1695
+    },
+    {
+      "name": "P4e-开发者权限与break-glass.md",
+      "class": "unknown",
+      "bytes": 1911
+    },
+    {
+      "name": "P4f-独立开发库结果.md",
+      "class": "unknown",
+      "bytes": 1440
+    },
+    {
+      "name": "P4g-开发库测试结果.md",
+      "class": "unknown",
+      "bytes": 1406
+    },
+    {
+      "name": "P4g-开发库种子结果.md",
+      "class": "unknown",
+      "bytes": 1263
+    },
+    {
+      "name": "P4h-测试后端分组结果.md",
+      "class": "unknown",
+      "bytes": 1374
+    },
+    {
+      "name": "P5-清理.md",
+      "class": "process",
+      "bytes": 718
+    },
+    {
+      "name": "P5-联邦检索结果.md",
+      "class": "process",
+      "bytes": 1739
+    },
+    {
+      "name": "P6-最小权限.md",
+      "class": "process",
+      "bytes": 1516
+    },
+    {
+      "name": "P6-红队审计.md",
+      "class": "process",
+      "bytes": 4631
+    },
+    {
+      "name": "P6-联邦检索API结果.md",
+      "class": "process",
+      "bytes": 1431
+    },
+    {
+      "name": "P7-客户端入库追踪结果.md",
+      "class": "process",
+      "bytes": 1407
+    },
+    {
+      "name": "PDF解析-三引擎联合.md",
+      "class": "unknown",
+      "bytes": 9095
+    },
+    {
+      "name": "PG-only彻底收尾计划表.md",
+      "class": "unknown",
+      "bytes": 6029
+    },
+    {
+      "name": "PG-only架构迁移备忘录.md",
+      "class": "unknown",
+      "bytes": 4113
+    },
+    {
+      "name": "PG-only迁移工作报告.md",
+      "class": "unknown",
+      "bytes": 9091
+    },
+    {
+      "name": "PG-only迁移总报告-2026-11-08.md",
+      "class": "unknown",
+      "bytes": 5587
+    },
+    {
+      "name": "PostgreSQL单栈迁移计划.md",
+      "class": "unknown",
+      "bytes": 7365
+    },
+    {
+      "name": "PostgreSQL方言审计-SQL提取.md",
+      "class": "unknown",
+      "bytes": 5750
+    },
+    {
+      "name": "PostgreSQL方言审计-清单.md",
+      "class": "unknown",
+      "bytes": 11428
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-porter-20query.md",
+      "class": "process",
+      "bytes": 4445
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-rerank-100-v2-分层.md",
+      "class": "process",
+      "bytes": 2078
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-rerank-100-v2.md",
+      "class": "process",
+      "bytes": 4508
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-rerank-100-分层.md",
+      "class": "process",
+      "bytes": 2506
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-rerank-100.md",
+      "class": "process",
+      "bytes": 3658
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-rerank-term2.md",
+      "class": "process",
+      "bytes": 1146
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-rerank-term3.md",
+      "class": "process",
+      "bytes": 1146
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-rerank.md",
+      "class": "process",
+      "bytes": 937
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-shadow-v2.md",
+      "class": "process",
+      "bytes": 1667
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-shadow-v4.md",
+      "class": "process",
+      "bytes": 1664
+    },
+    {
+      "name": "PostgreSQL迁移-FTS-shadow.md",
+      "class": "process",
+      "bytes": 1334
+    },
+    {
+      "name": "PostgreSQL迁移-FTS单栈盘点.md",
+      "class": "process",
+      "bytes": 9127
+    },
+    {
+      "name": "PostgreSQL迁移-FTS对齐实验.md",
+      "class": "process",
+      "bytes": 4527
+    },
+    {
+      "name": "PostgreSQL迁移-G0-paradedb.md",
+      "class": "process",
+      "bytes": 1781
+    },
+    {
+      "name": "PostgreSQL迁移-G1-FTS适配.md",
+      "class": "process",
+      "bytes": 3087
+    },
+    {
+      "name": "PostgreSQL迁移-G1-总结.md",
+      "class": "process",
+      "bytes": 3830
+    },
+    {
+      "name": "PostgreSQL迁移-G2-pgvector.md",
+      "class": "process",
+      "bytes": 2325
+    },
+    {
+      "name": "PostgreSQL迁移-G2-分析表.md",
+      "class": "process",
+      "bytes": 3406
+    },
+    {
+      "name": "PostgreSQL迁移-G2-生产掉分排查.md",
+      "class": "process",
+      "bytes": 5209
+    },
+    {
+      "name": "PostgreSQL迁移-G2-补充计划.md",
+      "class": "process",
+      "bytes": 3246
+    },
+    {
+      "name": "PostgreSQL迁移-G2-补充计划2.md",
+      "class": "process",
+      "bytes": 5525
+    },
+    {
+      "name": "PostgreSQL迁移-G2-补充计划3.md",
+      "class": "process",
+      "bytes": 3956
+    },
+    {
+      "name": "PostgreSQL迁移-G2-调查表2.md",
+      "class": "process",
+      "bytes": 7300
+    },
+    {
+      "name": "PostgreSQL迁移-G2-问答-Anchor与树.md",
+      "class": "process",
+      "bytes": 4857
+    },
+    {
+      "name": "PostgreSQL迁移-G2.5-pgvector验收.md",
+      "class": "process",
+      "bytes": 1573
+    },
+    {
+      "name": "PostgreSQL迁移-G3.1-写入盘点.md",
+      "class": "process",
+      "bytes": 6922
+    },
+    {
+      "name": "PostgreSQL迁移-G3.10-SQLite归档.md",
+      "class": "process",
+      "bytes": 2394
+    },
+    {
+      "name": "PostgreSQL迁移-G3.10e-剩余写入盘点.md",
+      "class": "process",
+      "bytes": 3088
+    },
+    {
+      "name": "PostgreSQL迁移-G3.10e2-protocols盘点.md",
+      "class": "process",
+      "bytes": 3083
+    },
+    {
+      "name": "PostgreSQL迁移-G3.10e4-review系统盘点.md",
+      "class": "process",
+      "bytes": 3360
+    },
+    {
+      "name": "PostgreSQL迁移-G3.10f-SQLite残余.md",
+      "class": "process",
+      "bytes": 3262
+    },
+    {
+      "name": "PostgreSQL迁移-G3.10f4-watch-PG计划.md",
+      "class": "process",
+      "bytes": 8824
+    },
+    {
+      "name": "PostgreSQL迁移-G3.10g-部署验证.md",
+      "class": "process",
+      "bytes": 814
+    },
+    {
+      "name": "PostgreSQL迁移-G3.2-字段对齐.md",
+      "class": "process",
+      "bytes": 1773
+    },
+    {
+      "name": "PostgreSQL迁移-G3.5-claims盘点.md",
+      "class": "process",
+      "bytes": 3174
+    },
+    {
+      "name": "PostgreSQL迁移-G3.6-experiments盘点.md",
+      "class": "process",
+      "bytes": 3048
+    },
+    {
+      "name": "PostgreSQL迁移-G3.8a-阻塞.md",
+      "class": "process",
+      "bytes": 2039
+    },
+    {
+      "name": "PostgreSQL迁移-G4-HNSW诊断.md",
+      "class": "process",
+      "bytes": 2954
+    },
+    {
+      "name": "PostgreSQL迁移-G4-向量决策.md",
+      "class": "process",
+      "bytes": 3076
+    },
+    {
+      "name": "PostgreSQL迁移-P3-shadow.md",
+      "class": "process",
+      "bytes": 740
+    },
+    {
+      "name": "PostgreSQL迁移-P4-outbox-audit.md",
+      "class": "process",
+      "bytes": 2245
+    },
+    {
+      "name": "PostgreSQL迁移-P4-双写.md",
+      "class": "process",
+      "bytes": 4988
+    },
+    {
+      "name": "PostgreSQL迁移-P5-读路径Canary.md",
+      "class": "process",
+      "bytes": 3438
+    },
+    {
+      "name": "PostgreSQL迁移-SQLite只读评估.md",
+      "class": "process",
+      "bytes": 5841
+    },
+    {
+      "name": "PostgreSQL迁移-基线.md",
+      "class": "process",
+      "bytes": 2004
+    },
+    {
+      "name": "PostgreSQL迁移-最终验收.md",
+      "class": "process",
+      "bytes": 9332
+    },
+    {
+      "name": "QA答案级评测.md",
+      "class": "unknown",
+      "bytes": 5098
+    },
+    {
+      "name": "QA预算评测.md",
+      "class": "unknown",
+      "bytes": 1852
+    },
+    {
+      "name": "README.md",
+      "class": "current",
+      "bytes": 7634
+    },
+    {
+      "name": "refactor-arbitration.md",
+      "class": "unknown",
+      "bytes": 619
+    },
+    {
+      "name": "refactor-claim-snapshot-port.md",
+      "class": "unknown",
+      "bytes": 766
+    },
+    {
+      "name": "refactor-claims-schema-move.md",
+      "class": "unknown",
+      "bytes": 836
+    },
+    {
+      "name": "research.db读路径盘点.md",
+      "class": "unknown",
+      "bytes": 4731
+    },
+    {
+      "name": "Research_Logs_Index.md",
+      "class": "unknown",
+      "bytes": 36894
+    },
+    {
+      "name": "RUNBOOK.md",
+      "class": "unknown",
+      "bytes": 3816
+    },
+    {
+      "name": "scipal-guard-P1.md",
+      "class": "unknown",
+      "bytes": 4805
+    },
+    {
+      "name": "scipal-guard-评估.md",
+      "class": "unknown",
+      "bytes": 1992
+    },
+    {
+      "name": "TLS-公网Funnel.md",
+      "class": "unknown",
+      "bytes": 1343
+    },
+    {
+      "name": "Windows开发警示与跨平台规范.md",
+      "class": "unknown",
+      "bytes": 7296
+    },
+    {
+      "name": "事故报告-主库误删-20261110.md",
+      "class": "unknown",
+      "bytes": 6124
+    },
+    {
+      "name": "云端模型评测.md",
+      "class": "unknown",
+      "bytes": 2337
+    },
+    {
+      "name": "全站端点分层烟测-A组结果.md",
+      "class": "unknown",
+      "bytes": 1218
+    },
+    {
+      "name": "全站端点分层烟测-B组结果.md",
+      "class": "unknown",
+      "bytes": 913
+    },
+    {
+      "name": "全站端点分层烟测-C组结果.md",
+      "class": "unknown",
+      "bytes": 605
+    },
+    {
+      "name": "全站端点分层烟测计划.md",
+      "class": "unknown",
+      "bytes": 2621
+    },
+    {
+      "name": "决策-Build时Outbox策略.md",
+      "class": "unknown",
+      "bytes": 2750
+    },
+    {
+      "name": "决策-Outbox最终范围.md",
+      "class": "unknown",
+      "bytes": 1923
+    },
+    {
+      "name": "协作规范.md",
+      "class": "current",
+      "bytes": 5497
+    },
+    {
+      "name": "句子角色选句实验.md",
+      "class": "unknown",
+      "bytes": 1110
+    },
+    {
+      "name": "召回架构-10vs20逐题对账.md",
+      "class": "unknown",
+      "bytes": 8385
+    },
+    {
+      "name": "召回架构-SentenceWindow设计.md",
+      "class": "unknown",
+      "bytes": 2009
+    },
+    {
+      "name": "召回架构-逻辑滑窗.md",
+      "class": "unknown",
+      "bytes": 1445
+    },
+    {
+      "name": "可信度-撤稿与注入.md",
+      "class": "unknown",
+      "bytes": 1991
+    },
+    {
+      "name": "可选项与用户配置.md",
+      "class": "unknown",
+      "bytes": 5015
+    },
+    {
+      "name": "向量索引污染审查.md",
+      "class": "unknown",
+      "bytes": 2833
+    },
+    {
+      "name": "备份策略-双库.md",
+      "class": "unknown",
+      "bytes": 2421
+    },
+    {
+      "name": "备选计划表.md",
+      "class": "unknown",
+      "bytes": 2604
+    },
+    {
+      "name": "实验-A-标注.md",
+      "class": "process",
+      "bytes": 1384
+    },
+    {
+      "name": "实验-B-引用网络.md",
+      "class": "process",
+      "bytes": 1631
+    },
+    {
+      "name": "实验-BioViz-Recipe-RAG.md",
+      "class": "process",
+      "bytes": 2533
+    },
+    {
+      "name": "实验-Cross-Language-Edges.md",
+      "class": "process",
+      "bytes": 1089
+    },
+    {
+      "name": "实验-D0-双轨拆分.md",
+      "class": "process",
+      "bytes": 1000
+    },
+    {
+      "name": "实验-D1-候选表.md",
+      "class": "process",
+      "bytes": 1257
+    },
+    {
+      "name": "实验-D2-格式解析.md",
+      "class": "process",
+      "bytes": 1207
+    },
+    {
+      "name": "实验-D3-自动入库.md",
+      "class": "process",
+      "bytes": 1466
+    },
+    {
+      "name": "实验-D4-abstract升级.md",
+      "class": "process",
+      "bytes": 1679
+    },
+    {
+      "name": "实验-D5-双轨展示.md",
+      "class": "process",
+      "bytes": 1239
+    },
+    {
+      "name": "实验-Embedding输入审计.md",
+      "class": "process",
+      "bytes": 2396
+    },
+    {
+      "name": "实验-Federation.md",
+      "class": "process",
+      "bytes": 1534
+    },
+    {
+      "name": "实验-HTML-Native.md",
+      "class": "process",
+      "bytes": 1704
+    },
+    {
+      "name": "实验-HTML批量验收.md",
+      "class": "process",
+      "bytes": 2897
+    },
+    {
+      "name": "实验-HTML解析器.md",
+      "class": "process",
+      "bytes": 1681
+    },
+    {
+      "name": "实验-JATS-Native.md",
+      "class": "process",
+      "bytes": 1724
+    },
+    {
+      "name": "实验-N0-端到端.md",
+      "class": "process",
+      "bytes": 1841
+    },
+    {
+      "name": "实验-N1-审查发布.md",
+      "class": "process",
+      "bytes": 1247
+    },
+    {
+      "name": "实验-N2-watch.md",
+      "class": "process",
+      "bytes": 1102
+    },
+    {
+      "name": "实验-N3-适配器.md",
+      "class": "process",
+      "bytes": 1253
+    },
+    {
+      "name": "实验-Paper-Analysis.md",
+      "class": "process",
+      "bytes": 1521
+    },
+    {
+      "name": "实验-Paper-Code-Bindings.md",
+      "class": "process",
+      "bytes": 1655
+    },
+    {
+      "name": "实验-Paper-Code-Links.md",
+      "class": "process",
+      "bytes": 2301
+    },
+    {
+      "name": "实验-Paper-Data-Flow.md",
+      "class": "process",
+      "bytes": 2049
+    },
+    {
+      "name": "实验-Paper-Module-Map.md",
+      "class": "process",
+      "bytes": 2641
+    },
+    {
+      "name": "实验-Paper-Plugin-Smoke.md",
+      "class": "process",
+      "bytes": 1383
+    },
+    {
+      "name": "实验-Paper-Reader-API.md",
+      "class": "process",
+      "bytes": 2412
+    },
+    {
+      "name": "实验-Paper-Section-API.md",
+      "class": "process",
+      "bytes": 1720
+    },
+    {
+      "name": "实验-Paper-Sources.md",
+      "class": "process",
+      "bytes": 1351
+    },
+    {
+      "name": "实验-Paper-to-Code-HCC-LAM案例.md",
+      "class": "process",
+      "bytes": 7663
+    },
+    {
+      "name": "实验-Paper-to-Code-HCC-基因组案例.md",
+      "class": "process",
+      "bytes": 3578
+    },
+    {
+      "name": "实验-PaperQA2-适配烟测.md",
+      "class": "process",
+      "bytes": 5076
+    },
+    {
+      "name": "实验-PDF-Native.md",
+      "class": "process",
+      "bytes": 1472
+    },
+    {
+      "name": "实验-PhaseC-Manifest.md",
+      "class": "process",
+      "bytes": 2741
+    },
+    {
+      "name": "实验-PhaseC-SciFact-300.md",
+      "class": "process",
+      "bytes": 9788
+    },
+    {
+      "name": "实验-PhaseC-收口.md",
+      "class": "process",
+      "bytes": 3300
+    },
+    {
+      "name": "实验-R-Parser-v1.md",
+      "class": "process",
+      "bytes": 1974
+    },
+    {
+      "name": "实验-RAG控制面-R0.md",
+      "class": "process",
+      "bytes": 2135
+    },
+    {
+      "name": "实验-RAG控制面-R1.md",
+      "class": "process",
+      "bytes": 1874
+    },
+    {
+      "name": "实验-RAG控制面-R10-reviewer.md",
+      "class": "process",
+      "bytes": 1325
+    },
+    {
+      "name": "实验-RAG控制面-R11-双人kappa.md",
+      "class": "process",
+      "bytes": 1551
+    },
+    {
+      "name": "实验-RAG控制面-R12-指派.md",
+      "class": "process",
+      "bytes": 1559
+    },
+    {
+      "name": "实验-RAG控制面-R13-最终确认.md",
+      "class": "process",
+      "bytes": 1672
+    },
+    {
+      "name": "实验-RAG控制面-R14-封存签名.md",
+      "class": "process",
+      "bytes": 1468
+    },
+    {
+      "name": "实验-RAG控制面-R15-签名导出.md",
+      "class": "process",
+      "bytes": 1228
+    },
+    {
+      "name": "实验-RAG控制面-R16-CSV.md",
+      "class": "process",
+      "bytes": 1122
+    },
+    {
+      "name": "实验-RAG控制面-R17-独立验证.md",
+      "class": "process",
+      "bytes": 1317
+    },
+    {
+      "name": "实验-RAG控制面-R18-公钥目录.md",
+      "class": "process",
+      "bytes": 1224
+    },
+    {
+      "name": "实验-RAG控制面-R2.md",
+      "class": "process",
+      "bytes": 1536
+    },
+    {
+      "name": "实验-RAG控制面-R3.md",
+      "class": "process",
+      "bytes": 2369
+    },
+    {
+      "name": "实验-RAG控制面-R4.md",
+      "class": "process",
+      "bytes": 1782
+    },
+    {
+      "name": "实验-RAG控制面-R5.md",
+      "class": "process",
+      "bytes": 1431
+    },
+    {
+      "name": "实验-RAG控制面-R6-live.md",
+      "class": "process",
+      "bytes": 1778
+    },
+    {
+      "name": "实验-RAG控制面-R6.1.md",
+      "class": "process",
+      "bytes": 1344
+    },
+    {
+      "name": "实验-RAG控制面-R6.2-UI.md",
+      "class": "process",
+      "bytes": 1417
+    },
+    {
+      "name": "实验-RAG控制面-R6.3.md",
+      "class": "process",
+      "bytes": 1689
+    },
+    {
+      "name": "实验-RAG控制面-R6.4-docs.md",
+      "class": "process",
+      "bytes": 1712
+    },
+    {
+      "name": "实验-RAG控制面-R6.5-fanout.md",
+      "class": "process",
+      "bytes": 2006
+    },
+    {
+      "name": "实验-RAG控制面-R6.md",
+      "class": "process",
+      "bytes": 1368
+    },
+    {
+      "name": "实验-RAG控制面-R7-裁决.md",
+      "class": "process",
+      "bytes": 1869
+    },
+    {
+      "name": "实验-RAG控制面-R8-去重冲突导出.md",
+      "class": "process",
+      "bytes": 1498
+    },
+    {
+      "name": "实验-RAG控制面-R9-审计与RO-Crate.md",
+      "class": "process",
+      "bytes": 1386
+    },
+    {
+      "name": "实验-RAG控制面-服务持久化.md",
+      "class": "process",
+      "bytes": 1724
+    },
+    {
+      "name": "实验-Replication-Plan.md",
+      "class": "process",
+      "bytes": 1391
+    },
+    {
+      "name": "实验-Results-Fallback.md",
+      "class": "process",
+      "bytes": 1555
+    },
+    {
+      "name": "实验-Rmd-Mixed.md",
+      "class": "process",
+      "bytes": 1334
+    },
+    {
+      "name": "实验-Scipal-Paper-MCP.md",
+      "class": "process",
+      "bytes": 1525
+    },
+    {
+      "name": "实验-Section-Type-覆盖.md",
+      "class": "process",
+      "bytes": 1373
+    },
+    {
+      "name": "实验-Section-Types.md",
+      "class": "process",
+      "bytes": 1965
+    },
+    {
+      "name": "实验-Sentence-Evidence.md",
+      "class": "process",
+      "bytes": 2225
+    },
+    {
+      "name": "实验-Sentence-Tree.md",
+      "class": "process",
+      "bytes": 1739
+    },
+    {
+      "name": "实验-代码RAG-A-UI.md",
+      "class": "process",
+      "bytes": 4630
+    },
+    {
+      "name": "实验-代码RAG-E0.md",
+      "class": "process",
+      "bytes": 2468
+    },
+    {
+      "name": "实验-代码RAG-E2.md",
+      "class": "process",
+      "bytes": 2158
+    },
+    {
+      "name": "实验-代码RAG-E3.md",
+      "class": "process",
+      "bytes": 2233
+    },
+    {
+      "name": "实验-代码RAG-E4.md",
+      "class": "process",
+      "bytes": 3620
+    },
+    {
+      "name": "实验-代码RAG-E5.md",
+      "class": "process",
+      "bytes": 7177
+    },
+    {
+      "name": "实验-代码RAG-P2.5.md",
+      "class": "process",
+      "bytes": 2190
+    },
+    {
+      "name": "实验-代码RAG-P2.md",
+      "class": "process",
+      "bytes": 1870
+    },
+    {
+      "name": "实验-代码RAG-P3.md",
+      "class": "process",
+      "bytes": 2275
+    },
+    {
+      "name": "实验-代码RAG-P4.md",
+      "class": "process",
+      "bytes": 1638
+    },
+    {
+      "name": "实验-代码RAG-P5.md",
+      "class": "process",
+      "bytes": 1996
+    },
+    {
+      "name": "实验-代码RAG-P6.md",
+      "class": "process",
+      "bytes": 2717
+    },
+    {
+      "name": "实验-全库Caption审计.md",
+      "class": "process",
+      "bytes": 1255
+    },
+    {
+      "name": "实验-后续1-5.md",
+      "class": "process",
+      "bytes": 2068
+    },
+    {
+      "name": "实验-后续6-worker-pdf.md",
+      "class": "process",
+      "bytes": 2019
+    },
+    {
+      "name": "实验-第二篇论文-端到端.md",
+      "class": "process",
+      "bytes": 2628
+    },
+    {
+      "name": "实验-系统层可行性审计.md",
+      "class": "process",
+      "bytes": 4476
+    },
+    {
+      "name": "实验-证据质量修复.md",
+      "class": "process",
+      "bytes": 2156
+    },
+    {
+      "name": "审计-A-B-收口.md",
+      "class": "audit",
+      "bytes": 2649
+    },
+    {
+      "name": "审计-D-双轨收口.md",
+      "class": "audit",
+      "bytes": 2414
+    },
+    {
+      "name": "审计-ID与向量契约结果.md",
+      "class": "audit",
+      "bytes": 5238
+    },
+    {
+      "name": "审计-ID与向量契约设计.md",
+      "class": "audit",
+      "bytes": 6378
+    },
+    {
+      "name": "审计-OpenAlex-100篇人工校验.md",
+      "class": "audit",
+      "bytes": 5242
+    },
+    {
+      "name": "审计-OpenAlex-低置信度28条.md",
+      "class": "audit",
+      "bytes": 6710
+    },
+    {
+      "name": "审计-OpenAlex覆盖率.md",
+      "class": "audit",
+      "bytes": 4368
+    },
+    {
+      "name": "审计-全量OpenAlex与领域标签.md",
+      "class": "audit",
+      "bytes": 4635
+    },
+    {
+      "name": "审计-功能实现盘点.md",
+      "class": "audit",
+      "bytes": 6868
+    },
+    {
+      "name": "审计-领域覆盖.md",
+      "class": "audit",
+      "bytes": 4639
+    },
+    {
+      "name": "工作总结-2026-11-02.md",
+      "class": "unknown",
+      "bytes": 5236
+    },
+    {
+      "name": "工作计划-DSH适配与插件化.md",
+      "class": "unknown",
+      "bytes": 6845
+    },
+    {
+      "name": "工作计划-PostgreSQL迁移.md",
+      "class": "unknown",
+      "bytes": 15743
+    },
+    {
+      "name": "工作计划-去学科化与领域包分发.md",
+      "class": "unknown",
+      "bytes": 9967
+    },
+    {
+      "name": "工作计划-多用户与数据隔离.md",
+      "class": "unknown",
+      "bytes": 11443
+    },
+    {
+      "name": "工作计划-插件端口与对比评测.md",
+      "class": "unknown",
+      "bytes": 21275
+    },
+    {
+      "name": "工作计划-自适应与文献情报.md",
+      "class": "unknown",
+      "bytes": 9768
+    },
+    {
+      "name": "工作计划-论证工作台改造.md",
+      "class": "unknown",
+      "bytes": 35915
+    },
+    {
+      "name": "工作计划-项目跟踪与实验记录.md",
+      "class": "unknown",
+      "bytes": 9551
+    },
+    {
+      "name": "工程治理门禁规范.md",
+      "class": "unknown",
+      "bytes": 4825
+    },
+    {
+      "name": "开发-主线计划.md",
+      "class": "unknown",
+      "bytes": 5155
+    },
+    {
+      "name": "开发-模块手册.md",
+      "class": "unknown",
+      "bytes": 5686
+    },
+    {
+      "name": "开发流程规范.md",
+      "class": "current",
+      "bytes": 4289
+    },
+    {
+      "name": "异步入库-下载与向量化.md",
+      "class": "unknown",
+      "bytes": 6415
+    },
+    {
+      "name": "引用意图.md",
+      "class": "unknown",
+      "bytes": 1255
+    },
+    {
+      "name": "性能-profile-evidence.md",
+      "class": "unknown",
+      "bytes": 2692
+    },
+    {
+      "name": "报告-PaperQA2-适配烟测.md",
+      "class": "unknown",
+      "bytes": 6448
+    },
+    {
+      "name": "报告-PhaseC-SciFact.md",
+      "class": "unknown",
+      "bytes": 12533
+    },
+    {
+      "name": "接口明细.md",
+      "class": "unknown",
+      "bytes": 17887
+    },
+    {
+      "name": "摘要层-RAPTOR精简版.md",
+      "class": "unknown",
+      "bytes": 4385
+    },
+    {
+      "name": "数据-句子ID不一致.md",
+      "class": "unknown",
+      "bytes": 1732
+    },
+    {
+      "name": "数据层与评测工作计划.md",
+      "class": "unknown",
+      "bytes": 6893
+    },
+    {
+      "name": "数据层隔离审计.md",
+      "class": "unknown",
+      "bytes": 3724
+    },
+    {
+      "name": "数据层雏形评估.md",
+      "class": "unknown",
+      "bytes": 8649
+    },
+    {
+      "name": "数据扩容-1万篇抽样与容量.md",
+      "class": "unknown",
+      "bytes": 7217
+    },
+    {
+      "name": "数据树形结构迁移审计.md",
+      "class": "unknown",
+      "bytes": 5681
+    },
+    {
+      "name": "数据质量与入库追踪设计.md",
+      "class": "unknown",
+      "bytes": 9580
+    },
+    {
+      "name": "数据重建-P2-XML重建.md",
+      "class": "process",
+      "bytes": 3717
+    },
+    {
+      "name": "数据重建-P3-PDF重建.md",
+      "class": "process",
+      "bytes": 2524
+    },
+    {
+      "name": "数据重建-P4-RankCD-小范围.md",
+      "class": "process",
+      "bytes": 1990
+    },
+    {
+      "name": "数据重建-P4-Reranker-Profile.md",
+      "class": "process",
+      "bytes": 1447
+    },
+    {
+      "name": "数据重建-P4-Reranker-Service-Profile.md",
+      "class": "process",
+      "bytes": 1299
+    },
+    {
+      "name": "数据重建-P4-RRF-Loop-Profile.md",
+      "class": "process",
+      "bytes": 1567
+    },
+    {
+      "name": "数据重建-P4-RRF实验.md",
+      "class": "process",
+      "bytes": 1790
+    },
+    {
+      "name": "数据重建-P4-Sentence-FTS-Latency.md",
+      "class": "process",
+      "bytes": 1486
+    },
+    {
+      "name": "数据重建-P4-Warm-Reranker.md",
+      "class": "process",
+      "bytes": 1322
+    },
+    {
+      "name": "数据重建-P4-两阶段召回.md",
+      "class": "process",
+      "bytes": 2043
+    },
+    {
+      "name": "数据重建-P4-句子级FTS.md",
+      "class": "process",
+      "bytes": 2378
+    },
+    {
+      "name": "数据重建-P4-句子级FTS评估.md",
+      "class": "process",
+      "bytes": 1946
+    },
+    {
+      "name": "数据重建-schema-v2-按源类型建模.md",
+      "class": "process",
+      "bytes": 11948
+    },
+    {
+      "name": "文献源-JATS与外部源.md",
+      "class": "unknown",
+      "bytes": 8341
+    },
+    {
+      "name": "架构-Base镜像策略.md",
+      "class": "unknown",
+      "bytes": 1545
+    },
+    {
+      "name": "架构-Build脚本盘点.md",
+      "class": "unknown",
+      "bytes": 2552
+    },
+    {
+      "name": "架构-Legacy-Build脚本处置.md",
+      "class": "unknown",
+      "bytes": 1642
+    },
+    {
+      "name": "架构-Outbox-Papers阻塞.md",
+      "class": "unknown",
+      "bytes": 2493
+    },
+    {
+      "name": "架构-Outbox收口状态.md",
+      "class": "unknown",
+      "bytes": 2242
+    },
+    {
+      "name": "架构-PG单栈架构.md",
+      "class": "unknown",
+      "bytes": 2502
+    },
+    {
+      "name": "架构-PG纯净化路线.md",
+      "class": "unknown",
+      "bytes": 7662
+    },
+    {
+      "name": "架构-Phase0-完成记录.md",
+      "class": "unknown",
+      "bytes": 2378
+    },
+    {
+      "name": "架构-Phase1-Canary.md",
+      "class": "unknown",
+      "bytes": 2042
+    },
+    {
+      "name": "架构-Phase1-Experiments写路径.md",
+      "class": "unknown",
+      "bytes": 1769
+    },
+    {
+      "name": "架构-Phase1-Projects写路径.md",
+      "class": "unknown",
+      "bytes": 1950
+    },
+    {
+      "name": "架构-Phase2-ClaimsReviews写路径.md",
+      "class": "unknown",
+      "bytes": 2302
+    },
+    {
+      "name": "架构-Phase2-FiguresTables说明.md",
+      "class": "unknown",
+      "bytes": 1712
+    },
+    {
+      "name": "架构-Phase2-OnlinePreprint写路径.md",
+      "class": "unknown",
+      "bytes": 1341
+    },
+    {
+      "name": "架构-Phase2-PapersIngest写路径.md",
+      "class": "unknown",
+      "bytes": 2040
+    },
+    {
+      "name": "架构-Phase2-WatchCanary.md",
+      "class": "unknown",
+      "bytes": 1586
+    },
+    {
+      "name": "架构-Phase2-WatchData写路径.md",
+      "class": "unknown",
+      "bytes": 1383
+    },
+    {
+      "name": "架构-Phase2-WatchJournals写路径.md",
+      "class": "unknown",
+      "bytes": 1059
+    },
+    {
+      "name": "架构-Phase2-WatchProfile写路径.md",
+      "class": "unknown",
+      "bytes": 1270
+    },
+    {
+      "name": "架构-SQLite退役条件.md",
+      "class": "unknown",
+      "bytes": 4688
+    },
+    {
+      "name": "架构-租户状态与Phase2Roadmap.md",
+      "class": "unknown",
+      "bytes": 3844
+    },
+    {
+      "name": "架构变更-P0-数据层契约.md",
+      "class": "process",
+      "bytes": 3203
+    },
+    {
+      "name": "架构变更-P1-主库回填.md",
+      "class": "process",
+      "bytes": 3670
+    },
+    {
+      "name": "架构变更-P2-兼容视图与双写.md",
+      "class": "process",
+      "bytes": 3256
+    },
+    {
+      "name": "架构变更-P3b-bench-library.md",
+      "class": "process",
+      "bytes": 3364
+    },
+    {
+      "name": "架构变更-P4-最终切换.md",
+      "class": "process",
+      "bytes": 3002
+    },
+    {
+      "name": "架构变更-P4-租户隔离.md",
+      "class": "process",
+      "bytes": 3072
+    },
+    {
+      "name": "架构变更-P4b-连接拆分.md",
+      "class": "process",
+      "bytes": 2839
+    },
+    {
+      "name": "架构变更-P4b2a-写路径归属.md",
+      "class": "process",
+      "bytes": 2705
+    },
+    {
+      "name": "架构变更-P4b2b1-租户表试点.md",
+      "class": "process",
+      "bytes": 2712
+    },
+    {
+      "name": "架构变更-P4b2b2-项目实验Claim租户表.md",
+      "class": "process",
+      "bytes": 3212
+    },
+    {
+      "name": "架构变更-P4b2b3-tasks-watch租户表.md",
+      "class": "process",
+      "bytes": 2872
+    },
+    {
+      "name": "架构变更-P4c-撤销public写.md",
+      "class": "process",
+      "bytes": 2841
+    },
+    {
+      "name": "架构变更-P4c2-剩余业务写迁移.md",
+      "class": "process",
+      "bytes": 2937
+    },
+    {
+      "name": "架构变更-P6-联邦检索API.md",
+      "class": "process",
+      "bytes": 2243
+    },
+    {
+      "name": "架构变更-P7-客户端入库追踪.md",
+      "class": "process",
+      "bytes": 2498
+    },
+    {
+      "name": "架构变更-数据层物理隔离.md",
+      "class": "process",
+      "bytes": 2489
+    },
+    {
+      "name": "架构变更-鉴权库物理隔离.md",
+      "class": "process",
+      "bytes": 6291
+    },
+    {
+      "name": "架构耦合检测规则.md",
+      "class": "unknown",
+      "bytes": 2078
+    },
+    {
+      "name": "架构说明.md",
+      "class": "unknown",
+      "bytes": 5031
+    },
+    {
+      "name": "检索-Evidence-Preserving-审计.md",
+      "class": "unknown",
+      "bytes": 1750
+    },
+    {
+      "name": "检索-HybridSearch-Rerank-20query.md",
+      "class": "unknown",
+      "bytes": 2926
+    },
+    {
+      "name": "检索-HybridSearch偏置审计.md",
+      "class": "unknown",
+      "bytes": 2293
+    },
+    {
+      "name": "检索-HybridSearch近重复审计.md",
+      "class": "unknown",
+      "bytes": 1586
+    },
+    {
+      "name": "检索-Sentence-Level-评估.md",
+      "class": "unknown",
+      "bytes": 2528
+    },
+    {
+      "name": "检索-SoftCap-MMR审计.md",
+      "class": "unknown",
+      "bytes": 1551
+    },
+    {
+      "name": "检索-修复HybridSearch丢失paper_id.md",
+      "class": "unknown",
+      "bytes": 2410
+    },
+    {
+      "name": "检索-向量补全后评估-2026-11-03.md",
+      "class": "unknown",
+      "bytes": 2241
+    },
+    {
+      "name": "检索-文档级偏置审计.md",
+      "class": "unknown",
+      "bytes": 4944
+    },
+    {
+      "name": "检索-文档级偏置方案调研.md",
+      "class": "unknown",
+      "bytes": 4919
+    },
+    {
+      "name": "检索-段句双权重实验设计.md",
+      "class": "unknown",
+      "bytes": 4273
+    },
+    {
+      "name": "检索-近重复抑制.md",
+      "class": "unknown",
+      "bytes": 2570
+    },
+    {
+      "name": "检索优化-社区方案调研.md",
+      "class": "unknown",
+      "bytes": 4916
+    },
+    {
+      "name": "检索实验报告-2026-11-07.md",
+      "class": "unknown",
+      "bytes": 4431
+    },
+    {
+      "name": "检索评估-HybridSearch-20query.md",
+      "class": "unknown",
+      "bytes": 1530
+    },
+    {
+      "name": "状态与阈值-2026-11-03.md",
+      "class": "unknown",
+      "bytes": 6852
+    },
+    {
+      "name": "硬件资源与PG调优.md",
+      "class": "unknown",
+      "bytes": 1270
+    },
+    {
+      "name": "系统综述工作流.md",
+      "class": "unknown",
+      "bytes": 8690
+    },
+    {
+      "name": "补充-生信代码RAG-DSH原生检索.md",
+      "class": "unknown",
+      "bytes": 7956
+    },
+    {
+      "name": "计划-代码RAG评测栈-v1.md",
+      "class": "unknown",
+      "bytes": 9584
+    },
+    {
+      "name": "计划-代码增强RAG-v1.md",
+      "class": "unknown",
+      "bytes": 8009
+    },
+    {
+      "name": "计划-代码增强RAG-平台模块-v1.md",
+      "class": "unknown",
+      "bytes": 9261
+    },
+    {
+      "name": "计划-生信代码RAG.md",
+      "class": "unknown",
+      "bytes": 15514
+    },
+    {
+      "name": "讨论-04-CodeRAG是否按语言建库.md",
+      "class": "unknown",
+      "bytes": 3353
+    },
+    {
+      "name": "讨论-05-文献监控与自动入库.md",
+      "class": "unknown",
+      "bytes": 5668
+    },
+    {
+      "name": "讨论-06-租户工作区隔离与星形联邦.md",
+      "class": "unknown",
+      "bytes": 4927
+    },
+    {
+      "name": "讨论-租户独立建库与插件化导入管线.md",
+      "class": "unknown",
+      "bytes": 10347
+    },
+    {
+      "name": "讨论-领域覆盖与领域感知路由.md",
+      "class": "unknown",
+      "bytes": 8945
+    },
+    {
+      "name": "许可证说明.md",
+      "class": "unknown",
+      "bytes": 3478
+    },
+    {
+      "name": "设计-Paper-to-Code与主动科研工作流-v1.md",
+      "class": "unknown",
+      "bytes": 24246
+    },
+    {
+      "name": "设计-PostgreSQL写路径生产化.md",
+      "class": "unknown",
+      "bytes": 23055
+    },
+    {
+      "name": "设计-RAG控制面-v1.md",
+      "class": "unknown",
+      "bytes": 8370
+    },
+    {
+      "name": "设计-scipal-paper-单篇论文分析插件-v1.md",
+      "class": "unknown",
+      "bytes": 11804
+    },
+    {
+      "name": "设计-SciPal-RAG控制面与科研追溯-v1.md",
+      "class": "unknown",
+      "bytes": 13050
+    },
+    {
+      "name": "设计-检索SLO与冗余控制.md",
+      "class": "unknown",
+      "bytes": 8530
+    },
+    {
+      "name": "证据与评测契约.md",
+      "class": "unknown",
+      "bytes": 2011
+    },
+    {
+      "name": "证据落地校验.md",
+      "class": "unknown",
+      "bytes": 2811
+    },
+    {
+      "name": "评测-auto题归因.md",
+      "class": "unknown",
+      "bytes": 3886
+    },
+    {
+      "name": "评测-LitQA2适配器.md",
+      "class": "unknown",
+      "bytes": 3048
+    },
+    {
+      "name": "评测-SciFact适配器.md",
+      "class": "unknown",
+      "bytes": 6243
+    },
+    {
+      "name": "评测-引用与拒答分析.md",
+      "class": "unknown",
+      "bytes": 2836
+    },
+    {
+      "name": "评测说明.md",
+      "class": "unknown",
+      "bytes": 2216
+    },
+    {
+      "name": "调研-领域标签与覆盖评估.md",
+      "class": "unknown",
+      "bytes": 9381
+    },
+    {
+      "name": "跨平台路径体检报告.md",
+      "class": "unknown",
+      "bytes": 10416
+    },
+    {
+      "name": "软去重-DOI重复组.md",
+      "class": "unknown",
+      "bytes": 1445
+    },
+    {
+      "name": "运维-SQLite长跑故障.md",
+      "class": "unknown",
+      "bytes": 3815
+    },
+    {
+      "name": "部署-2026-11-03-Preflight.md",
+      "class": "unknown",
+      "bytes": 2566
+    },
+    {
+      "name": "重建库-COPY导入.md",
+      "class": "unknown",
+      "bytes": 2253
+    },
+    {
+      "name": "零技术债-Phase2-只减不增.md",
+      "class": "process",
+      "bytes": 1326
+    },
+    {
+      "name": "零技术债-Phase3-删除pg_sync.md",
+      "class": "process",
+      "bytes": 1095
+    },
+    {
+      "name": "零技术债-Phase3b-abstract_search.md",
+      "class": "process",
+      "bytes": 1006
+    },
+    {
+      "name": "零技术债-Phase3c-批量四模块.md",
+      "class": "process",
+      "bytes": 1157
+    },
+    {
+      "name": "零技术债-Phase3d-batch2.md",
+      "class": "process",
+      "bytes": 1251
+    },
+    {
+      "name": "零技术债-Phase3e-batch3.md",
+      "class": "process",
+      "bytes": 1202
+    },
+    {
+      "name": "零技术债-Phase3f-退役health-cron.md",
+      "class": "process",
+      "bytes": 1471
+    },
+    {
+      "name": "零技术债-Phase3g-退役etl.md",
+      "class": "process",
+      "bytes": 940
+    },
+    {
+      "name": "零技术债-Phase3h-notifications.md",
+      "class": "process",
+      "bytes": 1116
+    },
+    {
+      "name": "零技术债-Phase3i-task_manager.md",
+      "class": "process",
+      "bytes": 1033
+    },
+    {
+      "name": "零技术债-Phase3j-qa_citations.md",
+      "class": "process",
+      "bytes": 831
+    },
+    {
+      "name": "零技术债-Phase3k-summary_vector.md",
+      "class": "process",
+      "bytes": 918
+    },
+    {
+      "name": "零技术债-Phase3l-summary_search.md",
+      "class": "process",
+      "bytes": 832
+    },
+    {
+      "name": "零技术债-Phase3m-review_repository.md",
+      "class": "process",
+      "bytes": 1297
+    },
+    {
+      "name": "零技术债-Phase3n-reference_library.md",
+      "class": "process",
+      "bytes": 898
+    },
+    {
+      "name": "零技术债-Phase3o-notes_service.md",
+      "class": "process",
+      "bytes": 845
+    },
+    {
+      "name": "零技术债-Phase3p-claims_service.md",
+      "class": "process",
+      "bytes": 1345
+    },
+    {
+      "name": "零技术债-Phase3q-api_server.md",
+      "class": "process",
+      "bytes": 704
+    },
+    {
+      "name": "零技术债-Phase3r-abstracts_route.md",
+      "class": "process",
+      "bytes": 740
+    },
+    {
+      "name": "零技术债-Phase3s-evidence_route.md",
+      "class": "process",
+      "bytes": 882
+    },
+    {
+      "name": "零技术债-Phase3t-papers_route.md",
+      "class": "process",
+      "bytes": 1022
+    },
+    {
+      "name": "零技术债-Phase3u-filename_lookup.md",
+      "class": "process",
+      "bytes": 967
+    },
+    {
+      "name": "零技术债-Phase3v-paper_store.md",
+      "class": "process",
+      "bytes": 1175
+    },
+    {
+      "name": "零技术债-Phase3w-paper_store2.md",
+      "class": "process",
+      "bytes": 977
+    },
+    {
+      "name": "零技术债-Phase3x-papers_actions.md",
+      "class": "process",
+      "bytes": 923
+    },
+    {
+      "name": "零技术债-Phase3y-system_route.md",
+      "class": "process",
+      "bytes": 827
+    },
+    {
+      "name": "零技术债-Phase3z-read_router.md",
+      "class": "process",
+      "bytes": 984
+    },
+    {
+      "name": "零技术债-Phase4a-protocol_render.md",
+      "class": "process",
+      "bytes": 1048
+    },
+    {
+      "name": "零技术债-Phase4b-tenancy_permissions.md",
+      "class": "process",
+      "bytes": 558
+    },
+    {
+      "name": "零技术债-Phase4c-tenancy_scoping.md",
+      "class": "process",
+      "bytes": 820
+    },
+    {
+      "name": "零技术债-Phase4d-audit.md",
+      "class": "process",
+      "bytes": 704
+    },
+    {
+      "name": "零技术债-Phase4e-watch_family.md",
+      "class": "process",
+      "bytes": 1118
+    },
+    {
+      "name": "零技术债-Phase4f-watch_delete.md",
+      "class": "process",
+      "bytes": 679
+    },
+    {
+      "name": "零技术债-Phase4g-protocols_family.md",
+      "class": "process",
+      "bytes": 1119
+    },
+    {
+      "name": "零技术债-Phase4h-systematic_route.md",
+      "class": "process",
+      "bytes": 924
+    },
+    {
+      "name": "零技术债-Phase4j-pico.md",
+      "class": "process",
+      "bytes": 656
+    },
+    {
+      "name": "零技术债-Phase4k-systematic_import.md",
+      "class": "process",
+      "bytes": 740
+    },
+    {
+      "name": "零技术债-Phase4l-systematic_pure.md",
+      "class": "process",
+      "bytes": 900
+    },
+    {
+      "name": "零技术债-Phase5a-fts_double_rerank.md",
+      "class": "process",
+      "bytes": 1009
+    },
+    {
+      "name": "零技术债-Phase5b-sentence_hybrid_compare.md",
+      "class": "process",
+      "bytes": 1527
+    },
+    {
+      "name": "零技术债-Phase5c-task_manager.md",
+      "class": "process",
+      "bytes": 590
+    },
+    {
+      "name": "零技术债-Phase5d-outline_communities.md",
+      "class": "process",
+      "bytes": 643
+    },
+    {
+      "name": "零技术债-Phase5e-title_recall.md",
+      "class": "process",
+      "bytes": 592
+    },
+    {
+      "name": "零技术债-Phase5f-review_generator.md",
+      "class": "process",
+      "bytes": 797
+    },
+    {
+      "name": "零技术债-Phase5g-pdf_annotator.md",
+      "class": "process",
+      "bytes": 411
+    },
+    {
+      "name": "零技术债-Phase5h-quality_guard.md",
+      "class": "process",
+      "bytes": 546
+    },
+    {
+      "name": "零技术债-Phase5i-dead_search_service.md",
+      "class": "process",
+      "bytes": 714
+    },
+    {
+      "name": "零技术债-Phase5j-context_expander.md",
+      "class": "process",
+      "bytes": 571
+    },
+    {
+      "name": "零技术债-Phase5k-graph_traverser.md",
+      "class": "process",
+      "bytes": 519
+    },
+    {
+      "name": "零技术债-Phase5l-tree_context.md",
+      "class": "process",
+      "bytes": 504
+    },
+    {
+      "name": "零技术债-Phase5m-tree_router.md",
+      "class": "process",
+      "bytes": 484
+    },
+    {
+      "name": "零技术债-Phase5n-sentence_seeds.md",
+      "class": "process",
+      "bytes": 484
+    },
+    {
+      "name": "零技术债-Phase5o-retrieval_nodes.md",
+      "class": "process",
+      "bytes": 452
+    },
+    {
+      "name": "零技术债-Phase5p-paper_pg_writes.md",
+      "class": "process",
+      "bytes": 555
+    },
+    {
+      "name": "零技术债-Phase5q-workflow_stages.md",
+      "class": "process",
+      "bytes": 499
+    },
+    {
+      "name": "零技术债-Phase5r-hybrid_retriever.md",
+      "class": "process",
+      "bytes": 527
+    },
+    {
+      "name": "零技术债-Phase5s-unified_retriever.md",
+      "class": "process",
+      "bytes": 818
+    },
+    {
+      "name": "零技术债-Phase6a-projects.md",
+      "class": "process",
+      "bytes": 812
+    },
+    {
+      "name": "零技术债-Phase6b-tenancy.md",
+      "class": "process",
+      "bytes": 1429
+    },
+    {
+      "name": "零技术债-Phase6c-experiments.md",
+      "class": "process",
+      "bytes": 736
+    },
+    {
+      "name": "零技术债-Phase6d-ingest_tasks.md",
+      "class": "process",
+      "bytes": 671
+    },
+    {
+      "name": "零技术债-Phase6e-ingest-write.md",
+      "class": "process",
+      "bytes": 885
+    },
+    {
+      "name": "零技术债-Phase6f-online_downloader.md",
+      "class": "process",
+      "bytes": 654
+    },
+    {
+      "name": "零技术债-剩余49分类.md",
+      "class": "process",
+      "bytes": 2607
+    },
+    {
+      "name": "零技术债-运行时硬禁结果.md",
+      "class": "process",
+      "bytes": 1167
+    },
+    {
+      "name": "项目简介.md",
+      "class": "unknown",
+      "bytes": 3174
+    },
+    {
+      "name": "项目里程碑数据表.md",
+      "class": "unknown",
+      "bytes": 81838
+    }
+  ]
+}
