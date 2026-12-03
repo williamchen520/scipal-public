@@ -39,6 +39,10 @@ class CrossSchemaWriteTest(unittest.TestCase):
         findings = scan_tree(root)
         self.assertEqual(findings[0].kind, "route_write")
 
+    def test_domain_owned_public_table_is_not_cross_domain(self):
+        root = _tree({"services/review/x.py": 'SQL = "INSERT INTO public.evidence_rows (id) VALUES (%s)"\n'})
+        self.assertEqual(scan_tree(root), [])
+
     def test_non_write_sql_is_ignored(self):
         root = _tree({"routes/read.py": 'SQL = "SELECT * FROM claims.claim_cards"\n'})
         self.assertEqual(scan_tree(root), [])
