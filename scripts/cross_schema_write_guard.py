@@ -51,6 +51,11 @@ TABLE_SCHEMA = {
     "evidence_rows": "public",
     "rag_evidence": "public",
 }
+DOMAIN_TABLES = {
+    "review": {"evidence_rows"},
+    "rag_control": {"rag_evidence"},
+    "observability": {"trace_events"},
+}
 WRITE_RE = re.compile(
     r"\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO)\s+([A-Za-z_][\w.]*)",
     re.IGNORECASE,
@@ -109,6 +114,8 @@ def scan_file(path: Path, root: Path) -> list[Finding]:
             schema, name = _target_schema(table)
             target = schema or TABLE_SCHEMA.get(name, "")
             if target not in CORE_SCHEMAS:
+                continue
+            if name in DOMAIN_TABLES.get(domain, set()):
                 continue
             if domain == "route":
                 kind = "route_write"

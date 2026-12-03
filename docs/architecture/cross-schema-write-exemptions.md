@@ -1,6 +1,6 @@
 ﻿# R4 cross-schema write baseline
 
-`cross-schema-write-baseline.json` freezes the current 32 findings.
+`cross-schema-write-baseline.json` freezes the current 15 findings.
 `--fail` now blocks only **new** path/table/kind counts.
 
 ## Buckets
@@ -14,14 +14,24 @@
 ## Current accepted findings
 
 ```text
-32 total
-  9 unqualified_same_domain
- 22 cross_domain_write
-  1 route_write
+15 total
+  13 unqualified_same_domain
+  2 cross_domain_write
+  0 route_write
 ```
 
 The ticket R4 reported 16 cross-domain writes at file level. The scanner
 counts SQL occurrences, so the same file/table can appear multiple times.
+
+Domain-owned public tables are now mapped explicitly:
+
+```text
+review        -> evidence_rows
+rag_control   -> rag_evidence
+observability -> trace_events
+```
+
+A different domain writing those tables is still reported.
 
 ## Exemptions / next work
 
