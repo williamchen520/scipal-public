@@ -460,7 +460,7 @@
     {
       "version": "094_audit_workspace",
       "file": "deploy/sql/094_audit_workspace.sql",
-      "sha256": "962a49fff109b070f01bcfadb46b22b1ba34a3e2118f2e62a1837683c05004b7"
+      "sha256": "40968014978c74f206e7a5e342ddcdbe2b4fb985f42a53db5b929fd7a63809e5"
     },
     {
       "version": "scipal_auth_schema",
