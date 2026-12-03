@@ -1,10 +1,9 @@
 {
-  "total": 282,
+  "total": 226,
   "counts": {
     "unknown": 182,
-    "process": 87,
-    "current": 3,
-    "audit": 10
+    "process": 41,
+    "current": 3
   },
   "files": [
     {
@@ -15,7 +14,7 @@
     {
       "name": "archive-manifest.md",
       "class": "unknown",
-      "bytes": 3649
+      "bytes": 3648
     },
     {
       "name": "benchmark-PostgreSQL策略.md",
@@ -328,236 +327,6 @@
       "bytes": 11428
     },
     {
-      "name": "PostgreSQL迁移-FTS-porter-20query.md",
-      "class": "process",
-      "bytes": 4445
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-rerank-100-v2-分层.md",
-      "class": "process",
-      "bytes": 2078
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-rerank-100-v2.md",
-      "class": "process",
-      "bytes": 4508
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-rerank-100-分层.md",
-      "class": "process",
-      "bytes": 2506
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-rerank-100.md",
-      "class": "process",
-      "bytes": 3658
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-rerank-term2.md",
-      "class": "process",
-      "bytes": 1146
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-rerank-term3.md",
-      "class": "process",
-      "bytes": 1146
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-rerank.md",
-      "class": "process",
-      "bytes": 937
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-shadow-v2.md",
-      "class": "process",
-      "bytes": 1667
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-shadow-v4.md",
-      "class": "process",
-      "bytes": 1664
-    },
-    {
-      "name": "PostgreSQL迁移-FTS-shadow.md",
-      "class": "process",
-      "bytes": 1334
-    },
-    {
-      "name": "PostgreSQL迁移-FTS单栈盘点.md",
-      "class": "process",
-      "bytes": 9127
-    },
-    {
-      "name": "PostgreSQL迁移-FTS对齐实验.md",
-      "class": "process",
-      "bytes": 4527
-    },
-    {
-      "name": "PostgreSQL迁移-G0-paradedb.md",
-      "class": "process",
-      "bytes": 1781
-    },
-    {
-      "name": "PostgreSQL迁移-G1-FTS适配.md",
-      "class": "process",
-      "bytes": 3087
-    },
-    {
-      "name": "PostgreSQL迁移-G1-总结.md",
-      "class": "process",
-      "bytes": 3830
-    },
-    {
-      "name": "PostgreSQL迁移-G2-pgvector.md",
-      "class": "process",
-      "bytes": 2325
-    },
-    {
-      "name": "PostgreSQL迁移-G2-分析表.md",
-      "class": "process",
-      "bytes": 3406
-    },
-    {
-      "name": "PostgreSQL迁移-G2-生产掉分排查.md",
-      "class": "process",
-      "bytes": 5209
-    },
-    {
-      "name": "PostgreSQL迁移-G2-补充计划.md",
-      "class": "process",
-      "bytes": 3246
-    },
-    {
-      "name": "PostgreSQL迁移-G2-补充计划2.md",
-      "class": "process",
-      "bytes": 5525
-    },
-    {
-      "name": "PostgreSQL迁移-G2-补充计划3.md",
-      "class": "process",
-      "bytes": 3956
-    },
-    {
-      "name": "PostgreSQL迁移-G2-调查表2.md",
-      "class": "process",
-      "bytes": 7300
-    },
-    {
-      "name": "PostgreSQL迁移-G2-问答-Anchor与树.md",
-      "class": "process",
-      "bytes": 4857
-    },
-    {
-      "name": "PostgreSQL迁移-G2.5-pgvector验收.md",
-      "class": "process",
-      "bytes": 1573
-    },
-    {
-      "name": "PostgreSQL迁移-G3.1-写入盘点.md",
-      "class": "process",
-      "bytes": 6922
-    },
-    {
-      "name": "PostgreSQL迁移-G3.10-SQLite归档.md",
-      "class": "process",
-      "bytes": 2394
-    },
-    {
-      "name": "PostgreSQL迁移-G3.10e-剩余写入盘点.md",
-      "class": "process",
-      "bytes": 3088
-    },
-    {
-      "name": "PostgreSQL迁移-G3.10e2-protocols盘点.md",
-      "class": "process",
-      "bytes": 3083
-    },
-    {
-      "name": "PostgreSQL迁移-G3.10e4-review系统盘点.md",
-      "class": "process",
-      "bytes": 3360
-    },
-    {
-      "name": "PostgreSQL迁移-G3.10f-SQLite残余.md",
-      "class": "process",
-      "bytes": 3262
-    },
-    {
-      "name": "PostgreSQL迁移-G3.10f4-watch-PG计划.md",
-      "class": "process",
-      "bytes": 8824
-    },
-    {
-      "name": "PostgreSQL迁移-G3.10g-部署验证.md",
-      "class": "process",
-      "bytes": 814
-    },
-    {
-      "name": "PostgreSQL迁移-G3.2-字段对齐.md",
-      "class": "process",
-      "bytes": 1773
-    },
-    {
-      "name": "PostgreSQL迁移-G3.5-claims盘点.md",
-      "class": "process",
-      "bytes": 3174
-    },
-    {
-      "name": "PostgreSQL迁移-G3.6-experiments盘点.md",
-      "class": "process",
-      "bytes": 3048
-    },
-    {
-      "name": "PostgreSQL迁移-G3.8a-阻塞.md",
-      "class": "process",
-      "bytes": 2039
-    },
-    {
-      "name": "PostgreSQL迁移-G4-HNSW诊断.md",
-      "class": "process",
-      "bytes": 2954
-    },
-    {
-      "name": "PostgreSQL迁移-G4-向量决策.md",
-      "class": "process",
-      "bytes": 3076
-    },
-    {
-      "name": "PostgreSQL迁移-P3-shadow.md",
-      "class": "process",
-      "bytes": 740
-    },
-    {
-      "name": "PostgreSQL迁移-P4-outbox-audit.md",
-      "class": "process",
-      "bytes": 2245
-    },
-    {
-      "name": "PostgreSQL迁移-P4-双写.md",
-      "class": "process",
-      "bytes": 4988
-    },
-    {
-      "name": "PostgreSQL迁移-P5-读路径Canary.md",
-      "class": "process",
-      "bytes": 3438
-    },
-    {
-      "name": "PostgreSQL迁移-SQLite只读评估.md",
-      "class": "process",
-      "bytes": 5841
-    },
-    {
-      "name": "PostgreSQL迁移-基线.md",
-      "class": "process",
-      "bytes": 2004
-    },
-    {
-      "name": "PostgreSQL迁移-最终验收.md",
-      "class": "process",
-      "bytes": 9332
-    },
-    {
       "name": "QA答案级评测.md",
       "class": "unknown",
       "bytes": 5098
@@ -711,56 +480,6 @@
       "name": "备选计划表.md",
       "class": "unknown",
       "bytes": 2604
-    },
-    {
-      "name": "审计-A-B-收口.md",
-      "class": "audit",
-      "bytes": 2649
-    },
-    {
-      "name": "审计-D-双轨收口.md",
-      "class": "audit",
-      "bytes": 2414
-    },
-    {
-      "name": "审计-ID与向量契约结果.md",
-      "class": "audit",
-      "bytes": 5238
-    },
-    {
-      "name": "审计-ID与向量契约设计.md",
-      "class": "audit",
-      "bytes": 6378
-    },
-    {
-      "name": "审计-OpenAlex-100篇人工校验.md",
-      "class": "audit",
-      "bytes": 5242
-    },
-    {
-      "name": "审计-OpenAlex-低置信度28条.md",
-      "class": "audit",
-      "bytes": 6710
-    },
-    {
-      "name": "审计-OpenAlex覆盖率.md",
-      "class": "audit",
-      "bytes": 4368
-    },
-    {
-      "name": "审计-全量OpenAlex与领域标签.md",
-      "class": "audit",
-      "bytes": 4635
-    },
-    {
-      "name": "审计-功能实现盘点.md",
-      "class": "audit",
-      "bytes": 6868
-    },
-    {
-      "name": "审计-领域覆盖.md",
-      "class": "audit",
-      "bytes": 4639
     },
     {
       "name": "工作总结-2026-11-02.md",
