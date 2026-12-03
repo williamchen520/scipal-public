@@ -7,18 +7,19 @@ This is classification only; no files were moved.
 ## Counts
 
 ```text
-total: 435
+total: 347
 current: 3
-process: 241
+process: 152
 audit: 10
-unknown: 181
+unknown: 182
 ```
 
 ## Unknown (manual review required)
 
-count: 181
+count: 182
 
 - `1万篇扩容结果.md`
+- `archive-manifest.md`
 - `benchmark-PostgreSQL策略.md`
 - `Changelog.md`
 - `chroma-重建-20261026.md`
@@ -117,4 +118,3 @@ count: 181
 - `报告-PaperQA2-适配烟测.md`
 - `报告-PhaseC-SciFact.md`
 - `接口明细.md`
-- `摘要层-RAPTOR精简版.md`
