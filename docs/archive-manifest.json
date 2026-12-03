@@ -1,8 +1,8 @@
 {
-  "total": 226,
+  "total": 179,
   "counts": {
-    "unknown": 182,
-    "process": 41,
+    "unknown": 165,
+    "process": 11,
     "current": 3
   },
   "files": [
@@ -14,7 +14,7 @@
     {
       "name": "archive-manifest.md",
       "class": "unknown",
-      "bytes": 3648
+      "bytes": 3647
     },
     {
       "name": "benchmark-PostgreSQL策略.md",
@@ -487,46 +487,6 @@
       "bytes": 5236
     },
     {
-      "name": "工作计划-DSH适配与插件化.md",
-      "class": "unknown",
-      "bytes": 6845
-    },
-    {
-      "name": "工作计划-PostgreSQL迁移.md",
-      "class": "unknown",
-      "bytes": 15743
-    },
-    {
-      "name": "工作计划-去学科化与领域包分发.md",
-      "class": "unknown",
-      "bytes": 9967
-    },
-    {
-      "name": "工作计划-多用户与数据隔离.md",
-      "class": "unknown",
-      "bytes": 11443
-    },
-    {
-      "name": "工作计划-插件端口与对比评测.md",
-      "class": "unknown",
-      "bytes": 21275
-    },
-    {
-      "name": "工作计划-自适应与文献情报.md",
-      "class": "unknown",
-      "bytes": 9768
-    },
-    {
-      "name": "工作计划-论证工作台改造.md",
-      "class": "unknown",
-      "bytes": 35915
-    },
-    {
-      "name": "工作计划-项目跟踪与实验记录.md",
-      "class": "unknown",
-      "bytes": 9551
-    },
-    {
       "name": "工程治理门禁规范.md",
       "class": "unknown",
       "bytes": 4825
@@ -615,71 +575,6 @@
       "name": "数据质量与入库追踪设计.md",
       "class": "unknown",
       "bytes": 9580
-    },
-    {
-      "name": "数据重建-P2-XML重建.md",
-      "class": "process",
-      "bytes": 3717
-    },
-    {
-      "name": "数据重建-P3-PDF重建.md",
-      "class": "process",
-      "bytes": 2524
-    },
-    {
-      "name": "数据重建-P4-RankCD-小范围.md",
-      "class": "process",
-      "bytes": 1990
-    },
-    {
-      "name": "数据重建-P4-Reranker-Profile.md",
-      "class": "process",
-      "bytes": 1447
-    },
-    {
-      "name": "数据重建-P4-Reranker-Service-Profile.md",
-      "class": "process",
-      "bytes": 1299
-    },
-    {
-      "name": "数据重建-P4-RRF-Loop-Profile.md",
-      "class": "process",
-      "bytes": 1567
-    },
-    {
-      "name": "数据重建-P4-RRF实验.md",
-      "class": "process",
-      "bytes": 1790
-    },
-    {
-      "name": "数据重建-P4-Sentence-FTS-Latency.md",
-      "class": "process",
-      "bytes": 1486
-    },
-    {
-      "name": "数据重建-P4-Warm-Reranker.md",
-      "class": "process",
-      "bytes": 1322
-    },
-    {
-      "name": "数据重建-P4-两阶段召回.md",
-      "class": "process",
-      "bytes": 2043
-    },
-    {
-      "name": "数据重建-P4-句子级FTS.md",
-      "class": "process",
-      "bytes": 2378
-    },
-    {
-      "name": "数据重建-P4-句子级FTS评估.md",
-      "class": "process",
-      "bytes": 1946
-    },
-    {
-      "name": "数据重建-schema-v2-按源类型建模.md",
-      "class": "process",
-      "bytes": 11948
     },
     {
       "name": "文献源-JATS与外部源.md",
@@ -790,91 +685,6 @@
       "name": "架构-租户状态与Phase2Roadmap.md",
       "class": "unknown",
       "bytes": 3844
-    },
-    {
-      "name": "架构变更-P0-数据层契约.md",
-      "class": "process",
-      "bytes": 3203
-    },
-    {
-      "name": "架构变更-P1-主库回填.md",
-      "class": "process",
-      "bytes": 3670
-    },
-    {
-      "name": "架构变更-P2-兼容视图与双写.md",
-      "class": "process",
-      "bytes": 3256
-    },
-    {
-      "name": "架构变更-P3b-bench-library.md",
-      "class": "process",
-      "bytes": 3364
-    },
-    {
-      "name": "架构变更-P4-最终切换.md",
-      "class": "process",
-      "bytes": 3002
-    },
-    {
-      "name": "架构变更-P4-租户隔离.md",
-      "class": "process",
-      "bytes": 3072
-    },
-    {
-      "name": "架构变更-P4b-连接拆分.md",
-      "class": "process",
-      "bytes": 2839
-    },
-    {
-      "name": "架构变更-P4b2a-写路径归属.md",
-      "class": "process",
-      "bytes": 2705
-    },
-    {
-      "name": "架构变更-P4b2b1-租户表试点.md",
-      "class": "process",
-      "bytes": 2712
-    },
-    {
-      "name": "架构变更-P4b2b2-项目实验Claim租户表.md",
-      "class": "process",
-      "bytes": 3212
-    },
-    {
-      "name": "架构变更-P4b2b3-tasks-watch租户表.md",
-      "class": "process",
-      "bytes": 2872
-    },
-    {
-      "name": "架构变更-P4c-撤销public写.md",
-      "class": "process",
-      "bytes": 2841
-    },
-    {
-      "name": "架构变更-P4c2-剩余业务写迁移.md",
-      "class": "process",
-      "bytes": 2937
-    },
-    {
-      "name": "架构变更-P6-联邦检索API.md",
-      "class": "process",
-      "bytes": 2243
-    },
-    {
-      "name": "架构变更-P7-客户端入库追踪.md",
-      "class": "process",
-      "bytes": 2498
-    },
-    {
-      "name": "架构变更-数据层物理隔离.md",
-      "class": "process",
-      "bytes": 2489
-    },
-    {
-      "name": "架构变更-鉴权库物理隔离.md",
-      "class": "process",
-      "bytes": 6291
     },
     {
       "name": "架构耦合检测规则.md",
@@ -1002,31 +812,6 @@
       "bytes": 15514
     },
     {
-      "name": "讨论-04-CodeRAG是否按语言建库.md",
-      "class": "unknown",
-      "bytes": 3353
-    },
-    {
-      "name": "讨论-05-文献监控与自动入库.md",
-      "class": "unknown",
-      "bytes": 5668
-    },
-    {
-      "name": "讨论-06-租户工作区隔离与星形联邦.md",
-      "class": "unknown",
-      "bytes": 4927
-    },
-    {
-      "name": "讨论-租户独立建库与插件化导入管线.md",
-      "class": "unknown",
-      "bytes": 10347
-    },
-    {
-      "name": "讨论-领域覆盖与领域感知路由.md",
-      "class": "unknown",
-      "bytes": 8945
-    },
-    {
       "name": "许可证说明.md",
       "class": "unknown",
       "bytes": 3478
@@ -1070,26 +855,6 @@
       "name": "证据落地校验.md",
       "class": "unknown",
       "bytes": 2811
-    },
-    {
-      "name": "评测-auto题归因.md",
-      "class": "unknown",
-      "bytes": 3886
-    },
-    {
-      "name": "评测-LitQA2适配器.md",
-      "class": "unknown",
-      "bytes": 3048
-    },
-    {
-      "name": "评测-SciFact适配器.md",
-      "class": "unknown",
-      "bytes": 6243
-    },
-    {
-      "name": "评测-引用与拒答分析.md",
-      "class": "unknown",
-      "bytes": 2836
     },
     {
       "name": "评测说明.md",
