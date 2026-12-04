@@ -468,6 +468,11 @@
       "sha256": "c7d58db66323bce3c2bf792a7bda3451a2b44c880efff9ee229f9c3f83013770"
     },
     {
+      "version": "096_protocol_workspace",
+      "file": "deploy/sql/096_protocol_workspace.sql",
+      "sha256": "b0447c57d94c79326d350bb4838298b7ab7d7d5e3d70be1b490878918c876a8f"
+    },
+    {
       "version": "scipal_auth_schema",
       "file": "deploy/sql/scipal_auth_schema.sql",
       "sha256": "15b26f2966570087eeb796fd4c330d19340617bcae861758bcaea363faadad9b"

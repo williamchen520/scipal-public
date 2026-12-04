@@ -28,14 +28,14 @@ class PGProtocolService:
     def import_protocol(self, protocol_id: str) -> Dict[str, Any]:
         return pg_import.import_protocol(protocol_id, self.client)
 
-    def list(self, limit: int = 50, offset: int = 0, query: str = "") -> List[Dict[str, Any]]:
-        return pg_read.list_protocols(limit, offset, query)
+    def list(self, limit: int = 50, offset: int = 0, query: str = "", workspace_id: str | None = None) -> List[Dict[str, Any]]:
+        return pg_read.list_protocols(limit, offset, query, workspace_id)
 
-    def count(self, query: str = "") -> int:
-        return pg_read.count_protocols(query)
+    def count(self, query: str = "", workspace_id: str | None = None) -> int:
+        return pg_read.count_protocols(query, workspace_id)
 
-    def get(self, protocol_id: str) -> Optional[Dict[str, Any]]:
-        return pg_read.get_protocol(protocol_id)
+    def get(self, protocol_id: str, workspace_id: str | None = None) -> Optional[Dict[str, Any]]:
+        return pg_read.get_protocol(protocol_id, workspace_id)
 
     def add_run(self, protocol_id: str, **kwargs: Any) -> Dict[str, Any]:
         return pg_runs.add_run(protocol_id, **kwargs)

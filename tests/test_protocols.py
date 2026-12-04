@@ -159,13 +159,13 @@ class FakeService:
     def import_protocol(self, protocol_id):
         raise RuntimeError("no token")
 
-    def list(self, limit=50, offset=0, query=""):
+    def list(self, limit=50, offset=0, query="", workspace_id=None):
         return self.service.list(limit, offset, query)
 
-    def count(self, query=""):
+    def count(self, query="", workspace_id=None):
         return self.service.count(query)
 
-    def get(self, protocol_id):
+    def get(self, protocol_id, workspace_id=None):
         return self.service.get(protocol_id)
 
     def add_run(self, protocol_id, **kwargs):

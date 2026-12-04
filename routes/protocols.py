@@ -15,6 +15,9 @@ def build_protocols_blueprint(
 ) -> Blueprint:
     bp = Blueprint("protocols", __name__, url_prefix="/api")
 
+    def workspace_id() -> str:
+        return request.headers.get("X-SCIPAL-Workspace-Id", "").strip() or "ws_default"
+
     @bp.post("/protocols/import")
     def import_protocol():
         body = request.get_json(silent=True) or {}
@@ -47,15 +50,15 @@ def build_protocols_blueprint(
             offset = 0
         query = str(request.args.get("q") or "").strip()
         service = get_service()
-        rows = service.list(limit, offset, query)
-        total = service.count(query)
+        rows = service.list(limit, offset, query, workspace_id=workspace_id())
+        total = service.count(query, workspace_id=workspace_id())
         return jsonify(
             {"ok": True, "count": len(rows), "total": total, "offset": offset, "protocols": rows}
         )
 
     @bp.get("/protocols/<protocol_id>")
     def get_protocol(protocol_id: str):
-        record = get_service().get(protocol_id)
+        record = get_service().get(protocol_id, workspace_id=workspace_id())
         if record is None:
             return jsonify({"ok": False, "error": "protocol not found"}), 404
         return jsonify({"ok": True, "protocol": record})
