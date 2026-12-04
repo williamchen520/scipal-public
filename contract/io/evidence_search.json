@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "evidence.search",
+  "producer": "routes.evidence",
+  "endpoint": {"method": "POST", "rule": "/api/evidence/search"},
+  "required_response": ["query", "evidence", "sufficient", "summaries"],
+  "consumers": ["mcp_server.search_server"],
+  "notes": "Minimum I/O contract; dynamic fields are allowed, these keys are not."
+}
