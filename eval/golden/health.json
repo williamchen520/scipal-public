@@ -1,0 +1,12 @@
+{
+  "name": "health",
+  "recorded_from": "http://127.0.0.1:5000/api/health",
+  "recorded_at": "2026-12-04",
+  "request": {"method": "GET", "path": "/api/health"},
+  "status": 200,
+  "response": {
+    "service": "sci-pal",
+    "status": "ok",
+    "version": "V33.96"
+  }
+}
