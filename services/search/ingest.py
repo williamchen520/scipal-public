@@ -87,6 +87,8 @@ class IngestService:
         pmc_ids: Iterable[str],
         *,
         batch_size: int | None = None,
+        requested_by: str = "system",
+        workspace_id: str = "ws_default",
     ) -> str:
         try:
             ids = [validate_pmcid(value) for value in pmc_ids if str(value).strip()]
@@ -97,7 +99,7 @@ class IngestService:
 
         task_id = f"ing_{uuid.uuid4().hex[:12]}"
         size = _clamp_batch(batch_size or self.default_batch_size)
-        self.tasks.create(task_id, total=len(ids), batch_size=size, pmc_ids=json.dumps(ids))
+        self.tasks.create(task_id, total=len(ids), batch_size=size, pmc_ids=json.dumps(ids), requested_by=requested_by, workspace_id=workspace_id)
 
         self.log(f"ingest queued: {task_id} ({len(ids)} papers, batch={size})")
         if self.queue_dir is not None:
@@ -581,11 +583,11 @@ class IngestService:
         return len(rows)
 
     # ---------------------------------------------------------------- status
-    def status(self, task_id: str) -> dict[str, Any] | None:
-        return self.tasks.get(task_id)
+    def status(self, task_id: str, workspace_id: str | None = None) -> dict[str, Any] | None:
+        return self.tasks.get(task_id, workspace_id=workspace_id)
 
-    def cancel(self, task_id: str) -> bool:
-        return self.tasks.cancel(task_id)
+    def cancel(self, task_id: str, workspace_id: str | None = None) -> bool:
+        return self.tasks.cancel(task_id, workspace_id=workspace_id)
 
     # --------------------------------------------------------------- helpers
     def _connect(self):
