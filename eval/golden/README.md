@@ -20,7 +20,7 @@ Rules:
 Run:
 
 ```text
-python scripts/replay_golden.py --snapshot eval/golden/evidence_search.json --base-url http://127.0.0.1:5000
+python scripts/replay_golden.py --snapshot eval/golden/evidence_search.json --base-url http://127.0.0.1:5000 --cookie "session=<cookie>"
 ```
 
 This PR provides the harness only. Golden flows are added after they are
