@@ -21,23 +21,29 @@ class PGTaskStore:
 
         return pg_connection()
 
-    def create(self, task_id: str, *, total: int, batch_size: int, pmc_ids: str) -> None:
+    def create(self, task_id: str, *, total: int, batch_size: int, pmc_ids: str, requested_by: str = "system", workspace_id: str = "ws_default") -> None:
         pg = self._pg()
         try:
             pg.execute(
                 "INSERT INTO ingest_tasks "
-                "(task_id,status,total,batch_size,pmc_ids,created_at,updated_at) "
-                "VALUES (%s,'queued',%s,%s,%s,%s,%s)",
-                (task_id, total, batch_size, pmc_ids, _now(), _now()),
+                "(task_id,status,total,batch_size,pmc_ids,created_at,updated_at,"
+                "requested_by,workspace_id) "
+                "VALUES (%s,'queued',%s,%s,%s,%s,%s,%s,%s)",
+                (task_id, total, batch_size, pmc_ids, _now(), _now(), requested_by, workspace_id),
             )
             pg.commit()
         finally:
             pg.close()
 
-    def get(self, task_id: str) -> Optional[Dict[str, Any]]:
+    def get(self, task_id: str, workspace_id: str | None = None) -> Optional[Dict[str, Any]]:
         pg = self._pg()
         try:
-            row = pg.execute("SELECT * FROM ingest_tasks WHERE task_id=%s", (task_id,)).fetchone()
+            sql = "SELECT * FROM ingest_tasks WHERE task_id=%s"
+            params: list[Any] = [task_id]
+            if workspace_id:
+                sql += " AND workspace_id=%s"
+                params.append(workspace_id)
+            row = pg.execute(sql, tuple(params)).fetchone()
             return dict(row) if row else None
         finally:
             pg.close()
@@ -55,13 +61,15 @@ class PGTaskStore:
         finally:
             pg.close()
 
-    def cancel(self, task_id: str) -> bool:
+    def cancel(self, task_id: str, workspace_id: str | None = None) -> bool:
         pg = self._pg()
         try:
-            cur = pg.execute(
-                "UPDATE ingest_tasks SET cancel_requested=1, updated_at=%s WHERE task_id=%s",
-                (_now(), task_id),
-            )
+            sql = "UPDATE ingest_tasks SET cancel_requested=1, updated_at=%s WHERE task_id=%s"
+            params: list[Any] = [_now(), task_id]
+            if workspace_id:
+                sql += " AND workspace_id=%s"
+                params.append(workspace_id)
+            cur = pg.execute(sql, tuple(params))
             pg.commit()
             return cur.rowcount > 0
         finally:

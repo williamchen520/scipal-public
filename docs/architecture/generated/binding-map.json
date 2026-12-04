@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "f906c35eda1d216e14a9dda479e0032a52cb15466f3b3e73d7ab6d69ccfad623"
+    "source_sha256": "db2865587ca2c133c928a8c0566016162a0d67bb2d2146e67c43f43ef9240543"
   },
   "bindings": [
     {
@@ -1660,7 +1660,7 @@
       "confidence": "heuristic",
       "file": "services\\search\\ingest.py",
       "kind": "dynamic_getattr",
-      "line": 522,
+      "line": 524,
       "name": "_model",
       "source_module": "services.search.ingest",
       "target_module": "",
@@ -1670,7 +1670,7 @@
       "confidence": "heuristic",
       "file": "services\\search\\ingest.py",
       "kind": "dynamic_getattr",
-      "line": 557,
+      "line": 559,
       "name": "_model",
       "source_module": "services.search.ingest",
       "target_module": "",
@@ -2670,8 +2670,28 @@
       "confidence": "exact",
       "file": "routes\\ingest.py",
       "kind": "env",
-      "line": 25,
+      "line": 38,
       "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "routes.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\ingest.py",
+      "kind": "env",
+      "line": 27,
+      "name": "SCIPAL_INTERNAL_USER_ID",
+      "source_module": "routes.ingest",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "routes\\ingest.py",
+      "kind": "env",
+      "line": 32,
+      "name": "SCIPAL_INTERNAL_WORKSPACE_ID",
       "source_module": "routes.ingest",
       "target_module": "",
       "target_symbol": ""
@@ -4680,7 +4700,7 @@
       "confidence": "exact",
       "file": "services\\search\\ingest.py",
       "kind": "env",
-      "line": 524,
+      "line": 526,
       "name": "SCIPAL_INGEST_DEVICE",
       "source_module": "services.search.ingest",
       "target_module": "",
@@ -4690,7 +4710,7 @@
       "confidence": "exact",
       "file": "services\\search\\ingest.py",
       "kind": "env",
-      "line": 561,
+      "line": 563,
       "name": "SCIPAL_INGEST_DEVICE",
       "source_module": "services.search.ingest",
       "target_module": "",
@@ -4700,7 +4720,7 @@
       "confidence": "exact",
       "file": "services\\search\\ingest.py",
       "kind": "env",
-      "line": 515,
+      "line": 517,
       "name": "SCIPAL_VECTOR_BACKEND",
       "source_module": "services.search.ingest",
       "target_module": "",
@@ -5973,12 +5993,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 596,
+    "bindings": 598,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 54,
       "dynamic_import": 4,
-      "env": 396,
+      "env": 398,
       "registry": 24
     },
     "unresolved_dynamic": 10,
