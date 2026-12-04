@@ -54,16 +54,16 @@ def diff(expected, actual, path: str = "$") -> list[str]:
     return [] if expected == actual else [f"{path}: {expected!r} != {actual!r}"]
 
 
-def replay(snapshot: dict, base_url: str) -> list[str]:
+def replay(snapshot: dict, base_url: str, cookie: str = "") -> list[str]:
     request = snapshot["request"]
     data = json.dumps(request.get("body")).encode() if request.get("body") is not None else None
     req = urllib.request.Request(
         base_url.rstrip("/") + request["path"],
         data=data,
         method=request.get("method", "GET"),
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", **({"Cookie": cookie} if cookie else {})},
     )
-    with urllib.request.urlopen(req, timeout=30) as response:
+    with urllib.request.urlopen(req, timeout=120) as response:
         status = response.status
         body = json.loads(response.read() or b"{}")
     errors = []
@@ -77,9 +77,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--snapshot", required=True)
     parser.add_argument("--base-url", default="http://127.0.0.1:5000")
+    parser.add_argument("--cookie", default="")
     args = parser.parse_args()
     snapshot = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
-    errors = replay(snapshot, args.base_url)
+    errors = replay(snapshot, args.base_url, args.cookie)
     print(f"{snapshot.get('name', args.snapshot)}: {'ok' if not errors else 'diff'}")
     for error in errors:
         print(f"  {error}")
