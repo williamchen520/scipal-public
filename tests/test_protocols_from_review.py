@@ -58,13 +58,13 @@ class ReviewToProtocolRouteTests(unittest.TestCase):
             def import_payload(inner, payload, url=""):
                 return self.service.import_payload(payload, url=url)
 
-            def get(inner, protocol_id):
+            def get(inner, protocol_id, workspace_id=None):
                 return self.service.get(protocol_id)
 
-            def list(inner, limit=50, offset=0, query=""):
+            def list(inner, limit=50, offset=0, query="", workspace_id=None):
                 return self.service.list(limit, offset, query)
 
-            def count(inner, query=""):
+            def count(inner, query="", workspace_id=None):
                 return self.service.count(query)
 
         app = Flask(__name__)

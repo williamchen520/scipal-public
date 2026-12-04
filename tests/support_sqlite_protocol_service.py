@@ -1,3 +1,4 @@
+# sql_guard: allow-file
 """protocols.io import storage (P1).
 
 Only imported protocols are cached locally; we do not mirror the remote library.
@@ -272,14 +273,20 @@ class ProtocolService:
             url=f"https://www.protocols.io/view/{normalized}",
         )
 
-    def list(self, limit: int = 50, offset: int = 0, query: str = "") -> list[dict[str, Any]]:
+    def list(self, limit: int = 50, offset: int = 0, query: str = "", workspace_id: str | None = None) -> list[dict[str, Any]]:
         self.ensure_schema()
         where = ""
         params: list[Any] = []
         text = str(query or "").strip()
+        clauses = []
         if text:
-            where = "WHERE p.title LIKE ? OR p.doi LIKE ?"
+            clauses.append("(p.title LIKE ? OR p.doi LIKE ?)")
             params.extend([f"%{text}%", f"%{text}%"])
+        if workspace_id:
+            clauses.append("p.workspace_id = ?")
+            params.append(workspace_id)
+        if clauses:
+            where = "WHERE " + " AND ".join(clauses)
         params.extend([max(1, limit), max(0, offset)])
         with self._session() as conn:
             rows = conn.execute(
@@ -293,7 +300,7 @@ class ProtocolService:
             ).fetchall()
         return [dict(row) for row in rows]
 
-    def count(self, query: str = "") -> int:
+    def count(self, query: str = "", workspace_id: str | None = None) -> int:
         self.ensure_schema()
         text = str(query or "").strip()
         with self._session() as conn:
@@ -306,7 +313,7 @@ class ProtocolService:
                 )
             return int(conn.execute("SELECT COUNT(*) FROM protocol_imports").fetchone()[0])
 
-    def get(self, protocol_id: str) -> dict[str, Any] | None:
+    def get(self, protocol_id: str, workspace_id: str | None = None) -> dict[str, Any] | None:
         self.ensure_schema()
         with self._session() as conn:
             row = conn.execute(
