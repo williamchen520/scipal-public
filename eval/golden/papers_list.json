@@ -1,0 +1,13 @@
+{
+  "name": "papers.list",
+  "recorded_from": "http://127.0.0.1:5000/api/papers",
+  "recorded_at": "2026-12-04",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers"
+  },
+  "status": 200,
+  "response": {
+    "count": 13283
+  }
+}
