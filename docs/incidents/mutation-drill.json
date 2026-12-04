@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "cadence": "quarterly",
+  "isolation": "throwaway branch, never merged",
+  "scenarios": [
+    {
+      "id": "D1-contract-field-type",
+      "mutation": "change an evidence response field type",
+      "target": "evidence.search",
+      "expected_layers": ["contract", "test"],
+      "abort_if": "any mainline branch is modified"
+    },
+    {
+      "id": "D2-state-order",
+      "mutation": "swap two claim state transitions",
+      "target": "claims",
+      "expected_layers": ["invariant", "test"],
+      "abort_if": "database write is not isolated"
+    },
+    {
+      "id": "D3-audit-actor",
+      "mutation": "drop actor from a state transition event",
+      "target": "audit",
+      "expected_layers": ["invariant", "test"],
+      "abort_if": "shared audit table is used"
+    },
+    {
+      "id": "D4-bypass-route",
+      "mutation": "register a route outside ARCHITECTURE.json",
+      "target": "routes",
+      "expected_layers": ["rule", "test"],
+      "abort_if": "route is reachable from production config"
+    }
+  ]
+}
