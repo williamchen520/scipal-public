@@ -4,6 +4,17 @@
 > 本文件优先于 README、AGENTS.md、docs/ 下的任何其他说明。
 > 详细解释见 [docs/协作规范.md](docs/协作规范.md)。
 
+## 单一事实源与生成视图（S-03）
+
+- 规则正文：本文件（人工维护）。
+- 机器可执行规则：`contract/spec.json`、`contract/hitl.spec.json`。
+- 规则清单视图：`docs/sdd/CHECKLIST.generated.md`，由 `scripts/emit_checklist.py` 生成，只读。
+- 规则退役台账：`docs/architecture/rule-ledger.json`。
+- 架构宪法：`ARCHITECTURE.json`（人工只读）。
+- 代码地图：`codemap.md`、`docs/architecture/generated/*`（证据，不是事实源）。
+
+生成视图与事实源冲突时，以事实源为准；禁止手改生成视图。
+
 ## SDD-Pipeline-Falsify 自检（元治理层，最高优先级）
 
 > 归属：元治理层，高于业务功能验收。项目超过 10w 行，治理管线本身也有腐化风险。
@@ -330,9 +341,9 @@ PR 描述顶部高亮“重大重构，需要专门评审”
 ### 开发态（现在必须做）
 
 ```text
-1. python scripts/validate_arch.py
+1. 机器门禁与生成物检查（以 CI/脚本为准）
 2. 受影响模块的单元测试
-3. 全量 unittest（当前 824 项，约 1 分钟）
+3. 全量 unittest（python scripts/run_tests.py）
 4. 改动路径的 smoke test
 5. Worklog + Pending Review PR
 ```
