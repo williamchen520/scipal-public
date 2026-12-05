@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "287829be5e6dccb18512e2697b58658593dd5c7e292be6a0a276ff2dc967a4ea"
+    "source_sha256": "20822370a3a259fd1bbe1efd7ac56a6076abbf79e56474beed1e6d66cb7738dd"
   },
   "cycles": [
     [
@@ -2812,6 +2812,10 @@
     },
     {
       "from": "services.review.evidence_extractor",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.review.evidence_extractor",
       "to": "services.review.llm_client"
     },
     {
@@ -2845,6 +2849,10 @@
     {
       "from": "services.review.kappa",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.llm_client",
+      "to": "services.observability.logging_setup"
     },
     {
       "from": "services.review.notifications",
@@ -3092,6 +3100,10 @@
     },
     {
       "from": "services.review.review_render",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.review.review_render",
       "to": "services.review.citation_formatter"
     },
     {
@@ -3160,6 +3172,10 @@
     },
     {
       "from": "services.scheduler.worker",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.scheduler.worker",
       "to": "services.scheduler.hitl"
     },
     {
@@ -3201,6 +3217,10 @@
     {
       "from": "services.search.domain_router",
       "to": "services.search.domain_taxonomy"
+    },
+    {
+      "from": "services.search.europe_pmc",
+      "to": "services.observability.logging_setup"
     },
     {
       "from": "services.search.federated_retriever",
@@ -3876,6 +3896,10 @@
     },
     {
       "from": "services.workflow.worker",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.workflow.worker",
       "to": "services.search.ingest"
     },
     {
@@ -4523,7 +4547,7 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 964,
+    "internal_imports": 970,
     "modules": 580,
     "parse_errors": 6
   }

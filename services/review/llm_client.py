@@ -26,6 +26,10 @@ V25.4 - 统一 LLM 接入层（支持本地 Ollama 和云端 OpenAI 兼容 API�
 
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 import json
 import os
 import sys
@@ -207,9 +211,8 @@ class LLMClient:
             except requests.Timeout as exc:
                 elapsed = time.time() - started
                 last_error = exc
-                print(
+                logger.info(
                     f"  ⚠️ LLM 超时：{elapsed:.0f}s（第 {attempt}/{self.max_retries} 次）",
-                    file=sys.stderr,
                 )
                 if attempt < self.max_retries:
                     time.sleep(self.retry_delay * attempt)
@@ -383,40 +386,40 @@ def create_llm_client(
 # ──────────────────────────────────────────────
 
 if __name__ == "__main__":
-    print("🧠 LLM Client Test (V25.4 - 双 Provider)")
-    print("=" * 60)
+    logger.info("🧠 LLM Client Test (V25.4 - 双 Provider)")
+    logger.info("=" * 60)
 
     provider = os.environ.get("SCIPAL_LLM_PROVIDER", "ollama")
-    print(f"Provider: {provider}")
+    logger.info(f"Provider: {provider}")
 
     client = create_llm_client()
-    print(f"Model: {client.model}")
-    print(f"可用: {client.is_available()}")
+    logger.info(f"Model: {client.model}")
+    logger.info(f"可用: {client.is_available()}")
 
     if client.is_available():
-        print("\n--- 文本生成测试 ---")
+        logger.info("\n--- 文本生成测试 ---")
         try:
             result = client.chat(
                 "你是一个简洁的科研助手。",
                 "用一句话说明 STAT1 在干扰素信号通路中的作用。",
             )
-            print(f"结果: {result}")
+            logger.info(f"结果: {result}")
         except LLMError as e:
-            print(f"❌ {e}")
+            logger.info(f"❌ {e}")
 
-        print("\n--- JSON 输出测试 ---")
+        logger.info("\n--- JSON 输出测试 ---")
         try:
             data = client.chat_json(
                 "你是一个JSON输出器，只返回JSON，不要任何解释。",
                 '返回一个包含 "name": "STAT1", "function": "干扰素信号转导" 的JSON对象。',
             )
-            print(f"解析结果: {data}")
+            logger.info(f"解析结果: {data}")
         except LLMError as e:
-            print(f"❌ {e}")
+            logger.info(f"❌ {e}")
     else:
         if provider == "openai":
-            print("⚠️  云端 API 未配置 API key")
-            print("    设置: export SCIPAL_LLM_API_KEY=sk-你的key")
+            logger.warning("⚠️  云端 API 未配置 API key")
+            logger.info("    设置: export SCIPAL_LLM_API_KEY=sk-你的key")
         else:
-            print("⚠️  Ollama 未启动，跳过实际调用测试。")
-            print("    启动方式: ollama serve && ollama pull qwen2.5:14b")
+            logger.warning("⚠️  Ollama 未启动，跳过实际调用测试。")
+            logger.info("    启动方式: ollama serve && ollama pull qwen2.5:14b")

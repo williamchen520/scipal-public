@@ -13,6 +13,10 @@ V25.0 - 证据抽取 Agent（EvidenceExtractor）。
 
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 import re
 from typing import Optional
 
@@ -131,14 +135,14 @@ class EvidenceExtractor:
                 # V31.13: 把 dict 转成 EvidenceCard 对象
                 for key, cards_raw in cache_raw.items():
                     self._cache[key] = [EvidenceCard(**card) for card in cards_raw]
-                print(f"📦 从硬盘加载了 {len(self._cache)} 条缓存")
+                logger.info(f"📦 从硬盘加载了 {len(self._cache)} 条缓存")
             except Exception as e:
-                print(f"⚠️ 加载缓存失败（缓存文件可能坏了，已忽略）：{e}")
+                logger.warning(f"⚠️ 加载缓存失败（缓存文件可能坏了，已忽略）：{e}")
                 self._cache = {}
                 # V31.14: 删掉坏的缓存文件
                 try:
                     os.remove(self._cache_file)
-                    print(f"🗑️ 已删掉坏的缓存文件")
+                    logger.info(f"🗑️ 已删掉坏的缓存文件")
                 except:
                     pass
 
@@ -155,7 +159,7 @@ class EvidenceExtractor:
             with open(self._cache_file, "w", encoding="utf-8") as f:
                 json.dump(cache_serializable, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️ 保存缓存失败：{e}")
+            logger.warning(f"⚠️ 保存缓存失败：{e}")
 
     def _get_cache_key(self, para: dict) -> str:
         """V30.6: 生成缓存 key。"""
@@ -239,8 +243,8 @@ class EvidenceExtractor:
         all_cards.sort(key=lambda c: c.compute_quality_score(), reverse=True)
 
         if duplicate_count > 0:
-            print(f"🔍 去重：跳过 {duplicate_count} 个重复段落（基于 paper_id+para_id）")
-        print(f"✅ 简化证据抽取：{len(all_cards)} 个证据卡片（已去重，按质量排序）")
+            logger.info(f"🔍 去重：跳过 {duplicate_count} 个重复段落（基于 paper_id+para_id）")
+        logger.info(f"✅ 简化证据抽取：{len(all_cards)} 个证据卡片（已去重，按质量排序）")
         return all_cards
 
     def _extract_batch(
@@ -334,7 +338,7 @@ If a paragraph has no evidence, return an empty array for that key.
 
         # V30.7: 补缺失的段落，不重发整批，只单独补
         if missing_paragraphs:
-            print(f"⚠️  批量结果缺失 {len(missing_paragraphs)} 个段落，单独补一下")
+            logger.warning(f"⚠️  批量结果缺失 {len(missing_paragraphs)} 个段落，单独补一下")
             for para in missing_paragraphs:
                 try:
                     cards = self._extract_one_paragraph(para, topic, seq_counter, language=language)
@@ -344,7 +348,7 @@ If a paragraph has no evidence, return an empty array for that key.
                     cache_key = self._get_cache_key(para)
                     self._cache[cache_key] = cards
                 except LLMError as e:
-                    print(f"⚠️  段落 {para.get('para_id', '?')} 单独补也失败: {e}")
+                    logger.warning(f"⚠️  段落 {para.get('para_id', '?')} 单独补也失败: {e}")
 
         # V31.7: 把缓存保存到硬盘，重启不丢失
         self._save_cache_to_disk()
@@ -378,7 +382,7 @@ If a paragraph has no evidence, return an empty array for that key.
                     break
 
         if not isinstance(raw_results, list):
-            print(f"⚠️  段落 {para_id} 抽取结果不是数组，类型={type(raw_results).__name__}, 内容前200字={str(raw_results)[:200]}")
+            logger.warning(f"⚠️  段落 {para_id} 抽取结果不是数组，类型={type(raw_results).__name__}, 内容前200字={str(raw_results)[:200]}")
             return []
 
         cards: list[EvidenceCard] = []
@@ -499,8 +503,8 @@ If a paragraph has no evidence, return an empty array for that key.
 # ──────────────────────────────────────────────
 
 if __name__ == "__main__":
-    print("🔍 Evidence Extractor Test (V25.0)")
-    print("=" * 60)
+    logger.info("🔍 Evidence Extractor Test (V25.0)")
+    logger.info("=" * 60)
 
     # 测试 boilerplate 过滤
     test_paras = [
@@ -510,18 +514,18 @@ if __name__ == "__main__":
         {"para_id": "p4", "paper_id": "paper1", "text": "Short", "section_l1": "Methods", "page": 3},
     ]
 
-    print("\n--- Boilerplate 过滤测试 ---")
+    logger.info("\n--- Boilerplate 过滤测试 ---")
     for p in test_paras:
         is_bp = EvidenceExtractor._is_boilerplate(p["text"])
         too_short = len(p["text"]) < 50
         status = "跳过(boilerplate)" if is_bp else ("跳过(太短)" if too_short else "✓ 处理")
-        print(f"  {p['para_id']}: {status} — {p['text'][:50]}")
+        logger.info(f"  {p['para_id']}: {status} — {p['text'][:50]}")
 
-    print("\n--- 证据类型解析测试 ---")
+    logger.info("\n--- 证据类型解析测试 ---")
     for t in ["fact", "MECHANISM", "claim", "unknown", "method"]:
-        print(f"  '{t}' → {EvidenceExtractor._parse_evidence_type(t).value}")
+        logger.info(f"  '{t}' → {EvidenceExtractor._parse_evidence_type(t).value}")
 
-    print("\n--- EvidenceCard 数据结构测试 ---")
+    logger.info("\n--- EvidenceCard 数据结构测试 ---")
     card = EvidenceCard(
         evidence_id="ev_paper1_p1_0",
         paper_id="paper1",
@@ -530,10 +534,10 @@ if __name__ == "__main__":
         original_quote="STAT1 is a transcription factor that mediates interferon signaling.",
         evidence_type=EvidenceType.MECHANISM,
     )
-    print(f"  evidence_id: {card.evidence_id}")
-    print(f"  source_label: {card.source_label()}")
-    print(f"  evidence_type: {card.evidence_type.value}")
-    print(f"  ✅ 数据结构正常")
+    logger.info(f"  evidence_id: {card.evidence_id}")
+    logger.info(f"  source_label: {card.source_label()}")
+    logger.info(f"  evidence_type: {card.evidence_type.value}")
+    logger.info(f"  ✅ 数据结构正常")
 
-    print("\n⚠️  实际 LLM 抽取测试需要 Ollama 服务运行。")
-    print("    启动后运行: python -m services.review.llm_client 先验证 LLM 连接")
+    logger.warning("\n⚠️  实际 LLM 抽取测试需要 Ollama 服务运行。")
+    logger.info("    启动后运行: python -m services.review.llm_client 先验证 LLM 连接")

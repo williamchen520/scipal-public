@@ -11,6 +11,10 @@ Each job produces ``processed/<job>.result.json`` and is removed from the queue.
 
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 import argparse
 import json
 import sys
@@ -183,7 +187,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout = handle
         sys.stderr = handle
 
-    print(f"worker watching {args.queue_dir}")
+    logger.info(f"worker watching {args.queue_dir}")
     while True:
         handled = process_once(args.queue_dir)
         if args.once:

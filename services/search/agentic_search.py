@@ -34,11 +34,11 @@ def _load_ner_model():
     global _ner_model, _ner_tokenizer, _ner_device
     if _ner_model is None:
         import spacy
-        print(f"  📥 Loading scispacy NER model...")
+        logger.info(f"  📥 Loading scispacy NER model...")
         _ner_model = spacy.load("en_ner_bionlp13cg_md")
         _ner_tokenizer = None
         _ner_device = "cpu"
-        print(f"  ✅ scispacy NER model loaded")
+        logger.info(f"  ✅ scispacy NER model loaded")
     return _ner_model, _ner_tokenizer, _ner_device
 
 
@@ -83,7 +83,7 @@ def _extract_genes_with_ner(text: str) -> List[str]:
         return entities
 
     except Exception as e:
-        print(f"  ⚠️ NER extraction failed: {e}, falling back to rule-based")
+        logger.warning(f"  ⚠️ NER extraction failed: {e}, falling back to rule-based")
         return []
 
 
@@ -499,12 +499,12 @@ class AgenticSearcher:
 # Self-test
 # ======================================================================
 if __name__ == "__main__":
-    print("=" * 60)
-    print("🤖 Agentic Multi-Hop Search Test (V23.2)")
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("🤖 Agentic Multi-Hop Search Test (V23.2)")
+    logger.info("=" * 60)
 
     # Test entity extraction
-    print("\n── Entity extraction tests ──")
+    logger.info("\n── Entity extraction tests ──")
     test_queries = [
         "How does STAT1 regulate the interferon immune response?",
         "What is the role of JAK-STAT signaling in cancer immunotherapy?",
@@ -514,28 +514,28 @@ if __name__ == "__main__":
     ]
     for q in test_queries:
         entities = extract_key_entities(q)
-        print(f"  Q: {q}")
-        print(f"     → entities: {entities}")
+        logger.info(f"  Q: {q}")
+        logger.info(f"     → entities: {entities}")
 
     # Test agentic search
-    print("\n── Agentic search (may take a while — loads models) ──")
+    logger.info("\n── Agentic search (may take a while — loads models) ──")
     agentic = AgenticSearcher(max_hops=2, min_coverage=0.5)
     query = "How does STAT1 regulate the interferon immune response?"
-    print(f"  Query: {query}")
+    logger.info(f"  Query: {query}")
     result = agentic.search(query, top_paragraphs=4)
 
-    print(f"\n  Key entities: {result['key_entities']}")
-    print(f"  Covered: {result['covered_entities']}")
-    print(f"  Uncovered: {result['uncovered_entities']}")
-    print(f"  Final coverage: {result['final_coverage']}")
-    print(f"  Total hops: {result['total_hops']}")
-    print(f"  Total paragraphs: {len(result.get('paragraphs', []))}")
-    print(f"  Total papers: {len(result.get('papers', []))}")
+    logger.info(f"\n  Key entities: {result['key_entities']}")
+    logger.info(f"  Covered: {result['covered_entities']}")
+    logger.info(f"  Uncovered: {result['uncovered_entities']}")
+    logger.info(f"  Final coverage: {result['final_coverage']}")
+    logger.info(f"  Total hops: {result['total_hops']}")
+    logger.info(f"  Total paragraphs: {len(result.get('paragraphs', []))}")
+    logger.info(f"  Total papers: {len(result.get('papers', []))}")
 
-    print("\n  Hop details:")
+    logger.info("\n  Hop details:")
     for hop in result["hops"]:
-        print(f"    Hop {hop['hop']}: coverage={hop['coverage']}, "
+        logger.info(f"    Hop {hop['hop']}: coverage={hop['coverage']}, "
               f"new_paras={hop['new_paragraphs']}, "
               f"new_papers={hop['new_papers']}")
 
-    print("\n✅ Agentic search test complete.")
+    logger.info("\n✅ Agentic search test complete.")
