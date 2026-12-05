@@ -8,6 +8,16 @@
 sentinel="$(git rev-parse --git-path SCIPAL_OVERWRITE_ALLOW)"
 bulk_sentinel="$(git rev-parse --git-path SCIPAL_BULK_CHANGE_APPROVED)"
 rm -f "$sentinel" "$bulk_sentinel"
+
+if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks protect --staged --config .gitleaks.toml --redact || {
+        echo "pre-commit: gitleaks found a staged secret; refusing commit." >&2
+        exit 1
+    }
+else
+    echo "pre-commit: gitleaks not installed; secret scan skipped locally (CI still scans)." >&2
+fi
+
 if command -v python >/dev/null 2>&1; then
     python scripts/precheck_stock_module.py --staged || {
         echo "pre-commit: stock-module overwrite precheck failed; refusing commit." >&2

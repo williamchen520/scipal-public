@@ -1,0 +1,19 @@
+title = "SciPal secret scan"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Examples and fixtures contain placeholders, not live secrets"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)\.env\..*\.example$''',
+  '''(^|/)tests/fixtures/''',
+]
+regexes = [
+  '''replace-me''',
+  '''replace-with-''',
+  '''CHANGE_ME''',
+  '''<set .*>''',
+  '''your-.*-here''',
+]
