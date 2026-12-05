@@ -88,6 +88,10 @@ jobs:
         run: python scripts/code_budget.py --strict
       - name: Check quality baselines
         run: python scripts/check_baselines.py
+      - name: Check print calls (ruff T20)
+        run: |
+          python -m pip install --quiet ruff==0.9.10
+          python -m ruff check services routes mcp_server
       - name: Check plugin boundary
         run: python scripts/check_plugins.py
       - name: Check import boundaries
