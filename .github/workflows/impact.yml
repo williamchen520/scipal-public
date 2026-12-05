@@ -1,0 +1,39 @@
+name: impact
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute impact
+        run: |
+          mkdir -p artifacts
+          python scripts/impact_analysis.py \
+            --base-ref "origin/${{ github.event.pull_request.base.ref }}" \
+            --json > artifacts/impact.json
+
+      - name: Evaluate thresholds
+        env:
+          IMPACT_REVIEWED: ${{ contains(github.event.pull_request.labels.*.name, 'impact-reviewed') && '1' || '0' }}
+        run: python scripts/check_impact.py --input artifacts/impact.json
+
+      - name: Upload impact artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: impact-report
+          path: artifacts/impact.json
