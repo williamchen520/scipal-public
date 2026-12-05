@@ -10,7 +10,8 @@ set -e
 
 OUTPUT_DIR="documents"
 SCRIPT="scripts/download_pmc.py"
-API_KEY="***REMOVED***"
+: "${NCBI_API_KEY:?set NCBI_API_KEY}"
+API_KEY="$NCBI_API_KEY"
 EMAIL="chenwei-ucas@outlook.com"
 ARGS="--api-key $API_KEY --email $EMAIL --output $OUTPUT_DIR --no-meta --quiet"
 

@@ -1,0 +1,31 @@
+# Historical fingerprints. The hardcoded NCBI key was removed 2026-12-05;
+# revoke it at NCBI before relying on this baseline. New leaks still fail.
+2236b80ab2889109f58f8c4f2c021288f72df342:scripts/download_100_topics.sh:generic-api-key:13
+2236b80ab2889109f58f8c4f2c021288f72df342:services/quality/guard.py:generic-api-key:184
+2236b80ab2889109f58f8c4f2c021288f72df342:tests/test_code_rag_source_meta.py:aws-access-token:14
+1e344b5a4a6761fa900473f9873f3a5416806294:download_pmc_xml.py:generic-api-key:61
+1e344b5a4a6761fa900473f9873f3a5416806294:download_pubmed_abstracts.py:generic-api-key:47
+1e344b5a4a6761fa900473f9873f3a5416806294:download_protocols.py:generic-api-key:219
+1e344b5a4a6761fa900473f9873f3a5416806294:scripts/download_100_topics.sh:generic-api-key:13
+1e344b5a4a6761fa900473f9873f3a5416806294:scripts/download_pmc_xml.py:generic-api-key:43
+1e344b5a4a6761fa900473f9873f3a5416806294:scripts/download_pmc.py:generic-api-key:59
+1e344b5a4a6761fa900473f9873f3a5416806294:services/quality/guard.py:generic-api-key:181
+1e344b5a4a6761fa900473f9873f3a5416806294:services/search/online_search.py:generic-api-key:29
+1e344b5a4a6761fa900473f9873f3a5416806294:tests/test_code_rag_source_meta.py:aws-access-token:14
+9d8a6e8f4d1e2ea45ec02645da9a2724646f0380:tests/test_code_rag_source_meta.py:aws-access-token:14
+7215823cdaee6d1fe21b816721c648151d6f8cec:services/quality/guard.py:generic-api-key:177
+f97bae4d88af4ddf3aafa35b76d2eddc24bcc2b5:sci-pal-scaffold/scripts/download_100_topics.sh:generic-api-key:13
+cc1b0ab26de096d654614425a2bc8cbad085ea7a:download_protocols.py:generic-api-key:219
+8b5247f67d63a6b1c6b5fca60238aba835b454f7:download_pubmed_abstracts.py:generic-api-key:47
+ee0ec598e29bac2a33cd0069408ad0e8149c6fee:services/search/online_search.py:generic-api-key:29
+8b5247f67d63a6b1c6b5fca60238aba835b454f7:download_pmc_xml.py:generic-api-key:41
+8b5247f67d63a6b1c6b5fca60238aba835b454f7:download_pmc_v2.py:generic-api-key:59
+48aa1deb50225cc1692de7c13f4036be8f51436f:scripts/download_pmc_xml.py:generic-api-key:43
+3b72380f333a3406f9cb51974633f3470421d7ef:scripts/download_100_topics.sh:generic-api-key:13
+3b72380f333a3406f9cb51974633f3470421d7ef:scripts/download_pmc.py:generic-api-key:59
+ebff727c73de0e7b5f4c7624c35776a11d035b45:download_pubmed_abstracts.py:generic-api-key:47
+9cd62bb41c9a92f0fadb2a600411945a2dd01975:build_db/download_pmc_xml.py:generic-api-key:41
+9cd62bb41c9a92f0fadb2a600411945a2dd01975:build_db/download/download_pmc_xml.py:generic-api-key:41
+9cd62bb41c9a92f0fadb2a600411945a2dd01975:parsed_output/PMC13612782.json:generic-api-key:110
+9cd62bb41c9a92f0fadb2a600411945a2dd01975:scripts/download_100_topics.sh:generic-api-key:13
+9cd62bb41c9a92f0fadb2a600411945a2dd01975:scripts/download_pmc.py:generic-api-key:59
