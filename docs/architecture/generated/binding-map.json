@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "db2865587ca2c133c928a8c0566016162a0d67bb2d2146e67c43f43ef9240543"
+    "source_sha256": "0a219183b456ee3b0cc7db96a5c1d18affe23c8d33f84eb651f8479e75535d5c"
   },
   "bindings": [
     {
@@ -1475,6 +1475,36 @@
       "source_module": "services.imports.upload",
       "target_module": "",
       "target_symbol": "filename"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\logging_setup.py",
+      "kind": "dynamic_getattr",
+      "line": 59,
+      "name": "request_id",
+      "source_module": "services.observability.logging_setup",
+      "target_module": "",
+      "target_symbol": "request_id"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\logging_setup.py",
+      "kind": "dynamic_getattr",
+      "line": 105,
+      "name": "request_id",
+      "source_module": "services.observability.logging_setup",
+      "target_module": "",
+      "target_symbol": "request_id"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\logging_setup.py",
+      "kind": "dynamic_getattr",
+      "line": 60,
+      "name": "workspace_id",
+      "source_module": "services.observability.logging_setup",
+      "target_module": "",
+      "target_symbol": "workspace_id"
     },
     {
       "confidence": "heuristic",
@@ -3543,6 +3573,16 @@
       "line": 147,
       "name": "SCIPAL_ALERT_WEBHOOK_URL",
       "source_module": "services.observability.alerting",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\observability\\logging_setup.py",
+      "kind": "env",
+      "line": 77,
+      "name": "SCIPAL_LOG_LEVEL",
+      "source_module": "services.observability.logging_setup",
       "target_module": "",
       "target_symbol": ""
     },
@@ -5993,16 +6033,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 598,
+    "bindings": 602,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 54,
+      "dynamic_getattr": 57,
       "dynamic_import": 4,
-      "env": 398,
+      "env": 399,
       "registry": 24
     },
     "unresolved_dynamic": 10,
-    "unresolved_target": 200
+    "unresolved_target": 203
   },
   "unresolved_dynamic": [
     {
