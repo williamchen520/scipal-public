@@ -30,6 +30,9 @@ jobs:
       - name: Import boundary guard
         if: steps.changes.outputs.code == 'true'
         run: python scripts/check_import_boundaries.py --strict
+      - name: Print ratchet
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/check_print_usage.py
       - name: Direct PG guard
         if: steps.changes.outputs.code == 'true'
         run: python scripts/check_direct_pg.py
