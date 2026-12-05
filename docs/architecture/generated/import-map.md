@@ -7,10 +7,10 @@
 
 ```text
 modules:          580
-internal imports: 964
+internal imports: 970
 cycles:           5
 parse errors:     6
-source SHA-256:   287829be5e6dccb18512e2697b58658593dd5c7e292be6a0a276ff2dc967a4ea
+source SHA-256:   20822370a3a259fd1bbe1efd7ac56a6076abbf79e56474beed1e6d66cb7738dd
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
 | `build_db.parsers.parser_orchestrator` | `build_db.parsers.pipeline` |
 | `build_db.parsers.pdfplumber_parser` | `build_db.parsers.base_parser` |
-| … | 904 more |
+| … | 910 more |
 
 ## Parse errors
 

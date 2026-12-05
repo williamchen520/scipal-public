@@ -301,7 +301,7 @@ class RetrievalObservability:
                     self._cache[record_id] = record
                 return record
             except Exception as e:
-                print(f"⚠️  读取检索记录失败 {record_id}: {e}")
+                logger.warning(f"⚠️  读取检索记录失败 {record_id}: {e}")
         return None
 
     def get_by_task_id(self, task_id: str) -> list[RetrievalRecord]:
@@ -536,7 +536,7 @@ class RetrievalObservability:
             with open(record_file, "w", encoding="utf-8") as f:
                 json.dump(record.to_dict(), f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️  保存检索记录失败: {e}")
+            logger.warning(f"⚠️  保存检索记录失败: {e}")
 
     def _delete_record_file(self, record_id: str):
         """删除单条记录文件"""
@@ -545,7 +545,7 @@ class RetrievalObservability:
             if record_file.is_file():
                 record_file.unlink()
         except Exception as e:
-            print(f"⚠️  删除检索记录失败: {e}")
+            logger.warning(f"⚠️  删除检索记录失败: {e}")
 
     def _load_index(self) -> list[dict]:
         """加载索引文件"""
@@ -563,7 +563,7 @@ class RetrievalObservability:
             with open(self._index_file, "w", encoding="utf-8") as f:
                 json.dump(self._index, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️  保存检索索引失败: {e}")
+            logger.warning(f"⚠️  保存检索索引失败: {e}")
 
     def clear(self):
         """清空所有记录（慎用）"""

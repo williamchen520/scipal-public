@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 from .citation_formatter import (
     PaperMetadata,
     build_metadata_from_db_row,
@@ -264,7 +268,7 @@ class ReviewRenderMixin:
                     lines.append(f"{i}. {ref_str}")
             except Exception as e:
                 # CSL 引擎渲染失败，降级为简单格式
-                print(f"⚠️  CSL 引擎渲染失败，降级为简单格式: {e}")
+                logger.warning(f"⚠️  CSL 引擎渲染失败，降级为简单格式: {e}")
                 for i, pid in enumerate(ref_paper_ids_ordered, 1):
                     card = next((c for c in evidence_dict.values() if c.paper_id == pid), None)
                     title = card.paper_title if card else pid
@@ -338,7 +342,7 @@ class ReviewRenderMixin:
                     if i < len(formatted_refs):
                         ref_entry["formatted"] = formatted_refs[i]
             except Exception as e:
-                print(f"⚠️  CSL 引擎渲染参考文献失败: {e}")
+                logger.warning(f"⚠️  CSL 引擎渲染参考文献失败: {e}")
 
         return refs
 
@@ -348,8 +352,8 @@ class ReviewRenderMixin:
 # ──────────────────────────────────────────────
 
 if __name__ == "__main__":
-    print("📝 Review Generator Test (V25.0)")
-    print("=" * 60)
+    logger.info("📝 Review Generator Test (V25.0)")
+    logger.info("=" * 60)
 
     # 构造测试证据
     cards = [
@@ -380,20 +384,20 @@ if __name__ == "__main__":
     ]
 
     # 测试简单大纲生成
-    print("\n--- 简单大纲生成测试 ---")
+    logger.info("\n--- 简单大纲生成测试 ---")
     # 创建一个无 LLM、无检索的 generator（只测试大纲和渲染）
     generator = ReviewGenerator.__new__(ReviewGenerator)
     generator.max_evidence_per_paper = 5
     generator.use_llm_verification = False
 
     outline = generator._generate_simple_outline("STAT1 干扰素调控", cards)
-    print(f"  主题: {outline.topic}")
-    print(f"  章节数: {len(outline.sections)}")
+    logger.info(f"  主题: {outline.topic}")
+    logger.info(f"  章节数: {len(outline.sections)}")
     for sec in outline.sections:
-        print(f"    [{sec.section_id}] {sec.title} ({len(sec.assigned_evidence_ids)} 条证据)")
+        logger.info(f"    [{sec.section_id}] {sec.title} ({len(sec.assigned_evidence_ids)} 条证据)")
 
     # 测试 Markdown 渲染
-    print("\n--- Markdown 渲染测试 ---")
+    logger.info("\n--- Markdown 渲染测试 ---")
     evidence_dict = {c.evidence_id: c for c in cards}
 
     # 构造一个模拟 draft
@@ -436,19 +440,19 @@ if __name__ == "__main__":
     )
 
     markdown = generator._render_markdown("STAT1 干扰素调控", test_draft, evidence_dict)
-    print(markdown[:800])
-    print("...")
+    logger.info(markdown[:800])
+    logger.info("...")
 
     # 测试句子拆分和证据关联
-    print("\n--- 句子拆分与证据关联测试 ---")
+    logger.info("\n--- 句子拆分与证据关联测试 ---")
     test_text = "STAT1 is phosphorylated at Y701 [ev_p1_para1_0]. It forms GAF dimers [ev_p1_para2_0]. Knockout mice are susceptible [ev_p2_para1_0]."
     split_sents = generator._split_and_link(test_text, "sec_00", cards, 0)
     for s in split_sents:
-        print(f"  [{s.sentence_id}] evidence={s.evidence_ids} — {s.text[:50]}")
+        logger.info(f"  [{s.sentence_id}] evidence={s.evidence_ids} — {s.text[:50]}")
 
-    print("\n✅ 数据结构和渲染测试通过。")
-    print("   完整生成流程需要 Ollama 服务 + 检索层运行。")
-    print("   启动后可通过 API: POST /api/review/generate")
+    logger.info("\n✅ 数据结构和渲染测试通过。")
+    logger.info("   完整生成流程需要 Ollama 服务 + 检索层运行。")
+    logger.info("   启动后可通过 API: POST /api/review/generate")
 
 
 # ──────────────────────────────────────────────

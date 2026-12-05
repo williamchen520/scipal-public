@@ -1,6 +1,10 @@
 """S9 Phase 3 single worker: paper metadata and controlled code_rag sandbox."""
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 import json
 import os
 import socket
@@ -232,7 +236,7 @@ def main(*, once: bool = False, worker: str = "", poll: float = 2.0) -> int:
     while True:
         result = run_once(worker)
         if result:
-            print(json.dumps(result, ensure_ascii=False), flush=True)
+            logger.info(json.dumps(result, ensure_ascii=False))
         if once:
             return 0
         if not result:

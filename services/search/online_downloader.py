@@ -461,7 +461,7 @@ class OnlineDownloader:
 
             for i, pmc_id in enumerate(task.pmc_ids, 1):
                 if self.verbose:
-                    logger.info(f"  [{i}/{len(task.pmc_ids)}] {pmc_id}", end=" ")
+                    logger.info(f"  [{i}/{len(task.pmc_ids)}] {pmc_id}")
 
                 # 检查是否已存在
                 xml_file = Path(XML_OUTPUT_DIR) / f"{pmc_id}.xml"

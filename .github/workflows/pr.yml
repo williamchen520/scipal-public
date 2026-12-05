@@ -54,27 +54,12 @@ jobs:
       - name: Capability binding
         if: steps.changes.outputs.code == 'true'
         run: python scripts/capability_binding_guard.py
-      - name: Restore test history
-        if: steps.changes.outputs.tests_required == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: reports/test-history.jsonl
-          key: test-history-${{ github.run_id }}
-          restore-keys: test-history-
-
       - name: Unit tests (timed)
         if: steps.changes.outputs.tests_required == 'true'
         run: python scripts/run_tests.py --output artifacts/test-duration.json --results artifacts/test-results.json
       - name: Flaky report
         if: always() && steps.changes.outputs.tests_required == 'true'
-        run: python scripts/flaky_report.py --history reports/test-history.jsonl --results artifacts/test-results.json --commit "${{ github.sha }}" --write
-
-      - name: Save test history
-        if: always() && steps.changes.outputs.tests_required == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: reports/test-history.jsonl
-          key: test-history-${{ github.run_id }}
+        run: python scripts/flaky_report.py --results artifacts/test-results.json --commit "${{ github.sha }}"
 
       - name: Upload test artifacts
         if: always() && steps.changes.outputs.tests_required == 'true'

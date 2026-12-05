@@ -904,7 +904,7 @@ class ExportManager:
 
                 self._save_json(self._tasks_index_file, self._tasks_index)
         except Exception as e:
-            print(f"⚠️  保存导出任务失败: {e}")
+            logger.warning(f"⚠️  保存导出任务失败: {e}")
 
     def _save_share_link(self, link: ShareLink):
         """保存分享链接"""
@@ -928,7 +928,7 @@ class ExportManager:
 
                 self._save_json(self._shares_index_file, self._shares_index)
         except Exception as e:
-            print(f"⚠️  保存分享链接失败: {e}")
+            logger.warning(f"⚠️  保存分享链接失败: {e}")
 
     def _load_json(self, file_path: Path, default):
         if file_path.is_file():

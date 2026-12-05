@@ -5,7 +5,7 @@
     "modules": 580,
     "cycles": 5,
     "parse_errors": 6,
-    "internal_imports": 964,
-    "production_lines": 109826
+    "internal_imports": 970,
+    "production_lines": 109850
   }
 }
