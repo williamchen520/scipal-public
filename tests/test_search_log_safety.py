@@ -26,6 +26,9 @@ class SearchLogSafetyTests(unittest.TestCase):
         self.assertIn("hashlib.sha256(query.encode())", text)
         self.assertNotIn("PubMed: {query}", text)
         self.assertNotIn("PMC: {query}", text)
+        protocols = (ROOT / "services/search/protocols_io_client.py").read_text(encoding="utf-8")
+        self.assertIn("Protocols.io search: len=", protocols)
+        self.assertNotIn("Protocols.io 搜索: '{query}'", protocols)
 
 
 if __name__ == "__main__":
