@@ -1,0 +1,39 @@
+name: dependency-audit
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pip-audit
+        run: pip install pip-audit==2.9.0
+
+      - name: Audit requirements
+        run: |
+          mkdir -p reports
+          pip-audit -r requirements.txt \
+            --format json \
+            --output reports/dependency-audit-latest.json \
+            --progress-spinner off || true
+          pip-audit -r requirements.txt \
+            --format columns --desc --progress-spinner off || true
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-report
+          path: reports/dependency-audit-latest.json
