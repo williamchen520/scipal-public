@@ -27,6 +27,8 @@ def add_run(
     result: str = "",
     notes: str = "",
     done_steps: Any = None,
+    workspace_id: str = "ws_default",
+    created_by: str = "system",
 ) -> Dict[str, Any]:
     status = _run_status(status)
     run_id = "run_" + uuid.uuid4().hex[:12]
@@ -44,15 +46,18 @@ def add_run(
         "done_steps": json.dumps(steps_done, ensure_ascii=False),
         "created_at": now,
         "updated_at": now,
+        "workspace_id": workspace_id,
+        "created_by": created_by,
     }
     pg = _pg()
     try:
         pg.execute(
             "INSERT INTO protocol_runs "
             "(run_id, protocol_id, title, operator, run_date, status, result, notes, "
-            "done_steps, created_at, updated_at) "
+            "done_steps, created_at, updated_at, workspace_id, created_by) "
             "VALUES (%(run_id)s, %(protocol_id)s, %(title)s, %(operator)s, %(run_date)s, "
-            "%(status)s, %(result)s, %(notes)s, %(done_steps)s, %(created_at)s, %(updated_at)s)",
+            "%(status)s, %(result)s, %(notes)s, %(done_steps)s, %(created_at)s, %(updated_at)s, "
+            "%(workspace_id)s, %(created_by)s)",
             row,
         )
         pg.commit()
@@ -61,20 +66,23 @@ def add_run(
     return {**row, "done_steps": steps_done}
 
 
-def list_runs(protocol_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+def list_runs(protocol_id: str, limit: int = 50, workspace_id: str | None = None) -> List[Dict[str, Any]]:
     pg = _pg()
     try:
-        rows = pg.execute(
-            "SELECT * FROM protocol_runs WHERE protocol_id = %s "
-            "ORDER BY run_date DESC, created_at DESC LIMIT %s",
-            (protocol_id, max(1, limit)),
-        ).fetchall()
+        sql = "SELECT * FROM protocol_runs WHERE protocol_id = %s"
+        params: list = [protocol_id]
+        if workspace_id:
+            sql += " AND workspace_id = %s"
+            params.append(workspace_id)
+        sql += " ORDER BY run_date DESC, created_at DESC LIMIT %s"
+        params.append(max(1, limit))
+        rows = pg.execute(sql, tuple(params)).fetchall()
         return [_run_row(row) for row in rows]
     finally:
         pg.close()
 
 
-def update_run(run_id: str, **fields: Any) -> Optional[Dict[str, Any]]:
+def update_run(run_id: str, workspace_id: str | None = None, **fields: Any) -> Optional[Dict[str, Any]]:
     allowed = {"title", "operator", "run_date", "status", "result", "notes", "done_steps"}
     updates = {key: value for key, value in fields.items() if key in allowed}
     if "status" in updates:
@@ -86,36 +94,41 @@ def update_run(run_id: str, **fields: Any) -> Optional[Dict[str, Any]]:
     assignments = ", ".join(f"{key} = %s" for key in updates)
     pg = _pg()
     try:
-        row = pg.execute(
-            f"UPDATE protocol_runs SET {assignments}, updated_at = %s WHERE run_id = %s "
-            "RETURNING *",
-            [*updates.values(), _now(), run_id],
-        ).fetchone()
+        sql = f"UPDATE protocol_runs SET {assignments}, updated_at = %s WHERE run_id = %s"
+        params = [*updates.values(), _now(), run_id]
+        if workspace_id:
+            sql += " AND workspace_id = %s"
+            params.append(workspace_id)
+        row = pg.execute(sql + " RETURNING *", params).fetchone()
         pg.commit()
         return _run_row(row) if row else None
     finally:
         pg.close()
 
 
-def delete_run(run_id: str) -> bool:
+def delete_run(run_id: str, workspace_id: str | None = None) -> bool:
     pg = _pg()
     try:
-        row = pg.execute(
-            "DELETE FROM protocol_runs WHERE run_id = %s RETURNING run_id", (run_id,)
-        ).fetchone()
+        sql = "DELETE FROM protocol_runs WHERE run_id = %s"
+        params: list = [run_id]
+        if workspace_id:
+            sql += " AND workspace_id = %s"
+            params.append(workspace_id)
+        row = pg.execute(sql + " RETURNING run_id", tuple(params)).fetchone()
         pg.commit()
         return bool(row)
     finally:
         pg.close()
 
-def recent_runs(limit: int = 20) -> List[Dict[str, Any]]:
+def recent_runs(limit: int = 20, workspace_id: str | None = None) -> List[Dict[str, Any]]:
     pg = _pg()
     try:
         rows = pg.execute(
             "SELECT r.*, p.title AS protocol_title FROM protocol_runs r "
             "LEFT JOIN protocol_imports p ON p.protocol_id = r.protocol_id "
-            "ORDER BY r.run_date DESC, r.created_at DESC LIMIT %s",
-            (max(1, limit),),
+            + ("WHERE r.workspace_id = %s " if workspace_id else "")
+            + "ORDER BY r.run_date DESC, r.created_at DESC LIMIT %s",
+            ((workspace_id,) if workspace_id else ()) + (max(1, limit),),
         ).fetchall()
         return [_run_row(row) for row in rows]
     finally:
