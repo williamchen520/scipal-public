@@ -169,33 +169,36 @@ class FakeService:
         return self.service.get(protocol_id)
 
     def add_run(self, protocol_id, **kwargs):
+        kwargs.pop("workspace_id", None)
+        kwargs.pop("created_by", None)
         return self.service.add_run(protocol_id, **kwargs)
 
-    def list_runs(self, protocol_id, limit=50):
+    def list_runs(self, protocol_id, limit=50, workspace_id=None):
         return self.service.list_runs(protocol_id, limit)
 
-    def recent_runs(self, limit=20):
+    def recent_runs(self, limit=20, workspace_id=None):
         return self.service.recent_runs(limit)
 
     def update_run(self, run_id, **fields):
+        fields.pop("workspace_id", None)
         return self.service.update_run(run_id, **fields)
 
-    def delete_run(self, run_id):
+    def delete_run(self, run_id, workspace_id=None):
         return self.service.delete_run(run_id)
 
     def export_markdown(self, protocol_id):
         return self.service.export_markdown(protocol_id)
 
-    def add_attachment(self, run_id, filename, content_type, data):
+    def add_attachment(self, run_id, filename, content_type, data, workspace_id=None, created_by="system"):
         return self.service.add_attachment(run_id, filename, content_type, data)
 
-    def list_attachments(self, run_id):
+    def list_attachments(self, run_id, workspace_id=None):
         return self.service.list_attachments(run_id)
 
-    def attachment_path(self, run_id, file_id):
+    def attachment_path(self, run_id, file_id, workspace_id=None):
         return self.service.attachment_path(run_id, file_id)
 
-    def delete_attachment(self, run_id, file_id):
+    def delete_attachment(self, run_id, file_id, workspace_id=None):
         return self.service.delete_attachment(run_id, file_id)
 
 

@@ -66,7 +66,7 @@ def build_protocols_blueprint(
     @bp.post("/protocols/<protocol_id>/runs")
     def add_run(protocol_id: str):
         service = get_service()
-        if service.get(protocol_id) is None:
+        if service.get(protocol_id, workspace_id=workspace_id()) is None:
             return jsonify({"ok": False, "error": "protocol not found"}), 404
         body = request.get_json(silent=True) or {}
         run = service.add_run(
@@ -78,6 +78,8 @@ def build_protocols_blueprint(
             result=str(body.get("result") or ""),
             notes=str(body.get("notes") or ""),
             done_steps=body.get("done_steps"),
+            workspace_id=workspace_id(),
+            created_by=request.headers.get("X-SCIPAL-User-Id", "").strip() or "system",
         )
         return jsonify({"ok": True, "run": run})
 
@@ -87,7 +89,7 @@ def build_protocols_blueprint(
             limit = max(1, min(int(request.args.get("limit", 50)), 200))
         except (TypeError, ValueError):
             limit = 50
-        rows = get_service().list_runs(protocol_id, limit)
+        rows = get_service().list_runs(protocol_id, limit, workspace_id=workspace_id())
         return jsonify({"ok": True, "count": len(rows), "runs": rows})
 
     @bp.get("/experiments")
@@ -96,20 +98,20 @@ def build_protocols_blueprint(
             limit = max(1, min(int(request.args.get("limit", 20)), 100))
         except (TypeError, ValueError):
             limit = 20
-        rows = get_service().recent_runs(limit)
+        rows = get_service().recent_runs(limit, workspace_id=workspace_id())
         return jsonify({"ok": True, "count": len(rows), "runs": rows})
 
     @bp.patch("/experiments/<run_id>")
     def update_run(run_id: str):
         body = request.get_json(silent=True) or {}
-        run = get_service().update_run(run_id, **body)
+        run = get_service().update_run(run_id, workspace_id=workspace_id(), **body)
         if run is None:
             return jsonify({"ok": False, "error": "run not found or no fields"}), 404
         return jsonify({"ok": True, "run": run})
 
     @bp.delete("/experiments/<run_id>")
     def delete_run(run_id: str):
-        if not get_service().delete_run(run_id):
+        if not get_service().delete_run(run_id, workspace_id=workspace_id()):
             return jsonify({"ok": False, "error": "run not found"}), 404
         return jsonify({"ok": True})
 
@@ -124,6 +126,8 @@ def build_protocols_blueprint(
                 upload.filename or "file",
                 upload.mimetype or "application/octet-stream",
                 upload.read(),
+                workspace_id=workspace_id(),
+                created_by=request.headers.get("X-SCIPAL-User-Id", "").strip() or "system",
             )
         except ValueError as exc:
             return jsonify({"ok": False, "error": str(exc)}), 400
@@ -131,12 +135,12 @@ def build_protocols_blueprint(
 
     @bp.get("/experiments/<run_id>/attachments")
     def list_attachments(run_id: str):
-        rows = get_service().list_attachments(run_id)
+        rows = get_service().list_attachments(run_id, workspace_id=workspace_id())
         return jsonify({"ok": True, "count": len(rows), "files": rows})
 
     @bp.get("/experiments/<run_id>/attachments/<file_id>")
     def download_attachment(run_id: str, file_id: str):
-        path = get_service().attachment_path(run_id, file_id)
+        path = get_service().attachment_path(run_id, file_id, workspace_id=workspace_id())
         if path is None:
             return jsonify({"ok": False, "error": "file not found"}), 404
         from flask import send_file
@@ -145,7 +149,7 @@ def build_protocols_blueprint(
 
     @bp.delete("/experiments/<run_id>/attachments/<file_id>")
     def delete_attachment(run_id: str, file_id: str):
-        if not get_service().delete_attachment(run_id, file_id):
+        if not get_service().delete_attachment(run_id, file_id, workspace_id=workspace_id()):
             return jsonify({"ok": False, "error": "file not found"}), 404
         return jsonify({"ok": True})
 
