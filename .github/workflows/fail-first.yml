@@ -1,0 +1,28 @@
+name: fail-first
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fail-first:
+    if: contains(github.event.pull_request.labels.*.name, 'bugfix')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check new tests fail on base
+        run: |
+          python scripts/fail_first_check.py \
+            --base "origin/${{ github.event.pull_request.base.ref }}" \
+            --label bugfix
