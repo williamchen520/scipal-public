@@ -80,7 +80,7 @@ class PMCXMLDownloader:
         email: str = DEFAULT_EMAIL,
         api_key: str = None,
         output_dir: str = "documents_xml",
-        verbose: bool = True,
+        verbose: bool = False,
     ):
         self.tool = tool
         self.email = email
