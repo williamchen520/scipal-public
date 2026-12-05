@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 from .llm_client import LLMError
 from .models import (
     EvidenceCard,
@@ -37,7 +41,7 @@ class ReviewDraftMixin:
         # V32.5: 渐进式上下文注入——维护前文摘要，避免章节间重复、保持连贯
         previous_sections_summary = ""
 
-        print(f"✍️  开始撰写正文，共 {len(outline.sections)} 个章节...")
+        logger.info(f"✍️  开始撰写正文，共 {len(outline.sections)} 个章节...")
         # V33.4: 证据不足 fallback —— 记录证据不足的章节，用于最终警告
         insufficient_evidence_sections: list[str] = []
         MIN_EVIDENCE_PER_SECTION = 2  # 每章最少证据数，低于此值触发 fallback
@@ -48,14 +52,14 @@ class ReviewDraftMixin:
                 evidence_dict[eid] for eid in section.assigned_evidence_ids
                 if eid in evidence_dict
             ]
-            print(f"  [{sec_idx+1}/{len(outline.sections)}] {section.title[:40]}: {len(section_evidence)} 条证据")
+            logger.info(f"  [{sec_idx+1}/{len(outline.sections)}] {section.title[:40]}: {len(section_evidence)} 条证据")
 
             # V33.4: 证据不足 fallback 机制
             if not section_evidence or len(section_evidence) < MIN_EVIDENCE_PER_SECTION:
                 if not section_evidence:
-                    print(f"    ⚠️  没有证据，触发 fallback（生成综述性描述）")
+                    logger.warning(f"    ⚠️  没有证据，触发 fallback（生成综述性描述）")
                 else:
-                    print(f"    ⚠️  证据不足（{len(section_evidence)} < {MIN_EVIDENCE_PER_SECTION}），触发 fallback")
+                    logger.warning(f"    ⚠️  证据不足（{len(section_evidence)} < {MIN_EVIDENCE_PER_SECTION}），触发 fallback")
                 insufficient_evidence_sections.append(section.title)
 
                 # V33.4: 降级生成——基于章节标题和描述生成综述性概述
@@ -66,7 +70,7 @@ class ReviewDraftMixin:
                     section_index=sec_idx, total_sections=len(outline.sections),
                 )
                 if fallback_text and len(fallback_text) > 50:
-                    print(f"    ✅ Fallback 生成完成，{len(fallback_text)} 字符")
+                    logger.info(f"    ✅ Fallback 生成完成，{len(fallback_text)} 字符")
                     # V33.4: 更新前文摘要
                     section_summary = fallback_text[:200].replace("\n", " ")
                     if previous_sections_summary:
@@ -88,7 +92,7 @@ class ReviewDraftMixin:
                     sent_seq += 1
                 continue
 
-            print(f"    正在调用 LLM 撰写此章节...")
+            logger.info(f"    正在调用 LLM 撰写此章节...")
 
             # B5c: 写作-评审-重试的循环已抽到 section_loop（返回最佳尝试）
             def _generate(feedback: str) -> str:
@@ -106,7 +110,7 @@ class ReviewDraftMixin:
 
             attempt = write_section_loop(_generate, _review, max_attempts=2)
             section_text = attempt.text
-            print(
+            logger.info(
                 f"    ✅ 撰写完成，{len(section_text)} 字符；"
                 f"评审 {attempt.score:.0f}/100，尝试 {attempt.attempts} 次"
             )
@@ -131,10 +135,10 @@ class ReviewDraftMixin:
         # V33.4: 保存证据不足的章节列表，供上层调用者获取警告信息
         self._insufficient_evidence_sections = insufficient_evidence_sections
         if insufficient_evidence_sections:
-            print(f"\n⚠️  证据不足警告：以下 {len(insufficient_evidence_sections)} 个章节证据不足，已生成综述性概述：")
+            logger.warning(f"\n⚠️  证据不足警告：以下 {len(insufficient_evidence_sections)} 个章节证据不足，已生成综述性概述：")
             for title in insufficient_evidence_sections:
-                print(f"    - {title}")
-            print("💡  建议：手动为这些章节补充相关文献后重新生成\n")
+                logger.info(f"    - {title}")
+            logger.info("💡  建议：手动为这些章节补充相关文献后重新生成\n")
 
         return ReviewDraft(
             topic=topic,
@@ -233,7 +237,7 @@ class ReviewDraftMixin:
         try:
             return self.llm.chat(system_prompt, user_prompt)
         except LLMError as e:
-            print(f"⚠️  Fallback 章节 {section.title} 生成失败: {e}")
+            logger.warning(f"⚠️  Fallback 章节 {section.title} 生成失败: {e}")
             # 最终降级：返回一个简单的提示文本
             if language.lower() == "en":
                 return (
@@ -369,7 +373,7 @@ class ReviewDraftMixin:
         try:
             return self.llm.chat(system_prompt, user_prompt)
         except Exception as e:
-            print(f"⚠️  段落撰写失败（{paragraph.paragraph_id}）: {e}")
+            logger.warning(f"⚠️  段落撰写失败（{paragraph.paragraph_id}）: {e}")
             return ""
 
     def _write_section(
@@ -404,7 +408,7 @@ class ReviewDraftMixin:
         try:
             return self.llm.chat(system_prompt, user_prompt)
         except LLMError as e:
-            print(f"⚠️  章节 {section.title} 撰写失败: {e}")
+            logger.warning(f"⚠️  章节 {section.title} 撰写失败: {e}")
             # 降级：直接用证据卡片内容拼接
             return "\n".join(f"- {c.content} [{c.evidence_id}]" for c in evidence)
 
@@ -485,7 +489,7 @@ class ReviewDraftMixin:
                 score = 70.0
             return score, review_result
         except Exception as e:
-            print(f"⚠️  评审失败: {e}")
+            logger.warning(f"⚠️  评审失败: {e}")
             return 70.0, ""  # 评审失败时给默认分数，不阻塞流程
 
 

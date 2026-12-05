@@ -15,10 +15,14 @@ V25.0 范围：
 用法:
     generator = ReviewGenerator(llm_client, retriever)
     output = generator.generate(topic="STAT1 干扰素调控", max_papers=20)
-    print(output.markdown)
+    logger.info(output.markdown)
 """
 
 from __future__ import annotations
+
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
 
 from collections import defaultdict
 from pathlib import Path
@@ -181,19 +185,19 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
 
         # V31.83: 如果 custom_outline 里已经有证据卡片（按大纲搜索并分配时保存的），就直接用
         custom_evidence_cards = None
-        print(f"🔍 V31.83 调试: custom_outline is None? {custom_outline is None}")
+        logger.info(f"🔍 V31.83 调试: custom_outline is None? {custom_outline is None}")
         if custom_outline is not None:
-            print(f"🔍 V31.83 调试: custom_outline type? {type(custom_outline)}")
+            logger.info(f"🔍 V31.83 调试: custom_outline type? {type(custom_outline)}")
             if isinstance(custom_outline, dict):
-                print(f"🔍 V31.83 调试: custom_outline keys? {list(custom_outline.keys())}")
+                logger.info(f"🔍 V31.83 调试: custom_outline keys? {list(custom_outline.keys())}")
                 raw_evidence = custom_outline.get("evidence_cards")
-                print(f"🔍 V31.83 调试: evidence_cards is None? {raw_evidence is None}")
+                logger.info(f"🔍 V31.83 调试: evidence_cards is None? {raw_evidence is None}")
                 if raw_evidence is not None:
-                    print(f"🔍 V31.83 调试: evidence_cards type? {type(raw_evidence)}")
+                    logger.info(f"🔍 V31.83 调试: evidence_cards type? {type(raw_evidence)}")
                     if isinstance(raw_evidence, list):
-                        print(f"🔍 V31.83 调试: evidence_cards length? {len(raw_evidence)}")
+                        logger.info(f"🔍 V31.83 调试: evidence_cards length? {len(raw_evidence)}")
                         if len(raw_evidence) > 0:
-                            print(f"🔍 V31.83 调试: first evidence keys? {list(raw_evidence[0].keys()) if isinstance(raw_evidence[0], dict) else type(raw_evidence[0])}")
+                            logger.info(f"🔍 V31.83 调试: first evidence keys? {list(raw_evidence[0].keys()) if isinstance(raw_evidence[0], dict) else type(raw_evidence[0])}")
                 if raw_evidence and isinstance(raw_evidence, list) and len(raw_evidence) > 0:
                     from .models import EvidenceCard
                     custom_evidence_cards = []
@@ -205,10 +209,10 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
                         except Exception as e:
                             failed_count += 1
                             if failed_count <= 3:
-                                print(f"⚠️  V31.83 调试: EvidenceCard 转换失败: {e}, ev_dict keys: {list(ev_dict.keys()) if isinstance(ev_dict, dict) else type(ev_dict)}")
-                    print(f"🔍 V31.83 调试: 转换成功 {len(custom_evidence_cards)} 条，失败 {failed_count} 条")
+                                logger.warning(f"⚠️  V31.83 调试: EvidenceCard 转换失败: {e}, ev_dict keys: {list(ev_dict.keys()) if isinstance(ev_dict, dict) else type(ev_dict)}")
+                    logger.warning(f"🔍 V31.83 调试: 转换成功 {len(custom_evidence_cards)} 条，失败 {failed_count} 条")
                     if custom_evidence_cards:
-                        print(f"📋 V31.83: 使用 custom_outline 里的证据卡片，共 {len(custom_evidence_cards)} 条（按章节主题搜索的，内容更相关）")
+                        logger.info(f"📋 V31.83: 使用 custom_outline 里的证据卡片，共 {len(custom_evidence_cards)} 条（按章节主题搜索的，内容更相关）")
                         warnings.append(f"📋 使用按大纲搜索分配的证据卡片：{len(custom_evidence_cards)} 条（按章节主题搜索，内容更相关）")
 
         # ── Step 1: 检索 ──
@@ -281,7 +285,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
         # ── Step 3.5: 关系抽取 + 冲突识别（V25.3）──
         # V31.82: 综述生成不需要关系抽取和冲突检测！这些是问答/分析功能用的，综述跳过！
         # 关系抽取会对196个证据卡片做O(n²)的LLM判定，卡住几小时，完全没必要！
-        print(f"⏭️  V31.82: 综述生成跳过关系抽取和冲突检测（这些是问答功能用的）")
+        logger.info(f"⏭️  V31.82: 综述生成跳过关系抽取和冲突检测（这些是问答功能用的）")
         relations = []
         conflicts = []
 
@@ -412,11 +416,11 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             from .outline_generator import OutlineGenerator
             outline = OutlineGenerator.from_custom_json(topic, custom_outline, evidence_cards=evidence_cards)
         else:
-            print(f"📝 开始生成大纲（规则版）...")
+            logger.info(f"📝 开始生成大纲（规则版）...")
             outline = self.outline_generator.generate(topic, evidence_cards, use_communities=True, review_type=review_type, language=language)
-            print(f"✅ 大纲生成完成：{len(outline.sections)} 个章节")
+            logger.info(f"✅ 大纲生成完成：{len(outline.sections)} 个章节")
 
-        print(f"📚 开始构建论文列表...")
+        logger.info(f"📚 开始构建论文列表...")
         # V26.1: 构建论文列表 - 从 paragraphs 里提取所有论文，不只是 evidence_cards 里的
         paper_map = {}
         for p in paragraphs:
@@ -472,7 +476,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
 
         total_paragraphs = sum(len(s.paragraphs) for s in outline.sections)
 
-        print(f"✅ 大纲生成全部完成：{len(outline.sections)} 个章节，{total_paragraphs} 个段落，{len(paper_map)} 篇论文")
+        logger.info(f"✅ 大纲生成全部完成：{len(outline.sections)} 个章节，{total_paragraphs} 个段落，{len(paper_map)} 篇论文")
 
         return {
             "topic": topic,
@@ -593,12 +597,12 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
                             "source_type": "abstract",  # V33.17: 证据抽取层读这个字段
                         })
                 except Exception as e:
-                    print(f"⚠️  摘要库检索失败: {e}")
+                    logger.warning(f"⚠️  摘要库检索失败: {e}")
 
-            print(f"📚 检索到 {len(paragraphs)} 个相关段落")
+            logger.info(f"📚 检索到 {len(paragraphs)} 个相关段落")
             return paragraphs
         except Exception as e:
-            print(f"⚠️  检索失败: {e}")
+            logger.warning(f"⚠️  检索失败: {e}")
             return []
 
     def _limit_evidence_per_paper(self, cards: list[EvidenceCard]) -> list[EvidenceCard]:
