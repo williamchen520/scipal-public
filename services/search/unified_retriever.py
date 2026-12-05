@@ -86,7 +86,7 @@ class UnifiedRetriever:
         V27.2: 打印 reranker 状态和召回数量
         """
         # V27.2: 打印 reranker 状态
-        print(f"  🔍 Retrieval: rerank={self.rerank}, top_paragraphs={top_paragraphs}")
+        logger.info(f"  🔍 Retrieval: rerank={self.rerank}, top_paragraphs={top_paragraphs}")
         if allowed_paper_ids is not None:
             filters = dict(filters or {})
             filters["paper_ids"] = allowed_paper_ids
@@ -174,7 +174,7 @@ class UnifiedRetriever:
                 _ner_started = time.time()
                 key_entities = extract_key_entities(query)
                 self.diagnostics.mark("entity_ner", (time.time() - _ner_started) * 1000)
-                print(f"  🎯 Key entities: {key_entities[:5]}")
+                logger.info(f"  🎯 Key entities: {key_entities[:5]}")
 
                 # 对每个实体做一次 FTS 搜索，加到候选池里
                 entity_hits = []
@@ -185,9 +185,9 @@ class UnifiedRetriever:
                         entity_results = self.searcher.fts_search(entity, top_k=10, paper_id=paper_id, filters=filters)
                         _entity_search_ms += (time.time() - _one_started) * 1000
                         entity_hits.extend(entity_results)
-                        print(f"     → Entity '{entity}': {len(entity_results)} hits")
+                        logger.info(f"     → Entity '{entity}': {len(entity_results)} hits")
                     except Exception as e:
-                        print(f"     → Entity '{entity}': search failed ({e})")
+                        logger.info(f"     → Entity '{entity}': search failed ({e})")
                 self.diagnostics.mark("entity_fts_total", _entity_search_ms)
 
                 # 去重，然后加到 fused 里
@@ -205,7 +205,7 @@ class UnifiedRetriever:
                     mode=mode,
                     weight=entity_boost_weight(),
                 )
-                print(
+                logger.info(
                     f"  📊 Entity boost: mode={mode}, hits={len(entity_hits)}, "
                     f"affected={affected}"
                 )
@@ -272,7 +272,7 @@ class UnifiedRetriever:
                 )
 
                 # V27.2: 打印粗召回和精排数量
-                print(f"  📊 Hybrid recall: {len(fused)} candidates -> rerank top {rerank_k}")
+                logger.info(f"  📊 Hybrid recall: {len(fused)} candidates -> rerank top {rerank_k}")
 
                 # V25.19: rerank with diagnostics
                 if self.diagnostics.enabled:
@@ -284,7 +284,7 @@ class UnifiedRetriever:
                     paragraphs = self.reranker.rerank(query, fused, rerank_k)
 
                 # V27.2: 打印精排后的数量
-                print(f"  ✅ After rerank: {len(paragraphs)} paragraphs")
+                logger.info(f"  ✅ After rerank: {len(paragraphs)} paragraphs")
 
                 if os.environ.get("SCIPAL_DOMAIN_ROUTING") == "1" and paragraphs:
                     if self.domain_router is None:
@@ -425,7 +425,7 @@ class UnifiedRetriever:
                 # V25.21: 条件改为 > top_paragraphs（现在有更多候选，MMR 从中选 top_paragraphs）
                 if hasattr(self.searcher, "mmr") and len(paragraphs) > top_paragraphs:
                     # V27.2: 打印 MMR 选择的数量
-                    print(f"  🎯 MMR diversity selection: {len(paragraphs)} -> top {top_paragraphs}")
+                    logger.info(f"  🎯 MMR diversity selection: {len(paragraphs)} -> top {top_paragraphs}")
                     if self.diagnostics.enabled:
                         with self.diagnostics.stage("mmr_diversify"):
                             paragraphs, mmr_diag = self.searcher.mmr.diversify_with_diagnostics(
@@ -530,11 +530,11 @@ class UnifiedRetriever:
         _abstracts_started = time.time()
         if self.abstract_searcher and not paper_id:  # 不指定单篇论文时才搜摘要库
             try:
-                print(f"  📚 Searching abstracts database...")
+                logger.info(f"  📚 Searching abstracts database...")
                 abstracts = self.abstract_searcher.search(query, top_k=top_paragraphs)
-                print(f"  ✅ Found {len(abstracts)} abstracts")
+                logger.info(f"  ✅ Found {len(abstracts)} abstracts")
             except Exception as e:
-                print(f"  ⚠️  Abstract search failed: {e}")
+                logger.warning(f"  ⚠️  Abstract search failed: {e}")
                 abstracts = []
         self.diagnostics.mark("abstracts", (time.time() - _abstracts_started) * 1000)
 
@@ -968,25 +968,25 @@ class UnifiedRetriever:
 
 
 if __name__ == "__main__":
-    print("=" * 60)
-    print("📨 Unified Retrieval Envelope Test (V23.1)")
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("📨 Unified Retrieval Envelope Test (V23.1)")
+    logger.info("=" * 60)
 
     retriever = UnifiedRetriever(rerank=True, graph_expand=True)
 
     # Test 1: QA query
     query = "How does STAT1 regulate the interferon immune response?"
-    print(f"\n── Test 1: QA query ──")
-    print(f"Query: {query}\n")
+    logger.info(f"\n── Test 1: QA query ──")
+    logger.info(f"Query: {query}\n")
     envelope = retriever.to_envelope(query)
-    print(envelope)
+    logger.info(envelope)
 
     # Test 2: Papers discovery query (triggers graph expansion)
     query2 = "Which papers study JAK-STAT signaling in cancer?"
-    print(f"\n\n── Test 2: Papers discovery + graph expansion ──")
-    print(f"Query: {query2}\n")
+    logger.info(f"\n\n── Test 2: Papers discovery + graph expansion ──")
+    logger.info(f"Query: {query2}\n")
     result = retriever.retrieve(query2, top_papers=3)
-    print(f"  Vector papers: {len(result.get('papers', []))}")
-    print(f"  Graph neighbors: {len(result.get('graph_neighbors', []))}")
+    logger.info(f"  Vector papers: {len(result.get('papers', []))}")
+    logger.info(f"  Graph neighbors: {len(result.get('graph_neighbors', []))}")
     for g in result.get("graph_neighbors", []):
-        print(f"    [{g['relation']}] {g['title'][:55]} ({g.get('year') or '?'})")
+        logger.info(f"    [{g['relation']}] {g['title'][:55]} ({g.get('year') or '?'})")
