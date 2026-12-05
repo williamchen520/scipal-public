@@ -16,6 +16,7 @@ from typing import Any, Callable
 from flask import Flask, g, jsonify, request, send_from_directory, session
 
 from services.observability.alerting import register_alerting
+from services.observability.logging_setup import configure_logging, init_request_context
 from services.observability.tracing import register_tracing
 from services.review.task_manager import task_manager
 from services.security.principal import Principal, from_api_token, set_current
@@ -351,6 +352,7 @@ def _register_blueprints(app: Flask) -> None:
 
 def create_app(config: AppConfig | None = None) -> Flask:
     config = config or AppConfig()
+    configure_logging()
     from services.db.sqlite_guard import install_sqlite_guard
 
     install_sqlite_guard()
@@ -359,6 +361,7 @@ def create_app(config: AppConfig | None = None) -> Flask:
         static_folder=str(config.static_folder),
         static_url_path="",
     )
+    init_request_context(app)
 
     if config.strict_env:
         from services.db.env_guard import check_env
