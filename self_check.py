@@ -509,25 +509,15 @@ def check_v334_features():
     except Exception as e:
         check_fail(f"P2-4: 统一错误处理与重试模块验证失败: {e}")
 
-    # P2-5: 结构化日志与监控模块
+    # P2-5: structured logging and redaction (behaviour, not existence)
     try:
-        from services.utils.structured_logger import StructuredLogger, LogLevel
-        assert hasattr(StructuredLogger, "debug")
-        assert hasattr(StructuredLogger, "info")
-        assert hasattr(StructuredLogger, "warning")
-        assert hasattr(StructuredLogger, "error")
-        assert hasattr(StructuredLogger, "critical")
-        assert hasattr(StructuredLogger, "timer")
-        assert hasattr(StructuredLogger, "query")
-        assert hasattr(StructuredLogger, "get_recent")
-        assert hasattr(StructuredLogger, "get_stats")
-        assert hasattr(StructuredLogger, "reset_stats")
-        # 验证日志级别齐全（5种）
-        for ll in ["debug", "info", "warning", "error", "critical"]:
-            assert LogLevel(ll) is not None
-        check_pass("P2-5: 结构化日志与监控模块方法完整，5种级别+计时器+查询+统计齐全")
+        from services.observability.logging_setup import RedactionFilter, configure_logging, redact
+        root = configure_logging("INFO")
+        assert any(isinstance(f, RedactionFilter) for handler in root.handlers for f in handler.filters)
+        assert "***" in redact("token=abc")
+        check_pass("P2-5: logging choke point and redaction filter are wired")
     except Exception as e:
-        check_fail(f"P2-5: 结构化日志与监控模块验证失败: {e}")
+        check_fail(f"P2-5: logging choke point verification failed: {e}")
 
     # P2-6: 导出与分享功能模块
     try:

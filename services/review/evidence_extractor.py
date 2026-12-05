@@ -143,8 +143,8 @@ class EvidenceExtractor:
                 try:
                     os.remove(self._cache_file)
                     logger.info(f"🗑️ 已删掉坏的缓存文件")
-                except:
-                    pass
+                except OSError as exc:
+                    logger.warning("failed to remove corrupt evidence cache: %s", exc)
 
     def _save_cache_to_disk(self):
         """V31.7: 把缓存保存到硬盘。V31.13: 修复 EvidenceCard 不能 JSON 序列化的问题。"""

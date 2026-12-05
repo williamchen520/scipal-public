@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          580
+modules:          579
 internal imports: 970
 cycles:           5
 parse errors:     6
-source SHA-256:   20822370a3a259fd1bbe1efd7ac56a6076abbf79e56474beed1e6d66cb7738dd
+source SHA-256:   ecba84bc5169d32f4c6e054fa5ebb9498ad7ddd60536d1cd785b02cc2643096a
 ```
 
 ## Package graph
