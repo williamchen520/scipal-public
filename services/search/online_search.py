@@ -406,7 +406,7 @@ class OnlineSearcher:
             OnlineSearchResult 列表
         """
         if self.verbose:
-            print(f"  🌐 在线搜索 PubMed: {query}")
+            print(f"  online PubMed: len={len(query)} hash={hashlib.sha256(query.encode()).hexdigest()[:8]}")
 
         # 缓存检查
         cache_key = self._cache_key("pubmed", query, max_results)

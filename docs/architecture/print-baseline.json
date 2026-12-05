@@ -1,6 +1,6 @@
 {
-  "total": 669,
-  "files": 40,
+  "total": 650,
+  "files": 39,
   "by_file": {
     "api_server_factory.py": 1,
     "batch_download_pmc.py": 49,
@@ -33,7 +33,6 @@
     "services\\scheduler\\worker.py": 1,
     "services\\search\\agentic_search.py": 3,
     "services\\search\\europe_pmc.py": 1,
-    "services\\search\\hybrid_retriever.py": 19,
     "services\\search\\online_downloader.py": 33,
     "services\\search\\online_search.py": 18,
     "services\\search\\protocols_io_client.py": 10,

@@ -235,7 +235,7 @@ class ProtocolDownloader:
         api_key: str = None,
         abstract_dir: str = "abstracts_protocols",
         xml_dir: str = "documents_protocols",
-        verbose: bool = True,
+        verbose: bool = False,
     ):
         self.tool = tool
         self.email = email

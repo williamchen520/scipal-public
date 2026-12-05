@@ -396,7 +396,7 @@ class OnlineDownloader:
         # 前端轮询 /api/search/download_status?task_id=xxx 获取进度
     """
 
-    def __init__(self, verbose: bool = True):
+    def __init__(self, verbose: bool = False):
         self.verbose = verbose
         self._downloader = None  # 懒加载 PMCXMLDownloader
 
