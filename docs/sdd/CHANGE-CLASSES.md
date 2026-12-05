@@ -50,3 +50,8 @@ Use this in section 3:
 ```
 
 The PR template check accepts that instead of a benchmark table.
+
+## Unknown paths
+
+Paths not listed above are treated as `code`, not docs-only.
+This prevents a new top-level directory from silently skipping tests.

@@ -27,6 +27,11 @@ CODE_PATHS = (
     "frontend/",
     "code_rag/",
     "build_db/",
+    "plugins/",
+    "bio_viz/",
+    "docs_rag/",
+    "data/",
+    "config/",
     "api_server",
     "requirements",
     "pyproject",
@@ -41,6 +46,14 @@ def classify(paths: list[str]) -> dict[str, bool]:
     contract = any(p.startswith(CONTRACT_PATHS) for p in clean)
     schema = any(p.startswith(SCHEMA_PATHS) for p in clean)
     code = any(p.startswith(CODE_PATHS) for p in clean)
+    # Reverse default: unknown paths are code, not docs. Only known docs count as docs.
+    doc_paths = ("docs/", "README", "CHANGELOG", "LICENSE")
+    known = architecture or contract or schema or code
+    unknown = [
+        p for p in clean
+        if not known and not (p.startswith(doc_paths) or p.endswith(".md"))
+    ]
+    code = code or bool(unknown)
     docs_only = bool(clean) and not (architecture or contract or schema or code)
     return {
         "docs_only": docs_only,

@@ -30,6 +30,14 @@ on:
       - "services/**"
       - "code_rag/**"
       - "build_db/**"
+      - "plugins/**"
+      - "mcp_server/**"
+      - "bio_viz/**"
+      - "docs_rag/**"
+      - "data/**"
+      - "config/**"
+  push:
+    branches: [dev]
   workflow_dispatch:
 
 concurrency:
