@@ -14,7 +14,8 @@ class ChecklistRenderTests(unittest.TestCase):
     def test_contains_rule_sources(self) -> None:
         text = render(ROOT)
         self.assertIn("Top-level rules", text)
-        self.assertIn("规则 2", text)
+        self.assertIn("0. 四条红线", text)
+        self.assertIn("2. 人机协作", text)
         self.assertIn("Executable contract rules", text)
         self.assertIn("architecture.route_unique", text)
 
