@@ -238,8 +238,8 @@ class DownloadTaskManager:
         try:
             from services.unified_task_manager import create_task as _ut_create
             _ut_create("download", {"pmc_ids": pmc_ids}, task_id=task_id)
-        except:
-            pass
+        except Exception as exc:
+            logger.warning("unified task create failed: %s", exc)
         return task
 
     def mark_task_started(self, task_id: str):
@@ -277,8 +277,8 @@ class DownloadTaskManager:
         try:
             from services.unified_task_manager import complete_task as _ut_complete
             _ut_complete(task_id, {"downloaded": task.total_papers if task else 0})
-        except:
-            pass
+        except Exception as exc:
+            logger.warning("unified task complete failed: %s", exc)
 
         # 启动下一个任务（在锁外执行，避免死锁）
         if next_task_id:
@@ -321,8 +321,8 @@ class DownloadTaskManager:
         try:
             from services.unified_task_manager import fail_task as _ut_fail
             _ut_fail(task_id, error)
-        except:
-            pass
+        except Exception as exc:
+            logger.warning("unified task fail failed: %s", exc)
 
         # 启动下一个任务
         if next_task_id:

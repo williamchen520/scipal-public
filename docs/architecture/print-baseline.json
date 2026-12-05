@@ -1,6 +1,6 @@
 {
-  "total": 479,
-  "files": 20,
+  "total": 478,
+  "files": 19,
   "by_file": {
     "api_server_factory.py": 1,
     "batch_download_pmc.py": 49,
@@ -20,7 +20,6 @@
     "routes\\review_actions.py": 8,
     "self_check.py": 31,
     "services\\domain_packs\\cli.py": 4,
-    "services\\utils\\structured_logger.py": 1,
     "services\\workflow\\run.py": 13
   }
 }
