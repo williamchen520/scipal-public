@@ -98,6 +98,20 @@
 - 预检编号：`PRE-002`（变更体量）、`PRE-006`（存量模块覆盖）。
 - 存量模块覆盖、变更体量、复用检查以 `scripts/precheck_*.py` 为准。
 
+### 2.3.1 bugfix 证据
+
+标了 `bugfix` 的 PR，必须同时给出：
+
+```text
+1. fail-first：新增测试在父提交上失败
+2. impact 报告：changed/affected modules、affected tests、contract_surfaces
+3. 碰 contract/schema/auth 时，人类加 impact-reviewed 标签
+```
+
+- 不要求“先读后改”的顺序；要求 PR 里有可核验的链路证据。
+- 找不到新增测试或无法在父提交运行：按 `fail_first_check.py` 的 rc=2 记录原因，不假装通过。
+- 单模块小修也至少要有受影响测试 + fail-first；不得以“改动小”跳过复现。
+
 ### 2.4 测试标准
 
 开发态：
