@@ -25,6 +25,7 @@ class SearchLogSafetyTests(unittest.TestCase):
         text = (ROOT / "services/search/online_search.py").read_text(encoding="utf-8")
         self.assertIn("hashlib.sha256(query.encode())", text)
         self.assertNotIn("PubMed: {query}", text)
+        self.assertNotIn("PMC: {query}", text)
 
 
 if __name__ == "__main__":
