@@ -5,6 +5,10 @@ Extracted from review_generator; re-exported there for compatibility.
 
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 from collections import defaultdict
 from pathlib import Path
 from typing import Optional
@@ -34,10 +38,10 @@ def assign_papers_to_outline(
         return outline
 
     if not papers:
-        print("⚠️  assign_papers_to_outline: papers 列表为空！")
+        logger.warning("⚠️  assign_papers_to_outline: papers 列表为空！")
         return outline
 
-    print(f"📋 assign_papers_to_outline: 开始分配 {len(papers)} 篇论文到 {len(outline['sections'])} 个章节")
+    logger.info(f"📋 assign_papers_to_outline: 开始分配 {len(papers)} 篇论文到 {len(outline['sections'])} 个章节")
 
     # 1. 收集每个章节的关键词
     section_keywords = {}
@@ -78,7 +82,7 @@ def assign_papers_to_outline(
 
         assignments[pid] = best_section
 
-    print(f"📊 分配统计：关键词匹配 {len(papers) - round_robin_idx} 篇，轮询分配 {round_robin_idx} 篇")
+    logger.info(f"📊 分配统计：关键词匹配 {len(papers) - round_robin_idx} 篇，轮询分配 {round_robin_idx} 篇")
 
     # 3. 更新大纲的 assigned_paper_ids
     for sec in outline["sections"]:
@@ -170,9 +174,9 @@ def _get_fulltext_doi_map() -> dict[str, str]:
             for row in rows:
                 doi_map[row["doi"].strip().lower()] = row["paper_id"]
         except Exception as e:
-            print(f"加载全文 DOI 映射失败: {e}")
+            logger.warning(f"加载全文 DOI 映射失败: {e}")
         _FULLTEXT_DOI_MAP = doi_map
-        print(f"全文库 DOI 映射已加载（{len(doi_map)} 篇）")
+        logger.info(f"全文库 DOI 映射已加载（{len(doi_map)} 篇）")
     return _FULLTEXT_DOI_MAP
 
 
@@ -207,7 +211,7 @@ def search_and_assign_papers(
     if retriever is None:
         return outline, []
 
-    print(f"🔍 开始按大纲内容搜索论文和证据卡片...")
+    logger.info(f"🔍 开始按大纲内容搜索论文和证据卡片...")
 
     # V32.4: 从综述主题提取核心关键词，加到每个章节的搜索关键词里
     # 这样搜索到的文献就会跟综述主题相关
@@ -220,13 +224,13 @@ def search_and_assign_papers(
             w = w.strip().strip('(),.:;!?')
             if len(w) >= 3 and w.lower() not in STOP_WORDS:
                 topic_keywords.append(w)
-    print(f"📌 综述主题核心关键词: {topic_keywords}")
+    logger.info(f"📌 综述主题核心关键词: {topic_keywords}")
 
     sections = outline.get("sections", [])
     num_sections = len(sections)
     # 每个章节平均分配的论文数
     papers_per_section = max(1, max_papers // num_sections)
-    print(f"📊 共 {num_sections} 个章节，每章节约 {papers_per_section} 篇论文，总数不超过 {max_papers}")
+    logger.info(f"📊 共 {num_sections} 个章节，每章节约 {papers_per_section} 篇论文，总数不超过 {max_papers}")
 
     all_papers = {}  # paper_id -> paper dict
     all_evidence_cards = {}  # evidence_id -> evidence card dict
@@ -278,9 +282,9 @@ def search_and_assign_papers(
         search_keywords = list(dict.fromkeys(search_keywords))
         query = build_section_query(search_keywords, title=sec_title)
 
-        print(f"\n  [{sec_idx+1}/{num_sections}] 章节: {sec_title[:40]}")
-        print(f"    搜索关键词: {query.split()}")
-        print(f"    搜索查询: {query[:60]}...")
+        logger.info(f"\n  [{sec_idx+1}/{num_sections}] 章节: {sec_title[:40]}")
+        logger.info("search keywords: len=%d hash=%s", len(str(topic_keywords)), hashlib.sha256(str(topic_keywords).encode()).hexdigest()[:8])
+        logger.info("search query: len=%d hash=%s", len(query), hashlib.sha256(query.encode()).hexdigest()[:8])
 
         # 按章节关键词搜索
         try:
@@ -361,7 +365,7 @@ def search_and_assign_papers(
                 try:
                     abstracts = abstract_searcher.search(query, top_k=papers_per_section * 3)
                 except Exception as e:
-                    print(f"    ⚠️  V33.17 摘要库检索失败: {e}")
+                    logger.warning(f"    ⚠️  V33.17 摘要库检索失败: {e}")
                     abstracts = []
 
             if abstracts:
@@ -424,7 +428,7 @@ def search_and_assign_papers(
                         sec_evidence_ids.append(evidence_id)
                     abstract_added += 1
                 if abstract_added:
-                    print(f"    📄 V33.17 摘要回退：补充 {abstract_added} 条摘要证据")
+                    logger.info(f"    📄 V33.17 摘要回退：补充 {abstract_added} 条摘要证据")
 
             # 标题召回通道：把「标题就命中查询词」的论文拉进候选（绕开段落级漂移）
             title_ids: set[str] = set()
@@ -468,7 +472,7 @@ def search_and_assign_papers(
                     }
                     added += 1
                 if added:
-                    print(f"    🔎 标题召回：补充 {added} 篇")
+                    logger.info(f"    🔎 标题召回：补充 {added} 篇")
 
             # 摘要库标题召回：覆盖没有全文、但有摘要的论文
             abstract_db = Path(__file__).resolve().parent.parent.parent / "data" / "abstracts.db"
@@ -513,7 +517,7 @@ def search_and_assign_papers(
                     }
                     added_abs += 1
                 if added_abs:
-                    print(f"    🔎 摘要标题召回：补充 {added_abs} 篇")
+                    logger.info(f"    🔎 摘要标题召回：补充 {added_abs} 篇")
 
             # 相关性过滤：多词查询至少命中 2 个词；单词查询命中 1 个即可
             relevant = [
@@ -530,7 +534,7 @@ def search_and_assign_papers(
                     for eid in sec_evidence_ids
                     if all_evidence_cards.get(eid, {}).get("paper_id") in relevant
                 ]
-                print(f"    🎯 相关性过滤：保留 {len(relevant)} 篇，剔除 {dropped} 篇")
+                logger.info(f"    🎯 相关性过滤：保留 {len(relevant)} 篇，剔除 {dropped} 篇")
 
             # 标题命中优先排序（保留全部候选，只影响上限截断时谁留下）
             titles = _paper_titles(sec_paper_ids)
@@ -552,7 +556,7 @@ def search_and_assign_papers(
             sec["assigned_paper_ids"] = sec_paper_ids
             sec["assigned_evidence_ids"] = sec_evidence_ids
             total_assigned += len(sec_paper_ids)
-            print(f"    ✅ 分配 {len(sec_paper_ids)} 篇论文，{len(sec_evidence_ids)} 条证据卡片到这个章节")
+            logger.info(f"    ✅ 分配 {len(sec_paper_ids)} 篇论文，{len(sec_evidence_ids)} 条证据卡片到这个章节")
 
             # 段落级分配：按段落主题匹配
             for para in sec.get("paragraphs", []):
@@ -587,7 +591,7 @@ def search_and_assign_papers(
                 para["assigned_evidence_ids"] = para_evidences
 
         except Exception as e:
-            print(f"    ⚠️  搜索失败: {e}")
+            logger.warning(f"    ⚠️  搜索失败: {e}")
             import traceback
             traceback.print_exc()
             sec["assigned_paper_ids"] = []
@@ -596,7 +600,7 @@ def search_and_assign_papers(
 
         # 总数控制：如果已经达到 max_papers，就停止
         if total_assigned >= max_papers:
-            print(f"\n⚠️  已达到最大论文数 {max_papers}，停止搜索")
+            logger.warning(f"\n⚠️  已达到最大论文数 {max_papers}，停止搜索")
             break
 
     # V33.17: 统计每篇论文的证据数（区分全文/摘要，供前端显示）
@@ -620,7 +624,7 @@ def search_and_assign_papers(
 
     abstract_paper_count = sum(1 for p in papers if p.get("source") == "abstract")
     abstract_evidence_count = sum(c["abstract"] for c in evidence_counts.values())
-    print(f"\n✅ 搜索完成：共 {len(papers)} 篇论文（其中摘要库论文 {abstract_paper_count} 篇），"
+    logger.info(f"\n✅ 搜索完成：共 {len(papers)} 篇论文（其中摘要库论文 {abstract_paper_count} 篇），"
           f"{len(evidence_cards)} 条证据卡片（其中摘要证据 {abstract_evidence_count} 条），分配 {total_assigned} 篇次")
 
     return outline, papers
