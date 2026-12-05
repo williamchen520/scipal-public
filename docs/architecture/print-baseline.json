@@ -1,6 +1,6 @@
 {
-  "total": 650,
-  "files": 39,
+  "total": 613,
+  "files": 37,
   "by_file": {
     "api_server_factory.py": 1,
     "batch_download_pmc.py": 49,
@@ -20,12 +20,10 @@
     "routes\\review_actions.py": 8,
     "self_check.py": 31,
     "services\\domain_packs\\cli.py": 4,
-    "services\\qa\\qa_service.py": 17,
     "services\\review\\evidence_card_incremental_manager.py": 2,
     "services\\review\\evidence_extractor.py": 9,
     "services\\review\\export_manager.py": 2,
     "services\\review\\llm_client.py": 1,
-    "services\\review\\paper_assignment.py": 20,
     "services\\review\\review_draft.py": 14,
     "services\\review\\review_generator.py": 18,
     "services\\review\\review_render.py": 2,
