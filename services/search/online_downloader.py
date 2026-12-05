@@ -166,9 +166,9 @@ class DownloadTaskManager:
                         task.error = "服务重启，任务中断"
                         task.end_time = time.time()
                     self.tasks[task_id] = task
-                print(f"📂 加载了 {len(self.tasks)} 条下载历史记录")
+                logger.info(f"📂 加载了 {len(self.tasks)} 条下载历史记录")
         except Exception as e:
-            print(f"⚠️  加载下载历史失败: {e}")
+            logger.warning(f"⚠️  加载下载历史失败: {e}")
 
     def _save_to_disk(self):
         """保存任务到 JSON 文件（持久化）。"""
@@ -209,7 +209,7 @@ class DownloadTaskManager:
             with open(self.PERSIST_FILE, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️  保存下载历史失败: {e}")
+            logger.warning(f"⚠️  保存下载历史失败: {e}")
 
     def create_task(self, pmc_ids: List[str]) -> DownloadTask:
         """创建下载任务。如果当前有任务在运行，新任务进入队列。"""
@@ -228,7 +228,7 @@ class DownloadTaskManager:
                 task.status = "queued"
                 task.current_stage = "queued"
                 self._queue.append(task_id)
-                print(f"📋 任务 {task_id} 已加入队列（当前队列长度: {len(self._queue)}）")
+                logger.info(f"📋 任务 {task_id} 已加入队列（当前队列长度: {len(self._queue)}）")
             else:
                 self._current_task_id = task_id
 
@@ -282,7 +282,7 @@ class DownloadTaskManager:
 
         # 启动下一个任务（在锁外执行，避免死锁）
         if next_task_id:
-            print(f"🔄 启动队列中的下一个任务: {next_task_id}")
+            logger.info(f"🔄 启动队列中的下一个任务: {next_task_id}")
             from services.search.online_downloader import get_online_downloader
             downloader = get_online_downloader()
             next_task = self.get_task(next_task_id)
@@ -326,7 +326,7 @@ class DownloadTaskManager:
 
         # 启动下一个任务
         if next_task_id:
-            print(f"🔄 启动队列中的下一个任务: {next_task_id}")
+            logger.info(f"🔄 启动队列中的下一个任务: {next_task_id}")
             from services.search.online_downloader import get_online_downloader
             downloader = get_online_downloader()
             next_task = self.get_task(next_task_id)
@@ -427,7 +427,7 @@ class OnlineDownloader:
         # 如果任务是 queued 状态，不立即启动（等队列调度）
         if task.status == "queued":
             if self.verbose:
-                print(f"📋 下载任务已加入队列: {task.task_id}（{len(pmc_ids)} 篇），当前队列位置: {len(get_task_manager()._queue)}")
+                logger.info(f"📋 下载任务已加入队列: {task.task_id}（{len(pmc_ids)} 篇），当前队列位置: {len(get_task_manager()._queue)}")
             return task.task_id
 
         # 后台线程执行
@@ -439,7 +439,7 @@ class OnlineDownloader:
         thread.start()
 
         if self.verbose:
-            print(f"🚀 下载任务已启动: {task.task_id}（{len(pmc_ids)} 篇）")
+            logger.info(f"🚀 下载任务已启动: {task.task_id}（{len(pmc_ids)} 篇）")
 
         return task.task_id
 
@@ -453,21 +453,21 @@ class OnlineDownloader:
 
             # ===== 阶段1：下载 =====
             if self.verbose:
-                print(f"\n{'='*60}")
-                print(f"📥 阶段 1/3: 下载 {len(task.pmc_ids)} 篇 PMC 全文")
-                print(f"{'='*60}")
+                logger.info(f"\n{'='*60}")
+                logger.info(f"📥 阶段 1/3: 下载 {len(task.pmc_ids)} 篇 PMC 全文")
+                logger.info(f"{'='*60}")
 
             downloader = self._get_pmc_downloader()
 
             for i, pmc_id in enumerate(task.pmc_ids, 1):
                 if self.verbose:
-                    print(f"  [{i}/{len(task.pmc_ids)}] {pmc_id}", end=" ")
+                    logger.info(f"  [{i}/{len(task.pmc_ids)}] {pmc_id}", end=" ")
 
                 # 检查是否已存在
                 xml_file = Path(XML_OUTPUT_DIR) / f"{pmc_id}.xml"
                 if xml_file.exists() and xml_file.stat().st_size > 1024:
                     if self.verbose:
-                        print("⏭️  已存在，跳过")
+                        logger.info("⏭️  已存在，跳过")
                     task.download_skipped += 1
                     task.new_paper_ids.append(pmc_id)
                     continue
@@ -482,16 +482,16 @@ class OnlineDownloader:
                     task.failed_pmc_ids.append(pmc_id)  # V33.3: 记录失败的 PMCID
 
             if self.verbose:
-                print(f"\n  ✅ 下载完成: 新下载 {task.downloaded} + 已存在 {task.download_skipped} + 失败 {task.download_failed}")
-                print(f"  📚 待导入论文: {len(task.new_paper_ids)} 篇")
+                logger.warning(f"\n  ✅ 下载完成: 新下载 {task.downloaded} + 已存在 {task.download_skipped} + 失败 {task.download_failed}")
+                logger.info(f"  📚 待导入论文: {len(task.new_paper_ids)} 篇")
 
             # ===== 阶段2：增量导入 =====
             task.current_stage = "importing"
 
             if self.verbose:
-                print(f"\n{'='*60}")
-                print(f"📥 阶段 2/3: 增量导入到数据库（{len(task.new_paper_ids)} 篇）")
-                print(f"{'='*60}")
+                logger.info(f"\n{'='*60}")
+                logger.info(f"📥 阶段 2/3: 增量导入到数据库（{len(task.new_paper_ids)} 篇）")
+                logger.info(f"{'='*60}")
 
             self._import_new_papers(task)
 
@@ -499,9 +499,9 @@ class OnlineDownloader:
             task.current_stage = "indexing"
 
             if self.verbose:
-                print(f"\n{'='*60}")
-                print(f"🔢 阶段 3/3: 增量建向量索引（{len(task.new_paper_ids)} 篇）")
-                print(f"{'='*60}")
+                logger.info(f"\n{'='*60}")
+                logger.info(f"🔢 阶段 3/3: 增量建向量索引（{len(task.new_paper_ids)} 篇）")
+                logger.info(f"{'='*60}")
 
             self._incremental_index(task)
 
@@ -510,17 +510,17 @@ class OnlineDownloader:
             get_task_manager().mark_task_completed(task.task_id)
 
             if self.verbose:
-                print(f"\n{'='*60}")
-                print(f"✅ 下载任务完成!")
-                print(f"   新下载: {task.downloaded} 篇")
-                print(f"   已存在: {task.download_skipped} 篇")
-                print(f"   失败: {task.download_failed} 篇")
-                print(f"   导入: {task.imported} 篇")
-                print(f"   索引: {task.indexed} 篇")
+                logger.info(f"\n{'='*60}")
+                logger.info(f"✅ 下载任务完成!")
+                logger.info(f"   新下载: {task.downloaded} 篇")
+                logger.info(f"   已存在: {task.download_skipped} 篇")
+                logger.warning(f"   失败: {task.download_failed} 篇")
+                logger.info(f"   导入: {task.imported} 篇")
+                logger.info(f"   索引: {task.indexed} 篇")
                 if task.failed_pmc_ids:
-                    print(f"   失败列表: {', '.join(task.failed_pmc_ids)}")
-                print(f"   总耗时: {task.end_time - task.start_time:.1f} 秒")
-                print(f"{'='*60}")
+                    logger.warning(f"   失败列表: {', '.join(task.failed_pmc_ids)}")
+                logger.info(f"   总耗时: {task.end_time - task.start_time:.1f} 秒")
+                logger.info(f"{'='*60}")
 
         except Exception as e:
             # V33.3: 使用任务管理器标记失败（会自动启动队列中的下一个任务）
@@ -528,7 +528,7 @@ class OnlineDownloader:
             import traceback
             traceback.print_exc()
             if self.verbose:
-                print(f"❌ 下载任务失败: {e}")
+                logger.warning(f"❌ 下载任务失败: {e}")
 
     def _import_new_papers(self, task: DownloadTask):
         """Import newly downloaded XML directly into PostgreSQL."""
@@ -573,7 +573,7 @@ class OnlineDownloader:
                 task.imported += 1
             except Exception as bex:  # noqa: BLE001
                 if self.verbose:
-                    print(f"  FAIL {pmc_id}: {str(bex)[:100]}")
+                    logger.info(f"  FAIL {pmc_id}: {str(bex)[:100]}")
         paper_pg_writes.write_papers_batch(paper_rows, children)
 
     def _incremental_index(self, task: DownloadTask):

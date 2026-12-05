@@ -164,7 +164,7 @@ class ProtocolsIOClient:
         client = ProtocolsIOClient(token="your_token")
         results = client.search("western blot", max_results=10)
         for r in results:
-            print(r.title, r.url)
+            logger.info(r.title, r.url)
     """
 
     def __init__(
@@ -238,7 +238,7 @@ class ProtocolsIOClient:
         返回解析后的 JSON，失败返回 None。
         """
         if not self.is_enabled:
-            print("  ⚠️  Protocols.io 未启用（缺少 token）")
+            logger.warning("  ⚠️  Protocols.io 未启用（缺少 token）")
             return None
 
         url = f"{PROTOCOLS_IO_BASE}/{endpoint.lstrip('/')}"
@@ -253,32 +253,32 @@ class ProtocolsIOClient:
                 # protocols.io 用 status_code 表示状态，0=成功
                 status_code = data.get("status_code", 0)
                 if status_code != 0:
-                    print(f"  ⚠️  Protocols.io API 错误 status_code={status_code}")
+                    logger.warning(f"  ⚠️  Protocols.io API 错误 status_code={status_code}")
                     return None
 
                 return data
 
             except requests.exceptions.HTTPError as e:
                 if e.response is not None and e.response.status_code == 401:
-                    print("  ❌ Protocols.io token 无效或已过期")
+                    logger.warning("  ❌ Protocols.io token 无效或已过期")
                     return None
                 if e.response is not None and e.response.status_code == 429:
-                    print(f"  ⏳ Protocols.io 限流，等待 {RETRY_DELAY}秒后重试...")
+                    logger.info(f"  ⏳ Protocols.io 限流，等待 {RETRY_DELAY}秒后重试...")
                     time.sleep(RETRY_DELAY)
                     continue
-                print(f"  ⚠️  Protocols.io HTTP 错误: {e}")
+                logger.warning(f"  ⚠️  Protocols.io HTTP 错误: {e}")
                 if attempt < self.max_retries - 1:
                     time.sleep(RETRY_DELAY)
                     continue
                 return None
             except requests.exceptions.RequestException as e:
-                print(f"  ⚠️  Protocols.io 请求失败 (尝试 {attempt+1}/{self.max_retries}): {e}")
+                logger.warning(f"  ⚠️  Protocols.io 请求失败 (尝试 {attempt+1}/{self.max_retries}): {e}")
                 if attempt < self.max_retries - 1:
                     time.sleep(RETRY_DELAY)
                     continue
                 return None
             except Exception as e:
-                print(f"  ⚠️  Protocols.io 未知错误: {e}")
+                logger.warning(f"  ⚠️  Protocols.io 未知错误: {e}")
                 return None
 
         return None
@@ -317,7 +317,7 @@ class ProtocolsIOClient:
         if cached is not None:
             return [ProtocolsIOResult.from_api_response(item) for item in cached.get("items", [])]
 
-        print(f"  🔍 Protocols.io 搜索: '{query}' (最多{max_results}条)")
+        logger.info("Protocols.io search: len=%d hash=%s", len(query), hashlib.sha256(query.encode()).hexdigest()[:8])
 
         params = {
             "filter": "public",
@@ -336,7 +336,7 @@ class ProtocolsIOClient:
         pagination = data.get("pagination", {})
         total = pagination.get("total_results", len(items))
 
-        print(f"  ✅ Protocols.io 找到 {total} 条，返回 {len(items)} 条")
+        logger.info(f"  ✅ Protocols.io 找到 {total} 条，返回 {len(items)} 条")
 
         # 写入缓存
         self._cache_set(cache_key, {"items": items})
@@ -361,7 +361,7 @@ class ProtocolsIOClient:
         if cached is not None:
             return cached
 
-        print(f"  📄 Protocols.io 获取协议详情: id={protocol_id}")
+        logger.info(f"  📄 Protocols.io 获取协议详情: id={protocol_id}")
 
         data = self._request(f"/protocols/{protocol_id}")
         if not data:
