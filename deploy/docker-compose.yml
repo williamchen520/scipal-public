@@ -1,3 +1,9 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+
 services:
   app:
     image: scipal-app:latest
@@ -34,6 +40,7 @@ services:
       - ../models:/models:ro
     expose:
       - "5000"
+    logging: *default-logging
     restart: unless-stopped
     healthcheck:
       test:
@@ -53,6 +60,7 @@ services:
       - ../data/zoekt-index:/index:ro
     expose:
       - "6070"
+    logging: *default-logging
     restart: unless-stopped
 
   code-api:
@@ -84,6 +92,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+    logging: *default-logging
     restart: unless-stopped
 
   watch-cron:
@@ -102,6 +111,7 @@ services:
         condition: service_healthy
     healthcheck:
       disable: true
+    logging: *default-logging
     restart: unless-stopped
 
   pg-backup:
@@ -114,6 +124,7 @@ services:
       - ./pg_backup.sh:/pg_backup.sh:ro
     healthcheck:
       disable: true
+    logging: *default-logging
     restart: unless-stopped
 
   paradedb:
@@ -130,6 +141,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    logging: *default-logging
     restart: unless-stopped
 
   caddy:
@@ -144,6 +156,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    logging: *default-logging
     restart: unless-stopped
 
 volumes:

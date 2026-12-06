@@ -18,6 +18,7 @@ case "$MODE" in
       --timeout "${GUNICORN_TIMEOUT:-300}" \
       --graceful-timeout "${GUNICORN_GRACEFUL_TIMEOUT:-30}" \
       --access-logfile - \
+      --access-logformat '%(h)s %(l)s %(u)s %(t)s "%(m)s %(U)s" %(s)s %(b)s' \
       --error-logfile - \
       api_server:app
     ;;
