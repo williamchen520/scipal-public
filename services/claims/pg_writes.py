@@ -5,11 +5,26 @@ from __future__ import annotations
 import logging
 import os
 
+from services.governance.audit import append_audit, new_event
+
 LOGGER = logging.getLogger(__name__)
 
 
 class ClaimWriteError(RuntimeError):
     pass
+
+
+def _audit_claim(pg, *, claim_id, workspace_id, action, actor, before=None, after=None) -> None:
+    append_audit(pg, new_event(
+        workspace_id=str(workspace_id or "ws_default"),
+        aggregate_type="claim",
+        aggregate_id=str(claim_id),
+        action=str(action),
+        result="succeeded",
+        actor_id=str(actor or "human"),
+        before=before or {},
+        after=after or {},
+    ))
 
 
 def enabled() -> bool:
@@ -57,6 +72,9 @@ def create_claim(card: dict, event: dict) -> None:
                 "ON CONFLICT (event_id) DO NOTHING",
                 event,
             )
+            _audit_claim(pg, claim_id=card["claim_id"], workspace_id=card.get("workspace_id"),
+                         action=event["action"], actor=event.get("actor"),
+                         after={"status": card.get("status"), "scope": card.get("scope")})
     except Exception as exc:  # noqa: BLE001
         LOGGER.error("PG claim create failed; refusing SQLite fallback: %s", exc)
         raise ClaimWriteError("claim write backend unavailable") from exc
@@ -65,6 +83,12 @@ def create_claim(card: dict, event: dict) -> None:
 def add_evidence(evidence: dict, event: dict) -> None:
     try:
         with _pg() as pg:
+            claim = pg.execute(
+                "SELECT workspace_id FROM claims.claim_cards WHERE claim_id=%s",
+                (evidence["claim_id"],),
+            ).fetchone()
+            if claim is None:
+                raise ClaimWriteError("claim not found in PostgreSQL")
             pg.execute(
                 "INSERT INTO claims.claim_card_evidence "
                 "(evidence_id, claim_id, paper_id, node_type, node_id, relation, strength, quote, "
@@ -83,6 +107,9 @@ def add_evidence(evidence: dict, event: dict) -> None:
                 "ON CONFLICT (event_id) DO NOTHING",
                 event,
             )
+            _audit_claim(pg, claim_id=evidence["claim_id"], workspace_id=claim["workspace_id"],
+                         action=event["action"], actor=event.get("actor"),
+                         after={"relation": evidence.get("relation"), "node_id": evidence.get("node_id")})
     except Exception as exc:  # noqa: BLE001
         LOGGER.error("PG claim evidence failed; refusing SQLite fallback: %s", exc)
         raise ClaimWriteError("claim write backend unavailable") from exc
@@ -142,6 +169,12 @@ def update_claim(claim_id: str, fields: dict, event: dict) -> None:
     assignments = ", ".join(f"{key} = %s" for key in fields)
     try:
         with _pg() as pg:
+            current = pg.execute(
+                "SELECT workspace_id, status FROM claims.claim_cards WHERE claim_id=%s",
+                (claim_id,),
+            ).fetchone()
+            if current is None:
+                raise ClaimWriteError("claim not found in PostgreSQL")
             row = pg.execute(
                 f"UPDATE claims.claim_cards SET {assignments} WHERE claim_id = %s RETURNING claim_id",
                 [*fields.values(), claim_id],
@@ -154,6 +187,9 @@ def update_claim(claim_id: str, fields: dict, event: dict) -> None:
                 "ON CONFLICT (event_id) DO NOTHING",
                 event,
             )
+            _audit_claim(pg, claim_id=claim_id, workspace_id=current["workspace_id"],
+                         action=event["action"], actor=event.get("actor"),
+                         before={"status": current["status"]}, after={"status": fields.get("status")})
     except ClaimWriteError:
         raise
     except Exception as exc:  # noqa: BLE001

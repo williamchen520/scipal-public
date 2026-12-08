@@ -135,12 +135,19 @@ def add_revision(
 
 def append_event(artifact_id: str, action: str, actor: str, note: str = "") -> None:
     with _pg() as pg:
+        row = pg.execute(
+            "SELECT workspace_id FROM publication.artifact_manifest WHERE artifact_id=%s",
+            (artifact_id,),
+        ).fetchone()
+        if row is None:
+            raise ValueError("artifact not found")
         pg.execute(
             "INSERT INTO publication.artifact_manifest_events (event_id,artifact_id,action,actor,note) "
             "VALUES (%s,%s,%s,%s,%s)",
             ("aevt_" + uuid.uuid4().hex[:16], artifact_id, action, actor, note),
         )
         append_audit(pg, new_event(
+            workspace_id=str(row["workspace_id"] or "ws_default"),
             aggregate_type="artifact", aggregate_id=artifact_id, action=action,
             result="succeeded", actor_id=actor, reason=note,
         ))

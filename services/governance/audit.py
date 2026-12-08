@@ -29,6 +29,7 @@ class AuditEvent:
 
 def new_event(
     *,
+    workspace_id: str,
     aggregate_type: str,
     aggregate_id: str,
     action: str,
@@ -44,7 +45,7 @@ def new_event(
 ) -> AuditEvent:
     return AuditEvent(
         event_id=str(uuid.uuid4()),
-        workspace_id="ws_default",
+        workspace_id=workspace_id,
         aggregate_type=aggregate_type,
         aggregate_id=aggregate_id,
         action=action,
