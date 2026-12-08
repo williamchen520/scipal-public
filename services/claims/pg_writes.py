@@ -43,6 +43,30 @@ def _pg():
     return pg
 
 
+def audit_denied(claim_id: str, *, action: str, actor: str, reason: str, code: str) -> None:
+    try:
+        _audit_denied(claim_id, action=action, actor=actor, reason=reason, code=code)
+    except Exception as exc:  # noqa: BLE001
+        LOGGER.warning("claim denied audit failed: %s", exc)
+
+
+def _audit_denied(claim_id: str, *, action: str, actor: str, reason: str, code: str) -> None:
+    with _pg() as pg:
+        row = pg.execute(
+            "SELECT workspace_id, status FROM claims.claim_cards WHERE claim_id=%s",
+            (claim_id,),
+        ).fetchone()
+        if row is None:
+            return
+        append_audit(pg, new_event(
+            workspace_id=str(row["workspace_id"] or "ws_default"),
+            aggregate_type="claim", aggregate_id=claim_id,
+            action=action, result="denied", actor_id=str(actor or "human"),
+            reason=reason, before={"status": row["status"]},
+            metadata={"error_code": code},
+        ))
+
+
 def create_claim(card: dict, event: dict) -> None:
     card = dict(card)
     card.setdefault("scope", "working")
