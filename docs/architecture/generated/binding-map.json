@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "16560d6523e97e284db0cbcf0c8971b758811e972faf6bb6be28deae78eb037c"
+    "source_sha256": "e27ea9310d9b74fa7f428b200720f448a814c84d73d6fd8cbce51269bf91a7e1"
   },
   "bindings": [
     {
@@ -2990,7 +2990,7 @@
       "confidence": "exact",
       "file": "services\\claims\\pg_writes.py",
       "kind": "env",
-      "line": 16,
+      "line": 31,
       "name": "SCIPAL_CLAIM_WRITE_BACKEND",
       "source_module": "services.claims.pg_writes",
       "target_module": "",
@@ -3000,7 +3000,7 @@
       "confidence": "exact",
       "file": "services\\claims\\pg_writes.py",
       "kind": "env",
-      "line": 18,
+      "line": 33,
       "name": "SCIPAL_PG_DSN",
       "source_module": "services.claims.pg_writes",
       "target_module": "",

@@ -39,7 +39,7 @@ def _item_result(status: str, **extra: Any) -> dict:
     return {"status": status, **extra}
 
 
-def _blocked(conn, *, batch_op_id, proposal_id, action, reason, actor, code, message, item_hash) -> dict:
+def _blocked(conn, *, batch_op_id, proposal_id, action, reason, actor, code, message, item_hash, workspace_id: str = "ws_default") -> dict:
     now = datetime.now(timezone.utc).isoformat()
     result = {"ok": False, "error_code": code, "message": message, "status": "blocked"}
     conn.execute(
@@ -53,12 +53,13 @@ def _blocked(conn, *, batch_op_id, proposal_id, action, reason, actor, code, mes
         """INSERT INTO proposal_audit
            (audit_id,workspace_id,batch_op_id,proposal_id,evidence_root_id,action,result,
             from_state,to_state,reason,actor_id,created_at,metadata)
-           VALUES (%s,'ws_default',%s,%s,'',%s,'blocked',NULL,NULL,%s,%s,%s,%s::jsonb)
+           VALUES (%s,%s,%s,%s,'',%s,'blocked',NULL,NULL,%s,%s,%s,%s::jsonb)
            ON CONFLICT (audit_id) DO NOTHING""",
-        (uuid4(), batch_op_id, proposal_id, action, reason, actor, now,
+        (uuid4(), workspace_id, batch_op_id, proposal_id, action, reason, actor, now,
          json.dumps({"error_code": code, "message": message}, ensure_ascii=False)),
     )
     append_audit(conn, new_event(
+        workspace_id=workspace_id,
         aggregate_type="proposal", aggregate_id=proposal_id, action=action, result="blocked",
         actor_id=actor, reason=reason, batch_op_id=batch_op_id,
         metadata={"error_code": code, "message": message},
@@ -75,27 +76,28 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
         return _blocked(conn, batch_op_id=batch_op_id, proposal_id=proposal_id, action=action, reason=reason,
                         actor=actor, code="PROPOSAL_NOT_FOUND", message="proposal not found", item_hash=item_hash)
     proposal = dict(row)
+    workspace_id = str(proposal.get("workspace_id") or "ws_default")
     expected_state = str(item.get("expected_state") or "pending_review")
     if expected_state != "pending_review" or proposal["state"] != "pending_review":
         return _blocked(conn, batch_op_id=batch_op_id, proposal_id=proposal_id, action=action, reason=reason,
-                        actor=actor, code="STATE_CONFLICT", message=f"current state: {proposal['state']}",
+                        actor=actor, code="STATE_CONFLICT", workspace_id=workspace_id, message=f"current state: {proposal['state']}",
                         item_hash=item_hash)
     expected_version = item.get("expected_state_version")
     if expected_version is not None and int(expected_version) != int(proposal["state_version"]):
         return _blocked(conn, batch_op_id=batch_op_id, proposal_id=proposal_id, action=action, reason=reason,
-                        actor=actor, code="STATE_CONFLICT", message="state version mismatch", item_hash=item_hash)
+                        actor=actor, code="STATE_CONFLICT", workspace_id=workspace_id, message="state version mismatch", item_hash=item_hash)
     evidence = conn.execute("SELECT root_node_id, tree_hash FROM proposal_evidence WHERE proposal_id=%s", (proposal_id,)).fetchone()
     if not evidence or evidence["root_node_id"] != proposal["evidence_root_id"] or evidence["tree_hash"] != proposal["evidence_hash"]:
         return _blocked(conn, batch_op_id=batch_op_id, proposal_id=proposal_id, action=action, reason=reason,
-                        actor=actor, code="EVIDENCE_INVALID", message="evidence root/hash mismatch", item_hash=item_hash)
+                        actor=actor, code="EVIDENCE_INVALID", workspace_id=workspace_id, message="evidence root/hash mismatch", item_hash=item_hash)
     task = conn.execute("SELECT status FROM regeneration_tasks WHERE parent_proposal_id=%s", (proposal_id,)).fetchone()
     if task:
         return _blocked(conn, batch_op_id=batch_op_id, proposal_id=proposal_id, action=action, reason=reason,
-                        actor=actor, code="REGEN_IN_FLIGHT", message=f"regeneration task: {task['status']}",
+                        actor=actor, code="REGEN_IN_FLIGHT", workspace_id=workspace_id, message=f"regeneration task: {task['status']}",
                         item_hash=item_hash)
     if action == "reject" and not reason:
         return _blocked(conn, batch_op_id=batch_op_id, proposal_id=proposal_id, action=action, reason=reason,
-                        actor=actor, code="MISSING_REASON", message="reject reason is required", item_hash=item_hash)
+                        actor=actor, code="MISSING_REASON", workspace_id=workspace_id, message="reject reason is required", item_hash=item_hash)
     now = datetime.now(timezone.utc).isoformat()
     audit_id = uuid4()
     task_id = None
@@ -114,9 +116,9 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
         conn.execute(
             """INSERT INTO regeneration_tasks
                (task_id,workspace_id,parent_proposal_id,batch_op_id,status,evidence_snapshot_hash)
-               VALUES (%s,'ws_default',%s,%s,'queued',%s)
+               VALUES (%s,%s,%s,%s,'queued',%s)
                ON CONFLICT (task_id) DO NOTHING""",
-            (task_id, proposal_id, batch_op_id, proposal["evidence_hash"]),
+            (task_id, workspace_id, proposal_id, batch_op_id, proposal["evidence_hash"]),
         )
         conn.execute(
             """UPDATE claim_proposals SET state='rejected',state_version=state_version+1,
@@ -129,12 +131,13 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
         """INSERT INTO proposal_audit
            (audit_id,workspace_id,batch_op_id,task_id,proposal_id,parent_proposal_id,
             evidence_root_id,action,result,from_state,to_state,reason,actor_id,created_at)
-           VALUES (%s,'ws_default',%s,%s,%s,%s,%s,%s,'succeeded','pending_review',%s,%s,%s,%s)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'succeeded','pending_review',%s,%s,%s,%s)
            ON CONFLICT (audit_id) DO NOTHING""",
-        (audit_id, batch_op_id, task_id, proposal_id, proposal["parent_proposal_id"],
+        (audit_id, workspace_id, batch_op_id, task_id, proposal_id, proposal["parent_proposal_id"],
          proposal["evidence_root_id"], action, status, reason, actor, now),
     )
     append_audit(conn, new_event(
+        workspace_id=workspace_id,
         aggregate_type="proposal", aggregate_id=proposal_id, action=action, result="succeeded",
         actor_id=actor, before={"state": "pending_review"}, after={"state": status},
         reason=reason, evidence_root_id=proposal["evidence_root_id"],
@@ -153,7 +156,7 @@ def _process_item(conn, *, batch_op_id, action, item, actor) -> dict:
     return result
 
 
-def review_batch(*, batch_op_id: str, action: str, items: list[dict], actor: str = "human") -> dict:
+def review_batch(*, batch_op_id: str, action: str, items: list[dict], actor: str = "human", workspace_id: str = "ws_default") -> dict:
     if action not in ACTIONS:
         raise ValueError("action must be approve or reject")
     if not items or len(items) > MAX_ITEMS:
@@ -175,9 +178,9 @@ def review_batch(*, batch_op_id: str, action: str, items: list[dict], actor: str
         set_search_path(pg, "claims")
         inserted = pg.execute(
             """INSERT INTO proposal_batches(batch_op_id,workspace_id,actor_id,action,request_hash,item_count)
-               VALUES (%s,'ws_default',%s,%s,%s,%s)
+               VALUES (%s,%s,%s,%s,%s,%s)
                ON CONFLICT (batch_op_id) DO NOTHING RETURNING batch_op_id""",
-            (batch_op_id, actor, action, batch_hash, len(items)),
+            (batch_op_id, workspace_id, actor, action, batch_hash, len(items)),
         ).fetchone()
         if not inserted:
             existing = pg.execute("SELECT request_hash FROM proposal_batches WHERE batch_op_id=%s", (batch_op_id,)).fetchone()
