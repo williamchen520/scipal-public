@@ -57,6 +57,10 @@ jobs:
       - name: Unit tests (timed)
         if: steps.changes.outputs.tests_required == 'true'
         run: python scripts/run_tests.py --output artifacts/test-duration.json --results artifacts/test-results.json
+      - name: Audit event gate
+        if: steps.changes.outputs.tests_required == 'true'
+        run: python scripts/check_audit_coverage.py --min-rows 1 --required-domains claim,arbitration_case
+
       - name: Flaky report
         if: always() && steps.changes.outputs.tests_required == 'true'
         run: python scripts/flaky_report.py --results artifacts/test-results.json --commit "${{ github.sha }}"
