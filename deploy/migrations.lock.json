@@ -486,6 +486,11 @@
       "version": "scipal_corpus_schema",
       "file": "deploy/sql/scipal_corpus_schema.sql",
       "sha256": "754140451ff2ae81ebd2c59a7feec860124436f767912e3944051016f5e6db79"
+    },
+    {
+      "version": "097_audit_events_chain",
+      "file": "deploy/sql/097_audit_events_chain.sql",
+      "sha256": "9caff8fa70a623a0321d552d793e5d86df93fcff267979d79408d6f51e4114c6"
     }
   ]
 }

@@ -32,12 +32,17 @@ class AuditEventTest(unittest.TestCase):
             event.result = "failed"  # type: ignore[misc]
 
     def test_empty_batch_and_task_bind_null(self):
+        class FakeCursor:
+            def fetchone(self):
+                return None
+
         class FakeConn:
             def __init__(self):
                 self.params = None
 
             def execute(self, sql, params):
                 self.params = params
+                return FakeCursor()
 
         conn = FakeConn()
         append_audit(conn, new_event(
@@ -47,6 +52,8 @@ class AuditEventTest(unittest.TestCase):
         ))
         self.assertIsNone(conn.params[11])
         self.assertIsNone(conn.params[12])
+        self.assertTrue(conn.params[15])
+        self.assertTrue(conn.params[16])
 
     def test_proposal_and_artifact_paths_emit_audit(self):
         proposal = Path("services/proposals/review.py").read_text(encoding="utf-8")
