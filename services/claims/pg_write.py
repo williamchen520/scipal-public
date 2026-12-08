@@ -96,8 +96,16 @@ def decide(
                 actor=actor,
                 reason="auto: support and oppose evidence present",
             )
+            pg_writes.audit_denied(
+                claim_id, action="decide:accept", actor=actor,
+                reason="formal gate: conflicting evidence", code="ARBITRATION_REQUIRED",
+            )
             raise ValueError("formal gate: conflicting evidence; H5 ticket opened")
         if not gate["ok"]:
+            pg_writes.audit_denied(
+                claim_id, action="decide:accept", actor=actor,
+                reason=f"formal gate failed: {gate['checks']}", code="FORMAL_GATE_FAILED",
+            )
             raise ValueError(f"formal gate failed: {gate['checks']}")
     status = {
         "accept": "accepted",

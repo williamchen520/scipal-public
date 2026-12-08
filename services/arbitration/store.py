@@ -15,6 +15,7 @@ from services.arbitration.contracts import (
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 from services.evidence.ref import EvidenceRef
+from services.governance.audit import append_audit, new_event
 
 
 def _ref_to_json(ref: EvidenceRef) -> dict[str, Any]:
@@ -66,6 +67,13 @@ class PostgresArbitrationStore:
                     case.opened_at or None,
                 ),
             )
+            append_audit(pg, new_event(
+                workspace_id=str(case.subject.workspace_id or "ws_default"),
+                aggregate_type="arbitration_case", aggregate_id=case_id,
+                action="case_created", result="succeeded", actor_id=str(case.opened_by or "system"),
+                after={"state": "pending", "subject_type": case.subject.subject_type,
+                       "subject_id": case.subject.subject_id},
+            ))
         return self.get_case(case_id, conn=conn) or case
 
     def add_position(self, case_id: str, position: EvidencePosition, *, conn=None) -> None:
@@ -104,6 +112,9 @@ class PostgresArbitrationStore:
         event_id = event_id or f"evt_{uuid.uuid4().hex[:16]}"
         with self._ctx(conn) as pg:
             set_search_path(pg, "arbitration")
+            case = pg.execute(
+                "SELECT workspace_id FROM arbitration.cases WHERE case_id=%s", (case_id,)
+            ).fetchone()
             pg.execute(
                 "INSERT INTO arbitration.events "
                 "(event_id, case_id, action, actor, payload_json, legacy_source, created_at) "
@@ -119,6 +130,14 @@ class PostgresArbitrationStore:
                     created_at or None,
                 ),
             )
+            if case is not None:
+                append_audit(pg, new_event(
+                    workspace_id=str(case["workspace_id"] or "ws_default"),
+                    aggregate_type="arbitration_case", aggregate_id=case_id,
+                    action=str(action), result="succeeded",
+                    actor_id=str(actor or "system"),
+                    after={"event_id": event_id},
+                ))
         return event_id
 
     def update_state(self, case_id: str, state: str, *, conn=None) -> None:
