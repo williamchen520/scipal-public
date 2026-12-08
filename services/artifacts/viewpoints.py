@@ -17,13 +17,13 @@ def publish_viewpoint(conn, *, proposal: dict[str, Any], actor: str) -> str:
         """INSERT INTO publication.viewpoint_entries
            (viewpoint_id,proposal_id,workspace_id,claim_id,title,claim_text,evidence_root_id,
             evidence_hash,approved_by,approved_at)
-           VALUES (%s,%s,'ws_default',%s,%s,%s,%s,%s,%s,%s)""",
-        (viewpoint_id, proposal["proposal_id"], proposal["claim_id"], proposal["title"],
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+        (viewpoint_id, proposal["proposal_id"], proposal.get("workspace_id") or "ws_default", proposal["claim_id"], proposal["title"],
          proposal["claim_text"], proposal["evidence_root_id"], proposal["evidence_hash"], actor, now),
     )
     conn.execute(
         """INSERT INTO publication.viewpoint_outbox(event_id,viewpoint_id,workspace_id,event_type,status)
-           VALUES (%s,%s,'ws_default','index','queued')""",
-        (uuid4(), viewpoint_id),
+           VALUES (%s,%s,%s,'index','queued')""",
+        (uuid4(), viewpoint_id, proposal.get("workspace_id") or "ws_default"),
     )
     return str(viewpoint_id)

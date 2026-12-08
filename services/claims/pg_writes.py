@@ -168,9 +168,9 @@ def promote_hypothesis_claim(conn, *, card: dict, evidence: dict, event: dict) -
     conn.execute(
         "INSERT INTO claims.claim_cards (claim_id,workspace_id,title,claim_text,claim_type,status,confidence,"
         "qualifiers_json,corpus_json,created_at,updated_at) "
-        "VALUES (%s,'ws_default',%s,%s,'empirical','draft',0.0,'{}','[]',%s,%s) "
+        "VALUES (%s,%s,%s,%s,'empirical','draft',0.0,'{}','[]',%s,%s) "
         "ON CONFLICT (claim_id) DO NOTHING",
-        (card["claim_id"], card["title"], card["claim_text"], card["created_at"], card["updated_at"]),
+        (card["claim_id"], card.get("workspace_id") or "ws_default", card["title"], card["claim_text"], card["created_at"], card["updated_at"]),
     )
     conn.execute(
         "INSERT INTO claims.claim_card_evidence "
