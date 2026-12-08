@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "e27ea9310d9b74fa7f428b200720f448a814c84d73d6fd8cbce51269bf91a7e1"
+    "source_sha256": "d57563fd83b0727734fd936f96c88c1526f784b363fc56c03fa983cf75f72697"
   },
   "bindings": [
     {
@@ -3358,6 +3358,26 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\governance\\audit.py",
+      "kind": "env",
+      "line": 71,
+      "name": "SCIPAL_AUDIT_HMAC_KEY",
+      "source_module": "services.governance.audit",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\governance\\audit.py",
+      "kind": "env",
+      "line": 73,
+      "name": "SCIPAL_ENV",
+      "source_module": "services.governance.audit",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\imports\\code_build.py",
       "kind": "env",
       "line": 23,
@@ -6033,12 +6053,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 602,
+    "bindings": 604,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 57,
       "dynamic_import": 4,
-      "env": 399,
+      "env": 401,
       "registry": 24
     },
     "unresolved_dynamic": 10,
