@@ -57,6 +57,7 @@ def build_proposals_blueprint() -> Blueprint:
                 root_proposal_id=data.get("root_proposal_id"),
                 parent_proposal_id=data.get("parent_proposal_id"),
                 actor=str(data.get("actor") or "human"),
+                workspace_id=str(request.headers.get("X-SCIPAL-Workspace-Id") or "ws_default"),
             )
         except ValueError as exc:
             if idem_key:
