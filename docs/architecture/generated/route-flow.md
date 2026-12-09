@@ -9,14 +9,14 @@
 routes:            317
 mapped to module:  302
 with services:     300
-with tables:       170
+with tables:       174
 ```
 
 ## Confidence
 
 ```text
-direct-import: 130
-direct-import+sql-literal: 170
+direct-import: 126
+direct-import+sql-literal: 174
 route-only: 17
 ```
 

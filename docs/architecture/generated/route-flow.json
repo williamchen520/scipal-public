@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "7509bcde47a8d4f01ad233afa5139f1bb546b8dda1eb77648ecd653231f809a6"
+    "source_sha256": "4d6b674c674ff81b265e4498d89d4bdd10106ac48d4735837d058ea3a08d0595"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -1041,15 +1041,20 @@
     },
     {
       "blueprint": "ingest",
-      "confidence": "direct-import",
+      "confidence": "direct-import+sql-literal",
       "endpoint": "ingest.embed",
       "method": "POST",
       "rule": "/api/embed",
       "service_modules": [
+        "services.search.ingest",
         "services.security.path_guard"
       ],
       "source_module": "routes.ingest",
-      "tables": []
+      "tables": [
+        "papers",
+        "paragraphs",
+        "sentences"
+      ]
     },
     {
       "blueprint": "evidence",
@@ -1663,39 +1668,54 @@
     },
     {
       "blueprint": "ingest",
-      "confidence": "direct-import",
+      "confidence": "direct-import+sql-literal",
       "endpoint": "ingest.start_ingest",
       "method": "POST",
       "rule": "/api/ingest",
       "service_modules": [
+        "services.search.ingest",
         "services.security.path_guard"
       ],
       "source_module": "routes.ingest",
-      "tables": []
+      "tables": [
+        "papers",
+        "paragraphs",
+        "sentences"
+      ]
     },
     {
       "blueprint": "ingest",
-      "confidence": "direct-import",
+      "confidence": "direct-import+sql-literal",
       "endpoint": "ingest.ingest_status",
       "method": "GET",
       "rule": "/api/ingest/<task_id>",
       "service_modules": [
+        "services.search.ingest",
         "services.security.path_guard"
       ],
       "source_module": "routes.ingest",
-      "tables": []
+      "tables": [
+        "papers",
+        "paragraphs",
+        "sentences"
+      ]
     },
     {
       "blueprint": "ingest",
-      "confidence": "direct-import",
+      "confidence": "direct-import+sql-literal",
       "endpoint": "ingest.cancel_ingest",
       "method": "POST",
       "rule": "/api/ingest/<task_id>/cancel",
       "service_modules": [
+        "services.search.ingest",
         "services.security.path_guard"
       ],
       "source_module": "routes.ingest",
-      "tables": []
+      "tables": [
+        "papers",
+        "paragraphs",
+        "sentences"
+      ]
     },
     {
       "blueprint": "libraries",
@@ -6355,13 +6375,13 @@
   ],
   "stats": {
     "by_confidence": {
-      "direct-import": 130,
-      "direct-import+sql-literal": 170,
+      "direct-import": 126,
+      "direct-import+sql-literal": 174,
       "route-only": 17
     },
     "mapped_to_module": 302,
     "routes": 317,
     "with_service": 300,
-    "with_table": 170
+    "with_table": 174
   }
 }

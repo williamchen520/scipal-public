@@ -20,6 +20,7 @@ from services.security.path_guard import PathGuardError, validate_pmcid
 
 import json
 import os
+import queue
 import sqlite3
 import threading
 import time
@@ -37,6 +38,11 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 DEFAULT_BATCH_SIZE = 5
 MAX_BATCH_SIZE = 25
 RUN_LOCK = threading.Lock()
+INLINE_QUEUE_MAX = max(1, int(os.environ.get("SCIPAL_INGEST_INLINE_QUEUE_MAX", "32")))
+
+
+class IngestQueueFull(RuntimeError):
+    """Inline ingest queue is full; caller should retry later."""
 
 
 def _now() -> str:
@@ -80,6 +86,29 @@ class IngestService:
         )
         self.download_retry_delay = float(download_retry_delay)
         self.log = log
+        self._inline_queue: queue.Queue[tuple[str, list[str], int]] = queue.Queue(maxsize=INLINE_QUEUE_MAX)
+        self._inline_worker: threading.Thread | None = None
+        self._inline_lock = threading.Lock()
+
+    def _ensure_inline_worker(self) -> None:
+        with self._inline_lock:
+            if self._inline_worker is not None and self._inline_worker.is_alive():
+                return
+            self._inline_worker = threading.Thread(
+                target=self._inline_loop, name="ingest-inline", daemon=True
+            )
+            self._inline_worker.start()
+
+    def _inline_loop(self) -> None:
+        while True:
+            task_id, ids, size = self._inline_queue.get()
+            try:
+                self._run(task_id, ids, size)
+            except Exception as exc:  # noqa: BLE001
+                self.log(f"inline ingest failed: {task_id}: {exc}")
+                self.tasks.set(task_id, status="failed", error=str(exc)[:500])
+            finally:
+                self._inline_queue.task_done()
 
     # ---------------------------------------------------------------- submit
     def start(
@@ -108,10 +137,12 @@ class IngestService:
             self._enqueue_job(task_id, ids, size)
             return task_id
 
-        thread = threading.Thread(
-            target=self._run, args=(task_id, ids, size), name=f"ingest-{task_id}", daemon=True
-        )
-        thread.start()
+        self._ensure_inline_worker()
+        try:
+            self._inline_queue.put_nowait((task_id, ids, size))
+        except queue.Full as exc:
+            self.tasks.set(task_id, status="failed", error="ingest queue is full")
+            raise IngestQueueFull("ingest queue is full") from exc
         return task_id
 
     def _enqueue_job(self, task_id: str, ids: list[str], size: int) -> None:

@@ -10,6 +10,7 @@ from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
+from services.search.ingest import IngestQueueFull
 from services.security.path_guard import PathGuardError, validate_pmcid
 
 
@@ -84,6 +85,8 @@ def build_ingest_blueprint(
                 requested_by=requested_by,
                 workspace_id=workspace_id,
             )
+        except IngestQueueFull as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 503
         except PathGuardError as exc:
             return jsonify({"ok": False, "error": str(exc)}), 400
         except (TypeError, ValueError) as exc:
