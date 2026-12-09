@@ -96,6 +96,8 @@ class IngestService:
             raise ValueError(str(exc)) from exc
         if not ids:
             raise ValueError("pmc_ids must not be empty")
+        if len(ids) > 2000:
+            raise ValueError("pmc_ids exceeds 2000")
 
         task_id = f"ing_{uuid.uuid4().hex[:12]}"
         size = _clamp_batch(batch_size or self.default_batch_size)

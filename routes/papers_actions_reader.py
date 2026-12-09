@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, request
 
+from contracts.limits import clamp_int
+
 from services.papers.analysis import analyze_paper
 from services.papers.bindings import bind_link, list_bindings
 from services.papers.code_links import extract_and_store, list_links, manual_link, validate_link
@@ -34,8 +36,8 @@ def register(bp: Blueprint) -> None:
     @bp.route("/api/papers/<paper_id>/paragraphs", methods=["GET"])
     def get_paper_paragraphs(paper_id):
         try:
-            offset = int(request.args.get("offset", 0))
-            limit = int(request.args.get("limit", 50))
+            offset = clamp_int("offset", 0, 0, 10_000, request.args.get("offset"))
+            limit = clamp_int("limit", 50, 1, 200, request.args.get("limit"))
         except ValueError:
             return jsonify({"error": "offset/limit must be integers"}), 400
         section = request.args.get("section", "")
@@ -154,8 +156,8 @@ def register(bp: Blueprint) -> None:
     def get_paper_section(paper_id, section_type):
         include_paragraphs = request.args.get("include_paragraphs", "0").lower() in {"1", "true", "yes"}
         try:
-            limit = int(request.args.get("limit", 50))
-            offset = int(request.args.get("offset", 0))
+            limit = clamp_int("limit", 50, 1, 200, request.args.get("limit"))
+            offset = clamp_int("offset", 0, 0, 10_000, request.args.get("offset"))
         except ValueError:
             return jsonify({"error": "limit/offset must be integers"}), 400
         try:

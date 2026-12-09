@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "27f7204e0e6284ed971d6a8ca75904ec932ce797282a4f3a1b210a770f0c1cc8"
+    "source_sha256": "dbb9245338018596f88fbd1316a1ec2168716835f58c42cda0784361eaa430f1"
   },
   "bindings": [
     {
@@ -1690,7 +1690,7 @@
       "confidence": "heuristic",
       "file": "services\\search\\ingest.py",
       "kind": "dynamic_getattr",
-      "line": 524,
+      "line": 526,
       "name": "_model",
       "source_module": "services.search.ingest",
       "target_module": "",
@@ -1700,7 +1700,7 @@
       "confidence": "heuristic",
       "file": "services\\search\\ingest.py",
       "kind": "dynamic_getattr",
-      "line": 559,
+      "line": 561,
       "name": "_model",
       "source_module": "services.search.ingest",
       "target_module": "",
@@ -4790,7 +4790,7 @@
       "confidence": "exact",
       "file": "services\\search\\ingest.py",
       "kind": "env",
-      "line": 526,
+      "line": 528,
       "name": "SCIPAL_INGEST_DEVICE",
       "source_module": "services.search.ingest",
       "target_module": "",
@@ -4800,7 +4800,7 @@
       "confidence": "exact",
       "file": "services\\search\\ingest.py",
       "kind": "env",
-      "line": 563,
+      "line": 565,
       "name": "SCIPAL_INGEST_DEVICE",
       "source_module": "services.search.ingest",
       "target_module": "",
@@ -4810,7 +4810,7 @@
       "confidence": "exact",
       "file": "services\\search\\ingest.py",
       "kind": "env",
-      "line": 517,
+      "line": 519,
       "name": "SCIPAL_VECTOR_BACKEND",
       "source_module": "services.search.ingest",
       "target_module": "",
