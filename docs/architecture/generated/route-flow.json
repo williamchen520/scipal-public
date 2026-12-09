@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "600a4d1302593939c6293f4904b66ab0c2b9743972d64eb4b4cfc853ee283b4f"
+    "source_sha256": "74626239d6f338d4726172fd9a48add07302f34ca745e539a25162a19e54ecea"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -63,6 +63,7 @@
       "rule": "/api/agentic/search",
       "service_modules": [
         "services.runtime.async_tasks",
+        "services.runtime.llm_gate",
         "services.search.agentic_search",
         "services.tenancy.scoping",
         "services.tenancy.web"
@@ -80,6 +81,7 @@
       "rule": "/api/agentic/search",
       "service_modules": [
         "services.runtime.async_tasks",
+        "services.runtime.llm_gate",
         "services.search.agentic_search",
         "services.tenancy.scoping",
         "services.tenancy.web"
@@ -97,6 +99,7 @@
       "rule": "/api/agentic/search_async",
       "service_modules": [
         "services.runtime.async_tasks",
+        "services.runtime.llm_gate",
         "services.search.agentic_search",
         "services.tenancy.scoping",
         "services.tenancy.web"
@@ -2895,6 +2898,7 @@
       "rule": "/api/qa/ask",
       "service_modules": [
         "services.runtime.async_tasks",
+        "services.runtime.llm_gate",
         "services.search.agentic_search",
         "services.tenancy.scoping",
         "services.tenancy.web"
@@ -2912,6 +2916,7 @@
       "rule": "/api/qa/ask_async",
       "service_modules": [
         "services.runtime.async_tasks",
+        "services.runtime.llm_gate",
         "services.search.agentic_search",
         "services.tenancy.scoping",
         "services.tenancy.web"
@@ -2929,6 +2934,7 @@
       "rule": "/api/qa/status",
       "service_modules": [
         "services.runtime.async_tasks",
+        "services.runtime.llm_gate",
         "services.search.agentic_search",
         "services.tenancy.scoping",
         "services.tenancy.web"
@@ -5230,7 +5236,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5261,7 +5268,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5277,7 +5285,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5293,7 +5302,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5324,7 +5334,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5340,7 +5351,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5356,7 +5368,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5372,7 +5385,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5388,7 +5402,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5404,7 +5419,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -5435,7 +5451,8 @@
       "service_modules": [
         "services.papers.lookup",
         "services.review.review_generator",
-        "services.runtime.async_tasks"
+        "services.runtime.async_tasks",
+        "services.runtime.llm_gate"
       ],
       "source_module": "routes.review_actions",
       "tables": [

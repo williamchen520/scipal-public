@@ -13,6 +13,7 @@ from typing import Any, Callable
 from flask import Blueprint, jsonify, request
 
 from services.runtime.async_tasks import AsyncCapacityError, submit_background
+from services.runtime.llm_gate import LLMBusy
 
 
 def build_review_actions_blueprint(
@@ -359,6 +360,8 @@ def build_review_actions_blueprint(
                 "conflicts": output.conflicts,
                 "review_id": review_id,  # V25.6: 用于前端预览页点击溯源
             })
+        except LLMBusy:
+            return jsonify({"error": "LLM is busy, retry shortly"}), 429
         except Exception as e:
             return jsonify({"error": f"Review generation failed: {str(e)}"}), 500
 
