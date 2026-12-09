@@ -19,6 +19,15 @@ def _secret() -> str:
     )
 
 
+def read_bounded_payload() -> bytes | None:
+    """Read at most MAX_PAYLOAD_BYTES; return None when the body is larger."""
+    length = request.content_length
+    if length is not None and length > MAX_PAYLOAD_BYTES:
+        return None
+    raw = request.stream.read(MAX_PAYLOAD_BYTES + 1)
+    return raw if len(raw) <= MAX_PAYLOAD_BYTES else None
+
+
 def build_webhooks_blueprint() -> Blueprint:
     bp = Blueprint("webhooks", __name__)
 
@@ -27,8 +36,8 @@ def build_webhooks_blueprint() -> Blueprint:
         secret = _secret()
         if not secret:
             return jsonify({"error": "webhook secret is not configured"}), 503
-        raw = request.get_data(cache=True)
-        if len(raw) > MAX_PAYLOAD_BYTES:
+        raw = read_bounded_payload()
+        if raw is None:
             return jsonify({"error": "payload too large"}), 413
         ok, reason = verify(
             raw,
