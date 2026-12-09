@@ -165,7 +165,7 @@ def find_candidates(paper_id: str, quote: str, *, limit: int = 3, dsn: str = "")
     with pg_connection(dsn) as conn:
         rows = conn.execute(
             "SELECT sentence_id, para_id, paper_id, page, text FROM sentences "
-            "WHERE paper_id = %s OR paper_id LIKE %s",
+            "WHERE paper_id = %s OR paper_id LIKE %s LIMIT 500",
             (root, root + "\\_%"),
         ).fetchall()
     matches = [row for row in rows if normalize_quote(str(row["text"])) == normalized]

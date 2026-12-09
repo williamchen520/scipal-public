@@ -27,8 +27,13 @@ def list_protocols(limit: int = 50, offset: int = 0, query: str = "", workspace_
         rows = pg.execute(
             f"""
             SELECT p.protocol_id, p.title, p.doi, p.version, p.url, p.fetched_at,
-                   (SELECT COUNT(*) FROM protocol_steps s WHERE s.protocol_id = p.protocol_id) AS steps
-            FROM protocol_imports p {where}
+                   COALESCE(s.steps, 0) AS steps
+            FROM protocol_imports p
+            LEFT JOIN (
+                SELECT protocol_id, COUNT(*) AS steps
+                FROM protocol_steps GROUP BY protocol_id
+            ) s ON s.protocol_id = p.protocol_id
+            {where}
             ORDER BY p.fetched_at DESC LIMIT %s OFFSET %s
             """,
             params,
@@ -77,7 +82,7 @@ def get_protocol(protocol_id: str, workspace_id: str | None = None) -> Optional[
                 "reagents": json.loads(step.get("reagents_json") or "[]"),
             }
             for step in pg.execute(
-                "SELECT * FROM protocol_steps WHERE protocol_id = %s ORDER BY ordinal",
+                "SELECT * FROM protocol_steps WHERE protocol_id = %s ORDER BY ordinal LIMIT 1000",
                 (protocol_id,),
             ).fetchall()
         ]
