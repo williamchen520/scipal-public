@@ -83,3 +83,4 @@ pysbd==0.3.4
 
 tree-sitter-javascript==0.25.0
 tree-sitter-typescript==0.23.2
+defusedxml>=0.7.1

@@ -375,25 +375,41 @@ def add_from_watch(project_id: str, run_id: int) -> int:
 def import_records(project_id: str, records: List[Dict]) -> Dict:
     pg = _pg()
     try:
+        dois = []
+        titles = []
+        for record in records or []:
+            doi = (record.get("doi") or "").strip().lower()
+            title = (record.get("title") or "").strip()
+            if doi:
+                dois.append(doi)
+            elif title:
+                titles.append(title.lower())
+        by_doi = {}
+        by_title = {}
+        if dois:
+            for row in pg.execute(
+                "SELECT paper_id, lower(doi) AS key FROM papers WHERE lower(doi) = ANY(%s)",
+                (dois,),
+            ).fetchall():
+                by_doi.setdefault(row["key"], row["paper_id"])
+        if titles:
+            for row in pg.execute(
+                "SELECT paper_id, lower(title) AS key FROM papers WHERE lower(title) = ANY(%s)",
+                (titles,),
+            ).fetchall():
+                by_title.setdefault(row["key"], row["paper_id"])
         matched: List[Dict] = []
         unmatched: List[Dict] = []
         paper_ids = set()
         for record in records or []:
             doi = (record.get("doi") or "").strip().lower()
             title = (record.get("title") or "").strip()
-            row = None
-            if doi:
-                row = pg.execute(
-                    "SELECT paper_id FROM papers WHERE lower(doi) = %s LIMIT 1", (doi,)
-                ).fetchone()
-            if not row and title:
-                row = pg.execute(
-                    "SELECT paper_id FROM papers WHERE lower(title) = %s LIMIT 1",
-                    (title.lower(),),
-                ).fetchone()
-            if row:
-                paper_ids.add(row["paper_id"])
-                matched.append({"paper_id": row["paper_id"], "title": title, "doi": doi})
+            paper_id = by_doi.get(doi) if doi else None
+            if not paper_id and title:
+                paper_id = by_title.get(title.lower())
+            if paper_id:
+                paper_ids.add(paper_id)
+                matched.append({"paper_id": paper_id, "title": title, "doi": doi})
             else:
                 unmatched.append(record)
         if paper_ids:

@@ -6,7 +6,7 @@ import hashlib
 import os
 from pathlib import Path
 from typing import Any
-from xml.etree import ElementTree as ET
+from defusedxml import ElementTree as ET
 
 from services.imports import session
 from services.imports.html_quality import QualityRejected
