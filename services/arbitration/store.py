@@ -210,7 +210,7 @@ class PostgresArbitrationStore:
         with core_connection() as pg:
             set_search_path(pg, "arbitration")
             rows = pg.execute(
-                "SELECT case_id FROM arbitration.cases" + where + " ORDER BY created_at DESC",
+                "SELECT case_id FROM arbitration.cases" + where + " ORDER BY created_at DESC LIMIT 500",
                 tuple(params),
             ).fetchall()
         return [case for row in rows if (case := self.get_case(str(row["case_id"])))]
@@ -220,7 +220,7 @@ class PostgresArbitrationStore:
             set_search_path(pg, "arbitration")
             rows = pg.execute(
                 "SELECT event_id, action, actor, payload_json, legacy_source, created_at "
-                "FROM arbitration.events WHERE case_id=%s ORDER BY created_at, event_id",
+                "FROM arbitration.events WHERE case_id=%s ORDER BY created_at, event_id LIMIT 1000",
                 (case_id,),
             ).fetchall()
         return [dict(row) for row in rows]
