@@ -73,6 +73,8 @@ def build_ingest_blueprint(
         pmc_ids = body.get("pmc_ids") or []
         if not isinstance(pmc_ids, list) or not pmc_ids:
             return jsonify({"ok": False, "error": "pmc_ids must be a non-empty list"}), 400
+        if len(pmc_ids) > 2000:
+            return jsonify({"ok": False, "error": "pmc_ids exceeds 2000"}), 413
         try:
             pmc_ids = [validate_pmcid(value) for value in pmc_ids]
             requested_by, workspace_id = identity()

@@ -6,6 +6,8 @@ from typing import Any, Callable
 
 from flask import Blueprint, Response, jsonify, request
 
+from contracts.limits import clamp_int
+
 
 def build_protocols_blueprint(
     *,
@@ -44,10 +46,7 @@ def build_protocols_blueprint(
             limit = max(1, min(int(request.args.get("limit", 50)), 200))
         except (TypeError, ValueError):
             limit = 50
-        try:
-            offset = max(0, int(request.args.get("offset", 0)))
-        except (TypeError, ValueError):
-            offset = 0
+        offset = clamp_int("offset", 0, 0, 10_000, request.args.get("offset"))
         query = str(request.args.get("q") or "").strip()
         service = get_service()
         rows = service.list(limit, offset, query, workspace_id=workspace_id())

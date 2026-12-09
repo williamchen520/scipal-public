@@ -11,6 +11,8 @@ from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
+from contracts.limits import clamp_int
+
 from config.settings import DATABASE_PATH
 from services.tenancy.scoping import allowed_paper_ids, filter_items
 from services.tenancy.web import resolve_workspace
@@ -41,14 +43,14 @@ def build_search_blueprint(
         if request.method == "POST":
             data = request.get_json(silent=True) or {}
             query = data.get("q", "").strip()
-            top_k = int(data.get("top_k", 20))
+            top_k = clamp_int("top_k", 20, 1, 100, data.get("top_k"))
             use_online = as_bool(data.get("use_online"), default=False)
-            online_max = int(data.get("online_max", 30))
+            online_max = clamp_int("online_max", 30, 1, 100, data.get("online_max"))
         else:
             query = request.args.get("q", "").strip()
-            top_k = int(request.args.get("top_k", 20))
+            top_k = clamp_int("top_k", 20, 1, 100, request.args.get("top_k"))
             use_online = as_bool(request.args.get("use_online"), default=False)
-            online_max = int(request.args.get("online_max", 30))
+            online_max = clamp_int("online_max", 30, 1, 100, request.args.get("online_max"))
 
         if not query:
             return jsonify({"error": "缺少搜索关键词 q"}), 400
@@ -107,13 +109,13 @@ def build_search_blueprint(
         if request.method == "POST":
             data = request.get_json(silent=True) or {}
             query = data.get("q", "").strip()
-            top_k = int(data.get("top_k", 20))
+            top_k = clamp_int("top_k", 20, 1, 100, data.get("top_k"))
             per_scope_k = int(data.get("per_scope_k", 20))
             quota = int(data.get("quota_per_scope", 0))
             raw_scopes = data.get("library_scope", "main,bench")
         else:
             query = request.args.get("q", "").strip()
-            top_k = int(request.args.get("top_k", 20))
+            top_k = clamp_int("top_k", 20, 1, 100, request.args.get("top_k"))
             per_scope_k = int(request.args.get("per_scope_k", 20))
             quota = int(request.args.get("quota_per_scope", 0))
             raw_scopes = request.args.get("library_scope", "main,bench")
@@ -159,12 +161,12 @@ def build_search_blueprint(
         if request.method == "POST":
             data = request.get_json(silent=True) or {}
             query = data.get("q", "").strip()
-            max_results = int(data.get("max_results", 30))
+            max_results = clamp_int("max_results", 30, 1, 100, data.get("max_results"))
             search_pubmed = bool(data.get("search_pubmed", True))
             search_pmc = bool(data.get("search_pmc", True))
         else:
             query = request.args.get("q", "").strip()
-            max_results = int(request.args.get("max_results", 30))
+            max_results = clamp_int("max_results", 30, 1, 100, request.args.get("max_results"))
             search_pubmed = request.args.get("search_pubmed", "true").lower() == "true"
             search_pmc = request.args.get("search_pmc", "true").lower() == "true"
 
