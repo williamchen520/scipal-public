@@ -539,6 +539,13 @@ class OnlineDownloader:
 
         children: list[tuple[str, list[dict], list[dict]]] = []
         paper_rows: list[dict] = []
+
+        def flush() -> None:
+            if paper_rows:
+                flush()
+                paper_rows.clear()
+                children.clear()
+
         for i, pmc_id in enumerate(task.new_paper_ids, 1):
             xml_file = Path(XML_OUTPUT_DIR) / f"{pmc_id}.xml"
             if not xml_file.exists():
@@ -571,13 +578,15 @@ class OnlineDownloader:
                 ]
                 children.append((paper_id, paper_paragraphs, []))
                 task.imported += 1
+                if len(paper_rows) >= 20:
+                    flush()
             except Exception as bex:  # noqa: BLE001
                 if self.verbose:
                     logger.info(f"  FAIL {pmc_id}: {str(bex)[:100]}")
-        paper_pg_writes.write_papers_batch(paper_rows, children)
+        flush()
 
     def _incremental_index(self, task: DownloadTask):
-        """Embed only newly downloaded papers into pgvector."""
+        """Embed only newly downloaded papers into pgvector, one batch per connection."""
         if not task.new_paper_ids:
             return
         if os.environ.get("SCIPAL_VECTOR_BACKEND", "").strip().lower() not in {
@@ -597,33 +606,44 @@ class OnlineDownloader:
             f"paper_{pmc_id}_{hashlib.md5(pmc_id.encode()).hexdigest()[:8]}_xml"
             for pmc_id in task.new_paper_ids
         ]
-        pg = ingest_connection()
-        try:
-            rows = pg.execute(
-                "SELECT para_id,paper_id,section_level1,text FROM paragraphs "
-                "WHERE paper_id = ANY(%s) AND length(btrim(text)) >= 10",
-                (paper_ids,),
-            ).fetchall()
-            for start in range(0, len(rows), 256):
-                batch = rows[start:start + 256]
-                vectors = model.encode(
-                    [row["text"] for row in batch],
-                    normalize_embeddings=True,
-                    show_progress_bar=False,
-                )
+        indexed: set[str] = set()
+        offset = 0
+        while True:
+            pg = ingest_connection()
+            try:
+                rows = pg.execute(
+                    "SELECT para_id,paper_id,section_level1,text FROM paragraphs "
+                    "WHERE paper_id = ANY(%s) AND length(btrim(text)) >= 10 "
+                    "ORDER BY para_id LIMIT 256 OFFSET %s",
+                    (paper_ids, offset),
+                ).fetchall()
+            finally:
+                pg.close()
+            if not rows:
+                break
+            vectors = model.encode(
+                [row["text"] for row in rows],
+                normalize_embeddings=True,
+                show_progress_bar=False,
+            )
+            pg = ingest_connection()
+            try:
                 with pg.cursor() as cur:
                     cur.executemany(
                         "INSERT INTO paragraph_embeddings (para_id,paper_id,embedding) "
                         "VALUES (%s,%s,%s::vector) ON CONFLICT (para_id) DO NOTHING",
                         [
                             (row["para_id"], row["paper_id"], "[" + ",".join(f"{float(v):.6f}" for v in vec) + "]")
-                            for row, vec in zip(batch, vectors)
+                            for row, vec in zip(rows, vectors)
                         ],
                     )
                 pg.commit()
-        finally:
-            pg.close()
-        task.indexed = len({row["paper_id"] for row in rows})
+            finally:
+                pg.close()
+            indexed.update(str(row["paper_id"]) for row in rows)
+            offset += len(rows)
+        task.indexed = len(indexed)
+
 
 _online_downloader: Optional[OnlineDownloader] = None
 

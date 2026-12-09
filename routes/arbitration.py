@@ -52,11 +52,13 @@ def build_arbitration_blueprint() -> Blueprint:
         legacy = tickets.list_tickets(limit=200)
         service = ArbitrationService()
         merged = {str(row["claim_id"]): {**row, "source": "legacy"} for row in legacy}
-        for case in service.list_cases(subject_type="claim"):
+        cases = service.list_cases(subject_type="claim")
+        states = service.store.states([case.case_id for case in cases])
+        for case in cases:
             claim_id = case.subject.subject_id
             merged[claim_id] = {
                 "claim_id": claim_id,
-                "state": service.store.state(case.case_id) or "none",
+                "state": states.get(case.case_id, "none"),
                 "created_at": case.opened_at,
                 "updated_at": case.opened_at,
                 "source": "arbitration",
