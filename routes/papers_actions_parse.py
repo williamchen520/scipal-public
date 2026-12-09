@@ -27,13 +27,19 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
 
         try:
             supp_counts = ctx.supplementary_counts()
+            entries = [entry for entry in sorted(ctx.documents_dir.iterdir())
+                       if entry.is_file() and entry.suffix.lower() == ".pdf"]
+            parsed = (
+                ctx.find_parsed_papers([entry.name for entry in entries])
+                if getattr(ctx, "find_parsed_papers", None) else {}
+            )
             result = []
-            for entry in sorted(ctx.documents_dir.iterdir()):
+            for entry in entries:
                 if not entry.is_file() or entry.suffix.lower() != ".pdf":
                     continue
                 filename = entry.name
                 stat = entry.stat()
-                info = ctx.find_parsed_paper(filename)
+                info = parsed.get(filename) if parsed else ctx.find_parsed_paper(filename)
                 result.append({
                     "filename": filename,
                     "file_size": stat.st_size,
