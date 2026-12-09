@@ -23,56 +23,90 @@ def index_library(
     device: str = "",
     batch_size: int = 32,
 ) -> dict[str, Any]:
-    """Embed code units for a library/snapshot and record an ingest run."""
+    """Embed code units for a library/snapshot, one 500-unit batch per commit."""
     if not dsn:
         raise ValueError("SCIPAL_CODE_DSN is required")
     model_name = model_name or MODEL
     device = device or os.environ.get("SCIPAL_CODE_DEVICE", "cuda")
-    model = SentenceTransformer(model_name, device=device)
+    batch_size = max(1, min(int(batch_size), 256))
+
     with connection(dsn) as conn:
-        params = [library_id]
-        where = "library_id=%s AND unit_type <> 'file'"
-        if snapshot_id:
-            where += " AND snapshot_id=%s"
-            params.append(snapshot_id)
-        rows = conn.execute(
-            f"SELECT unit_id, symbol_name, text FROM code_rag.code_units WHERE {where} ORDER BY unit_id",
-            tuple(params),
-        ).fetchall()
         run = conn.execute(
             "INSERT INTO code_rag.code_ingest_runs (library_id,snapshot_id,status) "
             "VALUES (%s,%s,'running') RETURNING run_id",
             (library_id, snapshot_id),
         ).fetchone()["run_id"]
-        vectors = model.encode(
-            [f"{row['symbol_name']}\n{row['text'][:4000]}" for row in rows],
-            batch_size=batch_size,
-            normalize_embeddings=True,
-            show_progress_bar=False,
-        )
-        for row, vector in zip(rows, vectors):
-            conn.execute(
-                """
-                INSERT INTO code_rag.code_embeddings (unit_id, library_id, model, embedding)
-                VALUES (%s,%s,%s,%s::vector)
-                ON CONFLICT (unit_id) DO UPDATE SET
-                  embedding=EXCLUDED.embedding, model=EXCLUDED.model
-                """,
-                (row["unit_id"], library_id, model_name, json.dumps(vector.tolist())),
-            )
-        conn.execute(
-            "UPDATE code_rag.code_ingest_runs SET status='completed', units=%s, finished_at=now() "
-            "WHERE run_id=%s",
-            (len(rows), run),
-        )
         conn.commit()
+
+    model = None
+    total = 0
+    last_unit = ""
+    try:
+        model = SentenceTransformer(model_name, device=device)
+        while True:
+            params: list[Any] = [library_id]
+            where = "library_id=%s AND unit_type <> 'file'"
+            if snapshot_id:
+                where += " AND snapshot_id=%s"
+                params.append(snapshot_id)
+            where += " AND unit_id > %s"
+            params.append(last_unit)
+            with connection(dsn) as conn:
+                rows = conn.execute(
+                    f"SELECT unit_id, symbol_name, text FROM code_rag.code_units "
+                    f"WHERE {where} ORDER BY unit_id LIMIT 500",
+                    tuple(params),
+                ).fetchall()
+                if not rows:
+                    break
+                vectors = model.encode(
+                    [f"{row['symbol_name']}\n{row['text'][:4000]}" for row in rows],
+                    batch_size=batch_size,
+                    normalize_embeddings=True,
+                    show_progress_bar=False,
+                )
+                conn.executemany(
+                    "INSERT INTO code_rag.code_embeddings (unit_id, library_id, model, embedding) "
+                    "VALUES (%s,%s,%s,%s::vector) ON CONFLICT (unit_id) DO UPDATE SET "
+                    "embedding=EXCLUDED.embedding, model=EXCLUDED.model",
+                    [
+                        (row["unit_id"], library_id, model_name, json.dumps(vector.tolist()))
+                        for row, vector in zip(rows, vectors)
+                    ],
+                )
+                conn.execute(
+                    "UPDATE code_rag.code_ingest_runs SET units=%s, finished_at=now() WHERE run_id=%s",
+                    (total + len(rows), run),
+                )
+                conn.commit()
+                total += len(rows)
+                last_unit = str(rows[-1]["unit_id"])
+        with connection(dsn) as conn:
+            conn.execute(
+                "UPDATE code_rag.code_ingest_runs SET status='completed', units=%s, finished_at=now() "
+                "WHERE run_id=%s",
+                (total, run),
+            )
+            conn.commit()
+    except Exception as exc:  # noqa: BLE001
+        try:
+            with connection(dsn) as conn:
+                conn.execute(
+                    "UPDATE code_rag.code_ingest_runs SET status='failed', units=%s, "
+                    "finished_at=now(), error=%s WHERE run_id=%s",
+                    (total, str(exc)[:500], run),
+                )
+                conn.commit()
+        except Exception:  # noqa: BLE001
+            pass
+        raise
     return {
         "run_id": run,
-        "units": len(rows),
+        "units": total,
         "library_id": library_id,
         "snapshot_id": snapshot_id,
         "model": model_name,
-        "dim": model.get_embedding_dimension(),
+        "dim": model.get_embedding_dimension() if model is not None else 0,
     }
 
 
