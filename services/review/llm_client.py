@@ -27,6 +27,7 @@ V25.4 - 统一 LLM 接入层（支持本地 Ollama 和云端 OpenAI 兼容 API�
 from __future__ import annotations
 
 from services.observability.logging_setup import get_logger
+from services.runtime.llm_gate import llm_slot
 
 logger = get_logger(__name__)
 
@@ -200,35 +201,35 @@ class LLMClient:
         url = self._get_url()
         headers = self._get_headers()
 
-        last_error: Optional[Exception] = None
-        for attempt in range(1, self.max_retries + 1):
-            started = time.time()
-            try:
-                resp = requests.post(url, json=payload, headers=headers, timeout=self.timeout)
-                resp.raise_for_status()
-                data = resp.json()
-                return self._parse_response(data)
-            except requests.Timeout as exc:
-                elapsed = time.time() - started
-                last_error = exc
-                logger.info(
-                    f"  ⚠️ LLM 超时：{elapsed:.0f}s（第 {attempt}/{self.max_retries} 次）",
+        with llm_slot():
+            last_error: Optional[Exception] = None
+            for attempt in range(1, self.max_retries + 1):
+                started = time.time()
+                try:
+                    resp = requests.post(url, json=payload, headers=headers, timeout=self.timeout)
+                    resp.raise_for_status()
+                    data = resp.json()
+                    return self._parse_response(data)
+                except requests.Timeout as exc:
+                    elapsed = time.time() - started
+                    last_error = exc
+                    logger.info(
+                        f"  ⚠️ LLM 超时：{elapsed:.0f}s（第 {attempt}/{self.max_retries} 次）",
+                    )
+                    if attempt < self.max_retries:
+                        time.sleep(self.retry_delay * attempt)
+                except Exception as e:
+                    last_error = e
+                    if attempt < self.max_retries:
+                        time.sleep(self.retry_delay * attempt)
+
+            if isinstance(last_error, requests.Timeout):
+                raise LLMError(
+                    f"LLM 请求超时（{self.timeout}s × {self.max_retries} 次）："
+                    f"检查 Ollama 是否卡住（ollama ps / ollama stop {self.model}），"
+                    "或调大 SCIPAL_LLM_TIMEOUT"
                 )
-                if attempt < self.max_retries:
-                    time.sleep(self.retry_delay * attempt)
-            except Exception as e:
-                last_error = e
-                if attempt < self.max_retries:
-                    time.sleep(self.retry_delay * attempt)
-
-        if isinstance(last_error, requests.Timeout):
-            raise LLMError(
-                f"LLM 请求超时（{self.timeout}s × {self.max_retries} 次）："
-                f"检查 Ollama 是否卡住（ollama ps / ollama stop {self.model}），"
-                "或调大 SCIPAL_LLM_TIMEOUT"
-            )
-        raise LLMError(f"LLM 调用失败（重试 {self.max_retries} 次）: {last_error}")
-
+            raise LLMError(f"LLM 调用失败（重试 {self.max_retries} 次）: {last_error}")
     def chat_json(
         self,
         system_prompt: str,
