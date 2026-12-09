@@ -491,6 +491,11 @@
       "version": "097_audit_events_chain",
       "file": "deploy/sql/097_audit_events_chain.sql",
       "sha256": "9caff8fa70a623a0321d552d793e5d86df93fcff267979d79408d6f51e4114c6"
+    },
+    {
+      "version": "098_perf05_indexes",
+      "file": "deploy/sql/098_perf05_indexes.sql",
+      "sha256": "d54947184709fc138c65436bedda9d2fac95f7c136812e1eb54f6a73f0beefcf"
     }
   ]
 }
