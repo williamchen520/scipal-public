@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "d57563fd83b0727734fd936f96c88c1526f784b363fc56c03fa983cf75f72697"
+    "source_sha256": "f852e7946eab6a49b84fca726334e0e06b95a2588a5b208ccc05eea257d1701f"
   },
   "bindings": [
     {
@@ -1973,6 +1973,26 @@
       "line": 376,
       "name": "SCIPAL_INGEST_PG_ONLY",
       "source_module": "build_db.import_jats",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\parse_service.py",
+      "kind": "env",
+      "line": 28,
+      "name": "SCIPAL_PARSE_ADMIT_TIMEOUT_SECONDS",
+      "source_module": "build_db.parse_service",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "build_db\\parse_service.py",
+      "kind": "env",
+      "line": 27,
+      "name": "SCIPAL_PARSE_LOCK_TIMEOUT_SECONDS",
+      "source_module": "build_db.parse_service",
       "target_module": "",
       "target_symbol": ""
     },
@@ -6053,12 +6073,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 604,
+    "bindings": 606,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 57,
       "dynamic_import": 4,
-      "env": 401,
+      "env": 403,
       "registry": 24
     },
     "unresolved_dynamic": 10,

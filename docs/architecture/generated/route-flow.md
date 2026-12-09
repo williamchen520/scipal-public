@@ -28,9 +28,9 @@ route-only: 17
 | GET | `/<path:path>` | `?` |  |  | route-only |
 | GET | `/api/abstracts/<paper_id>` | `routes.abstracts` | `services.db.pg_pool` |  | direct-import |
 | GET | `/api/abstracts/list` | `routes.abstracts` | `services.db.pg_pool` |  | direct-import |
-| GET | `/api/agentic/search` | `routes.qa` | `services.search.agentic_search`<br>`services.tenancy.scoping`<br>`services.tenancy.web` | `papers` | direct-import+sql-literal |
-| POST | `/api/agentic/search` | `routes.qa` | `services.search.agentic_search`<br>`services.tenancy.scoping`<br>`services.tenancy.web` | `papers` | direct-import+sql-literal |
-| POST | `/api/agentic/search_async` | `routes.qa` | `services.search.agentic_search`<br>`services.tenancy.scoping`<br>`services.tenancy.web` | `papers` | direct-import+sql-literal |
+| GET | `/api/agentic/search` | `routes.qa` | `services.runtime.async_tasks`<br>`services.search.agentic_search`<br>`services.tenancy.scoping` | `papers` | direct-import+sql-literal |
+| POST | `/api/agentic/search` | `routes.qa` | `services.runtime.async_tasks`<br>`services.search.agentic_search`<br>`services.tenancy.scoping` | `papers` | direct-import+sql-literal |
+| POST | `/api/agentic/search_async` | `routes.qa` | `services.runtime.async_tasks`<br>`services.search.agentic_search`<br>`services.tenancy.scoping` | `papers` | direct-import+sql-literal |
 | GET | `/api/audit/errors` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
 | POST | `/api/audit/errors` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
 | POST | `/api/audit/errors/<error_id>/transition` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
