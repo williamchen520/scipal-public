@@ -104,7 +104,7 @@ def submit_draft(draft_id: str, *, actor: str = "human", conn=None) -> dict:
             """INSERT INTO proposal_evidence
                (evidence_id, proposal_id, workspace_id, root_node_id, source_kind, document_id,
                 document_version, section_path, anchor, source_marker, tree_json, tree_hash)
-               VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s)""",
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s)""",
             (uuid4(), proposal_id, workspace_id, draft["evidence_root_id"], tree["source_kind"], tree["document_id"],
              tree.get("document_version"), json.dumps(tree.get("section_path") or []), json.dumps(anchor),
              json.dumps(tree.get("source_marker") or {}), json.dumps(tree), draft["evidence_hash"]),
