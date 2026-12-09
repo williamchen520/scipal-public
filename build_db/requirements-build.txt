@@ -11,8 +11,8 @@ grobid-client>=0.1.0        # Python client for GROBID server
 
 # Document processing
 pymupdf>=1.24.0            # PyMuPDF (fallback text extraction)
-Pillow>=10.0.0             # Image processing
+Pillow==13.0.0             # Image processing
 
 # Utilities
-tqdm>=4.66.0               # Progress bars
-python-dotenv>=1.0.0       # Environment variables
+tqdm>=4.66.5               # Progress bars
+python-dotenv==1.2.4       # Environment variables
