@@ -109,23 +109,21 @@ def summarize_claims(claim_ids: set[str] | None = None) -> dict[str, Any]:
     with core_connection() as pg:
         excluded_rows = pg.execute(
             """
-            SELECT claim_id FROM (
-              SELECT claim_id, action,
-                     row_number() OVER (PARTITION BY claim_id ORDER BY created_at DESC, event_id DESC) AS rn
-              FROM claims.claim_card_events
-              WHERE action IN ('anchor_stale','anchor_repaired')
-            ) latest WHERE rn=1 AND action='anchor_stale'
+            SELECT DISTINCT ON (claim_id) claim_id, action
+            FROM claims.claim_card_events
+            WHERE action IN ('anchor_stale','anchor_repaired')
+            ORDER BY claim_id, created_at DESC, event_id DESC
             """
         ).fetchall()
-        excluded = {str(row["claim_id"]) for row in excluded_rows}
+        excluded = {
+            str(row["claim_id"]) for row in excluded_rows if str(row["action"]) == "anchor_stale"
+        }
         ticket_rows = pg.execute(
             """
-            SELECT claim_id, action FROM (
-              SELECT claim_id, action,
-                     row_number() OVER (PARTITION BY claim_id ORDER BY created_at DESC, event_id DESC) AS rn
-              FROM claims.claim_card_events
-              WHERE action LIKE 'ticket:%'
-            ) latest WHERE rn=1
+            SELECT DISTINCT ON (claim_id) claim_id, action
+            FROM claims.claim_card_events
+            WHERE action LIKE 'ticket:%'
+            ORDER BY claim_id, created_at DESC, event_id DESC
             """
         ).fetchall()
         ticket_states = {

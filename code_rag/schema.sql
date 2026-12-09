@@ -199,3 +199,6 @@ CREATE TABLE IF NOT EXISTS code_rag.execution_events (
 );
 CREATE INDEX IF NOT EXISTS execution_events_library_time
   ON code_rag.execution_events (library_id, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_code_units_file
+  ON code_rag.code_units (file_id);
