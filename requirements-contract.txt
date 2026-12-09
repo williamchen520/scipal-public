@@ -1,3 +1,4 @@
+# CI contract subset: installs only what executable-contract tests need.
 # Minimal dependencies to import contract_app and validate its routes.
 # Not the full SciPal runtime; no torch, docling, or embedding models.
 Flask==3.1.3
