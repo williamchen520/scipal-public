@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "9e69627d7bd44bced8a8e36c29f2f9ea24c9cf3a051a6a4942f5fbb42c8c284e"
+    "source_sha256": "9626050dac09ce2bad800b1476bd7e491a9bf0f4e437159cb32e0ce1a6305281"
   },
   "bindings": [
     {
@@ -3420,7 +3420,7 @@
       "confidence": "exact",
       "file": "services\\imports\\code_lane.py",
       "kind": "env",
-      "line": 92,
+      "line": 96,
       "name": "SCIPAL_CODE_DEVICE",
       "source_module": "services.imports.code_lane",
       "target_module": "",
@@ -3430,7 +3430,7 @@
       "confidence": "exact",
       "file": "services\\imports\\code_lane.py",
       "kind": "env",
-      "line": 81,
+      "line": 85,
       "name": "SCIPAL_CODE_DSN",
       "source_module": "services.imports.code_lane",
       "target_module": "",
@@ -3440,7 +3440,7 @@
       "confidence": "exact",
       "file": "services\\imports\\code_lane.py",
       "kind": "env",
-      "line": 91,
+      "line": 95,
       "name": "SCIPAL_CODE_EMBED_MODEL",
       "source_module": "services.imports.code_lane",
       "target_module": "",
@@ -3450,8 +3450,18 @@
       "confidence": "exact",
       "file": "services\\imports\\code_lane.py",
       "kind": "env",
-      "line": 82,
+      "line": 86,
       "name": "SCIPAL_CODE_INDEX",
+      "source_module": "services.imports.code_lane",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\imports\\code_lane.py",
+      "kind": "env",
+      "line": 99,
+      "name": "SCIPAL_CODE_INDEX_ASYNC",
       "source_module": "services.imports.code_lane",
       "target_module": "",
       "target_symbol": ""
@@ -6093,12 +6103,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 608,
+    "bindings": 609,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 57,
       "dynamic_import": 4,
-      "env": 405,
+      "env": 406,
       "registry": 24
     },
     "unresolved_dynamic": 10,

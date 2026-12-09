@@ -9,6 +9,10 @@ from typing import Any
 
 from code_rag.parsers import parse_python, parse_r, parse_rmd
 from services.imports import session
+from services.runtime.async_tasks import AsyncCapacityError, submit_background
+import logging
+
+LOGGER = logging.getLogger(__name__)
 from services.imports.code_build import build_code
 
 
@@ -81,16 +85,30 @@ def _index_code(item: dict[str, Any], build: dict[str, Any]) -> dict[str, Any]:
     dsn = os.environ.get("SCIPAL_CODE_DSN", "").strip()
     if not dsn or os.environ.get("SCIPAL_CODE_INDEX", "1") == "0":
         return {"status": "skipped", "reason": "no dsn or disabled"}
-    try:
+    def run_index() -> dict[str, Any]:
         from code_rag.index import index_library
 
-        result = index_library(
+        return index_library(
             dsn,
             str(item.get("library_id") or "lib_default"),
             str(build.get("snapshot_id") or ""),
             model_name=os.environ.get("SCIPAL_CODE_EMBED_MODEL", ""),
             device=os.environ.get("SCIPAL_CODE_DEVICE", ""),
         )
-        return {"status": "indexed", **result}
+
+    if os.environ.get("SCIPAL_CODE_INDEX_ASYNC", "1") != "0":
+        try:
+            def job() -> None:
+                try:
+                    run_index()
+                except Exception:  # noqa: BLE001
+                    LOGGER.exception("background code index failed")
+
+            submit_background(job)
+        except AsyncCapacityError as exc:
+            return {"status": "error", "error": str(exc)}
+        return {"status": "queued"}
+    try:
+        return {"status": "indexed", **run_index()}
     except Exception as exc:  # noqa: BLE001
         return {"status": "error", "error": str(exc)[:300]}
