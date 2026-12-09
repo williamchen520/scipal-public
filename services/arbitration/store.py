@@ -210,10 +210,57 @@ class PostgresArbitrationStore:
         with core_connection() as pg:
             set_search_path(pg, "arbitration")
             rows = pg.execute(
-                "SELECT case_id FROM arbitration.cases" + where + " ORDER BY created_at DESC LIMIT 500",
+                "SELECT case_id,subject_type,subject_id,workspace_id,policy_id,state,opened_by,created_at "
+                "FROM arbitration.cases" + where + " ORDER BY created_at DESC LIMIT 500",
                 tuple(params),
             ).fetchall()
-        return [case for row in rows if (case := self.get_case(str(row["case_id"])))]
+            positions_by_case: dict[str, list] = {}
+            ids = [str(row["case_id"]) for row in rows]
+            if ids:
+                for item in pg.execute(
+                    "SELECT case_id,position_id,agent_id,agent_version,stance,evidence_refs,rationale,confidence "
+                    "FROM arbitration.positions WHERE case_id = ANY(%s) ORDER BY created_at, position_id",
+                    (ids,),
+                ).fetchall():
+                    positions_by_case.setdefault(str(item["case_id"]), []).append(item)
+        result = []
+        for row in rows:
+            positions = tuple(
+                EvidencePosition(
+                    position_id=str(item["position_id"]),
+                    agent_id=str(item["agent_id"]),
+                    agent_version=str(item["agent_version"] or ""),
+                    stance=str(item["stance"]),
+                    evidence_refs=tuple(_ref_from_json(ref) for ref in (item["evidence_refs"] or [])),
+                    rationale=str(item["rationale"] or ""),
+                    confidence=float(item["confidence"]) if item["confidence"] is not None else None,
+                )
+                for item in positions_by_case.get(str(row["case_id"]), [])
+            )
+            result.append(ArbitrationCase(
+                case_id=str(row["case_id"]),
+                subject=ArbitrationSubject(
+                    subject_type=str(row["subject_type"]),
+                    subject_id=str(row["subject_id"]),
+                    workspace_id=str(row["workspace_id"] or ""),
+                ),
+                policy=ArbitrationPolicy(policy_id=str(row["policy_id"] or "default")),
+                positions=positions,
+                opened_by=str(row["opened_by"] or ""),
+                opened_at=str(row["created_at"]),
+            ))
+        return result
+
+    def states(self, case_ids: list[str]) -> dict[str, str]:
+        if not case_ids:
+            return {}
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            rows = pg.execute(
+                "SELECT case_id,state FROM arbitration.cases WHERE case_id = ANY(%s)",
+                (case_ids,),
+            ).fetchall()
+        return {str(row["case_id"]): str(row["state"] or "none") for row in rows}
 
     def events(self, case_id: str) -> list[dict[str, Any]]:
         with core_connection() as pg:
