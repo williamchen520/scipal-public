@@ -8,7 +8,6 @@
 
 # Web 框架
 Flask==3.1.3
-flask-cors==4.0.1
 Werkzeug==3.1.9
 
 # 向量数据库
@@ -49,14 +48,14 @@ docling-core>=2.108.0
 transformers==5.17.0
 
 # 图书/PDF 报告（综述导出）
-reportlab==5.0.1
+reportlab==5.1.0
 
 # 备用 PDF 解析器
 pypdf>=7.2.0
 pdfplumber==0.11.4
 
 # YAML 配置（question_pack / research_profile 用）
-PyYAML==6.0.2
+PyYAML==6.0.3
 
 # 终端美化（自检脚本输出用）
 rich==13.8.0

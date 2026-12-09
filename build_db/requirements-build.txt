@@ -1,3 +1,4 @@
+# Offline build environment only. Not a runtime manifest.
 # Sci-Pal Build Environment Dependencies
 # Install this in your offline GPU machine for database building
 # Usage: pip install -r build_db/requirements-build.txt
