@@ -10,8 +10,9 @@ from typing import Any
 from code_rag.db import connection
 from sentence_transformers import SentenceTransformer
 
-MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", r"G:/models/bge-small-zh-v1.5")
+MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", "models/bge-small-zh-v1.5")
 SKIP_TYPES = ("file",)
+REVISION = os.environ.get("SCIPAL_CODE_EMBED_REVISION", "7999e1d3359715c523056ef9478215996d62a620")
 
 
 def index_library(
@@ -42,7 +43,9 @@ def index_library(
     total = 0
     last_unit = ""
     try:
-        model = SentenceTransformer(model_name, device=device)
+        model = SentenceTransformer(
+            model_name, device=device, revision=REVISION if "/" in model_name else None
+        )
         while True:
             params: list[Any] = [library_id]
             where = "library_id=%s AND unit_type <> 'file'"

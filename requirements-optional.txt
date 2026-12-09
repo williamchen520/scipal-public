@@ -1,0 +1,5 @@
+﻿# Optional NLP / LLM integrations. Not installed by default.
+spacy>=3.8,<4
+scispacy==0.5.5
+openai>=1.0,<3
+citeproc-py==0.8.2

@@ -8,6 +8,7 @@ from typing import Any
 
 from services.db.pg_pool import corpus_connection
 from services.search.pg_vector import PGVectorParagraphSearch
+from config.paths import EMBEDDING_REVISION
 
 LOGGER = logging.getLogger(__name__)
 MAX_TOP_K = 20
@@ -21,7 +22,10 @@ def _model():
 
         model_path = os.environ.get("SCIPAL_EMBEDDING_MODEL", "").strip() or "BAAI/bge-base-en-v1.5"
         device = os.environ.get("SCIPAL_PAPER_EMBEDDING_DEVICE", "cpu").strip() or "cpu"
-        _MODEL = SentenceTransformer(model_path, device=device)
+        _MODEL = SentenceTransformer(
+            model_path, device=device,
+            revision=EMBEDDING_REVISION if "/" in model_path else None,
+        )
     return _MODEL
 
 

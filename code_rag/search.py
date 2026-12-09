@@ -15,7 +15,8 @@ from code_rag.aliases import expand_query
 from code_rag.ranking import path_weight
 from code_rag.symbols import normalize_symbol
 
-MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", r"G:/models/bge-small-zh-v1.5")
+MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", "models/bge-small-zh-v1.5")
+REVISION = os.environ.get("SCIPAL_CODE_EMBED_REVISION", "7999e1d3359715c523056ef9478215996d62a620")
 _MODEL = None
 _MODEL_LOCK = threading.Lock()
 

@@ -532,7 +532,7 @@ class OnlineDownloader:
 
     def _import_new_papers(self, task: DownloadTask):
         """Import newly downloaded XML directly into PostgreSQL."""
-        from import_xml_v2 import parse_jats_xml
+        from build_db.pg_v2_import_xml import parse_jats_xml
 
         if not paper_pg_writes.enabled():
             raise RuntimeError("paper write backend unavailable")
