@@ -12,6 +12,8 @@ from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
+from services.runtime.async_tasks import AsyncCapacityError, submit_background
+
 
 def build_review_actions_blueprint(
     *,
@@ -94,8 +96,11 @@ def build_review_actions_blueprint(
                     get_task_manager().fail_task(task_id, str(e))
 
         # 启动后台线程
-        thread = threading.Thread(target=run_task, daemon=True)
-        thread.start()
+        try:
+            submit_background(run_task)
+        except AsyncCapacityError:
+            get_task_manager().fail_task(task_id, "async queue is full")
+            return jsonify({"error": "server busy", "task_id": task_id}), 429
 
         # V26.3: 立即返回 task_id
         return jsonify({"task_id": task_id})
@@ -475,8 +480,11 @@ def build_review_actions_blueprint(
                     traceback.print_exc()
                     get_task_manager().fail_task(task_id, str(e))
 
-        thread = threading.Thread(target=run_task, daemon=True)
-        thread.start()
+        try:
+            submit_background(run_task)
+        except AsyncCapacityError:
+            get_task_manager().fail_task(task_id, "async queue is full")
+            return jsonify({"error": "server busy", "task_id": task_id}), 429
 
         return jsonify({"task_id": task_id})
 

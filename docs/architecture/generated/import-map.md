@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          580
-internal imports: 973
+modules:          582
+internal imports: 975
 cycles:           5
-parse errors:     6
-source SHA-256:   26e4fbd25e5fb875c6af272f21a6a5340a15fcc1e6514bddbc723f431a400ffd
+parse errors:     7
+source SHA-256:   600a4d1302593939c6293f4904b66ab0c2b9743972d64eb4b4cfc853ee283b4f
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
 | `build_db.parsers.parser_orchestrator` | `build_db.parsers.pipeline` |
 | `build_db.parsers.pdfplumber_parser` | `build_db.parsers.base_parser` |
-| … | 913 more |
+| … | 915 more |
 
 ## Parse errors
 
@@ -98,6 +98,7 @@ flowchart LR
 - `services.experiments.service`: invalid non-printable character U+FEFF (service.py, line 1)
 - `services.papers`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.platform`: invalid non-printable character U+FEFF (__init__.py, line 1)
+- `services.runtime`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.utils.retry_utils`: invalid non-printable character U+FEFF (retry_utils.py, line 1)
 
 ## Cycles

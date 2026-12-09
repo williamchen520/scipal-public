@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import threading
 from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
+from services.runtime.async_tasks import AsyncCapacityError, submit_background
 from services.tenancy.scoping import allowed_paper_ids
 from services.tenancy.web import resolve_workspace
 
@@ -122,7 +122,11 @@ def build_qa_blueprint(
                 print(f"[ERROR] Async Q&A failed: {e}")
                 get_task_manager().fail_task(task_id, str(e))
 
-        threading.Thread(target=run_task, daemon=True).start()
+        try:
+            submit_background(run_task)
+        except AsyncCapacityError:
+            get_task_manager().fail_task(task_id, "async queue is full")
+            return jsonify({"error": "server busy", "task_id": task_id}), 429
         return jsonify({"task_id": task_id})
 
 
@@ -243,7 +247,11 @@ def build_qa_blueprint(
                 print(f"[ERROR] Async agentic search failed: {e}")
                 get_task_manager().fail_task(task_id, str(e))
 
-        threading.Thread(target=run_task, daemon=True).start()
+        try:
+            submit_background(run_task)
+        except AsyncCapacityError:
+            get_task_manager().fail_task(task_id, "async queue is full")
+            return jsonify({"error": "server busy", "task_id": task_id}), 429
         return jsonify({"task_id": task_id})
 
     return bp
