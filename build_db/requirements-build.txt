@@ -1,19 +1,22 @@
-# Offline build environment only. Not a runtime manifest.
+﻿# Offline build environment only. Not a runtime manifest.
 # Sci-Pal Build Environment Dependencies
 # Install this in your offline GPU machine for database building
 # Usage: pip install -r build_db/requirements-build.txt
 
 # PDF Parsers
-mineru[core]>=2.5.0        # Primary parser (GPU recommended)
-pdfplumber>=0.11.0         # Table extraction
+mineru[core]==2.5.0        # Primary parser (GPU recommended)
+pdfplumber==0.11.6         # Table extraction
 
 # GROBID client (if using GROBID server)
-grobid-client>=0.1.0        # Python client for GROBID server
+grobid-client==0.8.8        # Python client for GROBID server
 
 # Document processing
-pymupdf>=1.24.0            # PyMuPDF (fallback text extraction)
+pymupdf==2.2            # PyMuPDF (fallback text extraction)
 Pillow==13.0.0             # Image processing
 
 # Utilities
-tqdm>=4.66.5               # Progress bars
+tqdm==4.70.1               # Progress bars
 python-dotenv==1.2.4       # Environment variables
+
+
+
