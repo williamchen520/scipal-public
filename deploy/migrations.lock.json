@@ -496,6 +496,11 @@
       "version": "098_perf05_indexes",
       "file": "deploy/sql/098_perf05_indexes.sql",
       "sha256": "d54947184709fc138c65436bedda9d2fac95f7c136812e1eb54f6a73f0beefcf"
+    },
+    {
+      "version": "099_batch05_title_doi_indexes",
+      "file": "deploy/sql/099_batch05_title_doi_indexes.sql",
+      "sha256": "4b44af12429268aa2b05282de114798186f3b37e13749c2417d5ecb1ed992ed8"
     }
   ]
 }

@@ -338,6 +338,8 @@ def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
                 return (jsonify({'error': 'project not found'}), 404)
             data = request.get_json(silent=True) or {}
             records = data.get('records') or []
+            if not isinstance(records, list) or len(records) > 1000:
+                return (jsonify({'error': 'records must be a list of at most 1000'}), 413)
             result = pg_systematic.import_records(project_id, records)
             _audit(conn, project_id, 'records_imported', '', f"matched={result['matched']} unmatched={result['unmatched']}")
             return jsonify(result)

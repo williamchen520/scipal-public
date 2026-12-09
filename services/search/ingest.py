@@ -89,6 +89,7 @@ class IngestService:
         self._inline_queue: queue.Queue[tuple[str, list[str], int]] = queue.Queue(maxsize=INLINE_QUEUE_MAX)
         self._inline_worker: threading.Thread | None = None
         self._inline_lock = threading.Lock()
+        self._model_lock = threading.Lock()
 
     def _ensure_inline_worker(self) -> None:
         with self._inline_lock:
@@ -204,6 +205,11 @@ class IngestService:
                             failures.append(
                                 {"pmc_id": item["pmc_id"], "error": "embed: timeout"}
                             )
+                        self.tasks.set(
+                            task_id, status="failed",
+                            error="embedding timeout; task stopped to avoid orphan worker",
+                        )
+                        return
                     except Exception as exc:  # noqa: BLE001 - index can be rebuilt later
                         for item in parsed:
                             failures.append({"pmc_id": item["pmc_id"], "error": f"embed: {exc}"})
@@ -599,20 +605,21 @@ class IngestService:
         client = chromadb.PersistentClient(path=str(self.chroma_path))
         collection = client.get_collection("paragraphs")
         documents = [row["text"] for row in rows]
-        embeddings = model.encode(documents, show_progress_bar=False).tolist()
-        collection.add(
-            ids=[row["para_id"] for row in rows],
-            documents=documents,
-            metadatas=[
-                {
-                    "paper_id": row["paper_id"],
-                    "section_l1": row["section"],
-                    "section_l2": "",
-                }
-                for row in rows
-            ],
-            embeddings=embeddings,
-        )
+        with self._model_lock:
+            embeddings = model.encode(documents, show_progress_bar=False).tolist()
+            collection.add(
+                ids=[row["para_id"] for row in rows],
+                documents=documents,
+                metadatas=[
+                    {
+                        "paper_id": row["paper_id"],
+                        "section_l1": row["section"],
+                        "section_l2": "",
+                    }
+                    for row in rows
+                ],
+                embeddings=embeddings,
+            )
         return len(rows)
 
     # ---------------------------------------------------------------- status

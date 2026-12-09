@@ -179,28 +179,26 @@ def write_papers_batch(papers: list[dict], children: list[tuple[str, list[dict],
             for paper_id, paragraphs, sentences in children:
                 pg.execute("DELETE FROM sentences WHERE paper_id = %s", (paper_id,))
                 pg.execute("DELETE FROM paragraphs WHERE paper_id = %s", (paper_id,))
-                for row in paragraphs:
-                    pg.execute(
-                        "INSERT INTO paragraphs "
-                        "(para_id, paper_id, section_level1, text, sequence, parse_engine) "
-                        "VALUES (%s, %s, %s, %s, %s, 'xml') "
-                        "ON CONFLICT (para_id) DO NOTHING",
-                        (
-                            row["para_id"], paper_id, row.get("section_level1"), row["text"],
-                            row["sequence"],
-                        ),
-                    )
-                for row in sentences:
-                    pg.execute(
-                        "INSERT INTO sentences "
-                        "(sentence_id, para_id, paper_id, text, sequence) "
-                        "VALUES (%s, %s, %s, %s, %s) "
-                        "ON CONFLICT (sentence_id) DO NOTHING",
-                        (
-                            row["sentence_id"], row["para_id"], paper_id, row["text"],
-                            row["sequence"],
-                        ),
-                    )
+                pg.executemany(
+                    "INSERT INTO paragraphs "
+                    "(para_id, paper_id, section_level1, text, sequence, parse_engine) "
+                    "VALUES (%s, %s, %s, %s, %s, 'xml') "
+                    "ON CONFLICT (para_id) DO NOTHING",
+                    [
+                        (row["para_id"], paper_id, row.get("section_level1"), row["text"], row["sequence"])
+                        for row in paragraphs
+                    ],
+                )
+                pg.executemany(
+                    "INSERT INTO sentences "
+                    "(sentence_id, para_id, paper_id, text, sequence) "
+                    "VALUES (%s, %s, %s, %s, %s) "
+                    "ON CONFLICT (sentence_id) DO NOTHING",
+                    [
+                        (row["sentence_id"], row["para_id"], paper_id, row["text"], row["sequence"])
+                        for row in sentences
+                    ],
+                )
     except Exception as exc:  # noqa: BLE001
         LOGGER.error("PG paper batch failed; rolling back SQLite batch: %s", exc)
         raise PaperWriteError("paper write backend unavailable") from exc
