@@ -1,0 +1,22 @@
+{
+  "models": [
+    {
+      "name": "BAAI/bge-base-en-v1.5",
+      "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+      "license": "MIT",
+      "source": "huggingface"
+    },
+    {
+      "name": "BAAI/bge-reranker-base",
+      "revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+      "license": "MIT",
+      "source": "huggingface"
+    },
+    {
+      "name": "BAAI/bge-small-zh-v1.5",
+      "revision": "7999e1d3359715c523056ef9478215996d62a620",
+      "license": "MIT",
+      "source": "huggingface"
+    }
+  ]
+}

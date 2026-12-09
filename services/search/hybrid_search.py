@@ -17,7 +17,7 @@ from services.search.mmr_diversifier import MMRDiversifier
 from services.search.retrieval_diagnostics import RetrievalDiagnostics
 from services.search.dedup import suppress_near_duplicates, threshold_from_env
 
-from config.paths import CHROMA_PATH, DB_PATH, EMBEDDING_MODEL
+from config.paths import CHROMA_PATH, DB_PATH, EMBEDDING_MODEL, EMBEDDING_REVISION
 RRF_K = 60  # RRF constant
 VECTOR_TOP_K = 20
 FTS_TOP_K = 20
@@ -117,7 +117,9 @@ class HybridSearch:
                 os.environ["SCIPAL_VECTOR_BACKEND"] = "pgvector"
 
         from sentence_transformers import SentenceTransformer
-        self.model = SentenceTransformer(EMBEDDING_MODEL)
+        self.model = SentenceTransformer(
+            EMBEDDING_MODEL, revision=EMBEDDING_REVISION if "/" in EMBEDDING_MODEL else None
+        )
 
         # V22.1: query expander (deterministic multi-query + optional HyDE).
         self.query_expander = QueryExpander(

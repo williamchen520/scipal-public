@@ -386,3 +386,29 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def parse_jats_xml(path: Path | str) -> Dict[str, Any]:
+    """Compatibility adapter for online_downloader's expected shape."""
+    from build_db.jats_parser import parse_file
+
+    data = parse_file(path)
+    meta = data.get("metadata") or {}
+    paragraphs = []
+    for para in data.get("paragraphs") or []:
+        path_parts = para.get("path") or []
+        paragraphs.append({
+            "section": " > ".join(str(part) for part in path_parts),
+            "text": para.get("text") or "",
+            "sequence": para.get("sequence") or 0,
+        })
+    authors = meta.get("authors") or []
+    return {
+        "title": meta.get("title") or "",
+        "abstract": meta.get("abstract") or "",
+        "authors": ", ".join(authors) if isinstance(authors, list) else str(authors),
+        "journal": meta.get("journal") or "",
+        "year": meta.get("year"),
+        "doi": meta.get("doi") or "",
+        "paragraphs": paragraphs,
+    }

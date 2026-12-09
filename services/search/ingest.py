@@ -27,7 +27,7 @@ import time
 import uuid
 from pathlib import Path
 
-from config.paths import EMBEDDING_MODEL
+from config.paths import EMBEDDING_MODEL, EMBEDDING_REVISION
 from services.papers import pg_writes as paper_pg_writes
 from services.papers import preflight
 from services.papers.pg_writes import update_metadata_if_exists
@@ -563,7 +563,10 @@ class IngestService:
             model = getattr(self, "_model", None)
             if model is None:
                 device = os.environ.get("SCIPAL_INGEST_DEVICE", "cpu").strip() or "cpu"
-                model = SentenceTransformer(str(model_path), device=device)
+                model = SentenceTransformer(
+                str(model_path), device=device,
+                revision=EMBEDDING_REVISION if "/" in str(model_path) else None,
+            )
                 self._model = model
             vectors = model.encode(
                 [row["text"] for row in rows],
@@ -600,7 +603,10 @@ class IngestService:
             # Default to CPU: worker + Flask both load models, and two CUDA
             # contexts on one GPU made ingest stall indefinitely.
             device = os.environ.get("SCIPAL_INGEST_DEVICE", "cpu").strip() or "cpu"
-            model = SentenceTransformer(str(model_path), device=device)
+            model = SentenceTransformer(
+                str(model_path), device=device,
+                revision=EMBEDDING_REVISION if "/" in str(model_path) else None,
+            )
             self._model = model
         client = chromadb.PersistentClient(path=str(self.chroma_path))
         collection = client.get_collection("paragraphs")
