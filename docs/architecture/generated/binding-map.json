@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "6ea32252a8e0aa6eb056cdaa9b9c2a091596c809b8a34652aaa25b5b0e73f39d"
+    "source_sha256": "91b773695b6c9917ca49c5a05ff3d3c127a4d09546a96efa46e37e0db2c92230"
   },
   "bindings": [
     {
@@ -4868,6 +4868,16 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\search\\metadata_sources.py",
+      "kind": "env",
+      "line": 290,
+      "name": "SCIPAL_CONTACT_EMAIL",
+      "source_module": "services.search.metadata_sources",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\search\\online_downloader.py",
       "kind": "env",
       "line": 603,
@@ -6133,12 +6143,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 612,
+    "bindings": 613,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 58,
       "dynamic_import": 4,
-      "env": 408,
+      "env": 409,
       "registry": 24
     },
     "unresolved_dynamic": 10,

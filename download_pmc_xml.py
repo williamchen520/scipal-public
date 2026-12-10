@@ -27,6 +27,7 @@ V2.0 新增：自动过滤只有摘要、没有全文正文的文章
   python download_pmc_xml.py --query "STAT1" --dry-run
 """
 
+from config.contact import user_agent
 import argparse
 import json
 import os
@@ -50,7 +51,7 @@ if sys.platform == "win32":
 
 # 浏览器 User-Agent
 BROWSER_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": user_agent(),
     "Accept": "application/xml,*/*",
 }
 
