@@ -103,7 +103,7 @@ function loadPaper(side) {
   const paper = papers.find(p => p.paper_id === paperId);
   const title = paper ? encodeURIComponent(paper.title || '') : '';
   const pdfUrl = `/api/papers/${paperId}/pdf`;
-  body.innerHTML = `<iframe src="/viewer.html?file=${encodeURIComponent(pdfUrl)}&page=1&title=${title}" id="${side}Frame"></iframe>`;
+  body.innerHTML = `<iframe src="/viewer-vue.html?file=${encodeURIComponent(pdfUrl)}&page=1&title=${title}" id="${side}Frame"></iframe>`;
 
   // Update URL
   const leftId = document.getElementById('leftSelect').value;
@@ -119,7 +119,7 @@ function openInNewTab(side) {
   if (!select.value) return;
   const paper = papers.find(p => p.paper_id === select.value);
   const title = paper ? encodeURIComponent(paper.title || '') : '';
-  window.open(`/viewer.html?file=/api/papers/${select.value}/pdf&page=1&title=${title}`, '_blank');
+  window.open(`/viewer-vue.html?file=/api/papers/${select.value}/pdf&page=1&title=${title}`, '_blank');
 }
 
 function toggleSync() {
