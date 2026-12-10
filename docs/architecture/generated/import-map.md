@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          585
-internal imports: 985
+modules:          587
+internal imports: 986
 cycles:           5
-parse errors:     7
-source SHA-256:   5885d2ab21db441e8f6799ace5b2352d32faf0441c3ea6227dcc161c0c8a12ca
+parse errors:     8
+source SHA-256:   0bf3d540aa7967463ca2f5abe7893254f845e28bf5cef8c4865ac42a088dafdc
 ```
 
 ## Package graph
@@ -89,13 +89,14 @@ flowchart LR
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
 | `build_db.parsers.parser_orchestrator` | `build_db.parsers.pipeline` |
-| … | 925 more |
+| … | 926 more |
 
 ## Parse errors
 
 - `code_rag.rerank`: invalid non-printable character U+FEFF (rerank.py, line 1)
 - `services.experiments.runs`: invalid non-printable character U+FEFF (runs.py, line 1)
 - `services.experiments.service`: invalid non-printable character U+FEFF (service.py, line 1)
+- `services.llm`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.papers`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.platform`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.runtime`: invalid non-printable character U+FEFF (__init__.py, line 1)
