@@ -37,3 +37,28 @@ def require_exportable(license_value: str, source: str = "", confirmed: bool = F
 
 def confirmation_from_env() -> bool:
     return os.environ.get("SCIPAL_CLOUD_EXPORT_CONFIRMED", "0") == "1"
+
+
+def filter_env_for_cloud(env: dict, provider: str) -> dict:
+    """Drop explicitly restricted passages before building a cloud envelope.
+
+    Empty/missing license is treated as legacy-unlabelled and left in place so
+    existing local corpora are not silently emptied. Explicit NC/ND/unknown and
+    user-upload items are removed.
+    """
+    if not is_cloud(provider):
+        return env
+    by_paper = {
+        str(item.get("paper_id") or ""): str(item.get("license") or "")
+        for item in env.get("paragraphs") or []
+    }
+    for key in ("paragraphs", "parent_contexts"):
+        kept = []
+        for item in env.get(key) or []:
+            license_value = str(item.get("license") or by_paper.get(str(item.get("paper_id") or ""), ""))
+            source = str(item.get("source") or "")
+            if license_value and not may_export(license_value, source=source):
+                continue
+            kept.append(item)
+        env[key] = kept
+    return env

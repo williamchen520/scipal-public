@@ -602,13 +602,15 @@ class UnifiedRetriever:
                     sec = " › ".join(pctx["section_path"])
                 tag = f" ({sec})" if sec else ""
                 page = f", p{pctx['page']}" if pctx.get("page") else ""
-                lines.append(f"[P{i}]{tag}{page}\n{wrap_untrusted(pctx['text'])}")
+                lic = f" [license: {pctx['license']}]" if pctx.get("license") else ""
+                lines.append(f"[P{i}]{tag}{page}{lic}\n{wrap_untrusted(pctx['text'])}")
         elif env["paragraphs"]:
             lines.append("\n## Relevant text passages")
             for i, p in enumerate(env["paragraphs"], 1):
                 section = p.get("section_l1") or p.get("metadata", {}).get("section_l1", "")
                 tag = f" ({section})" if section else ""
-                lines.append(f"[P{i}]{tag}\n{p['text']}")
+                lic = f" [license: {p['license']}]" if p.get("license") else ""
+                lines.append(f"[P{i}]{tag}{lic}\n{p['text']}")
 
         if env.get("summaries"):
             lines.append("\n## Section summaries (RAPTOR-lite; use for orientation, cite paragraphs)")

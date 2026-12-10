@@ -20,6 +20,7 @@ from services.qa.verify import verify_answer
 from services.qa.budget import choose_top_k
 from services.qa.citations import fallback_citations, paragraph_citation
 from services.tenancy.scoping import allowed_paper_ids
+from services.llm.export_policy import filter_env_for_cloud
 
 
 # ============================================================
@@ -268,6 +269,9 @@ class QAService:
                     "llm_provider": self.llm.provider,
                     "llm_model": self.llm.model,
                 }
+
+        # P1: NC/ND/unknown passages must not leave for a cloud provider.
+        retrieval_result = filter_env_for_cloud(retrieval_result, self.llm.provider)
 
         # Step 2: build envelope from the retrieval already done in Step 1.
         logger.info("📦 Step 2: Building evidence envelope...")
