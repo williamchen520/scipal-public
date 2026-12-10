@@ -28,6 +28,7 @@ from __future__ import annotations
 
 from services.observability.logging_setup import get_logger
 from services.runtime.llm_gate import llm_slot
+from services.llm.export_policy import is_cloud, require_exportable
 
 logger = get_logger(__name__)
 
@@ -168,6 +169,8 @@ class LLMClient:
         self,
         system_prompt: str,
         user_prompt: str,
+        license_value: str = "",
+        source: str = "",
         temperature: Optional[float] = None,
     ) -> str:
         """
@@ -197,6 +200,8 @@ class LLMClient:
                 )
 
         temp = temperature if temperature is not None else self.temperature
+        if (license_value or source) and is_cloud(self.provider):
+            require_exportable(license_value, source=source)
         payload = self._build_payload(system_prompt, user_prompt, temp)
         url = self._get_url()
         headers = self._get_headers()
