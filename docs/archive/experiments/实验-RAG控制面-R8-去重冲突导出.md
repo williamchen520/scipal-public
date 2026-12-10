@@ -76,7 +76,7 @@ Content-Disposition attachment
 
 ## 4. 截图
 
-![分组证据、人工裁决、冲突标记](assets/evidence-conflict-export.png)
+!分组证据、人工裁决、冲突标记
 
 ## 5. 验证
 

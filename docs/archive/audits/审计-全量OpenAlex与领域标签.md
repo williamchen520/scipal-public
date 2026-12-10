@@ -188,4 +188,4 @@ topic penalty: disabled
 ```
 
 See [Human validation kit](审计-OpenAlex-100篇人工校验.md) and the prominent
-decision block in [Research Logs Index](Research_Logs_Index.md).
+decision block in Research Logs Index.

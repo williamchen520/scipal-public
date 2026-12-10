@@ -47,22 +47,22 @@ topic 错误可能传导到 coverage audit
 
 | Date | Topic | Result | Document |
 |---|---|---|---|
-| ⚠️ 2026-11-01 | OpenAlex labels provisional | Owner waived human review; AI prelabels accepted for experiments only; not ground truth | [Human validation kit](审计-OpenAlex-100篇人工校验.md) |
-| 2026-11-01 | PostgreSQL migration read path | P5 canary 100% PG; 5/20-concurrency checks passed | [PostgreSQL P5 canary](PostgreSQL迁移-P5-读路径Canary.md) |
+| ⚠️ 2026-11-01 | OpenAlex labels provisional | Owner waived human review; AI prelabels accepted for experiments only; not ground truth | Human validation kit |
+| 2026-11-01 | PostgreSQL migration read path | P5 canary 100% PG; 5/20-concurrency checks passed | PostgreSQL P5 canary |
 | 2026-11-01 | Data-tree migration audit | Article→section→paragraph→sentence survived; figures/tables lacked section binding; XML has no PDF coordinates | [Data tree audit](数据树形结构迁移审计.md) |
-| 2026-11-01 | Source-aware schema v2 | XML keeps XPath/source_nodes; PDF keeps pages/blocks/bbox; sentence-level FTS | [Schema v2 design](数据重建-schema-v2-按源类型建模.md) |
-| 2026-11-01 | P2 XML rebuild | 2,820 papers, 0 failures; paragraphs/sentences matched old source subset | [P2 XML rebuild](数据重建-P2-XML重建.md) |
-| 2026-11-01 | P3 PDF rebuild | 83 papers; 61,739 sentences; 1,374 pages; 26,901 blocks; structure zero diff | [P3 PDF rebuild](数据重建-P3-PDF重建.md) |
-| 2026-11-01 | P4 sentence FTS | Source-aware sentence search; XML XPath, PDF page/bbox | [P4 sentence FTS](数据重建-P4-句子级FTS.md) |
-| 2026-11-01 | P4 sentence FTS evaluation | 20 queries: paragraph 1.0000/.8806/.9097 vs sentence .9000/.6250/.6943; not switched | [P4 sentence FTS evaluation](数据重建-P4-句子级FTS评估.md) |
-| 2026-11-01 | RRF / multi-stage pilot | 4-query RRF improved MRR; full 20/50 not reproducible | [P4 RRF experiment](数据重建-P4-RRF实验.md) |
-| 2026-11-01 | Reranker single-query profile | worker_start 40.57s; inference 0.667s | [Reranker profile](数据重建-P4-Reranker-Profile.md) |
-| 2026-11-01 | Warm reranker service | HTTP `/score`; service startup once; 20/50 single request measured | [Warm reranker](数据重建-P4-Warm-Reranker.md) |
-| 2026-11-01 | Warm service `/score` latency | 20 paragraphs ~0.25s; 50 ~0.31s | [Service latency profile](数据重建-P4-Reranker-Service-Profile.md) |
-| 2026-11-01 | End-to-end RRF loop profile | sentence FTS 9.24s dominates; total 204.6s / 20 queries | [RRF loop profile](数据重建-P4-RRF-Loop-Profile.md) |
-| 2026-11-01 | Sentence FTS latency variants | Direct variants 0.17–0.26s; source-filter fix helped single query | [Sentence FTS latency](数据重建-P4-Sentence-FTS-Latency.md) |
-| 2026-11-01 | Two-stage recall + rerank | Unranked recall 0.256s but Recall@10 0.00; 5-term ranked recall 0.85 | [Two-stage recall](数据重建-P4-两阶段召回.md) |
-| 2026-11-01 | rank_cd narrow validation | 5 same-paper queries gave false 1.0; spread sample: 1.0000/.8000/.8524 | [rank_cd narrow validation](数据重建-P4-RankCD-小范围.md) |
+| 2026-11-01 | Source-aware schema v2 | XML keeps XPath/source_nodes; PDF keeps pages/blocks/bbox; sentence-level FTS | Schema v2 design |
+| 2026-11-01 | P2 XML rebuild | 2,820 papers, 0 failures; paragraphs/sentences matched old source subset | P2 XML rebuild |
+| 2026-11-01 | P3 PDF rebuild | 83 papers; 61,739 sentences; 1,374 pages; 26,901 blocks; structure zero diff | P3 PDF rebuild |
+| 2026-11-01 | P4 sentence FTS | Source-aware sentence search; XML XPath, PDF page/bbox | P4 sentence FTS |
+| 2026-11-01 | P4 sentence FTS evaluation | 20 queries: paragraph 1.0000/.8806/.9097 vs sentence .9000/.6250/.6943; not switched | P4 sentence FTS evaluation |
+| 2026-11-01 | RRF / multi-stage pilot | 4-query RRF improved MRR; full 20/50 not reproducible | P4 RRF experiment |
+| 2026-11-01 | Reranker single-query profile | worker_start 40.57s; inference 0.667s | Reranker profile |
+| 2026-11-01 | Warm reranker service | HTTP `/score`; service startup once; 20/50 single request measured | Warm reranker |
+| 2026-11-01 | Warm service `/score` latency | 20 paragraphs ~0.25s; 50 ~0.31s | Service latency profile |
+| 2026-11-01 | End-to-end RRF loop profile | sentence FTS 9.24s dominates; total 204.6s / 20 queries | RRF loop profile |
+| 2026-11-01 | Sentence FTS latency variants | Direct variants 0.17–0.26s; source-filter fix helped single query | Sentence FTS latency |
+| 2026-11-01 | Two-stage recall + rerank | Unranked recall 0.256s but Recall@10 0.00; 5-term ranked recall 0.85 | Two-stage recall |
+| 2026-11-01 | rank_cd narrow validation | 5 same-paper queries gave false 1.0; spread sample: 1.0000/.8000/.8524 | rank_cd narrow validation |
 | 2026-11-01 | Community / literature search solutions | Two-stage retrieval is standard; prefer existing HybridSearch or ParadeDB pg_search; ES/Vespa later | [Search solutions research](检索优化-社区方案调研.md) |
 
 | 2026-11-01 | Existing HybridSearch 20-query baseline | .7000/.6417/.6565; worse than paragraph FTS 1.0000/.8806/.9097; not switched | [HybridSearch baseline](检索评估-HybridSearch-20query.md) |
@@ -85,19 +85,19 @@ topic 错误可能传导到 coverage audit
 
 | 2026-11-01 | HybridSearch + near-dup audit | no effect: 0.9000/0.8500/0.8631; unique@10 4.45; gold sentence 6/20 | [HybridSearch near-dup](检索-HybridSearch近重复审计.md) |
 
-| 2026-11-01 | Domain coverage / routing discussion | coverage ceiling vs hubness; domain boost + topic penalty; audit required first | [Domain discussion](讨论-领域覆盖与领域感知路由.md) |
+| 2026-11-01 | Domain coverage / routing discussion | coverage ceiling vs hubness; domain boost + topic penalty; audit required first | Domain discussion |
 
-| 2026-11-01 | Domain coverage audit | domain labels missing; journals 940, Gini .588; hub_paper_rate .237; lexical proxy weak | [Domain coverage audit](审计-领域覆盖.md) |
+| 2026-11-01 | Domain coverage audit | domain labels missing; journals 940, Gini .588; hub_paper_rate .237; lexical proxy weak | Domain coverage audit |
 
 | 2026-11-01 | Open-source domain labels research | OpenAlex Topics first; Europe PMC/PubMed MeSH validate; Crossref fallback; BERTopic exploratory | [Domain labels research](调研-领域标签与覆盖评估.md) |
 
-| 2026-11-01 | OpenAlex DOI coverage probe | 200 random: 199 fetched, 99.5%; 4 domains; 1 missing; labels not yet validated | [OpenAlex coverage](审计-OpenAlex覆盖率.md) |
+| 2026-11-01 | OpenAlex DOI coverage probe | 200 random: 199 fetched, 99.5%; 4 domains; 1 missing; labels not yet validated | OpenAlex coverage |
 
-| 2026-11-01 | Full OpenAlex enrichment | 3,290/3,310 (99.4%); 12 missing; stored paper_domains_openalex; auto L1 labels also found | [Full OpenAlex audit](审计-全量OpenAlex与领域标签.md) |
+| 2026-11-01 | Full OpenAlex enrichment | 3,290/3,310 (99.4%); 12 missing; stored paper_domains_openalex; auto L1 labels also found | Full OpenAlex audit |
 
-| 2026-11-01 | OpenAlex 100-paper validation kit | AI prefill 100/100 (72/16/12); human 0/100; OpenAlex+DOI+MeSH evidence | [Human validation kit](审计-OpenAlex-100篇人工校验.md) |
+| 2026-11-01 | OpenAlex 100-paper validation kit | AI prefill 100/100 (72/16/12); human 0/100; OpenAlex+DOI+MeSH evidence | Human validation kit |
 
-| 2026-11-01 | OpenAlex low-confidence 28 | exported low-confidence review list; human fields blank | [Low-confidence 28](审计-OpenAlex-低置信度28条.md) |
+| 2026-11-01 | OpenAlex low-confidence 28 | exported low-confidence review list; human fields blank | Low-confidence 28 |
 
 | 2026-11-02 | PG write-path productionization plan | corrected: prod SQLite vs PG diff {}; earlier 7-table gap was dev-vs-prod | [PG write path](设计-PostgreSQL写路径生产化.md) |
 
@@ -197,9 +197,9 @@ topic 错误可能传导到 coverage audit
 
 | 2026-11-03 | Status, IDs, vector coverage, audit thresholds | migration frozen; para IDs in vectors, sentence IDs not; 3-tier thresholds | [Status & thresholds](状态与阈值-2026-11-03.md) |
 
-| 2026-11-03 | ID/vector contract audit design | read-only checks: resolution, coverage, ID consistency, hierarchy | [Audit design](审计-ID与向量契约设计.md) |
+| 2026-11-03 | ID/vector contract audit design | read-only checks: resolution, coverage, ID consistency, hierarchy | Audit design |
 
-| 2026-11-03 | ID/vector audit result | paragraphs 99.45%, papers/sections 100%, figures 97.23%, tables 99.94%; audit PASS | [Audit result](审计-ID与向量契约结果.md) |
+| 2026-11-03 | ID/vector audit result | paragraphs 99.45%, papers/sections 100%, figures 97.23%, tables 99.94%; audit PASS | Audit result |
 
 | 2026-11-03 | Retrieval after vector backfill | 96q R@10 .5729; paired 20 R@10 .575 vs .65; gate sample mismatch | [Retrieval eval](检索-向量补全后评估-2026-11-03.md) |
 
@@ -225,7 +225,7 @@ topic 错误可能传导到 coverage audit
 | 2026-11-03 | SQLite long-run fix A | eval uses PG/per-query SQLite; 96q then no restart; 814 tests | [Worklog](../worklogs/2026-11-03-sqlite-eval-fix.md) |
 
 | 2026-11-03 | Offline mode code freeze | cloud outage -> local Ollama may not code/JSON/route | [Workflow](开发流程规范.md) |
-| 2026-11-03 | PostgreSQL final acceptance | P0-P6 inventory; ID parity 100%; P6 not done | [Acceptance](PostgreSQL迁移-最终验收.md) |
+| 2026-11-03 | PostgreSQL final acceptance | P0-P6 inventory; ID parity 100%; P6 not done | Acceptance |
 
 | 2026-11-03 | P0 automated backup | tar fix; verify/restore; backup-cron; 817 tests | [Worklog](../worklogs/2026-11-03-p0-backup.md) |
 
@@ -241,9 +241,9 @@ topic 错误可能传导到 coverage audit
 
 | 2026-11-03 | P5 fallback observability | pg_fallbacks in health; 829 tests | [Worklog](../worklogs/2026-11-03-p5-fallback.md) |
 
-| 2026-11-03 | P4 outbox audit | 27 triggers; pending 0; core mirror kept | [Audit](PostgreSQL迁移-P4-outbox-audit.md) |
+| 2026-11-03 | P4 outbox audit | 27 triggers; pending 0; core mirror kept | Audit |
 
-| 2026-11-03 | FTS single-stack inventory | coverage/tokenizer/ranking/query/CJK gaps | [Inventory](PostgreSQL迁移-FTS单栈盘点.md) |
+| 2026-11-03 | FTS single-stack inventory | coverage/tokenizer/ranking/query/CJK gaps | Inventory |
 
 | 2026-11-03 | FTS coverage repair | paragraphs 167388; summaries 69128; triggers; 831 tests | [Worklog](../worklogs/2026-11-03-fts-coverage.md) |
 
@@ -259,7 +259,7 @@ topic 错误可能传导到 coverage audit
 
 | 2026-11-04 | PG FTS rerank 100q | nDCG .496 vs SQLite .466; 5.1s | [Worklog](../worklogs/2026-11-04-pg-fts-rerank-100.md) |
 
-| 2026-11-04 | FTS rerank 100 category | factual +.141; comparison -.029; candidate/rerank split | [Analysis](PostgreSQL迁移-FTS-rerank-100-分层.md) |
+| 2026-11-04 | FTS rerank 100 category | factual +.141; comparison -.029; candidate/rerank split | Analysis |
 
 | 2026-11-04 | PG FTS rerank 100 v2 | cand100 .501; RRF .470; category-specific | [Worklog](../worklogs/2026-11-04-pg-fts-rerank-100-v2.md) |
 
@@ -289,215 +289,215 @@ topic 错误可能传导到 coverage audit
 
 | 2026-11-04 | PostgreSQL single-stack plan | G0-G5; ParadeDB + pgvector; 4–6 weeks | [Plan](PostgreSQL单栈迁移计划.md) |
 
-| 2026-11-04 | G0 ParadeDB spike | BM25+rerank recall .75 / nDCG .620; pass | [Report](PostgreSQL迁移-G0-paradedb.md) |
+| 2026-11-04 | G0 ParadeDB spike | BM25+rerank recall .75 / nDCG .620; pass | Report |
 
 | 2026-11-04 | G1.1 ParadeDB paragraphs | BM25 adapter + hybrid flag; 851 tests | [Worklog](../worklogs/2026-11-04-g1-paradedb-paragraph.md) |
 
-| 2026-11-04 | G1 ParadeDB FTS adapters | paragraphs/summaries/sentences; 853 tests | [Report](PostgreSQL迁移-G1-FTS适配.md) |
+| 2026-11-04 | G1 ParadeDB FTS adapters | paragraphs/summaries/sentences; 853 tests | Report |
 
-| 2026-11-04 | G1.5 ParadeDB shadow | recall .75 / nDCG .620; 855 tests | [Report](PostgreSQL迁移-G1-FTS适配.md) |
+| 2026-11-04 | G1.5 ParadeDB shadow | recall .75 / nDCG .620; 855 tests | Report |
 
-| 2026-11-04 | G1.6 ParadeDB 10% gray | compose service; percent split; 857 tests | [Report](PostgreSQL迁移-G1-FTS适配.md) |
+| 2026-11-04 | G1.6 ParadeDB 10% gray | compose service; percent split; 857 tests | Report |
 
-| 2026-11-04 | G1.6 ParadeDB 100% | recall .6875 / nDCG .5116; production switched | [Report](PostgreSQL迁移-G1-FTS适配.md) |
+| 2026-11-04 | G1.6 ParadeDB 100% | recall .6875 / nDCG .5116; production switched | Report |
 
-| 2026-11-04 | G1 summary | 100% ParadeDB; recall .6875 / nDCG .5116; 857 tests | [Summary](PostgreSQL迁移-G1-总结.md) |
+| 2026-11-04 | G1 summary | 100% ParadeDB; recall .6875 / nDCG .5116; 857 tests | Summary |
 
-| 2026-11-04 | G2 pgvector start | schema + adapter + backfill; 860 tests | [Report](PostgreSQL迁移-G2-pgvector.md) |
+| 2026-11-04 | G2 pgvector start | schema + adapter + backfill; 860 tests | Report |
 
-| 2026-11-04 | G2.4 pgvector backfill | 164,654; recall .6146 vs Chroma .625; Jaccard .925 | [Report](PostgreSQL迁移-G2-pgvector.md) |
+| 2026-11-04 | G2.4 pgvector backfill | 164,654; recall .6146 vs Chroma .625; Jaccard .925 | Report |
 
-| 2026-11-04 | G2 production rollback | pgvector .625 < Chroma .6875; G4 blocked | [Report](PostgreSQL迁移-G2-pgvector.md) |
+| 2026-11-04 | G2 production rollback | pgvector .625 < Chroma .6875; G4 blocked | Report |
 
-| 2026-11-04 | G2 production drop diagnosis | ef/pool, entity dedup, multi-query RRF | [Report](PostgreSQL迁移-G2-生产掉分排查.md) |
+| 2026-11-04 | G2 production drop diagnosis | ef/pool, entity dedup, multi-query RRF | Report |
 
-| 2026-11-04 | G2 entity boost plan | post-fusion boost; 20 题等价; 863 tests | [Plan](PostgreSQL迁移-G2-补充计划.md) |
+| 2026-11-04 | G2 entity boost plan | post-fusion boost; 20 题等价; 863 tests | Plan |
 
-| 2026-11-04 | G2 boost 96 + MMR repro | boost .6875; pgvector+MMR .7708; entity/MMR excluded | [Plan](PostgreSQL迁移-G2-补充计划.md) |
+| 2026-11-04 | G2 boost 96 + MMR repro | boost .6875; pgvector+MMR .7708; entity/MMR excluded | Plan |
 
-| 2026-11-04 | G2 equal RRF test | equal .75/.4837; components excluded | [Plan](PostgreSQL迁移-G2-补充计划.md) |
+| 2026-11-04 | G2 equal RRF test | equal .75/.4837; components excluded | Plan |
 
-| 2026-11-04 | G2 production vector trace | backend=pgvector active; evidence vs paragraphs mismatch | [Report](PostgreSQL迁移-G2-生产掉分排查.md) |
+| 2026-11-04 | G2 production vector trace | backend=pgvector active; evidence vs paragraphs mismatch | Report |
 
-| 2026-11-04 | G2 raw/evidence A/B | 9/10 aligned; evidence not systemic | [Report](PostgreSQL迁移-G2-生产掉分排查.md) |
+| 2026-11-04 | G2 raw/evidence A/B | 9/10 aligned; evidence not systemic | Report |
 
-| 2026-11-04 | G2 evidence ordering root cause | raw .95/.6965; evidence .95/.4571 | [Report](PostgreSQL迁移-G2-生产掉分排查.md) |
+| 2026-11-04 | G2 evidence ordering root cause | raw .95/.6965; evidence .95/.4571 | Report |
 
-| 2026-11-04 | G2 loss analysis table | para .95; sentence .75; 4 highlight misses | [Analysis](PostgreSQL迁移-G2-分析表.md) |
+| 2026-11-04 | G2 loss analysis table | para .95; sentence .75; 4 highlight misses | Analysis |
 
-| 2026-11-04 | G2 survey 2 | sentence-window, contextual retrieval, submodular, stage eval | [Survey](PostgreSQL迁移-G2-调查表2.md) |
+| 2026-11-04 | G2 survey 2 | sentence-window, contextual retrieval, submodular, stage eval | Survey |
 
-| 2026-11-04 | G2 plan 2 | anchor evidence; L3 .85 / L4 .55; 5–6 days | [Plan](PostgreSQL迁移-G2-补充计划2.md) |
+| 2026-11-04 | G2 plan 2 | anchor evidence; L3 .85 / L4 .55; 5–6 days | Plan |
 
-| 2026-11-04 | G2.6 anchor trial | q002 fixed; q016/17/18 not; disabled | [Plan](PostgreSQL迁移-G2-补充计划2.md) |
+| 2026-11-04 | G2.6 anchor trial | q002 fixed; q016/17/18 not; disabled | Plan |
 
-| 2026-11-04 | G2.6 anchor trial 2 | embedding 全失败；anchor 默认关闭 | [Plan](PostgreSQL迁移-G2-补充计划2.md) |
+| 2026-11-04 | G2.6 anchor trial 2 | embedding 全失败；anchor 默认关闭 | Plan |
 
-| 2026-11-04 | G2.6 sentence window | q002/q016 fixed; q017/18 not; disabled | [Plan](PostgreSQL迁移-G2-补充计划2.md) |
+| 2026-11-04 | G2.6 sentence window | q002/q016 fixed; q017/18 not; disabled | Plan |
 
-| 2026-11-04 | G2 anchor Q&A + paragraph-first | q018 fixed; q017 not; 32–60 highlights | [Q&A](PostgreSQL迁移-G2-问答-Anchor与树.md) |
+| 2026-11-04 | G2 anchor Q&A + paragraph-first | q018 fixed; q017 not; 32–60 highlights | Q&A |
 
-| 2026-11-04 | G2.6 paragraph limit1 | q017 still fails; 16–30 highlights; disabled | [Plan](PostgreSQL迁移-G2-补充计划2.md) |
+| 2026-11-04 | G2.6 paragraph limit1 | q017 still fails; 16–30 highlights; disabled | Plan |
 
-| 2026-11-04 | G2 existing-window trial | 4/4 单题命中; 20 题 .65/.366 | [Plan](PostgreSQL迁移-G2-补充计划2.md) |
+| 2026-11-04 | G2 existing-window trial | 4/4 单题命中; 20 题 .65/.366 | Plan |
 
-| 2026-11-04 | G2.7 context split | 20 题 .75/.4961; context hit 4/4; anchor 0/4 | [Plan](PostgreSQL迁移-G2-补充计划3.md) |
+| 2026-11-04 | G2.7 context split | 20 题 .75/.4961; context hit 4/4; anchor 0/4 | Plan |
 
-| 2026-11-04 | G2.7 context split 96 | 96 题 .6875/.5130 保持；context 4/4 | [Plan](PostgreSQL迁移-G2-补充计划3.md) |
+| 2026-11-04 | G2.7 context split 96 | 96 题 .6875/.5130 保持；context 4/4 | Plan |
 
-| 2026-11-04 | G2 answer anchor | anchor 0/4; context 4/4; disabled | [Plan](PostgreSQL迁移-G2-补充计划3.md) |
+| 2026-11-04 | G2 answer anchor | anchor 0/4; context 4/4; disabled | Plan |
 
-| 2026-11-05 | G2.5 pgvector acceptance | .70/.4747 < Chroma .75/.4961; rollback | [Report](PostgreSQL迁移-G2.5-pgvector验收.md) |
+| 2026-11-05 | G2.5 pgvector acceptance | .70/.4747 < Chroma .75/.4961; rollback | Report |
 
-| 2026-11-05 | G3.1 write inventory | 27 dualwrite + 12 FTS triggers; outbox 0 | [Report](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.1 write inventory | 27 dualwrite + 12 FTS triggers; outbox 0 | Report |
 
-| 2026-11-05 | G3.2 PG-only ingest branch | fail closed; 2 tests; not enabled | [Plan](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.2 PG-only ingest branch | fail closed; 2 tests; not enabled | Plan |
 
-| 2026-11-05 | G3.2a PG writer fields | papers 全字段；sections/links 待补 | [Report](PostgreSQL迁移-G3.2-字段对齐.md) |
+| 2026-11-05 | G3.2a PG writer fields | papers 全字段；sections/links 待补 | Report |
 
-| 2026-11-05 | G3.3 metadata PG-only | 跳过 SQLite mirror; 5 tests | [Plan](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.3 metadata PG-only | 跳过 SQLite mirror; 5 tests | Plan |
 
-| 2026-11-05 | G3.2b PG sections builder | PG 读 paragraphs；写 sections | [Plan](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.2b PG sections builder | PG 读 paragraphs；写 sections | Plan |
 
-| 2026-11-05 | G3.2d PG-only smoke | insert/sections pass; generated search_vector fixed | [Plan](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.2d PG-only smoke | insert/sections pass; generated search_vector fixed | Plan |
 
-| 2026-11-05 | G3.2c PG link builder | paper_links 1; sentence_links 0 待查 | [Plan](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.2c PG link builder | paper_links 1; sentence_links 0 待查 | Plan |
 
-| 2026-11-05 | G3.4 notes PG | create/list/delete pass; backend flag | [Plan](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.4 notes PG | create/list/delete pass; backend flag | Plan |
 
-| 2026-11-05 | G3.5 claims inventory | PG read adapter first; writes later | [Report](PostgreSQL迁移-G3.5-claims盘点.md) |
+| 2026-11-05 | G3.5 claims inventory | PG read adapter first; writes later | Report |
 
-| 2026-11-05 | G3.5a claims PG read | list/detail/events pass; writes SQLite | [Plan](PostgreSQL迁移-G3.5-claims盘点.md) |
+| 2026-11-05 | G3.5a claims PG read | list/detail/events pass; writes SQLite | Plan |
 
-| 2026-11-05 | G3.5b claims PG write | evidence/decision/note; 3 tests | [Plan](PostgreSQL迁移-G3.5-claims盘点.md) |
+| 2026-11-05 | G3.5b claims PG write | evidence/decision/note; 3 tests | Plan |
 
-| 2026-11-05 | G3.5c claims PG search | websearch tsquery; support/oppose 3 | [Plan](PostgreSQL迁移-G3.5-claims盘点.md) |
+| 2026-11-05 | G3.5c claims PG search | websearch tsquery; support/oppose 3 | Plan |
 
-| 2026-11-05 | G3.5d/e claims PG cutover | env enabled; smoke pass; API 200 | [Plan](PostgreSQL迁移-G3.5-claims盘点.md) |
+| 2026-11-05 | G3.5d/e claims PG cutover | env enabled; smoke pass; API 200 | Plan |
 
-| 2026-11-05 | G3.6 experiments inventory | PG read/write split; 4 subtasks | [Report](PostgreSQL迁移-G3.6-experiments盘点.md) |
+| 2026-11-05 | G3.6 experiments inventory | PG read/write split; 4 subtasks | Report |
 
-| 2026-11-05 | G3.6a experiments PG read | list/get/rev/audit smoke; flag off | [Plan](PostgreSQL迁移-G3.6-experiments盘点.md) |
+| 2026-11-05 | G3.6a experiments PG read | list/get/rev/audit smoke; flag off | Plan |
 
-| 2026-11-05 | G3.6b experiments create PG | create+revision+audit; 2 tests | [Plan](PostgreSQL迁移-G3.6-experiments盘点.md) |
+| 2026-11-05 | G3.6b experiments create PG | create+revision+audit; 2 tests | Plan |
 
-| 2026-11-05 | G3.6b2 experiments update/sign | revision/audit/signature; 4 tests | [Plan](PostgreSQL迁移-G3.6-experiments盘点.md) |
+| 2026-11-05 | G3.6b2 experiments update/sign | revision/audit/signature; 4 tests | Plan |
 
-| 2026-11-05 | G3.6b3 experiments access | create/decide/list PG; 6 tests | [Plan](PostgreSQL迁移-G3.6-experiments盘点.md) |
+| 2026-11-05 | G3.6b3 experiments access | create/decide/list PG; 6 tests | Plan |
 
-| 2026-11-05 | G3.6 experiments PG cutover | create/update smoke; env enabled | [Plan](PostgreSQL迁移-G3.6-experiments盘点.md) |
+| 2026-11-05 | G3.6 experiments PG cutover | create/update smoke; env enabled | Plan |
 
-| 2026-11-05 | G3.8 outbox gate | pending 0; 9 tables parity | [Plan](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.8 outbox gate | pending 0; 9 tables parity | Plan |
 
-| 2026-11-05 | G3.8a ingest blocker | batch paths still SQLite-first | [Report](PostgreSQL迁移-G3.8a-阻塞.md) |
+| 2026-11-05 | G3.8a ingest blocker | batch paths still SQLite-first | Report |
 
-| 2026-11-05 | G3.8a batch PG-only | ingest + online branches; 1 test | [Report](PostgreSQL迁移-G3.8a-阻塞.md) |
+| 2026-11-05 | G3.8a batch PG-only | ingest + online branches; 1 test | Report |
 
-| 2026-11-05 | G3.8a3 core PG-only | live smoke; SQLite unchanged; gate ok | [Report](PostgreSQL迁移-G3.8a-阻塞.md) |
+| 2026-11-05 | G3.8a3 core PG-only | live smoke; SQLite unchanged; gate ok | Report |
 
-| 2026-11-05 | G3.8c dualwrite triggers retired | 27 dropped; live smoke pass | [Plan](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.8c dualwrite triggers retired | 27 dropped; live smoke pass | Plan |
 
-| 2026-11-05 | G3.9 notes PG cutover | create/list/delete pass | [Plan](PostgreSQL迁移-G3.1-写入盘点.md) |
+| 2026-11-05 | G3.9 notes PG cutover | create/list/delete pass | Plan |
 
-| 2026-11-05 | G3.10a SQLite archive | 1.75GB backup; integrity ok | [Report](PostgreSQL迁移-G3.10-SQLite归档.md) |
+| 2026-11-05 | G3.10a SQLite archive | 1.75GB backup; integrity ok | Report |
 
-| 2026-11-05 | G3.10b audit PG | backend + sequence fix; 2 tests | [Report](PostgreSQL迁移-G3.10-SQLite归档.md) |
+| 2026-11-05 | G3.10b audit PG | backend + sequence fix; 2 tests | Report |
 
-| 2026-11-05 | G3.10c runs PG + audit cutover | audit enabled; runs adapter 2 tests | [Report](PostgreSQL迁移-G3.10-SQLite归档.md) |
+| 2026-11-05 | G3.10c runs PG + audit cutover | audit enabled; runs adapter 2 tests | Report |
 
-| 2026-11-05 | G3.10d runs cutover + FTS eval | runs PG; FTS triggers kept | [Report](PostgreSQL迁移-G3.10-SQLite归档.md) |
+| 2026-11-05 | G3.10d runs cutover + FTS eval | runs PG; FTS triggers kept | Report |
 
-| 2026-11-05 | G3.10e remaining SQLite writes | >100 writes; query_only blocked | [Report](PostgreSQL迁移-G3.10e-剩余写入盘点.md) |
+| 2026-11-05 | G3.10e remaining SQLite writes | >100 writes; query_only blocked | Report |
 
-| 2026-11-05 | G3.10e1 projects PG | list/get/create/update/member; copy pending | [Plan](PostgreSQL迁移-G3.10e-剩余写入盘点.md) |
+| 2026-11-05 | G3.10e1 projects PG | list/get/create/update/member; copy pending | Plan |
 
-| 2026-11-05 | G3.10e1 projects cutover | backend enabled; copy PG | [Plan](PostgreSQL迁移-G3.10e-剩余写入盘点.md) |
+| 2026-11-05 | G3.10e1 projects cutover | backend enabled; copy PG | Plan |
 
-| 2026-11-05 | G3.10e2 protocols inventory | class refactor + runs tables needed | [Report](PostgreSQL迁移-G3.10e2-protocols盘点.md) |
+| 2026-11-05 | G3.10e2 protocols inventory | class refactor + runs tables needed | Report |
 
-| 2026-11-05 | G3.10e2a protocols PG read | list/count/get; 2 tests | [Plan](PostgreSQL迁移-G3.10e2-protocols盘点.md) |
+| 2026-11-05 | G3.10e2a protocols PG read | list/count/get; 2 tests | Plan |
 
-| 2026-11-05 | G3.10e2b protocol import PG | imports/steps smoke; 1 test | [Plan](PostgreSQL迁移-G3.10e2-protocols盘点.md) |
+| 2026-11-05 | G3.10e2b protocol import PG | imports/steps smoke; 1 test | Plan |
 
-| 2026-11-05 | G3.10e2c protocol runs PG | protocol_runs table + CRUD smoke | [Plan](PostgreSQL迁移-G3.10e2-protocols盘点.md) |
+| 2026-11-05 | G3.10e2c protocol runs PG | protocol_runs table + CRUD smoke | Plan |
 
-| 2026-11-05 | G3.10e2d protocol attachments PG | metadata + fs smoke | [Plan](PostgreSQL迁移-G3.10e2-protocols盘点.md) |
+| 2026-11-05 | G3.10e2d protocol attachments PG | metadata + fs smoke | Plan |
 
-| 2026-11-05 | G3.10e2e protocols route switch | import/recent runs PG; export pending | [Plan](PostgreSQL迁移-G3.10e2-protocols盘点.md) |
+| 2026-11-05 | G3.10e2e protocols route switch | import/recent runs PG; export pending | Plan |
 
-| 2026-11-05 | G3.10e2 protocols cutover | API import/run smoke; export gap | [Plan](PostgreSQL迁移-G3.10e2-protocols盘点.md) |
+| 2026-11-05 | G3.10e2 protocols cutover | API import/run smoke; export gap | Plan |
 
-| 2026-11-05 | G3.10e2 export PG | 15 steps md smoke | [Plan](PostgreSQL迁移-G3.10e2-protocols盘点.md) |
+| 2026-11-05 | G3.10e2 export PG | 15 steps md smoke | Plan |
 
-| 2026-11-05 | G3.10e3 review repo PG | 29/29; save/list/get smoke | [Plan](PostgreSQL迁移-G3.10e-剩余写入盘点.md) |
+| 2026-11-05 | G3.10e3 review repo PG | 29/29; save/list/get smoke | Plan |
 
-| 2026-11-05 | G3.10e3 reviews cutover | backend enabled; 29/29 | [Plan](PostgreSQL迁移-G3.10e-剩余写入盘点.md) |
+| 2026-11-05 | G3.10e3 reviews cutover | backend enabled; 29/29 | Plan |
 
-| 2026-11-05 | G3.10e4 review systematic inventory | PG tables ready; service refactor | [Report](PostgreSQL迁移-G3.10e4-review系统盘点.md) |
+| 2026-11-05 | G3.10e4 review systematic inventory | PG tables ready; service refactor | Report |
 
-| 2026-11-05 | G3.10e4a systematic projects PG | create/list/get/papers smoke | [Plan](PostgreSQL迁移-G3.10e4-review系统盘点.md) |
+| 2026-11-05 | G3.10e4a systematic projects PG | create/list/get/papers smoke | Plan |
 
-| 2026-11-05 | G3.10e4b screening PG | screen/prisma/conflicts smoke | [Plan](PostgreSQL迁移-G3.10e4-review系统盘点.md) |
+| 2026-11-05 | G3.10e4b screening PG | screen/prisma/conflicts smoke | Plan |
 
-| 2026-11-05 | G3.10e4c evidence PG | add/list/csv smoke | [Plan](PostgreSQL迁移-G3.10e4-review系统盘点.md) |
+| 2026-11-05 | G3.10e4c evidence PG | add/list/csv smoke | Plan |
 
-| 2026-11-05 | G3.10e4d review events PG | log/list smoke; reports pending | [Plan](PostgreSQL迁移-G3.10e4-review系统盘点.md) |
+| 2026-11-05 | G3.10e4d review events PG | log/list smoke; reports pending | Plan |
 
-| 2026-11-05 | G3.10e4e brief/html PG | brief/html smoke; pdf/docx gap | [Plan](PostgreSQL迁移-G3.10e4-review系统盘点.md) |
+| 2026-11-05 | G3.10e4e brief/html PG | brief/html smoke; pdf/docx gap | Plan |
 
-| 2026-11-05 | G3.10e4e PDF/DOCX PG | pdf 3629 / docx 37227 | [Plan](PostgreSQL迁移-G3.10e4-review系统盘点.md) |
+| 2026-11-05 | G3.10e4e PDF/DOCX PG | pdf 3629 / docx 37227 | Plan |
 
-| 2026-11-05 | G3.10e4f report prechecks fix | 5 SQLite checks -> PG | [Plan](PostgreSQL迁移-G3.10e4-review系统盘点.md) |
+| 2026-11-05 | G3.10e4f report prechecks fix | 5 SQLite checks -> PG | Plan |
 
-| 2026-11-05 | G3.10e4 systematic cutover | all reports 200; PG enabled | [Plan](PostgreSQL迁移-G3.10e4-review系统盘点.md) |
+| 2026-11-05 | G3.10e4 systematic cutover | all reports 200; PG enabled | Plan |
 
-| 2026-11-05 | G3.10f SQLite residual | tasks/references/qa/watch remain | [Report](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f SQLite residual | tasks/references/qa/watch remain | Report |
 
-| 2026-11-05 | G3.10f1 review tasks PG | 477/477; smoke | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f1 review tasks PG | 477/477; smoke | Plan |
 
-| 2026-11-05 | G3.10f2 reference library PG | count/list/import smoke | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f2 reference library PG | count/list/import smoke | Plan |
 
-| 2026-11-05 | G3.10f2 reference cutover | API 1; PG enabled | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f2 reference cutover | API 1; PG enabled | Plan |
 
-| 2026-11-05 | G3.10f3 qa citations PG | read-only; 8 sentence ids | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f3 qa citations PG | read-only; 8 sentence ids | Plan |
 
-| 2026-11-05 | G3.10f4 watch PG read | profiles/runs/items smoke | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f4 watch PG read | profiles/runs/items smoke | Plan |
 
-| 2026-11-05 | G3.10f qa/watch cutover | qa 8; watch 1/9 | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f qa/watch cutover | qa 8; watch 1/9 | Plan |
 
-| 2026-11-05 | G3.10f4 watch read rollback | read PG + write SQLite divergence | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f4 watch read rollback | read PG + write SQLite divergence | Plan |
 
-| 2026-11-05 | G3.10f4 P1 watch store | pg_store CRUD smoke; 2 tests | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P1 watch store | pg_store CRUD smoke; 2 tests | Plan |
 
-| 2026-11-05 | G3.10f4 P2 runner store | store abstraction; 2 tests | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P2 runner store | store abstraction; 2 tests | Plan |
 
-| 2026-11-05 | G3.10f4 P3 watch ingest PG | runner 1 item/1 abstract smoke | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P3 watch ingest PG | runner 1 item/1 abstract smoke | Plan |
 
-| 2026-11-05 | G3.10f4 P4 discovery PG | journals smoke; 2 tests | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P4 discovery PG | journals smoke; 2 tests | Plan |
 
-| 2026-11-05 | G3.10f4 P5 watch routes store | CRUD/run/items via store; 25 tests | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P5 watch routes store | CRUD/run/items via store; 25 tests | Plan |
 
-| 2026-11-05 | G3.10f4 P6 watch validation | API full chain pass; rollback due fulltext gap | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P6 watch validation | API full chain pass; rollback due fulltext gap | Plan |
 
-| 2026-11-05 | G3.10f4 P3b blocked | v2 importer schema mismatch | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P3b blocked | v2 importer schema mismatch | Plan |
 
-| 2026-11-05 | G3.10f4 P3b1 JATS PG | 1 paper / 19 paragraphs | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P3b1 JATS PG | 1 paper / 19 paragraphs | Plan |
 
-| 2026-11-05 | G3.10f4 P3b2 PDF PG | 85 paras/7 figs; empty year fixed | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P3b2 PDF PG | 85 paras/7 figs; empty year fixed | Plan |
 
-| 2026-11-05 | G3.10f4 P6 fulltext pass | run 13 full=1; watch PG enabled | [Plan](PostgreSQL迁移-G3.10f4-watch-PG计划.md) |
+| 2026-11-05 | G3.10f4 P6 fulltext pass | run 13 full=1; watch PG enabled | Plan |
 
-| 2026-11-05 | G3.10f4 tenancy PG-only mirrors | SQLite users unchanged | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f4 tenancy PG-only mirrors | SQLite users unchanged | Plan |
 
-| 2026-11-05 | G3.10f4 tenancy bootstrap PG | ws_default; SQLite unchanged | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f4 tenancy bootstrap PG | ws_default; SQLite unchanged | Plan |
 
-| 2026-11-05 | G3.10f4 tenancy audit PG | PG audit; SQLite unchanged; PG_ONLY enabled | [Plan](PostgreSQL迁移-G3.10f-SQLite残余.md) |
+| 2026-11-05 | G3.10f4 tenancy audit PG | PG audit; SQLite unchanged; PG_ONLY enabled | Plan |
 
-| 2026-11-06 | G4 vector decision | Chroma .75 / BM25 .625 / pgvector shadow .70 | [G4](PostgreSQL迁移-G4-向量决策.md) |
+| 2026-11-06 | G4 vector decision | Chroma .75 / BM25 .625 / pgvector shadow .70 | G4 |
 
-| 2026-11-06 | G4a embeddings backfill | 166470 rows; HNSW blocked by shm | [G4](PostgreSQL迁移-G4-向量决策.md) |
+| 2026-11-06 | G4a embeddings backfill | 166470 rows; HNSW blocked by shm | G4 |
 
-| 2026-11-06 | G4b1 corpus parity | 918 missing, 124/5000 text drift | [G4](PostgreSQL迁移-G4-向量决策.md) |
+| 2026-11-06 | G4b1 corpus parity | 918 missing, 124/5000 text drift | G4 |
 
 ## Rules
 
