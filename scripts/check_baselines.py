@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import datetime as dt
 import json
 import sys
@@ -58,11 +59,19 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--accept-worse", action="store_true")
+    parser.add_argument("--reason", default="")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     current = collect(ROOT)
     path = ROOT / BASELINE
     baseline = json.loads(path.read_text(encoding="utf-8"))
+    if args.accept_worse and os.environ.get("SCIPAL_BASELINE_APPROVED") != "1":
+        print(
+            "baseline: --accept-worse requires SCIPAL_BASELINE_APPROVED=1 "
+            "and a dedicated baseline PR",
+            file=sys.stderr,
+        )
+        return 2
     if args.write:
         try:
             ratchet(current, baseline, args.accept_worse)
