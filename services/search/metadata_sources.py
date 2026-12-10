@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional
 import requests
 
 from config.contact import user_agent
+from build_db.pmc_oa import unpaywall_allowed
 
 UA = {"User-Agent": user_agent("SciPal")}
 
@@ -224,6 +225,7 @@ def semantic_scholar(doi: str, fields: str = "title,abstract,year,references.tit
 
 def unpaywall(doi: str, email: str) -> Dict[str, Any]:
     data = _get(f"https://api.unpaywall.org/v2/{doi}", params={"email": email})
+    data["commercial_use_allowed"] = unpaywall_allowed(data)
     best = data.get("best_oa_location") or {}
     return {
         "source": "unpaywall",
