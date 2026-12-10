@@ -206,8 +206,8 @@ docs/capabilities/        capability manifest
 当前规模（2026-11-28）：
 
 ```text
-353 endpoint paths
-367 route+method
+354 endpoint paths
+368 route+method
 31 blueprints
 90 migrations
 18 capability entries

@@ -47,3 +47,23 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
         if license_value:
             response.headers["X-SciPal-License"] = license_value
         return response
+
+
+    @bp.route("/api/papers/<paper_id>", methods=["DELETE"])
+    def delete_paper(paper_id):
+        """Delete a paper, its parsed rows and its cached PDF/XML files."""
+        row = ctx.store.delete(paper_id)
+        if not row:
+            return jsonify({"error": "Paper not found"}), 404
+        filename = row if isinstance(row, str) else row.get("filename", "")
+        removed = []
+        if filename:
+            pdf_path = ctx.documents_dir / filename
+            if pdf_path.exists():
+                pdf_path.unlink()
+                removed.append(str(pdf_path))
+            xml_path = ctx.project_root / "documents_xml" / (pdf_path.stem + ".xml")
+            if xml_path.exists():
+                xml_path.unlink()
+                removed.append(str(xml_path))
+        return jsonify({"deleted": paper_id, "files_removed": removed})

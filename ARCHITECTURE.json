@@ -3761,6 +3761,14 @@
         "parameters": [
           "artifact_id"
         ]
+      },
+      {
+        "rule": "/api/papers/<paper_id>",
+        "methods": [
+          "DELETE"
+        ],
+        "endpoint": "papers_actions.delete_paper",
+        "status": "implemented"
       }
     ]
   },

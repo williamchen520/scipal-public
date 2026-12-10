@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 from services.db.pg_pool import main_read_connection, owner_connection
+from services.papers.retention import cutoff_iso
 
 
 class PaperStore:
     def __init__(self, db_path=None) -> None:
         self.db_path = db_path
+
+    def retention_cutoff(self, days: int | None = None) -> str:
+        return cutoff_iso(days)
 
     def exists(self, paper_id: str) -> bool:
         pg = main_read_connection()
@@ -26,6 +30,28 @@ class PaperStore:
             return pg.execute(
                 "SELECT filename, license FROM papers WHERE paper_id = %s", (paper_id,)
             ).fetchone()
+        finally:
+            pg.close()
+
+    def delete(self, paper_id: str):
+        """Delete a paper and its dependent rows/files; returns filename or None."""
+        pg = owner_connection()
+        try:
+            row = pg.execute(
+                "SELECT filename FROM papers WHERE paper_id = %s", (paper_id,)
+            ).fetchone()
+            if not row:
+                return None
+            for table in (
+                "paragraph_embeddings", "sentences", "paragraphs",
+                "figures", "tables", "documents", "papers",
+            ):
+                pg.execute(f"DELETE FROM {table} WHERE paper_id = %s", (paper_id,))
+            pg.commit()
+            return row[0] if not hasattr(row, "keys") else row["filename"]
+        except Exception:
+            pg.rollback()
+            raise
         finally:
             pg.close()
 
