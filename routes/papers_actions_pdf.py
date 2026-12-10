@@ -7,6 +7,7 @@ import os
 from flask import Blueprint, jsonify, request, send_from_directory
 
 from routes.papers_actions_context import PaperActionsContext
+from services.papers.access_policy import allow_restricted_pdf
 
 
 def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
@@ -28,10 +29,21 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
         if not row or not row["filename"]:
             return jsonify({"error": "PDF not found"}), 404
 
+        license_value = ""
+        try:
+            license_value = str(row["license"] or "")
+        except (KeyError, IndexError, TypeError):
+            pass
+        if not allow_restricted_pdf(license_value):
+            return jsonify({"error": "license does not permit redistribution"}), 403
+
         pdf_path = ctx.documents_dir / row["filename"]
         if not pdf_path.exists():
             return jsonify({"error": f"PDF file missing: {row['filename']}"}), 404
 
-        return send_from_directory(
+        response = send_from_directory(
             str(ctx.documents_dir), row["filename"],
             mimetype="application/pdf", conditional=True)
+        if license_value:
+            response.headers["X-SciPal-License"] = license_value
+        return response
