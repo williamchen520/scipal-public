@@ -42,11 +42,19 @@ class PaperStore:
             ).fetchone()
             if not row:
                 return None
+            # Child-first: no FK cascades are declared in the corpus schema.
             for table in (
-                "paragraph_embeddings", "sentences", "paragraphs",
-                "figures", "tables", "documents", "papers",
+                "paragraph_embeddings", "sentence_links", "sentences",
+                "paragraphs", "sections", "summaries", "figures", "tables",
+                "supplementary_files", "citations", "parse_provenance",
+                "paper_domains", "paper_index", "paper_flags",
+                "documents", "papers",
             ):
                 pg.execute(f"DELETE FROM {table} WHERE paper_id = %s", (paper_id,))
+            pg.execute(
+                "DELETE FROM paper_links WHERE source_paper_id = %s OR target_paper_id = %s",
+                (paper_id, paper_id),
+            )
             pg.commit()
             return row[0] if not hasattr(row, "keys") else row["filename"]
         except Exception:

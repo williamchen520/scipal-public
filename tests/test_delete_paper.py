@@ -33,6 +33,38 @@ class DeletePaperTest(unittest.TestCase):
             self.assertFalse((docs / "p.pdf").exists())
             self.assertFalse((xml_dir / "p.xml").exists())
 
+    def test_store_cascade_covers_children(self) -> None:
+        class Cursor:
+            def fetchone(self):
+                return {"filename": "p.pdf"}
+
+        class Conn:
+            def __init__(self):
+                self.sql = []
+
+            def execute(self, sql, params=None):
+                self.sql.append(sql)
+                return Cursor() if "SELECT filename" in sql else None
+
+            def commit(self):
+                pass
+
+            def rollback(self):
+                pass
+
+            def close(self):
+                pass
+
+        from services.papers.paper_store import PaperStore
+
+        conn = Conn()
+        with mock.patch("services.papers.paper_store.owner_connection", return_value=conn):
+            self.assertEqual(PaperStore().delete("p1"), "p.pdf")
+        joined = "\n".join(conn.sql)
+        for table in ("sentence_links", "sentences", "paragraphs", "paper_links", "paper_flags"):
+            self.assertIn(table, joined)
+        self.assertIn("DELETE FROM papers", joined)
+
     def test_retention_default_90(self) -> None:
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("SCIPAL_PAPER_RETENTION_DAYS", None)
