@@ -5,16 +5,23 @@
 - `.python-version`：3.12。
 - CI：`pip install --dry-run -r requirements.txt` 做可解析性门禁。
 
-## 例外：build 清单
+## Build 清单：按目标拆分
 
-`build_db/requirements-build.txt` 仍无法生成单一 lock：
+`build_db/requirements-build.txt` 不再作为单一安装清单，因为：
 
 - `mineru[core]` 固定 `pdfminer-six==20250506`
 - `pdfplumber` 固定较旧的 `pdfminer-six`
 - `grobid-client` 固定 `httpx==0.23.0`，与 `mineru` 的 gradio 冲突
 
-这是上游包之间的硬冲突，不是本仓库能靠 pin 解决的。
-当前离线建库环境尚未依赖这份 lock；在拆分 build 目标（parser / pdf / grobid）前，不伪造 lock。
+现在拆成三组，各自有带哈希的 lock：
+
+```text
+build_db/requirements-mineru.txt -> requirements-mineru.lock
+build_db/requirements-pdf.txt    -> requirements-pdf.lock
+build_db/requirements-grobid.txt -> requirements-grobid.lock
+```
+
+同一环境不要同时安装 mineru 与 pdfplumber/grobid 组。
 
 ## 验证
 
