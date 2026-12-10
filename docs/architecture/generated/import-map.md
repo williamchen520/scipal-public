@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          589
-internal imports: 988
+modules:          590
+internal imports: 989
 cycles:           5
-parse errors:     10
-source SHA-256:   42cd2616be0a87910a7434e6aecc3572c2a1dac9e88733ae086e096a81a807d4
+parse errors:     11
+source SHA-256:   c4b0076baa802ca65cc44aee3082b50b24389bbc43d6079a1b6c8124618d94b0
 ```
 
 ## Package graph
@@ -89,10 +89,11 @@ flowchart LR
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
 | `build_db.parsers.parser_orchestrator` | `build_db.parsers.pipeline` |
-| … | 928 more |
+| … | 929 more |
 
 ## Parse errors
 
+- `build_db.pmc_oa`: invalid non-printable character U+FEFF (pmc_oa.py, line 1)
 - `code_rag.rerank`: invalid non-printable character U+FEFF (rerank.py, line 1)
 - `services.experiments.runs`: invalid non-printable character U+FEFF (runs.py, line 1)
 - `services.experiments.service`: invalid non-printable character U+FEFF (service.py, line 1)
