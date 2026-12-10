@@ -516,6 +516,11 @@
       "version": "102_papers_uploaded_by",
       "file": "deploy/sql/102_papers_uploaded_by.sql",
       "sha256": "958cba99f0d45cb0f545af59f782186a3425f865db3d2d702995e1d935522cae"
+    },
+    {
+      "version": "103_papers_retraction",
+      "file": "deploy/sql/103_papers_retraction.sql",
+      "sha256": "61901e4492c2ad574c25a5bd841715c0ab212bc9d7af935ee156c443520b66af"
     }
   ]
 }
