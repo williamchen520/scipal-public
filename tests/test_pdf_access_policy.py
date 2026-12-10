@@ -10,7 +10,7 @@ from unittest import mock
 from flask import Flask
 
 from routes.papers_actions_pdf import register
-from services.papers.access_policy import allow_restricted_pdf, is_restricted
+from services.papers.access_policy import allow_restricted_pdf, can_read_pdf, is_restricted
 
 
 class PdfAccessPolicyTest(unittest.TestCase):
@@ -25,6 +25,12 @@ class PdfAccessPolicyTest(unittest.TestCase):
             self.assertFalse(allow_restricted_pdf("CC BY-NC"))
         with mock.patch.dict(os.environ, {"SCIPAL_PDF_ALLOW_RESTRICTED": "1"}):
             self.assertTrue(allow_restricted_pdf("CC BY-NC"))
+
+    def test_uploader_only(self) -> None:
+        self.assertTrue(can_read_pdf("CC BY-NC", "alice", "alice"))
+        self.assertFalse(can_read_pdf("CC BY-NC", "alice", "bob"))
+        self.assertTrue(can_read_pdf("CC BY-NC", "", "bob"))
+        self.assertTrue(can_read_pdf("CC BY", "alice", "bob"))
 
     def test_route_blocks_nc(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

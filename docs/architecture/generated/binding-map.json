@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "82f05f7aa978d8316325080ef6257e319f0dd91528c50fb393f5636eb18a0bf2"
+    "source_sha256": "7cdf56e45081bc23d4679a86651708f184722e929735607f4ebe14cb423e86d8"
   },
   "bindings": [
     {
@@ -1790,7 +1790,7 @@
       "confidence": "exact",
       "file": "services\\papers\\pg_writes.py",
       "kind": "dynamic_import",
-      "line": 364,
+      "line": 366,
       "name": "__import__",
       "source_module": "services.papers.pg_writes",
       "target_module": "",
@@ -2870,7 +2870,7 @@
       "confidence": "exact",
       "file": "routes\\papers_actions_pdf.py",
       "kind": "env",
-      "line": 25,
+      "line": 26,
       "name": "SCIPAL_REQUIRE_SIGNED_PDF",
       "source_module": "routes.papers_actions_pdf",
       "target_module": "",

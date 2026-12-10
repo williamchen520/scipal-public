@@ -17,3 +17,12 @@ def allow_restricted_pdf(license_value: str) -> bool:
     if not is_restricted(license_value):
         return True
     return os.environ.get("SCIPAL_PDF_ALLOW_RESTRICTED", "0") == "1"
+
+
+def can_read_pdf(license_value: str, uploaded_by: str, user_id: str) -> bool:
+    """Restricted PDFs are owner-scoped; legacy rows without uploaded_by stay workspace-scoped."""
+    if not is_restricted(license_value):
+        return True
+    if not uploaded_by:
+        return True
+    return bool(user_id) and str(user_id) == str(uploaded_by)

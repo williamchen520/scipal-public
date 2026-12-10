@@ -7,7 +7,8 @@ import os
 from flask import Blueprint, jsonify, request, send_from_directory
 
 from routes.papers_actions_context import PaperActionsContext
-from services.papers.access_policy import allow_restricted_pdf
+from services.security.principal import current
+from services.papers.access_policy import allow_restricted_pdf, can_read_pdf
 
 
 def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
@@ -30,11 +31,17 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
             return jsonify({"error": "PDF not found"}), 404
 
         license_value = ""
+        uploaded_by = ""
         try:
             license_value = str(row["license"] or "")
+            uploaded_by = str(row["uploaded_by"] or "")
         except (KeyError, IndexError, TypeError):
             pass
-        if not allow_restricted_pdf(license_value):
+        principal = current()
+        if not can_read_pdf(license_value, uploaded_by, principal.user_id if principal else ""):
+            return jsonify({"error": "only the uploader may read this PDF"}), 403
+        owner_ok = bool(uploaded_by) and bool(principal) and str(principal.user_id) == uploaded_by
+        if not allow_restricted_pdf(license_value) and not owner_ok:
             return jsonify({"error": "license does not permit redistribution"}), 403
 
         pdf_path = ctx.documents_dir / row["filename"]
