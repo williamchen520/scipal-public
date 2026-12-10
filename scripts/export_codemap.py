@@ -95,7 +95,7 @@ def render() -> str:
         "## Current counters",
         "",
         "```text",
-        f"endpoint definitions: {endpoints}",
+        f"endpoint paths: {endpoints}",
         f"migrations: {migrations}",
         f"capabilities: {caps}",
         f"harness tools: {tools}",

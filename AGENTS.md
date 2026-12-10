@@ -37,71 +37,18 @@
 
 ## 项目结构
 
-```
-sci-pal/
-├── api_server.py              # Flask 主入口（端口5000）
-├── config/settings.py         # 全局配置
-├── services/                  # 核心业务逻辑
-│   ├── search/                # 检索层（18个模块）
-│   │   ├── unified_retriever.py   # 统一检索器（段落/图表/表格）
-│   │   ├── hybrid_search.py        # 向量+BM25混合搜索
-│   │   ├── hybrid_retriever.py     # 混合检索（本地+在线+Protocols.io）
-│   │   ├── online_search.py        # NCBI PubMed/PMC 在线搜索
-│   │   ├── online_downloader.py    # 在线论文异步下载入库
-│   │   ├── protocols_io_client.py  # Protocols.io API 客户端
-│   │   ├── reranker.py             # Cross-Encoder 重排
-│   │   ├── query_expander.py       # 查询扩展
-│   │   ├── sentence_relation_classifier.py  # 句子关系判定
-│   │   └── retrieval_observability.py       # 检索可观测性
-│   ├── review/                # 综述生成（15个模块）
-│   │   ├── review_generator.py     # 综述生成主引擎
-│   │   ├── evidence_extractor.py   # 证据卡片抽取+去重
-│   │   ├── evidence_card_incremental_manager.py  # 证据卡片增量维护
-│   │   ├── llm_client.py           # LLM 客户端（Ollama）
-│   │   ├── outline_store.py        # 大纲存储
-│   │   ├── citation_formatter.py    # 引用格式化
-│   │   ├── citation_verifier.py    # 引用验证
-│   │   ├── sentence_locator.py     # 句子定位原文
-│   │   ├── user_feedback.py        # 用户反馈闭环
-│   │   ├── version_manager.py      # 版本管理
-│   │   ├── impact_analyzer.py      # 影响范围评估
-│   │   ├── export_manager.py       # 导出分享
-│   │   ├── task_manager.py         # 任务管理
-│   │   └── models.py               # 数据模型
-│   ├── qa/qa_service.py           # RAG 问答
-│   ├── ai/ai_service.py           # AI 服务
-│   ├── pdf/annotator.py           # PDF 标注
-│   ├── data/version_manager.py    # 数据版本
-│   └── utils/                     # 工具
-│       ├── retry_utils.py         # 重试机制
-│       └── structured_logger.py  # 结构化日志
-├── routes/                    # Flask 路由
-│   ├── search_routes.py
-│   ├── paper_routes.py
-│   ├── ai_routes.py
-│   └── writing_routes.py
-├── frontend/                  # 前端（原生 JS，无框架）
-│   ├── index.html             # 搜索主页
-│   ├── review.html            # 综述生成页
-│   ├── qa.html                # 问答页
-│   ├── viewer.html            # PDF 阅读器
-│   ├── compare.html           # 双栏对比
-│   └── src/                   # JS 模块
-│       ├── review.js
-│       ├── outline_core.js
-│       ├── outline_editor.js
-│       ├── paper_list.js
-│       ├── paper_importer.js
-│       ├── pdf_viewer.js
-│       └── ...
-├── build_db/                  # 建库脚本（25个文件）
-├── database/init_db.py       # 数据库初始化
-├── prompts/                   # LLM 提示词模板
-├── download_*.py              # 数据下载脚本
-├── requirements.txt
-├── .env.example
-├── self_check.py              # 自检脚本
-└── AGENTS.md                  # 本文件
+模块树以生成文件为准，不在本文件手写：
+
+- `codemap.md`：模块、文件、生产行数
+- `docs/architecture/generated/`：绑定图、导入图、路由流
+- `routes.json`：路由清单
+
+生成命令：
+
+```bash
+python scripts/export_codemap.py --write
+python scripts/export_routes.py --write
+python scripts/export_code_graph.py --write
 ```
 
 ## 核心架构原则（必须遵守）
