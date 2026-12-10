@@ -1,7 +1,7 @@
 # SYSTEM_PROMPT — SciPal 项目入口
 
 > 本文件是给通用 AI / Cursor / 其他编码代理的入口。
-> **第一件事：读取根目录 [`.dsh_rules`](.dsh_rules)。**
+> **第一件事：读取根目录 `.dsh_rules`。**
 
 ## 必须遵守
 
@@ -21,4 +21,4 @@ RULE_VIOLATION: 规则 N — <具体违反内容>
 
 然后说明影响、给出回滚方案、等待人类指示。
 
-详细说明：[docs/协作规范.md](docs/协作规范.md)
+详细说明：docs/协作规范.md

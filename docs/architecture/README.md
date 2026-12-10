@@ -1,15 +1,9 @@
 # 架构规范
 
-> 共 100 篇 · 分类索引，文件原路径不变
+> 共 319 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
-| Working / formal scope | working 禁止 accepted / formal gate | [Working-Formal-Scope.md](Working-Formal-Scope.md) |
-| Hypothesis 版本策略 | versions / based_on_version / content_hash | [Hypothesis-Versioning.md](Hypothesis-Versioning.md) |
-| Guard 词表与政策 | 来源 / 版本 / 分层 / 审批 | [Guard-Policy.md](Guard-Policy.md) |
-| HITL 架构 v1 | 判断权 / 状态迁移 / 双回路 / scheduler 边界 | [HITL-Architecture-v1.md](HITL-Architecture-v1.md) |
-| DSH 版本锁定与升级 gate | nightly 版本锁定 / bridge smoke / 回滚 | [DSH-version-lock.md](../ops/DSH-version-lock.md) |
-| 单用户假说工作台 | 假说/候选/claim/评估边界 | [S7-S8-single-user-seams.md](../plans/subsystems/S7-S8-single-user-seams.md) |
 | SciPal 研发时间轴 / Changelog | --- | [Changelog.md](../Changelog.md) |
 | Google CoE（Chain-of-Evidence）对照与借鉴 | --- | [CoE-对照与借鉴.md](../CoE-对照与借鉴.md) |
 | Sci-Pal Data Layer Architecture V2 | --- | [DATA_LAYER_ARCHITECTURE_V2.md](../DATA_LAYER_ARCHITECTURE_V2.md) |
@@ -26,16 +20,32 @@
 | P4c3 owner 写边界 | --- | [P4c3-owner写边界.md](../P4c3-owner写边界.md) |
 | P5 清理记录 | 旧库 scipalbench -> 重命名 -> DROP | [P5-清理.md](../P5-清理.md) |
 | PDF 三引擎联合解析（Docling + GROBID + MinerU） | XML（PMC）走独立结构化导入，不参与此流水线。 | [PDF解析-三引擎联合.md](../PDF解析-三引擎联合.md) |
+| Production Runbook (draft) | cd D:\sciPal | [RUNBOOK.md](../RUNBOOK.md) |
 | Research Logs Index | --- | [Research_Logs_Index.md](../Research_Logs_Index.md) |
 | 无域名公网 HTTPS：Tailscale Funnel | --- | [TLS-公网Funnel.md](../TLS-公网Funnel.md) |
 | Windows 开发警示与跨平台规范 | --- | [Windows开发警示与跨平台规范.md](../Windows开发警示与跨平台规范.md) |
 | ADR-001：机器守卫的范围 | 日期：2026-11-09 | [ADR-001-guard-scope.md](../adr/ADR-001-guard-scope.md) |
+| ADR-002: PostgreSQL single-stack for retrieval and audit | - Date: 2026-11-04 | [ADR-002-postgresql-single-stack.md](../adr/ADR-002-postgresql-single-stack.md) |
+| ADR-003: Tenant-ready single-tenant delivery before full enterprise SaaS | - Date: 2026-11-14 | [ADR-003-tenant-ready-single-tenant.md](../adr/ADR-003-tenant-ready-single-tenant.md) |
+| ADR-004: Audit-first retrieval over aggregate recall alone | - Date: 2026-11-18 | [ADR-004-audit-first.md](../adr/ADR-004-audit-first.md) |
 | AI 辅助开发的三个阶段 | --- | [AI-Assisted-Development-Stages.md](AI-Assisted-Development-Stages.md) |
+| AgentManifest / AgentResult / ArbitrationIntake 契约设计 | D1 Agent 必须可插件化扩展 | [Agent-Contracts-Design.md](Agent-Contracts-Design.md) |
+| Current state | logs: docker compose logs | [Alerting.md](Alerting.md) |
 | App Factory Design (proposal) | --- | [App-Factory-Design.md](App-Factory-Design.md) |
+| 仲裁回路独立化设计 | 当前仲裁不是独立回路，而是 claim 的仲裁状态机： | [Arbitration-Independence.md](Arbitration-Independence.md) |
+| 仲裁回路：Proposal / Batch Review 设计 | 状态：设计已评审；Stage 1（schema）已实现，业务逻辑未接 | [Arbitration-Proposal-Review.md](Arbitration-Proposal-Review.md) |
+| Artifact Center | /artifacts.html | [Artifact-Center.md](Artifact-Center.md) |
+| Artifact KB Bundle — Formal Scheme | Canonical artifact is JSON. Human-facing renditions are optional. PDF is never | [Artifact-KB-Bundle.md](Artifact-KB-Bundle.md) |
+| Artifact Output Storage | 默认： | [Artifact-Output-Storage.md](Artifact-Output-Storage.md) |
 | 审计指标 | --- | [Audit-Metrics.md](Audit-Metrics.md) |
 | 审计复核回路计划书 | --- | [Audit-Review-Plan.md](Audit-Review-Plan.md) |
 | BO Lab 插件（W1） | --- | [Bayes-Lab-Plugin.md](Bayes-Lab-Plugin.md) |
+| Bio Agent 门禁决策表 | agentplugins/sdk/contracts.py | [Bio-Agent-Gate-Decision.md](Bio-Agent-Gate-Decision.md) |
+| CI Enforcement | GitHub Free private repository: branch protection / rulesets unavailable | [CI-Enforcement.md](CI-Enforcement.md) |
+| PRE-002 Change Size Gate | PRE-002 runs with PRE-006 at pre-commit and in arch-guard. | [Change-Size-Precheck.md](Change-Size-Precheck.md) |
 | 引用完整性插件 | --- | [Citation-Integrity-Plugin.md](Citation-Integrity-Plugin.md) |
+| Claim Evidence Audit | GET /api/claims/<claimid>/evidence-audit audits the stored sentence evidence | [Claim-Evidence-Audit.md](Claim-Evidence-Audit.md) |
+| Claim Sign-off Artifact | A formal claim can emit an independent sign-off artifact from Claims. | [Claim-Signoff.md](Claim-Signoff.md) |
 | ADR：生产代码预算 150k | --- | [Code-Budget-ADR.md](Code-Budget-ADR.md) |
 | 代码审查：审计账本与 outbox | --- | [Code-Review-2026-11-18.md](Code-Review-2026-11-18.md) |
 | 0.85 门槛溯源 | --- | [CodeRAG-0.85-origin.md](CodeRAG-0.85-origin.md) |
@@ -88,31 +98,89 @@
 | D2 一任务一 worktree + merge queue | --- | [D2-worktrees.md](D2-worktrees.md) |
 | D3 契约级变更影响 | --- | [D3-impact.md](D3-impact.md) |
 | D4 开发指标 | --- | [D4-metrics.md](D4-metrics.md) |
+| DOI Versioning Policy | A published Zenodo record is immutable. Never overwrite a published DOI. | [DOI-Versioning.md](DOI-Versioning.md) |
+| 数据所有权契约（M5a） | 日期：2026-11-27 | [Data-Ownership-Contract.md](Data-Ownership-Contract.md) |
 | Development Model — Solo Lite | --- | [Development-Model-Solo-Lite.md](Development-Model-Solo-Lite.md) |
 | Development Model v2 — Advanced（团队版备份） | --- | [Development-Model-v2-Advanced.md](Development-Model-v2-Advanced.md) |
 | Development Model v2 | --- | [Development-Model-v2.md](Development-Model-v2.md) |
 | 证据账本：四项决策表 | --- | [Evidence-Ledger-Decisions.md](Evidence-Ledger-Decisions.md) |
 | 证据账本 Schema v1 | --- | [Evidence-Ledger-Schema.md](Evidence-Ledger-Schema.md) |
 | 证据约束重写（v0） | --- | [Evidence-Rewrite.md](Evidence-Rewrite.md) |
+| 治理拦截门禁计划表 | 日期：2026-11-27 | [Governance-Gates-Plan.md](Governance-Gates-Plan.md) |
+| Guard Policy and Vocabulary Provenance | entities: Gene / Disease / Chemical / Variant | [Guard-Policy.md](Guard-Policy.md) |
+| H5 Arbitration Workbench | H5 is the human evidence arbitration loop for a formal claim whose evidence | [H5-Arbitration-Workbench.md](H5-Arbitration-Workbench.md) |
+| HITL Architecture v1 | 人和系统不是同一个权限层 | [HITL-Architecture-v1.md](HITL-Architecture-v1.md) |
+| Harness 边界与 MCP 契约 | SCI-Pal 不整体改造为 Harness 基座 | [Harness-Boundary-and-MCP-Contract.md](Harness-Boundary-and-MCP-Contract.md) |
+| Home Workbench Overview | / shows five live counters over existing read APIs: | [Home-Workbench.md](Home-Workbench.md) |
+| Hypothesis Evidence Export | python scripts/exporthypothesisevidence.py | [Hypothesis-Evidence-Export.md](Hypothesis-Evidence-Export.md) |
+| Hypothesis Versioning | hypotheses.currentversion -> pointer only | [Hypothesis-Versioning.md](Hypothesis-Versioning.md) |
 | 大文件拆分分析（P3） | --- | [Large-File-Split-Analysis.md](Large-File-Split-Analysis.md) |
 | 手稿润色 skill：端到端样例 | --- | [Manuscript-Polish-Example.md](Manuscript-Polish-Example.md) |
+| Performance Baseline (draft) | A baseline is only valid with all of: | [Performance-Baseline.md](Performance-Baseline.md) |
 | 插件契约（最小版） | --- | [Plugin-Contract.md](Plugin-Contract.md) |
 | 预印本就绪清单 | --- | [Preprint-Readiness.md](Preprint-Readiness.md) |
+| Project Workbench | /projects.html | [Project-Workbench.md](Project-Workbench.md) |
+| ProposalApproved Event Assessment（M2b 预研） | 日期：2026-11-27 | [ProposalApproved-Event-Assessment.md](ProposalApproved-Event-Assessment.md) |
+| Rule Ledger (S-01) | Last updated: 2026-12-03. | [RULE-LEDGER.md](RULE-LEDGER.md) |
 | 研究与论文路线图 | --- | [Research-and-Paper-Roadmap.md](Research-and-Paper-Roadmap.md) |
+| Review-Draft-Workbench | ﻿# Review Draft Workbench | [Review-Draft-Workbench.md](Review-Draft-Workbench.md) |
 | 路由与数据流（含人的位置） | --- | [Routing-and-Data-Flow.md](Routing-and-Data-Flow.md) |
+| Subsystem Boundaries | 1. One source of truth per data class. | [SUBSYSTEM-BOUNDARIES.md](SUBSYSTEM-BOUNDARIES.md) |
+| Schema Migration Soak Plan | 日期：2026-11-27 | [Schema-Migration-Soak.md](Schema-Migration-Soak.md) |
 | SciNet-lite 本地 pilot | --- | [SciNet-Lite-Pilot.md](SciNet-Lite-Pilot.md) |
+| Scripts Boundary | The application base must not import scripts/; scripts are operator tools, not | [Scripts-Boundary.md](Scripts-Boundary.md) |
 | Solo Lite 执行手册（新手版） | --- | [Solo-Lite-Execution-Guide.md](Solo-Lite-Execution-Guide.md) |
+| Stock Module Overwrite Precheck | Highest-priority preflight before modifying code in this repository. | [Stock-Module-Precheck.md](Stock-Module-Precheck.md) |
+| 系统治理设计表 1 | 主题：在 SDD / Falsify / CI 之上补充“存量业务能力感知”层 | [System-Governance-Design-Table-1.md](System-Governance-Design-Table-1.md) |
+| 系统治理设计表 2 | 主题：SciPal Context Map 与依赖矩阵 | [System-Governance-Design-Table-2.md](System-Governance-Design-Table-2.md) |
+| 系统治理预研计划表 | 目标 Review 不再直接 INSERT viewpointentries | [System-Governance-Pre-Research-Plan.md](System-Governance-Pre-Research-Plan.md) |
 | SciPal 系统健康检查报告 | --- | [System-Health-Report-2026-11-17.md](System-Health-Report-2026-11-17.md) |
 | 租户/CodeRAG 冻结登记表 | --- | [Tenant-Freeze-Register.md](Tenant-Freeze-Register.md) |
+| Working vs Formal Scope | Working: explore, summarize, read code, collect support/oppose | [Working-Formal-Scope.md](Working-Formal-Scope.md) |
+| cross-schema-write-exemptions | ﻿# R4 cross-schema write baseline | [cross-schema-write-exemptions.md](cross-schema-write-exemptions.md) |
 | 领域所有权与公开契约 | --- | [domain-ownership.md](domain-ownership.md) |
+| Binding Map (static declarations) | bindings: 612 | [binding-map.md](generated/binding-map.md) |
+| Global Code Map | layers: 5 | [code-map.md](generated/code-map.md) |
+| Import Map | modules: 584 | [import-map.md](generated/import-map.md) |
+| Route Flow (static candidates) | routes: 367 | [route-flow.md](generated/route-flow.md) |
 | Generated Route Manifest |  | [routes.md](generated/routes.md) |
+| INSERT Idempotency Exemptions (H4) | Last updated: 2026-12-02. | [insert-idempotency-exemptions.md](insert-idempotency-exemptions.md) |
 | Codebase Module Map | --- | [module-map.md](module-map.md) |
+| Schema Sources | Last updated: 2026-12-01 (work order 4, H5). | [schema-sources.md](schema-sources.md) |
+| Audit and Trace Retention | - traceevents is partitioned by month. | [audit-retention.md](../audit-retention.md) |
+| Audit Convergence Assessment（M4b 预研） | 日期：2026-11-27 | [Audit-Convergence-Assessment-2026-11-27.md](../audits/Audit-Convergence-Assessment-2026-11-27.md) |
+| Audit Events 回放报告 | public.auditevents 0 | [Audit-Replay-2026-11-29.md](../audits/Audit-Replay-2026-11-29.md) |
+| P0 审计范围冻结 | 禁止： | [Audit-Scope-2026-11-29.md](../audits/Audit-Scope-2026-11-29.md) |
+| Bio Agent 门禁 P0/P1/P2/P3 变更日志 | agentplugins/bio/ 插件根，当前仅 init | [Bio-Agent-Gate-2026-11-28.md](../audits/Bio-Agent-Gate-2026-11-28.md) |
+| Claim Coverage Audit (2026-11-26) | Read-only snapshot of real claims before project-level release. | [Claim-Coverage-2026-11-26.md](../audits/Claim-Coverage-2026-11-26.md) |
+| EvidenceRef Persistence Assessment（M3b 预研） | 日期：2026-11-27 | [EvidenceRef-Persistence-Assessment-2026-11-27.md](../audits/EvidenceRef-Persistence-Assessment-2026-11-27.md) |
+| Full Test Baseline (2026-11-26) | Ran 1664 tests in 93.601s | [Full-Test-2026-11-26.md](../audits/Full-Test-2026-11-26.md) |
+| Governance Closure Audit | 日期：2026-11-27 | [Governance-Closure-2026-11-27.md](../audits/Governance-Closure-2026-11-27.md) |
+| HITL 超时语义 | waitinghuman 超时 -> reject | [HITL-Timeout-Semantics.md](../audits/HITL-Timeout-Semantics.md) |
+| Authenticated HTTP Smoke — 2026-11-27 | app = createapp() | [HTTP-Smoke-2026-11-27.md](../audits/HTTP-Smoke-2026-11-27.md) |
+| Harness 核心回路覆盖矩阵 | services/harness/baselines.py | [Harness-Coverage-Matrix.md](../audits/Harness-Coverage-Matrix.md) |
+| Harness DSH Regression (Reference Vertical) | 日期：2026-11-28 | [Harness-DSH-Regression-2026-11-28.md](../audits/Harness-DSH-Regression-2026-11-28.md) |
+| Soak Check — 2026-11-27 | legacy public.claimcards: legacyremoved (owner decision, backup taken) | [Soak-Check-2026-11-27.md](../audits/Soak-Check-2026-11-27.md) |
+| SciPal 第三方架构审计表 | 方向正确 | [Third-Party-Architecture-Audit-2026-11-29.md](../audits/Third-Party-Architecture-Audit-2026-11-29.md) |
+| W1.1 跨 schema 写入扫描报告 | findings: 32 | [W1.1-Cross-Schema-Writes.md](../audits/W1.1-Cross-Schema-Writes.md) |
+| W1.2 Route SQL 收编清单 | route files with SQL: 7 | [W1.2-Route-SQL.md](../audits/W1.2-Route-SQL.md) |
+| Zenodo Readiness Assessment (2026-11-26) | Artifact-level DOI: READY / already published | [Zenodo-Readiness-2026-11-26.md](../audits/Zenodo-Readiness-2026-11-26.md) |
+| DOS-10 SELECT LIMIT 清点 | scripts/auditselectlimits.py 扫描 services/、routes/、builddb/ 的 SQL 字符串常量： | [dos10-select-limits.md](../audits/dos10-select-limits.md) |
+| Capability Manifest | P1：只登记、只校验，不做语义阻断。 | [README.md](../capabilities/README.md) |
 | Claim–Evidence 图（试点） | claims(claimid, paperid, sentenceid, claimtext, claimtype, createdat) | [claim-evidence.md](../claim-evidence.md) |
 | Claim 试点反例标注 v1（AI 辅助，待人工复核） | --- | [claim-pilot-反例标注-01.md](../claim-pilot-反例标注-01.md) |
 | Claim 试点在线入库 v1 | --- | [claim-pilot-在线入库-01.md](../claim-pilot-在线入库-01.md) |
 | Claim 试点第一轮审讯记录（AI 预审） | --- | [claim-pilot-审讯记录-01.md](../claim-pilot-审讯记录-01.md) |
 | Claim 试点语料扩展 v1 | --- | [claim-pilot-语料扩展-01.md](../claim-pilot-语料扩展-01.md) |
+| Agent Plugin Contract | 让一个最小插件只读本文档就能对接 SciPal，不需要读核心源码。 | [agent-plugin-contract.md](../contracts/agent-plugin-contract.md) |
+| Evidence Anchor Contract | sourcekind: literature | code | [evidence-anchor-contract.md](../contracts/evidence-anchor-contract.md) |
+| Renderer Contract | canonical artifact = manifest + JSON payload + revisions | [renderer-contract.md](../contracts/renderer-contract.md) |
+| ADR-B7: Trace Store | Current runtime traces are JSONL. That is useful as an ingest buffer but not a | [ADR-B7-trace-store.md](../decisions/ADR-B7-trace-store.md) |
 | API Reference | --- | [API-Reference.md](../en/API-Reference.md) |
+| SciPal Architecture | Humans set goals; Agents execute; SciPal keeps evidence and audit; | [Architecture.md](../en/Architecture.md) |
+| Development Process | 1. One PR, one topic | [Development-Process.md](../en/Development-Process.md) |
+| Engineering Governance Gates | A gate answers "may this have drifted" | [Engineering-Governance-Gates.md](../en/Engineering-Governance-Gates.md) |
+| Module Handbook | apiserverfactory.py Flask app factory | [Module-Handbook.md](../en/Module-Handbook.md) |
 | Developer Guide: Modules and Routes | Start with the module index | [Modules-and-Routes.md](../en/Modules-and-Routes.md) |
 | SciPal Documentation (English) | English | 简体中文(../../README.zh-CN.md) | [README.md](../en/README.md) |
 | Work Plan: Adaptive Retrieval and Literature Intelligence | 1. Generate one literature digest per week for every user with profiles enabled; | [Adaptive-Retrieval-and-Literature-Intelligence.md](../en/plans/Adaptive-Retrieval-and-Literature-Intelligence.md) |
@@ -145,19 +213,61 @@
 | S3.E QA / Unified 性能 | --- | [S3.E-qa-performance.md](../experiments/S3.E-qa-performance.md) |
 | S3.F QA 答案路径对齐 | --- | [S3.F-qa-answer-path.md](../experiments/S3.F-qa-answer-path.md) |
 | 架构守卫使用说明 | ARCHITECTURE.json 描述：路由表 / 蓝图 / 数据层 | [guards.md](../guards.md) |
+| Mutation Drill (C-05) | Quarterly exercise of the detection net itself. | [MUTATION-DRILL.md](../incidents/MUTATION-DRILL.md) |
+| Drill 2026-12-04 — C-01 route existence | Scenario: D1-contract-field-type variant (route existence). | [2026-12-04-c01.md](../incidents/drills/2026-12-04-c01.md) |
+| 推荐阅读计划表 | 第一阶段只读 4 本： | [READING-PLAN.md](../learning/READING-PLAN.md) |
 | 最终验收报告 | --- | [Final-acceptance.md](../operations/Final-acceptance.md) |
+| DSH Version Lock and Bridge Gate | DSH: 24.21.0 | [DSH-version-lock.md](../ops/DSH-version-lock.md) |
+| Agent Worker Daemon | powershell -ExecutionPolicy Bypass -File scripts/installagentworker.ps1 -Start | [agent-worker.md](../ops/agent-worker.md) |
+| Artifact Payload Store | scipalartifacts | [artifact-store.md](../ops/artifact-store.md) |
+| 审计链校验 | 统一审计表 public.auditevents 采用 append-only + HMAC 链。 | [audit-chain.md](../ops/audit-chain.md) |
+| dependency-lock | ﻿# 依赖 lock | [dependency-lock.md](../ops/dependency-lock.md) |
+| HITL Retention | HITL decisions are responsibility records, not trace logs. They must not be | [hitl-retention.md](../ops/hitl-retention.md) |
+| 管理员口令轮换 | scripts/rotateadminpassword.py 用于轮换单个租户用户的口令。 | [password-rotation.md](../ops/password-rotation.md) |
+| pdfjs-viewer | ﻿# pdf.js viewer | [pdfjs-viewer.md](../ops/pdfjs-viewer.md) |
+| Sandbox Provenance | A code execution result must be traceable to: | [sandbox-provenance.md](../ops/sandbox-provenance.md) |
+| Schema Parity Guard | SCIPALTENANTPILOT routes claim writes to libwsdefault. A migration that | [schema-parity.md](../ops/schema-parity.md) |
+| Test Database Isolation | The full unittest suite must not run against the production DSN: | [test-database.md](../ops/test-database.md) |
+| Trace Store Operations | database: scipaltrace | [trace-store.md](../ops/trace-store.md) |
 | 预印本 Artifact 说明 | --- | [Artifact-Release.md](../papers/Artifact-Release.md) |
 | 负结果索引 | --- | [Negative-Results-Index.md](../papers/Negative-Results-Index.md) |
+| Refactor: legacy claim ticket write path | OVERWRITEALLOW | [refactor-arbitration.md](../refactor-arbitration.md) |
+| refactor-audit-union | ﻿# 审计面板 UNION ALL 重构 | [refactor-audit-union.md](../refactor-audit-union.md) |
+| Refactor: ClaimSnapshotPort | OVERWRITEALLOW | [refactor-claim-snapshot-port.md](../refactor-claim-snapshot-port.md) |
+| Refactor: Claims schema move | OVERWRITEALLOW | [refactor-claims-schema-move.md](../refactor-claims-schema-move.md) |
+| Project Release Process | git-tracked files only | [Project-Release-Process.md](../releases/Project-Release-Process.md) |
+| SciPal V33.96 — Research Preview | Project DOI: 10.5281/zenodo.24546120 | [Project-V33.96.md](../releases/Project-V33.96.md) |
+| VERSION-MAP | ﻿# 版本轨说明 | [VERSION-MAP.md](../releases/VERSION-MAP.md) |
 | v0.1.3-research-preview | 这一次发布把“可审计”从文档约束推进到可执行契约： | [v0.1.3.md](../releases/v0.1.3.md) |
+| v0.1.4-research-preview | 这一版把“单用户假说工作台”和“可审计证据链”接起来： | [v0.1.4.md](../releases/v0.1.4.md) |
+| v0.1.5-research-preview | SCIPALTENANTPILOT 开启 claims 时，claim 写入走 libwsdefault schema。 | [v0.1.5.md](../releases/v0.1.5.md) |
 | research.db 读路径盘点 | --- | [research.db读路径盘点.md](../research.db读路径盘点.md) |
+| DSH × SciPal Boundary Pre-Research Report | Current decision: | [DSH-SciPal-boundary-pre-study.md](../research/DSH-SciPal-boundary-pre-study.md) |
 | scipal-guard 质量评估 | 场景 B 的 3 个 unknown 全部是人为编造，没有把真基因误判；场景 C 里 CRISPR、Western blot、qPCR、flow cytometry 没有被判 unknown。 | [scipal-guard-评估.md](../scipal-guard-评估.md) |
+| SDD Acceptance Traceability Matrix | These are not separate spec rules, but they guard the approval and exception model: | [ACCEPTANCE-MATRIX.md](../sdd/ACCEPTANCE-MATRIX.md) |
+| SDD Backlog | status: OPEN | [BACKLOG.md](../sdd/BACKLOG.md) |
+| SDD Change Classes | Mixed PRs take the highest class that applies. | [CHANGE-CLASSES.md](../sdd/CHANGE-CLASSES.md) |
+| Change Risk Plan | TODO not started | [CHANGE-RISK-PLAN.md](../sdd/CHANGE-RISK-PLAN.md) |
+| Generated Rules Checklist | - 0. 四条红线 | [CHECKLIST.generated.md](../sdd/CHECKLIST.generated.md) |
+| SciPal SDD 改代码检查表 | - 我只做一个主题 | [CHECKLIST.md](../sdd/CHECKLIST.md) |
+| CI Map (2026-12-04) | Three heavy self-hosted jobs (arch-guard 26 steps, pr tests, sdd-falsify) run | [CI-MAP.md](../sdd/CI-MAP.md) |
+| Flaky Test Report (stage 1) | - scripts/runtests.py --results artifacts/test-results.json records every | [FLAKY.md](../sdd/FLAKY.md) |
+| Governance Exceptions | This file records process exceptions that cannot be repaired retroactively. | [GOVERNANCE-EXCEPTIONS.md](../sdd/GOVERNANCE-EXCEPTIONS.md) |
+| HITL Invariants — C-03 status | Source: contract/hitl.spec.json (normative). | [INVARIANTS.md](../sdd/INVARIANTS.md) |
+| Conditional Merge Gate | 批准合并；条件：head SHA <sha>，全绿 | [MERGE-GATE.md](../sdd/MERGE-GATE.md) |
+| SciPal SDD 一页说明 | SciPal 用一套“先写清什么算完成，再让机器检查，最后人工批准”的流程改代码。 | [QUICKSTART.md](../sdd/QUICKSTART.md) |
+| SDD 文档入口 | QUICKSTART.md(QUICKSTART.md) — 一页，约 3 分钟。 | [README.md](../sdd/README.md) |
+| SciPal SDD Development Guide | SciPal uses Spec-Driven Development (SDD) with a human approval loop: | [SDD-DEVELOPMENT.md](../sdd/SDD-DEVELOPMENT.md) |
+| SDD-Pipeline-Falsify 自检子系统 | 归属：元治理层（高于业务层，但不替代人工审批） | [SDD-Pipeline-Falsify.md](../sdd/SDD-Pipeline-Falsify.md) |
+| TEST-GAPS | ﻿# 测试空洞清单（DOC-05） | [TEST-GAPS.md](../sdd/TEST-GAPS.md) |
+| TEST-STRATEGY | ﻿# 测试策略：SQLite fakes 与真实 PG 通道 | [TEST-STRATEGY.md](../sdd/TEST-STRATEGY.md) |
 | S4 红队式发布审计 | --- | [S4-red-team-audit.md](../security/S4-red-team-audit.md) |
-| 专家建议评审：架构防腐与暗病防呆 | --- | [专家建议评审-架构防腐.md](../专家建议评审-架构防腐.md) |
+| Dependency Audit | Weekly pip-audit run over requirements.txt. | [dependency-audit.md](../security/dependency-audit.md) |
+| Imports UI E2E Checklist | 1. Start SciPal API | [IMPORTS-UI-E2E.md](../testing/IMPORTS-UI-E2E.md) |
+| Second Real Claim Validation — dTACE-HAIC | Date: 2026-11-26 | [Second-Claim-DTACE.md](../validation/Second-Claim-DTACE.md) |
 | 事故报告：测试建库误删主库表 | --- | [事故报告-主库误删-20261110.md](../事故报告-主库误删-20261110.md) |
-| 主项目代码审查报告 | --- | [代码审查-20261112.md](../代码审查-20261112.md) |
 | 决策：Build 阶段与 Outbox 策略 | 运行时写路径已基本 PG-first，但 papers/sections/paragraphs/sentences 的 outbox trigger 仍保留。 | [决策-Build时Outbox策略.md](../决策-Build时Outbox策略.md) |
 | 决策：Outbox 最终范围 | triggers 27 | [决策-Outbox最终范围.md](../决策-Outbox最终范围.md) |
-| 动态上下文滑窗：工业级实现与遗漏兜底策略 | --- | [动态上下文滑窗-工业级实现与兜底.md](../动态上下文滑窗-工业级实现与兜底.md) |
 | SciPal 协作规范 | --- | [协作规范.md](../协作规范.md) |
 | 方法 | services/search/sentenceroles.py： | [句子角色选句实验.md](../句子角色选句实验.md) |
 | 召回架构原型：Sentence Window Hybrid | --- | [召回架构-SentenceWindow设计.md](../召回架构-SentenceWindow设计.md) |
@@ -165,91 +275,10 @@
 | 可信度：撤稿标记与 Prompt Injection 防护 | paperflags( | [可信度-撤稿与注入.md](../可信度-撤稿与注入.md) |
 | 状态图例 | --- | [可选项与用户配置.md](../可选项与用户配置.md) |
 | 1. 结论 | 在建立向量索引前，原先没有段落级审查。 | [向量索引污染审查.md](../向量索引污染审查.md) |
-| 实验记录：A 标注层 | --- | [实验-A-标注.md](../实验-A-标注.md) |
-| 实验记录：B 引用网络 | --- | [实验-B-引用网络.md](../实验-B-引用网络.md) |
-| 实验记录：BioViz Recipe RAG Phase 0/1 | --- | [实验-BioViz-Recipe-RAG.md](../实验-BioViz-Recipe-RAG.md) |
-| 实验记录：跨语言低置信边 | --- | [实验-Cross-Language-Edges.md](../实验-Cross-Language-Edges.md) |
-| 实验记录：D0 双轨结果拆分 | --- | [实验-D0-双轨拆分.md](../实验-D0-双轨拆分.md) |
-| 实验记录：D1 在线候选表 | --- | [实验-D1-候选表.md](../实验-D1-候选表.md) |
-| 实验记录：D2 格式解析 | --- | [实验-D2-格式解析.md](../实验-D2-格式解析.md) |
-| 实验记录：D3 在线自动入库 worker | --- | [实验-D3-自动入库.md](../实验-D3-自动入库.md) |
-| 实验记录：D4 abstract fallback 与全文升级 | --- | [实验-D4-abstract升级.md](../实验-D4-abstract升级.md) |
-| 实验记录：D5 双轨展示 | --- | [实验-D5-双轨展示.md](../实验-D5-双轨展示.md) |
-| 实验记录：Federation 论文级视图 | --- | [实验-Federation.md](../实验-Federation.md) |
-| 实验记录：HTML Native 来源层 | --- | [实验-HTML-Native.md](../实验-HTML-Native.md) |
-| 实验记录：HTML 论文解析器 | --- | [实验-HTML解析器.md](../实验-HTML解析器.md) |
-| 实验记录：JATS Native 原生层 | --- | [实验-JATS-Native.md](../实验-JATS-Native.md) |
-| 实验记录：N0 端到端验收 | --- | [实验-N0-端到端.md](../实验-N0-端到端.md) |
-| 实验记录：N1 审查与发布门禁 | --- | [实验-N1-审查发布.md](../实验-N1-审查发布.md) |
-| 实验记录：N2 Watch 自动入库 | --- | [实验-N2-watch.md](../实验-N2-watch.md) |
-| 实验记录：N3 薄插件层 | --- | [实验-N3-适配器.md](../实验-N3-适配器.md) |
-| 实验记录：PDF Native 来源层 | --- | [实验-PDF-Native.md](../实验-PDF-Native.md) |
-| 实验记录：Paper Analysis 聚合入口 | --- | [实验-Paper-Analysis.md](../实验-Paper-Analysis.md) |
-| 实验记录：Paper ↔ Code Library 绑定 | --- | [实验-Paper-Code-Bindings.md](../实验-Paper-Code-Bindings.md) |
-| 实验记录：Paper Code Links | --- | [实验-Paper-Code-Links.md](../实验-Paper-Code-Links.md) |
-| 实验记录：Paper Data Flow | --- | [实验-Paper-Data-Flow.md](../实验-Paper-Data-Flow.md) |
-| 实验记录：Paper Module Map | --- | [实验-Paper-Module-Map.md](../实验-Paper-Module-Map.md) |
-| 实验记录：Paper Plugin Smoke | --- | [实验-Paper-Plugin-Smoke.md](../实验-Paper-Plugin-Smoke.md) |
-| 实验记录：Paper Reader API | --- | [实验-Paper-Reader-API.md](../实验-Paper-Reader-API.md) |
-| 实验记录：Paper Section API | --- | [实验-Paper-Section-API.md](../实验-Paper-Section-API.md) |
-| 实验记录：Paper Sources 来源层 | --- | [实验-Paper-Sources.md](../实验-Paper-Sources.md) |
-| 案例：HCC 新辅助免疫治疗 LAM 论文 → 代码模块与数据流 | --- | [实验-Paper-to-Code-HCC-LAM案例.md](../实验-Paper-to-Code-HCC-LAM案例.md) |
-| 案例：HCC 多组学分子分型论文（HTML + Zenodo） | --- | [实验-Paper-to-Code-HCC-基因组案例.md](../实验-Paper-to-Code-HCC-基因组案例.md) |
-| 实验记录：R Parser v1 | --- | [实验-R-Parser-v1.md](../实验-R-Parser-v1.md) |
-| 实验记录：RAG 控制面 R0 Provider Registry | --- | [实验-RAG控制面-R0.md](../实验-RAG控制面-R0.md) |
-| 实验记录：RAG 控制面 R1 Plans / Jobs / Lease | --- | [实验-RAG控制面-R1.md](../实验-RAG控制面-R1.md) |
-| 实验记录：R10 Reviewer 权限 | --- | [实验-RAG控制面-R10-reviewer.md](../实验-RAG控制面-R10-reviewer.md) |
-| 实验记录：R11 双人 Reviewer 与 Kappa | --- | [实验-RAG控制面-R11-双人kappa.md](../实验-RAG控制面-R11-双人kappa.md) |
-| 实验记录：R12 Reviewer 指派与完成度 | --- | [实验-RAG控制面-R12-指派.md](../实验-RAG控制面-R12-指派.md) |
-| 实验记录：R13 最终确认 Gate 与封存哈希 | --- | [实验-RAG控制面-R13-最终确认.md](../实验-RAG控制面-R13-最终确认.md) |
-| 实验记录：R14 封存签名与只读 | --- | [实验-RAG控制面-R14-封存签名.md](../实验-RAG控制面-R14-封存签名.md) |
-| 实验记录：R15 带签名的研究包导出 | --- | [实验-RAG控制面-R15-签名导出.md](../实验-RAG控制面-R15-签名导出.md) |
-| 实验记录：R16 CSV 导出 | --- | [实验-RAG控制面-R16-CSV.md](../实验-RAG控制面-R16-CSV.md) |
-| 实验记录：R17 可独立验证的封存包 | --- | [实验-RAG控制面-R17-独立验证.md](../实验-RAG控制面-R17-独立验证.md) |
-| 实验记录：R18 封存公钥目录 | --- | [实验-RAG控制面-R18-公钥目录.md](../实验-RAG控制面-R18-公钥目录.md) |
-| 实验记录：RAG 控制面 R2 模型与索引绑定 | --- | [实验-RAG控制面-R2.md](../实验-RAG控制面-R2.md) |
-| 实验记录：RAG 控制面 R3 Local Worker + E2E | --- | [实验-RAG控制面-R3.md](../实验-RAG控制面-R3.md) |
-| 实验记录：RAG 控制面 R4 Evidence / Artifact Ledger | --- | [实验-RAG控制面-R4.md](../实验-RAG控制面-R4.md) |
-| 实验记录：RAG 控制面 R5 Gateway Query | --- | [实验-RAG控制面-R5.md](../实验-RAG控制面-R5.md) |
-| 实验记录：R6 DSH Live 验收 | --- | [实验-RAG控制面-R6-live.md](../实验-RAG控制面-R6-live.md) |
-| 实验记录：R6.1 Query Worker | --- | [实验-RAG控制面-R6.1.md](../实验-RAG控制面-R6.1.md) |
-| 实验记录：RAG 计划审批 UI | --- | [实验-RAG控制面-R6.2-UI.md](../实验-RAG控制面-R6.2-UI.md) |
-| 实验记录：RAG 控制面 R6.3 多 RAG 路由 | --- | [实验-RAG控制面-R6.3.md](../实验-RAG控制面-R6.3.md) |
-| 实验记录：RAG 控制面 R6.4 Docs 路由 | --- | [实验-RAG控制面-R6.4-docs.md](../实验-RAG控制面-R6.4-docs.md) |
-| 实验记录：RAG 控制面 R6.5 多 RAG Fanout | --- | [实验-RAG控制面-R6.5-fanout.md](../实验-RAG控制面-R6.5-fanout.md) |
-| 实验记录：RAG 控制面 R6 DSH Tools | --- | [实验-RAG控制面-R6.md](../实验-RAG控制面-R6.md) |
-| 实验记录：R7 分组证据与人工裁决 | --- | [实验-RAG控制面-R7-裁决.md](../实验-RAG控制面-R7-裁决.md) |
-| 实验记录：R8 去重、冲突标记、审计导出 | --- | [实验-RAG控制面-R8-去重冲突导出.md](../实验-RAG控制面-R8-去重冲突导出.md) |
-| 实验记录：SciPal 服务持久化 | --- | [实验-RAG控制面-服务持久化.md](../实验-RAG控制面-服务持久化.md) |
-| 实验记录：Replication Plan | --- | [实验-Replication-Plan.md](../实验-Replication-Plan.md) |
-| 实验记录：Results Section Fallback | --- | [实验-Results-Fallback.md](../实验-Results-Fallback.md) |
-| 实验记录：Rmd/Quarto 与 mixed repo | --- | [实验-Rmd-Mixed.md](../实验-Rmd-Mixed.md) |
-| 实验记录：scipal-paper MCP 插件 | --- | [实验-Scipal-Paper-MCP.md](../实验-Scipal-Paper-MCP.md) |
-| 实验记录：Section Type 覆盖率 | --- | [实验-Section-Type-覆盖.md](../实验-Section-Type-覆盖.md) |
-| 实验记录：Outline Section Types | --- | [实验-Section-Types.md](../实验-Section-Types.md) |
-| 实验记录：Sentence Evidence 与 Caption 过滤 | --- | [实验-Sentence-Evidence.md](../实验-Sentence-Evidence.md) |
-| 实验记录：Sentence Tree 入库 | --- | [实验-Sentence-Tree.md](../实验-Sentence-Tree.md) |
-| 实验记录：代码库 UI 验收（A） | --- | [实验-代码RAG-A-UI.md](../实验-代码RAG-A-UI.md) |
-| 实验记录：code-rag E0 评测脚手架与 L0 审计 | --- | [实验-代码RAG-E0.md](../实验-代码RAG-E0.md) |
-| 实验记录：code-rag E2 DSH-like 对照 | --- | [实验-代码RAG-E2.md](../实验-代码RAG-E2.md) |
-| 实验记录：code-rag E3 L2 上下文闭合 | --- | [实验-代码RAG-E3.md](../实验-代码RAG-E3.md) |
-| 实验记录：code-rag E4 编译 / 执行（部分） | --- | [实验-代码RAG-E4.md](../实验-代码RAG-E4.md) |
-| 实验记录：code-rag E5 真实 DSH 会话 pilot | --- | [实验-代码RAG-E5.md](../实验-代码RAG-E5.md) |
-| 实验记录：code-rag P3 检索 | --- | [实验-代码RAG-P3.md](../实验-代码RAG-P3.md) |
-| 实验记录：code-rag P4 DSH MCP | --- | [实验-代码RAG-P4.md](../实验-代码RAG-P4.md) |
-| 实验记录：code-rag P5 UI「我的代码库」 | --- | [实验-代码RAG-P5.md](../实验-代码RAG-P5.md) |
-| 实验记录：code-rag P6 30 问题评测 | --- | [实验-代码RAG-P6.md](../实验-代码RAG-P6.md) |
-| 实验记录：后续优先级 1–5 | --- | [实验-后续1-5.md](../实验-后续1-5.md) |
-| 实验记录：后续优先级 6（worker 常驻 + PDF fast path） | --- | [实验-后续6-worker-pdf.md](../实验-后续6-worker-pdf.md) |
-| 实验记录：第二篇论文端到端 | --- | [实验-第二篇论文-端到端.md](../实验-第二篇论文-端到端.md) |
-| 实验数据契约 v1 | --- | [实验数据契约.md](../实验数据契约.md) |
-| 实验数据库设计：SciFact + 方法对比 | --- | [实验数据库设计.md](../实验数据库设计.md) |
-| 实验方法调查表：检索 / 索引 / 系统 / 优化器 / 父子级 | --- | [实验方法调查表.md](../实验方法调查表.md) |
-| 实验设计时间方案与可行性评估 | --- | [实验设计-时间方案.md](../实验设计-时间方案.md) |
 | 工作总结 — 2026-11-02 | This is the durable summary of the engineering work completed up to this point, | [工作总结-2026-11-02.md](../工作总结-2026-11-02.md) |
-| 工程治理门禁规范 | --- | [工程治理门禁规范.md](../工程治理门禁规范.md) |
-| 开发手册：模块与路由 | 相关文档： | [开发-模块手册.md](../开发-模块手册.md) |
-| 开发流程规范：架构即代码 | 1. 新增 / 修改 / 删除路由，先输出拟修改 JSON + 原因 | [开发流程规范.md](../开发流程规范.md) |
+| 工程治理门禁规范 | English: Engineering Governance Gates(en/Engineering-Governance-Gates.md) | [工程治理门禁规范.md](../工程治理门禁规范.md) |
+| 开发-模块手册 | English: Module Handbook(en/Module-Handbook.md) | [开发-模块手册.md](../开发-模块手册.md) |
+| 开发流程规范 | English: Development Process(en/Development-Process.md) | [开发流程规范.md](../开发流程规范.md) |
 | 异步「下载 + 入库 + 向量化」设计 | --- | [异步入库-下载与向量化.md](../异步入库-下载与向量化.md) |
 | 引用意图（citation intent） | sentencelinks 新增： | [引用意图.md](../引用意图.md) |
 | 完整 evidence 请求耗时 Profile | 完整请求不是 PG FTS 慢 | [性能-profile-evidence.md](../性能-profile-evidence.md) |
@@ -258,36 +287,14 @@
 | Data Issue: Sentence IDs Differ Between SQLite and PostgreSQL | gold sentence total 65 | [数据-句子ID不一致.md](../数据-句子ID不一致.md) |
 | 数据层雏形评估 | --- | [数据层雏形评估.md](../数据层雏形评估.md) |
 | 1 万篇抽样方案与容量清单 | --- | [数据扩容-1万篇抽样与容量.md](../数据扩容-1万篇抽样与容量.md) |
-| P3 PDF 重建 | --- | [数据重建-P3-PDF重建.md](../数据重建-P3-PDF重建.md) |
-| End-to-End RRF Loop Profile | Per-query total (including both score counts): | [数据重建-P4-RRF-Loop-Profile.md](../数据重建-P4-RRF-Loop-Profile.md) |
-| P4 RRF / Multi-Stage Experiment | --- | [数据重建-P4-RRF实验.md](../数据重建-P4-RRF实验.md) |
-| rank_cd 小范围验证 | SentenceFTS.search(termlimit=8, topk=100, ranker="rankcd") | [数据重建-P4-RankCD-小范围.md](../数据重建-P4-RankCD-小范围.md) |
-| Reranker Single-Query Profile | sentencesearch 1.604s | [数据重建-P4-Reranker-Profile.md](../数据重建-P4-Reranker-Profile.md) |
-| Warm Reranker `/score` Latency | - Build 20 and 50 paragraph candidates from sentence FTS. | [数据重建-P4-Reranker-Service-Profile.md](../数据重建-P4-Reranker-Service-Profile.md) |
-| Sentence FTS Latency Experiment | Direct SQL variants on the representative query: | [数据重建-P4-Sentence-FTS-Latency.md](../数据重建-P4-Sentence-FTS-Latency.md) |
-| Warm Reranker Service | Single-query profile showed: | [数据重建-P4-Warm-Reranker.md](../数据重建-P4-Warm-Reranker.md) |
-| P4 句子级 FTS | --- | [数据重建-P4-句子级FTS.md](../数据重建-P4-句子级FTS.md) |
-| P4 Sentence-Level FTS Evaluation | --- | [数据重建-P4-句子级FTS评估.md](../数据重建-P4-句子级FTS评估.md) |
-| Schema v2：按源类型建模设计 | --- | [数据重建-schema-v2-按源类型建模.md](../数据重建-schema-v2-按源类型建模.md) |
 | 文献源与 JATS 结构化导入 | XML 的结构是权威的：<sec> 嵌套、<ref-list>、<fig>、<table-wrap>、 | [文献源-JATS与外部源.md](../文献源-JATS与外部源.md) |
-| AI 时代，AI 在什么位置，你又在什么位置？ | --- | [文章-AI协作与项目复盘.md](../文章-AI协作与项目复盘.md) |
 | Base 镜像策略 | scipal-base:py312 f301ba576744 | [架构-Base镜像策略.md](../架构-Base镜像策略.md) |
 | Build / Ingest 脚本盘点 | services/search/europepmc.py | [架构-Build脚本盘点.md](../架构-Build脚本盘点.md) |
 | Papers 相关 Outbox 阻塞 | papers | [架构-Outbox-Papers阻塞.md](../架构-Outbox-Papers阻塞.md) |
 | Outbox 收口状态 | watch 表： | [架构-Outbox收口状态.md](../架构-Outbox收口状态.md) |
 | SciPal PostgreSQL 单栈架构（G2 决策） | pgvector 是目标主引擎 | [架构-PG单栈架构.md](../架构-PG单栈架构.md) |
-| 架构变更授权：P3b library_bench | --- | [架构变更-P3b-bench-library.md](../架构变更-P3b-bench-library.md) |
-| 架构变更授权：P4 最终切换 | --- | [架构变更-P4-最终切换.md](../架构变更-P4-最终切换.md) |
-| 架构变更授权：P4b 应用连接拆分 | --- | [架构变更-P4b-连接拆分.md](../架构变更-P4b-连接拆分.md) |
-| 架构变更授权：P4b2a 写路径归属 | --- | [架构变更-P4b2a-写路径归属.md](../架构变更-P4b2a-写路径归属.md) |
-| 架构变更授权：P4b2b1 租户表试点 | --- | [架构变更-P4b2b1-租户表试点.md](../架构变更-P4b2b1-租户表试点.md) |
-| 架构变更授权：P4b2b2 项目/实验/Claim 租户表 | --- | [架构变更-P4b2b2-项目实验Claim租户表.md](../架构变更-P4b2b2-项目实验Claim租户表.md) |
-| 架构变更授权：P4b2b3 tasks/watch 租户表 | --- | [架构变更-P4b2b3-tasks-watch租户表.md](../架构变更-P4b2b3-tasks-watch租户表.md) |
-| 架构变更授权：P4c 撤销 public 写权限 | --- | [架构变更-P4c-撤销public写.md](../架构变更-P4c-撤销public写.md) |
-| 架构变更授权：P6 联邦检索 API / MCP | --- | [架构变更-P6-联邦检索API.md](../架构变更-P6-联邦检索API.md) |
-| 架构变更授权：P7 客户端入库追踪 | --- | [架构变更-P7-客户端入库追踪.md](../架构变更-P7-客户端入库追踪.md) |
 | 架构耦合检测规则 | --- | [架构耦合检测规则.md](../架构耦合检测规则.md) |
-| 架构解耦评估 | --- | [架构解耦评估.md](../架构解耦评估.md) |
+| SciPal 架构说明 | English: Architecture(en/Architecture.md) | [架构说明.md](../架构说明.md) |
 | HybridSearch + Rerank: 20-Query Evaluation | HybridSearch candidate path: vector + FTS5 + RRF | [检索-HybridSearch-Rerank-20query.md](../检索-HybridSearch-Rerank-20query.md) |
 | Sentence-Level Retrieval Evaluation | paragraph baseline : SQLite paragraphsfts, top 300 paragraphs | [检索-Sentence-Level-评估.md](../检索-Sentence-Level-评估.md) |
 | HybridSearch Recall Loss: Missing `paper_id` | HybridSearch.vectorsearch() returned: | [检索-修复HybridSearch丢失paper_id.md](../检索-修复HybridSearch丢失paper_id.md) |
@@ -298,16 +305,10 @@
 | 检索优化：社区与论文方案调研 | 当前不需要马上上 Elasticsearch/Milvus。 | [检索优化-社区方案调研.md](../检索优化-社区方案调研.md) |
 | SciPal 检索实验报告 | --- | [检索实验报告-2026-11-07.md](../检索实验报告-2026-11-07.md) |
 | HybridSearch 20-query Baseline | Raw: | [检索评估-HybridSearch-20query.md](../检索评估-HybridSearch-20query.md) |
-| 父子级检索方案调查 | --- | [父子级检索方案调查.md](../父子级检索方案调查.md) |
 | SciPal 状态与阈值（2026-11-03） | --- | [状态与阈值-2026-11-03.md](../状态与阈值-2026-11-03.md) |
 | 硬件资源与 PG 调优 | CPU Intel Xeon E5-2673 v3 | [硬件资源与PG调优.md](../硬件资源与PG调优.md) |
-| 算法设计稿 v0.1：句子滑窗检索 | --- | [算法设计-句子滑窗.md](../算法设计-句子滑窗.md) |
 | 1. 表 | reviewprojects(projectid, owner, name, fieldtext, picojson, createdat) | [系统综述工作流.md](../系统综述工作流.md) |
 | 生信代码 RAG 计划：补充建议书 | --- | [补充-生信代码RAG-DSH原生检索.md](../补充-生信代码RAG-DSH原生检索.md) |
-| 讨论记录：CodeRAG 是否按编程语言单独建库 | --- | [讨论-04-CodeRAG是否按语言建库.md](../讨论-04-CodeRAG是否按语言建库.md) |
-| 讨论记录：文献监控与自动入库（含代码） | --- | [讨论-05-文献监控与自动入库.md](../讨论-05-文献监控与自动入库.md) |
-| 讨论记录：租户独立建库与插件化导入管线 | --- | [讨论-租户独立建库与插件化导入管线.md](../讨论-租户独立建库与插件化导入管线.md) |
-| 领域覆盖、领域感知路由与主题级惩罚讨论书 | --- | [讨论-领域覆盖与领域感知路由.md](../讨论-领域覆盖与领域感知路由.md) |
 | 许可证说明（AGPL-3.0-only） | SPDX-License-Identifier: AGPL-3.0-only | [许可证说明.md](../许可证说明.md) |
 | SciPal Paper → Code → Replication 主动科研工作流 v1 | --- | [设计-Paper-to-Code与主动科研工作流-v1.md](../设计-Paper-to-Code与主动科研工作流-v1.md) |
 | PostgreSQL Write Path Productionization | --- | [设计-PostgreSQL写路径生产化.md](../设计-PostgreSQL写路径生产化.md) |
@@ -316,13 +317,9 @@
 | SciPal Paper 单篇论文分析插件设计 v1 | --- | [设计-scipal-paper-单篇论文分析插件-v1.md](../设计-scipal-paper-单篇论文分析插件-v1.md) |
 | Retrieval SLO and Redundancy Control Design | --- | [设计-检索SLO与冗余控制.md](../设计-检索SLO与冗余控制.md) |
 | 证据落地校验（Grounding） | services/qa/grounding.py： | [证据落地校验.md](../证据落地校验.md) |
-| 调查总结与明日代码审查重点 | --- | [调查总结与明日代码审查重点.md](../调查总结与明日代码审查重点.md) |
 | 领域标签与覆盖评估：开源方案调查报告 | --- | [调研-领域标签与覆盖评估.md](../调研-领域标签与覆盖评估.md) |
 | 跨平台路径体检报告 | --- | [跨平台路径体检报告.md](../跨平台路径体检报告.md) |
 | DOI 重复组软去重 | 保留两版解析 | [软去重-DOI重复组.md](../软去重-DOI重复组.md) |
 | 部署记录：Preflight 入库审计（2026-11-03） | 生产已部署 preflight 预入库审计 | [部署-2026-11-03-Preflight.md](../部署-2026-11-03-Preflight.md) |
 | 独立重建库：COPY 级 XML 导入 | --- | [重建库-COPY导入.md](../重建库-COPY导入.md) |
-| 零技术债：剩余 49 个 SQLite connect 分类 | --- | [零技术债-剩余49分类.md](../零技术债-剩余49分类.md) |
 | 项目简介（可直接复制） | 备用版本： | [项目简介.md](../项目简介.md) |
-
-- [Subsystem Boundaries](SUBSYSTEM-BOUNDARIES.md) — draft ownership and forbidden dependencies

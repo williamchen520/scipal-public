@@ -20,9 +20,9 @@ test_workflow.sh           V33.4 legacy shell test
 | Topic | Current document |
 |---|---|
 | Project overview and quick start | [README](../../README.md) |
-| Architecture overview | [Architecture Overview](../en/Architecture-Overview.md) |
-| Architecture and routes | [Architecture and Routes](../en/Architecture-and-Routes.md) |
-| Source-aware data model | [Schema v2](../数据重建-schema-v2-按源类型建模.md) |
+| Architecture overview | Architecture Overview |
+| Architecture and routes | Architecture and Routes |
+| Source-aware data model | Schema v2 |
 | Contributing | [CONTRIBUTING](../../CONTRIBUTING.md) |
 | Security | [SECURITY](../../SECURITY.md) |
 
