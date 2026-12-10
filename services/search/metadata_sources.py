@@ -17,7 +17,9 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
-UA = {"User-Agent": "SciPal/1.0 (mailto:scipal@example.org)"}
+from config.contact import user_agent
+
+UA = {"User-Agent": user_agent("SciPal")}
 
 
 def _get(url: str, params: Dict[str, Any] | None = None, timeout: int = 30) -> Dict[str, Any]:
@@ -285,7 +287,7 @@ if __name__ == "__main__":
     parser.add_argument("--openalex", action="store_true")
     parser.add_argument("--s2", action="store_true")
     parser.add_argument("--unpaywall", action="store_true")
-    parser.add_argument("--email", default="scipal@example.org")
+    parser.add_argument("--email", default=os.environ.get("SCIPAL_CONTACT_EMAIL", ""))
     args = parser.parse_args()
     if args.doi and args.crossref:
         print(json.dumps(crossref_work(args.doi), ensure_ascii=False))

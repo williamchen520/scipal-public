@@ -30,6 +30,7 @@ PMC (PubMed Central) 批量下载脚本 V1.0
 NCBI API Key 免费申请：https://www.ncbi.nlm.nih.gov/account/settings/
 """
 
+from config.contact import user_agent
 import argparse
 import json
 import os
@@ -43,7 +44,7 @@ import requests
 
 # 浏览器 User-Agent（S3 和某些 CDN 会拒绝空 UA 的请求）
 BROWSER_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": user_agent(),
     "Accept": "application/pdf,*/*",
 }
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from config.contact import user_agent
+
 import json
 import re
 import urllib.parse
@@ -10,7 +12,7 @@ from typing import Any, Dict, List, Optional
 
 from services.watch import pg_store, pg_writes, repo
 
-USER_AGENT = "SciPal-Watch/1.0 (mailto:scipal@example.org)"
+USER_AGENT = user_agent("SciPal-Watch")
 OPENALEX = "https://api.openalex.org"
 CROSSREF = "https://api.crossref.org/works"
 

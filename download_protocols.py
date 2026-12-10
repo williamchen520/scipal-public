@@ -37,6 +37,7 @@ Sci-Pal 实验方法（Protocol）专项批量下载脚本 V1.0
   python download_protocols.py --query "PCR" --no-filter
 """
 
+from config.contact import user_agent
 import argparse
 import json
 import os
@@ -208,7 +209,7 @@ BATCH_TOPICS = {
 # NCBI E-utilities 配置
 # ============================================================
 BROWSER_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": user_agent(),
     "Accept": "application/json,application/xml,*/*",
 }
 
