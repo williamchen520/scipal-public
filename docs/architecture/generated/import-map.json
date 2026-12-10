@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "93ec02c5cff455831bce8be9939400f0dde79926cc0bf34ac4b4ed454780e9ef"
+    "source_sha256": "d69eed90266bd1d0d5b3dab4b0975d511ee3b119c286ad5e59436155a87e0f7a"
   },
   "cycles": [
     [
@@ -1393,6 +1393,10 @@
     {
       "from": "services.arbitration.engine",
       "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.arbitration.engine",
+      "to": "services.arbitration.transitions"
     },
     {
       "from": "services.arbitration.service",
@@ -3184,6 +3188,10 @@
     },
     {
       "from": "services.review.tickets",
+      "to": "services.arbitration.transitions"
+    },
+    {
+      "from": "services.review.tickets",
       "to": "services.db.pg_pool"
     },
     {
@@ -4144,6 +4152,7 @@
     "services.arbitration.engine",
     "services.arbitration.service",
     "services.arbitration.store",
+    "services.arbitration.transitions",
     "services.artifacts",
     "services.artifacts.identifiers",
     "services.artifacts.kb_bundle",
@@ -4602,8 +4611,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 982,
-    "modules": 583,
+    "internal_imports": 984,
+    "modules": 584,
     "parse_errors": 7
   }
 }
