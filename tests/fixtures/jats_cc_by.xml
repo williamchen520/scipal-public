@@ -1,0 +1,16 @@
+﻿<?xml version="1.0"?>
+<article article-type="research-article" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <front>
+    <article-meta>
+      <title-group><article-title>Test</article-title></title-group>
+      <permissions>
+        <copyright-statement>© 2026 Authors</copyright-statement>
+        <copyright-holder>Authors</copyright-holder>
+        <license license-type="CC BY" xlink:href="https://creativecommons.org/licenses/by/4.0/">
+          <license-p>CC BY 4.0</license-p>
+        </license>
+      </permissions>
+    </article-meta>
+  </front>
+  <body><sec><p>Body.</p></sec></body>
+</article>

@@ -506,6 +506,11 @@
       "version": "100_perf06_indexes",
       "file": "deploy/sql/100_perf06_indexes.sql",
       "sha256": "8e94c2478be4f3ad2cb8fb525d32e4b7618e5f269e1169f1433fcdcf6ee9d852"
+    },
+    {
+      "version": "101_papers_license",
+      "file": "deploy/sql/101_papers_license.sql",
+      "sha256": "5b027f0657a19bc81159071e32fb1d2296de86ff17926bd4b0aefd9255d01573"
     }
   ]
 }

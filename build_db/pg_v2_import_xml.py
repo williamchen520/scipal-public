@@ -60,8 +60,8 @@ def import_one(conn, xml_path: Path, meta: Dict[str, Any]) -> Dict[str, int]:
     conn.execute(
         """INSERT INTO papers
            (paper_id, workspace_id, title, authors, journal, year, doi, abstract,
-            parse_status, source_flags)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'completed',%s)""",
+            parse_status, source_flags, license, license_source, content_version)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'completed',%s,%s,%s,%s)""",
         (
             paper_id,
             workspace_id,
@@ -78,6 +78,9 @@ def import_one(conn, xml_path: Path, meta: Dict[str, Any]) -> Dict[str, int]:
                     "coordinate_source": "xml-unavailable",
                 }
             ),
+            paper_meta.get("license") or "",
+            paper_meta.get("license_source") or "",
+            paper_meta.get("content_version") or "",
         ),
     )
     conn.execute(

@@ -9,7 +9,7 @@
 
 ```text
 endpoint paths: 353
-migrations: 101
+migrations: 102
 capabilities: 18
 harness tools: 8
 harness resources: 4
