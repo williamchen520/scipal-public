@@ -56,6 +56,66 @@
       "tables": []
     },
     {
+      "blueprint": "agent_tasks",
+      "confidence": "direct-import",
+      "endpoint": "agent_tasks.create",
+      "method": "POST",
+      "rule": "/api/agent-tasks",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.scheduler.hitl",
+        "services.scheduler.task_trace",
+        "services.security.principal"
+      ],
+      "source_module": "routes.agent_tasks",
+      "tables": []
+    },
+    {
+      "blueprint": "agent_tasks",
+      "confidence": "direct-import",
+      "endpoint": "agent_tasks.detail",
+      "method": "GET",
+      "rule": "/api/agent-tasks/<task_id>",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.scheduler.hitl",
+        "services.scheduler.task_trace",
+        "services.security.principal"
+      ],
+      "source_module": "routes.agent_tasks",
+      "tables": []
+    },
+    {
+      "blueprint": "agent_tasks",
+      "confidence": "direct-import",
+      "endpoint": "agent_tasks.cancel",
+      "method": "POST",
+      "rule": "/api/agent-tasks/<task_id>/cancel",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.scheduler.hitl",
+        "services.scheduler.task_trace",
+        "services.security.principal"
+      ],
+      "source_module": "routes.agent_tasks",
+      "tables": []
+    },
+    {
+      "blueprint": "agent_tasks",
+      "confidence": "direct-import",
+      "endpoint": "agent_tasks.decision",
+      "method": "POST",
+      "rule": "/api/agent-tasks/<task_id>/decision",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.scheduler.hitl",
+        "services.scheduler.task_trace",
+        "services.security.principal"
+      ],
+      "source_module": "routes.agent_tasks",
+      "tables": []
+    },
+    {
       "blueprint": "qa",
       "confidence": "direct-import+sql-literal",
       "endpoint": "qa.agentic_search",
@@ -108,6 +168,484 @@
       "tables": [
         "papers"
       ]
+    },
+    {
+      "blueprint": "arbitration",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "arbitration.list_tickets",
+      "method": "GET",
+      "rule": "/api/arbitration/tickets",
+      "service_modules": [
+        "services.arbitration.service",
+        "services.claims.pg_read",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.security.principal"
+      ],
+      "source_module": "routes.arbitration",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards"
+      ]
+    },
+    {
+      "blueprint": "arbitration",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "arbitration.get_ticket",
+      "method": "GET",
+      "rule": "/api/arbitration/tickets/<claim_id>",
+      "service_modules": [
+        "services.arbitration.service",
+        "services.claims.pg_read",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.security.principal"
+      ],
+      "source_module": "routes.arbitration",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards"
+      ]
+    },
+    {
+      "blueprint": "arbitration",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "arbitration.action",
+      "method": "POST",
+      "rule": "/api/arbitration/tickets/<claim_id>/action",
+      "service_modules": [
+        "services.arbitration.service",
+        "services.claims.pg_read",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.security.principal"
+      ],
+      "source_module": "routes.arbitration",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards"
+      ]
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.list_artifacts",
+      "method": "GET",
+      "rule": "/api/artifacts",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.create_artifact",
+      "method": "POST",
+      "rule": "/api/artifacts",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.get_artifact",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_docx",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/docx",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_events",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/events",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.export_artifact",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/export",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_kb",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/kb",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_markdown",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/markdown",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.get_artifact_payload",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/payload",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_pdf",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/pdf",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_projection",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/projection",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.promote_artifact",
+      "method": "POST",
+      "rule": "/api/artifacts/<artifact_id>/promote",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_release_status",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/release",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_release",
+      "method": "POST",
+      "rule": "/api/artifacts/<artifact_id>/release",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_revisions",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/revisions",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_revision_create",
+      "method": "POST",
+      "rule": "/api/artifacts/<artifact_id>/revisions",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_revision_payload",
+      "method": "GET",
+      "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.artifact_revision_restore",
+      "method": "POST",
+      "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
+    },
+    {
+      "blueprint": "artifacts",
+      "confidence": "direct-import",
+      "endpoint": "artifacts.set_artifact_scope",
+      "method": "POST",
+      "rule": "/api/artifacts/<artifact_id>/scope",
+      "service_modules": [
+        "services.artifacts.kb_bundle",
+        "services.artifacts.manifest",
+        "services.artifacts.pdf",
+        "services.artifacts.publication",
+        "services.artifacts.release",
+        "services.artifacts.renditions",
+        "services.artifacts.store",
+        "services.projections.artifacts",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.security.signed_url"
+      ],
+      "source_module": "routes.artifacts",
+      "tables": []
     },
     {
       "blueprint": "ledger",
@@ -376,6 +914,70 @@
       "tables": []
     },
     {
+      "blueprint": "proposal_review",
+      "confidence": "direct-import",
+      "endpoint": "proposal_review.list_proposals_route",
+      "method": "GET",
+      "rule": "/api/claim-proposals",
+      "service_modules": [
+        "services.db.idempotency",
+        "services.projections.proposals",
+        "services.proposals.drafts",
+        "services.proposals.review",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.proposals",
+      "tables": []
+    },
+    {
+      "blueprint": "proposal_review",
+      "confidence": "direct-import",
+      "endpoint": "proposal_review.batch_review_route",
+      "method": "POST",
+      "rule": "/api/claim-proposals/batch-review",
+      "service_modules": [
+        "services.db.idempotency",
+        "services.projections.proposals",
+        "services.proposals.drafts",
+        "services.proposals.review",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.proposals",
+      "tables": []
+    },
+    {
+      "blueprint": "proposal_review",
+      "confidence": "direct-import",
+      "endpoint": "proposal_review.create_draft_route",
+      "method": "POST",
+      "rule": "/api/claim-proposals/drafts",
+      "service_modules": [
+        "services.db.idempotency",
+        "services.projections.proposals",
+        "services.proposals.drafts",
+        "services.proposals.review",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.proposals",
+      "tables": []
+    },
+    {
+      "blueprint": "proposal_review",
+      "confidence": "direct-import",
+      "endpoint": "proposal_review.submit_draft_route",
+      "method": "POST",
+      "rule": "/api/claim-proposals/drafts/<draft_id>/submit",
+      "service_modules": [
+        "services.db.idempotency",
+        "services.projections.proposals",
+        "services.proposals.drafts",
+        "services.proposals.review",
+        "services.security.human_action"
+      ],
+      "source_module": "routes.proposals",
+      "tables": []
+    },
+    {
       "blueprint": "claims",
       "confidence": "direct-import+sql-literal",
       "endpoint": "claims.listing",
@@ -490,6 +1092,62 @@
     {
       "blueprint": "claims",
       "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.disposition",
+      "method": "GET",
+      "rule": "/api/claims/<claim_id>/disposition",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action",
+        "services.security.principal"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.set_disposition_route",
+      "method": "POST",
+      "rule": "/api/claims/<claim_id>/disposition",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action",
+        "services.security.principal"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
       "endpoint": "claims.events",
       "method": "GET",
       "rule": "/api/claims/<claim_id>/events",
@@ -546,6 +1204,90 @@
     {
       "blueprint": "claims",
       "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.evidence_audit",
+      "method": "GET",
+      "rule": "/api/claims/<claim_id>/evidence-audit",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action",
+        "services.security.principal"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.reanchor_evidence",
+      "method": "POST",
+      "rule": "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action",
+        "services.security.principal"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.formal_gate",
+      "method": "GET",
+      "rule": "/api/claims/<claim_id>/formal-gate",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action",
+        "services.security.principal"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
       "endpoint": "claims.interrogate",
       "method": "POST",
       "rule": "/api/claims/<claim_id>/interrogate",
@@ -577,6 +1319,34 @@
       "endpoint": "claims.note",
       "method": "POST",
       "rule": "/api/claims/<claim_id>/note",
+      "service_modules": [
+        "services.claims.disposition",
+        "services.claims.pg_read",
+        "services.claims.pg_search",
+        "services.claims.pg_write",
+        "services.claims.service",
+        "services.evidence.anchors",
+        "services.evidence.reanchor",
+        "services.projections.claim_evidence",
+        "services.projections.claims",
+        "services.security.human_action",
+        "services.security.principal"
+      ],
+      "source_module": "routes.claims",
+      "tables": [
+        "claim_card_events",
+        "claim_card_evidence",
+        "claim_cards",
+        "papers",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "claims",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "claims.set_scope",
+      "method": "POST",
+      "rule": "/api/claims/<claim_id>/scope",
       "service_modules": [
         "services.claims.disposition",
         "services.claims.pg_read",
@@ -1485,6 +2255,132 @@
       ],
       "source_module": "routes.core",
       "tables": []
+    },
+    {
+      "blueprint": "hypotheses",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "hypotheses.list_hypotheses",
+      "method": "GET",
+      "rule": "/api/hypotheses",
+      "service_modules": [
+        "services.hypothesis.candidates",
+        "services.hypothesis.evidence",
+        "services.hypothesis.registry",
+        "services.security.principal"
+      ],
+      "source_module": "routes.hypotheses",
+      "tables": [
+        "claim_cards",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "hypotheses",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "hypotheses.create_hypothesis",
+      "method": "POST",
+      "rule": "/api/hypotheses",
+      "service_modules": [
+        "services.hypothesis.candidates",
+        "services.hypothesis.evidence",
+        "services.hypothesis.registry",
+        "services.security.principal"
+      ],
+      "source_module": "routes.hypotheses",
+      "tables": [
+        "claim_cards",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "hypotheses",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "hypotheses.get_hypothesis",
+      "method": "GET",
+      "rule": "/api/hypotheses/<hypothesis_id>",
+      "service_modules": [
+        "services.hypothesis.candidates",
+        "services.hypothesis.evidence",
+        "services.hypothesis.registry",
+        "services.security.principal"
+      ],
+      "source_module": "routes.hypotheses",
+      "tables": [
+        "claim_cards",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "hypotheses",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "hypotheses.action",
+      "method": "POST",
+      "rule": "/api/hypotheses/<hypothesis_id>/actions",
+      "service_modules": [
+        "services.hypothesis.candidates",
+        "services.hypothesis.evidence",
+        "services.hypothesis.registry",
+        "services.security.principal"
+      ],
+      "source_module": "routes.hypotheses",
+      "tables": [
+        "claim_cards",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "hypotheses",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "hypotheses.list_candidates",
+      "method": "GET",
+      "rule": "/api/hypotheses/<hypothesis_id>/candidates",
+      "service_modules": [
+        "services.hypothesis.candidates",
+        "services.hypothesis.evidence",
+        "services.hypothesis.registry",
+        "services.security.principal"
+      ],
+      "source_module": "routes.hypotheses",
+      "tables": [
+        "claim_cards",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "hypotheses",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "hypotheses.coverage",
+      "method": "GET",
+      "rule": "/api/hypotheses/<hypothesis_id>/coverage",
+      "service_modules": [
+        "services.hypothesis.candidates",
+        "services.hypothesis.evidence",
+        "services.hypothesis.registry",
+        "services.security.principal"
+      ],
+      "source_module": "routes.hypotheses",
+      "tables": [
+        "claim_cards",
+        "sentences"
+      ]
+    },
+    {
+      "blueprint": "hypotheses",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "hypotheses.evidence",
+      "method": "GET",
+      "rule": "/api/hypotheses/<hypothesis_id>/evidence",
+      "service_modules": [
+        "services.hypothesis.candidates",
+        "services.hypothesis.evidence",
+        "services.hypothesis.registry",
+        "services.security.principal"
+      ],
+      "source_module": "routes.hypotheses",
+      "tables": [
+        "claim_cards",
+        "sentences"
+      ]
     },
     {
       "blueprint": "imports",
@@ -2751,6 +3647,32 @@
     {
       "blueprint": "projects",
       "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.project_audit",
+      "method": "GET",
+      "rule": "/api/projects/<project_id>/audit",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
       "endpoint": "projects.projects_copy",
       "method": "POST",
       "rule": "/api/projects/<project_id>/copy",
@@ -2815,9 +3737,139 @@
     {
       "blueprint": "projects",
       "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.project_export_xlsx",
+      "method": "GET",
+      "rule": "/api/projects/<project_id>/export.xlsx",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.project_links",
+      "method": "GET",
+      "rule": "/api/projects/<project_id>/links",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.project_link_create",
+      "method": "POST",
+      "rule": "/api/projects/<project_id>/links",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.project_link_delete",
+      "method": "DELETE",
+      "rule": "/api/projects/<project_id>/links/<kind>/<target_id>",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
       "endpoint": "projects.projects_add_member",
       "method": "POST",
       "rule": "/api/projects/<project_id>/members",
+      "service_modules": [
+        "services.db.pg_pool",
+        "services.db.tenant_pilot",
+        "services.projects.pg_service",
+        "services.review.tickets",
+        "services.security.human_action",
+        "services.tenancy",
+        "services.tenancy.permissions",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.projects",
+      "tables": [
+        "claim_card_events",
+        "claim_cards",
+        "memberships",
+        "reviews",
+        "tenancy_audit",
+        "users"
+      ]
+    },
+    {
+      "blueprint": "projects",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "projects.projects_remove_member",
+      "method": "DELETE",
+      "rule": "/api/projects/<project_id>/members/<user_id>",
       "service_modules": [
         "services.db.pg_pool",
         "services.db.tenant_pilot",
@@ -6308,6 +7360,19 @@
       ]
     },
     {
+      "blueprint": "webhooks",
+      "confidence": "direct-import",
+      "endpoint": "webhooks.h5_digest",
+      "method": "POST",
+      "rule": "/api/webhooks/h5-digest",
+      "service_modules": [
+        "services.db.h5_webhook_store",
+        "services.h5_webhook"
+      ],
+      "source_module": "routes.webhooks",
+      "tables": []
+    },
+    {
       "blueprint": "tenancy",
       "confidence": "direct-import",
       "endpoint": "tenancy.workspaces",
@@ -6375,13 +7440,13 @@
   ],
   "stats": {
     "by_confidence": {
-      "direct-import": 126,
-      "direct-import+sql-literal": 174,
+      "direct-import": 154,
+      "direct-import+sql-literal": 196,
       "route-only": 17
     },
-    "mapped_to_module": 302,
-    "routes": 317,
-    "with_service": 300,
-    "with_table": 174
+    "mapped_to_module": 352,
+    "routes": 367,
+    "with_service": 350,
+    "with_table": 196
   }
 }
