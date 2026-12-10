@@ -24,7 +24,7 @@ class PaperStore:
         pg = main_read_connection()
         try:
             return pg.execute(
-                "SELECT filename FROM papers WHERE paper_id = %s", (paper_id,)
+                "SELECT filename, license FROM papers WHERE paper_id = %s", (paper_id,)
             ).fetchone()
         finally:
             pg.close()

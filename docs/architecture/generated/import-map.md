@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          587
-internal imports: 986
+modules:          588
+internal imports: 987
 cycles:           5
-parse errors:     8
-source SHA-256:   0bf3d540aa7967463ca2f5abe7893254f845e28bf5cef8c4865ac42a088dafdc
+parse errors:     9
+source SHA-256:   afd2ba7e1879159e3b72f65cb0e49fb736489fd715cfc141dd90d63515dd5ca2
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
 | `build_db.parsers.parser_orchestrator` | `build_db.parsers.pipeline` |
-| … | 926 more |
+| … | 927 more |
 
 ## Parse errors
 
@@ -98,6 +98,7 @@ flowchart LR
 - `services.experiments.service`: invalid non-printable character U+FEFF (service.py, line 1)
 - `services.llm`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.papers`: invalid non-printable character U+FEFF (__init__.py, line 1)
+- `services.papers.access_policy`: invalid non-printable character U+FEFF (access_policy.py, line 1)
 - `services.platform`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.runtime`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.utils.retry_utils`: invalid non-printable character U+FEFF (retry_utils.py, line 1)

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "f3659d8d37d9c4a8a4ae0b6489e55e1d952b4165b4e6cd3935fafcf48d05d6ab"
+    "source_sha256": "b799bb998ca45123e50566ef66330495645f543195712a0e79a37b6d2f5d12c9"
   },
   "bindings": [
     {
@@ -2870,7 +2870,7 @@
       "confidence": "exact",
       "file": "routes\\papers_actions_pdf.py",
       "kind": "env",
-      "line": 24,
+      "line": 25,
       "name": "SCIPAL_REQUIRE_SIGNED_PDF",
       "source_module": "routes.papers_actions_pdf",
       "target_module": "",
