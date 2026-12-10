@@ -710,7 +710,7 @@ class HybridSearch:
                 all_lists.append(self.vector_search(hyde_text, top_k, paper_id, filters))
             fused = self.rrf_fuse_multi(all_lists, top_k)
             fused = self._apply_near_dup_suppression(fused)
-            return fused, len(variants), len(all_lists)
+            return self._attach_licenses(fused), len(variants), len(all_lists)
 
         vector_results = self.vector_search(query, top_k, paper_id, filters)
         fts_results = self.fts_search(query, top_k, paper_id, filters)
@@ -724,7 +724,27 @@ class HybridSearch:
         fused = self.rrf_fuse(vector_results, fts_results, top_k,
                                vector_weight=vec_w, fts_weight=fts_w)
         fused = self._apply_near_dup_suppression(fused)
-        return fused, 1, 2
+        return self._attach_licenses(fused), 1, 2
+
+    def _attach_licenses(self, hits: List[Dict]) -> List[Dict]:
+        """Attach papers.license when the column exists; never fail retrieval."""
+        if not hits:
+            return hits
+        ids = sorted({str(hit.get("paper_id") or "") for hit in hits if hit.get("paper_id")})
+        if not ids:
+            return hits
+        try:
+            marks = ",".join("?" * len(ids))
+            rows = self.conn.execute(
+                f"SELECT paper_id, license FROM papers WHERE paper_id IN ({marks})",
+                ids,
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return hits
+        licenses = {str(row["paper_id"]): (row["license"] or "") for row in rows}
+        for hit in hits:
+            hit["license"] = licenses.get(str(hit.get("paper_id") or ""), "")
+        return hits
 
     def _apply_near_dup_suppression(self, fused: List[Dict]) -> List[Dict]:
         """Optional near-duplicate suppression; disabled by default.
