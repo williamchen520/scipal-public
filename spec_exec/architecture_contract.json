@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 353,
+  "endpoint_count": 354,
   "endpoints": [
     {
       "methods": [
@@ -2498,6 +2498,13 @@
         "GET"
       ],
       "rule": "/api/artifacts/<artifact_id>/projection",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "DELETE"
+      ],
+      "rule": "/api/papers/<paper_id>",
       "status": "implemented"
     }
   ]
