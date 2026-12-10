@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "c4b0076baa802ca65cc44aee3082b50b24389bbc43d6079a1b6c8124618d94b0"
+    "source_sha256": "c960b2313e5306a350273b3081f03585ae780815fa815614492eb1675d2036db"
   },
   "cycles": [
     [
@@ -2664,6 +2664,10 @@
     },
     {
       "from": "services.qa.qa_service",
+      "to": "services.llm.export_policy"
+    },
+    {
+      "from": "services.qa.qa_service",
       "to": "services.qa.budget"
     },
     {
@@ -4653,7 +4657,7 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 989,
+    "internal_imports": 990,
     "modules": 590,
     "parse_errors": 11
   }
