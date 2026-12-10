@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "c960b2313e5306a350273b3081f03585ae780815fa815614492eb1675d2036db"
+    "source_sha256": "318a485f23c2df5d0801f46a8a23cc57c71f1a742e385de3a1fa3db46ebe0f64"
   },
   "cycles": [
     [
@@ -889,6 +889,10 @@
     {
       "from": "routes.papers_actions_pdf",
       "to": "services.papers.access_policy"
+    },
+    {
+      "from": "routes.papers_actions_pdf",
+      "to": "services.security.principal"
     },
     {
       "from": "routes.papers_actions_pdf",
@@ -4657,7 +4661,7 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 990,
+    "internal_imports": 991,
     "modules": 590,
     "parse_errors": 11
   }

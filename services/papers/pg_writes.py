@@ -127,15 +127,16 @@ def _upsert_paper_row(pg, row: dict) -> None:
         "total_figures": row.get("total_figures"),
         "total_tables": row.get("total_tables"),
         "total_citations": row.get("total_citations"),
+        "uploaded_by": row.get("uploaded_by") or "",
     }
     pg.execute(
         "INSERT INTO papers (paper_id, filename, title, abstract, authors, parse_engine, journal, year, doi, "
         "keywords, volume, issue, pages, paper_type, publisher, language, affiliations, funding, parse_status, "
-        "total_paragraphs, total_figures, total_tables, total_citations) "
+        "total_paragraphs, total_figures, total_tables, total_citations, uploaded_by) "
         "VALUES (%(paper_id)s, %(filename)s, %(title)s, %(abstract)s, %(authors)s, %(parse_engine)s, "
         "%(journal)s, %(year)s, %(doi)s, %(keywords)s, %(volume)s, %(issue)s, %(pages)s, %(paper_type)s, "
         "%(publisher)s, %(language)s, %(affiliations)s, %(funding)s, %(parse_status)s, "
-        "%(total_paragraphs)s, %(total_figures)s, %(total_tables)s, %(total_citations)s) "
+        "%(total_paragraphs)s, %(total_figures)s, %(total_tables)s, %(total_citations)s, %(uploaded_by)s) "
         "ON CONFLICT (paper_id) DO UPDATE SET "
         "filename=EXCLUDED.filename, title=EXCLUDED.title, abstract=EXCLUDED.abstract, "
         "authors=EXCLUDED.authors, parse_engine=EXCLUDED.parse_engine, journal=EXCLUDED.journal, "
@@ -146,7 +147,8 @@ def _upsert_paper_row(pg, row: dict) -> None:
         "total_paragraphs=COALESCE(EXCLUDED.total_paragraphs, papers.total_paragraphs), "
         "total_figures=COALESCE(EXCLUDED.total_figures, papers.total_figures), "
         "total_tables=COALESCE(EXCLUDED.total_tables, papers.total_tables), "
-        "total_citations=COALESCE(EXCLUDED.total_citations, papers.total_citations)",
+        "total_citations=COALESCE(EXCLUDED.total_citations, papers.total_citations), "
+        "uploaded_by=COALESCE(NULLIF(EXCLUDED.uploaded_by, ''), papers.uploaded_by)",
         values,
     )
 
