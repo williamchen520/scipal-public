@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "contract" / "spec.json"
 MATRIX = ROOT / "docs" / "sdd" / "ACCEPTANCE-MATRIX.md"
+HITL = ROOT / "contract" / "hitl.spec.json"
 TEST_REF = re.compile(r"`(tests/[^`]+\.py)::([A-Za-z_][A-Za-z0-9_]*)`")
 
 
@@ -30,6 +31,26 @@ def main() -> int:
         if f"`{rule}`" not in text:
             errors.append(f"missing acceptance row for `{rule}`")
 
+    hitl = json.loads(HITL.read_text(encoding="utf-8"))
+    for invariant in hitl.get("invariants", []):
+        invariant_id = invariant.get("id", "")
+        if not invariant_id:
+            errors.append("HITL invariant with empty id")
+            continue
+        if f"`{invariant_id}`" not in text:
+            errors.append(f"missing acceptance row for `{invariant_id}`")
+        test_ref = invariant.get("test", "")
+        match = re.match(r"(tests/[^:]+)::([A-Za-z_][A-Za-z0-9_]*)", test_ref)
+        if not match:
+            errors.append(f"{invariant_id} has no test binding")
+            continue
+        test_file, test_name = match.groups()
+        test_path = ROOT / test_file
+        if not test_path.exists():
+            errors.append(f"missing test file: {test_file}")
+        elif not re.search(rf"^\s*def\s+{re.escape(test_name)}\s*\(", test_path.read_text(encoding="utf-8"), re.MULTILINE):
+            errors.append(f"missing test function: {test_file}::{test_name}")
+
     for test_file, test_name in sorted(set(TEST_REF.findall(text))):
         path = ROOT / test_file
         if not path.exists():
@@ -42,7 +63,7 @@ def main() -> int:
         for error in errors:
             print(f"spec-trace: {error}", file=sys.stderr)
         return 1
-    print(f"spec-trace: {len(rules)} rules covered")
+    print(f"spec-trace: {len(rules)} rules + {len(hitl.get('invariants', []))} invariants covered")
     return 0
 
 

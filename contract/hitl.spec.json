@@ -11,21 +11,24 @@
         "hypothesis",
         "claim",
         "arbitration"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i1_transition_cannot_skip"
     },
     {
       "id": "I2",
       "statement": "Arbitration does not import claims, review or agents",
       "scope": [
         "services/arbitration"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i2_arbitration_core_does_not_import_claims"
     },
     {
       "id": "I3",
       "statement": "Agents do not write arbitration.cases or arbitration.events directly",
       "scope": [
         "services/agents"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i3_agents_do_not_write_arbitration_tables"
     },
     {
       "id": "I4",
@@ -33,7 +36,8 @@
       "scope": [
         "claims",
         "publication"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i4_working_scope_fails_formal_gate"
     },
     {
       "id": "I5",
@@ -41,7 +45,8 @@
       "scope": [
         "claims",
         "evidence"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i5_formal_requires_snapshot_and_anchor"
     },
     {
       "id": "I6",
@@ -50,42 +55,48 @@
         "arbitration",
         "claims",
         "publication"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i6_unresolved_conflict_blocks_accept"
     },
     {
       "id": "I7",
       "statement": "Execution failure goes to retry or waiting_human, never fake success",
       "scope": [
         "execution"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i7_ingest_failure_is_failed_not_success"
     },
     {
       "id": "I8",
       "statement": "HITL states transition only through human action",
       "scope": [
         "hitl"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i8_human_action_token_required"
     },
     {
       "id": "I9",
       "statement": "DSH orchestrates but does not adjudicate claims, evidence or publication",
       "scope": [
         "orchestration"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i9_dsh_does_not_write_adjudication_tables"
     },
     {
       "id": "I10",
       "statement": "Every state transition writes an audit event",
       "scope": [
         "audit"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i10_state_transition_writes_audit"
     },
     {
       "id": "I11",
       "statement": "Harness is not the production Agent runtime and does not write claims, publication or arbitration tables",
       "scope": [
         "harness"
-      ]
+      ],
+      "test": "tests/test_hitl_invariants.py::test_i11_harness_does_not_write_claims_or_arbitration"
     }
   ],
   "hitl_states": [

@@ -131,7 +131,7 @@ def formal_gate(claim_id: str, *, require_scope: bool = True) -> Dict[str, Any]:
     state = str(decision.state)
     conflict = bool(decision.conflict)
     arbitration_required = conflict and state == "none"
-    arbitration_resolved = (not conflict) or state in {"none", "accepted_main", "accepted_side"}
+    arbitration_resolved = (not conflict) or state in {"accepted_main", "accepted_side"}
     papers = {
         canonical_paper_id(str(item.get("paper_id") or ""))
         for item in evidence
