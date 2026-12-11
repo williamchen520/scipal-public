@@ -48,6 +48,7 @@ components:
         license: { type: string }
         license_url: { type: string }
         uploaded_by: { type: string }
+        workspace_id: { type: string }
         retracted: { type: boolean }
         retraction_source: { type: string }
         parse_status: { type: string }

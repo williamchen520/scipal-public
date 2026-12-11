@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/papers/p1', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({ paper_id: 'p1', title: 'E2E paper', journal: 'J', year: 2026, authors: 'A', license: 'CC BY', retracted: true }),
+    body: JSON.stringify({ paper_id: 'p1', title: 'E2E paper', journal: 'J', year: 2026, authors: 'A', license: 'CC BY', retracted: true, uploaded_by: 'u1', workspace_id: 'ws1' }),
   }));
 });
 
@@ -53,6 +53,7 @@ test('list -> detail -> PDF viewer', async ({ page }) => {
   await expect(page.getByText('已撤稿')).toBeVisible();
   await page.getByRole('link', { name: 'E2E paper' }).click();
   await expect(page.getByRole('heading', { name: 'E2E paper' })).toBeVisible();
+  await expect(page.getByText('上传者：u1')).toBeVisible();
   await expect(page.locator('.license')).toContainText('CC BY');
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.locator('.meta').first()).toContainText('1 / 1');

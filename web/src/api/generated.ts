@@ -344,6 +344,7 @@ export interface components {
             license?: string;
             license_url?: string;
             uploaded_by?: string;
+            workspace_id?: string;
             retracted?: boolean;
             retraction_source?: string;
             parse_status?: string;

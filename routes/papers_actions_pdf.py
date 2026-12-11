@@ -8,7 +8,7 @@ from flask import Blueprint, jsonify, request, send_from_directory
 
 from routes.papers_actions_context import PaperActionsContext
 from services.security.principal import current
-from services.papers.access_policy import allow_restricted_pdf, can_read_pdf
+from services.papers.access_policy import allow_restricted_pdf, can_delete_paper, can_read_pdf
 
 
 def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
@@ -59,6 +59,16 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
     @bp.route("/api/papers/<paper_id>", methods=["DELETE"])
     def delete_paper(paper_id):
         """Delete a paper, its parsed rows and its cached PDF/XML files."""
+        owner_row = ctx.paper_filename(paper_id)
+        if not owner_row:
+            return jsonify({"error": "Paper not found"}), 404
+        try:
+            uploaded_by = str(owner_row["uploaded_by"] or "")
+        except (KeyError, IndexError, TypeError):
+            uploaded_by = ""
+        principal = current()
+        if not can_delete_paper(uploaded_by, principal.user_id if principal else ""):
+            return jsonify({"error": "only the uploader may delete this paper"}), 403
         row = ctx.store.delete(paper_id)
         if not row:
             return jsonify({"error": "Paper not found"}), 404
