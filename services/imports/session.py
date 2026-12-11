@@ -300,3 +300,12 @@ def set_item_parsed(import_id: str, item_id: str, payload: dict[str, Any]) -> No
             "WHERE import_id=%s AND item_id=%s",
             (json.dumps(payload, ensure_ascii=False), import_id, item_id),
         )
+
+
+def created_by_for(import_id: str) -> str:
+    with core_connection() as pg:
+        row = pg.execute(
+            "SELECT created_by FROM import_sessions WHERE import_id = %s",
+            (import_id,),
+        ).fetchone()
+    return str(row[0] or "") if row else ""
