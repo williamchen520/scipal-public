@@ -58,3 +58,32 @@ test('list -> detail -> PDF viewer', async ({ page }) => {
   await expect(page.locator('.meta').first()).toContainText('1 / 1');
   expect(errors).toEqual([]);
 });
+
+
+test('redirects to login and returns after success', async ({ page }) => {
+  await page.unroute('**/api/auth/me');
+  let authed = false;
+  await page.route('**/api/auth/me', (route) => authed
+    ? route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ user_id: 'u1', username: 'alice', workspace_id: 'ws1' }),
+      })
+    : route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }));
+  await page.route('**/api/auth/login', (route) => {
+    authed = true;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ user: { user_id: 'u1', username: 'alice' } }),
+    });
+  });
+
+  await page.goto('/papers');
+  await expect(page).toHaveURL(/\/login/);
+  await page.getByLabel('用户名').fill('alice');
+  await page.getByLabel('密码').fill('secret');
+  await page.getByRole('button', { name: '登录' }).click();
+  await expect(page).toHaveURL(/\/papers/);
+  await expect(page.getByRole('link', { name: 'E2E paper' })).toBeVisible();
+});
