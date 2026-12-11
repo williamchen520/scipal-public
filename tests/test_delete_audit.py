@@ -105,6 +105,31 @@ class DeleteAuditTest(unittest.TestCase):
             ("ws1", "2026-12-11T00:00:00+00:00", "00000000-0000-0000-0000-000000000001", 51),
         )
 
+    def test_audit_stats(self):
+        class StatsPg:
+            def __init__(self):
+                self.calls = []
+
+            def execute(self, sql, params=None):
+                self.calls.append(sql)
+                return self
+
+            def fetchone(self):
+                return {"n": 2}
+
+            def fetchall(self):
+                return [{"action": "delete", "n": 2}]
+
+            def close(self):
+                pass
+
+        pg = StatsPg()
+        with mock.patch("services.papers.paper_store.main_read_connection", return_value=pg):
+            stats = PaperStore().audit_stats("ws1", action="delete")
+        self.assertEqual(stats["total"], 2)
+        self.assertEqual(stats["by_action"][0]["action"], "delete")
+        self.assertTrue(any("GROUP BY action" in sql for sql in pg.calls))
+
     def test_audit_export_has_no_page_offset(self):
         class ExportPg:
             def __init__(self):

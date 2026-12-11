@@ -216,6 +216,40 @@ class PaperStore:
         has_more = len(rows) > limit
         return [dict(row) for row in rows[:limit]], has_more
 
+    def audit_stats(
+        self,
+        workspace_id: str,
+        *,
+        actor: str = "",
+        action: str = "",
+        since: str = "",
+        until: str = "",
+    ) -> dict:
+        where, params = self._audit_where(workspace_id, actor=actor, action=action, since=since, until=until)
+        pg = main_read_connection()
+        try:
+            total = pg.execute(
+                "SELECT count(*) AS n FROM public.audit_events WHERE " + where,
+                tuple(params),
+            ).fetchone()["n"]
+            actions = pg.execute(
+                "SELECT action, count(*) AS n FROM public.audit_events WHERE " + where +
+                " GROUP BY action ORDER BY n DESC, action ASC LIMIT 20",
+                tuple(params),
+            ).fetchall()
+            actors = pg.execute(
+                "SELECT actor_id, count(*) AS n FROM public.audit_events WHERE " + where +
+                " GROUP BY actor_id ORDER BY n DESC, actor_id ASC LIMIT 20",
+                tuple(params),
+            ).fetchall()
+        finally:
+            pg.close()
+        return {
+            "total": int(total),
+            "by_action": [dict(row) for row in actions],
+            "by_actor": [dict(row) for row in actors],
+        }
+
     def audit_export(
         self,
         workspace_id: str,

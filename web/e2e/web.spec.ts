@@ -25,11 +25,16 @@ test.beforeEach(async ({ page }) => {
     body: pdf,
     headers: { 'X-SciPal-License': 'CC BY' },
   }));
-  await page.route('**/api/audit*', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ count: 1, events: [{ event_id: 'e1', aggregate_id: 'p1', action: 'delete', actor_id: 'alice', result: 'success', created_at: '2026-12-11T00:00:00Z', before_json: { filename: 'p.pdf' }, after_json: {} }] }),
-  }));
+  await page.route('**/api/audit*', (route) => {
+    const stats = route.request().url().includes('format=stats');
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(stats
+        ? { total: 1, by_action: [{ action: 'delete', n: 1 }], by_actor: [{ actor_id: 'alice', n: 1 }] }
+        : { count: 1, events: [{ event_id: 'e1', aggregate_id: 'p1', action: 'delete', actor_id: 'alice', result: 'success', created_at: '2026-12-11T00:00:00Z', before_json: { filename: 'p.pdf' }, after_json: {} }] }),
+    });
+  });
   await page.route('**/api/auth/workspace', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -99,11 +104,12 @@ test('redirects to login and returns after success', async ({ page }) => {
 test('audit page filters and lists events', async ({ page }) => {
   await page.goto('/audit');
   await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('.stats')).toContainText('总数 1');
   await expect(page.locator('.audit-table')).toContainText('delete');
   await expect(page.locator('.audit-table')).toContainText('alice');
-  await page.locator('.filters input').nth(1).fill('delete');
-  await page.locator('.filters button').click();
-  await expect(page.locator('.audit-table')).toContainText('p1');
   await page.locator('.detail-row summary').click();
   await expect(page.locator('.detail-row pre')).toContainText('p.pdf');
+  await page.locator('.filters input').nth(1).fill('delete');
+  await page.locator('.filters button').click();
+  await expect(page.locator('.stats')).toContainText('delete: 1');
 });
