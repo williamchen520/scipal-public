@@ -205,6 +205,12 @@ paths:
         - name: limit
           in: query
           schema: { type: integer, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: format
+          in: query
+          schema: { type: string, enum: [json, csv] }
       responses:
         "200":
           description: Audit events
@@ -215,6 +221,7 @@ paths:
                 required: [count, events]
                 properties:
                   count: { type: integer }
+                  offset: { type: integer }
                   events:
                     type: array
                     items: { $ref: "#/components/schemas/AuditEvent" }

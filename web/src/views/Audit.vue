@@ -8,8 +8,14 @@ const action = ref('');
 const since = ref('');
 const until = ref('');
 const limit = ref(50);
+const offset = ref(0);
 const loading = ref(false);
 const error = ref('');
+
+async function search() {
+  offset.value = 0;
+  await load();
+}
 
 async function load() {
   loading.value = true;
@@ -21,6 +27,7 @@ async function load() {
       since: since.value,
       until: until.value,
       limit: Number(limit.value) || 50,
+      offset: offset.value,
     })).events;
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
@@ -35,13 +42,14 @@ onMounted(load);
 <template>
   <section>
     <h1>审计日志</h1>
-    <form class="filters" @submit.prevent="load">
+    <form class="filters" @submit.prevent="search">
       <label>操作者<input v-model="actor" placeholder="user id" /></label>
       <label>动作<input v-model="action" placeholder="delete" /></label>
       <label>开始<input v-model="since" type="date" /></label>
       <label>结束<input v-model="until" type="date" /></label>
       <label>数量<input v-model.number="limit" type="number" min="1" max="200" /></label>
       <button class="btn" :disabled="loading">{{ loading ? '查询中…' : '查询' }}</button>
+      <a class="btn" :href="auditApi.exportUrl({ actor, action, since, until })">导出 CSV</a>
     </form>
     <p v-if="error" class="error">{{ error }}</p>
     <p v-else-if="loading" class="muted">加载中…</p>
@@ -70,6 +78,10 @@ onMounted(load);
         </template>
       </tbody>
     </table>
+    <div class="pager">
+      <button class="btn" :disabled="offset === 0 || loading" @click="offset = Math.max(0, offset - limit); load()">上一页</button>
+      <button class="btn" :disabled="events.length < limit || loading" @click="offset += limit; load()">下一页</button>
+    </div>
   </section>
 </template>
 
@@ -81,5 +93,6 @@ onMounted(load);
 .audit-table th, .audit-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; font-size: 13px; }
 .audit-table th { background: #f3f4f6; }
 .detail-row td { background: #fafafa; }
+.pager { display: flex; gap: 8px; margin-top: 12px; }
 pre { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; }
 </style>

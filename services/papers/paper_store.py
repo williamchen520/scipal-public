@@ -145,6 +145,7 @@ class PaperStore:
         since: str = "",
         until: str = "",
         limit: int = 50,
+        offset: int = 0,
     ) -> list[dict]:
         clauses = ["workspace_id = %s", "aggregate_type = 'paper'"]
         params: list[object] = [workspace_id]
@@ -161,12 +162,13 @@ class PaperStore:
             clauses.append("created_at < %s")
             params.append(until)
         params.append(max(1, min(limit, 200)))
+        params.append(max(0, offset))
         pg = main_read_connection()
         try:
             rows = pg.execute(
                 "SELECT event_id, aggregate_id, action, result, actor_id, before_json, after_json, created_at "
                 "FROM public.audit_events WHERE " + " AND ".join(clauses) +
-                " ORDER BY created_at DESC LIMIT %s",
+                " ORDER BY created_at DESC LIMIT %s OFFSET %s",
                 tuple(params),
             ).fetchall()
             return [dict(row) for row in rows]
