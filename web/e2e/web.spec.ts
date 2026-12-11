@@ -105,7 +105,7 @@ test('audit page filters and lists events', async ({ page }) => {
   await page.goto('/audit');
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('.stats')).toContainText('总数 1');
-  await expect(page.locator('.stats')).toContainText('2026-12-11: 1');
+  await expect(page.locator('.trend')).toHaveAttribute('aria-label', /1 条/);
   await expect(page.locator('.audit-table')).toContainText('delete');
   await expect(page.locator('.audit-table')).toContainText('alice');
   await page.locator('.detail-row summary').click();
