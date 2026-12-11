@@ -148,3 +148,16 @@ test('clears paper filters and the URL', async ({ page }) => {
   await expect(page.locator('.count')).toHaveText('1 / 1');
   await expect.poll(() => page.url()).not.toContain('q=');
 });
+
+
+test('filters by license and retraction', async ({ page }) => {
+  await page.goto('/papers?retracted=only');
+  await expect(page.locator('.count')).toHaveText('1 / 1');
+  await page.goto('/papers?retracted=exclude');
+  await expect(page.locator('.count')).toHaveText('0 / 1');
+  await page.goto('/papers?license=CC%20BY');
+  await expect(page.locator('.count')).toHaveText('1 / 1');
+  await page.locator('.clear').click();
+  await expect(page.locator('.count')).toHaveText('1 / 1');
+  await expect.poll(() => page.url()).not.toContain('license=');
+});
