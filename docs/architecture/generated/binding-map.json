@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "7cdf56e45081bc23d4679a86651708f184722e929735607f4ebe14cb423e86d8"
+    "source_sha256": "f2c7a95fceb5d47f5a1d3f0bc3614f0ab917e08fb09e5dcdb0452fc9942f4994"
   },
   "bindings": [
     {
@@ -3540,7 +3540,7 @@
       "confidence": "exact",
       "file": "services\\imports\\paper_lane.py",
       "kind": "env",
-      "line": 149,
+      "line": 150,
       "name": "SCIPAL_PG_CORPUS_DSN",
       "source_module": "services.imports.paper_lane",
       "target_module": "",
@@ -3560,7 +3560,7 @@
       "confidence": "exact",
       "file": "services\\imports\\paper_lane.py",
       "kind": "env",
-      "line": 148,
+      "line": 149,
       "name": "SCIPAL_PG_OWNER_DSN",
       "source_module": "services.imports.paper_lane",
       "target_module": "",

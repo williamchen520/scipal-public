@@ -124,6 +124,7 @@ class PaperLaneAdapter:
                         "paper_id": paper_id,
                         "source_kind": "pdf",
                         "source_uri": item.get("source_uri") or "",
+                        "created_by": item.get("created_by") or "",
                     },
                 )
                 sentences = (
@@ -167,6 +168,10 @@ class PaperLaneAdapter:
         return "built"
 
     def process(self, item: dict[str, Any]) -> str:
+        item = dict(item)
+        item["created_by"] = item.get("created_by") or session.created_by_for(
+            str(item.get("import_id") or "")
+        )
         path = Path(item.get("staged_path") or item.get("source_uri") or "")
         if not path.is_file():
             raise AdapterUnavailable("staged paper file not found")
