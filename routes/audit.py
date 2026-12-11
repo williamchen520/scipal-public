@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
+import base64
 import csv
 import io
+import json
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +33,22 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
             moment = moment + timedelta(days=1)
         return moment.isoformat()
 
+    def _encode_cursor(event: dict) -> str:
+        raw = json.dumps(
+            {"created_at": str(event.get("created_at", "")), "event_id": str(event.get("event_id", ""))},
+            separators=(",", ":"),
+        ).encode("utf-8")
+        return base64.urlsafe_b64encode(raw).decode("ascii")
+
+    def _decode_cursor(value: str) -> tuple[str, str]:
+        if not value:
+            return "", ""
+        try:
+            data = json.loads(base64.urlsafe_b64decode(value.encode("ascii")).decode("utf-8"))
+            return str(data["created_at"]), str(data["event_id"])
+        except Exception as exc:  # noqa: BLE001 - invalid client cursor
+            raise ValueError("invalid cursor") from exc
+
     @bp.get("/audit")
     def list_audit():
         workspace_id = resolve_workspace(db_path=db_path)
@@ -42,7 +60,10 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
         except ValueError:
             return jsonify({"error": "invalid since/until; use ISO date"}), 400
         limit = max(1, min(int(request.args.get("limit") or 50), 200))
-        offset = max(0, int(request.args.get("offset") or 0))
+        try:
+            cursor_created, cursor_id = _decode_cursor(str(request.args.get("cursor") or ""))
+        except ValueError:
+            return jsonify({"error": "invalid cursor"}), 400
         filters = {
             "actor": str(request.args.get("actor") or ""),
             "action": str(request.args.get("action") or ""),
@@ -50,11 +71,19 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
             "until": until,
         }
         is_csv = str(request.args.get("format") or "") == "csv"
-        events = (
-            paper_store.audit_export(workspace_id, **filters)
-            if is_csv
-            else paper_store.audit_query(workspace_id, **filters, limit=limit, offset=offset)
-        )
+        next_cursor = ""
+        if is_csv:
+            events = paper_store.audit_export(workspace_id, **filters)
+        else:
+            events, has_more = paper_store.audit_page(
+                workspace_id,
+                **filters,
+                cursor_created=cursor_created,
+                cursor_id=cursor_id,
+                limit=limit,
+            )
+            if has_more and events:
+                next_cursor = _encode_cursor(events[-1])
         if is_csv:
             buffer = io.StringIO()
             writer = csv.writer(buffer)
@@ -74,6 +103,6 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
             if len(events) >= 10000:
                 headers["X-SciPal-Audit-Truncated"] = "10000"
             return Response(buffer.getvalue(), mimetype="text/csv", headers=headers)
-        return jsonify({"count": len(events), "offset": offset, "events": events})
+        return jsonify({"count": len(events), "next_cursor": next_cursor, "events": events})
 
     return bp

@@ -75,6 +75,36 @@ class DeleteAuditTest(unittest.TestCase):
             ("ws1", "alice", "delete", "2026-01-01T00:00:00", "2026-02-01T00:00:00", 5, 0),
         )
 
+    def test_audit_page_uses_keyset(self):
+        class PagePg:
+            def __init__(self):
+                self.params = None
+
+            def execute(self, sql, params=None):
+                self.params = params
+                return self
+
+            def fetchall(self):
+                return []
+
+            def close(self):
+                pass
+
+        pg = PagePg()
+        with mock.patch("services.papers.paper_store.main_read_connection", return_value=pg):
+            rows, has_more = PaperStore().audit_page(
+                "ws1",
+                cursor_created="2026-12-11T00:00:00+00:00",
+                cursor_id="00000000-0000-0000-0000-000000000001",
+                limit=50,
+            )
+        self.assertEqual(rows, [])
+        self.assertFalse(has_more)
+        self.assertEqual(
+            pg.params,
+            ("ws1", "2026-12-11T00:00:00+00:00", "00000000-0000-0000-0000-000000000001", 51),
+        )
+
     def test_audit_export_has_no_page_offset(self):
         class ExportPg:
             def __init__(self):

@@ -5,19 +5,19 @@ export type AuditEvent = components['schemas']['AuditEvent'];
 
 export interface AuditList {
   count: number;
-  offset?: number;
+  next_cursor?: string;
   events: AuditEvent[];
 }
 
 export const auditApi = {
-  list: (params: { actor?: string; action?: string; since?: string; until?: string; limit?: number; offset?: number } = {}) => {
+  list: (params: { actor?: string; action?: string; since?: string; until?: string; limit?: number; cursor?: string } = {}) => {
     const query = new URLSearchParams();
     if (params.actor) query.set('actor', params.actor);
     if (params.action) query.set('action', params.action);
     if (params.since) query.set('since', params.since);
     if (params.until) query.set('until', params.until);
     query.set('limit', String(params.limit ?? 50));
-    query.set('offset', String(params.offset ?? 0));
+    if (params.cursor) query.set('cursor', params.cursor);
     return api.get<AuditList>(`/audit?${query.toString()}`);
   },
   exportUrl: (params: { actor?: string; action?: string; since?: string; until?: string } = {}) => {

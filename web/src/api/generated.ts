@@ -282,7 +282,7 @@ export interface paths {
                     since?: string;
                     until?: string;
                     limit?: number;
-                    offset?: number;
+                    cursor?: string;
                     format?: "json" | "csv";
                 };
                 header?: never;
@@ -299,7 +299,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             count: number;
-                            offset?: number;
+                            next_cursor?: string;
                             events: components["schemas"]["AuditEvent"][];
                         };
                     };
