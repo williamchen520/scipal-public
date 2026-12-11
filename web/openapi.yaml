@@ -196,6 +196,12 @@ paths:
         - name: action
           in: query
           schema: { type: string }
+        - name: since
+          in: query
+          schema: { type: string, format: date }
+        - name: until
+          in: query
+          schema: { type: string, format: date }
         - name: limit
           in: query
           schema: { type: integer, default: 50 }

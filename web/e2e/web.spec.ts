@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/audit*', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({ count: 1, events: [{ event_id: 'e1', aggregate_id: 'p1', action: 'delete', actor_id: 'alice', result: 'success', created_at: '2026-12-11T00:00:00Z' }] }),
+    body: JSON.stringify({ count: 1, events: [{ event_id: 'e1', aggregate_id: 'p1', action: 'delete', actor_id: 'alice', result: 'success', created_at: '2026-12-11T00:00:00Z', before_json: { filename: 'p.pdf' }, after_json: {} }] }),
   }));
   await page.route('**/api/auth/workspace', (route) => route.fulfill({
     status: 200,
@@ -38,7 +38,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/papers/p1', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({ paper_id: 'p1', title: 'E2E paper', journal: 'J', year: 2026, authors: 'A', license: 'CC BY', retracted: true, uploaded_by: 'u1', workspace_id: 'ws1', audit: [{ event_id: 'e1', action: 'delete', actor_id: 'alice', result: 'success', created_at: '2026-12-11T00:00:00Z' }] }),
+    body: JSON.stringify({ paper_id: 'p1', title: 'E2E paper', journal: 'J', year: 2026, authors: 'A', license: 'CC BY', retracted: true, uploaded_by: 'u1', workspace_id: 'ws1', audit: [{ event_id: 'e1', action: 'delete', actor_id: 'alice', result: 'success', created_at: '2026-12-11T00:00:00Z', before_json: { filename: 'p.pdf' }, after_json: {} }] }),
   }));
 });
 
@@ -104,4 +104,6 @@ test('audit page filters and lists events', async ({ page }) => {
   await page.locator('.filters input').nth(1).fill('delete');
   await page.locator('.filters button').click();
   await expect(page.locator('.audit-table')).toContainText('p1');
+  await page.locator('.detail-row summary').click();
+  await expect(page.locator('.detail-row pre')).toContainText('p.pdf');
 });
