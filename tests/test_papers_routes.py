@@ -40,8 +40,8 @@ class FakeRouter:
         {"paper_id": "p2", "title": "Title Two", "year": 2021},
     ]
 
-    def list_papers(self, workspace_id, *, canary_key=""):
-        return SimpleNamespace(rows=self.ROWS, backend="postgres", error=None)
+    def list_papers(self, workspace_id, *, canary_key="", **kwargs):
+        return SimpleNamespace(rows=self.ROWS, backend="postgres", error=None, total=len(self.ROWS))
 
     def paper_detail(self, paper_id, workspace_id, *, canary_key=""):
         if paper_id != "p1":

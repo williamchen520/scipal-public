@@ -73,6 +73,9 @@ components:
       required: [count, papers]
       properties:
         count: { type: integer }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
         papers:
           type: array
           items: { $ref: "#/components/schemas/Paper" }
@@ -159,6 +162,22 @@ paths:
     get:
       summary: List papers in workspace
       security: [{ cookieAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: license
+          in: query
+          schema: { type: string }
+        - name: retracted
+          in: query
+          schema: { type: string, enum: [only, exclude] }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
       responses:
         "200":
           description: Paper list

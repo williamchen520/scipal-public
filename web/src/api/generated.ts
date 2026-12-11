@@ -193,7 +193,13 @@ export interface paths {
         /** List papers in workspace */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    license?: string;
+                    retracted?: "only" | "exclude";
+                    limit?: number;
+                    offset?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -411,6 +417,9 @@ export interface components {
         };
         PaperList: {
             count: number;
+            total?: number;
+            limit?: number;
+            offset?: number;
             papers: components["schemas"]["Paper"][];
         };
     };

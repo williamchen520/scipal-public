@@ -1,11 +1,11 @@
 {
-  "schema_version": "2026-12-11",
+  "schema_version": "2026-12-12",
   "note": "Ratchet: metrics may only stay equal or improve. Run scripts/check_baselines.py --write after a verified improvement.",
   "metrics": {
     "modules": 592,
     "cycles": 5,
     "parse_errors": 11,
     "internal_imports": 995,
-    "production_lines": 111028
+    "production_lines": 111122
   }
 }

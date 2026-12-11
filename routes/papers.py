@@ -61,11 +61,29 @@ def build_papers_blueprint(
             or request.args.get("canary_key")
             or secrets.token_hex(8)
         )
-        result = router.list_papers(workspace_id, canary_key=canary_key)
+        limit = max(0, min(_int_arg("limit", 0), 100))
+        offset = max(0, _int_arg("offset", 0))
+        result = router.list_papers(
+            workspace_id,
+            canary_key=canary_key,
+            q=str(request.args.get("q") or ""),
+            license_value=str(request.args.get("license") or ""),
+            retracted=str(request.args.get("retracted") or ""),
+            limit=limit,
+            offset=offset,
+        )
         if result.backend != "postgres" or result.error:
             _log(f"papers list PG read failed: {result.error}")
             return jsonify({"error": "paper read backend unavailable"}), 503
-        response = jsonify({"count": len(result.rows), "papers": result.rows})
+        response = jsonify(
+            {
+                "count": len(result.rows),
+                "total": result.total,
+                "limit": limit,
+                "offset": offset,
+                "papers": result.rows,
+            }
+        )
         response.headers["X-SciPal-Read-Backend"] = "postgres"
         return response
 
