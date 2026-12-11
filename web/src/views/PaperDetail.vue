@@ -1,0 +1,65 @@
+﻿<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { papersApi } from '../api/papers';
+import type { Paper } from '../api/types';
+import PdfViewer from '../components/PdfViewer.vue';
+
+const route = useRoute();
+const router = useRouter();
+const paper = ref<Paper | null>(null);
+const loading = ref(true);
+const error = ref('');
+const deleting = ref(false);
+const paperId = String(route.params.id || '');
+
+onMounted(async () => {
+  try {
+    paper.value = await papersApi.get(paperId);
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e);
+  } finally {
+    loading.value = false;
+  }
+});
+
+async function remove() {
+  if (!window.confirm('删除这篇文献及其缓存？此操作不可撤销。')) return;
+  deleting.value = true;
+  try {
+    await papersApi.remove(paperId);
+    await router.push('/papers');
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e);
+  } finally {
+    deleting.value = false;
+  }
+}
+</script>
+
+<template>
+  <section>
+    <p v-if="loading" class="muted">加载中…</p>
+    <p v-else-if="error" class="error">{{ error }}</p>
+    <template v-else-if="paper">
+      <div class="title-row">
+        <h1>{{ paper.title || paper.paper_id }}</h1>
+        <span v-if="paper.license" class="badge">{{ paper.license }}</span>
+        <span v-if="paper.retracted" class="badge badge-danger">已撤稿</span>
+        <button class="btn btn-danger" :disabled="deleting" @click="remove">
+          {{ deleting ? '删除中…' : '删除' }}
+        </button>
+      </div>
+      <p class="muted">
+        {{ paper.journal || '—' }} · {{ paper.year || 'n.d.' }} · {{ paper.authors || '—' }}
+      </p>
+      <p v-if="paper.retracted" class="error">该文献已被标记为撤稿，不应作为正式证据使用。</p>
+      <PdfViewer :src="papersApi.pdfUrl(paper.paper_id)" :license="paper.license" />
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.title-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.title-row h1 { margin: 0; font-size: 22px; }
+</style>

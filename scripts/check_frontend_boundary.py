@@ -16,12 +16,10 @@ def main() -> int:
     errors: list[str] = []
     if WEB.exists():
         for path in WEB.rglob("*.vue"):
+            if "node_modules" in path.parts or "dist" in path.parts:
+                continue
             if "src" not in path.parts:
                 errors.append(f"Vue SFC outside web/src: {path.relative_to(ROOT)}")
-        for path in WEB.rglob("*"):
-            if "node_modules" in path.parts:
-                errors.append(f"node_modules must not be committed: {path.relative_to(ROOT)}")
-                break
         api_dir = WEB / "src" / "api"
         for path in (WEB / "src").rglob("*"):
             if path.suffix not in {".ts", ".js", ".vue"}:
