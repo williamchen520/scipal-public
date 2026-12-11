@@ -152,8 +152,12 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    environment:
+      SCIPAL_APP_HOST: "${SCIPAL_APP_HOST:-app.localhost}"
+      SCIPAL_API_HOST: "${SCIPAL_API_HOST:-api.localhost}"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../web/dist:/srv/web:ro
       - caddy_data:/data
       - caddy_config:/config
     logging: *default-logging

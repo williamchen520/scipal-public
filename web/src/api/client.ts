@@ -18,6 +18,12 @@ export function setCsrfToken(token: string): void {
   csrfToken = token;
 }
 
+function csrfFromCookie(): string {
+  const prefix = 'scipal_csrf=';
+  const item = document.cookie.split('; ').find((part) => part.startsWith(prefix));
+  return item ? decodeURIComponent(item.slice(prefix.length)) : '';
+}
+
 export function getApiBase(): string {
   return API_BASE;
 }
@@ -27,8 +33,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  if (csrfToken && init.method && init.method !== 'GET') {
-    headers.set('X-CSRF-Token', csrfToken);
+  if (init.method && init.method !== 'GET') {
+    const token = csrfToken || csrfFromCookie();
+    if (token) headers.set('X-CSRF-Token', token);
   }
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,

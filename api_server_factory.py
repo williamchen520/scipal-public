@@ -20,6 +20,7 @@ from services.observability.logging_setup import configure_logging, init_request
 from services.observability.tracing import register_tracing
 from services.review.task_manager import task_manager
 from services.security.principal import Principal, from_api_token, set_current
+from services.security import csrf
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DB_PATH = PROJECT_ROOT / "data" / "research.db"
@@ -406,6 +407,7 @@ def create_app(config: AppConfig | None = None) -> Flask:
             app.logger.exception("tenancy bootstrap failed")
 
     _install_auth_hook(app)
+    csrf.install(app)
     register_alerting(app)
     register_tracing(app)
     _register_blueprints(app)
