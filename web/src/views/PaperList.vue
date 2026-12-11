@@ -1,14 +1,18 @@
 ﻿<script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { papersApi } from '../api/papers';
+import { useSessionStore } from '../stores/session';
 import type { Paper } from '../api/types';
 
+const session = useSessionStore();
 const papers = ref<Paper[]>([]);
 const loading = ref(true);
 const error = ref('');
 
-onMounted(async () => {
+async function load() {
+  loading.value = true;
+  error.value = '';
   try {
     papers.value = (await papersApi.list()).papers;
   } catch (e) {
@@ -16,7 +20,10 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+}
+
+onMounted(load);
+watch(() => session.user?.workspace_id, load);
 </script>
 
 <template>

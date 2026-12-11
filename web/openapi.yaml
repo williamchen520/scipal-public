@@ -18,6 +18,12 @@ components:
         error: { type: string }
         code: { type: string }
         request_id: { type: string }
+    Workspace:
+      type: object
+      required: [workspace_id]
+      properties:
+        workspace_id: { type: string }
+        name: { type: string }
     CurrentUser:
       type: object
       required: [user_id]
@@ -28,11 +34,7 @@ components:
         workspace_id: { type: string }
         workspaces:
           type: array
-          items:
-            type: object
-            properties:
-              workspace_id: { type: string }
-              name: { type: string }
+          items: { $ref: "#/components/schemas/Workspace" }
     Paper:
       type: object
       required: [paper_id]
@@ -98,6 +100,45 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+  /workspaces:
+    get:
+      summary: List workspaces for current user
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Workspaces
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [workspaces]
+                properties:
+                  workspaces:
+                    type: array
+                    items: { $ref: "#/components/schemas/Workspace" }
+  /auth/workspace:
+    post:
+      summary: Switch active workspace
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [workspace_id]
+              properties:
+                workspace_id: { type: string }
+      responses:
+        "200":
+          description: Switched
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [workspace_id]
+                properties:
+                  workspace_id: { type: string }
   /papers:
     get:
       summary: List papers in workspace

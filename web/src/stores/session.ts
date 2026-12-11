@@ -1,6 +1,6 @@
 ﻿import { defineStore } from 'pinia';
 import { api } from '../api/client';
-import type { CurrentUser } from '../api/types';
+import type { CurrentUser, Workspace } from '../api/types';
 
 export const useSessionStore = defineStore('session', {
   state: () => ({
@@ -10,6 +10,7 @@ export const useSessionStore = defineStore('session', {
   }),
   getters: {
     authenticated: (state) => Boolean(state.user?.user_id),
+    workspaces: (state): Workspace[] => state.user?.workspaces || [],
   },
   actions: {
     async ensure(): Promise<void> {
@@ -28,6 +29,14 @@ export const useSessionStore = defineStore('session', {
       await api.post<{ user: CurrentUser }>('/auth/login', { username, password });
       this.checked = false;
       await this.ensure();
+    },
+    async switchWorkspace(workspaceId: string): Promise<void> {
+      const result = await api.post<{ workspace_id: string }>('/auth/workspace', {
+        workspace_id: workspaceId,
+      });
+      if (this.user) {
+        this.user = { ...this.user, workspace_id: result.workspace_id };
+      }
     },
     async logout(): Promise<void> {
       await api.post('/auth/logout', {});
