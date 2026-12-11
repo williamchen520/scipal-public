@@ -3,7 +3,15 @@
 from __future__ import annotations
 
 from services.db.pg_pool import main_read_connection, owner_connection
+from services.governance.audit import append_audit, new_event
 from services.papers.retention import cutoff_iso
+
+
+def _row_value(row, key: str, default: str = "") -> str:
+    try:
+        return str(row[key] or default)
+    except (KeyError, IndexError, TypeError):
+        return str(getattr(row, key, default) or default)
 
 
 class PaperStore:
@@ -33,12 +41,13 @@ class PaperStore:
         finally:
             pg.close()
 
-    def delete(self, paper_id: str):
-        """Delete a paper and its dependent rows/files; returns filename or None."""
+    def delete(self, paper_id: str, *, actor_id: str = "", workspace_id: str = ""):
+        """Delete a paper, dependents and files; audit in the same transaction."""
         pg = owner_connection()
         try:
             row = pg.execute(
-                "SELECT filename FROM papers WHERE paper_id = %s", (paper_id,)
+                "SELECT filename, workspace_id, uploaded_by FROM papers WHERE paper_id = %s",
+                (paper_id,),
             ).fetchone()
             if not row:
                 return None
@@ -55,8 +64,21 @@ class PaperStore:
                 "DELETE FROM paper_links WHERE source_paper_id = %s OR target_paper_id = %s",
                 (paper_id, paper_id),
             )
+            append_audit(
+                pg,
+                new_event(
+                    aggregate_type="paper",
+                    aggregate_id=paper_id,
+                    action="delete",
+                    result="success",
+                    actor_id=actor_id or "unknown",
+                    workspace_id=workspace_id or _row_value(row, "workspace_id", "ws_default"),
+                    before={"filename": _row_value(row, "filename"), "uploaded_by": _row_value(row, "uploaded_by")},
+                    metadata={"files_removed": True},
+                ),
+            )
             pg.commit()
-            return row[0] if not hasattr(row, "keys") else row["filename"]
+            return row[0] if not hasattr(row, "keys") else _row_value(row, "filename")
         except Exception:
             pg.rollback()
             raise
