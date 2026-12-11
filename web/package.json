@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:api": "openapi-typescript openapi.yaml -o src/api/generated.ts",
+    "check:api": "node scripts/check-openapi.mjs",
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "pdfjs-dist": "4.2.67",
@@ -16,9 +19,11 @@
     "vue-router": "4.5.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.55.0",
     "@vitejs/plugin-vue": "6.0.1",
     "@vue/test-utils": "2.4.6",
     "jsdom": "26.1.0",
+    "openapi-typescript": "7.8.0",
     "typescript": "5.9.2",
     "vite": "7.1.7",
     "vitest": "3.2.4",

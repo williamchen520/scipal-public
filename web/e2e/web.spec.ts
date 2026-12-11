@@ -1,0 +1,44 @@
+﻿import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+const pdf = readFileSync(new URL('./sample.pdf', import.meta.url));
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/auth/me', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ user_id: 'u1', username: 'alice', workspace_id: 'ws1' }),
+  }));
+  await page.route('**/api/papers', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      count: 1,
+      papers: [{ paper_id: 'p1', title: 'E2E paper', journal: 'J', year: 2026, authors: 'A', license: 'CC BY', retracted: true }],
+    }),
+  }));
+  await page.route('**/api/papers/p1/pdf*', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/pdf',
+    body: pdf,
+    headers: { 'X-SciPal-License': 'CC BY' },
+  }));
+  await page.route('**/api/papers/p1', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ paper_id: 'p1', title: 'E2E paper', journal: 'J', year: 2026, authors: 'A', license: 'CC BY', retracted: true }),
+  }));
+});
+
+test('list -> detail -> PDF viewer', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/papers');
+  await expect(page.getByRole('link', { name: 'E2E paper' })).toBeVisible();
+  await expect(page.getByText('已撤稿')).toBeVisible();
+  await page.getByRole('link', { name: 'E2E paper' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E paper' })).toBeVisible();
+  await expect(page.locator('.license')).toContainText('CC BY');
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('.meta').first()).toContainText('1 / 1');
+  expect(errors).toEqual([]);
+});

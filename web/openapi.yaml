@@ -1,0 +1,152 @@
+﻿openapi: 3.1.0
+info:
+  title: SciPal Web API (Phase 1)
+  version: 0.1.0
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: scipal_session
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        code: { type: string }
+        request_id: { type: string }
+    CurrentUser:
+      type: object
+      required: [user_id]
+      properties:
+        user_id: { type: string }
+        username: { type: string }
+        display_name: { type: string }
+        workspace_id: { type: string }
+        workspaces:
+          type: array
+          items:
+            type: object
+            properties:
+              workspace_id: { type: string }
+              name: { type: string }
+    Paper:
+      type: object
+      required: [paper_id]
+      properties:
+        paper_id: { type: string }
+        title: { type: string }
+        authors: { type: string }
+        journal: { type: string }
+        year: { type: ["integer", "string"] }
+        doi: { type: string }
+        license: { type: string }
+        license_url: { type: string }
+        uploaded_by: { type: string }
+        retracted: { type: boolean }
+        retraction_source: { type: string }
+        parse_status: { type: string }
+        total_paragraphs: { type: integer }
+    PaperList:
+      type: object
+      required: [count, papers]
+      properties:
+        count: { type: integer }
+        papers:
+          type: array
+          items: { $ref: "#/components/schemas/Paper" }
+paths:
+  /auth/me:
+    get:
+      summary: Current session user
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CurrentUser" }
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /auth/login:
+    post:
+      summary: Log in with username/password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CurrentUser" }
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /papers:
+    get:
+      summary: List papers in workspace
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Paper list
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaperList" }
+  /papers/{paperId}:
+    get:
+      summary: Paper detail
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: paperId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Paper detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Paper" }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /papers/{paperId}/pdf:
+    get:
+      summary: Signed PDF stream
+      parameters:
+        - name: paperId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: token
+          in: query
+          schema: { type: string }
+        - name: expires
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: PDF bytes
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "403":
+          description: Signed URL required or license blocked
