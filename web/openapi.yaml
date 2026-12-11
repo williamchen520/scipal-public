@@ -40,6 +40,7 @@ components:
       required: [event_id, action, actor_id]
       properties:
         event_id: { type: string }
+        aggregate_id: { type: string }
         action: { type: string }
         result: { type: string }
         actor_id: { type: string }
@@ -184,6 +185,33 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+  /audit:
+    get:
+      summary: Query audit events
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: actor
+          in: query
+          schema: { type: string }
+        - name: action
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Audit events
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, events]
+                properties:
+                  count: { type: integer }
+                  events:
+                    type: array
+                    items: { $ref: "#/components/schemas/AuditEvent" }
   /papers/{paperId}/pdf:
     get:
       summary: Signed PDF stream
