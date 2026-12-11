@@ -6,7 +6,10 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/auth/me', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({ user_id: 'u1', username: 'alice', workspace_id: 'ws1' }),
+    body: JSON.stringify({
+      user_id: 'u1', username: 'alice', workspace_id: 'ws1',
+      workspaces: [{ workspace_id: 'ws1', name: 'Alpha' }, { workspace_id: 'ws2', name: 'Beta' }],
+    }),
   }));
   await page.route('**/api/papers', (route) => route.fulfill({
     status: 200,
@@ -22,11 +25,24 @@ test.beforeEach(async ({ page }) => {
     body: pdf,
     headers: { 'X-SciPal-License': 'CC BY' },
   }));
+  await page.route('**/api/auth/workspace', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ workspace_id: 'ws2' }),
+  }));
   await page.route('**/api/papers/p1', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
     body: JSON.stringify({ paper_id: 'p1', title: 'E2E paper', journal: 'J', year: 2026, authors: 'A', license: 'CC BY', retracted: true }),
   }));
+});
+
+test('switch workspace updates active workspace', async ({ page }) => {
+  await page.goto('/papers');
+  const select = page.locator('select.workspace-select');
+  await expect(select).toHaveValue('ws1');
+  await select.selectOption('ws2');
+  await expect(select).toHaveValue('ws2');
 });
 
 test('list -> detail -> PDF viewer', async ({ page }) => {
