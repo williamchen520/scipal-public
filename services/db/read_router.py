@@ -24,6 +24,9 @@ PAPER_COLUMNS = (
     "total_figures",
     "total_tables",
     "workspace_id",
+    "license",
+    "uploaded_by",
+    "retracted",
 )
 
 

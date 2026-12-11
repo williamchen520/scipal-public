@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "d98e60ce637289f40787f05bf9a90be435a23fc35d71ee0fb2e18000b88f1fda"
+    "source_sha256": "58d6de5111e7adbaf09260d58788470068f8646914d5c166fb39b6a5a7e4a8f9"
   },
   "bindings": [
     {
@@ -3320,7 +3320,7 @@
       "confidence": "exact",
       "file": "services\\db\\read_router.py",
       "kind": "env",
-      "line": 59,
+      "line": 62,
       "name": "SCIPAL_READ_CANARY_SEED",
       "source_module": "services.db.read_router",
       "target_module": "",
