@@ -17,6 +17,7 @@ from flask import Blueprint, jsonify, request
 
 from services.db.fallback_stats import record as record_fallback
 from services.db.read_router import ReadRouter
+from services.papers.paper_store import PaperStore
 from services.tenancy.web import resolve_workspace
 
 
@@ -29,6 +30,7 @@ def build_papers_blueprint(
     detail_router_factory: Callable[..., Any] = ReadRouter,
 ) -> Blueprint:
     bp = Blueprint("papers", __name__, url_prefix="/api")
+    store = PaperStore(db_path)
 
     def _log(message: str) -> None:
         if callable(log):
@@ -83,7 +85,12 @@ def build_papers_blueprint(
             return jsonify({"error": "paper read backend unavailable"}), 503
         if not result.payload:
             return jsonify({"error": "Paper not found"}), 404
-        response = jsonify(result.payload)
+        payload = dict(result.payload)
+        try:
+            payload["audit"] = store.audit_events(paper_id, workspace_id)
+        except Exception:
+            payload["audit"] = []
+        response = jsonify(payload)
         response.headers["X-SciPal-Read-Backend"] = "postgres"
         return response
 

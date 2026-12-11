@@ -334,6 +334,15 @@ export interface components {
             workspace_id?: string;
             workspaces?: components["schemas"]["Workspace"][];
         };
+        AuditEvent: {
+            event_id: string;
+            action: string;
+            result?: string;
+            actor_id: string;
+            before_json?: Record<string, never>;
+            after_json?: Record<string, never>;
+            created_at?: string;
+        };
         Paper: {
             paper_id: string;
             title?: string;
@@ -349,6 +358,7 @@ export interface components {
             retraction_source?: string;
             parse_status?: string;
             total_paragraphs?: number;
+            audit?: components["schemas"]["AuditEvent"][];
         };
         PaperList: {
             count: number;
