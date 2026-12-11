@@ -122,9 +122,14 @@ data/protocols_io_cache/       # Protocols.io API 缓存
 - 错误处理用 try/except，打印中文日志（print 带 emoji）
 
 ### 前端
-- 原生 JS，不用框架（React/Vue 都不引入）
-- CSS 在 frontend/src/review.css
-- 模块化 JS 文件，通过 `<script>` 标签引入
+- 旧页面 `frontend/*.html` + `frontend/src/*.js` 冻结维护，不再新增功能。
+- 新前端统一放在 `web/`：Vue 3 + TypeScript + Vite；未经 RFC 不引入第二个框架。
+- 页面不得直接 `fetch('/api/...')`；所有请求走 `web/src/api/client.ts`（typed client）。
+- 生产环境 SPA 与 API **子域隔离**：`app.<domain>` / `api.<domain>`；具体见 `docs/architecture/vue3-adapter-rfc.md`。
+- 不在前端保存长期 token；会话用 HttpOnly cookie，写操作带 CSRF 头。
+- 许可、撤稿、删除权限必须在 UI 有可见状态，不能只靠后端拦。
+- 新页面必须带 Playwright E2E；组件逻辑用 Vitest。
+- 前端架构变更必须同步：本文件、`docs/architecture/vue3-adapter-rfc.md`、`docs/architecture/generated/`。
 
 ### 版本号
 - 格式：V33.x（主版本.次版本）
