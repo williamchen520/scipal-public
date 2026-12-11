@@ -70,7 +70,10 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
             "since": since,
             "until": until,
         }
-        is_csv = str(request.args.get("format") or "") == "csv"
+        output_format = str(request.args.get("format") or "")
+        is_csv = output_format == "csv"
+        if output_format == "stats":
+            return jsonify(paper_store.audit_stats(workspace_id, **filters))
         next_cursor = ""
         if is_csv:
             events = paper_store.audit_export(workspace_id, **filters)

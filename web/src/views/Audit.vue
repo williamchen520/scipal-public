@@ -1,6 +1,6 @@
 ﻿<script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { auditApi, type AuditEvent } from '../api/audit';
+import { auditApi, type AuditEvent, type AuditStats } from '../api/audit';
 
 const events = ref<AuditEvent[]>([]);
 const actor = ref('');
@@ -11,6 +11,7 @@ const limit = ref(50);
 const cursor = ref('');
 const history = ref<string[]>([]);
 const nextCursor = ref('');
+const stats = ref<AuditStats | null>(null);
 const loading = ref(false);
 const error = ref('');
 
@@ -37,6 +38,7 @@ async function load() {
   loading.value = true;
   error.value = '';
   try {
+    stats.value = await auditApi.stats({ actor: actor.value, action: action.value, since: since.value, until: until.value });
     const page = await auditApi.list({
       actor: actor.value,
       action: action.value,
@@ -70,7 +72,12 @@ onMounted(load);
       <a class="btn" :href="auditApi.exportUrl({ actor, action, since, until })">导出 CSV</a>
     </form>
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-else-if="loading" class="muted">加载中…</p>
+    <div v-if="stats" class="stats">
+      <span>总数 {{ stats.total }}</span>
+      <span v-for="item in stats.by_action" :key="`a-${item.action}`">{{ item.action }}: {{ item.n }}</span>
+      <span v-for="item in stats.by_actor" :key="`u-${item.actor_id}`">{{ item.actor_id }}: {{ item.n }}</span>
+    </div>
+    <p v-if="loading" class="muted">加载中…</p>
     <p v-else-if="events.length === 0" class="muted">没有匹配的审计事件。</p>
     <table v-else class="audit-table">
       <thead>
@@ -111,6 +118,8 @@ onMounted(load);
 .audit-table th, .audit-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; font-size: 13px; }
 .audit-table th { background: #f3f4f6; }
 .detail-row td { background: #fafafa; }
+.stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; }
 .pager { display: flex; gap: 8px; margin-top: 12px; }
 pre { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; }
 </style>
