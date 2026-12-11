@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "9e7e41f7c747901b15e7a9520c1b01df3a87e7e7d122757bd92b33ae8d5685db"
+    "source_sha256": "b1d4dab57bdd8099eb986b3c5ef1477b79127116e23909485e7cec7fe48acd9e"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -2730,13 +2730,16 @@
       "service_modules": [
         "services.db.fallback_stats",
         "services.db.read_router",
+        "services.papers.paper_store",
         "services.search.graph_traverser_pg",
         "services.tenancy.web"
       ],
       "source_module": "routes.papers",
       "tables": [
         "cross_paper_index",
-        "papers"
+        "paper_links",
+        "papers",
+        "supplementary_files"
       ]
     },
     {
@@ -2748,13 +2751,16 @@
       "service_modules": [
         "services.db.fallback_stats",
         "services.db.read_router",
+        "services.papers.paper_store",
         "services.search.graph_traverser_pg",
         "services.tenancy.web"
       ],
       "source_module": "routes.papers",
       "tables": [
         "cross_paper_index",
-        "papers"
+        "paper_links",
+        "papers",
+        "supplementary_files"
       ]
     },
     {
@@ -3090,13 +3096,16 @@
       "service_modules": [
         "services.db.fallback_stats",
         "services.db.read_router",
+        "services.papers.paper_store",
         "services.search.graph_traverser_pg",
         "services.tenancy.web"
       ],
       "source_module": "routes.papers",
       "tables": [
         "cross_paper_index",
-        "papers"
+        "paper_links",
+        "papers",
+        "supplementary_files"
       ]
     },
     {

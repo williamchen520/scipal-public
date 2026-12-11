@@ -119,3 +119,18 @@ class PaperStore:
             )
         finally:
             pg.close()
+
+
+    def audit_events(self, paper_id: str, workspace_id: str, limit: int = 20) -> list[dict]:
+        pg = main_read_connection()
+        try:
+            rows = pg.execute(
+                "SELECT event_id, action, result, actor_id, before_json, after_json, created_at "
+                "FROM public.audit_events "
+                "WHERE aggregate_type = 'paper' AND aggregate_id = %s AND workspace_id = %s "
+                "ORDER BY created_at DESC LIMIT %s",
+                (paper_id, workspace_id, max(1, min(limit, 100))),
+            ).fetchall()
+            return [dict(row) for row in rows]
+        finally:
+            pg.close()
