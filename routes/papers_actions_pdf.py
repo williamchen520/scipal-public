@@ -69,7 +69,11 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
         principal = current()
         if not can_delete_paper(uploaded_by, principal.user_id if principal else ""):
             return jsonify({"error": "only the uploader may delete this paper"}), 403
-        row = ctx.store.delete(paper_id)
+        row = ctx.store.delete(
+            paper_id,
+            actor_id=principal.user_id if principal else "",
+            workspace_id=principal.workspace_id if principal else "",
+        )
         if not row:
             return jsonify({"error": "Paper not found"}), 404
         filename = row if isinstance(row, str) else row.get("filename", "")

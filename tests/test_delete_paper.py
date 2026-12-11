@@ -22,7 +22,7 @@ class DeletePaperTest(unittest.TestCase):
             docs.mkdir(); xml_dir.mkdir()
             (docs / "p.pdf").write_bytes(b"%PDF")
             (xml_dir / "p.xml").write_text("<article/>", encoding="utf-8")
-            store = SimpleNamespace(delete=lambda paper_id: "p.pdf")
+            store = SimpleNamespace(delete=lambda paper_id, **kwargs: "p.pdf")
             ctx = SimpleNamespace(
                 documents_dir=docs,
                 project_root=root,
@@ -40,8 +40,11 @@ class DeletePaperTest(unittest.TestCase):
 
     def test_store_cascade_covers_children(self) -> None:
         class Cursor:
+            def __init__(self, row=None):
+                self.row = row
+
             def fetchone(self):
-                return {"filename": "p.pdf"}
+                return self.row
 
         class Conn:
             def __init__(self):
@@ -49,7 +52,11 @@ class DeletePaperTest(unittest.TestCase):
 
             def execute(self, sql, params=None):
                 self.sql.append(sql)
-                return Cursor() if "SELECT filename" in sql else None
+                if "SELECT filename" in sql:
+                    return Cursor({"filename": "p.pdf"})
+                if "SELECT event_hash" in sql:
+                    return Cursor(None)
+                return self
 
             def commit(self):
                 pass

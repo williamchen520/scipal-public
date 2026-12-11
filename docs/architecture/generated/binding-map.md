@@ -8,7 +8,7 @@
 ```text
 bindings:          615
 unresolved target: 204
-unresolved dynamic: 10
+unresolved dynamic: 11
 source SHA-256:    ea1101ae9b749d71eefd0597c792543d65943aae65c2a685ff5b24ffebbddf2f
 ```
 
@@ -119,6 +119,7 @@ registry: 24
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:67` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:66` | non-literal module argument |
 | `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
+| `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
 | `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |
 | `getattr` | `services.review.section_prompts` | `services\review\section_prompts.py:101` | non-literal attribute name |

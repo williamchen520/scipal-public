@@ -6171,7 +6171,7 @@
       "env": 411,
       "registry": 24
     },
-    "unresolved_dynamic": 10,
+    "unresolved_dynamic": 11,
     "unresolved_target": 204
   },
   "unresolved_dynamic": [
@@ -6249,6 +6249,17 @@
       "name": "getattr",
       "reason": "non-literal attribute name",
       "source_module": "services.db.pg_pool",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\papers\\paper_store.py",
+      "kind": "unresolved_dynamic",
+      "line": 14,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.papers.paper_store",
       "target_module": "",
       "target_symbol": ""
     },
