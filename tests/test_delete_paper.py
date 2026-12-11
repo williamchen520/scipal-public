@@ -23,7 +23,12 @@ class DeletePaperTest(unittest.TestCase):
             (docs / "p.pdf").write_bytes(b"%PDF")
             (xml_dir / "p.xml").write_text("<article/>", encoding="utf-8")
             store = SimpleNamespace(delete=lambda paper_id: "p.pdf")
-            ctx = SimpleNamespace(documents_dir=docs, project_root=root, store=store)
+            ctx = SimpleNamespace(
+                documents_dir=docs,
+                project_root=root,
+                store=store,
+                paper_filename=lambda paper_id: {"filename": "p.pdf", "uploaded_by": ""},
+            )
             app = Flask(__name__)
             bp = Blueprint("papers_del", __name__)
             register(bp, ctx)

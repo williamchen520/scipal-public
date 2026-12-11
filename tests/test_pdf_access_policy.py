@@ -10,7 +10,7 @@ from unittest import mock
 from flask import Flask
 
 from routes.papers_actions_pdf import register
-from services.papers.access_policy import allow_restricted_pdf, can_read_pdf, is_restricted
+from services.papers.access_policy import allow_restricted_pdf, can_delete_paper, can_read_pdf, is_restricted
 
 
 class PdfAccessPolicyTest(unittest.TestCase):
@@ -31,6 +31,11 @@ class PdfAccessPolicyTest(unittest.TestCase):
         self.assertFalse(can_read_pdf("CC BY-NC", "alice", "bob"))
         self.assertTrue(can_read_pdf("CC BY-NC", "", "bob"))
         self.assertTrue(can_read_pdf("CC BY", "alice", "bob"))
+
+    def test_delete_owner(self) -> None:
+        self.assertTrue(can_delete_paper("alice", "alice"))
+        self.assertFalse(can_delete_paper("alice", "bob"))
+        self.assertTrue(can_delete_paper("", "bob"))
 
     def test_route_blocks_nc(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

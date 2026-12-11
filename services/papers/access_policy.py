@@ -26,3 +26,10 @@ def can_read_pdf(license_value: str, uploaded_by: str, user_id: str) -> bool:
     if not uploaded_by:
         return True
     return bool(user_id) and str(user_id) == str(uploaded_by)
+
+
+def can_delete_paper(uploaded_by: str, user_id: str) -> bool:
+    """Only the uploader may delete; legacy rows without an owner stay workspace-scoped."""
+    if not uploaded_by:
+        return True
+    return bool(user_id) and str(user_id) == str(uploaded_by)

@@ -1,17 +1,24 @@
 ﻿<script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { papersApi } from '../api/papers';
 import type { Paper } from '../api/types';
 import PdfViewer from '../components/PdfViewer.vue';
+import { useSessionStore } from '../stores/session';
 
 const route = useRoute();
+const session = useSessionStore();
 const router = useRouter();
 const paper = ref<Paper | null>(null);
 const loading = ref(true);
 const error = ref('');
 const deleting = ref(false);
 const paperId = String(route.params.id || '');
+const canDelete = computed(() => {
+  if (!paper.value) return false;
+  const owner = paper.value.uploaded_by || '';
+  return !owner || owner === session.user?.user_id;
+});
 
 onMounted(async () => {
   try {
@@ -46,12 +53,17 @@ async function remove() {
         <h1>{{ paper.title || paper.paper_id }}</h1>
         <span v-if="paper.license" class="badge">{{ paper.license }}</span>
         <span v-if="paper.retracted" class="badge badge-danger">已撤稿</span>
-        <button class="btn btn-danger" :disabled="deleting" @click="remove">
+        <button v-if="canDelete" class="btn btn-danger" :disabled="deleting" @click="remove">
           {{ deleting ? '删除中…' : '删除' }}
         </button>
+        <button v-else class="btn" disabled title="仅上传者可删除">仅上传者可删除</button>
       </div>
       <p class="muted">
         {{ paper.journal || '—' }} · {{ paper.year || 'n.d.' }} · {{ paper.authors || '—' }}
+      </p>
+      <p class="muted">
+        工作空间：{{ paper.workspace_id || session.user?.workspace_id || '—' }}
+        <span v-if="paper.uploaded_by"> · 上传者：{{ paper.uploaded_by }}</span>
       </p>
       <p v-if="paper.retracted" class="error">该文献已被标记为撤稿，不应作为正式证据使用。</p>
       <PdfViewer :src="papersApi.pdfUrl(paper.paper_id)" :license="paper.license" />
