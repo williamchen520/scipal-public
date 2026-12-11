@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(stats
-        ? { total: 1, by_action: [{ action: 'delete', n: 1 }], by_actor: [{ actor_id: 'alice', n: 1 }] }
+        ? { total: 1, by_action: [{ action: 'delete', n: 1 }], by_actor: [{ actor_id: 'alice', n: 1 }], by_day: [{ day: '2026-12-11', n: 1 }] }
         : { count: 1, events: [{ event_id: 'e1', aggregate_id: 'p1', action: 'delete', actor_id: 'alice', result: 'success', created_at: '2026-12-11T00:00:00Z', before_json: { filename: 'p.pdf' }, after_json: {} }] }),
     });
   });
@@ -105,6 +105,7 @@ test('audit page filters and lists events', async ({ page }) => {
   await page.goto('/audit');
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('.stats')).toContainText('总数 1');
+  await expect(page.locator('.stats')).toContainText('2026-12-11: 1');
   await expect(page.locator('.audit-table')).toContainText('delete');
   await expect(page.locator('.audit-table')).toContainText('alice');
   await page.locator('.detail-row summary').click();

@@ -129,6 +129,7 @@ class DeleteAuditTest(unittest.TestCase):
         self.assertEqual(stats["total"], 2)
         self.assertEqual(stats["by_action"][0]["action"], "delete")
         self.assertTrue(any("GROUP BY action" in sql for sql in pg.calls))
+        self.assertEqual(stats["by_day"][0]["action"], "delete")
 
     def test_audit_export_has_no_page_offset(self):
         class ExportPg:
