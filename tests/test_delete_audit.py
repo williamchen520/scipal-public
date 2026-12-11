@@ -61,9 +61,19 @@ class DeleteAuditTest(unittest.TestCase):
 
         pg = QueryPg()
         with mock.patch("services.papers.paper_store.main_read_connection", return_value=pg):
-            rows = PaperStore().audit_query("ws1", actor="alice", action="delete", limit=5)
+            rows = PaperStore().audit_query(
+                "ws1",
+                actor="alice",
+                action="delete",
+                since="2026-01-01T00:00:00",
+                until="2026-02-01T00:00:00",
+                limit=5,
+            )
         self.assertEqual(rows[0]["event_id"], "e1")
-        self.assertEqual(pg.params, ("ws1", "alice", "delete", 5))
+        self.assertEqual(
+            pg.params,
+            ("ws1", "alice", "delete", "2026-01-01T00:00:00", "2026-02-01T00:00:00", 5),
+        )
 
 
 if __name__ == "__main__":

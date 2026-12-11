@@ -5,6 +5,8 @@ import { auditApi, type AuditEvent } from '../api/audit';
 const events = ref<AuditEvent[]>([]);
 const actor = ref('');
 const action = ref('');
+const since = ref('');
+const until = ref('');
 const limit = ref(50);
 const loading = ref(false);
 const error = ref('');
@@ -16,6 +18,8 @@ async function load() {
     events.value = (await auditApi.list({
       actor: actor.value,
       action: action.value,
+      since: since.value,
+      until: until.value,
       limit: Number(limit.value) || 50,
     })).events;
   } catch (e) {
@@ -34,6 +38,8 @@ onMounted(load);
     <form class="filters" @submit.prevent="load">
       <label>操作者<input v-model="actor" placeholder="user id" /></label>
       <label>动作<input v-model="action" placeholder="delete" /></label>
+      <label>开始<input v-model="since" type="date" /></label>
+      <label>结束<input v-model="until" type="date" /></label>
       <label>数量<input v-model.number="limit" type="number" min="1" max="200" /></label>
       <button class="btn" :disabled="loading">{{ loading ? '查询中…' : '查询' }}</button>
     </form>
@@ -45,13 +51,23 @@ onMounted(load);
         <tr><th>时间</th><th>动作</th><th>操作者</th><th>对象</th><th>结果</th></tr>
       </thead>
       <tbody>
-        <tr v-for="event in events" :key="event.event_id">
+        <template v-for="event in events" :key="event.event_id">
+        <tr>
           <td>{{ event.created_at }}</td>
           <td>{{ event.action }}</td>
           <td>{{ event.actor_id }}</td>
           <td>{{ event.aggregate_id }}</td>
           <td>{{ event.result }}</td>
         </tr>
+        <tr v-if="event.before_json || event.after_json" class="detail-row">
+          <td colspan="5">
+            <details>
+              <summary>before / after</summary>
+              <pre>{{ JSON.stringify({ before: event.before_json, after: event.after_json }, null, 2) }}</pre>
+            </details>
+          </td>
+        </tr>
+        </template>
       </tbody>
     </table>
   </section>
@@ -64,4 +80,6 @@ onMounted(load);
 .audit-table { width: 100%; border-collapse: collapse; background: var(--panel); }
 .audit-table th, .audit-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; font-size: 13px; }
 .audit-table th { background: #f3f4f6; }
+.detail-row td { background: #fafafa; }
+pre { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; }
 </style>

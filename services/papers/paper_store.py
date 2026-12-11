@@ -136,7 +136,16 @@ class PaperStore:
             pg.close()
 
 
-    def audit_query(self, workspace_id: str, *, actor: str = "", action: str = "", limit: int = 50) -> list[dict]:
+    def audit_query(
+        self,
+        workspace_id: str,
+        *,
+        actor: str = "",
+        action: str = "",
+        since: str = "",
+        until: str = "",
+        limit: int = 50,
+    ) -> list[dict]:
         clauses = ["workspace_id = %s", "aggregate_type = 'paper'"]
         params: list[object] = [workspace_id]
         if actor:
@@ -145,6 +154,12 @@ class PaperStore:
         if action:
             clauses.append("action = %s")
             params.append(action)
+        if since:
+            clauses.append("created_at >= %s")
+            params.append(since)
+        if until:
+            clauses.append("created_at < %s")
+            params.append(until)
         params.append(max(1, min(limit, 200)))
         pg = main_read_connection()
         try:

@@ -9,10 +9,12 @@ export interface AuditList {
 }
 
 export const auditApi = {
-  list: (params: { actor?: string; action?: string; limit?: number } = {}) => {
+  list: (params: { actor?: string; action?: string; since?: string; until?: string; limit?: number } = {}) => {
     const query = new URLSearchParams();
     if (params.actor) query.set('actor', params.actor);
     if (params.action) query.set('action', params.action);
+    if (params.since) query.set('since', params.since);
+    if (params.until) query.set('until', params.until);
     query.set('limit', String(params.limit ?? 50));
     return api.get<AuditList>(`/audit?${query.toString()}`);
   },

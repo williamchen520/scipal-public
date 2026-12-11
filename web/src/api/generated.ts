@@ -279,6 +279,8 @@ export interface paths {
                 query?: {
                     actor?: string;
                     action?: string;
+                    since?: string;
+                    until?: string;
                     limit?: number;
                 };
                 header?: never;
