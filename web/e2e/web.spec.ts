@@ -138,3 +138,13 @@ test('keeps paper filters in the URL', async ({ page }) => {
   await expect(page.locator('.filters input')).toHaveValue('no-such-paper');
   await expect(page.locator('.count')).toHaveText('0 / 1');
 });
+
+
+test('clears paper filters and the URL', async ({ page }) => {
+  await page.goto('/papers?q=no-such-paper&sort=title');
+  await expect(page.locator('.count')).toHaveText('0 / 1');
+  await page.locator('.clear').click();
+  await expect(page.locator('.filters input')).toHaveValue('');
+  await expect(page.locator('.count')).toHaveText('1 / 1');
+  await expect.poll(() => page.url()).not.toContain('q=');
+});

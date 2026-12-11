@@ -49,6 +49,11 @@ watch(
   },
 );
 
+function clearFilters() {
+  query.value = '';
+  sort.value = 'year_desc';
+}
+
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase();
   const rows = papers.value.filter((paper) => {
@@ -93,6 +98,7 @@ watch(() => session.user?.workspace_id, load);
           <option value="title">标题</option>
         </select>
       </label>
+      <button v-if="query || sort !== 'year_desc'" class="btn clear" @click="clearFilters">清除筛选</button>
       <span class="muted count">{{ filtered.length }} / {{ papers.length }}</span>
     </div>
     <p v-if="loading" class="muted">加载中…</p>
