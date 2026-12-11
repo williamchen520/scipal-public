@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { RouterLink } from 'vue-router';
 import { papersApi } from '../api/papers';
 import { useSessionStore } from '../stores/session';
@@ -9,8 +10,44 @@ const session = useSessionStore();
 const papers = ref<Paper[]>([]);
 const loading = ref(true);
 const error = ref('');
-const query = ref('');
-const sort = ref<'year_desc' | 'year_asc' | 'title'>('year_desc');
+const route = useRoute();
+const router = useRouter();
+const sortValues = ['year_desc', 'year_asc', 'title'] as const;
+type SortValue = (typeof sortValues)[number];
+const initialQuery = typeof route.query.q === 'string' ? route.query.q : '';
+const initialSort = sortValues.includes(route.query.sort as SortValue)
+  ? (route.query.sort as SortValue)
+  : 'year_desc';
+const query = ref(initialQuery);
+const sort = ref<SortValue>(initialSort);
+let syncingFromUrl = false;
+let urlTimer: ReturnType<typeof setTimeout> | undefined;
+
+function syncUrl() {
+  if (syncingFromUrl) return;
+  clearTimeout(urlTimer);
+  urlTimer = setTimeout(() => {
+    const next = { ...route.query };
+    if (query.value.trim()) next.q = query.value.trim();
+    else delete next.q;
+    if (sort.value !== 'year_desc') next.sort = sort.value;
+    else delete next.sort;
+    void router.replace({ query: next });
+  }, 150);
+}
+
+watch([query, sort], syncUrl);
+watch(
+  () => route.query,
+  (next) => {
+    syncingFromUrl = true;
+    query.value = typeof next.q === 'string' ? next.q : '';
+    sort.value = sortValues.includes(next.sort as SortValue) ? (next.sort as SortValue) : 'year_desc';
+    void nextTick(() => {
+      syncingFromUrl = false;
+    });
+  },
+);
 
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase();
