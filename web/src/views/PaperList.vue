@@ -1,25 +1,26 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { RouterLink } from 'vue-router';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { papersApi } from '../api/papers';
 import { useSessionStore } from '../stores/session';
 import type { Paper } from '../api/types';
 
 const session = useSessionStore();
-const papers = ref<Paper[]>([]);
-const loading = ref(true);
-const error = ref('');
 const route = useRoute();
 const router = useRouter();
 const sortValues = ['year_desc', 'year_asc', 'title'] as const;
 type SortValue = (typeof sortValues)[number];
 const retractedValues = ['all', 'only', 'exclude'] as const;
 type RetractedValue = (typeof retractedValues)[number];
+
 const initialQuery = typeof route.query.q === 'string' ? route.query.q : '';
 const initialSort = sortValues.includes(route.query.sort as SortValue)
   ? (route.query.sort as SortValue)
   : 'year_desc';
+const papers = ref<Paper[]>([]);
+const total = ref(0);
+const loading = ref(true);
+const error = ref('');
 const query = ref(initialQuery);
 const sort = ref<SortValue>(initialSort);
 const license = ref(typeof route.query.license === 'string' ? route.query.license : '');
@@ -28,8 +29,70 @@ const retracted = ref<RetractedValue>(
     ? (route.query.retracted as RetractedValue)
     : 'all',
 );
+const limit = 50;
+const offset = ref(0);
 let syncingFromUrl = false;
 let urlTimer: ReturnType<typeof setTimeout> | undefined;
+let loadTimer: ReturnType<typeof setTimeout> | undefined;
+
+const licenses = computed(() =>
+  [...new Set(papers.value.map((paper) => paper.license).filter(Boolean))].sort(),
+);
+
+const sorted = computed(() =>
+  [...papers.value].sort((a, b) => {
+    if (sort.value === 'title') return String(a.title || '').localeCompare(String(b.title || ''));
+    const yearA = Number(a.year) || 0;
+    const yearB = Number(b.year) || 0;
+    return sort.value === 'year_asc' ? yearA - yearB : yearB - yearA;
+  }),
+);
+
+async function load() {
+  loading.value = true;
+  error.value = '';
+  try {
+    const page = await papersApi.list({
+      q: query.value.trim(),
+      license: license.value,
+      retracted: retracted.value === 'all' ? '' : retracted.value,
+      limit,
+      offset: offset.value,
+    });
+    papers.value = page.papers;
+    total.value = page.total ?? page.count;
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e);
+  } finally {
+    loading.value = false;
+  }
+}
+
+function scheduleLoad() {
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(() => {
+    void load();
+  }, 250);
+}
+
+function clearFilters() {
+  query.value = '';
+  sort.value = 'year_desc';
+  license.value = '';
+  retracted.value = 'all';
+}
+
+function nextPage() {
+  if (offset.value + limit >= total.value) return;
+  offset.value += limit;
+  void load();
+}
+
+function prevPage() {
+  if (offset.value === 0) return;
+  offset.value = Math.max(0, offset.value - limit);
+  void load();
+}
 
 function syncUrl() {
   if (syncingFromUrl) return;
@@ -48,6 +111,11 @@ function syncUrl() {
   }, 150);
 }
 
+watch([query, license, retracted], () => {
+  if (syncingFromUrl) return;
+  offset.value = 0;
+  scheduleLoad();
+});
 watch([query, sort, license, retracted], syncUrl);
 watch(
   () => route.query,
@@ -59,54 +127,22 @@ watch(
     retracted.value = retractedValues.includes(next.retracted as RetractedValue)
       ? (next.retracted as RetractedValue)
       : 'all';
+    offset.value = 0;
     void nextTick(() => {
       syncingFromUrl = false;
     });
+    scheduleLoad();
+  },
+);
+watch(
+  () => session.user?.workspace_id,
+  () => {
+    offset.value = 0;
+    void load();
   },
 );
 
-const licenses = computed(() => [...new Set(papers.value.map((paper) => paper.license).filter(Boolean))].sort());
-
-function clearFilters() {
-  query.value = '';
-  sort.value = 'year_desc';
-  license.value = '';
-  retracted.value = 'all';
-}
-
-const filtered = computed(() => {
-  const q = query.value.trim().toLowerCase();
-  const rows = papers.value.filter((paper) => {
-    if (license.value && paper.license !== license.value) return false;
-    if (retracted.value === 'only' && !paper.retracted) return false;
-    if (retracted.value === 'exclude' && paper.retracted) return false;
-    if (!q) return true;
-    return [paper.title, paper.authors, paper.journal, paper.doi]
-      .filter(Boolean)
-      .some((value) => String(value).toLowerCase().includes(q));
-  });
-  return [...rows].sort((a, b) => {
-    if (sort.value === 'title') return String(a.title || '').localeCompare(String(b.title || ''));
-    const yearA = Number(a.year) || 0;
-    const yearB = Number(b.year) || 0;
-    return sort.value === 'year_asc' ? yearA - yearB : yearB - yearA;
-  });
-});
-
-async function load() {
-  loading.value = true;
-  error.value = '';
-  try {
-    papers.value = (await papersApi.list()).papers;
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e);
-  } finally {
-    loading.value = false;
-  }
-}
-
 onMounted(load);
-watch(() => session.user?.workspace_id, load);
 </script>
 
 <template>
@@ -135,14 +171,13 @@ watch(() => session.user?.workspace_id, load);
         </select>
       </label>
       <button v-if="query || sort !== 'year_desc' || license || retracted !== 'all'" class="btn clear" @click="clearFilters">清除筛选</button>
-      <span class="muted count">{{ filtered.length }} / {{ papers.length }}</span>
+      <span class="muted count">{{ papers.length }} / {{ total }}</span>
     </div>
-    <p v-if="loading" class="muted">加载中…</p>
-    <p v-else-if="error" class="error">{{ error }}</p>
-    <p v-else-if="papers.length === 0" class="muted">暂无文献。</p>
-    <p v-else-if="filtered.length === 0" class="muted">没有匹配的文献。</p>
+    <p v-if="loading" class="muted" aria-live="polite">加载中…</p>
+    <p v-else-if="error" class="error" role="alert">{{ error }}</p>
+    <p v-else-if="total === 0" class="muted">暂无文献。</p>
     <ul v-else class="paper-list">
-      <li v-for="paper in filtered" :key="paper.paper_id" class="paper-row">
+      <li v-for="paper in sorted" :key="paper.paper_id" class="paper-row">
         <RouterLink :to="`/papers/${paper.paper_id}`">
           {{ paper.title || paper.paper_id }}
         </RouterLink>
@@ -153,6 +188,10 @@ watch(() => session.user?.workspace_id, load);
         </div>
       </li>
     </ul>
+    <div class="pager">
+      <button class="btn" :disabled="offset === 0 || loading" @click="prevPage">上一页</button>
+      <button class="btn" :disabled="offset + limit >= total || loading" @click="nextPage">下一页</button>
+    </div>
   </section>
 </template>
 
@@ -165,4 +204,5 @@ watch(() => session.user?.workspace_id, load);
 .paper-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .paper-row { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 .meta { margin-top: 6px; font-size: 13px; }
+.pager { display: flex; gap: 8px; margin-top: 14px; }
 </style>

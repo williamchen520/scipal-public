@@ -11,14 +11,23 @@ test.beforeEach(async ({ page }) => {
       workspaces: [{ workspace_id: 'ws1', name: 'Alpha' }, { workspace_id: 'ws2', name: 'Beta' }],
     }),
   }));
-  await page.route('**/api/papers', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      count: 1,
-      papers: [{ paper_id: 'p1', title: 'E2E paper', journal: 'J', year: 2026, authors: 'A', license: 'CC BY', retracted: true }],
-    }),
-  }));
+  await page.route('**/api/papers*', (route) => {
+    const url = new URL(route.request().url());
+    const q = (url.searchParams.get('q') || '').toLowerCase();
+    const license = url.searchParams.get('license') || '';
+    const retracted = url.searchParams.get('retracted') || '';
+    const paper = { paper_id: 'p1', title: 'E2E paper', journal: 'J', year: 2026, authors: 'A', license: 'CC BY', retracted: true };
+    const matched = (!q || paper.title.toLowerCase().includes(q) || paper.authors.toLowerCase().includes(q))
+      && (!license || paper.license === license)
+      && (retracted !== 'only' || paper.retracted)
+      && (retracted !== 'exclude' || !paper.retracted);
+    const papers = matched ? [paper] : [];
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ count: papers.length, total: papers.length, limit: 50, offset: 0, papers }),
+    });
+  });
   await page.route('**/api/papers/p1/pdf*', (route) => route.fulfill({
     status: 200,
     contentType: 'application/pdf',
@@ -124,7 +133,7 @@ test('filters the paper list', async ({ page }) => {
   await expect(page.locator('.count')).toHaveText('1 / 1');
   await search.fill('no-such-paper');
   await expect(page.locator('.paper-list')).toHaveCount(0);
-  await expect(page.locator('.count')).toHaveText('0 / 1');
+  await expect(page.locator('.count')).toHaveText('0 / 0');
 });
 
 
@@ -136,13 +145,13 @@ test('keeps paper filters in the URL', async ({ page }) => {
   await expect.poll(() => page.url()).toContain('q=no-such-paper');
   await page.reload();
   await expect(page.locator('.filters input')).toHaveValue('no-such-paper');
-  await expect(page.locator('.count')).toHaveText('0 / 1');
+  await expect(page.locator('.count')).toHaveText('0 / 0');
 });
 
 
 test('clears paper filters and the URL', async ({ page }) => {
   await page.goto('/papers?q=no-such-paper&sort=title');
-  await expect(page.locator('.count')).toHaveText('0 / 1');
+  await expect(page.locator('.count')).toHaveText('0 / 0');
   await page.locator('.clear').click();
   await expect(page.locator('.filters input')).toHaveValue('');
   await expect(page.locator('.count')).toHaveText('1 / 1');
@@ -154,7 +163,7 @@ test('filters by license and retraction', async ({ page }) => {
   await page.goto('/papers?retracted=only');
   await expect(page.locator('.count')).toHaveText('1 / 1');
   await page.goto('/papers?retracted=exclude');
-  await expect(page.locator('.count')).toHaveText('0 / 1');
+  await expect(page.locator('.count')).toHaveText('0 / 0');
   await page.goto('/papers?license=CC%20BY');
   await expect(page.locator('.count')).toHaveText('1 / 1');
   await page.locator('.clear').click();
