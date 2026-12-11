@@ -242,12 +242,19 @@ class PaperStore:
                 " GROUP BY actor_id ORDER BY n DESC, actor_id ASC LIMIT 20",
                 tuple(params),
             ).fetchall()
+            days = pg.execute(
+                "SELECT to_char(date_trunc('day', created_at), 'YYYY-MM-DD') AS day, count(*) AS n "
+                "FROM public.audit_events WHERE " + where +
+                " GROUP BY day ORDER BY day DESC LIMIT 30",
+                tuple(params),
+            ).fetchall()
         finally:
             pg.close()
         return {
             "total": int(total),
             "by_action": [dict(row) for row in actions],
             "by_actor": [dict(row) for row in actors],
+            "by_day": [dict(row) for row in days],
         }
 
     def audit_export(

@@ -71,17 +71,19 @@ onMounted(load);
       <button class="btn" :disabled="loading">{{ loading ? '查询中…' : '查询' }}</button>
       <a class="btn" :href="auditApi.exportUrl({ actor, action, since, until })">导出 CSV</a>
     </form>
-    <p v-if="error" class="error">{{ error }}</p>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
     <div v-if="stats" class="stats">
       <span>总数 {{ stats.total }}</span>
       <span v-for="item in stats.by_action" :key="`a-${item.action}`">{{ item.action }}: {{ item.n }}</span>
       <span v-for="item in stats.by_actor" :key="`u-${item.actor_id}`">{{ item.actor_id }}: {{ item.n }}</span>
+      <span v-for="item in stats.by_day" :key="`d-${item.day}`">{{ item.day }}: {{ item.n }}</span>
     </div>
-    <p v-if="loading" class="muted">加载中…</p>
+    <p v-if="loading" class="muted" aria-live="polite">加载中…</p>
     <p v-else-if="events.length === 0" class="muted">没有匹配的审计事件。</p>
     <table v-else class="audit-table">
+      <caption class="sr-only">审计事件列表</caption>
       <thead>
-        <tr><th>时间</th><th>动作</th><th>操作者</th><th>对象</th><th>结果</th></tr>
+        <tr><th scope="col">时间</th><th scope="col">动作</th><th scope="col">操作者</th><th scope="col">对象</th><th scope="col">结果</th></tr>
       </thead>
       <tbody>
         <template v-for="event in events" :key="event.event_id">
@@ -121,5 +123,6 @@ onMounted(load);
 .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
 .stats span { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; }
 .pager { display: flex; gap: 8px; margin-top: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 pre { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; }
 </style>

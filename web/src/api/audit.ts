@@ -7,6 +7,7 @@ export interface AuditStats {
   total: number;
   by_action: Array<{ action: string; n: number }>;
   by_actor: Array<{ actor_id: string; n: number }>;
+  by_day: Array<{ day: string; n: number }>;
 }
 
 export interface AuditList {
