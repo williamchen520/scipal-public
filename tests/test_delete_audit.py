@@ -44,6 +44,27 @@ class DeleteAuditTest(unittest.TestCase):
         self.assertEqual(event.aggregate_id, "p1")
         self.assertTrue(pg.committed)
 
+    def test_audit_query_filters(self):
+        class QueryPg:
+            def __init__(self):
+                self.params = None
+
+            def execute(self, sql, params=None):
+                self.params = params
+                return self
+
+            def fetchall(self):
+                return [{"event_id": "e1", "action": "delete"}]
+
+            def close(self):
+                pass
+
+        pg = QueryPg()
+        with mock.patch("services.papers.paper_store.main_read_connection", return_value=pg):
+            rows = PaperStore().audit_query("ws1", actor="alice", action="delete", limit=5)
+        self.assertEqual(rows[0]["event_id"], "e1")
+        self.assertEqual(pg.params, ("ws1", "alice", "delete", 5))
+
 
 if __name__ == "__main__":
     unittest.main()
