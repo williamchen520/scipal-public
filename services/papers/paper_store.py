@@ -186,6 +186,36 @@ class PaperStore:
         finally:
             pg.close()
 
+    def audit_page(
+        self,
+        workspace_id: str,
+        *,
+        actor: str = "",
+        action: str = "",
+        since: str = "",
+        until: str = "",
+        cursor_created: str = "",
+        cursor_id: str = "",
+        limit: int = 50,
+    ) -> tuple[list[dict], bool]:
+        where, params = self._audit_where(workspace_id, actor=actor, action=action, since=since, until=until)
+        if cursor_created and cursor_id:
+            where += " AND (created_at, event_id) < (%s::timestamptz, %s::uuid)"
+            params.extend([cursor_created, cursor_id])
+        params.append(max(1, min(limit, 200)) + 1)
+        pg = main_read_connection()
+        try:
+            rows = pg.execute(
+                "SELECT event_id, aggregate_id, action, result, actor_id, before_json, after_json, created_at "
+                "FROM public.audit_events WHERE " + where +
+                " ORDER BY created_at DESC, event_id DESC LIMIT %s",
+                tuple(params),
+            ).fetchall()
+        finally:
+            pg.close()
+        has_more = len(rows) > limit
+        return [dict(row) for row in rows[:limit]], has_more
+
     def audit_export(
         self,
         workspace_id: str,

@@ -8,12 +8,28 @@ const action = ref('');
 const since = ref('');
 const until = ref('');
 const limit = ref(50);
-const offset = ref(0);
+const cursor = ref('');
+const history = ref<string[]>([]);
+const nextCursor = ref('');
 const loading = ref(false);
 const error = ref('');
 
 async function search() {
-  offset.value = 0;
+  cursor.value = '';
+  history.value = [];
+  await load();
+}
+
+async function nextPage() {
+  if (!nextCursor.value) return;
+  history.value.push(cursor.value);
+  cursor.value = nextCursor.value;
+  await load();
+}
+
+async function prevPage() {
+  if (!history.value.length) return;
+  cursor.value = history.value.pop() || '';
   await load();
 }
 
@@ -21,14 +37,16 @@ async function load() {
   loading.value = true;
   error.value = '';
   try {
-    events.value = (await auditApi.list({
+    const page = await auditApi.list({
       actor: actor.value,
       action: action.value,
       since: since.value,
       until: until.value,
       limit: Number(limit.value) || 50,
-      offset: offset.value,
-    })).events;
+      cursor: cursor.value,
+    });
+    events.value = page.events;
+    nextCursor.value = page.next_cursor || '';
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
   } finally {
@@ -79,8 +97,8 @@ onMounted(load);
       </tbody>
     </table>
     <div class="pager">
-      <button class="btn" :disabled="offset === 0 || loading" @click="offset = Math.max(0, offset - limit); load()">上一页</button>
-      <button class="btn" :disabled="events.length < limit || loading" @click="offset += limit; load()">下一页</button>
+      <button class="btn" :disabled="!history.length || loading" @click="prevPage">上一页</button>
+      <button class="btn" :disabled="!nextCursor || loading" @click="nextPage">下一页</button>
     </div>
   </section>
 </template>
