@@ -14,12 +14,20 @@ const route = useRoute();
 const router = useRouter();
 const sortValues = ['year_desc', 'year_asc', 'title'] as const;
 type SortValue = (typeof sortValues)[number];
+const retractedValues = ['all', 'only', 'exclude'] as const;
+type RetractedValue = (typeof retractedValues)[number];
 const initialQuery = typeof route.query.q === 'string' ? route.query.q : '';
 const initialSort = sortValues.includes(route.query.sort as SortValue)
   ? (route.query.sort as SortValue)
   : 'year_desc';
 const query = ref(initialQuery);
 const sort = ref<SortValue>(initialSort);
+const license = ref(typeof route.query.license === 'string' ? route.query.license : '');
+const retracted = ref<RetractedValue>(
+  retractedValues.includes(route.query.retracted as RetractedValue)
+    ? (route.query.retracted as RetractedValue)
+    : 'all',
+);
 let syncingFromUrl = false;
 let urlTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -32,31 +40,46 @@ function syncUrl() {
     else delete next.q;
     if (sort.value !== 'year_desc') next.sort = sort.value;
     else delete next.sort;
+    if (license.value) next.license = license.value;
+    else delete next.license;
+    if (retracted.value !== 'all') next.retracted = retracted.value;
+    else delete next.retracted;
     void router.replace({ query: next });
   }, 150);
 }
 
-watch([query, sort], syncUrl);
+watch([query, sort, license, retracted], syncUrl);
 watch(
   () => route.query,
   (next) => {
     syncingFromUrl = true;
     query.value = typeof next.q === 'string' ? next.q : '';
     sort.value = sortValues.includes(next.sort as SortValue) ? (next.sort as SortValue) : 'year_desc';
+    license.value = typeof next.license === 'string' ? next.license : '';
+    retracted.value = retractedValues.includes(next.retracted as RetractedValue)
+      ? (next.retracted as RetractedValue)
+      : 'all';
     void nextTick(() => {
       syncingFromUrl = false;
     });
   },
 );
 
+const licenses = computed(() => [...new Set(papers.value.map((paper) => paper.license).filter(Boolean))].sort());
+
 function clearFilters() {
   query.value = '';
   sort.value = 'year_desc';
+  license.value = '';
+  retracted.value = 'all';
 }
 
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase();
   const rows = papers.value.filter((paper) => {
+    if (license.value && paper.license !== license.value) return false;
+    if (retracted.value === 'only' && !paper.retracted) return false;
+    if (retracted.value === 'exclude' && paper.retracted) return false;
     if (!q) return true;
     return [paper.title, paper.authors, paper.journal, paper.doi]
       .filter(Boolean)
@@ -98,7 +121,20 @@ watch(() => session.user?.workspace_id, load);
           <option value="title">标题</option>
         </select>
       </label>
-      <button v-if="query || sort !== 'year_desc'" class="btn clear" @click="clearFilters">清除筛选</button>
+      <label>许可
+        <select v-model="license">
+          <option value="">全部</option>
+          <option v-for="value in licenses" :key="value" :value="value">{{ value }}</option>
+        </select>
+      </label>
+      <label>撤稿
+        <select v-model="retracted">
+          <option value="all">全部</option>
+          <option value="only">仅撤稿</option>
+          <option value="exclude">排除撤稿</option>
+        </select>
+      </label>
+      <button v-if="query || sort !== 'year_desc' || license || retracted !== 'all'" class="btn clear" @click="clearFilters">清除筛选</button>
       <span class="muted count">{{ filtered.length }} / {{ papers.length }}</span>
     </div>
     <p v-if="loading" class="muted">加载中…</p>
