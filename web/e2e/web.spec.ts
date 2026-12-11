@@ -114,3 +114,15 @@ test('audit page filters and lists events', async ({ page }) => {
   await page.locator('.filters button').click();
   await expect(page.locator('.stats')).toContainText('delete: 1');
 });
+
+
+test('filters the paper list', async ({ page }) => {
+  await page.goto('/papers');
+  const search = page.locator('.filters input');
+  await search.fill('E2E');
+  await expect(page.getByRole('link', { name: 'E2E paper' })).toBeVisible();
+  await expect(page.locator('.count')).toHaveText('1 / 1');
+  await search.fill('no-such-paper');
+  await expect(page.locator('.paper-list')).toHaveCount(0);
+  await expect(page.locator('.count')).toHaveText('0 / 1');
+});
