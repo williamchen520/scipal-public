@@ -159,6 +159,36 @@ services:
     logging: *default-logging
     restart: unless-stopped
 
+# P3/P4: daily lifecycle worker (retention purge + retraction checks).
+  lifecycle-cron:
+    image: scipal-app:latest
+    entrypoint: []
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python scripts/purge_papers.py --days "${SCIPAL_PAPER_RETENTION_DAYS:-90}"
+          python scripts/check_retractions.py --limit 200
+          sleep 86400
+        done
+    env_file:
+      - .env
+    environment:
+      SCIPAL_AUTH_REQUIRED: "1"
+    volumes:
+      - ../data:/app/data
+      - ../documents:/app/documents
+      - ../documents_xml:/app/documents_xml
+      - ../logs:/app/logs
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    logging: *default-logging
+    restart: unless-stopped
+
 volumes:
   paradedb_g0:
     external: true

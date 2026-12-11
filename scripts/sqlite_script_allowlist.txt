@@ -33,3 +33,4 @@ scripts/sentence_20_query.py
 scripts/soft_cap_mmr_audit.py
 scripts/tenancy_mirror_drift.py
 scripts/verify_backup.py
+scripts/check_retractions.py
