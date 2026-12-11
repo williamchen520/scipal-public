@@ -75,6 +75,26 @@ class DeleteAuditTest(unittest.TestCase):
             ("ws1", "alice", "delete", "2026-01-01T00:00:00", "2026-02-01T00:00:00", 5, 0),
         )
 
+    def test_audit_export_has_no_page_offset(self):
+        class ExportPg:
+            def __init__(self):
+                self.params = None
+
+            def execute(self, sql, params=None):
+                self.params = params
+                return self
+
+            def fetchall(self):
+                return []
+
+            def close(self):
+                pass
+
+        pg = ExportPg()
+        with mock.patch("services.papers.paper_store.main_read_connection", return_value=pg):
+            PaperStore().audit_export("ws1", action="delete")
+        self.assertEqual(pg.params, ("ws1", "delete", 10000))
+
 
 if __name__ == "__main__":
     unittest.main()

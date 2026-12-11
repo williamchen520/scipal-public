@@ -136,17 +136,15 @@ class PaperStore:
             pg.close()
 
 
-    def audit_query(
+    def _audit_where(
         self,
         workspace_id: str,
         *,
-        actor: str = "",
-        action: str = "",
-        since: str = "",
-        until: str = "",
-        limit: int = 50,
-        offset: int = 0,
-    ) -> list[dict]:
+        actor: str,
+        action: str,
+        since: str,
+        until: str,
+    ) -> tuple[str, list[object]]:
         clauses = ["workspace_id = %s", "aggregate_type = 'paper'"]
         params: list[object] = [workspace_id]
         if actor:
@@ -161,14 +159,51 @@ class PaperStore:
         if until:
             clauses.append("created_at < %s")
             params.append(until)
-        params.append(max(1, min(limit, 200)))
-        params.append(max(0, offset))
+        return " AND ".join(clauses), params
+
+    def audit_query(
+        self,
+        workspace_id: str,
+        *,
+        actor: str = "",
+        action: str = "",
+        since: str = "",
+        until: str = "",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict]:
+        where, params = self._audit_where(workspace_id, actor=actor, action=action, since=since, until=until)
+        params.extend([max(1, min(limit, 200)), max(0, offset)])
         pg = main_read_connection()
         try:
             rows = pg.execute(
                 "SELECT event_id, aggregate_id, action, result, actor_id, before_json, after_json, created_at "
-                "FROM public.audit_events WHERE " + " AND ".join(clauses) +
+                "FROM public.audit_events WHERE " + where +
                 " ORDER BY created_at DESC LIMIT %s OFFSET %s",
+                tuple(params),
+            ).fetchall()
+            return [dict(row) for row in rows]
+        finally:
+            pg.close()
+
+    def audit_export(
+        self,
+        workspace_id: str,
+        *,
+        actor: str = "",
+        action: str = "",
+        since: str = "",
+        until: str = "",
+        max_rows: int = 10000,
+    ) -> list[dict]:
+        where, params = self._audit_where(workspace_id, actor=actor, action=action, since=since, until=until)
+        params.append(max(1, min(max_rows, 10000)))
+        pg = main_read_connection()
+        try:
+            rows = pg.execute(
+                "SELECT event_id, aggregate_id, action, result, actor_id, before_json, after_json, created_at "
+                "FROM public.audit_events WHERE " + where +
+                " ORDER BY created_at DESC LIMIT %s",
                 tuple(params),
             ).fetchall()
             return [dict(row) for row in rows]

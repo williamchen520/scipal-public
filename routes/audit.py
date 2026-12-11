@@ -43,16 +43,19 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
             return jsonify({"error": "invalid since/until; use ISO date"}), 400
         limit = max(1, min(int(request.args.get("limit") or 50), 200))
         offset = max(0, int(request.args.get("offset") or 0))
-        events = paper_store.audit_query(
-            workspace_id,
-            actor=str(request.args.get("actor") or ""),
-            action=str(request.args.get("action") or ""),
-            since=since,
-            until=until,
-            limit=limit,
-            offset=offset,
+        filters = {
+            "actor": str(request.args.get("actor") or ""),
+            "action": str(request.args.get("action") or ""),
+            "since": since,
+            "until": until,
+        }
+        is_csv = str(request.args.get("format") or "") == "csv"
+        events = (
+            paper_store.audit_export(workspace_id, **filters)
+            if is_csv
+            else paper_store.audit_query(workspace_id, **filters, limit=limit, offset=offset)
         )
-        if str(request.args.get("format") or "") == "csv":
+        if is_csv:
             buffer = io.StringIO()
             writer = csv.writer(buffer)
             writer.writerow(["event_id", "aggregate_id", "action", "result", "actor_id", "created_at", "before_json", "after_json"])
@@ -67,11 +70,10 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
                     event.get("before_json", ""),
                     event.get("after_json", ""),
                 ])
-            return Response(
-                buffer.getvalue(),
-                mimetype="text/csv",
-                headers={"Content-Disposition": "attachment; filename=scipal-audit.csv"},
-            )
+            headers = {"Content-Disposition": "attachment; filename=scipal-audit.csv"}
+            if len(events) >= 10000:
+                headers["X-SciPal-Audit-Truncated"] = "10000"
+            return Response(buffer.getvalue(), mimetype="text/csv", headers=headers)
         return jsonify({"count": len(events), "offset": offset, "events": events})
 
     return bp
