@@ -25,6 +25,11 @@ test.beforeEach(async ({ page }) => {
     body: pdf,
     headers: { 'X-SciPal-License': 'CC BY' },
   }));
+  await page.route('**/api/audit*', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ count: 1, events: [{ event_id: 'e1', aggregate_id: 'p1', action: 'delete', actor_id: 'alice', result: 'success', created_at: '2026-12-11T00:00:00Z' }] }),
+  }));
   await page.route('**/api/auth/workspace', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -88,4 +93,15 @@ test('redirects to login and returns after success', async ({ page }) => {
   await page.getByRole('button', { name: '登录' }).click();
   await expect(page).toHaveURL(/\/papers/);
   await expect(page.getByRole('link', { name: 'E2E paper' })).toBeVisible();
+});
+
+
+test('audit page filters and lists events', async ({ page }) => {
+  await page.goto('/audit');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('.audit-table')).toContainText('delete');
+  await expect(page.locator('.audit-table')).toContainText('alice');
+  await page.locator('.filters input').nth(1).fill('delete');
+  await page.locator('.filters button').click();
+  await expect(page.locator('.audit-table')).toContainText('p1');
 });

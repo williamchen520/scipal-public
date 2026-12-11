@@ -3,6 +3,7 @@ import { useSessionStore } from '../stores/session';
 import PaperList from '../views/PaperList.vue';
 import PaperDetail from '../views/PaperDetail.vue';
 import Login from '../views/Login.vue';
+import Audit from '../views/Audit.vue';
 
 const router = createRouter({
   history: createWebHistory('/'),
@@ -11,6 +12,7 @@ const router = createRouter({
     { path: '/login', component: Login, meta: { public: true } },
     { path: '/papers', component: PaperList },
     { path: '/papers/:id', component: PaperDetail },
+    { path: '/audit', component: Audit },
   ],
 });
 
