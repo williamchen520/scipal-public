@@ -134,3 +134,26 @@ class PaperStore:
             return [dict(row) for row in rows]
         finally:
             pg.close()
+
+
+    def audit_query(self, workspace_id: str, *, actor: str = "", action: str = "", limit: int = 50) -> list[dict]:
+        clauses = ["workspace_id = %s", "aggregate_type = 'paper'"]
+        params: list[object] = [workspace_id]
+        if actor:
+            clauses.append("actor_id = %s")
+            params.append(actor)
+        if action:
+            clauses.append("action = %s")
+            params.append(action)
+        params.append(max(1, min(limit, 200)))
+        pg = main_read_connection()
+        try:
+            rows = pg.execute(
+                "SELECT event_id, aggregate_id, action, result, actor_id, before_json, after_json, created_at "
+                "FROM public.audit_events WHERE " + " AND ".join(clauses) +
+                " ORDER BY created_at DESC LIMIT %s",
+                tuple(params),
+            ).fetchall()
+            return [dict(row) for row in rows]
+        finally:
+            pg.close()

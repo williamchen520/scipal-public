@@ -256,7 +256,8 @@
           "/api/health",
           "/api/retrieve",
           "/api/graph/stats",
-          "/api/communities"
+          "/api/communities",
+          "/api/audit"
         ]
       },
       {
@@ -1209,6 +1210,14 @@
         "parameters": [
           "note_id"
         ]
+      },
+      {
+        "rule": "/api/audit",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "audit.list_audit",
+        "status": "implemented"
       },
       {
         "rule": "/api/papers",

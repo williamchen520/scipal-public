@@ -183,6 +183,7 @@ def _register_blueprints(app: Flask) -> None:
     from routes.guard import build_guard_blueprint
     from routes.hypotheses import build_hypotheses_blueprint
     from routes.imports import build_imports_blueprint
+    from routes.audit import build_audit_blueprint
     from routes.ingest import build_ingest_blueprint
     from routes.ledger import build_ledger_blueprint
     from routes.libraries import build_libraries_blueprint
@@ -213,6 +214,7 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(
         build_papers_blueprint(db_path=DB_PATH, get_graph=_api("get_graph"), log=app.logger)
     )
+    app.register_blueprint(build_audit_blueprint(db_path=DB_PATH))
     app.register_blueprint(
         build_search_blueprint(
             get_task_manager=_api("_download_task_manager"),
