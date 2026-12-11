@@ -72,7 +72,7 @@ class DeleteAuditTest(unittest.TestCase):
         self.assertEqual(rows[0]["event_id"], "e1")
         self.assertEqual(
             pg.params,
-            ("ws1", "alice", "delete", "2026-01-01T00:00:00", "2026-02-01T00:00:00", 5),
+            ("ws1", "alice", "delete", "2026-01-01T00:00:00", "2026-02-01T00:00:00", 5, 0),
         )
 
 

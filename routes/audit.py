@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
+import csv
+import io
 from pathlib import Path
 from typing import Any
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, Response, jsonify, request
 
 from services.papers.paper_store import PaperStore
 from services.tenancy.web import resolve_workspace
@@ -39,14 +41,37 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
             until = _bound(str(request.args.get("until") or ""), end=True)
         except ValueError:
             return jsonify({"error": "invalid since/until; use ISO date"}), 400
+        limit = max(1, min(int(request.args.get("limit") or 50), 200))
+        offset = max(0, int(request.args.get("offset") or 0))
         events = paper_store.audit_query(
             workspace_id,
             actor=str(request.args.get("actor") or ""),
             action=str(request.args.get("action") or ""),
             since=since,
             until=until,
-            limit=int(request.args.get("limit") or 50),
+            limit=limit,
+            offset=offset,
         )
-        return jsonify({"count": len(events), "events": events})
+        if str(request.args.get("format") or "") == "csv":
+            buffer = io.StringIO()
+            writer = csv.writer(buffer)
+            writer.writerow(["event_id", "aggregate_id", "action", "result", "actor_id", "created_at", "before_json", "after_json"])
+            for event in events:
+                writer.writerow([
+                    event.get("event_id", ""),
+                    event.get("aggregate_id", ""),
+                    event.get("action", ""),
+                    event.get("result", ""),
+                    event.get("actor_id", ""),
+                    event.get("created_at", ""),
+                    event.get("before_json", ""),
+                    event.get("after_json", ""),
+                ])
+            return Response(
+                buffer.getvalue(),
+                mimetype="text/csv",
+                headers={"Content-Disposition": "attachment; filename=scipal-audit.csv"},
+            )
+        return jsonify({"count": len(events), "offset": offset, "events": events})
 
     return bp
