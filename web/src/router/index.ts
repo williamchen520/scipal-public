@@ -1,0 +1,29 @@
+﻿import { createRouter, createWebHistory } from 'vue-router';
+import { useSessionStore } from '../stores/session';
+import PaperList from '../views/PaperList.vue';
+import PaperDetail from '../views/PaperDetail.vue';
+import Login from '../views/Login.vue';
+
+const router = createRouter({
+  history: createWebHistory('/'),
+  routes: [
+    { path: '/', redirect: '/papers' },
+    { path: '/login', component: Login, meta: { public: true } },
+    { path: '/papers', component: PaperList },
+    { path: '/papers/:id', component: PaperDetail },
+  ],
+});
+
+router.beforeEach(async (to) => {
+  const session = useSessionStore();
+  await session.ensure();
+  if (!to.meta.public && !session.authenticated) {
+    return { path: '/login', query: { next: to.fullPath } };
+  }
+  if (to.path === '/login' && session.authenticated) {
+    return { path: '/papers' };
+  }
+  return true;
+});
+
+export default router;
