@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "5e11090c61477bb53f9a7633e34bcb27791dd03270c4a076c213402c01b9f47b"
+    "source_sha256": "e292e543439e601f44feb9757106e7dda874d0b8af3a7e12db4693cd996c2943"
   },
   "bindings": [
     {
@@ -4620,7 +4620,7 @@
       "confidence": "exact",
       "file": "services\\search\\agentic_search.py",
       "kind": "env",
-      "line": 48,
+      "line": 49,
       "name": "SCIPAL_DISABLE_NER",
       "source_module": "services.search.agentic_search",
       "target_module": "",
@@ -4630,7 +4630,7 @@
       "confidence": "exact",
       "file": "services\\search\\agentic_search.py",
       "kind": "env",
-      "line": 52,
+      "line": 53,
       "name": "SCIPAL_ENABLE_NER",
       "source_module": "services.search.agentic_search",
       "target_module": "",
