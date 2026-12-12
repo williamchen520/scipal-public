@@ -197,6 +197,7 @@ export interface paths {
                     q?: string;
                     license?: string;
                     retracted?: "only" | "exclude";
+                    sort?: "year_desc" | "year_asc" | "title";
                     limit?: number;
                     offset?: number;
                 };
