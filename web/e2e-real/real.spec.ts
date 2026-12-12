@@ -15,6 +15,11 @@ test('real backend serves session and papers', async ({ page }) => {
   expect(Array.isArray(body.papers)).toBe(true);
   expect(typeof body.total).toBe('number');
 
+  const search = await page.request.get('/api/search/hybrid?q=CRISPR&top_k=2', { headers, timeout: 180000 });
+  expect(search.status()).toBe(200);
+  const searchBody = await search.json();
+  expect(Array.isArray(searchBody.papers)).toBe(true);
+
   await page.goto('/papers');
   await expect(page).toHaveURL(/\/papers$/);
   await expect(page.locator('h1')).toContainText('文献库');

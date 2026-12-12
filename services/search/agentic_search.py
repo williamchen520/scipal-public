@@ -13,6 +13,7 @@ Iterative retrieval with:
 The agentic searcher wraps UnifiedRetriever and adds an iterative loop.
 It is deterministic — all decisions are rule-based, no LLM calls.
 """
+import logging
 import re
 from collections import OrderedDict
 from typing import Dict, List, Optional, Set, Tuple
@@ -221,6 +222,9 @@ def extract_key_entities(query: str) -> List[str]:
 # ---------------------------------------------------------------------------
 # Agentic Searcher
 # ---------------------------------------------------------------------------
+
+
+logger = logging.getLogger(__name__)
 
 class AgenticSearcher:
     """

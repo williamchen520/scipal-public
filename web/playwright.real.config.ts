@@ -2,7 +2,7 @@
 
 export default defineConfig({
   testDir: './e2e-real',
-  timeout: 60000,
+  timeout: 240000,
   use: {
     baseURL: 'http://127.0.0.1:4176',
     headless: true,

@@ -17,6 +17,7 @@ V1.1 - 增加 Protocols.io 实验方法搜索源
 Protocols.io 实验方法作为独立结果返回（跟论文是不同类型内容，不混合去重）。
 """
 
+import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Optional, Tuple
 
@@ -29,6 +30,9 @@ from services.search.protocols_io_client import ProtocolsIOClient
 # 本地数据库路径（跟 api_server.py 保持一致）
 DB_PATH = "data/research.db"
 
+
+
+logger = logging.getLogger(__name__)
 
 class HybridRetriever:
     """
