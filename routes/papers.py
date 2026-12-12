@@ -63,12 +63,16 @@ def build_papers_blueprint(
         )
         limit = max(0, min(_int_arg("limit", 0), 100))
         offset = max(0, _int_arg("offset", 0))
+        sort = str(request.args.get("sort") or "year_desc")
+        if sort not in {"year_desc", "year_asc", "title"}:
+            return jsonify({"error": "invalid sort"}), 400
         result = router.list_papers(
             workspace_id,
             canary_key=canary_key,
             q=str(request.args.get("q") or ""),
             license_value=str(request.args.get("license") or ""),
             retracted=str(request.args.get("retracted") or ""),
+            sort=sort,
             limit=limit,
             offset=offset,
         )

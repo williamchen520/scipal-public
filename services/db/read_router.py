@@ -100,15 +100,21 @@ class ReadRouter:
         q: str = "",
         license_value: str = "",
         retracted: str = "",
+        sort: str = "",
         limit: int = 0,
         offset: int = 0,
     ) -> List[dict]:
         where, params = self._pg_filter(
             workspace_id, q=q, license_value=license_value, retracted=retracted
         )
+        order_by = {
+            "year_asc": "year ASC NULLS LAST, title COLLATE \"C\", paper_id",
+            "title": "title COLLATE \"C\", paper_id",
+            "year_desc": "year DESC NULLS LAST, title COLLATE \"C\", paper_id",
+        }.get(sort, "year DESC NULLS LAST, title COLLATE \"C\", paper_id")
         sql = (
             f"SELECT {', '.join(PAPER_COLUMNS)} FROM papers WHERE " + where +
-            ' ORDER BY year DESC NULLS LAST, title COLLATE "C", paper_id'
+            " ORDER BY " + order_by
         )
         if limit and limit > 0:
             sql += " LIMIT %s OFFSET %s"
@@ -217,6 +223,7 @@ class ReadRouter:
         q: str = "",
         license_value: str = "",
         retracted: str = "",
+        sort: str = "",
         limit: int = 0,
         offset: int = 0,
     ) -> ReadResult:
@@ -226,6 +233,7 @@ class ReadRouter:
                 q=q,
                 license_value=license_value,
                 retracted=retracted,
+                sort=sort,
                 limit=limit,
                 offset=offset,
             )

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "d4206483274862d605ea784e9fff4a4c3e2fefbe4be71594c3cd2b6047eab70a"
+    "source_sha256": "5e11090c61477bb53f9a7633e34bcb27791dd03270c4a076c213402c01b9f47b"
   },
   "bindings": [
     {
@@ -2850,7 +2850,7 @@
       "confidence": "exact",
       "file": "routes\\papers.py",
       "kind": "env",
-      "line": 126,
+      "line": 130,
       "name": "SCIPAL_READ_GRAPH_PERCENT",
       "source_module": "routes.papers",
       "target_module": "",

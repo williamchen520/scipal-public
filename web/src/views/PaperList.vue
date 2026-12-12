@@ -39,15 +39,6 @@ const licenses = computed(() =>
   [...new Set(papers.value.map((paper) => paper.license).filter(Boolean))].sort(),
 );
 
-const sorted = computed(() =>
-  [...papers.value].sort((a, b) => {
-    if (sort.value === 'title') return String(a.title || '').localeCompare(String(b.title || ''));
-    const yearA = Number(a.year) || 0;
-    const yearB = Number(b.year) || 0;
-    return sort.value === 'year_asc' ? yearA - yearB : yearB - yearA;
-  }),
-);
-
 async function load() {
   loading.value = true;
   error.value = '';
@@ -56,6 +47,7 @@ async function load() {
       q: query.value.trim(),
       license: license.value,
       retracted: retracted.value === 'all' ? '' : retracted.value,
+      sort: sort.value,
       limit,
       offset: offset.value,
     });
@@ -111,7 +103,7 @@ function syncUrl() {
   }, 150);
 }
 
-watch([query, license, retracted], () => {
+watch([query, sort, license, retracted], () => {
   if (syncingFromUrl) return;
   offset.value = 0;
   scheduleLoad();
@@ -177,7 +169,7 @@ onMounted(load);
     <p v-else-if="error" class="error" role="alert">{{ error }}</p>
     <p v-else-if="total === 0" class="muted">暂无文献。</p>
     <ul v-else class="paper-list">
-      <li v-for="paper in sorted" :key="paper.paper_id" class="paper-row">
+      <li v-for="paper in papers" :key="paper.paper_id" class="paper-row">
         <RouterLink :to="`/papers/${paper.paper_id}`">
           {{ paper.title || paper.paper_id }}
         </RouterLink>

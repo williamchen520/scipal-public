@@ -172,6 +172,9 @@ paths:
         - name: retracted
           in: query
           schema: { type: string, enum: [only, exclude] }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [year_desc, year_asc, title] }
         - name: limit
           in: query
           schema: { type: integer, default: 50 }

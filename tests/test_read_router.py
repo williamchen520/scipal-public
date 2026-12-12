@@ -70,6 +70,7 @@ class ReadRouterTests(unittest.TestCase):
             q="crispr",
             license_value="CC BY",
             retracted="only",
+            sort="title",
             limit=50,
             offset=10,
         )
@@ -77,6 +78,7 @@ class ReadRouterTests(unittest.TestCase):
         list_sql, list_params = pg.calls[0]
         self.assertIn("ILIKE", list_sql)
         self.assertIn("LIMIT", list_sql)
+        self.assertIn("ORDER BY title", list_sql)
         self.assertEqual(list_params[-2:], (50, 10))
 
     def test_pg_error_is_returned_not_fallback(self) -> None:
