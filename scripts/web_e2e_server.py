@@ -14,6 +14,19 @@ from werkzeug.serving import make_server
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+
+
+def load_llm_env() -> None:
+    path = ROOT / ".env.llm.local"
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        if key.startswith("SCIPAL_LLM_") and value:
+            os.environ[key] = value
 DIST = ROOT / "web" / "dist"
 WEB_PORT = int(os.environ.get("SCIPAL_E2E_WEB_PORT", "4176"))
 API_PORT = int(os.environ.get("SCIPAL_E2E_API_PORT", "5001"))
@@ -96,6 +109,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    load_llm_env()
     app = build_app()
     cookie = session_cookie(app)
     Handler.cookie = cookie

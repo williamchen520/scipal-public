@@ -47,3 +47,22 @@ npm run test:e2e:real
 
 真实 E2E 依赖本机 PostgreSQL 和语料库，默认不进 `web.yml`。
 需要单独的 runner 或 CI job 才能开启。
+## LLM 配置
+
+真实 QA 使用 DeepSeek OpenAI 兼容接口。本地密钥放在：
+
+```text
+D:\sciPal\.env.llm.local
+```
+
+文件已被 `.gitignore` 忽略，不会提交。
+
+```ini
+SCIPAL_LLM_PROVIDER=openai
+SCIPAL_LLM_BASE_URL=https://api.deepseek.com/v1
+SCIPAL_LLM_MODEL=deepseek-chat
+SCIPAL_LLM_LIGHT_MODEL=deepseek-chat
+SCIPAL_LLM_API_KEY=sk-...
+```
+
+`scripts/web_e2e_server.py` 启动时会自动加载该文件里的 `SCIPAL_LLM_*`。
