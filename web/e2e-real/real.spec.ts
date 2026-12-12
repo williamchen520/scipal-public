@@ -49,3 +49,44 @@ test('real backend serves session and papers', async ({ page }) => {
   await expect(page.locator('h1')).toContainText('文献库');
   await expect(page.locator('.filters')).toBeVisible();
 });
+
+
+test('generates a real review', async ({ page }) => {
+  test.setTimeout(900000);
+  const headers = { Authorization: 'Bearer e2e-token' };
+  const submitted = await page.request.post('/api/review/generate_async', {
+    headers,
+    data: {
+      topic: 'CRISPR off-target detection',
+      max_papers: 5,
+      review_type: 'narrative',
+      language: 'en',
+      citation_style: 'apa',
+    },
+    timeout: 30000,
+  });
+  expect(submitted.status()).toBe(200);
+  const taskId = (await submitted.json()).task_id;
+  expect(typeof taskId).toBe('string');
+
+  let finalTask: any = null;
+  for (let i = 0; i < 150; i += 1) {
+    await page.waitForTimeout(5000);
+    const status = await page.request.get(`/api/review/task/${taskId}`, { headers });
+    expect(status.status()).toBe(200);
+    finalTask = await status.json();
+    if (['completed', 'failed', 'cancelled'].includes(finalTask.status)) break;
+  }
+  expect(['completed', 'failed', 'cancelled']).toContain(finalTask?.status);
+  if (finalTask.status === 'failed' || finalTask.status === 'cancelled') {
+    throw new Error(`review ${finalTask.status}: ${finalTask.error || 'no error'}`);
+  }
+  expect(finalTask.result).toBeTruthy();
+  expect(String(finalTask.result.markdown || '').trim().length).toBeGreaterThan(0);
+  expect(Array.isArray(finalTask.result.references)).toBe(true);
+  if (finalTask.result.references.length === 0) {
+    // Empty local retrieval is a visible warning, not a fabricated citation.
+    expect(Array.isArray(finalTask.result.warnings)).toBe(true);
+    expect(finalTask.result.warnings.length).toBeGreaterThan(0);
+  }
+});
