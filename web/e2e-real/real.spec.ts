@@ -20,6 +20,31 @@ test('real backend serves session and papers', async ({ page }) => {
   const searchBody = await search.json();
   expect(Array.isArray(searchBody.papers)).toBe(true);
 
+  const ask = await page.request.post('/api/qa/ask_async', {
+    headers,
+    data: { question: 'What is SciPal?' },
+    timeout: 30000,
+  });
+  expect(ask.status()).toBe(200);
+  const taskId = (await ask.json()).task_id;
+  expect(typeof taskId).toBe('string');
+
+  let finalTask: any = null;
+  for (let i = 0; i < 90; i += 1) {
+    await page.waitForTimeout(2000);
+    const status = await page.request.get(`/api/review/task/${taskId}`, { headers });
+    expect(status.status()).toBe(200);
+    finalTask = await status.json();
+    if (['completed', 'failed', 'cancelled'].includes(finalTask.status)) break;
+  }
+  expect(['completed', 'failed', 'cancelled']).toContain(finalTask?.status);
+  if (finalTask.status === 'completed') {
+    expect(finalTask.result).toBeTruthy();
+    expect(
+      typeof finalTask.result.answer === 'string' || typeof finalTask.result.error === 'string',
+    ).toBe(true);
+  }
+
   await page.goto('/papers');
   await expect(page).toHaveURL(/\/papers$/);
   await expect(page.locator('h1')).toContainText('文献库');
