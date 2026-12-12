@@ -9,6 +9,8 @@ from typing import Any
 
 from flask import Blueprint, jsonify, request, session
 
+from services.security.principal import current
+
 from services.tenancy import (
     ACTIONS,
     ROLE_PERMISSIONS,
@@ -93,16 +95,18 @@ def build_tenancy_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprin
 
     @bp.get("/api/auth/me")
     def me():
-        user_id = current_user_id()
+        principal = current()
+        user_id = current_user_id() or (principal.user_id if principal is not None else None)
         if not user_id:
             return error("authentication required", 401)
         user = get_user(user_id, db_path=db) or {}
+        default_workspace = principal.workspace_id if principal is not None else None
         return jsonify(
             {
                 "user_id": user_id,
                 "username": user.get("username"),
                 "display_name": user.get("display_name"),
-                "workspace_id": resolve_workspace(default=None, db_path=db),
+                "workspace_id": resolve_workspace(default=default_workspace, db_path=db),
                 "workspaces": list_workspaces(user_id, db_path=db),
             }
         )
