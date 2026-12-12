@@ -7,6 +7,7 @@ import Audit from '../views/Audit.vue';
 import Search from '../views/Search.vue';
 import Qa from '../views/Qa.vue';
 import Review from '../views/Review.vue';
+import Hitl from '../views/Hitl.vue';
 import NotFound from '../views/NotFound.vue';
 
 const router = createRouter({
@@ -18,6 +19,7 @@ const router = createRouter({
     { path: '/search', component: Search },
     { path: '/qa', component: Qa },
     { path: '/reviews', component: Review },
+    { path: '/hitl', component: Hitl },
     { path: '/papers/:id', component: PaperDetail },
     { path: '/audit', component: Audit },
     { path: '/:pathMatch(.*)*', component: NotFound },

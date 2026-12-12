@@ -34,6 +34,27 @@ test.beforeEach(async ({ page }) => {
     body: pdf,
     headers: { 'X-SciPal-License': 'CC BY' },
   }));
+  await page.route('**/api/arbitration/tickets', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ tickets: [{ claim_id: 'c1', state: 'reviewing', age_hours: 3, overdue: false }] }),
+  }));
+  await page.route('**/api/arbitration/tickets/c1', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      claim_id: 'c1',
+      claim_text: 'Claim under review',
+      status: 'disputed',
+      ticket: { claim_id: 'c1', state: 'reviewing' },
+      evidence: { supports: 1, opposes: 1, neutral: 0, total: 2, items: [{ paper_id: 'p1', relation: 'supports', quote: 'for' }] },
+    }),
+  }));
+  await page.route('**/api/arbitration/tickets/c1/action', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ state: 'accepted_main', applied: true }),
+  }));
   await page.route('**/api/review/generate_async', (route) => route.fulfill({
     status: 202,
     contentType: 'application/json',
@@ -290,4 +311,13 @@ test('generates a review draft', async ({ page }) => {
   await page.getByRole('button', { name: '生成综述' }).click();
   await expect(page.locator('.markdown')).toContainText('Draft body text');
   await expect(page.locator('.result-head')).toContainText('rev1');
+});
+
+
+test('applies a human arbitration action', async ({ page }) => {
+  await page.goto('/hitl?claim=c1');
+  await expect(page.locator('.claim')).toContainText('Claim under review');
+  await page.locator('.reason input').fill('evidence is stronger');
+  await page.getByRole('button', { name: '采纳主立场' }).click();
+  await expect(page.locator('.ticket.active')).toContainText('c1');
 });

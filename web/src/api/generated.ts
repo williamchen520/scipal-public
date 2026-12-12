@@ -271,6 +271,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/arbitration/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List arbitration tickets */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tickets */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            tickets?: components["schemas"]["ArbitrationTicket"][];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/arbitration/tickets/{claimId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Arbitration ticket detail */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    claimId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Detail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ArbitrationDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/arbitration/tickets/{claimId}/action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply a human arbitration action */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    claimId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        action: string;
+                        reason?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Applied */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/review/generate_async": {
         parameters: {
             query?: never;
@@ -601,6 +720,32 @@ export interface components {
             answer?: string;
             citations?: components["schemas"]["QaCitation"][];
             evidence?: Record<string, never>[];
+        };
+        ArbitrationTicket: {
+            claim_id?: string;
+            state?: string;
+            source?: string;
+            age_hours?: number;
+            overdue?: boolean;
+        };
+        ArbitrationEvidence: {
+            paper_id?: string;
+            relation?: string;
+            quote?: string;
+            rationale?: string;
+        };
+        ArbitrationDetail: {
+            claim_id?: string;
+            claim_text?: string;
+            status?: string;
+            ticket?: components["schemas"]["ArbitrationTicket"];
+            evidence?: {
+                supports?: number;
+                opposes?: number;
+                neutral?: number;
+                total?: number;
+                items?: components["schemas"]["ArbitrationEvidence"][];
+            };
         };
         ReviewResult: {
             topic?: string;
