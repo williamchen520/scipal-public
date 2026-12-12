@@ -9,6 +9,8 @@ RAG Q&A Service (V26.0)
 4. 解析引用 ID，关联到具体论文和段落
 5. 返回答案 + 引用来源 + 检索诊断
 """
+import hashlib
+import logging
 import os
 import re
 from typing import Dict, List, Any, Optional
@@ -55,6 +57,9 @@ def parse_citations(answer: str) -> List[Dict[str, Any]]:
 # ============================================================
 # Q&A 服务
 # ============================================================
+
+
+logger = logging.getLogger(__name__)
 
 class QAService:
     """
