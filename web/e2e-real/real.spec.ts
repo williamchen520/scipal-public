@@ -1,0 +1,22 @@
+﻿import { expect, test } from '@playwright/test';
+
+test('real backend serves session and papers', async ({ page }) => {
+  const headers = { Authorization: 'Bearer e2e-token' };
+  const me = await page.request.get('/api/auth/me', { headers });
+  expect(me.status()).toBe(200);
+  expect((await me.json()).user_id).toBe('local');
+
+  const health = await page.request.get('/api/health', { headers });
+  expect(health.status()).toBe(200);
+
+  const papers = await page.request.get('/api/papers?limit=2', { headers });
+  expect(papers.status()).toBe(200);
+  const body = await papers.json();
+  expect(Array.isArray(body.papers)).toBe(true);
+  expect(typeof body.total).toBe('number');
+
+  await page.goto('/papers');
+  await expect(page).toHaveURL(/\/papers$/);
+  await expect(page.locator('h1')).toContainText('文献库');
+  await expect(page.locator('.filters')).toBeVisible();
+});

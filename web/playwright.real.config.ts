@@ -1,0 +1,23 @@
+﻿import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './e2e-real',
+  timeout: 60000,
+  use: {
+    baseURL: 'http://127.0.0.1:4176',
+    headless: true,
+    extraHTTPHeaders: { Authorization: 'Bearer e2e-token' },
+  },
+  webServer: {
+    command: 'python ../scripts/web_e2e_server.py',
+    url: 'http://127.0.0.1:4176/',
+    reuseExistingServer: false,
+    timeout: 120000,
+    env: {
+      SCIPAL_API_TOKEN: 'e2e-token',
+      SCIPAL_DEFAULT_USER_ID: 'local',
+      SCIPAL_DEFAULT_WORKSPACE_ID: 'ws_default',
+      SCIPAL_PG_CORPUS_DSN: process.env.SCIPAL_PG_OWNER_DSN || '',
+    },
+  },
+});
