@@ -90,4 +90,35 @@ test('generates a real review', async ({ page }) => {
   expect(String(finalTask.result.markdown || '').trim().length).toBeGreaterThan(0);
   expect(Array.isArray(finalTask.result.references)).toBe(true);
   expect(finalTask.result.references.length).toBeGreaterThanOrEqual(3);
+  expect(String(finalTask.result.markdown || '')).toMatch(/\[\d+\]/);
+
+  // Citation support: every verified sentence must point at a real card,
+  // and every card must map back to one of the returned references.
+  const reviewId = finalTask.result.review_id;
+  expect(typeof reviewId).toBe('string');
+  const detail = await page.request.get(`/api/review/${reviewId}`, { headers });
+  expect(detail.status()).toBe(200);
+  const entry = await detail.json();
+  expect(Array.isArray(entry.sentences)).toBe(true);
+  expect(entry.evidence_cards).toBeTruthy();
+
+  const referencedPaperIds = new Set(
+    (entry.references || []).map((ref: any) => String(ref.paper_id || '')).filter(Boolean),
+  );
+  expect(referencedPaperIds.size).toBeGreaterThan(0);
+  const verified = entry.sentences.filter((sentence: any) => sentence.status === 'verified');
+  expect(verified.length).toBeGreaterThan(0);
+
+  for (const sentence of verified) {
+    expect(Array.isArray(sentence.evidence_ids)).toBe(true);
+    expect(sentence.evidence_ids.length).toBeGreaterThan(0);
+    for (const evidenceId of sentence.evidence_ids) {
+      const card = entry.evidence_cards[evidenceId];
+      expect(card, `missing evidence card ${evidenceId}`).toBeTruthy();
+      expect(String(card.content || '').trim().length).toBeGreaterThan(0);
+      if (referencedPaperIds.size > 0) {
+        expect(referencedPaperIds.has(String(card.paper_id || ''))).toBe(true);
+      }
+    }
+  }
 });
