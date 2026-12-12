@@ -26,6 +26,14 @@ class ConvertPlaceholdersTests(unittest.TestCase):
             "SELECT 'it''s ?' FROM t WHERE a=%s",
         )
 
+    def test_between_placeholders_are_converted(self) -> None:
+        self.assertEqual(
+            convert_placeholders(
+                "SELECT * FROM t WHERE paper_id=? AND sequence BETWEEN ? AND ?"
+            ),
+            "SELECT * FROM t WHERE paper_id=%s AND sequence BETWEEN %s AND %s",
+        )
+
     def test_jsonb_question_operator_is_preserved(self) -> None:
         self.assertEqual(
             convert_placeholders("SELECT * FROM t WHERE data ? 'key'"),

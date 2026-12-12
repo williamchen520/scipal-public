@@ -46,9 +46,11 @@ def convert_placeholders(sql: str) -> str:
             continue
         prev = next((c for c in reversed(out) if not c.isspace()), "")
         after = next((c for c in sql[i + 1 :] if not c.isspace()), "")
+        # JSON ``?`` takes a quoted/parameter RHS; placeholders inside
+        # ``BETWEEN ? AND ?`` are preceded/followed by SQL keywords.
         operator_context = (
             prev.isalnum() or prev in {"_", ")", "]", "'", '"'}
-        ) and (after.isalnum() or after in {"_", "'", '"'})
+        ) and after in {"'", '"'}
         if operator_context:
             out.append(ch)
             i += 1

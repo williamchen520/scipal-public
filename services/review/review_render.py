@@ -13,7 +13,7 @@ from .citation_formatter import (
     format_citation_list,
     get_missing_fields_report,
 )
-from .models import EvidenceCard, ReviewDraft
+from .models import EvidenceCard, ReviewDraft, SentenceStatus
 
 
 class ReviewRenderMixin:

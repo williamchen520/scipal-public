@@ -868,8 +868,10 @@ class HybridSearch:
         return result
 
     def _paper_row(self, paper_id: str):
-        if os.environ.get("SCIPAL_SEARCH_META_BACKEND", "").strip().lower() in {
-            "postgres", "postgresql", "pg", "1", "true"
+        meta_backend = os.environ.get("SCIPAL_SEARCH_META_BACKEND", "").strip().lower()
+        vector_backend = os.environ.get("SCIPAL_VECTOR_BACKEND", "").strip().lower()
+        if meta_backend in {"postgres", "postgresql", "pg", "1", "true"} or vector_backend in {
+            "pgvector", "pg_vec", "postgres"
         }:
             from services.db.pg_pool import corpus_connection
 

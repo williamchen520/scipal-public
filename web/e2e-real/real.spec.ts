@@ -57,7 +57,7 @@ test('generates a real review', async ({ page }) => {
   const submitted = await page.request.post('/api/review/generate_async', {
     headers,
     data: {
-      topic: 'CRISPR off-target detection',
+      topic: 'diabetic panvascular disease',
       max_papers: 5,
       review_type: 'narrative',
       language: 'en',
@@ -84,9 +84,5 @@ test('generates a real review', async ({ page }) => {
   expect(finalTask.result).toBeTruthy();
   expect(String(finalTask.result.markdown || '').trim().length).toBeGreaterThan(0);
   expect(Array.isArray(finalTask.result.references)).toBe(true);
-  if (finalTask.result.references.length === 0) {
-    // Empty local retrieval is a visible warning, not a fabricated citation.
-    expect(Array.isArray(finalTask.result.warnings)).toBe(true);
-    expect(finalTask.result.warnings.length).toBeGreaterThan(0);
-  }
+  expect(finalTask.result.references.length).toBeGreaterThan(0);
 });

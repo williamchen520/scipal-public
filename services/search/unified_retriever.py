@@ -10,6 +10,7 @@ parent section (small-to-big). Paper hits are expanded via CITES/SIMILAR
 graph edges to find related papers vector search might miss.
 """
 from typing import Dict, List, Optional
+import logging
 import os
 import time
 from services.search.hybrid_search import HybridSearch
@@ -37,6 +38,9 @@ from services.qa.budget import is_complex
 from services.trust.injection import find_injections, wrap_untrusted
 from services.trust.retraction import flags_for_papers
 
+
+
+logger = logging.getLogger(__name__)
 
 class UnifiedRetriever:
     def __init__(self, rerank: bool = True, routing: bool = True,
