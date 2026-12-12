@@ -15,10 +15,15 @@ test('real backend serves session and papers', async ({ page }) => {
   expect(Array.isArray(body.papers)).toBe(true);
   expect(typeof body.total).toBe('number');
 
-  const search = await page.request.get('/api/search/hybrid?q=CRISPR&top_k=2', { headers, timeout: 180000 });
+  const search = await page.request.get(
+    '/api/search/hybrid?q=diabetic%20panvascular%20disease&top_k=3',
+    { headers, timeout: 180000 },
+  );
   expect(search.status()).toBe(200);
   const searchBody = await search.json();
   expect(Array.isArray(searchBody.papers)).toBe(true);
+  expect(searchBody.papers.length).toBeGreaterThan(0);
+  expect(String(searchBody.papers[0].paper_id || '')).toContain('paper_');
 
   const ask = await page.request.post('/api/qa/ask_async', {
     headers,
@@ -84,5 +89,5 @@ test('generates a real review', async ({ page }) => {
   expect(finalTask.result).toBeTruthy();
   expect(String(finalTask.result.markdown || '').trim().length).toBeGreaterThan(0);
   expect(Array.isArray(finalTask.result.references)).toBe(true);
-  expect(finalTask.result.references.length).toBeGreaterThan(0);
+  expect(finalTask.result.references.length).toBeGreaterThanOrEqual(3);
 });
