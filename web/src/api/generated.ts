@@ -226,6 +226,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/qa/ask_async": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit async QA task */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        question: string;
+                        paper_id?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Task accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            task_id?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review/task/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read task status */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Task status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TaskStatus"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/search/hybrid": {
         parameters: {
             query?: never;
@@ -455,6 +538,24 @@ export interface components {
             parse_status?: string;
             total_paragraphs?: number;
             audit?: components["schemas"]["AuditEvent"][];
+        };
+        QaCitation: {
+            paper_id?: string;
+            title?: string;
+            quote?: string;
+            sentence_id?: string;
+        };
+        QaAnswer: {
+            answer?: string;
+            citations?: components["schemas"]["QaCitation"][];
+            evidence?: Record<string, never>[];
+        };
+        TaskStatus: {
+            task_id?: string;
+            status?: string;
+            progress_text?: string;
+            result?: components["schemas"]["QaAnswer"];
+            error?: string;
         };
         SearchPaper: {
             paper_id: string;

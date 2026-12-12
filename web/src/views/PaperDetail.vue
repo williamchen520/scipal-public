@@ -79,6 +79,7 @@ async function remove() {
           </li>
         </ul>
       </section>
+      <p><RouterLink class="btn" :to="`/qa?paper_id=${encodeURIComponent(paper.paper_id)}`">就这篇提问</RouterLink></p>
       <PdfViewer :src="papersApi.pdfUrl(paper.paper_id)" :license="paper.license" />
     </template>
   </section>
