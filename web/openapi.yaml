@@ -85,6 +85,38 @@ components:
         evidence:
           type: array
           items: { type: object }
+    ArbitrationTicket:
+      type: object
+      properties:
+        claim_id: { type: string }
+        state: { type: string }
+        source: { type: string }
+        age_hours: { type: number }
+        overdue: { type: boolean }
+    ArbitrationEvidence:
+      type: object
+      properties:
+        paper_id: { type: string }
+        relation: { type: string }
+        quote: { type: string }
+        rationale: { type: string }
+    ArbitrationDetail:
+      type: object
+      properties:
+        claim_id: { type: string }
+        claim_text: { type: string }
+        status: { type: string }
+        ticket: { $ref: "#/components/schemas/ArbitrationTicket" }
+        evidence:
+          type: object
+          properties:
+            supports: { type: integer }
+            opposes: { type: integer }
+            neutral: { type: integer }
+            total: { type: integer }
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/ArbitrationEvidence" }
     ReviewResult:
       type: object
       properties:
@@ -280,6 +312,58 @@ paths:
                 type: object
                 properties:
                   task_id: { type: string }
+  /arbitration/tickets:
+    get:
+      summary: List arbitration tickets
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Tickets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tickets:
+                    type: array
+                    items: { $ref: "#/components/schemas/ArbitrationTicket" }
+  /arbitration/tickets/{claimId}:
+    get:
+      summary: Arbitration ticket detail
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: claimId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArbitrationDetail" }
+  /arbitration/tickets/{claimId}/action:
+    post:
+      summary: Apply a human arbitration action
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: claimId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string }
+                reason: { type: string }
+      responses:
+        "200":
+          description: Applied
   /review/generate_async:
     post:
       summary: Submit async review generation
