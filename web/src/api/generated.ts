@@ -226,6 +226,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search/hybrid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hybrid paper search */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                    top_k?: number;
+                    use_online?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Search results */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SearchResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/papers/{paperId}": {
         parameters: {
             query?: never;
@@ -415,6 +455,24 @@ export interface components {
             parse_status?: string;
             total_paragraphs?: number;
             audit?: components["schemas"]["AuditEvent"][];
+        };
+        SearchPaper: {
+            paper_id: string;
+            title?: string;
+            authors?: string;
+            journal?: string;
+            year?: number | string;
+            score?: number;
+            source?: string;
+            abstract?: string;
+            license?: string;
+        };
+        SearchResult: {
+            query?: string;
+            total: number;
+            local_count?: number;
+            online_count?: number;
+            papers: components["schemas"]["SearchPaper"][];
         };
         PaperList: {
             count: number;
