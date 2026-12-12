@@ -12,6 +12,7 @@ const error = ref('');
 const busy = ref(false);
 
 async function submit() {
+  if (busy.value) return;
   busy.value = true;
   error.value = '';
   try {
@@ -30,10 +31,10 @@ async function submit() {
   <section class="login">
     <h1>登录 SciPal</h1>
     <form @submit.prevent="submit">
-      <label>用户名<input v-model="username" autocomplete="username" required /></label>
-      <label>密码<input v-model="password" type="password" autocomplete="current-password" required /></label>
+      <label>用户名<input v-model="username" autocomplete="username" :disabled="busy" required autofocus /></label>
+      <label>密码<input v-model="password" type="password" autocomplete="current-password" :disabled="busy" required /></label>
       <button class="btn" :disabled="busy">{{ busy ? '登录中…' : '登录' }}</button>
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
     </form>
   </section>
 </template>

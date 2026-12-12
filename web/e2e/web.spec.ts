@@ -170,3 +170,33 @@ test('filters by license and retraction', async ({ page }) => {
   await expect(page.locator('.count')).toHaveText('1 / 1');
   await expect.poll(() => page.url()).not.toContain('license=');
 });
+
+
+test('sends unauthenticated sessions to login', async ({ page }) => {
+  await page.unroute('**/api/auth/me');
+  await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, body: '{}' }));
+  await page.goto('/papers');
+  await expect(page).toHaveURL(/\/login\?next=/);
+});
+
+test('shows login failure detail', async ({ page }) => {
+  await page.unroute('**/api/auth/me');
+  await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, body: '{}' }));
+  await page.route('**/api/auth/login', (route) => route.fulfill({
+    status: 401,
+    contentType: 'application/json',
+    body: JSON.stringify({ error: 'invalid username or password' }),
+  }));
+  await page.goto('/login');
+  await page.getByLabel('用户名').fill('alice');
+  await page.getByLabel('密码').fill('wrong');
+  await page.getByRole('button', { name: '登录' }).click();
+  await expect(page.getByRole('alert')).toContainText('invalid username or password');
+});
+
+test('explains a blocked PDF', async ({ page }) => {
+  await page.unroute('**/api/papers/p1/pdf*');
+  await page.route('**/api/papers/p1/pdf*', (route) => route.fulfill({ status: 403, body: '{}' }));
+  await page.goto('/papers/p1');
+  await expect(page.getByText('没有权限读取该 PDF')).toBeVisible();
+});
