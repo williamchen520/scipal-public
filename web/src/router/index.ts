@@ -4,6 +4,7 @@ import PaperList from '../views/PaperList.vue';
 import PaperDetail from '../views/PaperDetail.vue';
 import Login from '../views/Login.vue';
 import Audit from '../views/Audit.vue';
+import NotFound from '../views/NotFound.vue';
 
 const router = createRouter({
   history: createWebHistory('/'),
@@ -13,6 +14,7 @@ const router = createRouter({
     { path: '/papers', component: PaperList },
     { path: '/papers/:id', component: PaperDetail },
     { path: '/audit', component: Audit },
+    { path: '/:pathMatch(.*)*', component: NotFound },
   ],
 });
 

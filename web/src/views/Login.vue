@@ -17,7 +17,8 @@ async function submit() {
   error.value = '';
   try {
     await session.login(username.value, password.value);
-    const next = typeof route.query.next === 'string' ? route.query.next : '/papers';
+    const requested = typeof route.query.next === 'string' ? route.query.next : '/papers';
+    const next = requested.startsWith('/') && !requested.startsWith('//') ? requested : '/papers';
     await router.push(next);
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);

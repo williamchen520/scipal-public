@@ -200,3 +200,25 @@ test('explains a blocked PDF', async ({ page }) => {
   await page.goto('/papers/p1');
   await expect(page.getByText('没有权限读取该 PDF')).toBeVisible();
 });
+test('shows a not-found page', async ({ page }) => {
+  await page.goto('/no-such-page');
+  await expect(page.locator('h1')).toContainText('页面不存在');
+  await expect(page.getByRole('link', { name: '返回文献库' })).toBeVisible();
+});
+
+test('rejects an external login redirect', async ({ page }) => {
+  await page.unroute('**/api/auth/me');
+  let authed = false;
+  await page.route('**/api/auth/me', (route) => authed
+    ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user_id: 'u1', username: 'alice', workspace_id: 'ws1' }) })
+    : route.fulfill({ status: 401, body: '{}' }));
+  await page.route('**/api/auth/login', (route) => {
+    authed = true;
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user: { user_id: 'u1' } }) });
+  });
+  await page.goto('/login?next=//evil.example');
+  await page.getByLabel('用户名').fill('alice');
+  await page.getByLabel('密码').fill('secret');
+  await page.getByRole('button', { name: '登录' }).click();
+  await expect(page).toHaveURL(/\/papers$/);
+});
