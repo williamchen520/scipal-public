@@ -34,6 +34,17 @@ test.beforeEach(async ({ page }) => {
     body: pdf,
     headers: { 'X-SciPal-License': 'CC BY' },
   }));
+  await page.route('**/api/search/hybrid*', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      query: 'crispr',
+      total: 1,
+      local_count: 1,
+      online_count: 0,
+      papers: [{ paper_id: 'p1', title: 'CRISPR paper', authors: 'A', journal: 'J', year: 2026, score: 0.87, source: 'local' }],
+    }),
+  }));
   await page.route('**/api/audit*', (route) => {
     const stats = route.request().url().includes('format=stats');
     route.fulfill({
@@ -221,4 +232,13 @@ test('rejects an external login redirect', async ({ page }) => {
   await page.getByLabel('密码').fill('secret');
   await page.getByRole('button', { name: '登录' }).click();
   await expect(page).toHaveURL(/\/papers$/);
+});
+
+
+test('searches papers from the URL', async ({ page }) => {
+  await page.goto('/search?q=crispr');
+  await expect(page.locator('.results')).toContainText('CRISPR paper');
+  await expect(page.locator('.score')).toContainText('0.870');
+  await page.getByRole('link', { name: 'CRISPR paper' }).click();
+  await expect(page).toHaveURL(/\/papers\/p1/);
 });

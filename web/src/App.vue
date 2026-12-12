@@ -40,6 +40,7 @@ onBeforeUnmount(() => window.removeEventListener('scipal:unauthorized', onUnauth
   <header class="topbar">
     <RouterLink class="brand" to="/papers">SciPal</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/papers">文献</RouterLink>
+    <RouterLink v-if="session.user" class="nav" to="/search">检索</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/audit">审计</RouterLink>
     <span v-if="session.user" class="who">
       {{ session.user.display_name || session.user.username || session.user.user_id }}

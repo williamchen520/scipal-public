@@ -68,6 +68,30 @@ components:
         audit:
           type: array
           items: { $ref: "#/components/schemas/AuditEvent" }
+    SearchPaper:
+      type: object
+      required: [paper_id]
+      properties:
+        paper_id: { type: string }
+        title: { type: string }
+        authors: { type: string }
+        journal: { type: string }
+        year: { type: ["integer", "string"] }
+        score: { type: number }
+        source: { type: string }
+        abstract: { type: string }
+        license: { type: string }
+    SearchResult:
+      type: object
+      required: [total, papers]
+      properties:
+        query: { type: string }
+        total: { type: integer }
+        local_count: { type: integer }
+        online_count: { type: integer }
+        papers:
+          type: array
+          items: { $ref: "#/components/schemas/SearchPaper" }
     PaperList:
       type: object
       required: [count, papers]
@@ -187,6 +211,27 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PaperList" }
+  /search/hybrid:
+    get:
+      summary: Hybrid paper search
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: top_k
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: use_online
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchResult" }
   /papers/{paperId}:
     get:
       summary: Paper detail
