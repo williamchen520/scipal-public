@@ -85,6 +85,27 @@ components:
         evidence:
           type: array
           items: { type: object }
+    ReviewResult:
+      type: object
+      properties:
+        topic: { type: string }
+        markdown: { type: string }
+        review_id: { type: string }
+        references:
+          type: array
+          items: { type: object }
+        stats: { type: object }
+        warnings:
+          type: array
+          items: { type: string }
+    ReviewTaskStatus:
+      type: object
+      properties:
+        task_id: { type: string }
+        status: { type: string }
+        progress_text: { type: string }
+        result: { $ref: "#/components/schemas/ReviewResult" }
+        error: { type: string }
     TaskStatus:
       type: object
       properties:
@@ -250,6 +271,32 @@ paths:
               properties:
                 question: { type: string }
                 paper_id: { type: string }
+      responses:
+        "202":
+          description: Task accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  task_id: { type: string }
+  /review/generate_async:
+    post:
+      summary: Submit async review generation
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [topic]
+              properties:
+                topic: { type: string }
+                max_papers: { type: integer, default: 20 }
+                review_type: { type: string, default: narrative }
+                language: { type: string, enum: [en, zh] }
+                citation_style: { type: string, default: apa }
       responses:
         "202":
           description: Task accepted

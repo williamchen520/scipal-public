@@ -34,6 +34,20 @@ test.beforeEach(async ({ page }) => {
     body: pdf,
     headers: { 'X-SciPal-License': 'CC BY' },
   }));
+  await page.route('**/api/review/generate_async', (route) => route.fulfill({
+    status: 202,
+    contentType: 'application/json',
+    body: JSON.stringify({ task_id: 'r1' }),
+  }));
+  await page.route('**/api/review/task/r1', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      task_id: 'r1',
+      status: 'completed',
+      result: { topic: 'CRISPR', review_id: 'rev1', markdown: 'Draft body text.', references: [{ paper_id: 'p1' }] },
+    }),
+  }));
   await page.route('**/api/qa/ask_async', (route) => route.fulfill({
     status: 202,
     contentType: 'application/json',
@@ -267,4 +281,13 @@ test('asks a question about a paper', async ({ page }) => {
   await page.getByRole('button', { name: '提问' }).click();
   await expect(page.locator('.answer-text')).toContainText('small effect');
   await expect(page.getByRole('link', { name: 'E2E paper' })).toBeVisible();
+});
+
+
+test('generates a review draft', async ({ page }) => {
+  await page.goto('/reviews');
+  await page.locator('.review-form input').first().fill('CRISPR');
+  await page.getByRole('button', { name: '生成综述' }).click();
+  await expect(page.locator('.markdown')).toContainText('Draft body text');
+  await expect(page.locator('.result-head')).toContainText('rev1');
 });

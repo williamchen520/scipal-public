@@ -271,6 +271,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/review/generate_async": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit async review generation */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        topic: string;
+                        /** @default 20 */
+                        max_papers?: number;
+                        /** @default narrative */
+                        review_type?: string;
+                        /** @enum {string} */
+                        language?: "en" | "zh";
+                        /** @default apa */
+                        citation_style?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Task accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            task_id?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/review/task/{taskId}": {
         parameters: {
             query?: never;
@@ -549,6 +601,21 @@ export interface components {
             answer?: string;
             citations?: components["schemas"]["QaCitation"][];
             evidence?: Record<string, never>[];
+        };
+        ReviewResult: {
+            topic?: string;
+            markdown?: string;
+            review_id?: string;
+            references?: Record<string, never>[];
+            stats?: Record<string, never>;
+            warnings?: string[];
+        };
+        ReviewTaskStatus: {
+            task_id?: string;
+            status?: string;
+            progress_text?: string;
+            result?: components["schemas"]["ReviewResult"];
+            error?: string;
         };
         TaskStatus: {
             task_id?: string;
