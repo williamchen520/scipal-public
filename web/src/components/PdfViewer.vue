@@ -42,8 +42,16 @@ async function load() {
   try {
     if (loadingTask) await loadingTask.destroy();
     if (pdfDoc) await pdfDoc.destroy();
+    const response = await fetch(props.src, { credentials: 'include' });
+    if (response.status === 403) {
+      throw new Error('没有权限读取该 PDF：可能受许可限制，或需要签名链接。');
+    }
+    if (!response.ok) {
+      throw new Error(`PDF 读取失败：HTTP ${response.status}`);
+    }
+    const data = new Uint8Array(await response.arrayBuffer());
     loadingTask = pdfjsLib.getDocument({
-      url: props.src,
+      data,
       isEvalSupported: false,
       enableScripting: false,
     } as never);
@@ -92,6 +100,7 @@ onBeforeUnmount(() => {
     </div>
     <p v-if="license" class="license">许可：{{ license }}。仅限当前工作空间阅读。</p>
     <p v-if="error" class="error">{{ error }}</p>
+    <button v-if="error" class="btn retry" @click="load">重试</button>
     <p v-else-if="loading" class="muted">PDF 加载中…</p>
     <div class="stage"><canvas ref="canvas" /></div>
   </div>
@@ -102,6 +111,7 @@ onBeforeUnmount(() => {
 .toolbar { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .meta { color: var(--muted); font-size: 13px; min-width: 64px; text-align: center; }
 .license { margin: 0; padding: 8px 12px; background: #fff7ed; color: #9a3412; font-size: 13px; border-bottom: 1px solid #fed7aa; }
+.retry { margin: 0 12px 8px; }
 .stage { display: flex; justify-content: center; padding: 16px; overflow: auto; }
 canvas { max-width: 100%; height: auto; box-shadow: 0 2px 12px rgba(0,0,0,.12); background: #fff; }
 </style>

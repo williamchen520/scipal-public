@@ -38,6 +38,11 @@ export const useSessionStore = defineStore('session', {
         this.user = { ...this.user, workspace_id: result.workspace_id };
       }
     },
+    expire(): void {
+      this.user = null;
+      this.checked = true;
+      this.loading = false;
+    },
     async logout(): Promise<void> {
       await api.post('/auth/logout', {});
       this.user = null;

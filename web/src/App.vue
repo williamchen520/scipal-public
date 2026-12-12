@@ -1,18 +1,39 @@
 ﻿<script setup lang="ts">
-import { useRouter } from 'vue-router';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useSessionStore } from './stores/session';
 
 const session = useSessionStore();
 const router = useRouter();
+const route = useRoute();
+const switching = ref(false);
+const workspaceError = ref('');
+
+function onUnauthorized() {
+  if (route.path === '/login') return;
+  session.expire();
+  void router.replace({ path: '/login', query: { next: route.fullPath } });
+}
 
 async function switchWorkspace(workspaceId: string) {
-  await session.switchWorkspace(workspaceId);
+  switching.value = true;
+  workspaceError.value = '';
+  try {
+    await session.switchWorkspace(workspaceId);
+  } catch (e) {
+    workspaceError.value = e instanceof Error ? e.message : String(e);
+  } finally {
+    switching.value = false;
+  }
 }
 
 async function logout() {
   await session.logout();
   await router.push('/login');
 }
+
+onMounted(() => window.addEventListener('scipal:unauthorized', onUnauthorized));
+onBeforeUnmount(() => window.removeEventListener('scipal:unauthorized', onUnauthorized));
 </script>
 
 <template>
@@ -26,6 +47,7 @@ async function logout() {
         v-if="session.workspaces.length > 1"
         class="workspace-select"
         :value="session.user.workspace_id"
+        :disabled="switching"
         @change="switchWorkspace(($event.target as HTMLSelectElement).value)"
       >
         <option v-for="ws in session.workspaces" :key="ws.workspace_id" :value="ws.workspace_id">
@@ -36,6 +58,7 @@ async function logout() {
     </span>
     <button v-if="session.user" class="btn" @click="logout">退出</button>
   </header>
+  <p v-if="workspaceError" class="error workspace-error" role="alert">{{ workspaceError }}</p>
   <main class="page">
     <RouterView />
   </main>
