@@ -67,6 +67,7 @@ test('generates a real review', async ({ page }) => {
       review_type: 'narrative',
       language: 'en',
       citation_style: 'apa',
+      use_llm_verify: true,
     },
     timeout: 30000,
   });
@@ -87,6 +88,7 @@ test('generates a real review', async ({ page }) => {
     throw new Error(`review ${finalTask.status}: ${finalTask.error || 'no error'}`);
   }
   expect(finalTask.result).toBeTruthy();
+  expect(finalTask.result.use_llm_verify).toBe(true);
   expect(String(finalTask.result.markdown || '').trim().length).toBeGreaterThan(0);
   expect(Array.isArray(finalTask.result.references)).toBe(true);
   expect(finalTask.result.references.length).toBeGreaterThanOrEqual(3);
@@ -108,6 +110,10 @@ test('generates a real review', async ({ page }) => {
   expect(referencedPaperIds.size).toBeGreaterThan(0);
   const verified = entry.sentences.filter((sentence: any) => sentence.status === 'verified');
   expect(verified.length).toBeGreaterThan(0);
+  const llmChecked = verified.filter((sentence: any) =>
+    String(sentence.verification_note || '').includes('LLM'),
+  );
+  expect(llmChecked.length).toBeGreaterThan(0);
 
   for (const sentence of verified) {
     expect(Array.isArray(sentence.evidence_ids)).toBe(true);
