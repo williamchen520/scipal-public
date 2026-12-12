@@ -18,6 +18,7 @@ V25.0 - 引用校验 Agent（CitationVerifier）。
 from __future__ import annotations
 
 from typing import Optional
+import os
 
 from .llm_client import LLMClient, LLMError
 from .models import (
@@ -63,8 +64,11 @@ class CitationVerifier:
         llm_client: LLMClient 实例（用于深度校验，可为 None 则只做确定性校验）
     """
 
-    def __init__(self, llm_client: Optional[LLMClient] = None):
+    def __init__(self, llm_client: Optional[LLMClient] = None, verify_all: bool = False):
         self.llm = llm_client
+        self.verify_all = verify_all or os.environ.get(
+            "SCIPAL_REVIEW_VERIFY_ALL", ""
+        ).strip().lower() in {"1", "true", "yes", "on"}
 
     def verify(
         self,
@@ -98,7 +102,7 @@ class CitationVerifier:
             if use_llm and self.llm and self.llm.is_available():
                 if sent.status == SentenceStatus.VERIFIED:
                     # V30.8: 规则判断，只有"可疑的"句子才需要 LLM 深度校验
-                    if self._is_suspicious(sent, draft.evidence_cards):
+                    if self.verify_all or self._is_suspicious(sent, draft.evidence_cards):
                         llm_verify_sentences.append(sent)
                     else:
                         # 不可疑的，直接标记为已验证，不用 LLM

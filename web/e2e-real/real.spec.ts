@@ -110,10 +110,9 @@ test('generates a real review', async ({ page }) => {
   expect(referencedPaperIds.size).toBeGreaterThan(0);
   const verified = entry.sentences.filter((sentence: any) => sentence.status === 'verified');
   expect(verified.length).toBeGreaterThan(0);
-  const llmChecked = verified.filter((sentence: any) =>
-    String(sentence.verification_note || '').includes('LLM'),
-  );
-  expect(llmChecked.length).toBeGreaterThan(0);
+  for (const sentence of verified) {
+    expect(String(sentence.verification_note || '')).toContain('LLM');
+  }
 
   for (const sentence of verified) {
     expect(Array.isArray(sentence.evidence_ids)).toBe(true);

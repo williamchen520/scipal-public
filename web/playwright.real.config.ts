@@ -21,6 +21,7 @@ export default defineConfig({
       SCIPAL_PG_CORPUS_DSN: process.env.SCIPAL_PG_CORPUS_DSN || process.env.SCIPAL_PG_OWNER_DSN || '',
       SCIPAL_VECTOR_BACKEND: 'pgvector',
       SCIPAL_SEARCH_META_BACKEND: 'postgres',
+      SCIPAL_REVIEW_VERIFY_ALL: '1',
     },
   },
 });
