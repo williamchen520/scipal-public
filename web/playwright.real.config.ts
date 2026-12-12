@@ -9,7 +9,7 @@ export default defineConfig({
     extraHTTPHeaders: { Authorization: 'Bearer e2e-token' },
   },
   webServer: {
-    command: 'python ../scripts/web_e2e_server.py',
+    command: `${process.env.SCIPAL_PYTHON || 'python'} ../scripts/web_e2e_server.py`,
     url: 'http://127.0.0.1:4176/',
     reuseExistingServer: false,
     timeout: 120000,
