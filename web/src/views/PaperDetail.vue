@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { papersApi } from '../api/papers';
 import type { Paper } from '../api/types';
@@ -20,7 +20,9 @@ const canDelete = computed(() => {
   return !owner || owner === session.user?.user_id;
 });
 
-onMounted(async () => {
+async function load() {
+  loading.value = true;
+  error.value = '';
   try {
     paper.value = await papersApi.get(paperId);
   } catch (e) {
@@ -28,7 +30,10 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+}
+
+onMounted(load);
+watch(() => session.user?.workspace_id, load);
 
 async function remove() {
   if (!window.confirm('删除这篇文献及其缓存？此操作不可撤销。')) return;
