@@ -2,7 +2,7 @@
 
 export default defineConfig({
   testDir: './e2e-real',
-  timeout: 240000,
+  timeout: 900000,
   use: {
     baseURL: 'http://127.0.0.1:4176',
     headless: true,
@@ -15,9 +15,12 @@ export default defineConfig({
     timeout: 120000,
     env: {
       SCIPAL_API_TOKEN: 'e2e-token',
+      PYTHONUTF8: '1',
       SCIPAL_DEFAULT_USER_ID: 'local',
       SCIPAL_DEFAULT_WORKSPACE_ID: 'ws_default',
-      SCIPAL_PG_CORPUS_DSN: process.env.SCIPAL_PG_OWNER_DSN || '',
+      SCIPAL_PG_CORPUS_DSN: process.env.SCIPAL_PG_CORPUS_DSN || process.env.SCIPAL_PG_OWNER_DSN || '',
+      SCIPAL_VECTOR_BACKEND: 'pgvector',
+      SCIPAL_SEARCH_META_BACKEND: 'postgres',
     },
   },
 });

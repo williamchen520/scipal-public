@@ -17,6 +17,7 @@ Sci-Pal EvidenceCard 增量维护管理器 V33.5
 """
 
 import json
+import logging
 import time
 import uuid
 import threading
@@ -30,6 +31,9 @@ from enum import Enum
 # =============================================================================
 # 数据结构
 # =============================================================================
+
+
+logger = logging.getLogger(__name__)
 
 class CardOperationType(str, Enum):
     """卡片操作类型"""
