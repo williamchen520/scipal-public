@@ -40,9 +40,8 @@ test('real backend serves session and papers', async ({ page }) => {
   expect(['completed', 'failed', 'cancelled']).toContain(finalTask?.status);
   if (finalTask.status === 'completed') {
     expect(finalTask.result).toBeTruthy();
-    expect(
-      typeof finalTask.result.answer === 'string' || typeof finalTask.result.error === 'string',
-    ).toBe(true);
+    expect(String(finalTask.result.answer || '').trim().length).toBeGreaterThan(0);
+    expect(finalTask.result.error || '').toBe('');
   }
 
   await page.goto('/papers');
