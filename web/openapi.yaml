@@ -68,6 +68,31 @@ components:
         audit:
           type: array
           items: { $ref: "#/components/schemas/AuditEvent" }
+    QaCitation:
+      type: object
+      properties:
+        paper_id: { type: string }
+        title: { type: string }
+        quote: { type: string }
+        sentence_id: { type: string }
+    QaAnswer:
+      type: object
+      properties:
+        answer: { type: string }
+        citations:
+          type: array
+          items: { $ref: "#/components/schemas/QaCitation" }
+        evidence:
+          type: array
+          items: { type: object }
+    TaskStatus:
+      type: object
+      properties:
+        task_id: { type: string }
+        status: { type: string }
+        progress_text: { type: string }
+        result: { $ref: "#/components/schemas/QaAnswer" }
+        error: { type: string }
     SearchPaper:
       type: object
       required: [paper_id]
@@ -211,6 +236,44 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PaperList" }
+  /qa/ask_async:
+    post:
+      summary: Submit async QA task
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string }
+                paper_id: { type: string }
+      responses:
+        "202":
+          description: Task accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  task_id: { type: string }
+  /review/task/{taskId}:
+    get:
+      summary: Read task status
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Task status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskStatus" }
   /search/hybrid:
     get:
       summary: Hybrid paper search

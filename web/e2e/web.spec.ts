@@ -34,6 +34,23 @@ test.beforeEach(async ({ page }) => {
     body: pdf,
     headers: { 'X-SciPal-License': 'CC BY' },
   }));
+  await page.route('**/api/qa/ask_async', (route) => route.fulfill({
+    status: 202,
+    contentType: 'application/json',
+    body: JSON.stringify({ task_id: 't1' }),
+  }));
+  await page.route('**/api/review/task/t1', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      task_id: 't1',
+      status: 'completed',
+      result: {
+        answer: 'The paper reports a small effect.',
+        citations: [{ paper_id: 'p1', title: 'E2E paper', quote: 'small effect' }],
+      },
+    }),
+  }));
   await page.route('**/api/search/hybrid*', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -241,4 +258,13 @@ test('searches papers from the URL', async ({ page }) => {
   await expect(page.locator('.score')).toContainText('0.870');
   await page.getByRole('link', { name: 'CRISPR paper' }).click();
   await expect(page).toHaveURL(/\/papers\/p1/);
+});
+
+
+test('asks a question about a paper', async ({ page }) => {
+  await page.goto('/qa?paper_id=p1');
+  await page.getByLabel('问题').fill('What is the main finding?');
+  await page.getByRole('button', { name: '提问' }).click();
+  await expect(page.locator('.answer-text')).toContainText('small effect');
+  await expect(page.getByRole('link', { name: 'E2E paper' })).toBeVisible();
 });
