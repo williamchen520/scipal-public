@@ -330,3 +330,14 @@ skipped: 11
 
 候选全部是 case report，且只有摘要级记录。  
 说明 watch 链路已闭环，但证据质量仍是下一层问题：需要把 gate 应用到 watch 入库，而不是只标记“仅摘要”。
+
+
+### Low evidence 过滤
+
+```text
+watch abstract -> papers.acquisition = 'abstract'
+                -> papers.paper_type 来自候选
+review retrieval -> acquisition='abstract' 的论文不进入证据池
+```
+
+这保证 watch 仍可监测摘要，但综述不会把它们当全文证据。

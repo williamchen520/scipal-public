@@ -68,7 +68,10 @@ def _paper_id(doi: str, title: str) -> str:
 
 def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
     """Store metadata + abstract only (acquisition='abstract')."""
+    from services.papers.article_types import canonical_article_type
+
     paper_id = _paper_id(candidate.get("doi") or "", candidate.get("title") or "")
+    paper_type = canonical_article_type(candidate.get("article_type") or "other")
     if _pg_mode():
         from services.db.pg_pool import pg_connection
 
@@ -76,16 +79,16 @@ def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
         try:
             pg.execute(
                 "INSERT INTO papers "
-                "(paper_id, filename, title, authors, abstract, journal, year, doi, parse_status, "
+                "(paper_id, filename, title, authors, abstract, journal, year, doi, paper_type, parse_status, "
                 "parse_engine, acquisition, created_at, updated_at) "
-                "VALUES (%s, '', %s, %s, %s, %s, %s, %s, 'abstract', 'watch', 'abstract', %s, %s) "
+                "VALUES (%s, '', %s, %s, %s, %s, %s, %s, %s, 'abstract', 'watch', 'abstract', %s, %s) "
                 "ON CONFLICT (paper_id) DO NOTHING",
                 (
                     paper_id, candidate.get("title"),
                     json.dumps(candidate.get("authors") or [], ensure_ascii=False),
                     candidate.get("abstract") or "", candidate.get("journal"),
                     (candidate.get("published") or "")[:4] or None, candidate.get("doi"),
-                    repo.now_iso(), repo.now_iso(),
+                    paper_type, repo.now_iso(), repo.now_iso(),
                 ),
             )
             pg.commit()
@@ -94,9 +97,9 @@ def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
         return paper_id
     conn.execute(
         "INSERT OR IGNORE INTO papers "
-        "(paper_id, filename, title, authors, abstract, journal, year, doi, parse_status, "
+        "(paper_id, filename, title, authors, abstract, journal, year, doi, paper_type, parse_status, "
         "parse_engine, acquisition, created_at, updated_at) "
-        "VALUES (?, '', ?, ?, ?, ?, ?, ?, 'abstract', 'watch', 'abstract', ?, ?)",
+        "VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, 'abstract', 'watch', 'abstract', ?, ?)",
         (
             paper_id,
             candidate.get("title"),
@@ -105,6 +108,7 @@ def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
             candidate.get("journal"),
             (candidate.get("published") or "")[:4] or None,
             candidate.get("doi"),
+            paper_type,
             repo.now_iso(),
             repo.now_iso(),
         ),

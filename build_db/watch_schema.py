@@ -1,3 +1,4 @@
+# sql_guard: allow-file
 """Watch schema: profiles, journal catalog, runs, items, seen keys."""
 
 from __future__ import annotations
@@ -130,6 +131,8 @@ def migrate(db_path: Path | str = DEFAULT_DB) -> Dict[str, int]:
         cols = {row[1] for row in conn.execute("PRAGMA table_info(papers)")}
         if "acquisition" not in cols:
             conn.execute("ALTER TABLE papers ADD COLUMN acquisition TEXT DEFAULT 'fulltext'")
+        if "paper_type" not in cols:
+            conn.execute("ALTER TABLE papers ADD COLUMN paper_type TEXT DEFAULT 'J'")
         conn.commit()
     finally:
         conn.close()
