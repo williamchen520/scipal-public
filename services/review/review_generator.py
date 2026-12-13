@@ -307,7 +307,20 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
         # V25.7: 查询论文元数据，用于多格式参考文献格式化
         paper_metadata_map = self._fetch_paper_metadata(evidence_cards)
         markdown = self._render_markdown(topic, draft, evidence_dict, conflicts=conflicts, paper_metadata_map=paper_metadata_map, citation_style=citation_style, language=language)
-        references = self._build_references(evidence_cards, paper_metadata_map=paper_metadata_map, citation_style=citation_style)
+        # Only list papers that actually support a verified sentence; otherwise
+        # a wider retrieval pool leaves uncited entries in the reference list.
+        cited_ids = {
+            eid
+            for sentence in draft.sentences
+            if sentence.status == SentenceStatus.VERIFIED
+            for eid in sentence.evidence_ids
+        }
+        cited_cards = [card for card in evidence_cards if card.evidence_id in cited_ids]
+        references = self._build_references(
+            cited_cards or evidence_cards,
+            paper_metadata_map=paper_metadata_map,
+            citation_style=citation_style,
+        )
 
         # V25.6: 保存最后一次的 draft 和 evidence_cards，用于前端点击溯源
         self._last_draft = draft
@@ -527,9 +540,12 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
 
         try:
             # V31.71: 回退到旧的 self.retriever.retrieve(...)，检索层不改，只改数据层
+            # Retrieve a wider paragraph pool than the final paper cap so one
+            # section is not built from only a handful of evidence cards.
+            top_paragraphs = max(12, min(max_papers * 3, 30))
             result = self.retriever.retrieve(
                 query=topic,
-                top_paragraphs=max_papers,
+                top_paragraphs=top_paragraphs,
                 top_figures=0,
             )
             paragraphs = []

@@ -103,6 +103,10 @@ test('generates a real review', async ({ page }) => {
   const entry = await detail.json();
   expect(Array.isArray(entry.sentences)).toBe(true);
   expect(entry.evidence_cards).toBeTruthy();
+  expect(Object.keys(entry.evidence_cards).length).toBeGreaterThanOrEqual(6);
+  for (const reference of entry.references || []) {
+    expect(String(reference.title || '')).not.toMatch(/^paper_/);
+  }
 
   const referencedPaperIds = new Set(
     (entry.references || []).map((ref: any) => String(ref.paper_id || '')).filter(Boolean),
@@ -114,6 +118,7 @@ test('generates a real review', async ({ page }) => {
     expect(String(sentence.verification_note || '')).toContain('LLM');
   }
 
+  const citedPaperIds = new Set<string>();
   for (const sentence of verified) {
     expect(Array.isArray(sentence.evidence_ids)).toBe(true);
     expect(sentence.evidence_ids.length).toBeGreaterThan(0);
@@ -121,9 +126,13 @@ test('generates a real review', async ({ page }) => {
       const card = entry.evidence_cards[evidenceId];
       expect(card, `missing evidence card ${evidenceId}`).toBeTruthy();
       expect(String(card.content || '').trim().length).toBeGreaterThan(0);
+      citedPaperIds.add(String(card.paper_id || ''));
       if (referencedPaperIds.size > 0) {
         expect(referencedPaperIds.has(String(card.paper_id || ''))).toBe(true);
       }
     }
+  }
+  for (const reference of entry.references || []) {
+    expect(citedPaperIds.has(String(reference.paper_id || ''))).toBe(true);
   }
 });
