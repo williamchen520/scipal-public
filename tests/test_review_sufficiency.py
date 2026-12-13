@@ -2,12 +2,15 @@
 
 import unittest
 
-from services.review.sufficiency_gate import evaluate
+from services.review.sufficiency_gate import evaluate, precheck
 
 
 class SufficiencyTest(unittest.TestCase):
     def test_accepts_supported_review(self) -> None:
         self.assertTrue(evaluate({"verified": 10, "pass_rate": 0.7}).ok)
+
+    def test_precheck_rejects_thin_corpus(self) -> None:
+        self.assertFalse(precheck([]).ok)
 
     def test_rejects_low_support(self) -> None:
         result = evaluate({"verified": 2, "pass_rate": 0.2})
