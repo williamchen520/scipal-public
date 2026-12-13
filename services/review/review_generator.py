@@ -254,6 +254,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
                     stats={"total_sentences": 0, "total_evidence": 0},
                     warnings=["证据抽取失败或所有段落均为 boilerplate。"],
                 )
+        evidence_cards = self._apply_type_confidence(evidence_cards)
         warnings.append(f"🔍 共 {len(evidence_cards)} 条证据卡片。")
 
         # ── Step 2.5: 全局短 ID 重映射（V25.1）──
@@ -615,11 +616,62 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
                 except Exception as e:
                     logger.warning(f"⚠️  摘要库检索失败: {e}")
 
+            paragraphs = self._drop_non_evidence(paragraphs)
             logger.info(f"📚 检索到 {len(paragraphs)} 个相关段落")
             return paragraphs
         except Exception as e:
             logger.warning(f"⚠️  检索失败: {e}")
             return []
+
+    def _drop_non_evidence(self, paragraphs: list[dict]) -> list[dict]:
+        """Remove editorials, corrections, letters, etc. from the evidence pool."""
+        if not paragraphs:
+            return paragraphs
+        from services.db.pg_pool import corpus_connection
+        from services.papers.article_types import is_evidence_type
+
+        paper_ids = sorted({str(p.get("paper_id") or "") for p in paragraphs} - {""})
+        if not paper_ids:
+            return paragraphs
+        try:
+            pg = corpus_connection()
+            try:
+                rows = pg.execute(
+                    "SELECT paper_id, paper_type FROM papers WHERE paper_id = ANY(%s)",
+                    (paper_ids,),
+                ).fetchall()
+            finally:
+                pg.close()
+        except Exception as exc:  # noqa: BLE001 - type enrichment is best-effort
+            logger.warning(f"article-type filter skipped: {exc}")
+            return paragraphs
+        type_by = {
+            str(row["paper_id"]): (row.get("paper_type") or "J") for row in rows
+        }
+        for paragraph in paragraphs:
+            paper_id = str(paragraph.get("paper_id") or "")
+            paragraph["paper_type"] = type_by.get(paper_id, "J")
+        excluded = {
+            paper_id for paper_id, paper_type in type_by.items()
+            if not is_evidence_type(paper_type)
+        }
+        if not excluded:
+            return paragraphs
+        logger.info(f"article-type filter: dropped {len(excluded)} non-evidence papers")
+        return [p for p in paragraphs if str(p.get("paper_id") or "") not in excluded]
+
+    def _apply_type_confidence(self, cards: list[EvidenceCard]) -> list[EvidenceCard]:
+        from services.papers.article_types import canonical_article_type
+        from .models import ConfidenceLevel
+
+        for card in cards:
+            paper_type = canonical_article_type(card.paper_type)
+            if paper_type == "abstract":
+                card.confidence = min(card.confidence, 0.5)
+                card.confidence_level = ConfidenceLevel.LOW
+            elif paper_type in {"review", "systematic_review"}:
+                card.confidence = min(1.0, card.confidence + 0.1)
+        return cards
 
     def _limit_evidence_per_paper(self, cards: list[EvidenceCard]) -> list[EvidenceCard]:
         """每篇论文最多保留 max_evidence_per_paper 条证据（按置信度排序）。"""

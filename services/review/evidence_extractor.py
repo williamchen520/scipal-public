@@ -228,6 +228,7 @@ class EvidenceExtractor:
                 section_l1=para.get("section_l1") or "",
                 page=para.get("page", 0),
                 paper_title=para.get("paper_title", ""),
+                paper_type=para.get("paper_type", "J"),
                 confidence=1.0,
                 # V33.4: 来源/匹配/重排元数据
                 source_type=source_type,
@@ -318,6 +319,7 @@ If a paragraph has no evidence, return an empty array for that key.
                         section_l1=para.get("section_l1", ""),
                         page=para.get("page", 0),
                         paper_title=para.get("paper_title", ""),
+                paper_type=para.get("paper_type", "J"),
                         model_system=item.get("model_system", ""),
                         sample_size=item.get("sample_size", ""),
                         treatment=item.get("treatment", ""),
@@ -404,6 +406,7 @@ If a paragraph has no evidence, return an empty array for that key.
                 paper_id=paper_id,
                 para_id=para_id,
                 paper_title=para.get("paper_title", ""),
+                paper_type=para.get("paper_type", "J"),
                 section_l1=para.get("section_l1", ""),
                 page=para.get("page", 0),
                 evidence_type=evidence_type,

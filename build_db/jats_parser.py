@@ -99,6 +99,7 @@ def _meta(article: ET.Element) -> Dict[str, Any]:
             doi = _text(aid)
             break
     meta["doi"] = doi
+    meta["article_type"] = article.get("article-type", "")
     year = front.find(".//pub-date/year")
     meta["year"] = _text(year) or None
     authors = []
