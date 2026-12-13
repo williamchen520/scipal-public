@@ -10,7 +10,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-from services.watch import discovery, pg_store, repo
+from services.watch import discovery, pg_store, repo, source_bridge
 from services.watch.import_session import enabled as watch_import_sessions_enabled
 from services.watch.pg_writes import enabled as watch_pg_enabled, delete_paper_best_effort
 
@@ -310,7 +310,7 @@ def run_profile(
             journals = discovery.discover_journals(conn, profile)
         issns = [row["issn_l"] for row in journals if row.get("issn_l")]
         metrics = store.journal_metrics(conn, issns)
-        search = candidate_fn or discovery.crossref_candidates
+        search = candidate_fn or source_bridge.candidates
         candidates = search(
             issns,
             start.date().isoformat(),
