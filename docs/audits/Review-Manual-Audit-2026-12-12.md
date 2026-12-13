@@ -82,3 +82,44 @@ unverified: 16
 
 章节覆盖从 1 提到 2，但 pass_rate 从 0.50 降到 0.385。  
 说明“拆章节”解决了结构问题，但没有解决证据与写作匹配问题；下一步应减少每节证据噪音，而不是继续加卡片。
+
+## 文章类型修复与复测（2026-12-13）
+
+回填前：
+
+```text
+J: 13,287  (100%)
+```
+
+从 2,820 个 JATS XML 回填后：
+
+```text
+J                 10,468 (78.8%)
+research           1,659 (12.5%)
+review               637 (4.8%)
+abstract             127 (1.0%)
+brief_report          68
+editorial             65
+letter                62
+case_report           56
+systematic_review     40
+correction            29
+commentary            22
+...
+```
+
+- 导入层已改为读取 `article-type`，新导入不再全部写成 J。
+- 综述检索已排除 editorial / correction / letter / commentary / retraction / obituary / reply。
+- 仍有 10,468 篇 J 无法回填，因为本机没有对应 XML；这是残余风险。
+
+复测：
+
+```text
+review_id: rev_eda3f6d7d484
+sections: 2
+cards: 13
+references: 10
+pass_rate: 0.385 -> 0.438
+```
+
+类型过滤让通过率回升，但仍未回到 0.5。

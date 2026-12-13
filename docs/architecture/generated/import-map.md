@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          592
-internal imports: 996
+modules:          593
+internal imports: 999
 cycles:           5
 parse errors:     11
-source SHA-256:   ca0d69a55fda2d4aa4bd7e7f4fff727b6576ecffa28a5e9519e5a4ac81391339
+source SHA-256:   f66c84ff3b6c42ca913b98416b0ab95ff8a7d410b86029518a89289f22de49f0
 ```
 
 ## Package graph
@@ -76,6 +76,7 @@ flowchart LR
 | `build_db.import_jats` | `services.papers.preflight` |
 | `build_db.import_jats_copy` | `build_db.jats_parser` |
 | `build_db.import_jats_copy` | `build_db.sentence_geometry` |
+| `build_db.import_jats_copy` | `services.papers.article_types` |
 | `build_db.import_jats_pg` | `build_db.jats_parser` |
 | `build_db.import_jats_pg` | `build_db.sentence_geometry` |
 | `build_db.import_jats_pg` | `services.db.pg_pool` |
@@ -88,8 +89,7 @@ flowchart LR
 | `build_db.parse_service` | `build_db.parsers.pipeline` |
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
-| `build_db.parsers.parser_orchestrator` | `build_db.parsers.pipeline` |
-| … | 936 more |
+| … | 939 more |
 
 ## Parse errors
 

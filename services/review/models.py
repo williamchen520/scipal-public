@@ -46,6 +46,7 @@ class EvidenceCard(BaseModel):
     paper_id: str = Field(..., description="来源论文ID")
     para_id: str = Field(..., description="来源段落ID（强制绑定，防幻觉核心）")
     paper_title: str = Field("", description="来源论文标题（冗余存储，方便渲染）")
+    paper_type: str = Field("J", description="来源论文类型（JATS 映射后）")
     section_l1: str = Field("", description="来源章节（一级）")
     page: int = Field(0, description="来源页码")
 
