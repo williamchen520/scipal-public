@@ -123,3 +123,42 @@ pass_rate: 0.385 -> 0.438
 ```
 
 类型过滤让通过率回升，但仍未回到 0.5。
+
+## 全量 XML 回填（2026-12-13）
+
+原始 XML 不在 `D:\sciPal\documents_xml`，完整语料在：
+
+```text
+F:\scipal_data\documents_xml   (13,293 个 XML)
+```
+
+全量回填后：
+
+```text
+abstract            4,988  37.5%
+research            4,679  35.2%
+review              1,162   8.7%
+other                 806   6.1%
+editorial             518   3.9%
+case_report           279   2.1%
+brief_report          203   1.5%
+correction            169   1.3%
+letter                163   1.2%
+J                      84   0.6%
+systematic_review      52   0.4%
+...
+```
+
+只剩 84 篇 J 无法判定。
+
+### abstract 试验
+
+尝试把 abstract 从综述证据池排除：
+
+```text
+sections: 2
+pass_rate: 0.259
+```
+
+比保留 abstract（0.438）更差，说明当前检索/写作瓶颈不只是类型。  
+已回退排除策略，abstract 继续保留但置信度降为 0.5。
