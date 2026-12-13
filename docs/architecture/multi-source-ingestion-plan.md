@@ -216,13 +216,16 @@ raw store 幂等
 重复 raw_hash 不重复写
 ```
 
-### Phase 2
+### Phase 2（已完成）
 
 ```text
 PubMed XML adapter
 Crossref JSON adapter
 dedupe / primary source 选择
+registry
 ```
+
+说明：`fetch()` 的在线发现仍留给 Phase 4 watch；Phase 2 完成 parse 与 dedupe。
 
 ### Phase 3
 

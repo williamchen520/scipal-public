@@ -25,6 +25,9 @@ CANONICAL_TYPES = {
 
 _JATS = {
     "research-article": "research",
+    "journal-article": "research",
+    "proceedings-article": "research",
+    "posted-content": "other",
     "review-article": "review",
     "systematic-review": "systematic_review",
     "abstract": "abstract",
