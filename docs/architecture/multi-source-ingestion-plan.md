@@ -260,8 +260,10 @@ ReviewOutput.corpus_snapshot
 ```text
 在线发现用 discovery CLI；--store 写 raw + quarantine
 综述生成绑定 corpus_snapshot
-现有 watch runner 继续使用原 Crossref/PMC 入库链路
-new adapter 接入 watch runner 留作后续
+watch runner 已通过 services/watch/source_bridge.py 接入：
+  Crossref 保持 journal/date 过滤
+  PubMed 作为 query 补充候选
+  按 DOI 去重
 ```
 
 ## 10. 非目标
