@@ -399,3 +399,13 @@ pass_rate 0.250 -> 拒写
 diabetic panvascular disease
 pass_rate 0.733 -> 正常生成
 ```
+
+
+### 撰写前预检
+
+```text
+evidence_cards < 3 -> 拒写
+low_evidence_ratio > 0.6 -> 拒写
+```
+
+预检发生在 outline / LLM 撰写之前，避免为明显不足的语料消耗模型调用。

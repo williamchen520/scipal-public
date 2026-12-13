@@ -257,6 +257,36 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
         evidence_cards = self._apply_type_confidence(evidence_cards)
         warnings.append(f"🔍 共 {len(evidence_cards)} 条证据卡片。")
 
+        from services.review.sufficiency_gate import precheck as precheck_sufficiency
+
+        pre = precheck_sufficiency(evidence_cards)
+        if not pre.ok:
+            from services.sources.snapshot import build_snapshot
+
+            self._last_draft = None
+            self._last_evidence_cards = evidence_cards
+            warnings.append("⚠️ 证据不足，未进入撰写：" + "; ".join(pre.reasons))
+            markdown = (
+                f"# {topic}\n\n## Insufficient Evidence\n\n"
+                "The retrieved corpus is too thin for a reliable review.\n\n"
+                + "\n".join(f"- {reason}" for reason in pre.reasons)
+                + "\n\nPlease add full-text evidence or narrow the topic."
+            ) if language.lower() == "en" else (
+                f"# {topic}\n\n## 证据不足\n\n"
+                "当前语料过少，未进入撰写。\n\n"
+                + "\n".join(f"- {reason}" for reason in pre.reasons)
+                + "\n\n请补充全文证据或缩小主题范围。"
+            )
+            return ReviewOutput(
+                topic=topic,
+                markdown=markdown,
+                references=[],
+                stats={"total_sentences": 0, "total_evidence": len(evidence_cards)},
+                warnings=warnings,
+                review_type=review_type,
+                corpus_snapshot=build_snapshot(card.paper_id for card in evidence_cards),
+            )
+
         # ── Step 2.5: 全局短 ID 重映射（V25.1）──
         # V31.83: 如果用的是 custom_outline 里的证据卡片，就不要做短 ID 重映射
         # 因为 custom_outline 里的 assigned_evidence_ids 还是原来的长 ID

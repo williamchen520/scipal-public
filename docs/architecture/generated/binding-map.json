@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "6a8fce033a0fa97e64f5b7fa201ecf1f2907aade45596067a8dadb9ba3dff1eb"
+    "source_sha256": "6bf204f06aafa674f5758ff688ae1399de9b84e5c607dcc461745ceeea014c8c"
   },
   "bindings": [
     {
@@ -1640,7 +1640,7 @@
       "confidence": "heuristic",
       "file": "services\\review\\review_generator.py",
       "kind": "dynamic_getattr",
-      "line": 498,
+      "line": 528,
       "name": "source_type",
       "source_module": "services.review.review_generator",
       "target_module": "",
@@ -1675,6 +1675,26 @@
       "source_module": "services.review.review_render",
       "target_module": "",
       "target_symbol": "sides"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\sufficiency_gate.py",
+      "kind": "dynamic_getattr",
+      "line": 38,
+      "name": "paper_type",
+      "source_module": "services.review.sufficiency_gate",
+      "target_module": "",
+      "target_symbol": "paper_type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\review\\sufficiency_gate.py",
+      "kind": "dynamic_getattr",
+      "line": 39,
+      "name": "paper_type",
+      "source_module": "services.review.sufficiency_gate",
+      "target_module": "",
+      "target_symbol": "paper_type"
     },
     {
       "confidence": "heuristic",
@@ -6263,16 +6283,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 625,
+    "bindings": 627,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 61,
+      "dynamic_getattr": 63,
       "dynamic_import": 5,
       "env": 417,
       "registry": 24
     },
     "unresolved_dynamic": 11,
-    "unresolved_target": 208
+    "unresolved_target": 210
   },
   "unresolved_dynamic": [
     {
