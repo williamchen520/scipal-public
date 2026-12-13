@@ -321,9 +321,10 @@ class ReviewRenderMixin:
             if not pid or pid in seen:
                 continue
             seen.add(pid)
+            metadata = paper_metadata_map.get(pid) if paper_metadata_map else None
             ref_entry = {
                 "paper_id": pid,
-                "title": card.paper_title or pid,
+                "title": (metadata.title if metadata else "") or card.paper_title or pid,
                 "section": card.section_l1,
             }
             refs.append(ref_entry)
