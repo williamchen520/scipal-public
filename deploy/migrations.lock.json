@@ -526,6 +526,11 @@
       "version": "104_source_ingestion",
       "file": "deploy/sql/104_source_ingestion.sql",
       "sha256": "1c023de82fe28d7f4a98d5f3ad676d6e742c85728c75beaea647de2f5ba84013"
+    },
+    {
+      "version": "105_source_quarantine",
+      "file": "deploy/sql/105_source_quarantine.sql",
+      "sha256": "3ee11bee9827aa966bd6c5d5c3da1c86ec1b08170d21a0491c4302e217887f42"
     }
   ]
 }
