@@ -353,3 +353,24 @@ review / systematic_review -> +0.1
 ```
 
 不直接排除，保留临床信号，但降低进入主要结论的权重。
+
+
+### 综述证据元数据（2026-12-13）
+
+`review detail` 现在保留每张证据卡的：
+
+```text
+paper_type
+confidence
+confidence_level
+```
+
+实测综述：
+
+```text
+types: review 8 / research 5
+levels: medium 13
+pass_rate: 0.733
+```
+
+本轮没有 case_report 入选，说明降权逻辑存在但未被触发。
