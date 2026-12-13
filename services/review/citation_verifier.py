@@ -292,6 +292,11 @@ Return a JSON array, each element containing:
                 else:
                     # supported
                     sent.verification_note = f"LLM 校验：被证据支撑 — {reason}"
+            else:
+                # A partial batch response must not leave a sentence marked
+                # verified without a verdict.
+                sent.status = SentenceStatus.UNVERIFIED
+                sent.verification_note = "LLM 校验：模型未返回该句判定，已降级为未验证"
 
         return all_sentences
 

@@ -15,6 +15,7 @@ V25.2 - 综述大纲生成器（OutlineGenerator）。
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -598,6 +599,9 @@ class OutlineGenerator:
                 paragraphs=default_paragraphs,
             ))
 
+        if len(sections) < self.min_sections and len(evidence_cards) >= 4:
+            sections = self._split_flat_sections(sections, evidence_cards, language)
+
         paper_ids = list({c.paper_id for c in evidence_cards})
         return ReviewOutline(
             topic=topic,
@@ -609,6 +613,102 @@ class OutlineGenerator:
     # ──────────────────────────────────────────
     # 文献聚类（复用 V24.3 paper_communities 表）
     # ──────────────────────────────────────────
+
+    def _split_flat_sections(
+        self,
+        sections: list[ReviewSection],
+        evidence_cards: list[EvidenceCard],
+        language: str,
+    ) -> list[ReviewSection]:
+        """Split a flat evidence-type outline into topic sections."""
+        target = min(self.max_sections, max(self.min_sections, 2))
+        if len(sections) >= target:
+            return sections
+
+        by_id = {card.evidence_id: card for card in evidence_cards}
+        largest = max(sections, key=lambda section: len(section.assigned_evidence_ids))
+        cards = [by_id[eid] for eid in largest.assigned_evidence_ids if eid in by_id]
+        if len(cards) < 2:
+            return sections
+
+        groups: dict[str, list[EvidenceCard]] = {}
+        for card in cards:
+            label = re.sub(r"^\d+[\.\)]\s*", "", (card.section_l1 or "").strip())
+            label = label.strip() or (card.paper_id or "").strip() or "Evidence"
+            groups.setdefault(label[:80], []).append(card)
+        if len(groups) < 2:
+            groups = {"Study group 1": cards[: max(1, len(cards) // 2)]}
+            groups["Study group 2"] = cards[max(1, len(cards) // 2) :]
+
+        # Avoid 1-card sections: they produce thin, unsupported prose.  Keep
+        # only groups with real coverage; if none remain, split evenly.
+        strong = [(title, items) for title, items in groups.items() if len(items) >= 2]
+        weak = [card for _, items in groups.items() if len(items) < 2 for card in items]
+        if len(strong) >= 2:
+            grouped = strong
+            if weak:
+                grouped[-1] = (grouped[-1][0], grouped[-1][1] + weak)
+        else:
+            half = max(1, len(cards) // 2)
+            grouped = [
+                (f"{largest.title} (Part 1)", cards[:half]),
+                (f"{largest.title} (Part 2)", cards[half:]),
+            ]
+
+        wanted = max(2, target - len(sections) + 1)
+        if len(grouped) > wanted:
+            tail = grouped[wanted - 1 :]
+            merged = [card for _, items in tail for card in items]
+            grouped = grouped[: wanted - 1] + [("Additional evidence", merged)]
+
+        replacement = [
+            self._section_for_cards(title, items, language) for title, items in grouped
+        ]
+        result: list[ReviewSection] = []
+        for section in sections:
+            result.extend(replacement if section is largest else [section])
+        for index, section in enumerate(result):
+            section.order = index
+            section.section_id = f"sec_{index:02d}"
+            for para_index, paragraph in enumerate(section.paragraphs):
+                paragraph.paragraph_id = f"sec_{index:02d}_para_{para_index:02d}"
+        return result
+
+    @staticmethod
+    def _section_for_cards(
+        title: str,
+        cards: list[EvidenceCard],
+        language: str,
+    ) -> ReviewSection:
+        if language.lower() == "en":
+            overview, detail = "Overview", "Detailed Analysis"
+            overview_desc, detail_desc = "Key points and scope", "Mechanisms and supporting evidence"
+        else:
+            overview, detail = "概述", "详细分析"
+            overview_desc, detail_desc = "核心要点与范围", "机制与支持证据"
+        paragraphs = [
+            ReviewParagraph(
+                paragraph_id="sec_00_para_00",
+                topic=f"{title} ({overview})",
+                description=f"{title}: {overview_desc}",
+                order=0,
+            ),
+            ReviewParagraph(
+                paragraph_id="sec_00_para_01",
+                topic=f"{title} ({detail})",
+                description=f"{title}: {detail_desc}",
+                order=1,
+            ),
+        ]
+        return ReviewSection(
+            section_id="sec_00",
+            title=title,
+            description=f"{len(cards)} evidence cards on {title}",
+            order=0,
+            assigned_evidence_ids=[card.evidence_id for card in cards],
+            assigned_paper_ids=list({card.paper_id for card in cards}),
+            paragraphs=paragraphs,
+        )
 
     def _load_communities(self, evidence_cards: list[EvidenceCard]) -> dict[str, list[str]]:
         """Communities were never migrated to PostgreSQL; keep the outline flat."""

@@ -66,3 +66,19 @@ sent_sec_00_0 引用 paper_PMC11242658（T2DM 血液透析免疫改变），其�
 2. 增加 evidence card 数量/章节覆盖，避免 5 句全部挤在同一张卡上。
 3. 对被 LLM 判 unverified 的句子做一次人工抽检，判断是检索问题还是提示词问题。
 4. 正式发布前保留人工审阅，不把 pass_rate 当科学质量指标。
+
+## 修复后复测（2026-12-13）
+
+```text
+review_id: rev_ab52570f24dd
+质量分: 72/100（单章 78 -> 双章 72）
+sections: 2
+evidence cards: 13
+references: 9（只保留正文实际引用）
+pass_rate: 0.385
+verified: 10
+unverified: 16
+```
+
+章节覆盖从 1 提到 2，但 pass_rate 从 0.50 降到 0.385。  
+说明“拆章节”解决了结构问题，但没有解决证据与写作匹配问题；下一步应减少每节证据噪音，而不是继续加卡片。
