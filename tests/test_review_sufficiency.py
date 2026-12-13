@@ -12,6 +12,15 @@ class SufficiencyTest(unittest.TestCase):
     def test_precheck_rejects_thin_corpus(self) -> None:
         self.assertFalse(precheck([]).ok)
 
+    def test_precheck_rejects_case_heavy_corpus(self) -> None:
+        from types import SimpleNamespace
+
+        cards = [
+            SimpleNamespace(paper_id=f"paper_{i}", paper_type="case_report")
+            for i in range(3)
+        ]
+        self.assertFalse(precheck(cards).ok)
+
     def test_rejects_low_support(self) -> None:
         result = evaluate({"verified": 2, "pass_rate": 0.2})
         self.assertFalse(result.ok)
