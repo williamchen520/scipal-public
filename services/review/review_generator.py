@@ -675,6 +675,12 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             if paper_type == "abstract":
                 card.confidence = min(card.confidence, 0.5)
                 card.confidence_level = ConfidenceLevel.LOW
+            elif paper_type == "case_report":
+                card.confidence = min(card.confidence, 0.6)
+                card.confidence_level = ConfidenceLevel.LOW
+            elif paper_type == "brief_report":
+                card.confidence = min(card.confidence, 0.8)
+                card.confidence_level = ConfidenceLevel.MEDIUM
             elif paper_type in {"review", "systematic_review"}:
                 card.confidence = min(1.0, card.confidence + 0.1)
         return cards

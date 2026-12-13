@@ -2,7 +2,11 @@
 
 import unittest
 
-from services.papers.article_types import canonical_article_type, is_evidence_type
+from services.papers.article_types import (
+    canonical_article_type,
+    is_evidence_type,
+    is_low_evidence_type,
+)
 from services.review.models import ConfidenceLevel, EvidenceCard, EvidenceType
 from services.review.review_generator import ReviewGenerator
 
@@ -17,6 +21,9 @@ class ArticleTypesTest(unittest.TestCase):
     def test_excluded_types(self) -> None:
         self.assertFalse(is_evidence_type("editorial"))
         self.assertFalse(is_evidence_type("correction"))
+        self.assertTrue(is_low_evidence_type("case-report"))
+        self.assertTrue(is_low_evidence_type("brief-report"))
+        self.assertFalse(is_low_evidence_type("research-article"))
         self.assertTrue(is_evidence_type("review-article"))
         self.assertTrue(is_evidence_type("research-article"))
 
@@ -42,6 +49,10 @@ class ArticleTypesTest(unittest.TestCase):
         self.assertEqual(abstract.confidence, 0.5)
         self.assertEqual(abstract.confidence_level, ConfidenceLevel.LOW)
         self.assertAlmostEqual(review.confidence, 0.9)
+        case = card("case_report")
+        ReviewGenerator(llm_client=None, retriever=None)._apply_type_confidence([case])
+        self.assertEqual(case.confidence, 0.6)
+        self.assertEqual(case.confidence_level, ConfidenceLevel.LOW)
 
 
 if __name__ == "__main__":

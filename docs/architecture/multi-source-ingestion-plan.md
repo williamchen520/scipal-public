@@ -341,3 +341,15 @@ review retrieval -> acquisition='abstract' 的论文不进入证据池
 ```
 
 这保证 watch 仍可监测摘要，但综述不会把它们当全文证据。
+
+
+### Case report 降权
+
+```text
+case_report  -> confidence <= 0.6, LOW
+brief_report -> confidence <= 0.8, MEDIUM
+abstract     -> confidence <= 0.5, LOW
+review / systematic_review -> +0.1
+```
+
+不直接排除，保留临床信号，但降低进入主要结论的权重。

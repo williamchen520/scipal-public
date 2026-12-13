@@ -76,5 +76,12 @@ def canonical_article_type(raw: str | None) -> str:
     return _JATS.get(normalized, CANONICAL_TYPES.get(normalized, "other"))
 
 
+LOW_EVIDENCE_TYPES = {"case_report", "brief_report"}
+
+
 def is_evidence_type(raw: str | None) -> bool:
     return canonical_article_type(raw) not in EXCLUDED_TYPES
+
+
+def is_low_evidence_type(raw: str | None) -> bool:
+    return canonical_article_type(raw) in LOW_EVIDENCE_TYPES
