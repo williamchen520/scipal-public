@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "f66c84ff3b6c42ca913b98416b0ab95ff8a7d410b86029518a89289f22de49f0"
+    "source_sha256": "905f12724c8fc1284f95cc3826fadd20e9b2b5915b3bd04a3d3a6767067abd39"
   },
   "cycles": [
     [
@@ -3719,6 +3719,38 @@
       "to": "services.security.principal"
     },
     {
+      "from": "services.sources",
+      "to": "services.records"
+    },
+    {
+      "from": "services.sources.base",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.pmc_jats",
+      "to": "build_db.jats_parser"
+    },
+    {
+      "from": "services.sources.pmc_jats",
+      "to": "services.sources.base"
+    },
+    {
+      "from": "services.sources.pmc_jats",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.raw_store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.sources.raw_store",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.records",
+      "to": "services.papers.article_types"
+    },
+    {
       "from": "services.task_lookup",
       "to": "services.review.export_manager"
     },
@@ -4583,6 +4615,11 @@
     "services.security.path_guard",
     "services.security.principal",
     "services.security.signed_url",
+    "services.sources",
+    "services.sources.base",
+    "services.sources.pmc_jats",
+    "services.sources.raw_store",
+    "services.sources.records",
     "services.task_lookup",
     "services.tenancy",
     "services.tenancy.capabilities",
@@ -4696,8 +4733,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 999,
-    "modules": 593,
+    "internal_imports": 1007,
+    "modules": 598,
     "parse_errors": 11
   }
 }

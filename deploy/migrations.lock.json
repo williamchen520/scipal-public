@@ -521,6 +521,11 @@
       "version": "103_papers_retraction",
       "file": "deploy/sql/103_papers_retraction.sql",
       "sha256": "61901e4492c2ad574c25a5bd841715c0ab212bc9d7af935ee156c443520b66af"
+    },
+    {
+      "version": "104_source_ingestion",
+      "file": "deploy/sql/104_source_ingestion.sql",
+      "sha256": "1c023de82fe28d7f4a98d5f3ad676d6e742c85728c75beaea647de2f5ba84013"
     }
   ]
 }
