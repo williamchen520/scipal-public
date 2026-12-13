@@ -22,6 +22,9 @@ def _record_to_candidate(record) -> dict[str, Any]:
         "authors": [record.authors] if record.authors else [],
         "url": "",
         "source": record.source,
+        "article_type": getattr(record, "article_type", ""),
+        "license": getattr(record, "license", ""),
+        "full_text_level": getattr(record, "full_text_level", "abstract"),
     }
 
 

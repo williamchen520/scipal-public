@@ -3,7 +3,7 @@
 import os
 import unittest
 
-from services.sources.gate import evaluate, is_license_allowed
+from services.sources.gate import evaluate, evaluate_watch, is_license_allowed
 from services.sources.html_schema import PublisherHTMLAdapter
 from services.sources.pdf_adapter import PDFAdapter
 from services.sources.quarantine import QuarantineStore
@@ -57,6 +57,14 @@ class Phase3Test(unittest.TestCase):
         self.assertEqual(evaluate(record(retracted=True)).decision, "quarantine")
         self.assertEqual(evaluate(record(article_type="editorial")).decision, "quarantine")
         self.assertFalse(is_license_allowed("CC BY-ND 4.0"))
+        self.assertEqual(
+            evaluate_watch(record(article_type="case_report")).decision,
+            "accept_low",
+        )
+        self.assertEqual(
+            evaluate_watch(record(article_type="editorial")).decision,
+            "quarantine",
+        )
 
     @unittest.skipUnless(os.environ.get("SCIPAL_PG_OWNER_DSN"), "PG DSN missing")
     def test_quarantine_store(self) -> None:

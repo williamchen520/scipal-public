@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "451a52f93836e3b41daae23fa1f2422bf2097a5e79766a8e4e8f6662106461a5"
+    "source_sha256": "a90c1af539d713fa9487e27f2e8f74f6ba33c0fc6299e2b0f33d6093fb40a559"
   },
   "bindings": [
     {
@@ -1765,6 +1765,36 @@
       "source_module": "services.security.principal",
       "target_module": "",
       "target_symbol": "principal"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\watch\\source_bridge.py",
+      "kind": "dynamic_getattr",
+      "line": 25,
+      "name": "article_type",
+      "source_module": "services.watch.source_bridge",
+      "target_module": "",
+      "target_symbol": "article_type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\watch\\source_bridge.py",
+      "kind": "dynamic_getattr",
+      "line": 27,
+      "name": "full_text_level",
+      "source_module": "services.watch.source_bridge",
+      "target_module": "",
+      "target_symbol": "full_text_level"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\watch\\source_bridge.py",
+      "kind": "dynamic_getattr",
+      "line": 26,
+      "name": "license",
+      "source_module": "services.watch.source_bridge",
+      "target_module": "",
+      "target_symbol": "license"
     },
     {
       "confidence": "exact",
@@ -6213,16 +6243,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 620,
+    "bindings": 623,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 58,
+      "dynamic_getattr": 61,
       "dynamic_import": 5,
       "env": 415,
       "registry": 24
     },
     "unresolved_dynamic": 11,
-    "unresolved_target": 205
+    "unresolved_target": 208
   },
   "unresolved_dynamic": [
     {

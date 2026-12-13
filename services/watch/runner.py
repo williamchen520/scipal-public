@@ -303,7 +303,7 @@ def run_profile(
     run_id = store.create_run(
         conn, profile_id, start.isoformat(), now.isoformat(), owner=owner
     )
-    stats = {"found": 0, "selected": 0, "imported_full": 0, "imported_abstract": 0, "skipped": 0}
+    stats = {"found": 0, "selected": 0, "imported_full": 0, "imported_abstract": 0, "skipped": 0, "quarantined": 0}
     try:
         journals = store.list_journals(conn, profile_id)
         if not journals and (profile.get("field_text") or profile.get("openalex_topic_ids")):
@@ -369,7 +369,18 @@ def run_profile(
 
         items = []
         fulltext_fn = fulltext_fn or try_fulltext
+        from services.sources.gate import candidate_record, evaluate_watch
+
         for candidate in selected:
+            gate = evaluate_watch(candidate_record(candidate))
+            if gate.decision == "quarantine":
+                stats["quarantined"] = stats.get("quarantined", 0) + 1
+                continue
+            if gate.decision == "reject":
+                stats["skipped"] += 1
+                continue
+            candidate["gate_decision"] = gate.decision
+            candidate["gate_reasons"] = gate.reasons
             paper_id = ingest_abstract(conn, candidate)
             acquisition = "abstract"
             full_paper_id = fulltext_fn(db_path, conn, candidate, paper_id)
