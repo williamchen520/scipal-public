@@ -322,6 +322,9 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             paper_metadata_map=paper_metadata_map,
             citation_style=citation_style,
         )
+        from services.sources.snapshot import build_snapshot
+
+        corpus_snapshot = build_snapshot(card.paper_id for card in cited_cards or evidence_cards)
 
         # V25.6: 保存最后一次的 draft 和 evidence_cards，用于前端点击溯源
         self._last_draft = draft
@@ -336,6 +339,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             relations=[r.model_dump() for r in relations],
             conflicts=[c.model_dump() for c in conflicts],
             review_type=review_type,
+            corpus_snapshot=corpus_snapshot,
         )
 
     def generate_outline(

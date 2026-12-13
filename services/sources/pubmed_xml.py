@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import re
+import urllib.parse
+import urllib.request
 from xml.etree import ElementTree as ET
 
 from .base import SourceAdapter
@@ -34,7 +37,31 @@ class PubMedXMLAdapter(SourceAdapter):
     schema = "pubmed-xml"
 
     def fetch(self, query: str, limit: int = 20) -> list[RawDocument]:
-        raise NotImplementedError("PubMed discovery is wired in Phase 4 watch")
+        limit = max(1, min(int(limit), 50))
+        search = urllib.parse.urlencode(
+            {"db": "pubmed", "term": query, "retmax": limit, "retmode": "json"}
+        )
+        request = urllib.request.Request(
+            f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?{search}",
+            headers={"User-Agent": "SciPal-Source/1.0"},
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            ids = json.loads(response.read().decode("utf-8")).get("esearchresult", {}).get("idlist", [])
+        raws = []
+        for pmid in ids:
+            fetch = urllib.parse.urlencode(
+                {"db": "pubmed", "id": pmid, "retmode": "xml"}
+            )
+            request = urllib.request.Request(
+                f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?{fetch}",
+                headers={"User-Agent": "SciPal-Source/1.0"},
+            )
+            with urllib.request.urlopen(request, timeout=30) as response:
+                payload = response.read()
+            raws.append(
+                RawDocument(self.source, pmid, "application/xml", payload, self.schema, source_uri=f"pubmed:{pmid}")
+            )
+        return raws
 
     def parse(self, raw: RawDocument) -> SourceRecord:
         root = ET.fromstring(raw.payload.decode("utf-8"))

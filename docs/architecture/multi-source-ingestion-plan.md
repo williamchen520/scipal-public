@@ -245,12 +245,23 @@ quarantine: retracted / non-evidence type / metadata_only / license missing / li
 accept:   full_text 或 abstract + CC BY / CC0 / public domain
 ```
 
-### Phase 4
+### Phase 4（已完成）
 
 ```text
-corpus_snapshot
-watch 自动入库
-综述引用快照
+PubMed.fetch / Crossref.fetch
+services/sources/discovery.py
+scripts/discover_sources.py
+services/sources/snapshot.py
+ReviewOutput.corpus_snapshot
+```
+
+说明：
+
+```text
+在线发现用 discovery CLI；--store 写 raw + quarantine
+综述生成绑定 corpus_snapshot
+现有 watch runner 继续使用原 Crossref/PMC 入库链路
+new adapter 接入 watch runner 留作后续
 ```
 
 ## 10. 非目标

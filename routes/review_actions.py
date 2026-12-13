@@ -467,6 +467,7 @@ def build_review_actions_blueprint(
                     "relations": output.relations,
                     "conflicts": output.conflicts,
                     "review_id": review_id,
+                    "corpus_snapshot": output.corpus_snapshot,
                     # C-2: 回显本次任务实际使用的参数，便于验证并发任务没有串台
                     "use_llm_verify": use_llm_verify,
                     "max_papers": max_papers,

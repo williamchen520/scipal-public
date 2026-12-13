@@ -89,6 +89,7 @@ test('generates a real review', async ({ page }) => {
   }
   expect(finalTask.result).toBeTruthy();
   expect(finalTask.result.use_llm_verify).toBe(true);
+  expect(String(finalTask.result.corpus_snapshot || '')).toMatch(/^snap_/);
   expect(String(finalTask.result.markdown || '').trim().length).toBeGreaterThan(0);
   expect(Array.isArray(finalTask.result.references)).toBe(true);
   expect(finalTask.result.references.length).toBeGreaterThanOrEqual(3);
@@ -101,6 +102,7 @@ test('generates a real review', async ({ page }) => {
   const detail = await page.request.get(`/api/review/${reviewId}`, { headers });
   expect(detail.status()).toBe(200);
   const entry = await detail.json();
+  expect(entry.corpus_snapshot).toBe(finalTask.result.corpus_snapshot);
   expect(Array.isArray(entry.sentences)).toBe(true);
   expect(entry.evidence_cards).toBeTruthy();
   expect(Object.keys(entry.evidence_cards).length).toBeGreaterThanOrEqual(6);
