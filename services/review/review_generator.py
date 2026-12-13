@@ -259,7 +259,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
 
         from services.review.sufficiency_gate import precheck as precheck_sufficiency
 
-        pre = precheck_sufficiency(evidence_cards)
+        pre = precheck_sufficiency(evidence_cards, paragraphs=paragraphs, query=topic)
         if not pre.ok:
             from services.sources.snapshot import build_snapshot
 
@@ -637,6 +637,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
                     "paper_title": p.get("paper_title", ""),
                     "source": p.get("source", "full_text"),  # V26.0: 标注来源
                     "source_type": "full_text",  # V33.17: 证据抽取层读这个字段
+                    "score": p.get("score", p.get("rerank_score", 0.0)),
                 })
 
             # V26.0: 如果需要包含摘要库，也检索摘要库

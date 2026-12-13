@@ -2,7 +2,7 @@
 
 import unittest
 
-from services.review.sufficiency_gate import evaluate, precheck
+from services.review.sufficiency_gate import evaluate, precheck, query_coverage
 
 
 class SufficiencyTest(unittest.TestCase):
@@ -11,6 +11,15 @@ class SufficiencyTest(unittest.TestCase):
 
     def test_precheck_rejects_thin_corpus(self) -> None:
         self.assertFalse(precheck([]).ok)
+
+    def test_query_coverage(self) -> None:
+        best, _ = query_coverage(
+            [{"text": "diabetic panvascular disease outcomes"}],
+            "diabetic panvascular disease",
+        )
+        self.assertEqual(best, 1.0)
+        low, _ = query_coverage([{"text": "unrelated text"}], "diabetic panvascular disease")
+        self.assertEqual(low, 0.0)
 
     def test_precheck_rejects_case_heavy_corpus(self) -> None:
         from types import SimpleNamespace
