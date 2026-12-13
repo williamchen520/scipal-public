@@ -227,12 +227,22 @@ registry
 
 说明：`fetch()` 的在线发现仍留给 Phase 4 watch；Phase 2 完成 parse 与 dedupe。
 
-### Phase 3
+### Phase 3（已完成）
 
 ```text
-期刊 HTML / JSON-LD / PDF adapter
-quarantine
-license / retraction gate
+PublisherHTMLAdapter       schema.org JSON-LD + meta fallback
+PDFAdapter                 pymupdf 文本抽取
+gate.evaluate              license / retraction / evidence_level
+QuarantineStore            source_quarantine
+105_source_quarantine.sql
+```
+
+规则：
+
+```text
+reject:   缺 title / source_id
+quarantine: retracted / non-evidence type / metadata_only / license missing / license not OA
+accept:   full_text 或 abstract + CC BY / CC0 / public domain
 ```
 
 ### Phase 4

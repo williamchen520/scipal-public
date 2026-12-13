@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "ac5590ebb8e4cd293488f24bfebbf724986f002880dc9d8bd7aa98d210b3a227"
+    "source_sha256": "a72cec530ef3d5e241ef8a3ca1ebaaf53e256289fb9cc605f4da163c7768b5d1"
   },
   "bindings": [
     {
@@ -5698,6 +5698,16 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\sources\\quarantine.py",
+      "kind": "env",
+      "line": 16,
+      "name": "SCIPAL_PG_OWNER_DSN",
+      "source_module": "services.sources.quarantine",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\sources\\raw_store.py",
       "kind": "env",
       "line": 14,
@@ -6203,12 +6213,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 619,
+    "bindings": 620,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 58,
       "dynamic_import": 5,
-      "env": 414,
+      "env": 415,
       "registry": 24
     },
     "unresolved_dynamic": 11,

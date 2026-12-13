@@ -22,7 +22,7 @@ CROSSREF = b"""{"message":{"items":[{"DOI":"10.1000/xyz","title":["DPD review"],
 
 class Phase2Test(unittest.TestCase):
     def test_registry(self) -> None:
-        self.assertEqual(set(ADAPTERS), {"pmc", "pubmed", "crossref"})
+        self.assertEqual(set(ADAPTERS), {"pmc", "pubmed", "crossref", "publisher", "pdf"})
 
     def test_pubmed(self) -> None:
         raw = RawDocument("pubmed", "12345", "application/xml", PUBMED, "pubmed-xml")
