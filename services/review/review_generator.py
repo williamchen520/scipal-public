@@ -266,6 +266,15 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             self._last_draft = None
             self._last_evidence_cards = evidence_cards
             warnings.append("⚠️ 证据不足，未进入撰写：" + "; ".join(pre.reasons))
+            from services.review.metrics import record as record_review_metric
+
+            record_review_metric(
+                topic,
+                {"total_evidence": len(evidence_cards), "total_sentences": 0},
+                "refused_precheck",
+                pre.reasons,
+                build_snapshot(card.paper_id for card in evidence_cards),
+            )
             markdown = (
                 f"# {topic}\n\n## Insufficient Evidence\n\n"
                 "The retrieved corpus is too thin for a reliable review.\n\n"
@@ -343,6 +352,15 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             self._last_draft = draft
             self._last_evidence_cards = evidence_cards
             warnings.append("⚠️ 证据不足，已停止生成正式综述：" + "; ".join(sufficiency.reasons))
+            from services.review.metrics import record as record_review_metric
+
+            record_review_metric(
+                topic,
+                draft.stats(),
+                "refused_postcheck",
+                sufficiency.reasons,
+                build_snapshot(card.paper_id for card in evidence_cards),
+            )
             if language.lower() == "en":
                 markdown = (
                     f"# {topic}\n\n## Insufficient Evidence\n\n"
@@ -388,6 +406,9 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
         from services.sources.snapshot import build_snapshot
 
         corpus_snapshot = build_snapshot(card.paper_id for card in cited_cards or evidence_cards)
+        from services.review.metrics import record as record_review_metric
+
+        record_review_metric(topic, draft.stats(), "generated", [], corpus_snapshot)
 
         # V25.6: 保存最后一次的 draft 和 evidence_cards，用于前端点击溯源
         self._last_draft = draft

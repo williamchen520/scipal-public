@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "51c84a275c52ef4d6ff1e309e7c1f2223752ca986a833c109f7db0c0006e7441"
+    "source_sha256": "31982cfa59cb777e89e089d6251a0862d94819b2d70e90f5a931716c07a1d470"
   },
   "bindings": [
     {
@@ -1640,7 +1640,7 @@
       "confidence": "heuristic",
       "file": "services\\review\\review_generator.py",
       "kind": "dynamic_getattr",
-      "line": 528,
+      "line": 549,
       "name": "source_type",
       "source_module": "services.review.review_generator",
       "target_module": "",
@@ -4638,6 +4638,16 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\review\\metrics.py",
+      "kind": "env",
+      "line": 15,
+      "name": "SCIPAL_REVIEW_METRICS_PATH",
+      "source_module": "services.review.metrics",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\review\\paper_assignment.py",
       "kind": "env",
       "line": 131,
@@ -6303,12 +6313,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 629,
+    "bindings": 630,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 65,
       "dynamic_import": 5,
-      "env": 417,
+      "env": 418,
       "registry": 24
     },
     "unresolved_dynamic": 11,
