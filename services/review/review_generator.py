@@ -641,7 +641,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             pg = corpus_connection()
             try:
                 rows = pg.execute(
-                    "SELECT paper_id, paper_type FROM papers WHERE paper_id = ANY(%s)",
+                    "SELECT paper_id, paper_type, acquisition FROM papers WHERE paper_id = ANY(%s)",
                     (paper_ids,),
                 ).fetchall()
             finally:
@@ -656,8 +656,10 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             paper_id = str(paragraph.get("paper_id") or "")
             paragraph["paper_type"] = type_by.get(paper_id, "J")
         excluded = {
-            paper_id for paper_id, paper_type in type_by.items()
-            if not is_evidence_type(paper_type)
+            str(row["paper_id"])
+            for row in rows
+            if not is_evidence_type(row.get("paper_type"))
+            or (row.get("acquisition") or "") == "abstract"
         }
         if not excluded:
             return paragraphs
