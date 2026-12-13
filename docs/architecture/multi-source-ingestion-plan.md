@@ -374,3 +374,28 @@ pass_rate: 0.733
 ```
 
 本轮没有 case_report 入选，说明降权逻辑存在但未被触发。
+
+
+### 证据不足拒写
+
+```text
+SCIPAL_REVIEW_MIN_PASS_RATE=0.35
+SCIPAL_REVIEW_MIN_VERIFIED=3
+```
+
+校验后不达标时：
+
+```text
+不返回正式综述正文
+返回 Insufficient Evidence / 证据不足
+stats、warnings、corpus_snapshot 保留
+```
+
+实测：
+
+```text
+tumor lysis syndrome case-report 主题
+pass_rate 0.250 -> 拒写
+diabetic panvascular disease
+pass_rate 0.733 -> 正常生成
+```

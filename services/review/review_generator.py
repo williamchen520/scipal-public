@@ -304,6 +304,39 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
         draft, verify_warnings = self.verifier.verify(draft, use_llm=self.use_llm_verification)
         warnings.extend(verify_warnings)
 
+        from services.review.sufficiency_gate import evaluate as evaluate_sufficiency
+
+        sufficiency = evaluate_sufficiency(draft.stats())
+        if not sufficiency.ok:
+            from services.sources.snapshot import build_snapshot
+
+            self._last_draft = draft
+            self._last_evidence_cards = evidence_cards
+            warnings.append("⚠️ 证据不足，已停止生成正式综述：" + "; ".join(sufficiency.reasons))
+            if language.lower() == "en":
+                markdown = (
+                    f"# {topic}\n\n## Insufficient Evidence\n\n"
+                    "The retrieved corpus does not support a reliable review.\n\n"
+                    + "\n".join(f"- {reason}" for reason in sufficiency.reasons)
+                    + "\n\nPlease add full-text evidence or narrow the topic."
+                )
+            else:
+                markdown = (
+                    f"# {topic}\n\n## 证据不足\n\n"
+                    "当前语料不足以生成可靠综述。\n\n"
+                    + "\n".join(f"- {reason}" for reason in sufficiency.reasons)
+                    + "\n\n请补充全文证据或缩小主题范围。"
+                )
+            return ReviewOutput(
+                topic=topic,
+                markdown=markdown,
+                references=[],
+                stats=draft.stats(),
+                warnings=warnings,
+                review_type=review_type,
+                corpus_snapshot=build_snapshot(card.paper_id for card in evidence_cards),
+            )
+
         # ── Step 6: 输出 Markdown（V25.3: 含研究争议章节）──
         # V25.7: 查询论文元数据，用于多格式参考文献格式化
         paper_metadata_map = self._fetch_paper_metadata(evidence_cards)
