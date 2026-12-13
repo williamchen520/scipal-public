@@ -314,3 +314,19 @@ Phase 1 不改变现有检索路径
 [x] tests/test_raw_store_integration.py
 [x] 文档与计划书
 ```
+
+
+## Watch 实跑记录（2026-12-13）
+
+```text
+profile: HCC 免疫治疗
+run_id: 14
+found: 27
+selected: 3
+imported_full: 0
+imported_abstract: 3
+skipped: 11
+```
+
+候选全部是 case report，且只有摘要级记录。  
+说明 watch 链路已闭环，但证据质量仍是下一层问题：需要把 gate 应用到 watch 入库，而不是只标记“仅摘要”。

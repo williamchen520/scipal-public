@@ -15,7 +15,7 @@ PLACEHOLDERS = {
 
 def version() -> str:
     try:
-        return Path("VERSION").read_text(encoding="utf-8").strip() or "dev"
+        return Path("VERSION").read_text(encoding="utf-8-sig").strip().lstrip("\ufeff") or "dev"
     except OSError:
         return "dev"
 
