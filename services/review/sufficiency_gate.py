@@ -38,6 +38,17 @@ def precheck(cards, min_cards: int = 3, max_low_ratio: float = 0.6) -> Sufficien
         if is_low_evidence_type(getattr(card, "paper_type", ""))
         or getattr(card, "paper_type", "") == "abstract"
     )
+    reasons = []
     if low >= 2 and low / total > max_low_ratio:
-        return SufficiencyResult(False, [f"low_evidence_ratio={low}/{total}"])
-    return SufficiencyResult(True, [])
+        reasons.append(f"low_evidence_ratio={low}/{total}")
+    papers = {getattr(card, "paper_id", "") for card in cards} - {""}
+    if len(papers) < 2:
+        reasons.append(f"paper_coverage={len(papers)}")
+    case_like = sum(
+        1
+        for card in cards
+        if getattr(card, "paper_type", "") in {"case_report", "meeting_report"}
+    )
+    if total >= 3 and case_like / total > 0.5:
+        reasons.append(f"case_like_ratio={case_like}/{total}")
+    return SufficiencyResult(not reasons, reasons)

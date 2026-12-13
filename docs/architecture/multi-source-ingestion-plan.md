@@ -406,6 +406,8 @@ pass_rate 0.733 -> 正常生成
 ```text
 evidence_cards < 3 -> 拒写
 low_evidence_ratio > 0.6 -> 拒写
+paper_coverage < 2 -> 拒写
+case_like_ratio > 0.5 -> 拒写
 ```
 
 预检发生在 outline / LLM 撰写之前，避免为明显不足的语料消耗模型调用。
