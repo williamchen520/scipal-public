@@ -72,6 +72,7 @@ class ReviewStore:
 
         entry = {
             "review_id": review_id,
+            "corpus_snapshot": review_output.corpus_snapshot,
             "created_at": time.time(),
             "topic": review_output.topic,
             "markdown": review_output.markdown,

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "bcdc4cd52dab89160b0867e3a33050e7c5177e7dd121f57cc0ae68e55f85e513"
+    "source_sha256": "923f658a559a8a24cd7708c99780e1f0d40ed77a32ce6e9cabd48558fa1af898"
   },
   "cycles": [
     [
@@ -3199,6 +3199,10 @@
       "to": "services.review.title_recall"
     },
     {
+      "from": "services.review.review_generator",
+      "to": "services.sources.snapshot"
+    },
+    {
       "from": "services.review.review_render",
       "to": "services.db.pg_pool"
     },
@@ -3743,6 +3747,22 @@
       "to": "services.sources.records"
     },
     {
+      "from": "services.sources.discovery",
+      "to": "services.sources.dedupe"
+    },
+    {
+      "from": "services.sources.discovery",
+      "to": "services.sources.gate"
+    },
+    {
+      "from": "services.sources.discovery",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.discovery",
+      "to": "services.sources.registry"
+    },
+    {
       "from": "services.sources.gate",
       "to": "services.papers.article_types"
     },
@@ -3841,6 +3861,10 @@
     {
       "from": "services.sources.registry",
       "to": "services.sources.quarantine"
+    },
+    {
+      "from": "services.sources.snapshot",
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.task_lookup",
@@ -4711,6 +4735,7 @@
     "services.sources.base",
     "services.sources.crossref_json",
     "services.sources.dedupe",
+    "services.sources.discovery",
     "services.sources.gate",
     "services.sources.html_schema",
     "services.sources.pdf_adapter",
@@ -4720,6 +4745,7 @@
     "services.sources.raw_store",
     "services.sources.records",
     "services.sources.registry",
+    "services.sources.snapshot",
     "services.task_lookup",
     "services.tenancy",
     "services.tenancy.capabilities",
@@ -4833,8 +4859,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 1030,
-    "modules": 606,
+    "internal_imports": 1036,
+    "modules": 608,
     "parse_errors": 11
   }
 }

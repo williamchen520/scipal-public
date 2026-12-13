@@ -291,3 +291,4 @@ class ReviewOutput(BaseModel):
     conflicts: list[dict] = Field(default_factory=list, description="识别到的争议点列表（含实验条件差异分析）")
     # V25.7: 综述模板类型
     review_type: str = Field(default="narrative", description="综述模板类型（narrative/comparative/systematic）")
+    corpus_snapshot: str = Field(default="", description="本次综述绑定的语料快照 ID")

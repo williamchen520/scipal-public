@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import urllib.parse
+import urllib.request
 
 from .base import SourceAdapter
 from .records import RawDocument, SourceRecord
@@ -28,7 +30,24 @@ class CrossrefJSONAdapter(SourceAdapter):
     schema = "crossref-json"
 
     def fetch(self, query: str, limit: int = 20) -> list[RawDocument]:
-        raise NotImplementedError("Crossref discovery is wired in Phase 4 watch")
+        limit = max(1, min(int(limit), 100))
+        params = urllib.parse.urlencode({"query": query, "rows": limit})
+        request = urllib.request.Request(
+            f"https://api.crossref.org/works?{params}",
+            headers={"User-Agent": "SciPal-Source/1.0 (mailto:local@sci-pal)"},
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        raws = []
+        for item in (payload.get("message") or {}).get("items") or []:
+            doi = str(item.get("DOI") or "")
+            if not doi:
+                continue
+            body = json.dumps(item, ensure_ascii=False).encode("utf-8")
+            raws.append(
+                RawDocument(self.source, doi, "application/json", body, self.schema, source_uri=f"doi:{doi}")
+            )
+        return raws
 
     def parse(self, raw: RawDocument) -> SourceRecord:
         payload = json.loads(raw.payload.decode("utf-8"))

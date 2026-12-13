@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "a72cec530ef3d5e241ef8a3ca1ebaaf53e256289fb9cc605f4da163c7768b5d1"
+    "source_sha256": "451a52f93836e3b41daae23fa1f2422bf2097a5e79766a8e4e8f6662106461a5"
   },
   "bindings": [
     {
@@ -1640,7 +1640,7 @@
       "confidence": "heuristic",
       "file": "services\\review\\review_generator.py",
       "kind": "dynamic_getattr",
-      "line": 461,
+      "line": 465,
       "name": "source_type",
       "source_module": "services.review.review_generator",
       "target_module": "",
