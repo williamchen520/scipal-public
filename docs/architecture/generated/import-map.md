@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          598
-internal imports: 1007
+modules:          602
+internal imports: 1017
 cycles:           5
 parse errors:     11
-source SHA-256:   905f12724c8fc1284f95cc3826fadd20e9b2b5915b3bd04a3d3a6767067abd39
+source SHA-256:   89393dd8ef3c80ded854b19ce0e0b801ffbf1fdca6c79765c9b4ac5357cb03b2
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `build_db.parse_service` | `build_db.parsers.pipeline` |
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
-| … | 947 more |
+| … | 957 more |
 
 ## Parse errors
 
