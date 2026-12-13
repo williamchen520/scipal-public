@@ -114,6 +114,7 @@ test('generates a real review', async ({ page }) => {
   expect(referencedPaperIds.size).toBeGreaterThan(0);
   const verified = entry.sentences.filter((sentence: any) => sentence.status === 'verified');
   expect(verified.length).toBeGreaterThan(0);
+  expect(new Set(verified.map((sentence: any) => sentence.section_id)).size).toBeGreaterThanOrEqual(2);
   for (const sentence of verified) {
     expect(String(sentence.verification_note || '')).toContain('LLM');
   }
