@@ -1,0 +1,163 @@
+"""Versioned executable tool registry (P0-5).
+
+The registry is metadata and contract only. It does not run a tool, start a
+container, or store artifact bytes.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
+
+TOOL_ID_RE = re.compile(r"^[a-z][a-z0-9_.-]{1,80}$")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
+DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+STATUSES = {"draft", "active", "retired"}
+
+
+class ToolRegistryError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class ToolSpec:
+    tool_id: str
+    version: str
+    name: str
+    description: str
+    engine_ref: str
+    image_digest: str
+    entrypoint: str = ""
+    input_schema: dict[str, Any] = field(default_factory=dict)
+    output_schema: dict[str, Any] = field(default_factory=dict)
+    parameter_schema: dict[str, Any] = field(default_factory=dict)
+    qc_contract: dict[str, Any] = field(default_factory=dict)
+    resource_profile: dict[str, Any] = field(default_factory=dict)
+    status: str = "active"
+
+    def __post_init__(self) -> None:
+        if not TOOL_ID_RE.match(self.tool_id or ""):
+            raise ToolRegistryError(f"invalid tool_id: {self.tool_id!r}")
+        if not SEMVER_RE.match(self.version or ""):
+            raise ToolRegistryError(f"invalid semver: {self.version!r}")
+        if not str(self.engine_ref or "").strip():
+            raise ToolRegistryError("engine_ref is required")
+        if not DIGEST_RE.match(self.image_digest or ""):
+            raise ToolRegistryError("image_digest must be sha256:<64 hex>")
+        if self.status not in STATUSES:
+            raise ToolRegistryError(f"invalid status: {self.status!r}")
+        for name in (
+            "input_schema", "output_schema", "parameter_schema",
+            "qc_contract", "resource_profile",
+        ):
+            if not isinstance(getattr(self, name), dict):
+                raise ToolRegistryError(f"{name} must be an object")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "tool_id": self.tool_id,
+            "version": self.version,
+            "name": self.name,
+            "description": self.description,
+            "engine_ref": self.engine_ref,
+            "image_digest": self.image_digest,
+            "entrypoint": self.entrypoint,
+            "input_schema": self.input_schema,
+            "output_schema": self.output_schema,
+            "parameter_schema": self.parameter_schema,
+            "qc_contract": self.qc_contract,
+            "resource_profile": self.resource_profile,
+            "status": self.status,
+        }
+
+
+class ToolStore(Protocol):
+    def save(self, workspace_id: str, spec: ToolSpec, *, actor: str = "") -> dict[str, Any]: ...
+    def get(self, workspace_id: str, tool_id: str, version: str) -> dict[str, Any] | None: ...
+    def list(self, workspace_id: str, status: str = "") -> list[dict[str, Any]]: ...
+
+
+class PostgresToolStore:
+    def _row(self, row) -> dict[str, Any]:
+        value = dict(row)
+        value["created_at"] = value["created_at"].isoformat() if value.get("created_at") else None
+        value["updated_at"] = value["updated_at"].isoformat() if value.get("updated_at") else None
+        return value
+
+    def save(self, workspace_id: str, spec: ToolSpec, *, actor: str = "") -> dict[str, Any]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "INSERT INTO experiment_tools "
+                "(workspace_id, tool_id, version, name, description, engine_ref, image_digest, "
+                "entrypoint, input_schema, output_schema, parameter_schema, qc_contract, "
+                "resource_profile, status, created_by) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s) "
+                "ON CONFLICT (workspace_id, tool_id, version) DO UPDATE SET "
+                "name=EXCLUDED.name, description=EXCLUDED.description, engine_ref=EXCLUDED.engine_ref, "
+                "image_digest=EXCLUDED.image_digest, entrypoint=EXCLUDED.entrypoint, "
+                "input_schema=EXCLUDED.input_schema, output_schema=EXCLUDED.output_schema, "
+                "parameter_schema=EXCLUDED.parameter_schema, qc_contract=EXCLUDED.qc_contract, "
+                "resource_profile=EXCLUDED.resource_profile, status=EXCLUDED.status, updated_at=now() "
+                "RETURNING *",
+                (
+                    workspace_id, spec.tool_id, spec.version, spec.name, spec.description,
+                    spec.engine_ref, spec.image_digest, spec.entrypoint,
+                    json.dumps(spec.input_schema, ensure_ascii=False),
+                    json.dumps(spec.output_schema, ensure_ascii=False),
+                    json.dumps(spec.parameter_schema, ensure_ascii=False),
+                    json.dumps(spec.qc_contract, ensure_ascii=False),
+                    json.dumps(spec.resource_profile, ensure_ascii=False),
+                    spec.status, actor,
+                ),
+            ).fetchone()
+            pg.commit()
+        return self._row(row)
+
+    def get(self, workspace_id: str, tool_id: str, version: str) -> dict[str, Any] | None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM experiment_tools WHERE workspace_id=%s AND tool_id=%s AND version=%s",
+                (workspace_id, tool_id, version),
+            ).fetchone()
+        return self._row(row) if row else None
+
+    def list(self, workspace_id: str, status: str = "") -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            if status:
+                rows = pg.execute(
+                    "SELECT * FROM experiment_tools WHERE workspace_id=%s AND status=%s "
+                    "ORDER BY tool_id, version DESC",
+                    (workspace_id, status),
+                ).fetchall()
+            else:
+                rows = pg.execute(
+                    "SELECT * FROM experiment_tools WHERE workspace_id=%s "
+                    "ORDER BY tool_id, version DESC",
+                    (workspace_id,),
+                ).fetchall()
+        return [self._row(row) for row in rows]
+
+
+class ToolRegistry:
+    def __init__(self, store: ToolStore | None = None) -> None:
+        self.store = store or PostgresToolStore()
+
+    def register(self, workspace_id: str, spec: ToolSpec, *, actor: str = "") -> dict[str, Any]:
+        if not str(workspace_id or "").strip():
+            raise ToolRegistryError("workspace_id is required")
+        return self.store.save(workspace_id, spec, actor=actor)
+
+    def get(self, workspace_id: str, tool_id: str, version: str) -> dict[str, Any] | None:
+        return self.store.get(workspace_id, tool_id, version)
+
+    def list(self, workspace_id: str, status: str = "") -> list[dict[str, Any]]:
+        if status and status not in STATUSES:
+            raise ToolRegistryError(f"invalid status: {status!r}")
+        return self.store.list(workspace_id, status)

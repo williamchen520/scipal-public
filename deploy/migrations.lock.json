@@ -546,6 +546,11 @@
       "version": "108_arbitration_feedback",
       "file": "deploy/sql/108_arbitration_feedback.sql",
       "sha256": "8bccc7f3b52a239f658e6787f1181a75be357f6ce34084068b29f07fd3b411a4"
+    },
+    {
+      "version": "109_bio_tool_registry",
+      "file": "deploy/sql/109_bio_tool_registry.sql",
+      "sha256": "2b8ef7d58b48c8412af1886f1dc8e662da398175faa155ddf79ad2b6ca3024b3"
     }
   ]
 }
