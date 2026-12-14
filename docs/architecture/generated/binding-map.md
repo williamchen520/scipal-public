@@ -6,19 +6,19 @@
 ## Snapshot
 
 ```text
-bindings:          630
-unresolved target: 212
+bindings:          635
+unresolved target: 213
 unresolved dynamic: 13
-source SHA-256:    1efc67ee34d583cb4f50b3c5bea213415f42c5827b0c5b117aa4e14cdddfecc2
+source SHA-256:    2aed066f60dccad179b5925f71bf909fbe0c2f0d4543637c2e62b58bd7bdb2d8
 ```
 
 ## By kind
 
 ```text
 decorator: 118
-dynamic_getattr: 65
+dynamic_getattr: 66
 dynamic_import: 5
-env: 418
+env: 422
 registry: 24
 ```
 
@@ -106,7 +106,7 @@ registry: 24
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_decide` | `mcp_server\scheduler_server.py:91` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `health` | `mcp_server\scipal_server.py:163` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `search_papers` | `mcp_server\scipal_server.py:175` | heuristic |
-| … | 550 more | | | | |
+| … | 555 more | | | | |
 
 ## Unresolved dynamic dispatch
 

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "fdf66c4b40b8f79c1a2964ec23ec0115d9f756a93d0ab9b21a974dbfb6819321"
+    "source_sha256": "22cf09a2ba5daa002be647ab7c038d061abcea51bf065d6caf766aa3a6cef7fc"
   },
   "cycles": [
     [
@@ -3303,6 +3303,34 @@
       "to": "services.agents.contracts"
     },
     {
+      "from": "services.runtime.nextflow_runner",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.runtime.nextflow_runner",
+      "to": "services.runtime.bio_runner"
+    },
+    {
+      "from": "services.runtime.run_worker",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.runtime.run_worker",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.run_worker",
+      "to": "services.experiments.tool_registry"
+    },
+    {
+      "from": "services.runtime.run_worker",
+      "to": "services.runtime.bio_runner"
+    },
+    {
+      "from": "services.runtime.run_worker",
+      "to": "services.runtime.nextflow_runner"
+    },
+    {
       "from": "services.scheduler.hitl",
       "to": "services.db.pg_pool"
     },
@@ -4717,6 +4745,9 @@
     "services.runtime.async_tasks",
     "services.runtime.bio_runner",
     "services.runtime.llm_gate",
+    "services.runtime.nextflow_runner",
+    "services.runtime.process_job",
+    "services.runtime.run_worker",
     "services.scheduler",
     "services.scheduler.client",
     "services.scheduler.hitl",
@@ -4921,8 +4952,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 1050,
-    "modules": 614,
+    "internal_imports": 1057,
+    "modules": 617,
     "parse_errors": 11
   }
 }
