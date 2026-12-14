@@ -34,6 +34,45 @@ def evaluate_one(assertion: dict[str, Any], actual: Any) -> AssertionResult:
         except (TypeError, ValueError):
             passed = False
         return AssertionResult(name, kind, passed, {"min": low, "max": high}, observed, "" if passed else "out of range")
+    if kind in {"metric_range", "bio_metric_range"}:
+        low = assertion.get("min")
+        high = assertion.get("max")
+        try:
+            numeric = float(observed)
+            passed = (low is None or numeric >= float(low)) and (high is None or numeric <= float(high))
+        except (TypeError, ValueError):
+            passed = False
+        return AssertionResult(name, kind, passed, {"min": low, "max": high}, observed, "" if passed else "out of range")
+    if kind == "artifact_sha256":
+        artifact_id = str(assertion.get("artifact_id") or "")
+        expected = str(assertion.get("expected") or assertion.get("sha256") or "")
+        refs = (actual or {}).get("artifact_refs") if isinstance(actual, dict) else None
+        passed = any(
+            isinstance(item, dict)
+            and str(item.get("artifact_id") or "") == artifact_id
+            and str(item.get("sha256") or "") == expected
+            for item in (refs or [])
+        )
+        return AssertionResult(name, kind, passed, expected, refs, "" if passed else "artifact hash mismatch")
+    if kind == "artifact_role":
+        artifact_id = str(assertion.get("artifact_id") or "")
+        expected = str(assertion.get("expected") or assertion.get("role") or "")
+        refs = (actual or {}).get("artifact_refs") if isinstance(actual, dict) else None
+        passed = any(
+            isinstance(item, dict)
+            and str(item.get("artifact_id") or "") == artifact_id
+            and str(item.get("role") or "") == expected
+            for item in (refs or [])
+        )
+        return AssertionResult(name, kind, passed, expected, refs, "" if passed else "artifact role mismatch")
+    if kind == "evidence_source":
+        expected = str(assertion.get("expected") or assertion.get("source_kind") or "")
+        evidence = _lookup(actual, str(assertion.get("path") or "evidence_refs"))
+        passed = any(
+            isinstance(item, dict) and str(item.get("source_kind") or "") == expected
+            for item in (evidence or [])
+        )
+        return AssertionResult(name, kind, passed, expected, evidence, "" if passed else "evidence source mismatch")
     if kind == "contains":
         expected = assertion.get("expected")
         try:
