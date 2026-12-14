@@ -71,6 +71,59 @@ def add_evidence(
     return pg_read.get_claim(claim_id) or {}
 
 
+def add_computed_evidence(
+    claim_id: str,
+    computed: dict[str, Any],
+    relation: str = "supports",
+    *,
+    rationale: str = "",
+    strength: float = 0.5,
+    actor: str = "human",
+    corpus_snapshot_id: str = "",
+) -> Dict[str, Any]:
+    """Attach a computed result (run/artifact/metric) to a claim."""
+    if relation not in RELATIONS:
+        raise ValueError("invalid relation")
+    if not pg_read.get_claim(claim_id):
+        raise ValueError("claim not found")
+    artifact_id = str(computed.get("artifact_id") or "").strip()
+    metric = str(computed.get("metric") or "").strip()
+    if not artifact_id or not metric:
+        raise ValueError("computed evidence requires artifact_id and metric")
+    now = _now()
+    evidence_id = "cev_" + hashlib.sha1(
+        f"{claim_id}:computed:{artifact_id}:{metric}:{relation}".encode()
+    ).hexdigest()[:14]
+    value = computed.get("value")
+    evidence = {
+        "evidence_id": evidence_id,
+        "claim_id": claim_id,
+        "paper_id": None,
+        "node_type": "metric",
+        "node_id": metric,
+        "relation": relation,
+        "strength": float(strength),
+        "quote": f"{metric}={value}",
+        "rationale": rationale,
+        "source_type": "computed",
+        "corpus_snapshot_id": str(corpus_snapshot_id or "").strip() or None,
+        "computed_json": computed,
+        "created_at": now,
+    }
+    event = {
+        "event_id": "evt_" + hashlib.sha1(
+            (claim_id + f"computed:{relation}" + now).encode()
+        ).hexdigest()[:12],
+        "claim_id": claim_id,
+        "action": f"evidence:computed:{relation}",
+        "actor": actor,
+        "note": f"{artifact_id}:{metric}",
+        "created_at": now,
+    }
+    pg_writes.add_evidence(evidence, event)
+    return pg_read.get_claim(claim_id) or {}
+
+
 def decide(
     claim_id: str,
     decision: str,

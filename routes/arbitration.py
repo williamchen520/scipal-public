@@ -1,16 +1,44 @@
 """H5 arbitration workbench API over claim_card_events."""
 from __future__ import annotations
 
+import uuid
 from collections import Counter
 from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, request
 
+from services.arbitration.contracts import ArbitrationFeedback
 from services.arbitration.service import ArbitrationService, positions_for_claim
 from services.claims import pg_read
 from services.review import tickets
 from services.security.human_action import require_human_action
+from services.evidence.ref import EvidenceRef
 from services.security.principal import current
+
+
+def _case_json(case, state: str) -> dict:
+    return {
+        "case_id": case.case_id,
+        "subject": {
+            "subject_type": case.subject.subject_type,
+            "subject_id": case.subject.subject_id,
+            "workspace_id": case.subject.workspace_id,
+        },
+        "policy_id": case.policy.policy_id,
+        "state": state,
+        "positions": [
+            {
+                "position_id": position.position_id,
+                "agent_id": position.agent_id,
+                "agent_version": position.agent_version,
+                "stance": position.stance,
+                "rationale": position.rationale,
+                "confidence": position.confidence,
+                "evidence_refs": [ref.to_tree() for ref in position.evidence_refs],
+            }
+            for position in case.positions
+        ],
+    }
 
 
 def _age_hours(ticket: dict) -> float | None:
@@ -40,11 +68,24 @@ def build_arbitration_blueprint() -> Blueprint:
         workspace = str(claim.get("workspace_id") or "")
         return not workspace or not principal.workspace_id or workspace == principal.workspace_id
 
+    def _visible_case(case_id: str) -> bool:
+        principal = current()
+        case = ArbitrationService().get_case(case_id)
+        if case is None:
+            return False
+        if principal is None or not principal.workspace_id:
+            return True
+        return not case.subject.workspace_id or case.subject.workspace_id == principal.workspace_id
+
     @bp.before_request
     def _arbitration_owner():
-        claim_id = (request.view_args or {}).get("claim_id")
+        args = request.view_args or {}
+        claim_id = args.get("claim_id")
         if claim_id and not _visible(str(claim_id)):
             return jsonify({"error": "claim not found"}), 404
+        case_id = args.get("case_id")
+        if case_id and not _visible_case(str(case_id)):
+            return jsonify({"error": "case not found"}), 404
         return None
 
     @bp.get("/tickets")
@@ -165,5 +206,87 @@ def build_arbitration_blueprint() -> Blueprint:
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
         return jsonify({"ticket": {"claim_id": claim_id, "state": decision.state}, "state": decision.state, "applied": True})
+
+    @bp.get("/cases")
+    def cases():
+        service = ArbitrationService()
+        cases = service.list_cases(
+            subject_type=str(request.args.get("subject_type") or ""),
+            subject_id=str(request.args.get("subject_id") or ""),
+        )
+        states = service.store.states([case.case_id for case in cases])
+        return jsonify({
+            "cases": [_case_json(case, states.get(case.case_id, "none")) for case in cases],
+        })
+
+    @bp.get("/cases/<case_id>")
+    def case(case_id: str):
+        service = ArbitrationService()
+        item = service.get_case(case_id)
+        if item is None:
+            return jsonify({"error": "case not found"}), 404
+        state = service.store.state(case_id) or "none"
+        return jsonify({"case": _case_json(item, state)})
+
+    @bp.post("/cases/<case_id>/action")
+    def case_action(case_id: str):
+        require_human_action()
+        data = request.get_json(silent=True) or {}
+        name = str(data.get("action") or "").strip()
+        reason = str(data.get("reason") or "").strip()
+        principal = current()
+        actor = principal.user_id if principal is not None else "human"
+        try:
+            decision = ArbitrationService().transition_case(
+                case_id, name, actor=actor, reason=reason,
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({
+            "case": {"case_id": case_id, "state": decision.state},
+            "state": decision.state,
+            "applied": True,
+        })
+
+    @bp.get("/cases/<case_id>/feedback")
+    def feedback_list(case_id: str):
+        service = ArbitrationService()
+        if service.get_case(case_id) is None:
+            return jsonify({"error": "case not found"}), 404
+        return jsonify({
+            "feedbacks": service.store.list_feedbacks(
+                case_id, str(request.args.get("status") or "")
+            ),
+        })
+
+    @bp.post("/cases/<case_id>/feedback")
+    def feedback_create(case_id: str):
+        service = ArbitrationService()
+        if service.get_case(case_id) is None:
+            return jsonify({"error": "case not found"}), 404
+        data = request.get_json(silent=True) or {}
+        try:
+            bounds = tuple(data["bounds"]) if data.get("bounds") is not None else None
+            feedback = ArbitrationFeedback(
+                feedback_id=str(data.get("feedback_id") or ("fb_" + uuid.uuid4().hex[:16])),
+                case_id=case_id,
+                target_agent_id=str(data.get("target_agent_id") or ""),
+                target_step=str(data.get("target_step") or ""),
+                parameter=str(data.get("parameter") or ""),
+                current_value=data.get("current_value"),
+                suggested_value=data.get("suggested_value"),
+                bounds=bounds,
+                reason=str(data.get("reason") or ""),
+                evidence_refs=tuple(
+                    EvidenceRef.from_tree(item)
+                    for item in (data.get("evidence_refs") or ())
+                ),
+                confidence=data.get("confidence"),
+                requires_human=bool(data.get("requires_human", True)),
+            )
+        except (ValueError, TypeError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        service.store.add_feedback(feedback)
+        return jsonify({"feedback": service.store.get_feedback(feedback.feedback_id)}), 201
 
     return bp

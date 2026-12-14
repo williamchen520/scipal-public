@@ -531,6 +531,26 @@
       "version": "105_source_quarantine",
       "file": "deploy/sql/105_source_quarantine.sql",
       "sha256": "3ee11bee9827aa966bd6c5d5c3da1c86ec1b08170d21a0491c4302e217887f42"
+    },
+    {
+      "version": "106_bio_run_contract",
+      "file": "deploy/sql/106_bio_run_contract.sql",
+      "sha256": "6410d74ba46416099579e26cd736e36e57fdaf7f999d505fff4b4c261aaeb862"
+    },
+    {
+      "version": "107_computed_evidence",
+      "file": "deploy/sql/107_computed_evidence.sql",
+      "sha256": "2682fcedd7681c8366027242f27f9f1dae63f9433f2eae6c59b2c35bf2a9038a"
+    },
+    {
+      "version": "108_arbitration_feedback",
+      "file": "deploy/sql/108_arbitration_feedback.sql",
+      "sha256": "8bccc7f3b52a239f658e6787f1181a75be357f6ce34084068b29f07fd3b411a4"
+    },
+    {
+      "version": "109_bio_tool_registry",
+      "file": "deploy/sql/109_bio_tool_registry.sql",
+      "sha256": "2b8ef7d58b48c8412af1886f1dc8e662da398175faa155ddf79ad2b6ca3024b3"
     }
   ]
 }

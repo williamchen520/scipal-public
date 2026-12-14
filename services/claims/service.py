@@ -137,6 +137,25 @@ def formal_gate(claim_id: str, *, require_scope: bool = True) -> Dict[str, Any]:
         for item in evidence
         if str(item.get("paper_id") or "").strip()
     }
+    def computed_payload(item):
+        value = item.get("computed_json") or {}
+        if isinstance(value, str):
+            try:
+                value = json.loads(value)
+            except ValueError:
+                value = {}
+        return value if isinstance(value, dict) else {}
+
+    computed_sources = set()
+    for item in evidence:
+        if str(item.get("source_type") or "") != "computed":
+            continue
+        computed = computed_payload(item)
+        run_id = str(computed.get("run_id") or "").strip()
+        artifact_id = str(computed.get("artifact_id") or "").strip()
+        if run_id and artifact_id:
+            computed_sources.add(f"computed:{run_id}:{artifact_id}")
+    independent_sources = papers | computed_sources
     from services.db.pg_pool import core_connection
     from services.db.tenant_pilot import set_search_path
 
@@ -156,12 +175,30 @@ def formal_gate(claim_id: str, *, require_scope: bool = True) -> Dict[str, Any]:
         "scope_formal": (not require_scope) or str(card.get("scope") or "") == "formal",
         "has_evidence": len(evidence) > 0,
         "evidence_snapshot": bool(evidence)
-        and all(str(item.get("corpus_snapshot_id") or "").strip() for item in evidence),
-        "independent_papers": len(papers) >= 2,
+        and all(
+            (
+                bool(str(computed_payload(item).get("run_id") or "").strip())
+                and bool(str(computed_payload(item).get("artifact_id") or "").strip())
+            )
+            if str(item.get("source_type") or "") == "computed"
+            else bool(str(item.get("corpus_snapshot_id") or "").strip())
+            for item in evidence
+        ),
+        # legacy key: formal gate now counts computed artifacts as sources too
+        "independent_papers": len(independent_sources) >= 2,
+        "independent_sources": len(independent_sources) >= 2,
         "anchors": bool(evidence)
         and all(
-            str(item.get("node_type") or "") == "sentence"
-            and bool(str(item.get("node_id") or "").strip())
+            (
+                bool(str(item.get("node_id") or "").strip())
+                and bool(str(computed_payload(item).get("run_id") or "").strip())
+                and bool(str(computed_payload(item).get("artifact_id") or "").strip())
+            )
+            if str(item.get("source_type") or "") == "computed"
+            else (
+                str(item.get("node_type") or "") == "sentence"
+                and bool(str(item.get("node_id") or "").strip())
+            )
             for item in evidence
         ),
         "arbitration_resolved": arbitration_resolved,
@@ -172,6 +209,7 @@ def formal_gate(claim_id: str, *, require_scope: bool = True) -> Dict[str, Any]:
         "checks": checks,
         "evidence_count": len(evidence),
         "independent_papers": len(papers),
+        "independent_sources": len(independent_sources),
         "relations": relations,
         "conflict": conflict,
         "arbitration_required": arbitration_required,

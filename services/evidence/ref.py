@@ -4,6 +4,7 @@ M3a is an adapter layer only: it does not change the persisted JSON or its hash.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -23,12 +24,28 @@ class EvidenceRef:
 
     @classmethod
     def from_claim_row(cls, row: dict[str, Any]) -> "EvidenceRef":
+        source_kind = str(row.get("source_type") or "literature")
+        computed = row.get("computed_json") or {}
+        if isinstance(computed, str):
+            try:
+                computed = json.loads(computed)
+            except ValueError:
+                computed = {}
+        if not isinstance(computed, dict):
+            computed = {}
+        anchor = computed if source_kind == "computed" else dict(row.get("anchor") or {})
         return cls(
-            source_kind=str(row.get("source_type") or "literature"),
-            document_id=str(row.get("paper_id") or ""),
-            node_id=str(row.get("node_id") or ""),
+            source_kind=source_kind,
+            document_id=str(
+                computed.get("artifact_id") if source_kind == "computed"
+                else row.get("paper_id") or ""
+            ),
+            node_id=str(
+                computed.get("metric") if source_kind == "computed"
+                else row.get("node_id") or ""
+            ),
             quote=str(row.get("quote") or ""),
-            anchor=dict(row.get("anchor") or {}),
+            anchor=anchor,
             section_path=tuple(str(item) for item in (row.get("section_path") or [])),
             source_marker=dict(row.get("source_marker") or {}),
             relation=str(row.get("relation") or ""),
@@ -40,8 +57,8 @@ class EvidenceRef:
         if not isinstance(tree, dict):
             raise ValueError("evidence_tree must be a JSON object")
         kind = str(tree.get("source_kind") or "")
-        if kind not in {"literature", "code"}:
-            raise ValueError("evidence_tree.source_kind must be literature or code")
+        if kind not in {"literature", "code", "computed"}:
+            raise ValueError("evidence_tree.source_kind must be literature, code or computed")
         document_id = str(tree.get("document_id") or "").strip()
         if not document_id:
             raise ValueError("evidence_tree.document_id is required")
@@ -52,6 +69,8 @@ class EvidenceRef:
             raise ValueError("literature anchor requires char_start/char_end")
         if kind == "code" and not {"file_path", "line_start", "line_end"}.issubset(anchor):
             raise ValueError("code anchor requires file_path/line_start/line_end")
+        if kind == "computed" and not {"run_id", "artifact_id", "metric", "value"}.issubset(anchor):
+            raise ValueError("computed anchor requires run_id/artifact_id/metric/value")
         return cls(
             source_kind=kind,
             document_id=document_id,
