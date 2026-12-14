@@ -480,7 +480,7 @@
     {
       "version": "scipal_core_schema",
       "file": "deploy/sql/scipal_core_schema.sql",
-      "sha256": "bc1720255ccc8bf87aceb8aa68e3cda0e43032f1be7520c8d1b874de8dfc4683"
+      "sha256": "bd2e70f2a1794f57dbf20e88c72af6a204f808a7dc5ddbce47257bc865c9a65e"
     },
     {
       "version": "scipal_corpus_schema",
@@ -531,6 +531,11 @@
       "version": "105_source_quarantine",
       "file": "deploy/sql/105_source_quarantine.sql",
       "sha256": "3ee11bee9827aa966bd6c5d5c3da1c86ec1b08170d21a0491c4302e217887f42"
+    },
+    {
+      "version": "106_bio_run_contract",
+      "file": "deploy/sql/106_bio_run_contract.sql",
+      "sha256": "6410d74ba46416099579e26cd736e36e57fdaf7f999d505fff4b4c261aaeb862"
     }
   ]
 }
