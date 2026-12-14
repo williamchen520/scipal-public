@@ -163,3 +163,55 @@ def assert_transition(current: str, target: str) -> None:
         raise RunContractError(f"invalid transition: {current!r} -> {target!r}")
     if target not in TRANSITIONS.get(current, set()):
         raise RunContractError(f"invalid transition: {current!r} -> {target!r}")
+
+
+class FixtureBioRunner:
+    """In-memory Port fixture; no compute and no persistence."""
+
+    def __init__(self, *, auto_complete: bool = True) -> None:
+        self.auto_complete = auto_complete
+        self._by_idempotency: dict[str, RunnerReceipt] = {}
+        self._requests: dict[str, RunRequest] = {}
+        self._status: dict[str, str] = {}
+        self._counter = 0
+
+    def submit(self, request: RunRequest) -> RunnerReceipt:
+        if request.idempotency_key in self._by_idempotency:
+            return self._by_idempotency[request.idempotency_key]
+        self._counter += 1
+        job_id = f"fixture_{self._counter}"
+        receipt = RunnerReceipt(runner_job_id=job_id, accepted=True, status="queued")
+        self._by_idempotency[request.idempotency_key] = receipt
+        self._requests[job_id] = request
+        self._status[job_id] = "completed" if self.auto_complete else "queued"
+        return receipt
+
+    def status(self, runner_job_id: str) -> RunnerStatus:
+        if runner_job_id not in self._status:
+            raise RunContractError(f"runner job not found: {runner_job_id}")
+        return RunnerStatus(runner_job_id=runner_job_id, status=self._status[runner_job_id])
+
+    def collect(self, runner_job_id: str) -> RunResult:
+        request = self._requests.get(runner_job_id)
+        if request is None:
+            raise RunContractError(f"runner job not found: {runner_job_id}")
+        status = self._status[runner_job_id]
+        if status != "completed":
+            raise RunContractError(f"runner job is not complete: {status}")
+        return RunResult(
+            runner_job_id=runner_job_id,
+            status="completed",
+            actual={},
+            metrics={},
+        )
+
+    def cancel(self, runner_job_id: str) -> RunnerReceipt:
+        if runner_job_id not in self._status:
+            raise RunContractError(f"runner job not found: {runner_job_id}")
+        if self._status[runner_job_id] not in {"completed", "failed", "cancelled"}:
+            self._status[runner_job_id] = "cancelled"
+        return RunnerReceipt(
+            runner_job_id=runner_job_id,
+            accepted=self._status[runner_job_id] == "cancelled",
+            status=self._status[runner_job_id],
+        )
