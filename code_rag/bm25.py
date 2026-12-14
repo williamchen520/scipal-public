@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-import psycopg
+from code_rag.db import connection
 
 TABLE = "public.code_units_bm25"
 
@@ -33,7 +33,7 @@ def ensure_schema(conn) -> None:
 
 def sync_library(*, code_dsn: str, library_id: str, snapshot_id: str = "", bm25_dsn: str = "") -> dict[str, Any]:
     bm25_dsn = bm25_dsn or _dsn()
-    with psycopg.connect(code_dsn) as code, psycopg.connect(bm25_dsn) as bm:
+    with connection(code_dsn) as code, connection(bm25_dsn) as bm:
         ensure_schema(bm)
         if not snapshot_id:
             row = code.execute(
@@ -41,7 +41,7 @@ def sync_library(*, code_dsn: str, library_id: str, snapshot_id: str = "", bm25_
                 "WHERE library_id=%s AND is_active LIMIT 1",
                 (library_id,),
             ).fetchone()
-            snapshot_id = row[0] if row else ""
+            snapshot_id = row["snapshot_id"] if row else ""
         rows = code.execute(
             "SELECT u.unit_id,u.symbol_name,u.unit_type,u.start_line,u.end_line,f.path,u.text "
             "FROM code_rag.code_units u JOIN code_rag.code_files f ON f.file_id=u.file_id "
@@ -56,8 +56,9 @@ def sync_library(*, code_dsn: str, library_id: str, snapshot_id: str = "", bm25_
             for row in rows:
                 copy.write_row(
                     (
-                        row[0], library_id, snapshot_id, row[1], row[5], row[2],
-                        row[3], row[4], row[6],
+                        row["unit_id"], library_id, snapshot_id, row["symbol_name"],
+                        row["path"], row["unit_type"], row["start_line"], row["end_line"],
+                        row["text"],
                     )
                 )
         bm.commit()
@@ -76,13 +77,13 @@ def search_bm25(
     query = (query or "").strip()[:1000]
     if not query:
         return []
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         if not snapshot_id:
             row = conn.execute(
                 f"SELECT snapshot_id FROM {TABLE} WHERE library_id=%s LIMIT 1",
                 (library_id,),
             ).fetchone()
-            snapshot_id = row[0] if row else ""
+            snapshot_id = row["snapshot_id"] if row else ""
         rows = conn.execute(
             f"SELECT unit_id,symbol_name,path,unit_type,left(text,500),start_line,end_line,"
             f"pdb.score(unit_id) AS score FROM {TABLE} "
@@ -95,16 +96,16 @@ def search_bm25(
         ).fetchall()
     return [
         {
-            "unit_id": row[0],
+            "unit_id": row["unit_id"],
             "library_id": library_id,
             "snapshot_id": snapshot_id,
-            "symbol_name": row[1],
-            "unit_type": row[3],
-            "snippet": row[4] or "",
-            "start_line": row[5],
-            "end_line": row[6],
-            "path": row[2],
-            "score": float(row[7]),
+            "symbol_name": row["symbol_name"],
+            "unit_type": row["unit_type"],
+            "snippet": row["left"] or "",
+            "start_line": row["start_line"],
+            "end_line": row["end_line"],
+            "path": row["path"],
+            "score": float(row["score"]),
         }
         for row in rows
     ]

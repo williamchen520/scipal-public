@@ -11,7 +11,7 @@ import hmac
 import os
 import time
 
-import psycopg
+from code_rag.db import connection
 from flask import Flask, jsonify, request
 
 from code_rag.authz import authorize_library
@@ -87,7 +87,7 @@ def create_app() -> Flask:
     def status(library_id: str):
         try:
             result = health()
-            with psycopg.connect(_dsn()) as conn:
+            with connection(_dsn()) as conn:
                 active = conn.execute(
                     "SELECT snapshot_id FROM code_rag.code_snapshots "
                     "WHERE library_id=%s AND is_active LIMIT 1",
@@ -95,15 +95,15 @@ def create_app() -> Flask:
                 ).fetchone()
                 result["library"] = {
                     "library_id": library_id,
-                    "active_snapshot": active[0] if active else "",
+                    "active_snapshot": active["snapshot_id"] if active else "",
                     "snapshots": conn.execute(
-                        "SELECT count(*) FROM code_rag.code_snapshots WHERE library_id=%s",
+                        "SELECT count(*) AS n FROM code_rag.code_snapshots WHERE library_id=%s",
                         (library_id,),
-                    ).fetchone()[0],
+                    ).fetchone()["n"],
                     "units": conn.execute(
-                        "SELECT count(*) FROM code_rag.code_units WHERE library_id=%s",
+                        "SELECT count(*) AS n FROM code_rag.code_units WHERE library_id=%s",
                         (library_id,),
-                    ).fetchone()[0],
+                    ).fetchone()["n"],
                 }
             return jsonify(result)
         except Exception as exc:  # noqa: BLE001
@@ -124,7 +124,7 @@ def create_app() -> Flask:
 
     def _enrich_sources(hits: list[dict], library_id: str) -> list[dict]:
         try:
-            with psycopg.connect(_dsn()) as conn:
+            with connection(_dsn()) as conn:
                 row = conn.execute(
                     "SELECT s.repo_url, sn.commit_sha, sn.ref, sn.package_version, "
                     "e.environment_id, e.manager, e.base_version FROM code_rag.code_sources s "
@@ -137,7 +137,13 @@ def create_app() -> Flask:
             row = None
         if not row:
             return hits
-        repo_url, commit, ref, package_version, environment_id, manager, base_version = row
+        repo_url = row["repo_url"]
+        commit = row["commit_sha"]
+        ref = row["ref"]
+        package_version = row["package_version"]
+        environment_id = row["environment_id"]
+        manager = row["manager"]
+        base_version = row["base_version"]
         for hit in hits:
             if str(hit.get("unit_type")) == "match":
                 continue
@@ -160,7 +166,7 @@ def create_app() -> Flask:
     @app.get("/libraries")
     def libraries_route():
         try:
-            with psycopg.connect(_dsn()) as conn:
+            with connection(_dsn()) as conn:
                 rows = conn.execute(
                     "SELECT s.library_id,s.repo_url,s.license,sn.snapshot_id,sn.commit_sha,"
                     "(SELECT count(*) FROM code_rag.code_units u WHERE u.library_id=s.library_id "
@@ -171,8 +177,10 @@ def create_app() -> Flask:
                     "ON sn.library_id=s.library_id AND sn.is_active ORDER BY s.library_id"
                 ).fetchall()
             return jsonify({"libraries": [
-                {"library_id": row[0], "repo_url": row[1], "license": row[2],
-                 "snapshot_id": row[3], "commit_sha": row[4], "units": row[5], "files": row[6]}
+                {"library_id": row["library_id"], "repo_url": row["repo_url"],
+                 "license": row["license"], "snapshot_id": row["snapshot_id"],
+                 "commit_sha": row["commit_sha"], "units": row["units"],
+                 "files": row["files"]}
                 for row in rows
             ]})
         except Exception as exc:  # noqa: BLE001
@@ -185,12 +193,12 @@ def create_app() -> Flask:
             "SELECT snapshot_id FROM code_rag.code_snapshots WHERE library_id=%s AND is_active LIMIT 1",
             (library_id,),
         ).fetchone()
-        return row[0] if row else ""
+        return row["snapshot_id"] if row else ""
 
     @app.get("/libraries/<library_id>/environment")
     def environment_route(library_id: str):
         try:
-            with psycopg.connect(_dsn()) as conn:
+            with connection(_dsn()) as conn:
                 row = conn.execute(
                     "SELECT e.environment_id,e.language,e.manager,e.manifest_path,"
                     "e.base_version,e.runtime_image,e.project_name "
@@ -203,15 +211,13 @@ def create_app() -> Flask:
             return jsonify({"error": str(exc)[:300]}), 500
         if not row:
             return jsonify({"library_id": library_id, "environment": None}), 404
-        keys = ("environment_id", "language", "manager", "manifest_path",
-                "base_version", "runtime_image", "project_name")
-        return jsonify({"library_id": library_id, "environment": dict(zip(keys, row))})
+        return jsonify({"library_id": library_id, "environment": dict(row)})
 
     @app.get("/libraries/<library_id>/tree")
     def tree_route(library_id: str):
         prefix = str(request.args.get("path") or "").strip()
         try:
-            with psycopg.connect(_dsn()) as conn:
+            with connection(_dsn()) as conn:
                 snapshot_id = _active_snapshot(
                     conn, library_id, str(request.args.get("snapshot_id") or "")
                 )
@@ -224,7 +230,7 @@ def create_app() -> Flask:
                     (library_id, snapshot_id, prefix, prefix + "%"),
                 ).fetchall()
             return jsonify({"library_id": library_id, "snapshot_id": snapshot_id,
-                            "files": [{"path": row[0], "language": row[1]} for row in rows]})
+                            "files": [{"path": row["path"], "language": row["language"]} for row in rows]})
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)}), 503
 
@@ -234,7 +240,7 @@ def create_app() -> Flask:
         if not path:
             return jsonify({"error": "path is required"}), 400
         try:
-            with psycopg.connect(_dsn()) as conn:
+            with connection(_dsn()) as conn:
                 snapshot_id = _active_snapshot(
                     conn, library_id, str(request.args.get("snapshot_id") or "")
                 )
@@ -247,8 +253,9 @@ def create_app() -> Flask:
                     (library_id, snapshot_id, path),
                 ).fetchall()
             return jsonify({"library_id": library_id, "path": path,
-                            "symbols": [{"symbol_name": row[0], "unit_type": row[1],
-                                         "start_line": row[2], "end_line": row[3], "unit_id": row[4]}
+                            "symbols": [{"symbol_name": row["symbol_name"], "unit_type": row["unit_type"],
+                                         "start_line": row["start_line"], "end_line": row["end_line"],
+                                         "unit_id": row["unit_id"]}
                                         for row in rows]})
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)}), 503

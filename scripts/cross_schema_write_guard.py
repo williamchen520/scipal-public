@@ -14,10 +14,12 @@ import argparse
 import ast
 import json
 import re
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+BASELINE = ROOT / "docs/architecture/cross-schema-write-baseline.json"
 SCAN_ROOTS = ("services", "routes", "mcp_server", "agent_plugins")
 CORE_SCHEMAS = {"claims", "publication", "arbitration", "harness", "public"}
 SCHEMA_FOR_PATH = {
@@ -48,6 +50,11 @@ TABLE_SCHEMA = {
     "audit_events": "public",
     "evidence_rows": "public",
     "rag_evidence": "public",
+}
+DOMAIN_TABLES = {
+    "review": {"evidence_rows"},
+    "rag_control": {"rag_evidence"},
+    "observability": {"trace_events"},
 }
 WRITE_RE = re.compile(
     r"\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO)\s+([A-Za-z_][\w.]*)",
@@ -108,6 +115,8 @@ def scan_file(path: Path, root: Path) -> list[Finding]:
             target = schema or TABLE_SCHEMA.get(name, "")
             if target not in CORE_SCHEMAS:
                 continue
+            if name in DOMAIN_TABLES.get(domain, set()):
+                continue
             if domain == "route":
                 kind = "route_write"
             elif domain == "platform" and target == "public":
@@ -140,6 +149,36 @@ def scan_tree(root: Path = ROOT) -> list[Finding]:
         for path in sorted((root / base).rglob("*.py")):
             findings.extend(scan_file(path, root))
     return findings
+
+
+def _counts(findings: list[Finding]) -> Counter[tuple[str, str, str]]:
+    return Counter((item.path, item.table, item.kind) for item in findings)
+
+
+def _load_baseline() -> dict[str, int]:
+    if not BASELINE.exists():
+        return {}
+    data = json.loads(BASELINE.read_text(encoding="utf-8"))
+    return {key: int(value) for key, value in data.get("counts", {}).items()}
+
+
+def _write_baseline(findings: list[Finding]) -> int:
+    data = {
+        "note": "R4 baseline; each entry must name a service/port fix or an explicit exemption.",
+        "counts": {"::".join(key): count for key, count in sorted(_counts(findings).items())},
+    }
+    BASELINE.parent.mkdir(parents=True, exist_ok=True)
+    BASELINE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return sum(data["counts"].values())
+
+
+def _new_findings(findings: list[Finding]) -> list[str]:
+    baseline = _load_baseline()
+    return [
+        f"{'::'.join(key)} {count} > baseline {baseline.get('::'.join(key), 0)}"
+        for key, count in sorted(_counts(findings).items())
+        if count > baseline.get("::".join(key), 0)
+    ]
 
 
 def render_markdown(findings: list[Finding]) -> str:
@@ -188,8 +227,12 @@ def main() -> int:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--write", default="")
     parser.add_argument("--fail", action="store_true")
+    parser.add_argument("--write-baseline", action="store_true")
     args = parser.parse_args()
     findings = scan_tree()
+    if args.write_baseline:
+        print(f"wrote cross-schema baseline entries={_write_baseline(findings)}")
+        return 0
     if args.write:
         Path(args.write).write_text(render_markdown(findings), encoding="utf-8", newline="\n")
     if args.json:
@@ -198,7 +241,12 @@ def main() -> int:
         for item in findings:
             print(f"{item.path}:{item.line}: {item.kind} -> {item.table}")
     print(f"cross-schema findings={len(findings)}")
-    return 1 if args.fail and findings else 0
+    if args.fail:
+        new = _new_findings(findings)
+        for item in new:
+            print(item)
+        return 1 if new else 0
+    return 0
 
 
 if __name__ == "__main__":

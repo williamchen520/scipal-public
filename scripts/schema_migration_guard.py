@@ -27,7 +27,7 @@ PATTERN = re.compile(
 EXEMPT = {
     "services/claims",
     "services/artifacts/manifest.py",
-    "services/proposals/viewpoint_outbox.py",
+    "services/artifacts/viewpoint_outbox.py",
 }
 
 

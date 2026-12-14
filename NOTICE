@@ -1,0 +1,55 @@
+SciPal
+Copyright (C) 2026 <MAINTAINER>
+
+This project is licensed under the GNU Affero General Public License,
+version 3 only (AGPL-3.0-only). See LICENSE.
+
+This NOTICE lists third-party components and assets. It does not replace
+their licenses.
+
+## Runtime dependencies
+
+- PyMuPDF — AGPL-3.0 or Artifex commercial license (dual). This project uses
+  the AGPL-3.0 option. Commercial closed-source distribution or a permissive
+  relicense requires an Artifex commercial license or replacing PyMuPDF.
+- psycopg / psycopg-pool — LGPL-3.0-only. The `[binary]` extra bundles libpq
+  and related binaries. Distributions relying on that extra must satisfy
+  LGPL §4 (relinkable form / written offer) or switch to a system libpq build.
+- tqdm — MPL-2.0 AND MIT. Unmodified use is compatible; do not modify vendored
+  tqdm sources without publishing those files.
+- All other Python dependencies are MIT / BSD-3-Clause / Apache-2.0 /
+  PSF-2.0; see THIRD_PARTY_LICENSES.md.
+
+## Vendored frontend assets
+
+- pdf.js 3.11.174 (`frontend/vendor/pdf.min.js`,
+  `frontend/vendor/pdf.worker.min.js`) — Apache-2.0, Copyright 2023 Mozilla
+  Foundation. Files retain their `@licstart` header.
+- CSL styles (`csl_styles/apa.csl`, `nature.csl`, `vancouver.csl`) —
+  CC-BY-SA-3.0, from the Citation Style Language styles repository. Attribution
+  and share-alike apply to the style files.
+
+## Documentation assets
+
+- `images/` (376 PNG) — project documentation screenshots and diagrams,
+  covered by the project license unless a file states otherwise.
+
+## Third-party documentation
+
+- `docs/DSH官方参考/` — DeepSeek Harness documentation, MIT license,
+  Copyright DeepSeek. Source: https://github.com/deepseek-ai/deepseek-harness.
+  See `docs/DSH官方参考/README.md`.
+
+## Build-only dependencies
+
+- MinerU — `LicenseRef-MinerU-Open-Source-License`, a non-OSI custom license.
+  It is confined to the offline build environment and is not distributed with
+  the runtime image. Commercial use requires a separate review.
+- grobid-client — no license metadata on PyPI; treat as unreviewed and do not
+  redistribute until the upstream LICENSE is confirmed.
+
+## AGPL network obligation
+
+If SciPal is offered as a network service, users interacting with it must be
+able to obtain the Corresponding Source of the deployed version. The deployment
+documentation must state where that source is published.

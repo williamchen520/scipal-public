@@ -1,85 +1,87 @@
-# ============================================================
-# Sci-Pal 科研文献助手 - 完整依赖清单
-# Windows / Linux / macOS 通用
-# 安装命令: pip install -r requirements.txt
+﻿# ============================================================
+# Sci-Pal ç§‘ç ”æ–‡çŒ®åŠ©æ‰‹ - å®Œæ•´ä¾èµ–æ¸…å•
+# Windows / Linux / macOS é€šç”¨
+# å®‰è£…å‘½ä»¤: pip install -r requirements.txt
 # ============================================================
 
-# ── 核心依赖（必须安装，少一个都跑不起来）──────────────────────
+# â”€â”€ æ ¸å¿ƒä¾èµ–ï¼ˆå¿…é¡»å®‰è£…ï¼Œå°‘ä¸€ä¸ªéƒ½è·‘ä¸èµ·æ¥ï¼‰â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-# Web 框架
+# Web æ¡†æž¶
 Flask==3.1.3
-flask-cors==4.0.1
-Werkzeug==3.1.8
+Werkzeug==3.1.9
 
-# 向量数据库
+# å‘é‡æ•°æ®åº“
 
-# 向量嵌入 + 重排序（自动附带 torch / transformers / numpy / scikit-learn）
+# å‘é‡åµŒå…¥ + é‡æŽ’åºï¼ˆè‡ªåŠ¨é™„å¸¦ torch / transformers / numpy / scikit-learnï¼‰
 sentence-transformers==6.1.0
 
-# PDF 处理（浏览器原生渲染 + 元数据提取）
+# PDF å¤„ç†ï¼ˆæµè§ˆå™¨åŽŸç”Ÿæ¸²æŸ“ + å…ƒæ•°æ®æå–ï¼‰
 PyMuPDF==1.24.10
 
-# HTTP 请求（LLM API 调用、Zotero/Crossref/NCBI 查询）
-requests==2.32.3
+# HTTP è¯·æ±‚ï¼ˆLLM API è°ƒç”¨ã€Zotero/Crossref/NCBI æŸ¥è¯¢ï¼‰
+requests==2.34.2
 
-# 数据验证
+# æ•°æ®éªŒè¯
 pydantic==2.13.5
 jsonschema==4.26.0
 
-# 图谱算法（社区发现、连通分量）
+# å›¾è°±ç®—æ³•ï¼ˆç¤¾åŒºå‘çŽ°ã€è¿žé€šåˆ†é‡ï¼‰
 networkx==3.3
 
-# 进度条
-tqdm==4.66.5
+# è¿›åº¦æ¡
+tqdm==4.70.1
 
-# 环境变量加载
-python-dotenv==1.0.1
+# çŽ¯å¢ƒå˜é‡åŠ è½½
+python-dotenv==1.2.4
 
-# 数据处理（docling 依赖）
-pyarrow>=17.0.0
+# æ•°æ®å¤„ç†ï¼ˆdocling ä¾èµ–ï¼‰
+pyarrow==26.0.1
 
-# ── 可选依赖（重新建库 / 深度解析 PDF 时需要）──────────────────
-# 如果只是用已有数据库跑问答和检索，下面这些可以不装
+# â”€â”€ å¯é€‰ä¾èµ–ï¼ˆé‡æ–°å»ºåº“ / æ·±åº¦è§£æž PDF æ—¶éœ€è¦ï¼‰â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# å¦‚æžœåªæ˜¯ç”¨å·²æœ‰æ•°æ®åº“è·‘é—®ç­”å’Œæ£€ç´¢ï¼Œä¸‹é¢è¿™äº›å¯ä»¥ä¸è£…
 
-# Docling 全要素 PDF 解析（文本/图/表/公式）
-# Windows 安装前请先装 Visual Studio Build Tools (Desktop development with C++)
-# 版本号不固定，让 pip 自动选最新兼容版
-docling>=2.0
-docling-core>=2.0
+# Docling å…¨è¦ç´  PDF è§£æžï¼ˆæ–‡æœ¬/å›¾/è¡¨/å…¬å¼ï¼‰
+# Windows å®‰è£…å‰è¯·å…ˆè£… Visual Studio Build Tools (Desktop development with C++)
+# ç‰ˆæœ¬å·ä¸å›ºå®šï¼Œè®© pip è‡ªåŠ¨é€‰æœ€æ–°å…¼å®¹ç‰ˆ
+docling==2.157.0
+docling-core==2.110.0
 transformers==5.17.0
 
-# 图书/PDF 报告（综述导出）
-reportlab==5.0.1
+# å›¾ä¹¦/PDF æŠ¥å‘Šï¼ˆç»¼è¿°å¯¼å‡ºï¼‰
+reportlab==5.1.0
 
-# 备用 PDF 解析器
-pypdf==5.0.1
+# å¤‡ç”¨ PDF è§£æžå™¨
+pypdf==7.3.1
 pdfplumber==0.11.4
 
-# YAML 配置（question_pack / research_profile 用）
-PyYAML==6.0.2
+# YAML é…ç½®ï¼ˆquestion_pack / research_profile ç”¨ï¼‰
+PyYAML==6.0.3
 
-# 终端美化（自检脚本输出用）
+# ç»ˆç«¯ç¾ŽåŒ–ï¼ˆè‡ªæ£€è„šæœ¬è¾“å‡ºç”¨ï¼‰
 rich==13.8.0
 
-# CLI 框架（部分脚本用）
-typer>=0.12.5
+# CLI æ¡†æž¶ï¼ˆéƒ¨åˆ†è„šæœ¬ç”¨ï¼‰
+typer==0.27.3
 
 # PostgreSQL adapter (P4/P5)
-psycopg[binary]>=3.2
-psycopg-pool>=3.2
-gunicorn>=22.0
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
+gunicorn==27.0.1
 
 # ============================================================
-# Windows 特别说明:
-# 1. torch 会被 sentence-transformers 自动安装，默认是 CPU 版本，够用
-# 2. docling 安装如果报编译错误，装 Visual Studio Build Tools:
+# Windows ç‰¹åˆ«è¯´æ˜Ž:
+# 1. torch ä¼šè¢« sentence-transformers è‡ªåŠ¨å®‰è£…ï¼Œé»˜è®¤æ˜¯ CPU ç‰ˆæœ¬ï¼Œå¤Ÿç”¨
+# 2. docling å®‰è£…å¦‚æžœæŠ¥ç¼–è¯‘é”™è¯¯ï¼Œè£… Visual Studio Build Tools:
 #    https://visualstudio.microsoft.com/visual-cpp-build-tools/
-#    勾选 "Desktop development with C++"
-# 3. 不需要 CUDA / GPU，CPU 就能跑 embedding 和 rerank
-# 4. 不需要 Docker / GROBID，Docling 可以独立解析 PDF
+#    å‹¾é€‰ "Desktop development with C++"
+# 3. ä¸éœ€è¦ CUDA / GPUï¼ŒCPU å°±èƒ½è·‘ embedding å’Œ rerank
+# 4. ä¸éœ€è¦ Docker / GROBIDï¼ŒDocling å¯ä»¥ç‹¬ç«‹è§£æž PDF
 # ============================================================
 
 pysbd==0.3.4
 
 tree-sitter-javascript==0.25.0
 tree-sitter-typescript==0.23.2
+defusedxml==0.7.1
+
+

@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-import psycopg
+from code_rag.db import connection
 
 IMPORT_FROM = re.compile(r"^\s*from\s+([.\w]+)\s+import\s+(.+)$")
 IMPORT_PLAIN = re.compile(r"^\s*import\s+([.\w]+)(?:\s+as\s+(\w+))?\s*$")
@@ -158,7 +158,7 @@ def resolve_target(
 
 def load(conn, library_id: str, snapshot_id: str):
     files = {
-        row[0]: FileInfo(row[0], row[1] or "")
+        row["path"]: FileInfo(row["path"], row["text"] or "")
         for row in conn.execute(
             "SELECT f.path, u.text FROM code_rag.code_units u "
             "JOIN code_rag.code_files f ON f.file_id=u.file_id "
@@ -167,7 +167,7 @@ def load(conn, library_id: str, snapshot_id: str):
         ).fetchall()
     }
     units = [
-        Unit(row[0], row[1], row[2] or "", row[3], row[4])
+        Unit(row["unit_id"], row["path"], row["symbol_name"] or "", row["unit_type"], row["parent_unit_id"])
         for row in conn.execute(
             "SELECT u.unit_id,f.path,u.symbol_name,u.unit_type,u.parent_unit_id FROM code_rag.code_units u "
             "JOIN code_rag.code_files f ON f.file_id=u.file_id "
@@ -181,7 +181,7 @@ def load(conn, library_id: str, snapshot_id: str):
 def resolve_library(conn, library_id: str, snapshot_id: str = "") -> dict[str, int]:
     files, units = load(conn, library_id, snapshot_id)
     file_units = {
-        row[0]: row[1]
+        row["path"]: row["unit_id"]
         for row in conn.execute(
             "SELECT f.path,u.unit_id FROM code_rag.code_files f "
             "JOIN code_rag.code_units u ON u.file_id=f.file_id AND u.unit_type='file' "
@@ -201,11 +201,11 @@ def resolve_library(conn, library_id: str, snapshot_id: str = "") -> dict[str, i
             class_methods.setdefault(unit.parent_unit_id, {})[unit.symbol] = unit.unit_id
     imports = build_imports(files)
     total = conn.execute(
-        "SELECT count(*) FROM code_rag.code_edges e "
+        "SELECT count(*) AS n FROM code_rag.code_edges e "
         "JOIN code_rag.code_units su ON su.unit_id=e.src_unit_id "
         "WHERE e.library_id=%s AND (%s='' OR su.snapshot_id=%s) AND e.relation='calls'",
         (library_id, snapshot_id, snapshot_id),
-    ).fetchone()[0]
+    ).fetchone()["n"]
     rows = conn.execute(
         "SELECT src_unit_id,dst_unit_id FROM code_rag.code_edges e "
         "JOIN code_rag.code_units su ON su.unit_id=e.src_unit_id "
@@ -215,7 +215,9 @@ def resolve_library(conn, library_id: str, snapshot_id: str = "") -> dict[str, i
     ).fetchall()
     path_by_unit = {unit.unit_id: unit.path for unit in units}
     resolved = 0
-    for src, dst in rows:
+    for edge_row in rows:
+        src = edge_row["src_unit_id"]
+        dst = edge_row["dst_unit_id"]
         path = path_by_unit.get(src)
         if not path:
             continue
@@ -253,7 +255,10 @@ def resolve_library(conn, library_id: str, snapshot_id: str = "") -> dict[str, i
         (library_id, snapshot_id, snapshot_id),
     ).fetchall()
     imports_resolved = 0
-    for src, dst, source_path in import_rows:
+    for edge_row in import_rows:
+        src = edge_row["src_unit_id"]
+        dst = edge_row["dst_unit_id"]
+        source_path = edge_row["path"]
         target_path = resolve_import_target(
             source_path=source_path, target=dst, file_by_module=file_by_module
         )
@@ -290,7 +295,7 @@ def main() -> int:
     args = parser.parse_args()
     if not args.dsn:
         raise SystemExit("SCIPAL_CODE_DSN is required")
-    with psycopg.connect(args.dsn) as conn:
+    with connection(args.dsn) as conn:
         result = resolve_library(conn, args.library_id, args.snapshot_id)
         conn.commit()
     print(

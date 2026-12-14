@@ -68,7 +68,11 @@ if (!fileUrl) {
 
 async function loadPdf(url) {
   try {
-    const loadingTask = pdfjsLib.getDocument(url);
+    const loadingTask = pdfjsLib.getDocument({
+      url,
+      isEvalSupported: false,
+      enableScripting: false
+    });
     pdfDoc = await loadingTask.promise;
     const total = pdfDoc.numPages;
     pageInfo.textContent = `1 / ${total}`;

@@ -9,7 +9,7 @@ import os
 from collections import defaultdict
 from typing import Any
 
-import psycopg
+from code_rag.db import connection
 
 from code_rag.symbols import normalize_symbol
 
@@ -72,29 +72,36 @@ def build_repomap(
     dsn: str | None = None,
 ) -> dict[str, Any]:
     dsn = dsn or _dsn()
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         if not snapshot_id:
             row = conn.execute(
                 "SELECT snapshot_id FROM code_rag.code_snapshots "
                 "WHERE library_id=%s AND is_active LIMIT 1",
                 (library_id,),
             ).fetchone()
-            snapshot_id = row[0] if row else ""
+            snapshot_id = row["snapshot_id"] if row else ""
         if not snapshot_id:
             return {"library_id": library_id, "snapshot_id": "", "files": [], "text": "", "tokens_est": 0}
-        units = conn.execute(
+        unit_rows = conn.execute(
             "SELECT u.unit_id, f.path, u.symbol_name, u.unit_type "
             "FROM code_rag.code_units u JOIN code_rag.code_files f ON f.file_id=u.file_id "
             "WHERE u.library_id=%s AND u.snapshot_id=%s AND u.unit_type <> 'file'",
             (library_id, snapshot_id),
         ).fetchall()
-        edges = conn.execute(
+        edge_rows = conn.execute(
             "SELECT e.src_unit_id,e.dst_unit_id,e.relation FROM code_rag.code_edges e "
             "JOIN code_rag.code_units s ON s.unit_id=e.src_unit_id "
             "JOIN code_rag.code_units d ON d.unit_id=e.dst_unit_id "
             "WHERE e.library_id=%s AND s.snapshot_id=%s AND d.snapshot_id=%s",
             (library_id, snapshot_id, snapshot_id),
         ).fetchall()
+    units = [
+        (row["unit_id"], row["path"], row["symbol_name"], row["unit_type"])
+        for row in unit_rows
+    ]
+    edges = [
+        (row["src_unit_id"], row["dst_unit_id"], row["relation"]) for row in edge_rows
+    ]
     seeds: dict[str, float] = {}
     query_norm = normalize_symbol(query)
     if query_norm:
@@ -116,7 +123,7 @@ def build_repomap(
             if score:
                 seeds[path] = max(seeds.get(path, 0.0), score)
     rank, symbols = rollup_graph(
-        [tuple(row) for row in units], [tuple(row) for row in edges], seeds or None
+        units, edges, seeds or None
     )
     ordered = sorted(
         rank,

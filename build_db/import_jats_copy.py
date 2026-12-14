@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+
+from services.papers.article_types import canonical_article_type
 from typing import Any, Dict, List
 
 from build_db.jats_parser import parse_file
@@ -54,7 +56,8 @@ class CopyImporter:
                 paper_id, xml_path.name, meta.get("title") or xml_path.stem,
                 "; ".join(meta.get("authors") or []), meta.get("abstract") or "",
                 meta.get("journal") or "", _year(meta.get("year")), meta.get("doi") or "",
-                ", ".join(meta.get("keywords") or []), None, None, None, "J", None,
+                ", ".join(meta.get("keywords") or []), None, None, None,
+                canonical_article_type(meta.get("article_type")), None,
                 "en", None, None, "completed", "xml", len(paragraphs), len(figures),
                 len(tables), len(citations),
             )

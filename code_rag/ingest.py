@@ -12,7 +12,7 @@ import os
 import subprocess
 from pathlib import Path
 
-import psycopg
+from code_rag.db import connection
 
 from code_rag.parsers import (
     parse_javascript,
@@ -142,21 +142,21 @@ def copy_unchanged_file(
     ).fetchall()
     id_map = {}
     for row in old_units:
-        new_id = scoped_unit_id(library_id, snapshot_id, row[0])
-        id_map[row[0]] = new_id
-        parent = id_map.get(row[6], row[6])
+        new_id = scoped_unit_id(library_id, snapshot_id, row["unit_id"])
+        id_map[row["unit_id"]] = new_id
+        parent = id_map.get(row["parent_unit_id"], row["parent_unit_id"])
         conn.execute(
             "INSERT INTO code_rag.code_units "
             "(unit_id,snapshot_id,library_id,file_id,symbol_name,unit_type,text,"
             "start_line,end_line,parent_unit_id) "
             "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (unit_id) DO NOTHING",
-            (new_id, snapshot_id, library_id, new_file_id, row[1], row[2], row[3],
-             row[4], row[5], parent),
+            (new_id, snapshot_id, library_id, new_file_id, row["symbol_name"], row["unit_type"], row["text"],
+             row["start_line"], row["end_line"], parent),
         )
         record_symbol(
             conn, unit_id=new_id, library_id=library_id, snapshot_id=snapshot_id,
-            symbol_name=row[1], path=rel, unit_type=row[2],
-            start_line=row[4], end_line=row[5],
+            symbol_name=row["symbol_name"], path=rel, unit_type=row["unit_type"],
+            start_line=row["start_line"], end_line=row["end_line"],
         )
     if id_map:
         old_ids = list(id_map)
@@ -165,7 +165,12 @@ def copy_unchanged_file(
             "FROM code_rag.code_edges WHERE src_unit_id = ANY(%s) OR dst_unit_id = ANY(%s)",
             (old_ids, old_ids),
         ).fetchall()
-        for src, dst, relation, source, confidence in edges:
+        for edge_row in edges:
+            src = edge_row["src_unit_id"]
+            dst = edge_row["dst_unit_id"]
+            relation = edge_row["relation"]
+            source = edge_row["source"]
+            confidence = edge_row["confidence"]
             if src not in id_map or dst not in id_map:
                 continue
             conn.execute(
@@ -208,7 +213,7 @@ def main() -> int:
     files = files_for(repo, args.language, args.limit)
     license_id = detect_license(repo)
 
-    with psycopg.connect(args.dsn) as conn:
+    with connection(args.dsn) as conn:
         conn.execute(
             """
             INSERT INTO code_rag.code_sources (source_id, library_id, repo_url, ref, license)
@@ -222,7 +227,7 @@ def main() -> int:
             "WHERE library_id=%s AND is_active LIMIT 1",
             (args.library_id,),
         ).fetchone()
-        prev_snapshot = prev_row[0] if prev_row else ""
+        prev_snapshot = prev_row["snapshot_id"] if prev_row else ""
         conn.execute(
             "UPDATE code_rag.code_snapshots SET is_active=false WHERE library_id=%s",
             (args.library_id,),
@@ -250,7 +255,7 @@ def main() -> int:
         prev_files = {}
         if same_snapshot:
             existing = {
-                row[0]: (row[1], row[2])
+                row["path"]: (row["file_id"], row["content_hash"])
                 for row in conn.execute(
                     "SELECT path,file_id,content_hash FROM code_rag.code_files "
                     "WHERE snapshot_id=%s",
@@ -259,7 +264,7 @@ def main() -> int:
             }
         elif prev_snapshot:
             prev_files = {
-                row[0]: (row[1], row[2], row[3])
+                row["path"]: (row["file_id"], row["content_hash"], row["language"])
                 for row in conn.execute(
                     "SELECT path,file_id,content_hash,language FROM code_rag.code_files "
                     "WHERE snapshot_id=%s",
@@ -283,7 +288,7 @@ def main() -> int:
             if rel in current_paths:
                 continue
             old_units = [
-                row[0]
+                row["unit_id"]
                 for row in conn.execute(
                     "SELECT unit_id FROM code_rag.code_units WHERE file_id=%s",
                     (old_file_id,),
@@ -301,7 +306,7 @@ def main() -> int:
             "INSERT INTO code_rag.code_ingest_runs (library_id,snapshot_id,status) "
             "VALUES (%s,%s,'running') RETURNING run_id",
             (args.library_id, snapshot_id),
-        ).fetchone()[0]
+        ).fetchone()["run_id"]
 
         total_units = total_edges = skipped = copied = 0
         for index, (path, rel, text, digest) in enumerate(prepared, start=1):
@@ -329,7 +334,7 @@ def main() -> int:
             if old:
                 old_file_id = old[0]
                 old_units = [
-                    row[0]
+                    row["unit_id"]
                     for row in conn.execute(
                         "SELECT unit_id FROM code_rag.code_units WHERE file_id=%s",
                         (old_file_id,),

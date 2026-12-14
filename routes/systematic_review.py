@@ -21,6 +21,13 @@ def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
     def _owner() -> str:
         return getattr(g, 'owner', 'default')
 
+    @bp.before_request
+    def _project_owner():
+        project_id = (request.view_args or {}).get('project_id')
+        if project_id and not pg_systematic.can_access(str(project_id), _owner()):
+            return (jsonify({'error': 'project not found'}), 404)
+        return None
+
     def _audit(conn, project_id, action, target='', detail=''):
         pg_systematic.log_event(project_id, _owner(), action, target, detail)
         try:
@@ -331,6 +338,8 @@ def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
                 return (jsonify({'error': 'project not found'}), 404)
             data = request.get_json(silent=True) or {}
             records = data.get('records') or []
+            if not isinstance(records, list) or len(records) > 1000:
+                return (jsonify({'error': 'records must be a list of at most 1000'}), 413)
             result = pg_systematic.import_records(project_id, records)
             _audit(conn, project_id, 'records_imported', '', f"matched={result['matched']} unmatched={result['unmatched']}")
             return jsonify(result)

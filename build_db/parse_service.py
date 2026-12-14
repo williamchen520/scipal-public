@@ -14,6 +14,7 @@ GROBID endpoint selection
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import threading
 from pathlib import Path
@@ -23,9 +24,18 @@ _parse_lock = threading.Lock()
 
 # T3-3: 解析任务并发上限；超过直接 429，不做静默排队。
 PARSE_MAX_CONCURRENT = 3
+PARSE_LOCK_TIMEOUT_SECONDS = float(os.environ.get("SCIPAL_PARSE_LOCK_TIMEOUT_SECONDS", "30"))
+PARSE_ADMIT_TIMEOUT_SECONDS = float(os.environ.get("SCIPAL_PARSE_ADMIT_TIMEOUT_SECONDS", "5"))
 
 # 准入锁：只保护「查 running 数 + create_task」这一小段。
 parse_admit_lock = threading.Lock()
+
+# 进程内并发闸门：同步/异步解析共用，避免无限排队。
+_parse_slots = threading.BoundedSemaphore(PARSE_MAX_CONCURRENT)
+
+
+class ParseBusy(RuntimeError):
+    """解析并发已满，调用方应返回 429。"""
 
 
 class ParseStoreError(RuntimeError):
@@ -61,18 +71,23 @@ def parse_and_store(
     grobid_mode: str = "auto",
 ) -> Dict[str, Any]:
     """docling 解析 + 写库，全程持有同一把锁（串行化）。"""
-    from build_db.db_writer import DatabaseWriter
-    from build_db.parsers.parser_orchestrator import ParserOrchestrator
-    from build_db.parsers.pipeline import resolve_grobid_url
-
-    # 试抢一次判断「要不要排队」；必须在 import 之后（docling import 10~15s）。
+    # 先做并发准入，避免在繁忙时还导入 docling。
     if on_waiting is not None:
         if _parse_lock.acquire(blocking=False):
             _parse_lock.release()
         else:
             on_waiting()
 
-    with _parse_lock:
+    if not _parse_slots.acquire(timeout=PARSE_ADMIT_TIMEOUT_SECONDS):
+        raise ParseBusy(f"parse concurrency limit reached ({PARSE_MAX_CONCURRENT})")
+    if not _parse_lock.acquire(timeout=PARSE_LOCK_TIMEOUT_SECONDS):
+        _parse_slots.release()
+        raise ParseBusy("parse worker is busy")
+    try:
+        from build_db.db_writer import DatabaseWriter
+        from build_db.parsers.parser_orchestrator import ParserOrchestrator
+        from build_db.parsers.pipeline import resolve_grobid_url
+
         if on_acquired is not None and on_acquired() is False:
             raise ParseCancelled("排队期间已取消，未解析", stage="排队期间")
 
@@ -89,6 +104,9 @@ def parse_and_store(
         title = parsed_result.get("metadata", {}).get("title", filename)
         paragraph_count = len(parsed_result.get("paragraphs", []))
 
+    finally:
+        _parse_lock.release()
+        _parse_slots.release()
     return {
         "paper_id": paper_id,
         "title": title,

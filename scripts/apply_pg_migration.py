@@ -1,22 +1,43 @@
+# sql_guard: allow-file
 #!/usr/bin/env python3
-"""Apply a simple PG migration file, one statement at a time."""
+"""Apply a PG migration file as one server-parsed script.
+
+Splitting on semicolons breaks PL/pgSQL bodies and explicit transaction
+boundaries. Postgres parses the whole file; keep it intact.
+"""
 
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
+# Kept for callers that import this legacy marker; the executor no longer splits.
 SKIP = {"BEGIN", "COMMIT"}
 
 
 def statements(sql: str) -> list[str]:
-    out = []
-    for raw in sql.split(";"):
-        statement = raw.strip()
-        if not statement or statement.upper() in SKIP:
-            continue
-        out.append(statement)
-    return out
+    """Return the migration as one script; never split on semicolons."""
+    text = sql.strip()
+    return [text] if text else []
+
+
+_DELETE = re.compile(r"\bDELETE\s+FROM\b(?:(?!;).)*?(?:;|$)", re.IGNORECASE | re.DOTALL)
+
+
+def destructive(sql: str) -> list[str]:
+    """Return destructive statements that need explicit human confirmation."""
+    found: list[str] = []
+    upper = sql.upper()
+    if re.search(r"\bDROP\s+TABLE\b", upper):
+        found.append("DROP TABLE")
+    if re.search(r"\bTRUNCATE\b", upper):
+        found.append("TRUNCATE")
+    for match in _DELETE.finditer(sql):
+        if "WHERE" not in match.group(0).upper():
+            found.append("DELETE without WHERE")
+            break
+    return found
 
 
 def main() -> int:
@@ -24,9 +45,14 @@ def main() -> int:
     parser.add_argument("--sql", required=True)
     parser.add_argument("--pg-dsn", required=True)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--allow-destructive", action="store_true")
     args = parser.parse_args()
     parts = statements(Path(args.sql).read_text(encoding="utf-8"))
-    print(f"statements={len(parts)} apply={args.apply}")
+    risks = destructive(parts[0]) if parts else []
+    print(f"statements={len(parts)} apply={args.apply} destructive={risks or 'none'}")
+    if risks and not args.allow_destructive:
+        print("refusing destructive migration; pass --allow-destructive after human review")
+        return 2
     if not args.apply:
         for part in parts:
             print(part.splitlines()[0])

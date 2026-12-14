@@ -1,0 +1,50 @@
+{
+  "name": "papers.detail",
+  "recorded_from": "http://127.0.0.1:5000/api/papers/paper_PMC13676042",
+  "recorded_at": "2026-12-04",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/paper_PMC13676042"
+  },
+  "status": 200,
+  "response": {
+    "cited_by": [],
+    "cites": [],
+    "paper": {
+      "abstract": "",
+      "acquisition": "fulltext",
+      "affiliations": null,
+      "authors": "Rik Pauwels; Boris Delpire; Vincent Van Hemelen; Benjamin Peters; Ruben Robberechts; Jarne De Paepe; Youri Bekhuis; Peter Sinnaeve; Lieven Herbots; André La Gerche; Hein Heidbuchel; Rik Willems; Chiel Poffé; Bert O. Eijnde; Olivier Ghekiere; Guido Claessen",
+      "created_at": "2026-11-10 05:54:07.252807+00",
+      "day": null,
+      "doi": "10.1016/j.ajpc.2026.101755",
+      "duplicate_of": null,
+      "filename": "PMC13676042.xml",
+      "fpage": null,
+      "funding": null,
+      "issue": null,
+      "journal": "American Journal of Preventive Cardiology",
+      "keywords": "",
+      "language": "en",
+      "lpage": null,
+      "month": null,
+      "pages": null,
+      "paper_id": "paper_PMC13676042",
+      "paper_type": "J",
+      "parse_engine": "xml",
+      "parse_status": "completed",
+      "publisher": null,
+      "search_vector": "'acut':1 'athlet':16 'base':10 'cardiovascular':11 'classif':13 'endur':15 'exercis':3 'influenc':7 'lipoprotein':8 'meaning':6 'risk':12 'strenuous':2",
+      "title": "Acute strenuous exercise does not meaningfully influence lipoprotein(a)-based cardiovascular risk classification in endurance athletes✰",
+      "total_citations": 6,
+      "total_figures": 1,
+      "total_paragraphs": 16,
+      "total_tables": 0,
+      "updated_at": "2026-11-10 05:54:07.252807+00",
+      "volume": null,
+      "workspace_id": "ws_default",
+      "year": 2027
+    },
+    "similar": []
+  }
+}

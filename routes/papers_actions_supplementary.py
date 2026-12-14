@@ -9,6 +9,7 @@ from pathlib import Path
 from flask import Blueprint, jsonify, request, send_from_directory
 
 from routes.papers_actions_context import PaperActionsContext
+from services.security.path_guard import PathGuardError, resolve_within, safe_filename
 
 
 def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
@@ -43,15 +44,21 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
 
         # Save file to documents directory
         original_filename = uploaded.filename
+        try:
+            save_name = safe_filename(original_filename)
+        except PathGuardError as exc:
+            return jsonify({"error": str(exc)}), 400
         # Handle duplicate filenames
-        save_name = original_filename
-        base, ext = os.path.splitext(original_filename)
+        base, ext = os.path.splitext(save_name)
         counter = 1
         while (ctx.documents_dir / save_name).exists():
             save_name = f"{base}_{counter}{ext}"
             counter += 1
 
-        save_path = ctx.documents_dir / save_name
+        try:
+            save_path = resolve_within(ctx.documents_dir, save_name)
+        except PathGuardError as exc:
+            return jsonify({"error": str(exc)}), 400
         uploaded.save(str(save_path))
         file_size = save_path.stat().st_size
 
@@ -101,13 +108,18 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
         if not target:
             return jsonify({"error": "Supplementary file not found"}), 404
 
-        file_path = Path(target["file_path"])
+        try:
+            file_path = resolve_within(ctx.documents_dir, target["file_path"], allow_absolute=True)
+        except PathGuardError as exc:
+            return jsonify({"error": str(exc)}), 400
         if not file_path.exists():
             return jsonify({"error": f"File missing: {target['filename']}"}), 404
 
         return send_from_directory(
-            str(file_path.parent), file_path.name,
-            as_attachment=False)
+            str(ctx.documents_dir),
+            file_path.relative_to(ctx.documents_dir.resolve()).as_posix(),
+            as_attachment=False,
+        )
 
 
     @bp.route("/api/papers/<paper_id>/supplementary/<supp_id>", methods=["DELETE"])
@@ -123,6 +135,11 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
         if not target:
             return jsonify({"error": "Supplementary file not found"}), 404
 
+        try:
+            file_path = resolve_within(ctx.documents_dir, target["file_path"], allow_absolute=True)
+        except PathGuardError as exc:
+            return jsonify({"error": str(exc)}), 400
+
         # Delete DB record
         success = writer.delete_supplementary_file(supp_id)
         if not success:
@@ -130,11 +147,8 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
 
         # Optionally delete actual file
         delete_file = request.args.get('delete_file', '0') == '1'
-        if delete_file:
-            file_path = Path(target["file_path"])
-            if file_path.exists():
-                file_path.unlink()
-                print(f"ðŸ—‘ï¸  Supplementary file deleted: {target['filename']}")
+        if delete_file and file_path.exists():
+            file_path.unlink()
 
         return jsonify({"success": True, "supp_id": supp_id})
 
@@ -166,14 +180,21 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
             return jsonify({"error": "æ­£æ–‡æ–‡ä»¶åä¸ºç©º"}), 400
 
         # ä¿å­˜æ­£æ–‡ PDFï¼ˆå¤„ç†é‡åï¼‰
-        paper_filename = paper_file.filename
+        try:
+            paper_filename = safe_filename(paper_file.filename)
+        except PathGuardError as exc:
+            return jsonify({"error": str(exc)}), 400
         base, ext = os.path.splitext(paper_filename)
         counter = 1
         while (ctx.documents_dir / paper_filename).exists():
             paper_filename = f"{base}_{counter}{ext}"
             counter += 1
-        paper_file.save(str(ctx.documents_dir / paper_filename))
-        paper_size = (ctx.documents_dir / paper_filename).stat().st_size
+        try:
+            paper_path = resolve_within(ctx.documents_dir, paper_filename)
+        except PathGuardError as exc:
+            return jsonify({"error": str(exc)}), 400
+        paper_file.save(str(paper_path))
+        paper_size = paper_path.stat().st_size
         print(f"ðŸ“¥ å¯¼å…¥æ­£æ–‡: {paper_filename} ({paper_size / 1024:.0f} KB)")
 
         # è¡¥å……ææ–™ï¼ˆå¯é€‰ï¼Œå¤šé€‰ï¼‰
@@ -183,14 +204,21 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
             if not supp_file.filename:
                 continue
             # ä¿å­˜è¡¥å……ææ–™ï¼ˆå¤„ç†é‡åï¼‰
-            supp_filename = supp_file.filename
+            try:
+                supp_filename = safe_filename(supp_file.filename)
+            except PathGuardError as exc:
+                return jsonify({"error": str(exc)}), 400
             s_base, s_ext = os.path.splitext(supp_filename)
             s_counter = 1
             while (ctx.documents_dir / supp_filename).exists():
                 supp_filename = f"{s_base}_{s_counter}{s_ext}"
                 s_counter += 1
-            supp_file.save(str(ctx.documents_dir / supp_filename))
-            supp_size = (ctx.documents_dir / supp_filename).stat().st_size
+            try:
+                supp_path = resolve_within(ctx.documents_dir, supp_filename)
+            except PathGuardError as exc:
+                return jsonify({"error": str(exc)}), 400
+            supp_file.save(str(supp_path))
+            supp_size = supp_path.stat().st_size
             file_type = s_ext.lower().lstrip('.') or 'unknown'
             saved_supp.append({
                 "filename": supp_filename,
@@ -232,7 +260,11 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
             return jsonify({"error": f"Paper {paper_id} not found"}), 404
 
         # éªŒè¯æ–‡ä»¶å­˜åœ¨
-        file_path = ctx.documents_dir / filename
+        try:
+            filename = safe_filename(filename)
+            file_path = resolve_within(ctx.documents_dir, filename)
+        except PathGuardError as exc:
+            return jsonify({"error": str(exc)}), 400
         if not file_path.exists():
             return jsonify({"error": f"æ–‡ä»¶ä¸å­˜åœ¨: {filename}"}), 404
 

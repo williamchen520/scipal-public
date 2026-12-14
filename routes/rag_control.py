@@ -31,6 +31,16 @@ from services.rag_control.ledger import LedgerError, append_artifact, append_evi
 from services.rag_control.models import ModelError, get_model, list_bindings, list_models, register_binding
 from services.rag_control.registry import check_health, get_provider, list_providers
 from services.tenancy.service import authorize
+from services.db.idempotency import (
+    SCOPE_RAG_ADJUDICATION,
+    SCOPE_RAG_ARTIFACT,
+    SCOPE_RAG_CONFLICT,
+    SCOPE_RAG_EVIDENCE,
+    IdempotencyConflict,
+    IdempotencyInProgress,
+    execute as idempotent_execute,
+)
+from services.security.principal import current
 
 
 def build_rag_control_blueprint() -> Blueprint:
@@ -45,7 +55,47 @@ def build_rag_control_blueprint() -> Blueprint:
         # A request carrying the internal agent token cannot self-approve.
         if request.headers.get("X-SCIPAL-Internal-Token"):
             return None
+        principal = current()
+        if principal is not None:
+            return principal.user_id if principal.kind == "user" else None
         return session.get("user_id")
+
+    WORKER_ENDPOINTS = {
+        "rag_control.job_lease",
+        "rag_control.job_heartbeat",
+        "rag_control.job_complete",
+        "rag_control.job_fail",
+    }
+    HUMAN_CONTROL = {
+        "rag_control.plan_dispatch",
+        "rag_control.plan_cancel",
+        "rag_control.plan_approve",
+        "rag_control.multi_adjudicate",
+        "rag_control.multi_conflict",
+        "rag_control.assignments_create",
+        "rag_control.multi_finalize",
+    }
+
+    @bp.before_request
+    def _rag_access():
+        principal = current()
+        if principal is None:
+            return None
+        endpoint = request.endpoint or ""
+        if principal.kind == "worker" and endpoint not in WORKER_ENDPOINTS:
+            return jsonify({"error": "worker token is limited to job lease/heartbeat/complete/fail"}), 401
+        if principal.kind != "user" and endpoint in HUMAN_CONTROL:
+            return jsonify({"error": "human identity required"}), 403
+        multi_run_id = (request.view_args or {}).get("multi_run_id")
+        if multi_run_id:
+            multi = get_multi(str(multi_run_id))
+            if not multi or (
+                principal.workspace_id
+                and multi.get("workspace_id")
+                and multi["workspace_id"] != principal.workspace_id
+            ):
+                return jsonify({"error": "multi run not found"}), 404
+        return None
 
     @bp.get("/api/rag/providers")
     def providers():
@@ -72,7 +122,7 @@ def build_rag_control_blueprint() -> Blueprint:
             plan = create_plan(
                 intent=str(body.get("intent") or ""),
                 steps=body.get("steps") or [],
-                created_by=session.get("user_id") or "internal",
+                created_by=current().user_id if current() is not None else (session.get("user_id") or "internal"),
             )
         except PlanError as exc:
             return jsonify({"error": str(exc)}), 400
@@ -230,8 +280,20 @@ def build_rag_control_blueprint() -> Blueprint:
     def evidence_append(run_id: str):
         if not _worker_ok():
             return jsonify({"error": "worker token required"}), 403
+        body = request.get_json(silent=True) or {}
+        key = str(request.headers.get("Idempotency-Key") or "").strip()
         try:
-            value = append_evidence(run_id, request.get_json(silent=True) or {})
+            if key:
+                value = idempotent_execute(
+                    scope=SCOPE_RAG_EVIDENCE,
+                    key=key,
+                    payload={"run_id": run_id, **body},
+                    action=lambda: append_evidence(run_id, body),
+                )
+            else:
+                value = append_evidence(run_id, body)
+        except (IdempotencyConflict, IdempotencyInProgress) as exc:
+            return jsonify({"error": str(exc)}), 409
         except LedgerError as exc:
             return jsonify({"error": str(exc)}), 404
         return jsonify(value), 201
@@ -244,8 +306,20 @@ def build_rag_control_blueprint() -> Blueprint:
     def artifact_append(run_id: str):
         if not _worker_ok():
             return jsonify({"error": "worker token required"}), 403
+        body = request.get_json(silent=True) or {}
+        key = str(request.headers.get("Idempotency-Key") or "").strip()
         try:
-            value = append_artifact(run_id, request.get_json(silent=True) or {})
+            if key:
+                value = idempotent_execute(
+                    scope=SCOPE_RAG_ARTIFACT,
+                    key=key,
+                    payload={"run_id": run_id, **body},
+                    action=lambda: append_artifact(run_id, body),
+                )
+            else:
+                value = append_artifact(run_id, body)
+        except (IdempotencyConflict, IdempotencyInProgress) as exc:
+            return jsonify({"error": str(exc)}), 409
         except LedgerError as exc:
             return jsonify({"error": str(exc)}), 400
         return jsonify(value), 201
@@ -262,7 +336,7 @@ def build_rag_control_blueprint() -> Blueprint:
                     query_text=str(body.get("query") or ""),
                     top_k=int(body.get("top_k") or 10),
                     timeout=int(body.get("timeout") or 30),
-                    created_by=session.get("user_id") or "internal",
+                    created_by=current().user_id if current() is not None else (session.get("user_id") or "internal"),
                     workspace_id=session.get("workspace_id") or "ws_default",
                 )
             else:
@@ -290,7 +364,11 @@ def build_rag_control_blueprint() -> Blueprint:
 
     @bp.get("/api/rag/multi")
     def multi_list():
-        return jsonify({"multi_runs": list_multi()})
+        rows = list_multi()
+        principal = current()
+        if principal is not None:
+            rows = [row for row in rows if not row.get("workspace_id") or row["workspace_id"] == principal.workspace_id]
+        return jsonify({"multi_runs": rows})
 
     @bp.get("/api/rag/multi/<multi_run_id>")
     def multi_get(multi_run_id: str):
@@ -312,14 +390,29 @@ def build_rag_control_blueprint() -> Blueprint:
         body = request.get_json(silent=True) or {}
         try:
             rag_id = str(body.get("rag_id") or "")
-            value = add_adjudication(
-                multi_run_id=multi_run_id,
-                rag_id=rag_id,
-                decision=str(body.get("decision") or ""),
-                note=str(body.get("note") or ""),
-                decided_by=user_id,
+            def _action():
+                value = add_adjudication(
+                    multi_run_id=multi_run_id,
+                    rag_id=rag_id,
+                    decision=str(body.get("decision") or ""),
+                    note=str(body.get("note") or ""),
+                    decided_by=user_id,
+                )
+                complete_assignment(multi_run_id=multi_run_id, rag_id=rag_id, reviewer_user_id=user_id)
+                return value
+            key = str(request.headers.get("Idempotency-Key") or "").strip()
+            value = (
+                idempotent_execute(
+                    scope=SCOPE_RAG_ADJUDICATION,
+                    key=key,
+                    payload={"multi_run_id": multi_run_id, **body},
+                    action=_action,
+                )
+                if key
+                else _action()
             )
-            complete_assignment(multi_run_id=multi_run_id, rag_id=rag_id, reviewer_user_id=user_id)
+        except (IdempotencyConflict, IdempotencyInProgress) as exc:
+            return jsonify({"error": str(exc)}), 409
         except AdjudicationError as exc:
             return jsonify({"error": str(exc)}), 409 if "finalized" in str(exc) else 400
         return jsonify(value), 201
@@ -336,12 +429,25 @@ def build_rag_control_blueprint() -> Blueprint:
             return jsonify({"error": "reviewer permission required"}), 403
         body = request.get_json(silent=True) or {}
         try:
-            value = add_conflict(
+            action = lambda: add_conflict(
                 multi_run_id=multi_run_id,
                 rag_id=str(body.get("rag_id") or ""),
                 note=str(body.get("note") or ""),
                 flagged_by=user_id,
             )
+            key = str(request.headers.get("Idempotency-Key") or "").strip()
+            value = (
+                idempotent_execute(
+                    scope=SCOPE_RAG_CONFLICT,
+                    key=key,
+                    payload={"multi_run_id": multi_run_id, **body},
+                    action=action,
+                )
+                if key
+                else action()
+            )
+        except (IdempotencyConflict, IdempotencyInProgress) as exc:
+            return jsonify({"error": str(exc)}), 409
         except AdjudicationError as exc:
             return jsonify({"error": str(exc)}), 409 if "finalized" in str(exc) else 400
         return jsonify(value), 201

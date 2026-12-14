@@ -45,3 +45,12 @@ EMBEDDING_MODEL = _model(
 RERANK_MODEL = _model(
     "SCIPAL_RERANK_MODEL", "BAAI/bge-reranker-base", "bge-reranker-base"
 )
+EMBEDDING_REVISION = os.environ.get(
+    "SCIPAL_EMBEDDING_REVISION", "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a"
+).strip()
+RERANK_REVISION = os.environ.get(
+    "SCIPAL_RERANK_REVISION", "2cfc18c9415c912f9d8155881c133215df768a70"
+).strip()
+CODE_EMBEDDING_REVISION = os.environ.get(
+    "SCIPAL_CODE_EMBED_REVISION", "7999e1d3359715c523056ef9478215996d62a620"
+).strip()

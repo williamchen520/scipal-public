@@ -19,4 +19,5 @@ class PaperActionsContext:
     supplementary_counts: Callable[[], dict]
     assign_paper_workspace: Callable[..., None]
     get_task_manager: Callable[[], Any]
+    find_parsed_papers: Callable[[list[str]], dict[str, Any]] | None = None
     trace_payload: Callable[[str, str], Any] | None = None

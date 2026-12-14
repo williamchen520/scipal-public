@@ -1,0 +1,17 @@
+{
+  "name": "papers.graph",
+  "recorded_from": "http://127.0.0.1:5000/api/papers/paper_PMC13676042/graph",
+  "recorded_at": "2026-12-04",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/paper_PMC13676042/graph"
+  },
+  "status": 200,
+  "response": {
+    "count": 0,
+    "max_hops": 1,
+    "neighbors": [],
+    "paper_id": "paper_PMC13676042",
+    "relation": "all"
+  }
+}

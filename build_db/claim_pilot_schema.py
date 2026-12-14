@@ -1,4 +1,8 @@
-"""Claim pilot schema: claim cards, evidence anchors, events."""
+# sql_guard: allow-file
+"""ARCHIVED: legacy claim pilot schema; live claim tables use deploy/sql.
+
+Claim pilot schema: claim cards, evidence anchors, events.
+"""
 
 from __future__ import annotations
 

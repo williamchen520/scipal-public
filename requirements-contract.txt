@@ -1,3 +1,4 @@
+# CI contract subset: installs only what executable-contract tests need.
 # Minimal dependencies to import contract_app and validate its routes.
 # Not the full SciPal runtime; no torch, docling, or embedding models.
 Flask==3.1.3
@@ -16,3 +17,8 @@ reportlab==5.1.0
 requests==2.34.2
 pandas==3.1.1
 openpyxl==3.1.5
+defusedxml==0.7.1
+jsonschema==4.26.0
+pydantic==2.13.5
+pymupdf==1.24.10
+mcp==2.3.0

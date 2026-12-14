@@ -30,10 +30,10 @@ PROXIES = {"http": PROXY, "https": PROXY}
 OPENALEX = "https://api.openalex.org"
 CROSSREF = "https://api.crossref.org/journals"
 UNPAYWALL = "https://api.unpaywall.org/v2"
-MAILTO = "chenwei-ucas@outlook.com"
+MAILTO = os.environ.get("NCBI_EMAIL", "")
 
 BROWSER_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-API_UA = "SciPal-Downloader/0.1 (mailto:chenwei-ucas@outlook.com)"
+API_UA = f"SciPal-Downloader/0.1 (mailto:{os.environ.get('NCBI_EMAIL', '')})"
 
 NUM_JOURNALS = 100
 PAPERS_PER_JOURNAL = 1

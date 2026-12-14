@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Any, Dict, List
 from xml.etree import ElementTree as ET
 
+from build_db.jats_permissions import extract_permissions
+
 
 SKIP_TAGS = {"title", "label", "caption", "table", "graphic", "alternatives"}
 
@@ -97,6 +99,7 @@ def _meta(article: ET.Element) -> Dict[str, Any]:
             doi = _text(aid)
             break
     meta["doi"] = doi
+    meta["article_type"] = article.get("article-type", "")
     year = front.find(".//pub-date/year")
     meta["year"] = _text(year) or None
     authors = []
@@ -110,6 +113,7 @@ def _meta(article: ET.Element) -> Dict[str, Any]:
     meta["abstract"] = abstract[:4000]
     keywords = [_text(k) for k in front.findall(".//kwd")]
     meta["keywords"] = [k for k in keywords if k]
+    meta.update(extract_permissions(front))
     return meta
 
 
