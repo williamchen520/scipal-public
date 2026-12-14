@@ -262,7 +262,14 @@ def configured_runner() -> BioRunnerPort:
     name = os.environ.get("SCIPAL_BIO_RUNNER", "").strip().lower()
     if name == "fixture":
         return FixtureBioRunner(auto_complete=True)
-    raise RuntimeError("SCIPAL_BIO_RUNNER must be 'fixture' until P1-3 adapter is installed")
+    if name == "nextflow":
+        from services.runtime.nextflow_runner import NextflowBioRunner, NextflowConfig
+        return NextflowBioRunner(NextflowConfig(
+            job_root=os.environ.get("SCIPAL_BIO_RUNNER_ROOT", "data/bio-jobs"),
+            nextflow_bin=os.environ.get("SCIPAL_BIO_NEXTFLOW_BIN", "nextflow"),
+            work_dir=os.environ.get("SCIPAL_BIO_WORK_DIR", ""),
+        ))
+    raise RuntimeError("SCIPAL_BIO_RUNNER must be 'fixture' or 'nextflow'")
 
 
 def main(*, once: bool = False, worker: str = "", poll: float = POLL_SECONDS) -> int:
