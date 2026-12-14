@@ -63,6 +63,9 @@ rich==13.8.0
 # CLI æ¡†æž¶ï¼ˆéƒ¨åˆ†è„šæœ¬ç”¨ï¼‰
 typer==0.27.3
 
+# Object storage (optional; required for SCIPAL_OBJECT_STORE=s3)
+boto3>=1.35,<2
+
 # PostgreSQL adapter (P4/P5)
 psycopg[binary]==3.3.10
 psycopg-pool==3.3.4

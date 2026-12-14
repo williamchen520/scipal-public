@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "99c82953c0a27aa7a566703dfebdb449f9e5f95325d8cbdd2b47dc0db55712a7"
+    "source_sha256": "1efc67ee34d583cb4f50b3c5bea213415f42c5827b0c5b117aa4e14cdddfecc2"
   },
   "bindings": [
     {
@@ -2990,7 +2990,7 @@
       "confidence": "exact",
       "file": "services\\artifacts\\store.py",
       "kind": "env",
-      "line": 17,
+      "line": 22,
       "name": "SCIPAL_ARTIFACTS_DSN",
       "source_module": "services.artifacts.store",
       "target_module": "",
@@ -3000,7 +3000,7 @@
       "confidence": "exact",
       "file": "services\\artifacts\\store.py",
       "kind": "env",
-      "line": 18,
+      "line": 23,
       "name": "SCIPAL_ARTIFACTS_READER_DSN",
       "source_module": "services.artifacts.store",
       "target_module": "",
