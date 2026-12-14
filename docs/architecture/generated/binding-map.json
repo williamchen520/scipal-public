@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "1efc67ee34d583cb4f50b3c5bea213415f42c5827b0c5b117aa4e14cdddfecc2"
+    "source_sha256": "2aed066f60dccad179b5925f71bf909fbe0c2f0d4543637c2e62b58bd7bdb2d8"
   },
   "bindings": [
     {
@@ -1715,6 +1715,16 @@
       "source_module": "services.review.sufficiency_gate",
       "target_module": "",
       "target_symbol": "paper_type"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "dynamic_getattr",
+      "line": 229,
+      "name": "kind",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": "kind"
     },
     {
       "confidence": "heuristic",
@@ -4718,6 +4728,46 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 274,
+      "name": "SCIPAL_BIO_NEXTFLOW_BIN",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 267,
+      "name": "SCIPAL_BIO_RUNNER",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 273,
+      "name": "SCIPAL_BIO_RUNNER_ROOT",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 275,
+      "name": "SCIPAL_BIO_WORK_DIR",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\scheduler\\client.py",
       "kind": "env",
       "line": 14,
@@ -6313,16 +6363,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 630,
+    "bindings": 635,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 65,
+      "dynamic_getattr": 66,
       "dynamic_import": 5,
-      "env": 418,
+      "env": 422,
       "registry": 24
     },
     "unresolved_dynamic": 13,
-    "unresolved_target": 212
+    "unresolved_target": 213
   },
   "unresolved_dynamic": [
     {
