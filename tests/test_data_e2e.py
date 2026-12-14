@@ -18,7 +18,7 @@ class DataE2ETests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         root = Path(self.tmp.name)
-        os.environ["SCIPAL_DATA_ROOT"] = str(root / "sandbox")
+        os.environ["SCIPAL_DATA_ROOT"] = str(root)
         os.environ["SCIPAL_AUDIT_DB"] = str(root / "audit.db")
         os.environ["SCIPAL_MIN_AGG_N"] = "10"
         self.csv = root / "cohort.csv"
@@ -31,7 +31,7 @@ class DataE2ETests(unittest.TestCase):
                 writer.writerow(["M", f"Q{index}", 60 + index])
         from plugins.data_sandbox import policy
 
-        self.frame = policy.load_table(self.csv)
+        self.frame = policy.load_table("cohort.csv", root=root)
         self.audit_events = []
 
         def _log(**kwargs):

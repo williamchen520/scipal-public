@@ -24,7 +24,7 @@ class DataSandboxTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
-        os.environ["SCIPAL_DATA_ROOT"] = str(Path(self.tmp.name) / "sandbox")
+        os.environ["SCIPAL_DATA_ROOT"] = str(Path(self.tmp.name))
         os.environ["SCIPAL_MIN_AGG_N"] = "10"
         rows = []
         for index in range(12):
@@ -32,7 +32,7 @@ class DataSandboxTests(unittest.TestCase):
         for index in range(5):
             rows.append({"sex": "M", "stage": "II", "name": f"Q{index}", "age": 60 + index})
         self.csv = _make_csv(Path(self.tmp.name) / "cohort.csv", rows)
-        self.frame = policy.load_table(self.csv)
+        self.frame = policy.load_table("cohort.csv", root=Path(self.tmp.name))
 
     def test_classify_and_sensitive(self) -> None:
         self.assertEqual(policy.classify(self.csv), "raw")

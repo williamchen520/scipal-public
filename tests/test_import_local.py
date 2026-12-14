@@ -15,6 +15,8 @@ class LocalImportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
             upload, "staging_root", return_value=Path(tmp)
         ), mock.patch.object(
+            upload, "source_root", return_value=Path(tmp)
+        ), mock.patch.object(
             upload.session,
             "create_import",
             return_value={"import_id": "imp_1", "status": "queued"},
@@ -24,7 +26,7 @@ class LocalImportTests(unittest.TestCase):
             pdf = Path(tmp) / "b.pdf"
             pdf.write_bytes(b"%PDF-1.7")
             result = upload.save_local_paths(
-                [str(html), str(pdf)],
+                ["a.html", "b.pdf"],
                 tenant_id="default",
                 library_id="lib_default",
             )
@@ -34,7 +36,7 @@ class LocalImportTests(unittest.TestCase):
     def test_missing_path_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
             upload, "staging_root", return_value=Path(tmp)
-        ):
+        ), mock.patch.object(upload, "source_root", return_value=Path(tmp)):
             with self.assertRaises(upload.UploadError):
                 upload.save_local_paths(
                     ["missing.html"], tenant_id="default", library_id="lib"
@@ -43,12 +45,12 @@ class LocalImportTests(unittest.TestCase):
     def test_extension_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
             upload, "staging_root", return_value=Path(tmp)
-        ):
+        ), mock.patch.object(upload, "source_root", return_value=Path(tmp)):
             path = Path(tmp) / "a.exe"
             path.write_bytes(b"x")
             with self.assertRaises(upload.UploadError):
                 upload.save_local_paths(
-                    [str(path)], tenant_id="default", library_id="lib"
+                    ["a.exe"], tenant_id="default", library_id="lib"
                 )
 
 

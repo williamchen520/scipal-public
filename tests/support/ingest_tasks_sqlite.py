@@ -22,7 +22,9 @@ CREATE TABLE IF NOT EXISTS ingest_tasks (
     pmc_ids TEXT,
     cancel_requested INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    requested_by TEXT NOT NULL DEFAULT 'system',
+    workspace_id TEXT NOT NULL DEFAULT 'ws_default'
 )
 """
 
@@ -44,23 +46,28 @@ class SqliteTaskStore:
         conn.execute(SCHEMA)
         return conn
 
-    def create(self, task_id: str, *, total: int, batch_size: int, pmc_ids: str) -> None:
+    def create(self, task_id: str, *, total: int, batch_size: int, pmc_ids: str, requested_by: str = 'system', workspace_id: str = 'ws_default') -> None:
         conn = self._conn()
         try:
             conn.execute(
                 "INSERT INTO ingest_tasks "
-                "(task_id,status,total,batch_size,pmc_ids,created_at,updated_at) "
-                "VALUES (?, 'queued', ?, ?, ?, ?, ?)",
-                (task_id, total, batch_size, pmc_ids, _now(), _now()),
+                "(task_id,status,total,batch_size,pmc_ids,created_at,updated_at,requested_by,workspace_id) "
+                "VALUES (?, 'queued', ?, ?, ?, ?, ?, ?, ?)",
+                (task_id, total, batch_size, pmc_ids, _now(), _now(), requested_by, workspace_id),
             )
             conn.commit()
         finally:
             conn.close()
 
-    def get(self, task_id: str) -> Optional[Dict[str, Any]]:
+    def get(self, task_id: str, workspace_id: str | None = None) -> Optional[Dict[str, Any]]:
         conn = self._conn()
         try:
-            row = conn.execute("SELECT * FROM ingest_tasks WHERE task_id = ?", (task_id,)).fetchone()
+            sql = "SELECT * FROM ingest_tasks WHERE task_id = ?"
+            params: list[Any] = [task_id]
+            if workspace_id:
+                sql += " AND workspace_id = ?"
+                params.append(workspace_id)
+            row = conn.execute(sql, tuple(params)).fetchone()
             return dict(row) if row else None
         finally:
             conn.close()
@@ -78,13 +85,15 @@ class SqliteTaskStore:
         finally:
             conn.close()
 
-    def cancel(self, task_id: str) -> bool:
+    def cancel(self, task_id: str, workspace_id: str | None = None) -> bool:
         conn = self._conn()
         try:
-            cur = conn.execute(
-                "UPDATE ingest_tasks SET cancel_requested = 1, updated_at = ? WHERE task_id = ?",
-                (_now(), task_id),
-            )
+            sql = "UPDATE ingest_tasks SET cancel_requested = 1, updated_at = ? WHERE task_id = ?"
+            params: list[Any] = [_now(), task_id]
+            if workspace_id:
+                sql += " AND workspace_id = ?"
+                params.append(workspace_id)
+            cur = conn.execute(sql, tuple(params))
             conn.commit()
             return cur.rowcount > 0
         finally:

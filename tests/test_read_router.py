@@ -21,6 +21,9 @@ class FakePG:
     def fetchall(self):
         return self.rows
 
+    def fetchone(self):
+        return {"n": len(self.rows)}
+
     def close(self):
         pass
 
@@ -49,6 +52,34 @@ class ReadRouterTests(unittest.TestCase):
         result = router.list_papers("ws", canary_key="k")
         self.assertEqual(result.backend, "postgres")
         self.assertEqual(result.rows[0]["title"], "PG")
+
+    def test_list_pagination_filters(self) -> None:
+        class CapturePG(FakePG):
+            def __init__(self):
+                super().__init__([{"paper_id": "p1", "title": "PG"}])
+                self.calls = []
+
+            def execute(self, sql, params=None):
+                self.calls.append((sql, params))
+                return self
+
+        pg = CapturePG()
+        router = ReadRouter(Path("unused.db"), pg_dsn="x", connector=lambda: pg)
+        result = router.list_papers(
+            "ws",
+            q="crispr",
+            license_value="CC BY",
+            retracted="only",
+            sort="title",
+            limit=50,
+            offset=10,
+        )
+        self.assertEqual(result.total, 1)
+        list_sql, list_params = pg.calls[0]
+        self.assertIn("ILIKE", list_sql)
+        self.assertIn("LIMIT", list_sql)
+        self.assertIn("ORDER BY title", list_sql)
+        self.assertEqual(list_params[-2:], (50, 10))
 
     def test_pg_error_is_returned_not_fallback(self) -> None:
         router = ReadRouter(
