@@ -17,6 +17,8 @@ from typing import Any
 
 from services.agents.contracts import ArtifactRef
 from services.db.pg_pool import core_connection
+from services.experiments.tool_registry import ToolRegistry
+from services.runtime.data_policy import validate_run_request
 from services.runtime.bio_runner import (
     BioRunnerPort,
     FixtureBioRunner,
@@ -216,7 +218,10 @@ def run_once(worker: str, runner: BioRunnerPort) -> WorkerResult | None:
     try:
         job_id = str(row.get("runner_job_id") or "").strip()
         if not job_id:
-            receipt = runner.submit(build_request(row))
+            request = build_request(row)
+            tool = ToolRegistry().get(request.workspace_id, request.tool_id, request.tool_version)
+            validate_run_request(request, tool)
+            receipt = runner.submit(request)
             job_id = receipt.runner_job_id
             with core_connection() as pg:
                 _update_run(pg, run_id, {
