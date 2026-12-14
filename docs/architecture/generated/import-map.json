@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "fa115a7a7e54d42ac0b2c97ff568d2665d147749d3b82948045205628c01090d"
+    "source_sha256": "889e693bf3ab3565015d704a977ae953ad381c1662977e8a3763f9b0e019cf8c"
   },
   "cycles": [
     [
@@ -3279,6 +3279,10 @@
       "to": "services.review.query_builder"
     },
     {
+      "from": "services.runtime.bio_runner",
+      "to": "services.agents.contracts"
+    },
+    {
       "from": "services.scheduler.hitl",
       "to": "services.db.pg_pool"
     },
@@ -4689,6 +4693,7 @@
     "services.review.user_feedback",
     "services.runtime",
     "services.runtime.async_tasks",
+    "services.runtime.bio_runner",
     "services.runtime.llm_gate",
     "services.scheduler",
     "services.scheduler.client",
@@ -4884,14 +4889,18 @@
       "module": "services.platform"
     },
     {
+      "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
+      "module": "services.runtime"
+    },
+    {
       "error": "invalid non-printable character U+FEFF (retry_utils.py, line 1)",
       "module": "services.utils.retry_utils"
     }
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 1044,
-    "modules": 611,
-    "parse_errors": 10
+    "internal_imports": 1045,
+    "modules": 612,
+    "parse_errors": 11
   }
 }

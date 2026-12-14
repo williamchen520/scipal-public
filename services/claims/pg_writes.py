@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 
@@ -113,17 +114,22 @@ def add_evidence(evidence: dict, event: dict) -> None:
             ).fetchone()
             if claim is None:
                 raise ClaimWriteError("claim not found in PostgreSQL")
+            payload = dict(evidence)
+            payload.setdefault("computed_json", None)
+            if isinstance(payload.get("computed_json"), (dict, list)):
+                payload["computed_json"] = json.dumps(payload["computed_json"], ensure_ascii=False)
             pg.execute(
                 "INSERT INTO claims.claim_card_evidence "
                 "(evidence_id, claim_id, paper_id, node_type, node_id, relation, strength, quote, "
-                "rationale, source_type, corpus_snapshot_id, created_at) "
+                "rationale, source_type, corpus_snapshot_id, computed_json, created_at) "
                 "VALUES (%(evidence_id)s, %(claim_id)s, %(paper_id)s, %(node_type)s, %(node_id)s, "
                 "%(relation)s, %(strength)s, %(quote)s, %(rationale)s, %(source_type)s, "
-                "%(corpus_snapshot_id)s, %(created_at)s) "
+                "%(corpus_snapshot_id)s, %(computed_json)s, %(created_at)s) "
                 "ON CONFLICT (evidence_id) DO UPDATE SET "
                 "strength=EXCLUDED.strength, quote=EXCLUDED.quote, rationale=EXCLUDED.rationale, "
-                "corpus_snapshot_id=COALESCE(EXCLUDED.corpus_snapshot_id, claim_card_evidence.corpus_snapshot_id)",
-                evidence,
+                "corpus_snapshot_id=COALESCE(EXCLUDED.corpus_snapshot_id, claim_card_evidence.corpus_snapshot_id), "
+                "computed_json=COALESCE(EXCLUDED.computed_json, claim_card_evidence.computed_json)",
+                payload,
             )
             pg.execute(
                 "INSERT INTO claims.claim_card_events (event_id, claim_id, action, actor, note, created_at) "
