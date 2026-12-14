@@ -8,8 +8,8 @@
 ```text
 bindings:          630
 unresolved target: 212
-unresolved dynamic: 11
-source SHA-256:    31982cfa59cb777e89e089d6251a0862d94819b2d70e90f5a931716c07a1d470
+unresolved dynamic: 12
+source SHA-256:    99c82953c0a27aa7a566703dfebdb449f9e5f95325d8cbdd2b47dc0db55712a7
 ```
 
 ## By kind
@@ -123,6 +123,7 @@ registry: 24
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
 | `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |
 | `getattr` | `services.review.section_prompts` | `services\review\section_prompts.py:101` | non-literal attribute name |
+| `getattr` | `services.runtime.bio_runner` | `services\runtime\bio_runner.py:65` | non-literal attribute name |
 
 ## Limits
 

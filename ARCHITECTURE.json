@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 31,
-    "routes": 231,
-    "get_routes": 135,
+    "routes": 235,
+    "get_routes": 138,
     "groups": [
       {
         "name": "core/system",
@@ -424,7 +424,11 @@
         "routes": [
           "/api/arbitration/tickets",
           "/api/arbitration/tickets/<claim_id>",
-          "/api/arbitration/tickets/<claim_id>/action"
+          "/api/arbitration/tickets/<claim_id>/action",
+          "/api/arbitration/cases",
+          "/api/arbitration/cases/<case_id>",
+          "/api/arbitration/cases/<case_id>/action",
+          "/api/arbitration/cases/<case_id>/feedback"
         ]
       },
       {
@@ -3778,6 +3782,59 @@
         ],
         "endpoint": "papers_actions.delete_paper",
         "status": "implemented"
+      },
+      {
+        "rule": "/api/arbitration/cases",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "arbitration.cases",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/arbitration/cases/<case_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "arbitration.case",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/arbitration/cases/<case_id>/action",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "arbitration.case_action",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/arbitration/cases/<case_id>/feedback",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "arbitration.feedback_list",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/arbitration/cases/<case_id>/feedback",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "arbitration.feedback_create",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
       }
     ]
   },

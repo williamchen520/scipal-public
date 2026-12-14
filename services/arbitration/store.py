@@ -8,6 +8,7 @@ from typing import Any
 
 from services.arbitration.contracts import (
     ArbitrationCase,
+    ArbitrationFeedback,
     ArbitrationPolicy,
     ArbitrationSubject,
     EvidencePosition,
@@ -271,3 +272,73 @@ class PostgresArbitrationStore:
                 (case_id,),
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def add_feedback(self, feedback: ArbitrationFeedback, *, conn=None) -> None:
+        with self._ctx(conn) as pg:
+            set_search_path(pg, "arbitration")
+            pg.execute(
+                "INSERT INTO arbitration.feedbacks "
+                "(feedback_id, case_id, target_agent_id, target_step, parameter, "
+                "current_value, suggested_value, bounds, reason, evidence_refs, "
+                "confidence, requires_human, status) "
+                "VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s::jsonb,%s,%s,%s) "
+                "ON CONFLICT (feedback_id) DO UPDATE SET "
+                "status=EXCLUDED.status, reason=EXCLUDED.reason, "
+                "suggested_value=EXCLUDED.suggested_value, bounds=EXCLUDED.bounds",
+                (
+                    feedback.feedback_id,
+                    feedback.case_id,
+                    feedback.target_agent_id,
+                    feedback.target_step,
+                    feedback.parameter,
+                    json.dumps(feedback.current_value, ensure_ascii=False) if feedback.current_value is not None else None,
+                    json.dumps(feedback.suggested_value, ensure_ascii=False) if feedback.suggested_value is not None else None,
+                    json.dumps(list(feedback.bounds), ensure_ascii=False) if feedback.bounds is not None else None,
+                    feedback.reason,
+                    json.dumps([_ref_to_json(ref) for ref in feedback.evidence_refs], ensure_ascii=False),
+                    feedback.confidence,
+                    bool(feedback.requires_human),
+                    feedback.status,
+                ),
+            )
+            if conn is None:
+                pg.commit()
+
+    def get_feedback(self, feedback_id: str) -> dict[str, Any] | None:
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            row = pg.execute(
+                "SELECT * FROM arbitration.feedbacks WHERE feedback_id=%s", (feedback_id,)
+            ).fetchone()
+        return dict(row) if row else None
+
+    def list_feedbacks(self, case_id: str, status: str = "") -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            if status:
+                rows = pg.execute(
+                    "SELECT * FROM arbitration.feedbacks WHERE case_id=%s AND status=%s "
+                    "ORDER BY created_at, feedback_id",
+                    (case_id, status),
+                ).fetchall()
+            else:
+                rows = pg.execute(
+                    "SELECT * FROM arbitration.feedbacks WHERE case_id=%s "
+                    "ORDER BY created_at, feedback_id",
+                    (case_id,),
+                ).fetchall()
+        return [dict(row) for row in rows]
+
+    def mark_feedback(self, feedback_id: str, status: str) -> dict[str, Any] | None:
+        if status not in {"pending", "applied", "rejected", "superseded"}:
+            raise ValueError(f"invalid feedback status: {status!r}")
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            row = pg.execute(
+                "UPDATE arbitration.feedbacks SET status=%s, "
+                "applied_at=CASE WHEN %s='applied' THEN now() ELSE applied_at END "
+                "WHERE feedback_id=%s RETURNING *",
+                (status, status, feedback_id),
+            ).fetchone()
+            pg.commit()
+        return dict(row) if row else None
