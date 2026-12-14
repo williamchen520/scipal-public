@@ -1,0 +1,60 @@
+"""P1-2: durable run worker helpers."""
+
+from __future__ import annotations
+
+import json
+import unittest
+
+from services.runtime.run_worker import backoff_seconds, build_request
+
+
+def row(**overrides):
+    data = {
+        "run_id": "run_1",
+        "workspace_id": "ws_1",
+        "experiment_id": "exp_1",
+        "tool_id": "rnaseq.qc",
+        "tool_version": "1.2.0",
+        "engine_ref": "nextflow:nf-core/rnaseq@3.28.0",
+        "image_digest": "sha256:" + "a" * 64,
+        "parameter_set_id": "ps_1",
+        "parameter_version": "v1",
+        "planned_json": json.dumps({"parameters": {"qc.min_mapping_rate": 0.6}}),
+        "input_artifact_refs": [{"artifact_id": "a1", "sha256": "s1", "media_type": "text/plain", "role": "input"}],
+        "data_class": "raw",
+        "idempotency_key": "idem_1",
+    }
+    data.update(overrides)
+    return data
+
+
+class RunWorkerTest(unittest.TestCase):
+    def test_build_request_from_row(self):
+        request = build_request(row())
+        self.assertEqual(request.run_id, "run_1")
+        self.assertEqual(request.parameters["qc.min_mapping_rate"], 0.6)
+        self.assertEqual(request.image_digest, "sha256:" + "a" * 64)
+        self.assertEqual(request.input_artifact_refs[0].artifact_id, "a1")
+
+    def test_planned_json_without_parameters(self):
+        request = build_request(row(planned_json=json.dumps({"min_qc": 0.8})))
+        self.assertEqual(request.parameters["min_qc"], 0.8)
+
+    def test_idempotency_fallback(self):
+        request = build_request(row(idempotency_key="", run_id="run_2"))
+        self.assertEqual(request.idempotency_key, "run:run_2")
+
+    def test_backoff_is_bounded(self):
+        self.assertEqual(backoff_seconds(1), 5)
+        self.assertEqual(backoff_seconds(2), 30)
+        self.assertEqual(backoff_seconds(9), 120)
+
+    def test_migration_declares_lease_and_events(self):
+        from pathlib import Path
+        text = Path("deploy/sql/110_durable_run_worker.sql").read_text(encoding="utf-8")
+        for field in ("lease_until", "claimed_by", "experiment_run_events", "idempotency_key"):
+            self.assertIn(field, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
