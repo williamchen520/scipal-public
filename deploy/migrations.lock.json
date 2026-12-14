@@ -551,6 +551,11 @@
       "version": "109_bio_tool_registry",
       "file": "deploy/sql/109_bio_tool_registry.sql",
       "sha256": "2b8ef7d58b48c8412af1886f1dc8e662da398175faa155ddf79ad2b6ca3024b3"
+    },
+    {
+      "version": "110_durable_run_worker",
+      "file": "deploy/sql/110_durable_run_worker.sql",
+      "sha256": "be4360b0e39bcfb9aa180dfed7fabd5156ead2cbb1507d212c016ddf2d85636e"
     }
   ]
 }
