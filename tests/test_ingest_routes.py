@@ -14,7 +14,7 @@ class FakeService:
     def __init__(self) -> None:
         self.tasks = {}
 
-    def start(self, pmc_ids, *, batch_size=None):
+    def start(self, pmc_ids, *, batch_size=None, requested_by="system", workspace_id="ws_default"):
         if not pmc_ids:
             raise ValueError("pmc_ids must not be empty")
         task_id = "ing_test"
@@ -23,14 +23,23 @@ class FakeService:
             "status": "queued",
             "total": len(pmc_ids),
             "batch_size": batch_size or 5,
+            "requested_by": requested_by,
+            "workspace_id": workspace_id,
         }
         return task_id
 
-    def status(self, task_id):
-        return self.tasks.get(task_id)
+    def status(self, task_id, workspace_id=None):
+        task = self.tasks.get(task_id)
+        if task is None:
+            return None
+        if workspace_id and task.get("workspace_id") != workspace_id:
+            return None
+        return task
 
-    def cancel(self, task_id):
+    def cancel(self, task_id, workspace_id=None):
         if task_id not in self.tasks:
+            return False
+        if workspace_id and self.tasks[task_id].get("workspace_id") != workspace_id:
             return False
         self.tasks[task_id]["status"] = "cancelled"
         return True
@@ -74,6 +83,14 @@ class IngestRoutesTests(unittest.TestCase):
         body = self.client.get("/api/ingest/ing_test").get_json()
         self.assertEqual(body["task"]["status"], "cancelled")
 
+
+    def test_workspace_scoped_status(self) -> None:
+        self.client.post("/api/ingest", json={"pmc_ids": ["PMC1"]})
+        self.assertEqual(self.client.get("/api/ingest/ing_test").status_code, 200)
+        resp = self.client.get(
+            "/api/ingest/ing_test", headers={"X-SCIPAL-Workspace-Id": "ws_other"}
+        )
+        self.assertEqual(resp.status_code, 404)
 
     def test_embed_bridge_writes_through_callback(self) -> None:
         seen = []

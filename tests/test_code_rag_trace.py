@@ -28,15 +28,15 @@ class _Conn:
 
     def execute(self, sql, params=None):
         if "SELECT snapshot_id" in sql:
-            return _Result([("snap_1",)])
+            return _Result([{"snapshot_id": "snap_1"}])
         if "code_edges" in sql:
-            return _Result([("u1", "u2", "calls", "high"), ("u2", "u3", "calls", "medium")])
-        return _Result([("u1", "a", "function", 1, 2, "a.py"), ("u2", "b", "function", 3, 4, "b.py")])
+            return _Result([{"src_unit_id": "u1", "dst_unit_id": "u2", "relation": "calls", "confidence": "high"}, {"src_unit_id": "u2", "dst_unit_id": "u3", "relation": "calls", "confidence": "medium"}])
+        return _Result([{"unit_id": "u1", "symbol_name": "a", "unit_type": "function", "start_line": 1, "end_line": 2, "path": "a.py"}, {"unit_id": "u2", "symbol_name": "b", "unit_type": "function", "start_line": 3, "end_line": 4, "path": "b.py"}])
 
 
 class TraceTests(unittest.TestCase):
     def test_trace_is_bounded(self) -> None:
-        with mock.patch("code_rag.trace.psycopg.connect", return_value=_Conn()):
+        with mock.patch("code_rag.trace.connection", return_value=_Conn()):
             result = trace(
                 unit_id="u1",
                 library_id="lib_1",

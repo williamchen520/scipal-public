@@ -33,7 +33,7 @@ class HitlSddTest(unittest.TestCase):
     def test_scope_gate_order(self):
         self.assertEqual(
             self.spec["scope_gate"],
-            ["working", "formal_requested", "formal_ready", "formal"],
+            ["working", "formal"],
         )
 
     def test_failure_paths(self):

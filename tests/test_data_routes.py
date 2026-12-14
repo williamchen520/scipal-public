@@ -19,7 +19,7 @@ class DataRouteTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         root = Path(self.tmp.name)
-        os.environ["SCIPAL_DATA_ROOT"] = str(root / "sandbox")
+        os.environ["SCIPAL_DATA_ROOT"] = str(root)
         os.environ["SCIPAL_AUDIT_DB"] = str(root / "audit.db")
         self.csv = root / "cohort.csv"
         with self.csv.open("w", newline="", encoding="utf-8") as handle:
@@ -36,7 +36,7 @@ class DataRouteTests(unittest.TestCase):
     def test_profile_and_artifacts(self) -> None:
         response = self.client.post(
             "/api/data/profile",
-            json={"path": str(self.csv), "project_id": "p1"},
+            json={"path": "cohort.csv", "project_id": "p1"},
         )
         self.assertEqual(response.status_code, 200)
         body = response.get_json()
@@ -74,14 +74,14 @@ class DataRouteTests(unittest.TestCase):
         self.assertTrue(public["cloud"])
 
     def test_classify(self) -> None:
-        body = self.client.get(f"/api/data/classify?path={self.csv}").get_json()
+        body = self.client.get("/api/data/classify?path=cohort.csv").get_json()
         self.assertEqual(body["data_class"], "raw")
         self.assertFalse(body["policy"]["cloud"])
 
     def test_aggregate_endpoint(self) -> None:
         response = self.client.post(
             "/api/data/aggregate",
-            json={"path": str(self.csv), "project_id": "p2", "group_by": ["sex"]},
+            json={"path": "cohort.csv", "project_id": "p2", "group_by": ["sex"]},
         )
         artifact = response.get_json()["artifact"]
         self.assertEqual(artifact["rows"], 1)

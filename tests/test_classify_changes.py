@@ -23,6 +23,18 @@ class ClassifyChangesTests(unittest.TestCase):
         self.assertTrue(result["contract_docs"])
         self.assertFalse(result["docs_only"])
 
+    def test_plugin_directory_is_code(self) -> None:
+        result = classify(["plugins/data_sandbox/plugin.py"])
+        self.assertTrue(result["code"])
+        self.assertTrue(result["tests_required"])
+        self.assertFalse(result["docs_only"])
+
+    def test_unknown_non_doc_path_defaults_to_code(self) -> None:
+        result = classify(["new_area/module.py"])
+        self.assertTrue(result["code"])
+        self.assertTrue(result["tests_required"])
+        self.assertFalse(result["docs_only"])
+
     def test_code_and_schema(self) -> None:
         result = classify(["services/scheduler/worker.py", "deploy/sql/060_x.sql"])
         self.assertTrue(result["code"])

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 from build_db.parsers.journal_optimizer import (
     classify_section_journal_aware,
@@ -37,6 +38,11 @@ class JournalOptimizerTests(unittest.TestCase):
         self.assertEqual(out["paragraphs"][0]["section_type"], "body")
         self.assertEqual(out["metadata"]["journal_family"], "nature")
 
+    @unittest.skipUnless(
+        Path("D:/sciPal/documents/s41598-026-72616-6.pdf").exists()
+        and Path("G:/PIIS0092867426012869.pdf").exists(),
+        "local PDF fixtures are not shipped in the repo",
+    )
     def test_real_pdf_title_extraction(self) -> None:
         title = extract_pdf_title(r"D:/sciPal/documents/s41598-026-72616-6.pdf")
         self.assertIn("PRRX1", title)

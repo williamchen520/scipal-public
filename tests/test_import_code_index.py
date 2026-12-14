@@ -11,7 +11,7 @@ from services.imports import code_lane
 
 class CodeIndexTests(unittest.TestCase):
     def test_index_success(self) -> None:
-        with mock.patch.dict(os.environ, {"SCIPAL_CODE_DSN": "postgresql://x"}), mock.patch(
+        with mock.patch.dict(os.environ, {"SCIPAL_CODE_DSN": "postgresql://x", "SCIPAL_CODE_INDEX_ASYNC": "0"}), mock.patch(
             "code_rag.index.index_library",
             return_value={"units": 3, "dim": 384},
         ):
@@ -22,7 +22,7 @@ class CodeIndexTests(unittest.TestCase):
         self.assertEqual(result["units"], 3)
 
     def test_index_failure_does_not_raise(self) -> None:
-        with mock.patch.dict(os.environ, {"SCIPAL_CODE_DSN": "postgresql://x"}), mock.patch(
+        with mock.patch.dict(os.environ, {"SCIPAL_CODE_DSN": "postgresql://x", "SCIPAL_CODE_INDEX_ASYNC": "0"}), mock.patch(
             "code_rag.index.index_library", side_effect=RuntimeError("cuda missing")
         ):
             result = code_lane._index_code(
@@ -30,6 +30,15 @@ class CodeIndexTests(unittest.TestCase):
             )
         self.assertEqual(result["status"], "error")
         self.assertIn("cuda", result["error"])
+
+    def test_index_is_queued_by_default(self) -> None:
+        seen = []
+        with mock.patch.dict(os.environ, {"SCIPAL_CODE_DSN": "postgresql://x"}), mock.patch(
+            "code_rag.index.index_library", return_value={"units": 3, "dim": 384}
+        ), mock.patch.object(code_lane, "submit_background", side_effect=lambda fn: (seen.append(1), fn())):
+            result = code_lane._index_code({"library_id": "lib_default"}, {"snapshot_id": "snap_1"})
+        self.assertEqual(result["status"], "queued")
+        self.assertEqual(seen, [1])
 
     def test_index_skipped_without_dsn(self) -> None:
         with mock.patch.dict(os.environ, {"SCIPAL_CODE_DSN": ""}):
