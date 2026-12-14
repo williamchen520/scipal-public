@@ -123,6 +123,7 @@ class ArbitrationService:
         subject: ArbitrationSubject,
         positions: tuple[EvidencePosition, ...],
         *,
+        policy: ArbitrationPolicy | None = None,
         actor: str = "system",
         reason: str = "conflicting agent evidence",
     ) -> ArbitrationCase:
@@ -134,7 +135,7 @@ class ArbitrationService:
                 ArbitrationCase(
                     case_id=_subject_case_id(subject),
                     subject=subject,
-                    policy=ArbitrationPolicy(),
+                    policy=policy or ArbitrationPolicy(),
                     positions=positions,
                     opened_by=actor,
                 ),
@@ -168,20 +169,23 @@ class ArbitrationService:
             reason=reason,
         )
 
-    def transition_claim(self, claim_id: str, action: str, *, actor: str, reason: str = "") -> ArbitrationDecision:
-        case = self.latest_case(claim_id)
+    def get_case(self, case_id: str) -> ArbitrationCase | None:
+        return self.store.get_case(case_id)
+
+    def transition_case(self, case_id: str, action: str, *, actor: str, reason: str = "") -> ArbitrationDecision:
+        case = self.store.get_case(case_id)
         if case is None:
             raise ValueError("arbitration case not found")
         with self.store.transaction() as pg:
-            current = self.store.state(case.case_id, conn=pg) or "none"
+            current = self.store.state(case_id, conn=pg) or "none"
             target = ACTION_TARGET.get(action)
             if not target:
                 raise ValueError(f"unknown arbitration action: {action}")
             if target not in TRANSITIONS.get(current, set()):
                 raise ValueError(f"invalid transition: {current} -> {target}")
-            self.store.update_state(case.case_id, target, conn=pg)
+            self.store.update_state(case_id, target, conn=pg)
             self.store.append_event(
-                case.case_id,
+                case_id,
                 f"ticket:{action}",
                 actor=actor,
                 payload={"reason": reason},
@@ -189,7 +193,7 @@ class ArbitrationService:
             )
             pg.commit()
         return ArbitrationDecision(
-            case_id=case.case_id,
+            case_id=case_id,
             state=target,
             outcome=target,
             reason=reason,
@@ -197,6 +201,12 @@ class ArbitrationService:
             policy_id=case.policy.policy_id,
             conflict=target in {"pending", "reviewing", "disputed"},
         )
+
+    def transition_claim(self, claim_id: str, action: str, *, actor: str, reason: str = "") -> ArbitrationDecision:
+        case = self.latest_case(claim_id)
+        if case is None:
+            raise ValueError("arbitration case not found")
+        return self.transition_case(case.case_id, action, actor=actor, reason=reason)
 
     def list_cases(self, subject_type: str = "", subject_id: str = "") -> list[ArbitrationCase]:
         return self.store.list_cases(subject_type=subject_type, subject_id=subject_id)
