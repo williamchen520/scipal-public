@@ -32,6 +32,15 @@ services:
       SCIPAL_CORPUS_SNAPSHOT_ID: "${SCIPAL_CORPUS_SNAPSHOT_ID:-}"
       SCIPAL_SANDBOX_URL: "${SCIPAL_SANDBOX_URL:-}"
       SCIPAL_SANDBOX_TOKEN: "${SCIPAL_SANDBOX_TOKEN:-}"
+      SCIPAL_OBJECT_STORE: "${SCIPAL_OBJECT_STORE:-postgres}"
+      SCIPAL_OBJECT_STORE_LOCAL_ROOT: "${SCIPAL_OBJECT_STORE_LOCAL_ROOT:-/app/data/artifact-objects}"
+      SCIPAL_OBJECT_STORE_S3_BUCKET: "${SCIPAL_OBJECT_STORE_S3_BUCKET:-scipal-artifacts}"
+      SCIPAL_OBJECT_STORE_S3_PREFIX: "${SCIPAL_OBJECT_STORE_S3_PREFIX:-scipal}"
+      SCIPAL_OBJECT_STORE_S3_ENDPOINT: "${SCIPAL_OBJECT_STORE_S3_ENDPOINT:-http://minio:9000}"
+      SCIPAL_OBJECT_STORE_S3_REGION: "${SCIPAL_OBJECT_STORE_S3_REGION:-}"
+      SCIPAL_OBJECT_STORE_S3_ACCESS_KEY: "${SCIPAL_OBJECT_STORE_S3_ACCESS_KEY:-}"
+      SCIPAL_OBJECT_STORE_S3_SECRET_KEY: "${SCIPAL_OBJECT_STORE_S3_SECRET_KEY:-}"
+      SCIPAL_OBJECT_STORE_S3_SSE: "${SCIPAL_OBJECT_STORE_S3_SSE:-}"
     volumes:
       - ../data:/app/data
       - F:/scipal_data/documents:/app/documents
@@ -193,9 +202,31 @@ services:
     logging: *default-logging
     restart: unless-stopped
 
+  minio:
+    image: minio/minio:latest
+    profiles: ["object-store"]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: "${SCIPAL_OBJECT_STORE_S3_ACCESS_KEY:?S3 access key is required}"
+      MINIO_ROOT_PASSWORD: "${SCIPAL_OBJECT_STORE_S3_SECRET_KEY:?S3 secret key is required}"
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
+    restart: unless-stopped
+
+
 volumes:
   paradedb_g0:
     external: true
     name: paradedb_g0
   caddy_data:
   caddy_config:
+  minio_data:
