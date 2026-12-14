@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          574
-internal imports: 907
+modules:          611
+internal imports: 1044
 cycles:           5
-parse errors:     6
-source SHA-256:   7eed5d77859497cd64a23e68ef7970c267f3f64f051fdb7a1c0a6c3c92b1ec79
+parse errors:     11
+source SHA-256:   9c8ecc072d693651e4e93b7004721e153af13cac369592af04fd17c1a5164573
 ```
 
 ## Package graph
@@ -76,28 +76,33 @@ flowchart LR
 | `build_db.import_jats` | `services.papers.preflight` |
 | `build_db.import_jats_copy` | `build_db.jats_parser` |
 | `build_db.import_jats_copy` | `build_db.sentence_geometry` |
+| `build_db.import_jats_copy` | `services.papers.article_types` |
 | `build_db.import_jats_pg` | `build_db.jats_parser` |
 | `build_db.import_jats_pg` | `build_db.sentence_geometry` |
 | `build_db.import_jats_pg` | `services.db.pg_pool` |
 | `build_db.import_jats_pg` | `services.papers.library_identity` |
 | `build_db.import_jats_pg` | `services.papers.pg_writes` |
 | `build_db.jats_parser` | `build_db.doi` |
+| `build_db.jats_parser` | `build_db.jats_permissions` |
 | `build_db.parse_service` | `build_db.db_writer` |
 | `build_db.parse_service` | `build_db.parsers.parser_orchestrator` |
 | `build_db.parse_service` | `build_db.parsers.pipeline` |
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
-| `build_db.parsers.parser_orchestrator` | `build_db.parsers.pipeline` |
-| `build_db.parsers.pdfplumber_parser` | `build_db.parsers.base_parser` |
-| … | 847 more |
+| … | 984 more |
 
 ## Parse errors
 
+- `build_db.pmc_oa`: invalid non-printable character U+FEFF (pmc_oa.py, line 1)
 - `code_rag.rerank`: invalid non-printable character U+FEFF (rerank.py, line 1)
 - `services.experiments.runs`: invalid non-printable character U+FEFF (runs.py, line 1)
 - `services.experiments.service`: invalid non-printable character U+FEFF (service.py, line 1)
+- `services.llm`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.papers`: invalid non-printable character U+FEFF (__init__.py, line 1)
+- `services.papers.access_policy`: invalid non-printable character U+FEFF (access_policy.py, line 1)
+- `services.papers.retention`: invalid non-printable character U+FEFF (retention.py, line 1)
 - `services.platform`: invalid non-printable character U+FEFF (__init__.py, line 1)
+- `services.runtime`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.utils.retry_utils`: invalid non-printable character U+FEFF (retry_utils.py, line 1)
 
 ## Cycles

@@ -341,6 +341,6 @@ Proposed environment variables (not yet wired):
 - [Document-bias audit](检索-文档级偏置审计.md)
 - [HybridSearch bias audit](检索-HybridSearch偏置审计.md)
 - [Document-bias solutions](检索-文档级偏置方案调研.md)
-- [Two-stage recall](数据重建-P4-两阶段召回.md)
-- [Reranker profile](数据重建-P4-Reranker-Profile.md)
+- Two-stage recall
+- Reranker profile
 - [Research Logs Index](Research_Logs_Index.md)

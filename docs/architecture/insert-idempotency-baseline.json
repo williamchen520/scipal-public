@@ -1,0 +1,190 @@
+{
+  "note": "H4 baseline; burn down, never grow silently.",
+  "counts": {
+    "code_rag/ingest.py": {
+      "code_rag.code_ingest_runs": 1
+    },
+    "deploy/sql/015_p4b2b1_tenant_pilot.sql": {
+      "lib_ws_default.notes": 1,
+      "lib_ws_default.reviews": 1
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql": {
+      "lib_ws_default.claim_card_events": 1,
+      "lib_ws_default.claim_card_evidence": 1,
+      "lib_ws_default.claim_cards": 1,
+      "lib_ws_default.experiment_access_requests": 1,
+      "lib_ws_default.experiment_audit": 1,
+      "lib_ws_default.experiment_revisions": 1,
+      "lib_ws_default.experiment_runs": 1,
+      "lib_ws_default.experiment_signatures": 1,
+      "lib_ws_default.experiments": 1,
+      "lib_ws_default.project_members": 1,
+      "lib_ws_default.projects": 1
+    },
+    "deploy/sql/017_p4b2b3_tenant_tasks_watch.sql": {
+      "lib_ws_default.tasks": 1,
+      "lib_ws_default.watch_items": 1,
+      "lib_ws_default.watch_profile_journals": 1,
+      "lib_ws_default.watch_profiles": 1,
+      "lib_ws_default.watch_runs": 1,
+      "lib_ws_default.watch_seen": 1
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql": {
+      "lib_ws_default.adjudications": 1,
+      "lib_ws_default.evidence_rows": 1,
+      "lib_ws_default.protocol_imports": 1,
+      "lib_ws_default.protocol_run_files": 1,
+      "lib_ws_default.protocol_runs": 1,
+      "lib_ws_default.protocol_steps": 1,
+      "lib_ws_default.reference_library": 1,
+      "lib_ws_default.review_events": 1,
+      "lib_ws_default.review_project_members": 1,
+      "lib_ws_default.review_project_papers": 1,
+      "lib_ws_default.review_projects": 1,
+      "lib_ws_default.review_webhooks": 1,
+      "lib_ws_default.risk_of_bias": 1,
+      "lib_ws_default.screening_decisions": 1
+    },
+    "routes/agent_tasks.py": {
+      "agent_tasks": 1
+    },
+    "services/artifacts/manifest.py": {
+      "artifact_manifest_events": 3
+    },
+    "services/artifacts/viewpoints.py": {
+      "publication.viewpoint_entries": 1,
+      "publication.viewpoint_outbox": 1
+    },
+    "services/audit/pg_store.py": {
+      "audit_outbox": 1
+    },
+    "services/experiments/pg_runs.py": {
+      "experiment_runs": 1
+    },
+    "services/experiments/pg_write.py": {
+      "experiment_access_requests": 1
+    },
+    "services/experiments/pg_writes.py": {
+      "experiment_audit": 1
+    },
+    "services/governance/audit.py": {
+      "public.audit_events": 1
+    },
+    "services/harness/store.py": {
+      "harness.runs": 1
+    },
+    "services/hypothesis/candidates.py": {
+      "hypothesis_mechanisms": 1,
+      "hypothesis_queries": 1
+    },
+    "services/hypothesis/registry.py": {
+      "hypotheses": 1,
+      "hypothesis_assessments": 1,
+      "hypothesis_events": 1
+    },
+    "services/imports/paper_build.py": {
+      "paragraphs": 1
+    },
+    "services/imports/session.py": {
+      "import_items": 1,
+      "import_sessions": 1
+    },
+    "services/notes/pg_service.py": {
+      "notes": 1
+    },
+    "services/papers/annotations.py": {
+      "paper_annotations": 1
+    },
+    "services/platform/libraries.py": {
+      "libraries": 1
+    },
+    "services/projects/pg_service.py": {
+      "tenancy_audit": 1
+    },
+    "services/projects/pg_writes.py": {
+      "project_members": 1,
+      "projects": 1
+    },
+    "services/proposals/drafts.py": {
+      "claim_proposals": 1,
+      "proposal_audit": 1,
+      "proposal_drafts": 1,
+      "proposal_evidence": 1
+    },
+    "services/proposals/worker.py": {
+      "proposal_audit": 1
+    },
+    "services/protocols/pg_attachments.py": {
+      "protocol_run_files": 1
+    },
+    "services/protocols/pg_import.py": {
+      "protocol_steps": 1
+    },
+    "services/protocols/pg_runs.py": {
+      "protocol_runs": 1
+    },
+    "services/rag_control/adjudication.py": {
+      "rag_adjudications": 1,
+      "rag_conflict_flags": 1
+    },
+    "services/rag_control/finalization.py": {
+      "rag_multi_finalizations": 1
+    },
+    "services/rag_control/gateway.py": {
+      "rag_runs": 1
+    },
+    "services/rag_control/ledger.py": {
+      "rag_artifacts": 1,
+      "rag_evidence": 1
+    },
+    "services/rag_control/plans.py": {
+      "rag_evidence": 1,
+      "rag_runs": 1
+    },
+    "services/review/export.py": {
+      "risk_of_bias": 1
+    },
+    "services/review/notifications.py": {
+      "review_webhooks": 1
+    },
+    "services/review/pg_systematic.py": {
+      "adjudications": 1,
+      "evidence_rows": 1,
+      "review_events": 1,
+      "screening_decisions": 1
+    },
+    "services/review/pg_tasks.py": {
+      "tasks": 1
+    },
+    "services/review/pg_writes.py": {
+      "review_events": 1,
+      "review_projects": 1
+    },
+    "services/review/risk_of_bias.py": {
+      "risk_of_bias": 1
+    },
+    "services/review/systematic.py": {
+      "adjudications": 1,
+      "evidence_rows": 1,
+      "review_events": 1,
+      "screening_decisions": 1
+    },
+    "services/scheduler/hitl.py": {
+      "agent_task_decisions": 1
+    },
+    "services/search/ingest_tasks.py": {
+      "ingest_tasks": 1
+    },
+    "services/tenancy/pg_writes.py": {
+      "tenancy_audit": 1
+    },
+    "services/trust/retraction.py": {
+      "paper_flags": 1
+    },
+    "services/watch/pg_writes.py": {
+      "watch_profile_journals": 1,
+      "watch_profiles": 1,
+      "watch_runs": 1
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 317,
+  "count": 367,
   "routes": [
     {
       "rule": "/",
@@ -27,6 +27,30 @@
       "blueprint": "abstracts"
     },
     {
+      "rule": "/api/agent-tasks",
+      "method": "POST",
+      "endpoint": "agent_tasks.create",
+      "blueprint": "agent_tasks"
+    },
+    {
+      "rule": "/api/agent-tasks/<task_id>",
+      "method": "GET",
+      "endpoint": "agent_tasks.detail",
+      "blueprint": "agent_tasks"
+    },
+    {
+      "rule": "/api/agent-tasks/<task_id>/cancel",
+      "method": "POST",
+      "endpoint": "agent_tasks.cancel",
+      "blueprint": "agent_tasks"
+    },
+    {
+      "rule": "/api/agent-tasks/<task_id>/decision",
+      "method": "POST",
+      "endpoint": "agent_tasks.decision",
+      "blueprint": "agent_tasks"
+    },
+    {
       "rule": "/api/agentic/search",
       "method": "GET",
       "endpoint": "qa.agentic_search",
@@ -43,6 +67,138 @@
       "method": "POST",
       "endpoint": "qa.agentic_search_async",
       "blueprint": "qa"
+    },
+    {
+      "rule": "/api/arbitration/tickets",
+      "method": "GET",
+      "endpoint": "arbitration.list_tickets",
+      "blueprint": "arbitration"
+    },
+    {
+      "rule": "/api/arbitration/tickets/<claim_id>",
+      "method": "GET",
+      "endpoint": "arbitration.get_ticket",
+      "blueprint": "arbitration"
+    },
+    {
+      "rule": "/api/arbitration/tickets/<claim_id>/action",
+      "method": "POST",
+      "endpoint": "arbitration.action",
+      "blueprint": "arbitration"
+    },
+    {
+      "rule": "/api/artifacts",
+      "method": "GET",
+      "endpoint": "artifacts.list_artifacts",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts",
+      "method": "POST",
+      "endpoint": "artifacts.create_artifact",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>",
+      "method": "GET",
+      "endpoint": "artifacts.get_artifact",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/docx",
+      "method": "GET",
+      "endpoint": "artifacts.artifact_docx",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/events",
+      "method": "GET",
+      "endpoint": "artifacts.artifact_events",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/export",
+      "method": "GET",
+      "endpoint": "artifacts.export_artifact",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/kb",
+      "method": "GET",
+      "endpoint": "artifacts.artifact_kb",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/markdown",
+      "method": "GET",
+      "endpoint": "artifacts.artifact_markdown",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/payload",
+      "method": "GET",
+      "endpoint": "artifacts.get_artifact_payload",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/pdf",
+      "method": "GET",
+      "endpoint": "artifacts.artifact_pdf",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/projection",
+      "method": "GET",
+      "endpoint": "artifacts.artifact_projection",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/promote",
+      "method": "POST",
+      "endpoint": "artifacts.promote_artifact",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/release",
+      "method": "GET",
+      "endpoint": "artifacts.artifact_release_status",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/release",
+      "method": "POST",
+      "endpoint": "artifacts.artifact_release",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/revisions",
+      "method": "GET",
+      "endpoint": "artifacts.artifact_revisions",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/revisions",
+      "method": "POST",
+      "endpoint": "artifacts.artifact_revision_create",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/payload",
+      "method": "GET",
+      "endpoint": "artifacts.artifact_revision_payload",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/revisions/<int:revision>/restore",
+      "method": "POST",
+      "endpoint": "artifacts.artifact_revision_restore",
+      "blueprint": "artifacts"
+    },
+    {
+      "rule": "/api/artifacts/<artifact_id>/scope",
+      "method": "POST",
+      "endpoint": "artifacts.set_artifact_scope",
+      "blueprint": "artifacts"
     },
     {
       "rule": "/api/audit/errors",
@@ -141,6 +297,30 @@
       "blueprint": "tenancy"
     },
     {
+      "rule": "/api/claim-proposals",
+      "method": "GET",
+      "endpoint": "proposal_review.list_proposals_route",
+      "blueprint": "proposal_review"
+    },
+    {
+      "rule": "/api/claim-proposals/batch-review",
+      "method": "POST",
+      "endpoint": "proposal_review.batch_review_route",
+      "blueprint": "proposal_review"
+    },
+    {
+      "rule": "/api/claim-proposals/drafts",
+      "method": "POST",
+      "endpoint": "proposal_review.create_draft_route",
+      "blueprint": "proposal_review"
+    },
+    {
+      "rule": "/api/claim-proposals/drafts/<draft_id>/submit",
+      "method": "POST",
+      "endpoint": "proposal_review.submit_draft_route",
+      "blueprint": "proposal_review"
+    },
+    {
       "rule": "/api/claims",
       "method": "GET",
       "endpoint": "claims.listing",
@@ -165,6 +345,18 @@
       "blueprint": "claims"
     },
     {
+      "rule": "/api/claims/<claim_id>/disposition",
+      "method": "GET",
+      "endpoint": "claims.disposition",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/disposition",
+      "method": "POST",
+      "endpoint": "claims.set_disposition_route",
+      "blueprint": "claims"
+    },
+    {
       "rule": "/api/claims/<claim_id>/events",
       "method": "GET",
       "endpoint": "claims.events",
@@ -177,6 +369,24 @@
       "blueprint": "claims"
     },
     {
+      "rule": "/api/claims/<claim_id>/evidence-audit",
+      "method": "GET",
+      "endpoint": "claims.evidence_audit",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/evidence/<evidence_id>/reanchor",
+      "method": "POST",
+      "endpoint": "claims.reanchor_evidence",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/formal-gate",
+      "method": "GET",
+      "endpoint": "claims.formal_gate",
+      "blueprint": "claims"
+    },
+    {
       "rule": "/api/claims/<claim_id>/interrogate",
       "method": "POST",
       "endpoint": "claims.interrogate",
@@ -186,6 +396,12 @@
       "rule": "/api/claims/<claim_id>/note",
       "method": "POST",
       "endpoint": "claims.note",
+      "blueprint": "claims"
+    },
+    {
+      "rule": "/api/claims/<claim_id>/scope",
+      "method": "POST",
+      "endpoint": "claims.set_scope",
       "blueprint": "claims"
     },
     {
@@ -565,6 +781,48 @@
       "method": "GET",
       "endpoint": "core.health",
       "blueprint": "core"
+    },
+    {
+      "rule": "/api/hypotheses",
+      "method": "GET",
+      "endpoint": "hypotheses.list_hypotheses",
+      "blueprint": "hypotheses"
+    },
+    {
+      "rule": "/api/hypotheses",
+      "method": "POST",
+      "endpoint": "hypotheses.create_hypothesis",
+      "blueprint": "hypotheses"
+    },
+    {
+      "rule": "/api/hypotheses/<hypothesis_id>",
+      "method": "GET",
+      "endpoint": "hypotheses.get_hypothesis",
+      "blueprint": "hypotheses"
+    },
+    {
+      "rule": "/api/hypotheses/<hypothesis_id>/actions",
+      "method": "POST",
+      "endpoint": "hypotheses.action",
+      "blueprint": "hypotheses"
+    },
+    {
+      "rule": "/api/hypotheses/<hypothesis_id>/candidates",
+      "method": "GET",
+      "endpoint": "hypotheses.list_candidates",
+      "blueprint": "hypotheses"
+    },
+    {
+      "rule": "/api/hypotheses/<hypothesis_id>/coverage",
+      "method": "GET",
+      "endpoint": "hypotheses.coverage",
+      "blueprint": "hypotheses"
+    },
+    {
+      "rule": "/api/hypotheses/<hypothesis_id>/evidence",
+      "method": "GET",
+      "endpoint": "hypotheses.evidence",
+      "blueprint": "hypotheses"
     },
     {
       "rule": "/api/imports",
@@ -999,6 +1257,12 @@
       "blueprint": "projects"
     },
     {
+      "rule": "/api/projects/<project_id>/audit",
+      "method": "GET",
+      "endpoint": "projects.project_audit",
+      "blueprint": "projects"
+    },
+    {
       "rule": "/api/projects/<project_id>/copy",
       "method": "POST",
       "endpoint": "projects.projects_copy",
@@ -1017,9 +1281,39 @@
       "blueprint": "experiments"
     },
     {
+      "rule": "/api/projects/<project_id>/export.xlsx",
+      "method": "GET",
+      "endpoint": "projects.project_export_xlsx",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/projects/<project_id>/links",
+      "method": "GET",
+      "endpoint": "projects.project_links",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/projects/<project_id>/links",
+      "method": "POST",
+      "endpoint": "projects.project_link_create",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/projects/<project_id>/links/<kind>/<target_id>",
+      "method": "DELETE",
+      "endpoint": "projects.project_link_delete",
+      "blueprint": "projects"
+    },
+    {
       "rule": "/api/projects/<project_id>/members",
       "method": "POST",
       "endpoint": "projects.projects_add_member",
+      "blueprint": "projects"
+    },
+    {
+      "rule": "/api/projects/<project_id>/members/<user_id>",
+      "method": "DELETE",
+      "endpoint": "projects.projects_remove_member",
       "blueprint": "projects"
     },
     {
@@ -1873,6 +2167,12 @@
       "method": "GET",
       "endpoint": "watch.topics",
       "blueprint": "watch"
+    },
+    {
+      "rule": "/api/webhooks/h5-digest",
+      "method": "POST",
+      "endpoint": "webhooks.h5_digest",
+      "blueprint": "webhooks"
     },
     {
       "rule": "/api/workspaces",

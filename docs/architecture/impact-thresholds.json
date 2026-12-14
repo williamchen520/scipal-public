@@ -1,0 +1,6 @@
+{
+  "wide_modules": 10,
+  "wide_routes": 5,
+  "contract_surfaces_block": ["api", "schema", "domain"],
+  "require_label": "impact-reviewed"
+}

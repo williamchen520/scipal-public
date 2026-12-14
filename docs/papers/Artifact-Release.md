@@ -135,7 +135,7 @@ P3 任务集只有 fixture
 ## 7. 许可证
 
 ```text
-AGPL-3.0-or-later
+AGPL-3.0-only
 ```
 
 见：

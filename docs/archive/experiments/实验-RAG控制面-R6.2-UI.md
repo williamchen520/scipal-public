@@ -41,9 +41,9 @@ step queued
 
 截图：
 
-![已批准计划](assets/plans-ui-approved.png)
+!已批准计划
 
-![已派发计划](assets/plans-ui-dispatched.png)
+!已派发计划
 
 ## 4. 修复的 UX
 

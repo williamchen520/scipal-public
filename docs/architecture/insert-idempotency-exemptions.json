@@ -1,0 +1,385 @@
+{
+  "note": "H4 exemptions: not silently fixed; each bucket records why SQL ON CONFLICT is wrong or insufficient.",
+  "items": {
+    "code_rag/ingest.py::code_rag.code_ingest_runs": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/015_p4b2b1_tenant_pilot.sql::lib_ws_default.notes": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/015_p4b2b1_tenant_pilot.sql::lib_ws_default.reviews": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.claim_card_events": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.claim_card_evidence": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.claim_cards": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.experiment_access_requests": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.experiment_audit": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.experiment_revisions": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.experiment_runs": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.experiment_signatures": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.experiments": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.project_members": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/016_p4b2b2_tenant_tables.sql::lib_ws_default.projects": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/017_p4b2b3_tenant_tasks_watch.sql::lib_ws_default.tasks": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/017_p4b2b3_tenant_tasks_watch.sql::lib_ws_default.watch_items": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/017_p4b2b3_tenant_tasks_watch.sql::lib_ws_default.watch_profile_journals": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/017_p4b2b3_tenant_tasks_watch.sql::lib_ws_default.watch_profiles": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/017_p4b2b3_tenant_tasks_watch.sql::lib_ws_default.watch_runs": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/017_p4b2b3_tenant_tasks_watch.sql::lib_ws_default.watch_seen": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.adjudications": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.evidence_rows": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.protocol_imports": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.protocol_run_files": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.protocol_runs": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.protocol_steps": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.reference_library": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.review_events": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.review_project_members": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.review_project_papers": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.review_projects": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.review_webhooks": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.risk_of_bias": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "deploy/sql/019_p4c2_systematic_references_protocols.sql::lib_ws_default.screening_decisions": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "routes/agent_tasks.py::agent_tasks": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/artifacts/manifest.py::artifact_manifest_events": {
+      "count": 3,
+      "reason": "append-only/history"
+    },
+    "services/artifacts/viewpoints.py::publication.viewpoint_entries": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/artifacts/viewpoints.py::publication.viewpoint_outbox": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/audit/pg_store.py::audit_outbox": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/experiments/pg_runs.py::experiment_runs": {
+      "count": 1,
+      "reason": "one row per run/attempt"
+    },
+    "services/experiments/pg_write.py::experiment_access_requests": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/experiments/pg_writes.py::experiment_audit": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/governance/audit.py::public.audit_events": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/harness/store.py::harness.runs": {
+      "count": 1,
+      "reason": "one row per run/attempt"
+    },
+    "services/hypothesis/candidates.py::hypothesis_mechanisms": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/hypothesis/candidates.py::hypothesis_queries": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/hypothesis/registry.py::hypotheses": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/hypothesis/registry.py::hypothesis_assessments": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/hypothesis/registry.py::hypothesis_events": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/imports/paper_build.py::paragraphs": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/imports/session.py::import_items": {
+      "count": 1,
+      "reason": "one row per run/attempt"
+    },
+    "services/imports/session.py::import_sessions": {
+      "count": 1,
+      "reason": "one row per run/attempt"
+    },
+    "services/notes/pg_service.py::notes": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/papers/annotations.py::paper_annotations": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/platform/libraries.py::libraries": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/projects/pg_service.py::tenancy_audit": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/projects/pg_writes.py::project_members": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/projects/pg_writes.py::projects": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/proposals/drafts.py::claim_proposals": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/proposals/drafts.py::proposal_audit": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/proposals/drafts.py::proposal_drafts": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/proposals/drafts.py::proposal_evidence": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/proposals/worker.py::proposal_audit": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/protocols/pg_attachments.py::protocol_run_files": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/protocols/pg_import.py::protocol_steps": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/protocols/pg_runs.py::protocol_runs": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/rag_control/adjudication.py::rag_adjudications": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/rag_control/adjudication.py::rag_conflict_flags": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/rag_control/finalization.py::rag_multi_finalizations": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/rag_control/gateway.py::rag_runs": {
+      "count": 1,
+      "reason": "one row per run/attempt"
+    },
+    "services/rag_control/ledger.py::rag_artifacts": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/rag_control/ledger.py::rag_evidence": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/rag_control/plans.py::rag_evidence": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/rag_control/plans.py::rag_runs": {
+      "count": 1,
+      "reason": "one row per run/attempt"
+    },
+    "services/review/export.py::risk_of_bias": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/review/notifications.py::review_webhooks": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/review/pg_systematic.py::adjudications": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/review/pg_systematic.py::evidence_rows": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/review/pg_systematic.py::review_events": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/review/pg_systematic.py::screening_decisions": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/review/pg_tasks.py::tasks": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/review/pg_writes.py::review_events": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/review/pg_writes.py::review_projects": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/review/risk_of_bias.py::risk_of_bias": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/review/systematic.py::adjudications": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/review/systematic.py::evidence_rows": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/review/systematic.py::review_events": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/review/systematic.py::screening_decisions": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/scheduler/hitl.py::agent_task_decisions": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/search/ingest_tasks.py::ingest_tasks": {
+      "count": 1,
+      "reason": "one row per run/attempt"
+    },
+    "services/tenancy/pg_writes.py::tenancy_audit": {
+      "count": 1,
+      "reason": "append-only/history"
+    },
+    "services/trust/retraction.py::paper_flags": {
+      "count": 1,
+      "reason": "protected by API Idempotency-Key or state replay"
+    },
+    "services/watch/pg_writes.py::watch_profile_journals": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/watch/pg_writes.py::watch_profiles": {
+      "count": 1,
+      "reason": "caller-generated id; requires API Idempotency-Key"
+    },
+    "services/watch/pg_writes.py::watch_runs": {
+      "count": 1,
+      "reason": "one row per run/attempt"
+    }
+  }
+}

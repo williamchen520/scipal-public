@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "7eed5d77859497cd64a23e68ef7970c267f3f64f051fdb7a1c0a6c3c92b1ec79"
+    "source_sha256": "9c8ecc072d693651e4e93b7004721e153af13cac369592af04fd17c1a5164573"
   },
   "cycles": [
     [
@@ -219,6 +219,10 @@
       "to": "build_db.sentence_geometry"
     },
     {
+      "from": "build_db.import_jats_copy",
+      "to": "services.papers.article_types"
+    },
+    {
       "from": "build_db.import_jats_pg",
       "to": "build_db.jats_parser"
     },
@@ -241,6 +245,10 @@
     {
       "from": "build_db.jats_parser",
       "to": "build_db.doi"
+    },
+    {
+      "from": "build_db.jats_parser",
+      "to": "build_db.jats_permissions"
     },
     {
       "from": "build_db.parse_service",
@@ -332,6 +340,10 @@
     },
     {
       "from": "code_rag.api",
+      "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.api",
       "to": "code_rag.executions"
     },
     {
@@ -375,8 +387,28 @@
       "to": "code_rag.zoekt"
     },
     {
+      "from": "code_rag.authz",
+      "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.bm25",
+      "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.context",
+      "to": "code_rag.db"
+    },
+    {
       "from": "code_rag.eval_search",
       "to": "code_rag.search"
+    },
+    {
+      "from": "code_rag.executions",
+      "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.feedback",
+      "to": "code_rag.db"
     },
     {
       "from": "code_rag.hybrid",
@@ -385,6 +417,14 @@
     {
       "from": "code_rag.hybrid",
       "to": "code_rag.search"
+    },
+    {
+      "from": "code_rag.index",
+      "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.ingest",
+      "to": "code_rag.db"
     },
     {
       "from": "code_rag.ingest",
@@ -404,11 +444,23 @@
     },
     {
       "from": "code_rag.repomap",
+      "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.repomap",
       "to": "code_rag.symbols"
+    },
+    {
+      "from": "code_rag.resolve",
+      "to": "code_rag.db"
     },
     {
       "from": "code_rag.search",
       "to": "code_rag.aliases"
+    },
+    {
+      "from": "code_rag.search",
+      "to": "code_rag.db"
     },
     {
       "from": "code_rag.search",
@@ -417,6 +469,14 @@
     {
       "from": "code_rag.search",
       "to": "code_rag.symbols"
+    },
+    {
+      "from": "code_rag.service",
+      "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.trace",
+      "to": "code_rag.db"
     },
     {
       "from": "routes.abstracts",
@@ -435,6 +495,10 @@
       "to": "services.scheduler.task_trace"
     },
     {
+      "from": "routes.agent_tasks",
+      "to": "services.security.principal"
+    },
+    {
       "from": "routes.arbitration",
       "to": "services.arbitration.service"
     },
@@ -449,6 +513,10 @@
     {
       "from": "routes.arbitration",
       "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.arbitration",
+      "to": "services.security.principal"
     },
     {
       "from": "routes.artifacts",
@@ -485,6 +553,22 @@
     {
       "from": "routes.artifacts",
       "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "routes.artifacts",
+      "to": "services.security.signed_url"
+    },
+    {
+      "from": "routes.audit",
+      "to": "services.papers.paper_store"
+    },
+    {
+      "from": "routes.audit",
+      "to": "services.tenancy.web"
     },
     {
       "from": "routes.audit_queue",
@@ -529,6 +613,10 @@
     {
       "from": "routes.claims",
       "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.claims",
+      "to": "services.security.principal"
     },
     {
       "from": "routes.code_libraries",
@@ -583,6 +671,10 @@
       "to": "services.search.context_expander"
     },
     {
+      "from": "routes.evidence",
+      "to": "services.tenancy.web"
+    },
+    {
       "from": "routes.experiments",
       "to": "services.experiments"
     },
@@ -615,6 +707,10 @@
       "to": "services.hypothesis.registry"
     },
     {
+      "from": "routes.hypotheses",
+      "to": "services.security.principal"
+    },
+    {
       "from": "routes.imports",
       "to": "services.imports.code_lane"
     },
@@ -640,11 +736,23 @@
     },
     {
       "from": "routes.imports",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "routes.imports",
       "to": "services.tenancy.context"
     },
     {
       "from": "routes.imports",
       "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.ingest",
+      "to": "services.search.ingest"
+    },
+    {
+      "from": "routes.ingest",
+      "to": "services.security.path_guard"
     },
     {
       "from": "routes.ledger",
@@ -705,6 +813,10 @@
     {
       "from": "routes.papers",
       "to": "services.db.read_router"
+    },
+    {
+      "from": "routes.papers",
+      "to": "services.papers.paper_store"
     },
     {
       "from": "routes.papers",
@@ -789,6 +901,14 @@
     {
       "from": "routes.papers_actions_pdf",
       "to": "routes.papers_actions_context"
+    },
+    {
+      "from": "routes.papers_actions_pdf",
+      "to": "services.papers.access_policy"
+    },
+    {
+      "from": "routes.papers_actions_pdf",
+      "to": "services.security.principal"
     },
     {
       "from": "routes.papers_actions_pdf",
@@ -879,6 +999,10 @@
       "to": "routes.papers_actions_context"
     },
     {
+      "from": "routes.papers_actions_supplementary",
+      "to": "services.security.path_guard"
+    },
+    {
       "from": "routes.papers_actions_trace",
       "to": "routes.papers_actions_context"
     },
@@ -924,6 +1048,10 @@
     },
     {
       "from": "routes.proposals",
+      "to": "services.db.idempotency"
+    },
+    {
+      "from": "routes.proposals",
       "to": "services.projections.proposals"
     },
     {
@@ -944,6 +1072,14 @@
     },
     {
       "from": "routes.qa",
+      "to": "services.runtime.async_tasks"
+    },
+    {
+      "from": "routes.qa",
+      "to": "services.runtime.llm_gate"
+    },
+    {
+      "from": "routes.qa",
       "to": "services.search.agentic_search"
     },
     {
@@ -953,6 +1089,10 @@
     {
       "from": "routes.qa",
       "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.rag_control",
+      "to": "services.db.idempotency"
     },
     {
       "from": "routes.rag_control",
@@ -1000,6 +1140,10 @@
     },
     {
       "from": "routes.rag_control",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "routes.rag_control",
       "to": "services.tenancy.service"
     },
     {
@@ -1015,8 +1159,20 @@
       "to": "services.review.review_generator"
     },
     {
+      "from": "routes.review_actions",
+      "to": "services.runtime.async_tasks"
+    },
+    {
+      "from": "routes.review_actions",
+      "to": "services.runtime.llm_gate"
+    },
+    {
       "from": "routes.reviews",
       "to": "services.review.review_repository"
+    },
+    {
+      "from": "routes.reviews",
+      "to": "services.security.principal"
     },
     {
       "from": "routes.runs",
@@ -1061,6 +1217,10 @@
     {
       "from": "routes.search_downloads",
       "to": "services.search.online_downloader"
+    },
+    {
+      "from": "routes.search_downloads",
+      "to": "services.security.path_guard"
     },
     {
       "from": "routes.systematic_review",
@@ -1123,6 +1283,14 @@
       "to": "services.review.risk_of_bias"
     },
     {
+      "from": "routes.tasks",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "routes.tenancy",
+      "to": "services.security.principal"
+    },
+    {
       "from": "routes.tenancy",
       "to": "services.tenancy"
     },
@@ -1152,7 +1320,7 @@
     },
     {
       "from": "routes.webhooks",
-      "to": "services.db.pg_pool"
+      "to": "services.db.h5_webhook_store"
     },
     {
       "from": "routes.webhooks",
@@ -1259,6 +1427,10 @@
       "to": "services.arbitration.contracts"
     },
     {
+      "from": "services.arbitration.engine",
+      "to": "services.arbitration.transitions"
+    },
+    {
       "from": "services.arbitration.service",
       "to": "services.arbitration.contracts"
     },
@@ -1289,6 +1461,10 @@
     {
       "from": "services.arbitration.store",
       "to": "services.evidence.ref"
+    },
+    {
+      "from": "services.arbitration.store",
+      "to": "services.governance.audit"
     },
     {
       "from": "services.artifacts.identifiers",
@@ -1381,6 +1557,22 @@
     {
       "from": "services.artifacts.renditions",
       "to": "services.artifacts.store"
+    },
+    {
+      "from": "services.artifacts.store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.artifacts.viewpoint_outbox",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.artifacts.viewpoint_outbox",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.audit.chain",
+      "to": "services.governance.audit"
     },
     {
       "from": "services.audit.claim_audit",
@@ -1531,6 +1723,10 @@
       "to": "services.db.tenant_pilot"
     },
     {
+      "from": "services.claims.pg_writes",
+      "to": "services.governance.audit"
+    },
+    {
       "from": "services.claims.service",
       "to": "services.arbitration.service"
     },
@@ -1567,6 +1763,18 @@
       "to": "services.evidence.anchors"
     },
     {
+      "from": "services.data.version_manager",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.db.h5_webhook_store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.db.idempotency",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.db.pg_sqlite_compat",
       "to": "services.db.pg_pool"
     },
@@ -1583,8 +1791,16 @@
       "to": "services.db.pg_pool"
     },
     {
+      "from": "services.evidence.anchors",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.evidence.dataset_versions",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.evidence.reanchor",
+      "to": "services.claims.pg_writes"
     },
     {
       "from": "services.evidence.reanchor",
@@ -1756,6 +1972,10 @@
     },
     {
       "from": "services.hypothesis.candidates",
+      "to": "services.claims.pg_writes"
+    },
+    {
+      "from": "services.hypothesis.candidates",
       "to": "services.db.pg_pool"
     },
     {
@@ -1783,6 +2003,10 @@
       "to": "services.db.pg_pool"
     },
     {
+      "from": "services.imports.code_build",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.imports.code_lane",
       "to": "code_rag.index"
     },
@@ -1797,6 +2021,10 @@
     {
       "from": "services.imports.code_lane",
       "to": "services.imports.session"
+    },
+    {
+      "from": "services.imports.code_lane",
+      "to": "services.runtime.async_tasks"
     },
     {
       "from": "services.imports.html_batch",
@@ -1833,6 +2061,10 @@
     {
       "from": "services.imports.orchestrator",
       "to": "services.observability.tracing"
+    },
+    {
+      "from": "services.imports.paper_build",
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.imports.paper_build",
@@ -1927,6 +2159,10 @@
       "to": "services.imports.session"
     },
     {
+      "from": "services.imports.upload",
+      "to": "services.security.path_guard"
+    },
+    {
       "from": "services.notes.pg_service",
       "to": "services.db.pg_pool"
     },
@@ -1939,8 +2175,20 @@
       "to": "services.notes.pg_service"
     },
     {
+      "from": "services.observability.trace_query",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.observability.trace_store",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.observability.tracing",
       "to": "services.observability.trace_store"
+    },
+    {
+      "from": "services.online.abstract_paper",
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.online.abstract_paper",
@@ -2015,11 +2263,23 @@
       "to": "services.papers.reader"
     },
     {
+      "from": "services.papers.annotations",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.papers.bindings",
       "to": "services.db.pg_pool"
     },
     {
+      "from": "services.papers.citations",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.papers.code_links",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.enrich",
       "to": "services.db.pg_pool"
     },
     {
@@ -2041,6 +2301,10 @@
     {
       "from": "services.papers.evidence",
       "to": "services.search.pg_vector"
+    },
+    {
+      "from": "services.papers.external_ids",
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.papers.federation",
@@ -2092,11 +2356,23 @@
     },
     {
       "from": "services.papers.modules",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.modules",
       "to": "services.papers.bindings"
     },
     {
       "from": "services.papers.paper_store",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.paper_store",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.papers.paper_store",
+      "to": "services.papers.retention"
     },
     {
       "from": "services.papers.pdf_fast",
@@ -2120,6 +2396,10 @@
     },
     {
       "from": "services.papers.reference_backfill",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.papers.reference_backfill",
       "to": "services.papers.citations"
     },
     {
@@ -2139,8 +2419,16 @@
       "to": "services.papers.modules"
     },
     {
+      "from": "services.papers.review",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.papers.sections",
       "to": "services.papers.reader"
+    },
+    {
+      "from": "services.papers.sentences",
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.papers.sources",
@@ -2295,14 +2583,6 @@
       "to": "services.governance.audit"
     },
     {
-      "from": "services.proposals.viewpoint_outbox",
-      "to": "services.db.pg_pool"
-    },
-    {
-      "from": "services.proposals.viewpoint_outbox",
-      "to": "services.db.tenant_pilot"
-    },
-    {
       "from": "services.proposals.worker",
       "to": "services.db.pg_pool"
     },
@@ -2409,6 +2689,10 @@
     {
       "from": "services.qa.qa_service",
       "to": "services.audit.queue"
+    },
+    {
+      "from": "services.qa.qa_service",
+      "to": "services.llm.export_policy"
     },
     {
       "from": "services.qa.qa_service",
@@ -2616,6 +2900,10 @@
     },
     {
       "from": "services.review.evidence_extractor",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.review.evidence_extractor",
       "to": "services.review.llm_client"
     },
     {
@@ -2643,8 +2931,24 @@
       "to": "services.references.interchange"
     },
     {
+      "from": "services.review.impact_analyzer",
+      "to": "services.observability.logging_setup"
+    },
+    {
       "from": "services.review.kappa",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.llm_client",
+      "to": "services.llm.export_policy"
+    },
+    {
+      "from": "services.review.llm_client",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.review.llm_client",
+      "to": "services.runtime.llm_gate"
     },
     {
       "from": "services.review.notifications",
@@ -2661,6 +2965,10 @@
     {
       "from": "services.review.paper_assignment",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.paper_assignment",
+      "to": "services.observability.logging_setup"
     },
     {
       "from": "services.review.paper_assignment",
@@ -2780,6 +3088,10 @@
     },
     {
       "from": "services.review.review_draft",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.review.review_draft",
       "to": "services.review.llm_client"
     },
     {
@@ -2804,6 +3116,18 @@
     },
     {
       "from": "services.review.review_generator",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.papers.article_types"
+    },
+    {
+      "from": "services.review.review_generator",
       "to": "services.review.citation_formatter"
     },
     {
@@ -2821,6 +3145,10 @@
     {
       "from": "services.review.review_generator",
       "to": "services.review.llm_client"
+    },
+    {
+      "from": "services.review.review_generator",
+      "to": "services.review.metrics"
     },
     {
       "from": "services.review.review_generator",
@@ -2868,6 +3196,10 @@
     },
     {
       "from": "services.review.review_generator",
+      "to": "services.review.sufficiency_gate"
+    },
+    {
+      "from": "services.review.review_generator",
       "to": "services.review.task_manager"
     },
     {
@@ -2875,8 +3207,16 @@
       "to": "services.review.title_recall"
     },
     {
+      "from": "services.review.review_generator",
+      "to": "services.sources.snapshot"
+    },
+    {
       "from": "services.review.review_render",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.review.review_render",
+      "to": "services.observability.logging_setup"
     },
     {
       "from": "services.review.review_render",
@@ -2907,12 +3247,20 @@
       "to": "services.db.tenant_pilot"
     },
     {
+      "from": "services.review.sufficiency_gate",
+      "to": "services.papers.article_types"
+    },
+    {
       "from": "services.review.systematic",
       "to": "services.review.pg_writes"
     },
     {
       "from": "services.review.task_manager",
       "to": "services.review.pg_tasks"
+    },
+    {
+      "from": "services.review.tickets",
+      "to": "services.arbitration.transitions"
     },
     {
       "from": "services.review.tickets",
@@ -2945,6 +3293,10 @@
     {
       "from": "services.scheduler.worker",
       "to": "services.hypothesis.candidates"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.observability.logging_setup"
     },
     {
       "from": "services.scheduler.worker",
@@ -2989,6 +3341,10 @@
     {
       "from": "services.search.domain_router",
       "to": "services.search.domain_taxonomy"
+    },
+    {
+      "from": "services.search.europe_pmc",
+      "to": "services.observability.logging_setup"
     },
     {
       "from": "services.search.federated_retriever",
@@ -3099,8 +3455,20 @@
       "to": "services.search.ingest_writer"
     },
     {
+      "from": "services.search.ingest",
+      "to": "services.security.path_guard"
+    },
+    {
       "from": "services.search.ingest_tasks",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.search.metadata_sources",
+      "to": "build_db.pmc_oa"
+    },
+    {
+      "from": "services.search.online_downloader",
+      "to": "build_db.pg_v2_import_xml"
     },
     {
       "from": "services.search.online_downloader",
@@ -3363,6 +3731,154 @@
       "to": "services.trust.retraction"
     },
     {
+      "from": "services.security.human_action",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "services.sources",
+      "to": "services.records"
+    },
+    {
+      "from": "services.sources",
+      "to": "services.sources.registry"
+    },
+    {
+      "from": "services.sources.base",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.crossref_json",
+      "to": "services.sources.base"
+    },
+    {
+      "from": "services.sources.crossref_json",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.dedupe",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.discovery",
+      "to": "services.sources.dedupe"
+    },
+    {
+      "from": "services.sources.discovery",
+      "to": "services.sources.gate"
+    },
+    {
+      "from": "services.sources.discovery",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.discovery",
+      "to": "services.sources.registry"
+    },
+    {
+      "from": "services.sources.gate",
+      "to": "services.papers.article_types"
+    },
+    {
+      "from": "services.sources.gate",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.html_schema",
+      "to": "services.sources.base"
+    },
+    {
+      "from": "services.sources.html_schema",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.pdf_adapter",
+      "to": "services.sources.base"
+    },
+    {
+      "from": "services.sources.pdf_adapter",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.pmc_jats",
+      "to": "build_db.jats_parser"
+    },
+    {
+      "from": "services.sources.pmc_jats",
+      "to": "services.sources.base"
+    },
+    {
+      "from": "services.sources.pmc_jats",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.pubmed_xml",
+      "to": "services.sources.base"
+    },
+    {
+      "from": "services.sources.pubmed_xml",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.quarantine",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.sources.quarantine",
+      "to": "services.sources.gate"
+    },
+    {
+      "from": "services.sources.quarantine",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.raw_store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.sources.raw_store",
+      "to": "services.sources.records"
+    },
+    {
+      "from": "services.sources.records",
+      "to": "services.papers.article_types"
+    },
+    {
+      "from": "services.sources.registry",
+      "to": "services.sources.crossref_json"
+    },
+    {
+      "from": "services.sources.registry",
+      "to": "services.sources.dedupe"
+    },
+    {
+      "from": "services.sources.registry",
+      "to": "services.sources.gate"
+    },
+    {
+      "from": "services.sources.registry",
+      "to": "services.sources.html_schema"
+    },
+    {
+      "from": "services.sources.registry",
+      "to": "services.sources.pdf_adapter"
+    },
+    {
+      "from": "services.sources.registry",
+      "to": "services.sources.pmc_jats"
+    },
+    {
+      "from": "services.sources.registry",
+      "to": "services.sources.pubmed_xml"
+    },
+    {
+      "from": "services.sources.registry",
+      "to": "services.sources.quarantine"
+    },
+    {
+      "from": "services.sources.snapshot",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.task_lookup",
       "to": "services.review.export_manager"
     },
@@ -3417,6 +3933,10 @@
     {
       "from": "services.tenancy.service",
       "to": "services.tenancy.pg_service"
+    },
+    {
+      "from": "services.tenancy.web",
+      "to": "services.security.principal"
     },
     {
       "from": "services.tenancy.web",
@@ -3512,11 +4032,23 @@
     },
     {
       "from": "services.watch.runner",
+      "to": "services.papers.article_types"
+    },
+    {
+      "from": "services.watch.runner",
       "to": "services.search.europe_pmc"
     },
     {
       "from": "services.watch.runner",
       "to": "services.search.preprint_ingest"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.security.path_guard"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.sources.gate"
     },
     {
       "from": "services.watch.runner",
@@ -3543,6 +4075,10 @@
       "to": "services.watch.repo"
     },
     {
+      "from": "services.watch.runner",
+      "to": "services.watch.source_bridge"
+    },
+    {
       "from": "services.watch.scheduler",
       "to": "services.db.pg_pool"
     },
@@ -3557,6 +4093,14 @@
     {
       "from": "services.watch.scheduler",
       "to": "services.watch.runner"
+    },
+    {
+      "from": "services.watch.source_bridge",
+      "to": "services.sources.discovery"
+    },
+    {
+      "from": "services.watch.source_bridge",
+      "to": "services.watch.discovery"
     },
     {
       "from": "services.workflow",
@@ -3648,6 +4192,10 @@
     },
     {
       "from": "services.workflow.worker",
+      "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.workflow.worker",
       "to": "services.search.ingest"
     },
     {
@@ -3718,6 +4266,7 @@
     "build_db.import_jats_copy",
     "build_db.import_jats_pg",
     "build_db.jats_parser",
+    "build_db.jats_permissions",
     "build_db.match_captions_to_figures",
     "build_db.mention_patterns",
     "build_db.parse_service",
@@ -3734,6 +4283,7 @@
     "build_db.pg_v2_import_missing",
     "build_db.pg_v2_import_pdf",
     "build_db.pg_v2_import_xml",
+    "build_db.pmc_oa",
     "build_db.rebuild_sentence_links",
     "build_db.resolve_ref_dois",
     "build_db.review_schema",
@@ -3757,6 +4307,7 @@
     "code_rag.authz",
     "code_rag.bm25",
     "code_rag.context",
+    "code_rag.db",
     "code_rag.environments",
     "code_rag.eval_search",
     "code_rag.executions",
@@ -3783,6 +4334,7 @@
     "routes.agent_tasks",
     "routes.arbitration",
     "routes.artifacts",
+    "routes.audit",
     "routes.audit_queue",
     "routes.claims",
     "routes.code_libraries",
@@ -3843,6 +4395,7 @@
     "services.arbitration.engine",
     "services.arbitration.service",
     "services.arbitration.store",
+    "services.arbitration.transitions",
     "services.artifacts",
     "services.artifacts.identifiers",
     "services.artifacts.kb_bundle",
@@ -3853,8 +4406,10 @@
     "services.artifacts.release",
     "services.artifacts.renditions",
     "services.artifacts.store",
+    "services.artifacts.viewpoint_outbox",
     "services.artifacts.viewpoints",
     "services.audit",
+    "services.audit.chain",
     "services.audit.claim_audit",
     "services.audit.error_lifecycle",
     "services.audit.event_chain",
@@ -3887,6 +4442,8 @@
     "services.db",
     "services.db.env_guard",
     "services.db.fallback_stats",
+    "services.db.h5_webhook_store",
+    "services.db.idempotency",
     "services.db.pg_pool",
     "services.db.pg_sqlite_compat",
     "services.db.read_router",
@@ -3950,6 +4507,8 @@
     "services.ingest_quality",
     "services.ingest_quality.paragraph_filter",
     "services.l3",
+    "services.llm",
+    "services.llm.export_policy",
     "services.metadata",
     "services.metadata.normalizer",
     "services.model_serial",
@@ -3958,6 +4517,7 @@
     "services.notes.service",
     "services.observability",
     "services.observability.alerting",
+    "services.observability.logging_setup",
     "services.observability.trace_query",
     "services.observability.trace_store",
     "services.observability.tracing",
@@ -3968,8 +4528,10 @@
     "services.online.ingest",
     "services.online.search_bridge",
     "services.papers",
+    "services.papers.access_policy",
     "services.papers.analysis",
     "services.papers.annotations",
+    "services.papers.article_types",
     "services.papers.bindings",
     "services.papers.citations",
     "services.papers.code_links",
@@ -3995,6 +4557,7 @@
     "services.papers.reader",
     "services.papers.reference_backfill",
     "services.papers.replication",
+    "services.papers.retention",
     "services.papers.review",
     "services.papers.sections",
     "services.papers.sentences",
@@ -4024,7 +4587,6 @@
     "services.proposals",
     "services.proposals.drafts",
     "services.proposals.review",
-    "services.proposals.viewpoint_outbox",
     "services.proposals.worker",
     "services.protocols",
     "services.protocols.from_review",
@@ -4089,6 +4651,7 @@
     "services.review.importers",
     "services.review.kappa",
     "services.review.llm_client",
+    "services.review.metrics",
     "services.review.models",
     "services.review.notifications",
     "services.review.outline_generator",
@@ -4118,11 +4681,15 @@
     "services.review.section_loop",
     "services.review.section_prompts",
     "services.review.sentence_locator",
+    "services.review.sufficiency_gate",
     "services.review.systematic",
     "services.review.task_manager",
     "services.review.tickets",
     "services.review.title_recall",
     "services.review.user_feedback",
+    "services.runtime",
+    "services.runtime.async_tasks",
+    "services.runtime.llm_gate",
     "services.scheduler",
     "services.scheduler.client",
     "services.scheduler.hitl",
@@ -4193,8 +4760,26 @@
     "services.search.tree_context",
     "services.search.tree_router",
     "services.search.unified_retriever",
+    "services.security.csrf",
     "services.security.human_action",
+    "services.security.path_guard",
+    "services.security.principal",
     "services.security.signed_url",
+    "services.sources",
+    "services.sources.base",
+    "services.sources.crossref_json",
+    "services.sources.dedupe",
+    "services.sources.discovery",
+    "services.sources.gate",
+    "services.sources.html_schema",
+    "services.sources.pdf_adapter",
+    "services.sources.pmc_jats",
+    "services.sources.pubmed_xml",
+    "services.sources.quarantine",
+    "services.sources.raw_store",
+    "services.sources.records",
+    "services.sources.registry",
+    "services.sources.snapshot",
     "services.task_lookup",
     "services.tenancy",
     "services.tenancy.capabilities",
@@ -4214,7 +4799,6 @@
     "services.user",
     "services.utils",
     "services.utils.retry_utils",
-    "services.utils.structured_logger",
     "services.watch",
     "services.watch.discovery",
     "services.watch.import_session",
@@ -4225,6 +4809,7 @@
     "services.watch.repo",
     "services.watch.runner",
     "services.watch.scheduler",
+    "services.watch.source_bridge",
     "services.workflow",
     "services.workflow.cancel",
     "services.workflow.run",
@@ -4263,6 +4848,10 @@
   ],
   "parse_errors": [
     {
+      "error": "invalid non-printable character U+FEFF (pmc_oa.py, line 1)",
+      "module": "build_db.pmc_oa"
+    },
+    {
       "error": "invalid non-printable character U+FEFF (rerank.py, line 1)",
       "module": "code_rag.rerank"
     },
@@ -4276,11 +4865,27 @@
     },
     {
       "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
+      "module": "services.llm"
+    },
+    {
+      "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
       "module": "services.papers"
+    },
+    {
+      "error": "invalid non-printable character U+FEFF (access_policy.py, line 1)",
+      "module": "services.papers.access_policy"
+    },
+    {
+      "error": "invalid non-printable character U+FEFF (retention.py, line 1)",
+      "module": "services.papers.retention"
     },
     {
       "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
       "module": "services.platform"
+    },
+    {
+      "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
+      "module": "services.runtime"
     },
     {
       "error": "invalid non-printable character U+FEFF (retry_utils.py, line 1)",
@@ -4289,8 +4894,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 907,
-    "modules": 574,
-    "parse_errors": 6
+    "internal_imports": 1044,
+    "modules": 611,
+    "parse_errors": 11
   }
 }
