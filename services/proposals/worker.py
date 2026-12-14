@@ -55,8 +55,8 @@ def _audit(conn, *, task, evidence_root_id: str, result: str, reason: str, actor
         """INSERT INTO proposal_audit
            (audit_id,workspace_id,batch_op_id,task_id,proposal_id,parent_proposal_id,
             evidence_root_id,action,result,from_state,to_state,reason,actor_id,created_at)
-           VALUES (%s,'ws_default',%s,%s,%s,%s,%s,'regenerate',%s,'rejected','rejected',%s,%s,%s)""",
-        (uuid4(), task.get("batch_op_id"), task["task_id"], task["parent_proposal_id"],
+           VALUES (%s,%s,%s,%s,%s,%s,%s,'regenerate',%s,'rejected','rejected',%s,%s,%s)""",
+        (uuid4(), task.get("workspace_id") or "ws_default", task.get("batch_op_id"), task["task_id"], task["parent_proposal_id"],
          task["parent_proposal_id"], evidence_root_id, result, reason, actor,
          datetime.now(timezone.utc).isoformat()),
     )

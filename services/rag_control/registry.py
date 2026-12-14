@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 from services.db.pg_pool import core_connection
 
@@ -141,8 +141,9 @@ def _check_postgres(health: dict[str, Any]) -> tuple[str, str]:
         return "unknown", f"missing {health.get('dsn_env')}"
     query = str(health.get("query") or "SELECT 1")
     try:
-        with psycopg.connect(dsn, connect_timeout=5) as conn:
-            available = conn.execute(query).fetchone()[0]
+        with pg_connection(dsn) as conn:
+            row = conn.execute(query).fetchone()
+            available = list(row.values())[0] if row else None
         return ("active", "ok") if available else ("degraded", "query false")
     except Exception as exc:  # noqa: BLE001
         return "offline", str(exc)

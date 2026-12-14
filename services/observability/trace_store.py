@@ -69,7 +69,7 @@ def row(event: dict[str, Any]) -> dict[str, Any]:
 
 
 def _worker() -> None:
-    import psycopg
+    from services.db.pg_pool import pg_connection
 
     dsn = os.environ.get("SCIPAL_TRACE_DSN", "").strip()
     batch: list[dict[str, Any]] = []
@@ -87,7 +87,7 @@ def _worker() -> None:
         if not batch:
             continue
         try:
-            with psycopg.connect(dsn, connect_timeout=5) as conn:
+            with pg_connection(dsn) as conn:
                 with conn.cursor() as cur:
                     cur.executemany(
                         "INSERT INTO trace_events "

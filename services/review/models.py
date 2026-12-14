@@ -46,6 +46,7 @@ class EvidenceCard(BaseModel):
     paper_id: str = Field(..., description="来源论文ID")
     para_id: str = Field(..., description="来源段落ID（强制绑定，防幻觉核心）")
     paper_title: str = Field("", description="来源论文标题（冗余存储，方便渲染）")
+    paper_type: str = Field("J", description="来源论文类型（JATS 映射后）")
     section_l1: str = Field("", description="来源章节（一级）")
     page: int = Field(0, description="来源页码")
 
@@ -290,3 +291,4 @@ class ReviewOutput(BaseModel):
     conflicts: list[dict] = Field(default_factory=list, description="识别到的争议点列表（含实验条件差异分析）")
     # V25.7: 综述模板类型
     review_type: str = Field(default="narrative", description="综述模板类型（narrative/comparative/systematic）")
+    corpus_snapshot: str = Field(default="", description="本次综述绑定的语料快照 ID")

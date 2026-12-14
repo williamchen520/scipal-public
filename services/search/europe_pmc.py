@@ -13,6 +13,10 @@ by default.
 
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 import time
 from pathlib import Path
 from typing import Any, Dict, List
@@ -73,10 +77,9 @@ class EuropePMCClient:
                     break
                 except Exception:  # noqa: BLE001
                     if attempt == 3:
-                        print(
+                        logger.info(
                             f"search_all: giving up at cursor {cursor} "
                             f"after {len(results)} rows",
-                            flush=True,
                         )
                         payload = None
                         break
@@ -119,7 +122,7 @@ if __name__ == "__main__":
     if args.search:
         results = client.search(args.search, page_size=args.limit)
         for item in results:
-            print(
+            logger.info(
                 json.dumps(
                     {
                         "pmcid": item.get("pmcid"),
@@ -131,4 +134,4 @@ if __name__ == "__main__":
                 )
             )
     elif args.pmcid:
-        print(client.download_and_import(args.pmcid))
+        logger.info(client.download_and_import(args.pmcid))

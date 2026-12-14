@@ -58,23 +58,35 @@ class ReviewRepository:
             pg.close()
         return review_id
 
-    def get(self, review_id: str) -> dict[str, Any] | None:
+    def get(self, review_id: str, workspace_id: str = "") -> dict[str, Any] | None:
         pg = self._pg()
         try:
-            row = pg.execute(
-                "SELECT * FROM reviews WHERE review_id = %s", (review_id,)
-            ).fetchone()
+            if workspace_id:
+                row = pg.execute(
+                    "SELECT * FROM reviews WHERE review_id = %s AND workspace_id = %s",
+                    (review_id, workspace_id),
+                ).fetchone()
+            else:
+                row = pg.execute(
+                    "SELECT * FROM reviews WHERE review_id = %s", (review_id,)
+                ).fetchone()
             return _row_to_dict(row) if row else None
         finally:
             pg.close()
 
-    def list(self, limit: int = 20) -> list[dict[str, Any]]:
+    def list(self, limit: int = 20, workspace_id: str = "") -> list[dict[str, Any]]:
         pg = self._pg()
         try:
-            rows = pg.execute(
-                "SELECT * FROM reviews ORDER BY created_at DESC LIMIT %s",
-                (max(1, limit),),
-            ).fetchall()
+            if workspace_id:
+                rows = pg.execute(
+                    "SELECT * FROM reviews WHERE workspace_id = %s ORDER BY created_at DESC LIMIT %s",
+                    (workspace_id, max(1, limit)),
+                ).fetchall()
+            else:
+                rows = pg.execute(
+                    "SELECT * FROM reviews ORDER BY created_at DESC LIMIT %s",
+                    (max(1, limit),),
+                ).fetchall()
             return [_row_to_dict(row) for row in rows]
         finally:
             pg.close()

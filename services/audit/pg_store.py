@@ -22,8 +22,9 @@ def save_ledger(ledger: dict[str, Any]) -> None:
             """
             INSERT INTO audit_ledger
               (answer_id, chain_id, parent_answer_id, revision, query, answer_text,
-               answer_text_hash, config_id, corpus_snapshot_id, payload)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+               answer_text_hash, config_id, corpus_snapshot_id, payload,
+               workspace_id, created_by)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             ON CONFLICT (answer_id) DO NOTHING
             """,
             (
@@ -37,22 +38,25 @@ def save_ledger(ledger: dict[str, Any]) -> None:
                 ledger.get("config_id", ""),
                 ledger.get("corpus_snapshot_id", ""),
                 _json(ledger),
+                str(ledger.get("workspace_id") or "ws_default"),
+                str(ledger.get("created_by") or "system"),
             ),
         )
 
 
-def list_ledgers(limit: int = 50) -> list[dict[str, Any]]:
+def list_ledgers(limit: int = 50, workspace_id: str | None = None) -> list[dict[str, Any]]:
     with core_connection() as conn:
-        rows = conn.execute(
-            """
-            SELECT answer_id, created_at, query, config_id, corpus_snapshot_id,
-                   payload->'summary' AS summary
-            FROM audit_ledger
-            ORDER BY created_at DESC
-            LIMIT %s
-            """,
-            (max(1, min(limit, 1000)),),
-        ).fetchall()
+        sql = (
+            "SELECT answer_id, created_at, query, config_id, corpus_snapshot_id, "
+            "payload->'summary' AS summary FROM audit_ledger "
+        )
+        params: list[Any] = []
+        if workspace_id:
+            sql += "WHERE workspace_id = %s "
+            params.append(workspace_id)
+        sql += "ORDER BY created_at DESC LIMIT %s"
+        params.append(max(1, min(limit, 1000)))
+        rows = conn.execute(sql, tuple(params)).fetchall()
     return [
         {
             "answer_id": row["answer_id"],
@@ -66,12 +70,14 @@ def list_ledgers(limit: int = 50) -> list[dict[str, Any]]:
     ]
 
 
-def get_ledger(answer_id: str) -> dict[str, Any] | None:
+def get_ledger(answer_id: str, workspace_id: str | None = None) -> dict[str, Any] | None:
     with core_connection() as conn:
-        row = conn.execute(
-            "SELECT payload FROM audit_ledger WHERE answer_id = %s",
-            (answer_id,),
-        ).fetchone()
+        sql = "SELECT payload FROM audit_ledger WHERE answer_id = %s"
+        params: list[Any] = [answer_id]
+        if workspace_id:
+            sql += " AND workspace_id = %s"
+            params.append(workspace_id)
+        row = conn.execute(sql, tuple(params)).fetchone()
     if not row:
         return None
     payload = row["payload"]
@@ -113,7 +119,7 @@ def append_chain(chain_id: str, event_type: str, payload: dict[str, Any]) -> dic
         }
         event["event_hash"] = hashlib.sha256((prev + _canonical(event)).encode("utf-8")).hexdigest()
         conn.execute(
-            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (event["event_id"], chain_id, event["answer_id"], event_type, _json(payload), prev, event["event_hash"], event["created_at"]),
         )
     return event
@@ -143,11 +149,11 @@ def verify_chain(chain_id: str) -> dict[str, Any]:
 def create_error(event: dict[str, Any]) -> dict[str, Any]:
     with core_connection() as conn:
         conn.execute(
-            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (error_id) DO NOTHING",
             (event["error_id"], event["answer_id"], event["error_type"], event.get("target_id", ""), event["status"], event.get("revision_answer_id", ""), _json(event)),
         )
         conn.execute(
-            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s)",
+            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (f"eev_{uuid.uuid4().hex[:12]}", event["error_id"], event["status"], _json(event)),
         )
     return event
@@ -166,7 +172,7 @@ def transition_error(error_id: str, event: dict[str, Any]) -> dict[str, Any]:
             (event["status"], event.get("revision_answer_id", ""), _json(event), error_id),
         )
         conn.execute(
-            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s)",
+            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (f"eev_{uuid.uuid4().hex[:12]}", error_id, event["status"], _json(event)),
         )
     return event
@@ -231,15 +237,15 @@ def record_reject(
         }
         chain_event["event_hash"] = hashlib.sha256((prev + _canonical(chain_event)).encode("utf-8")).hexdigest()
         conn.execute(
-            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO audit_event(event_id,chain_id,answer_id,event_type,payload,prev_event_hash,event_hash,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (chain_event["event_id"], answer_id, answer_id, "action", _json(chain_event["payload"]), prev, chain_event["event_hash"], now),
         )
         conn.execute(
-            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO audit_error(error_id,answer_id,error_type,target_id,status,revision_answer_id,payload) VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (error_id) DO NOTHING",
             (error_event["error_id"], answer_id, action, target_id, "detected", "", _json(error_event)),
         )
         conn.execute(
-            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s)",
+            "INSERT INTO audit_error_event(event_id,error_id,status,payload) VALUES (%s,%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
             (f"eev_{uuid.uuid4().hex[:12]}", error_event["error_id"], "detected", _json(error_event)),
         )
         outbox = conn.execute(

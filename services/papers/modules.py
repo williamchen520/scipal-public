@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 from services.papers.bindings import _code_dsn, list_bindings
 
@@ -14,7 +14,7 @@ def _code_connection():
     dsn = _code_dsn()
     if not dsn:
         raise RuntimeError("SCIPAL_CODE_READ_DSN is not configured")
-    return psycopg.connect(dsn, connect_timeout=10)
+    return pg_connection(dsn)
 
 
 def _import_name(value: str) -> str:
@@ -71,26 +71,30 @@ def _library_modules(library_id: str, snapshot_id: str) -> list[dict[str, Any]]:
             (library_id, snapshot_id),
         ).fetchall()
         modules = []
-        for file_id, path, language in files:
+        for file_row in files:
+            file_id = file_row["file_id"]
+            path = file_row["path"]
+            language = file_row["language"]
             symbols = [
-                row[0]
+                row["symbol_name"]
                 for row in conn.execute(
                     "SELECT symbol_name FROM code_rag.code_units "
                     "WHERE file_id=%s ORDER BY start_line",
                     (file_id,),
                 ).fetchall()
             ]
-            edges = dict(
-                conn.execute(
-                    "SELECT relation, count(*) FROM code_rag.code_edges "
+            edges = {
+                row["relation"]: int(row["n"])
+                for row in conn.execute(
+                    "SELECT relation, count(*) AS n FROM code_rag.code_edges "
                     "WHERE library_id=%s AND src_unit_id IN "
                     "(SELECT unit_id FROM code_rag.code_units WHERE file_id=%s) "
                     "GROUP BY relation",
                     (library_id, file_id),
                 ).fetchall()
-            )
+            }
             imports = [
-                _import_name(row[0])
+                _import_name(row["dst_unit_id"])
                 for row in conn.execute(
                     "SELECT DISTINCT dst_unit_id FROM code_rag.code_edges "
                     "WHERE library_id=%s AND relation='imports' AND src_unit_id IN "
@@ -104,7 +108,7 @@ def _library_modules(library_id: str, snapshot_id: str) -> list[dict[str, Any]]:
                 "WHERE file_id=%s AND unit_type='file' LIMIT 1",
                 (file_id,),
             ).fetchone()
-            code_text = code_text_row[0] if code_text_row else ""
+            code_text = code_text_row["text"] if code_text_row else ""
             purpose, purpose_evidence = _purpose(path, code_text)
             modules.append(
                 {

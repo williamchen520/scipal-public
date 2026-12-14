@@ -8,6 +8,7 @@ from typing import Any
 
 from services.db.pg_pool import corpus_connection
 from services.search.pg_vector import PGVectorParagraphSearch
+from config.paths import EMBEDDING_REVISION
 
 LOGGER = logging.getLogger(__name__)
 MAX_TOP_K = 20
@@ -21,7 +22,10 @@ def _model():
 
         model_path = os.environ.get("SCIPAL_EMBEDDING_MODEL", "").strip() or "BAAI/bge-base-en-v1.5"
         device = os.environ.get("SCIPAL_PAPER_EMBEDDING_DEVICE", "cpu").strip() or "cpu"
-        _MODEL = SentenceTransformer(model_path, device=device)
+        _MODEL = SentenceTransformer(
+            model_path, device=device,
+            revision=EMBEDDING_REVISION if "/" in model_path else None,
+        )
     return _MODEL
 
 
@@ -92,6 +96,18 @@ def paper_evidence(paper_id: str, query: str, *, top_k: int = 8) -> list[dict[st
     except Exception as exc:  # model/index unavailable must not break FTS
         LOGGER.warning("paper vector recall unavailable: %s", exc)
     rows = _sentence_fts(paper_id, query, para_ids, top_k)
+    try:
+        pg = corpus_connection()
+        try:
+            license_row = pg.execute(
+                "SELECT license FROM papers WHERE paper_id = %s", (paper_id,)
+            ).fetchone()
+        finally:
+            pg.close()
+        license_value = (license_row["license"] if license_row else "") or ""
+    except Exception:
+        license_value = ""
     for row in rows:
         row["match_type"] = "paragraph_vector+sentence_fts" if para_ids else "sentence_fts"
+        row["license"] = license_value
     return rows

@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path("logs") / "scheduler" / "tasks"
+RETENTION_DAYS = 30
+_writes = 0
 
 
 def _path(task_id: str, root: Path | None = None) -> Path:
@@ -43,6 +45,23 @@ def trace_event(
     with path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     return row
+
+
+def prune_old(root: Path | None = None, days: int = RETENTION_DAYS) -> int:
+    """Delete task traces older than the retention window."""
+    base = root or ROOT
+    if not base.exists():
+        return 0
+    cutoff = datetime.now(timezone.utc).timestamp() - days * 86400
+    removed = 0
+    for path in base.glob("*.jsonl"):
+        try:
+            if path.stat().st_mtime < cutoff:
+                path.unlink()
+                removed += 1
+        except OSError:
+            continue
+    return removed
 
 
 def reconstruct(task_id: str, root: Path | None = None) -> dict[str, Any]:

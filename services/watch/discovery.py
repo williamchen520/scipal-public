@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from config.contact import user_agent
+
 import json
 import re
 import urllib.parse
@@ -10,7 +12,7 @@ from typing import Any, Dict, List, Optional
 
 from services.watch import pg_store, pg_writes, repo
 
-USER_AGENT = "SciPal-Watch/1.0 (mailto:scipal@example.org)"
+USER_AGENT = user_agent("SciPal-Watch")
 OPENALEX = "https://api.openalex.org"
 CROSSREF = "https://api.crossref.org/works"
 
@@ -196,7 +198,7 @@ def crossref_candidates(
         "rows": min(rows, 100),
         "sort": "published",
         "order": "desc",
-        "select": "DOI,title,abstract,container-title,ISSN,published,issued,author",
+        "select": "DOI,title,abstract,container-title,ISSN,published,issued,author,license,type",
     }
     if query:
         base_params["query.bibliographic"] = query
@@ -230,6 +232,9 @@ def crossref_candidates(
                         for a in item.get("author") or []
                     ],
                     "url": item.get("URL"),
+                    "article_type": item.get("type") or "",
+                    "license": ((item.get("license") or [{}])[0].get("URL") or ""),
+                    "full_text_level": "abstract" if item.get("abstract") else "metadata_only",
                 }
             )
     return out

@@ -24,6 +24,9 @@ PAPER_COLUMNS = (
     "total_figures",
     "total_tables",
     "workspace_id",
+    "license",
+    "uploaded_by",
+    "retracted",
 )
 
 
@@ -33,6 +36,7 @@ class ReadResult:
     backend: str
     fallback: bool = False
     error: Optional[str] = None
+    total: int = 0
 
 
 @dataclass
@@ -63,23 +67,83 @@ class ReadRouter:
         # PostgreSQL is the only backend; kept for call-site compatibility.
         return True
 
-    def _pg_rows(self, workspace_id: str) -> List[dict]:
-        if self._connector is not None:
-            pg = self._connector()
-            close = False
-        else:
-            from services.db.pg_pool import pg_connection
+    def _pg_filter(
+        self,
+        workspace_id: str,
+        *,
+        q: str = "",
+        license_value: str = "",
+        retracted: str = "",
+    ) -> tuple[str, list[object]]:
+        clauses = ["workspace_id = %s"]
+        params: list[object] = [workspace_id]
+        needle = (q or "").strip()
+        if needle:
+            like = f"%{needle}%"
+            clauses.append(
+                "(title ILIKE %s OR authors ILIKE %s OR journal ILIKE %s OR doi ILIKE %s)"
+            )
+            params.extend([like, like, like, like])
+        if license_value:
+            clauses.append("license = %s")
+            params.append(license_value)
+        if retracted == "only":
+            clauses.append("retracted = true")
+        elif retracted == "exclude":
+            clauses.append("retracted = false")
+        return " AND ".join(clauses), params
 
-            pg = pg_connection(self.pg_dsn)
-            close = True
+    def _pg_rows(
+        self,
+        workspace_id: str,
+        *,
+        q: str = "",
+        license_value: str = "",
+        retracted: str = "",
+        sort: str = "",
+        limit: int = 0,
+        offset: int = 0,
+    ) -> List[dict]:
+        where, params = self._pg_filter(
+            workspace_id, q=q, license_value=license_value, retracted=retracted
+        )
+        order_by = {
+            "year_asc": "year ASC NULLS LAST, title COLLATE \"C\", paper_id",
+            "title": "title COLLATE \"C\", paper_id",
+            "year_desc": "year DESC NULLS LAST, title COLLATE \"C\", paper_id",
+        }.get(sort, "year DESC NULLS LAST, title COLLATE \"C\", paper_id")
+        sql = (
+            f"SELECT {', '.join(PAPER_COLUMNS)} FROM papers WHERE " + where +
+            " ORDER BY " + order_by
+        )
+        if limit and limit > 0:
+            sql += " LIMIT %s OFFSET %s"
+            params.extend([max(1, min(limit, 500)), max(0, offset)])
+        pg, close = self._pg_connection()
         try:
-            rows = pg.execute(
-                f"SELECT {', '.join(PAPER_COLUMNS)} FROM papers "
-                "WHERE workspace_id = %s "
-                'ORDER BY year DESC NULLS LAST, title COLLATE "C", paper_id',
-                (workspace_id,),
-            ).fetchall()
+            rows = pg.execute(sql, tuple(params)).fetchall()
             return [dict(row) for row in rows]
+        finally:
+            if close:
+                pg.close()
+
+    def _pg_total(
+        self,
+        workspace_id: str,
+        *,
+        q: str = "",
+        license_value: str = "",
+        retracted: str = "",
+    ) -> int:
+        where, params = self._pg_filter(
+            workspace_id, q=q, license_value=license_value, retracted=retracted
+        )
+        pg, close = self._pg_connection()
+        try:
+            row = pg.execute(
+                "SELECT count(*) AS n FROM papers WHERE " + where, tuple(params)
+            ).fetchone()
+            return int(row["n"] if row else 0)
         finally:
             if close:
                 pg.close()
@@ -151,8 +215,31 @@ class ReadRouter:
         except Exception as exc:  # noqa: BLE001
             return DetailResult(None, "postgres", error=str(exc)[:300])
 
-    def list_papers(self, workspace_id: str, *, canary_key: str = "") -> ReadResult:
+    def list_papers(
+        self,
+        workspace_id: str,
+        *,
+        canary_key: str = "",
+        q: str = "",
+        license_value: str = "",
+        retracted: str = "",
+        sort: str = "",
+        limit: int = 0,
+        offset: int = 0,
+    ) -> ReadResult:
         try:
-            return ReadResult(self._pg_rows(workspace_id), "postgres")
+            rows = self._pg_rows(
+                workspace_id,
+                q=q,
+                license_value=license_value,
+                retracted=retracted,
+                sort=sort,
+                limit=limit,
+                offset=offset,
+            )
+            total = self._pg_total(
+                workspace_id, q=q, license_value=license_value, retracted=retracted
+            )
+            return ReadResult(rows, "postgres", total=total)
         except Exception as exc:  # noqa: BLE001
             return ReadResult([], "postgres", error=str(exc)[:300])

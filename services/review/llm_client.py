@@ -26,6 +26,12 @@ V25.4 - 统一 LLM 接入层（支持本地 Ollama 和云端 OpenAI 兼容 API�
 
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+from services.runtime.llm_gate import llm_slot
+from services.llm.export_policy import is_cloud, require_exportable
+
+logger = get_logger(__name__)
+
 import json
 import os
 import sys
@@ -163,6 +169,8 @@ class LLMClient:
         self,
         system_prompt: str,
         user_prompt: str,
+        license_value: str = "",
+        source: str = "",
         temperature: Optional[float] = None,
     ) -> str:
         """
@@ -192,40 +200,41 @@ class LLMClient:
                 )
 
         temp = temperature if temperature is not None else self.temperature
+        if (license_value or source) and is_cloud(self.provider):
+            require_exportable(license_value, source=source)
         payload = self._build_payload(system_prompt, user_prompt, temp)
         url = self._get_url()
         headers = self._get_headers()
 
-        last_error: Optional[Exception] = None
-        for attempt in range(1, self.max_retries + 1):
-            started = time.time()
-            try:
-                resp = requests.post(url, json=payload, headers=headers, timeout=self.timeout)
-                resp.raise_for_status()
-                data = resp.json()
-                return self._parse_response(data)
-            except requests.Timeout as exc:
-                elapsed = time.time() - started
-                last_error = exc
-                print(
-                    f"  ⚠️ LLM 超时：{elapsed:.0f}s（第 {attempt}/{self.max_retries} 次）",
-                    file=sys.stderr,
+        with llm_slot():
+            last_error: Optional[Exception] = None
+            for attempt in range(1, self.max_retries + 1):
+                started = time.time()
+                try:
+                    resp = requests.post(url, json=payload, headers=headers, timeout=self.timeout)
+                    resp.raise_for_status()
+                    data = resp.json()
+                    return self._parse_response(data)
+                except requests.Timeout as exc:
+                    elapsed = time.time() - started
+                    last_error = exc
+                    logger.info(
+                        f"  ⚠️ LLM 超时：{elapsed:.0f}s（第 {attempt}/{self.max_retries} 次）",
+                    )
+                    if attempt < self.max_retries:
+                        time.sleep(self.retry_delay * attempt)
+                except Exception as e:
+                    last_error = e
+                    if attempt < self.max_retries:
+                        time.sleep(self.retry_delay * attempt)
+
+            if isinstance(last_error, requests.Timeout):
+                raise LLMError(
+                    f"LLM 请求超时（{self.timeout}s × {self.max_retries} 次）："
+                    f"检查 Ollama 是否卡住（ollama ps / ollama stop {self.model}），"
+                    "或调大 SCIPAL_LLM_TIMEOUT"
                 )
-                if attempt < self.max_retries:
-                    time.sleep(self.retry_delay * attempt)
-            except Exception as e:
-                last_error = e
-                if attempt < self.max_retries:
-                    time.sleep(self.retry_delay * attempt)
-
-        if isinstance(last_error, requests.Timeout):
-            raise LLMError(
-                f"LLM 请求超时（{self.timeout}s × {self.max_retries} 次）："
-                f"检查 Ollama 是否卡住（ollama ps / ollama stop {self.model}），"
-                "或调大 SCIPAL_LLM_TIMEOUT"
-            )
-        raise LLMError(f"LLM 调用失败（重试 {self.max_retries} 次）: {last_error}")
-
+            raise LLMError(f"LLM 调用失败（重试 {self.max_retries} 次）: {last_error}")
     def chat_json(
         self,
         system_prompt: str,
@@ -383,40 +392,40 @@ def create_llm_client(
 # ──────────────────────────────────────────────
 
 if __name__ == "__main__":
-    print("🧠 LLM Client Test (V25.4 - 双 Provider)")
-    print("=" * 60)
+    logger.info("🧠 LLM Client Test (V25.4 - 双 Provider)")
+    logger.info("=" * 60)
 
     provider = os.environ.get("SCIPAL_LLM_PROVIDER", "ollama")
-    print(f"Provider: {provider}")
+    logger.info(f"Provider: {provider}")
 
     client = create_llm_client()
-    print(f"Model: {client.model}")
-    print(f"可用: {client.is_available()}")
+    logger.info(f"Model: {client.model}")
+    logger.info(f"可用: {client.is_available()}")
 
     if client.is_available():
-        print("\n--- 文本生成测试 ---")
+        logger.info("\n--- 文本生成测试 ---")
         try:
             result = client.chat(
                 "你是一个简洁的科研助手。",
                 "用一句话说明 STAT1 在干扰素信号通路中的作用。",
             )
-            print(f"结果: {result}")
+            logger.info(f"结果: {result}")
         except LLMError as e:
-            print(f"❌ {e}")
+            logger.info(f"❌ {e}")
 
-        print("\n--- JSON 输出测试 ---")
+        logger.info("\n--- JSON 输出测试 ---")
         try:
             data = client.chat_json(
                 "你是一个JSON输出器，只返回JSON，不要任何解释。",
                 '返回一个包含 "name": "STAT1", "function": "干扰素信号转导" 的JSON对象。',
             )
-            print(f"解析结果: {data}")
+            logger.info(f"解析结果: {data}")
         except LLMError as e:
-            print(f"❌ {e}")
+            logger.info(f"❌ {e}")
     else:
         if provider == "openai":
-            print("⚠️  云端 API 未配置 API key")
-            print("    设置: export SCIPAL_LLM_API_KEY=sk-你的key")
+            logger.warning("⚠️  云端 API 未配置 API key")
+            logger.info("    设置: export SCIPAL_LLM_API_KEY=sk-你的key")
         else:
-            print("⚠️  Ollama 未启动，跳过实际调用测试。")
-            print("    启动方式: ollama serve && ollama pull qwen2.5:14b")
+            logger.warning("⚠️  Ollama 未启动，跳过实际调用测试。")
+            logger.info("    启动方式: ollama serve && ollama pull qwen2.5:14b")

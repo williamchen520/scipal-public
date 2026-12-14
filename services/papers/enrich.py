@@ -6,7 +6,7 @@ import hashlib
 import os
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 from services.papers import citations, external_ids
 from services.search import metadata_sources
@@ -31,13 +31,13 @@ def _edge_id(source: str, src: str, key: str) -> str:
 
 
 def _doi(paper_id: str, dsn: str) -> str:
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         row = conn.execute(
             "SELECT doi FROM papers WHERE paper_id=%s", (paper_id,)
         ).fetchone()
     if not row:
         raise EnrichError("paper not found")
-    doi = (row[0] or "").strip()
+    doi = (row["doi"] or "").strip()
     if not doi:
         raise EnrichError("paper has no DOI")
     return doi

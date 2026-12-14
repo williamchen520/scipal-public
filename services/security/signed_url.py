@@ -9,12 +9,9 @@ import time
 from typing import Optional
 
 def _secret() -> bytes:
-    value = (
-        os.environ.get("SCIPAL_URL_SECRET", "").strip()
-        or os.environ.get("SCIPAL_SECRET_KEY", "").strip()
-    )
+    value = os.environ.get("SCIPAL_URL_SECRET", "").strip()
     if not value:
-        raise RuntimeError("SCIPAL_URL_SECRET or SCIPAL_SECRET_KEY is required")
+        raise RuntimeError("SCIPAL_URL_SECRET is required")
     return value.encode("utf-8")
 
 

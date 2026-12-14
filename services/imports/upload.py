@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from services.imports import session
+from services.security.path_guard import PathGuardError, resolve_within, safe_filename
 
 ALLOWED_EXTENSIONS = {".html", ".htm", ".pdf", ".xml"}
 MAX_FILE_BYTES = 50 * 1024 * 1024
@@ -29,11 +30,19 @@ def staging_root() -> Path:
     return (Path(__file__).resolve().parents[2] / "data" / "imports" / "staging").resolve()
 
 
+def source_root() -> Path:
+    """Only files below this root may be imported by path."""
+    raw = os.environ.get("SCIPAL_IMPORT_SOURCE_ROOT", "").strip()
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (Path(__file__).resolve().parents[2] / "data" / "imports" / "source").resolve()
+
+
 def _safe_name(name: str) -> str:
-    base = Path(name or "").name
-    cleaned = SAFE_NAME.sub("_", base).strip("._")
-    if not cleaned:
-        raise UploadError("empty filename")
+    try:
+        cleaned = safe_filename(name)
+    except PathGuardError as exc:
+        raise UploadError(str(exc)) from exc
     if Path(cleaned).suffix.lower() not in ALLOWED_EXTENSIONS:
         raise UploadError(f"unsupported extension: {cleaned}")
     return cleaned
@@ -68,16 +77,26 @@ def save_uploaded_files(
                     index += 1
                 name = f"{stem}_{index}{suffix}"
             seen.add(name)
-            data = uploaded.read()
-            if len(data) > MAX_FILE_BYTES:
-                raise UploadError(f"file too large: {name}")
-            path = batch_dir / name
-            path.write_bytes(data)
+            target = batch_dir / name
+            total = 0
+            with target.open("wb") as dst:
+                while True:
+                    chunk = uploaded.stream.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > MAX_FILE_BYTES:
+                        raise UploadError(f"file too large: {name}")
+                    dst.write(chunk)
+            digest = hashlib.sha256()
+            with target.open("rb") as src:
+                for chunk in iter(lambda: src.read(1024 * 1024), b""):
+                    digest.update(chunk)
             items.append(
                 {
                     "uri": name,
-                    "staged_path": str(path),
-                    "content_hash": hashlib.sha256(data).hexdigest(),
+                    "staged_path": str(target),
+                    "content_hash": digest.hexdigest(),
                 }
             )
         return session.create_import(
@@ -113,9 +132,14 @@ def save_local_paths(
     seen: set[str] = set()
     try:
         for raw in paths:
-            source = Path(str(raw)).expanduser().resolve()
+            try:
+                source = resolve_within(source_root(), raw)
+            except PathGuardError as exc:
+                raise UploadError(str(exc)) from exc
             if not source.is_file():
                 raise UploadError(f"file not found: {source}")
+            if source.stat().st_size > MAX_FILE_BYTES:
+                raise UploadError(f"file too large: {source.name}")
             name = _safe_name(source.name)
             if name in seen:
                 stem, suffix = source.stem, source.suffix
@@ -124,16 +148,17 @@ def save_local_paths(
                     index += 1
                 name = f"{stem}_{index}{suffix}"
             seen.add(name)
-            data = source.read_bytes()
-            if len(data) > MAX_FILE_BYTES:
-                raise UploadError(f"file too large: {name}")
             target = batch_dir / name
-            target.write_bytes(data)
+            digest = hashlib.sha256()
+            with source.open("rb") as src, target.open("wb") as dst:
+                for chunk in iter(lambda: src.read(1024 * 1024), b""):
+                    dst.write(chunk)
+                    digest.update(chunk)
             items.append(
                 {
                     "uri": name,
                     "staged_path": str(target),
-                    "content_hash": hashlib.sha256(data).hexdigest(),
+                    "content_hash": digest.hexdigest(),
                 }
             )
         return session.create_import(

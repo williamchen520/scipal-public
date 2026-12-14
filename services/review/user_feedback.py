@@ -404,7 +404,7 @@ class UserFeedbackManager:
                     self._cache[feedback_id] = feedback
                 return feedback
             except Exception as e:
-                print(f"⚠️  读取用户反馈失败 {feedback_id}: {e}")
+                logger.warning(f"⚠️  读取用户反馈失败 {feedback_id}: {e}")
         return None
 
     def get_by_review_id(self, review_id: str) -> list[UserFeedback]:
@@ -680,7 +680,7 @@ class UserFeedbackManager:
             with open(feedback_file, "w", encoding="utf-8") as f:
                 json.dump(feedback.to_dict(), f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️  保存用户反馈失败: {e}")
+            logger.warning(f"⚠️  保存用户反馈失败: {e}")
 
     def _delete_feedback_file(self, feedback_id: str):
         """删除单条反馈文件"""
@@ -689,7 +689,7 @@ class UserFeedbackManager:
             if feedback_file.is_file():
                 feedback_file.unlink()
         except Exception as e:
-            print(f"⚠️  删除用户反馈失败: {e}")
+            logger.warning(f"⚠️  删除用户反馈失败: {e}")
 
     def _load_index(self) -> list[dict]:
         """加载索引文件"""
@@ -707,7 +707,7 @@ class UserFeedbackManager:
             with open(self._index_file, "w", encoding="utf-8") as f:
                 json.dump(self._index, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️  保存用户反馈索引失败: {e}")
+            logger.warning(f"⚠️  保存用户反馈索引失败: {e}")
 
     def clear(self):
         """清空所有反馈（慎用）"""

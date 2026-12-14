@@ -9,7 +9,7 @@ import hashlib
 import os
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 
 def dsn() -> str:
@@ -29,7 +29,7 @@ def replace(artifact_id: str, content: bytes | str, media_type: str = "applicati
     conn_dsn = dsn()
     if not conn_dsn:
         raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
-    with psycopg.connect(conn_dsn) as pg:
+    with pg_connection(conn_dsn) as pg:
         pg.execute(
             "INSERT INTO artifact_payloads (artifact_id,content,media_type,size_bytes,sha256) "
             "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (artifact_id) DO UPDATE SET "
@@ -47,7 +47,7 @@ def put(artifact_id: str, content: bytes | str, media_type: str = "application/o
     conn_dsn = dsn()
     if not conn_dsn:
         raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
-    with psycopg.connect(conn_dsn) as pg:
+    with pg_connection(conn_dsn) as pg:
         row = pg.execute(
             "INSERT INTO artifact_payloads (artifact_id,content,media_type,size_bytes,sha256) "
             "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (artifact_id) DO NOTHING RETURNING *",
@@ -58,7 +58,7 @@ def put(artifact_id: str, content: bytes | str, media_type: str = "application/o
                 "SELECT artifact_id,sha256,size_bytes,media_type FROM artifact_payloads WHERE artifact_id=%s",
                 (artifact_id,),
             ).fetchone()
-            if not existing or existing[1] != digest:
+            if not existing or existing["sha256"] != digest:
                 raise ValueError("artifact payload already exists with a different hash")
             row = existing
         pg.commit()
@@ -71,7 +71,7 @@ def put_revision(artifact_id: str, revision: int, content: bytes | str, media_ty
     conn_dsn = dsn()
     if not conn_dsn:
         raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
-    with psycopg.connect(conn_dsn) as pg:
+    with pg_connection(conn_dsn) as pg:
         pg.execute(
             "INSERT INTO artifact_payload_revisions (artifact_id,revision,content,sha256) "
             "VALUES (%s,%s,%s,%s) ON CONFLICT (artifact_id,revision) DO NOTHING",
@@ -85,7 +85,7 @@ def get_revision(artifact_id: str, revision: int) -> dict[str, Any] | None:
     conn_dsn = dsn()
     if not conn_dsn:
         raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
-    with psycopg.connect(conn_dsn) as pg:
+    with pg_connection(conn_dsn) as pg:
         row = pg.execute(
             "SELECT artifact_id,revision,content,sha256 FROM artifact_payload_revisions "
             "WHERE artifact_id=%s AND revision=%s",
@@ -93,14 +93,14 @@ def get_revision(artifact_id: str, revision: int) -> dict[str, Any] | None:
         ).fetchone()
     if not row:
         return None
-    return {"artifact_id": row[0], "revision": row[1], "content": bytes(row[2]), "sha256": row[3]}
+    return {"artifact_id": row["artifact_id"], "revision": row["revision"], "content": bytes(row["content"]), "sha256": row["sha256"]}
 
 
 def get(artifact_id: str) -> dict[str, Any] | None:
     conn_dsn = dsn()
     if not conn_dsn:
         raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
-    with psycopg.connect(conn_dsn) as pg:
+    with pg_connection(conn_dsn) as pg:
         row = pg.execute(
             "SELECT artifact_id,content,media_type,size_bytes,sha256,created_at "
             "FROM artifact_payloads WHERE artifact_id=%s",
@@ -109,6 +109,6 @@ def get(artifact_id: str) -> dict[str, Any] | None:
     if not row:
         return None
     return {
-        "artifact_id": row[0], "content": bytes(row[1]), "media_type": row[2],
-        "size_bytes": row[3], "sha256": row[4], "created_at": row[5],
+        "artifact_id": row["artifact_id"], "content": bytes(row["content"]), "media_type": row["media_type"],
+        "size_bytes": row["size_bytes"], "sha256": row["sha256"], "created_at": row["created_at"],
     }

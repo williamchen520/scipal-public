@@ -11,9 +11,8 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
-import psycopg
-
-from services.db.pg_pool import core_connection
+from services.claims.pg_writes import reanchor_evidence
+from services.db.pg_pool import core_connection, pg_connection
 from services.db.tenant_pilot import set_search_path
 from services.evidence.anchors import corpus_dsn
 
@@ -38,13 +37,13 @@ def find_anchor(evidence: dict[str, Any], conn) -> dict[str, Any] | None:
         "WHERE paper_id=%s OR paper_id LIKE %s",
         (root, root + "\\_%"),
     ).fetchall()
-    matches = [row for row in candidates if normalize_quote(str(row[2])) == quote]
+    matches = [row for row in candidates if normalize_quote(str(row["text"])) == quote]
     if len(matches) == 1:
-        return {"sentence_id": matches[0][0], "paper_id": matches[0][1], "text": matches[0][2]}
+        return {"sentence_id": matches[0]["sentence_id"], "paper_id": matches[0]["paper_id"], "text": matches[0]["text"]}
     # Fall back to a global exact match only when unambiguous.
     rows = conn.execute("SELECT sentence_id,paper_id,text FROM sentences").fetchall()
-    matches = [row for row in rows if normalize_quote(str(row[2])) == quote]
-    return {"sentence_id": matches[0][0], "paper_id": matches[0][1], "text": matches[0][2]} if len(matches) == 1 else None
+    matches = [row for row in rows if normalize_quote(str(row["text"])) == quote]
+    return {"sentence_id": matches[0]["sentence_id"], "paper_id": matches[0]["paper_id"], "text": matches[0]["text"]} if len(matches) == 1 else None
 
 
 def repair(*, apply: bool = False) -> dict[str, Any]:
@@ -54,7 +53,7 @@ def repair(*, apply: bool = False) -> dict[str, Any]:
             "WHERE node_type='sentence' ORDER BY claim_id,evidence_id"
         ).fetchall()]
     results: list[dict[str, Any]] = []
-    with psycopg.connect(corpus_dsn()) as corpus:
+    with pg_connection(corpus_dsn()) as corpus:
         for row in evidence:
             anchor = find_anchor(row, corpus)
             if not anchor:
@@ -74,17 +73,19 @@ def repair(*, apply: bool = False) -> dict[str, Any]:
             for item in results:
                 if item["status"] != "repaired":
                     continue
-                pg.execute(
-                    "UPDATE claims.claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
-                    (item["new_paper_id"], item["new_sentence_id"], item["evidence_id"]),
-                )
                 event_id = "evt_" + hashlib.sha1(
                     f"{item['evidence_id']}:anchor_repaired:{now}".encode()
                 ).hexdigest()[:16]
-                pg.execute(
-                    "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
-                    "VALUES (%s,%s,'anchor_repaired','s2_reanchor',%s,%s) ON CONFLICT (event_id) DO NOTHING",
-                    (event_id, item["claim_id"], json.dumps(item, ensure_ascii=False), now),
+                reanchor_evidence(
+                    pg,
+                    event_id=event_id,
+                    evidence_id=item["evidence_id"],
+                    claim_id=item["claim_id"],
+                    paper_id=item["new_paper_id"],
+                    sentence_id=item["new_sentence_id"],
+                    actor="s2_reanchor",
+                    detail=json.dumps(item, ensure_ascii=False),
+                    created_at=now,
                 )
             pg.commit()
     repaired = sum(1 for item in results if item["status"] == "repaired")
@@ -112,14 +113,14 @@ def apply_candidate(
     if not row:
         raise ValueError("evidence not found for claim")
     evidence = dict(row) if not isinstance(row, dict) else row
-    with psycopg.connect(corpus_dsn()) as corpus:
+    with pg_connection(corpus_dsn()) as corpus:
         candidate = corpus.execute(
             "SELECT sentence_id,paper_id,text FROM sentences WHERE sentence_id=%s",
             (sentence_id,),
         ).fetchone()
     if not candidate:
         raise ValueError("candidate sentence not found")
-    candidate_sentence, candidate_paper, candidate_text = candidate[0], candidate[1], candidate[2]
+    candidate_sentence, candidate_paper, candidate_text = candidate["sentence_id"], candidate["paper_id"], candidate["text"]
     if normalize_quote(str(candidate_text)) != normalize_quote(str(evidence.get("quote") or "")):
         raise ValueError("candidate quote does not match evidence quote")
     now = datetime.now(timezone.utc).isoformat()
@@ -137,14 +138,16 @@ def apply_candidate(
     }
     with core_connection() as pg:
         set_search_path(pg, "claims")
-        pg.execute(
-            "UPDATE claims.claim_card_evidence SET paper_id=%s,node_id=%s WHERE evidence_id=%s",
-            (candidate_paper, candidate_sentence, evidence_id),
-        )
-        pg.execute(
-            "INSERT INTO claims.claim_card_events (event_id,claim_id,action,actor,note,created_at) "
-            "VALUES (%s,%s,'anchor_repaired',%s,%s,%s) ON CONFLICT (event_id) DO NOTHING",
-            (event_id, claim_id, actor, json.dumps(detail, ensure_ascii=False), now),
+        reanchor_evidence(
+            pg,
+            event_id=event_id,
+            evidence_id=evidence_id,
+            claim_id=claim_id,
+            paper_id=candidate_paper,
+            sentence_id=candidate_sentence,
+            actor=actor,
+            detail=json.dumps(detail, ensure_ascii=False),
+            created_at=now,
         )
         pg.commit()
     return {"status": "repaired", **detail}
@@ -159,20 +162,20 @@ def find_candidates(paper_id: str, quote: str, *, limit: int = 3, dsn: str = "")
     if not dsn:
         return []
     root = paper_root(paper_id)
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         rows = conn.execute(
             "SELECT sentence_id, para_id, paper_id, page, text FROM sentences "
-            "WHERE paper_id = %s OR paper_id LIKE %s",
+            "WHERE paper_id = %s OR paper_id LIKE %s LIMIT 500",
             (root, root + "\\_%"),
         ).fetchall()
-    matches = [row for row in rows if normalize_quote(str(row[4])) == normalized]
+    matches = [row for row in rows if normalize_quote(str(row["text"])) == normalized]
     return [
         {
-            "sentence_id": row[0],
-            "para_id": row[1],
-            "paper_id": row[2],
-            "page": row[3],
-            "text": row[4],
+            "sentence_id": row["sentence_id"],
+            "para_id": row["para_id"],
+            "paper_id": row["paper_id"],
+            "page": row["page"],
+            "text": row["text"],
         }
         for row in matches[: max(1, limit)]
     ]

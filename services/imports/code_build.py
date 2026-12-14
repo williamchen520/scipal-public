@@ -7,7 +7,7 @@ import json
 import os
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 
 class CodeBuildError(RuntimeError):
@@ -45,7 +45,7 @@ def build_code(item: dict[str, Any], payload: dict[str, Any], *, dsn: str | None
     units_written = 0
     edges_written = 0
 
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         conn.execute(
             "INSERT INTO code_rag.code_sources (source_id,library_id,repo_url,ref,license) "
             "VALUES (%s,%s,%s,'import','') ON CONFLICT (source_id) DO UPDATE SET ref='import'",

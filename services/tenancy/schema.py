@@ -7,6 +7,10 @@ import threading
 
 ROLES = ("owner", "pi", "member", "reviewer", "viewer")
 
+def _sql_ident(name: str) -> str:
+    return '"' + str(name).replace('"', '""') + '"'
+
+
 SCHEMA = (
     """
     CREATE TABLE IF NOT EXISTS workspaces (
@@ -52,7 +56,7 @@ USER_COLUMNS = {
 
 
 def _columns(conn: sqlite3.Connection, table: str) -> set[str]:
-    return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+    return {row[1] for row in conn.execute(f"PRAGMA table_info({_sql_ident(table)})")}
 
 
 _SCHEMA_READY: set[str] = set()
@@ -95,7 +99,9 @@ def _ensure_schema_uncached(conn: sqlite3.Connection) -> None:
     existing = _columns(conn, "users")
     for name, definition in USER_COLUMNS.items():
         if name not in existing:
-            conn.execute(f"ALTER TABLE users ADD COLUMN {name} {definition}")
+            conn.execute(
+                f"ALTER TABLE users ADD COLUMN {_sql_ident(name)} {definition}"  # sql_guard: allow
+            )
     for statement in SCHEMA:
         conn.execute(statement)
     _scope_legacy_tables(conn)
@@ -113,5 +119,5 @@ def _scope_legacy_tables(conn: sqlite3.Connection) -> None:
         columns = _columns(conn, table)
         if "workspace_id" not in columns:
             conn.execute(
-                f"ALTER TABLE {table} ADD COLUMN workspace_id TEXT DEFAULT 'ws_default'"
+                f"ALTER TABLE {_sql_ident(table)} ADD COLUMN workspace_id TEXT DEFAULT 'ws_default'"  # sql_guard: allow
             )
