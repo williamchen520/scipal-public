@@ -2,7 +2,7 @@
 
 > 日期：2026-11-12  
 > 代码 commit：`22155b534826d8f30186e9fa1dfe93993c95279e`  
-> 机器可读：[eval/manifests/phase_c_manifest.json](../eval/manifests/phase_c_manifest.json)
+> 机器可读：eval/manifests/phase_c_manifest.json
 
 ---
 

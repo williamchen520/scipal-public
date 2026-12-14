@@ -24,7 +24,7 @@ GET /libraries.html -> 200
 
 浏览器截图：
 
-![代码库 UI](assets/libraries-ui.png)
+!代码库 UI
 
 页面布局正常：
 
@@ -132,7 +132,7 @@ Top1: normalize_total
 
 截图：
 
-![登录态代码库搜索](assets/libraries-ui-auth.png)
+!登录态代码库搜索
 
 ## 7. 登录表单仍阻塞
 
@@ -188,7 +188,7 @@ Top1 normalize_total
 
 截图：
 
-![真实登录后的代码库搜索](assets/libraries-ui-real-login.png)
+!真实登录后的代码库搜索
 
 ## 10. 登录链路修复
 
@@ -251,7 +251,7 @@ units 1819
 
 截图：
 
-![修复后的代码库默认选择](assets/libraries-ui-fixed.png)
+!修复后的代码库默认选择
 
 注意：
 

@@ -6,20 +6,20 @@
 ## Snapshot
 
 ```text
-bindings:          593
-unresolved target: 198
-unresolved dynamic: 9
-source SHA-256:    d87eca86e3828bd6a062abaa089dd2f8c29eff73cd74559d80670ac787a51bd9
+bindings:          630
+unresolved target: 212
+unresolved dynamic: 11
+source SHA-256:    31982cfa59cb777e89e089d6251a0862d94819b2d70e90f5a931716c07a1d470
 ```
 
 ## By kind
 
 ```text
 decorator: 118
-dynamic_getattr: 53
-dynamic_import: 4
-env: 395
-registry: 23
+dynamic_getattr: 65
+dynamic_import: 5
+env: 418
+registry: 24
 ```
 
 ## Bindings
@@ -106,7 +106,7 @@ registry: 23
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_decide` | `mcp_server\scheduler_server.py:91` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `health` | `mcp_server\scipal_server.py:163` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `search_papers` | `mcp_server\scipal_server.py:175` | heuristic |
-| … | 513 more | | | | |
+| … | 550 more | | | | |
 
 ## Unresolved dynamic dispatch
 
@@ -115,9 +115,11 @@ registry: 23
 | `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:47` | non-literal attribute name |
 | `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:162` | non-literal attribute name |
 | `getattr` | `build_db.test_image_export` | `build_db\test_image_export.py:34` | non-literal attribute name |
+| `getattr` | `code_rag.db` | `code_rag\db.py:41` | non-literal attribute name |
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:67` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:66` | non-literal module argument |
-| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:77` | non-literal attribute name |
+| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
+| `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
 | `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |
 | `getattr` | `services.review.section_prompts` | `services\review\section_prompts.py:101` | non-literal attribute name |

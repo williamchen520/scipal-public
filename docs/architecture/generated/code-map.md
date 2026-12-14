@@ -10,9 +10,9 @@ layers:              5
 API groups:          17
 blueprints:          31
 architecture routes: 231
-endpoints:           353
+endpoints:           355
 retrieval stages:    7
-source SHA-256:      0a8d3d516e6a9d0bacb7aff8aaccb1e1f51eaaf010898afd69de6bbc9640d7e6
+source SHA-256:      32f682e6d0d9001f92c75323990a4fa388e4700bce7dd223ba570538040d56b8
 ```
 
 ## Layers
@@ -34,7 +34,7 @@ flowchart LR
 
 | group | prefix | representative routes |
 |---|---|---:|
-| `core/system` | `/api` | 4 |
+| `core/system` | `/api` | 5 |
 | `papers` | `/api/papers` | 7 |
 | `search` | `/api/search` | 5 |
 | `ingest-tracking` | `/api/ingest-tracking` | 6 |

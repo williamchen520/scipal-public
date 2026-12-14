@@ -2,7 +2,7 @@
 
 > 日期：2026-10-31  
 > 状态：计划，不含迁移实现  
-> 前置策略：[Benchmark PostgreSQL 策略](benchmark-PostgreSQL策略.md)  
+> 前置策略：Benchmark PostgreSQL 策略  
 > 最高原则：**原 SQLite 数据只能读，不能被迁移过程覆盖；任何阶段都必须可回退。**
 
 ---

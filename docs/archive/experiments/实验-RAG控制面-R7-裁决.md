@@ -85,7 +85,7 @@ note 人工验收：接受代码证据
 
 截图：
 
-![分组证据与人工裁决](assets/evidence-adjudication.png)
+!分组证据与人工裁决
 
 ## 5. 权限
 

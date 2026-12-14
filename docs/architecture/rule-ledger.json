@@ -1,0 +1,134 @@
+{
+  "schema_version": "2026-12-03",
+  "note": "S-01 rule ledger. last_saved must be a real save date; null means not yet backfilled, not 'never saved'.",
+  "rules": [
+    {
+      "rule_id": "sdd.pipeline-falsify",
+      "origin": "docs/sdd/SDD-Pipeline-Falsify.md",
+      "scope": "meta",
+      "last_saved": null,
+      "never_retire": true
+    },
+    {
+      "rule_id": "rule.0.arch-readonly",
+      "origin": ".dsh_rules",
+      "scope": "architecture",
+      "last_saved": null,
+      "never_retire": true
+    },
+    {
+      "rule_id": "rule.0a.arch-review",
+      "origin": ".dsh_rules",
+      "scope": "architecture/schema/contract",
+      "last_saved": null,
+      "never_retire": true
+    },
+    {
+      "rule_id": "rule.0b.stock-precheck",
+      "origin": ".dsh_rules",
+      "scope": "stock-modules",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "pre-002.change-size",
+      "origin": ".dsh_rules",
+      "scope": "all",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "rule.1.one-topic",
+      "origin": ".dsh_rules",
+      "scope": "pr",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "rule.2.human-approval",
+      "origin": ".dsh_rules",
+      "scope": "merge",
+      "last_saved": "2026-12-04",
+      "never_retire": true,
+      "last_saved_reason": "merge required explicit human approval"
+    },
+    {
+      "rule_id": "rule.3.research-separation",
+      "origin": ".dsh_rules",
+      "scope": "research/engineering",
+      "last_saved": null,
+      "never_retire": true
+    },
+    {
+      "rule_id": "rule.4.negative-result-stop",
+      "origin": ".dsh_rules",
+      "scope": "research",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "rule.5.round-close",
+      "origin": ".dsh_rules",
+      "scope": "workflow",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "rule.6.automation-loop",
+      "origin": ".dsh_rules",
+      "scope": "workflow",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "rule.7.worklog",
+      "origin": ".dsh_rules",
+      "scope": "workflow",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "rule.8.pr-state",
+      "origin": ".dsh_rules",
+      "scope": "pr",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "rule.9.offline-stop",
+      "origin": ".dsh_rules",
+      "scope": "workflow",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "rule.10.test-standard",
+      "origin": ".dsh_rules",
+      "scope": "tests",
+      "last_saved": null,
+      "never_retire": false
+    },
+    {
+      "rule_id": "rule.11.merge-order",
+      "origin": ".dsh_rules",
+      "scope": "merge",
+      "last_saved": null,
+      "never_retire": true
+    },
+    {
+      "rule_id": "rule.12.no-red-merge",
+      "origin": ".dsh_rules",
+      "scope": "merge",
+      "last_saved": "2026-12-04",
+      "never_retire": true,
+      "last_saved_reason": "blocked merge while checks pending"
+    },
+    {
+      "rule_id": "rule.13.conditional-approval",
+      "origin": ".dsh_rules",
+      "scope": "merge",
+      "last_saved": null,
+      "never_retire": false
+    }
+  ]
+}

@@ -24,7 +24,7 @@ production routing  still disabled
 
 ## 2. Sample file
 
-[eval/validation/openalex_100.csv](../eval/validation/openalex_100.csv)
+eval/validation/openalex_100.csv
 
 UTF-8 with BOM, Excel-friendly.
 
@@ -150,8 +150,8 @@ Fill the 100 rows first; then decide.
 ## 10. Related
 
 - [Full OpenAlex audit](审计-全量OpenAlex与领域标签.md)
-- [Domain discussion](讨论-领域覆盖与领域感知路由.md)
-- [Research Logs Index](Research_Logs_Index.md)
+- Domain discussion
+- Research Logs Index
 
 ## 11. AI-assisted prefill (2026-11-01)
 
@@ -182,7 +182,7 @@ Europe PMC MeSH hits: 61/100.
 
 Prefilled file:
 
-[eval/validation/openalex_100_prefilled.csv](../eval/validation/openalex_100_prefilled.csv)
+eval/validation/openalex_100_prefilled.csv
 
 Each row carries:
 
@@ -254,4 +254,4 @@ Known risks:
 ```
 
 This decision is also recorded prominently in
-[`Research_Logs_Index.md`](Research_Logs_Index.md).
+`Research_Logs_Index.md`.
