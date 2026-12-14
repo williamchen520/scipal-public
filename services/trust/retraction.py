@@ -88,6 +88,12 @@ def flag_paper(
                         datetime.now(timezone.utc).isoformat(),
                     ),
                 )
+                if flag.get("flag_type") == "retracted":
+                    pg.execute(
+                        "UPDATE papers SET retracted=true, retraction_source=%s "
+                        "WHERE paper_id=%s",
+                        (flag.get("source", ""), paper_id),
+                    )
             pg.commit()
         finally:
             pg.close()

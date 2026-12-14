@@ -24,6 +24,10 @@ from typing import Optional, Callable
 from dataclasses import dataclass, field, asdict
 from enum import Enum
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 
 # =============================================================================
 # 数据结构
@@ -269,7 +273,7 @@ class VersionManager:
                     data = json.load(f)
                 return DataSourceVersion(**data)
             except Exception as e:
-                print(f"⚠️  读取数据源失败 {source_id}: {e}")
+                logger.warning(f"⚠️  读取数据源失败 {source_id}: {e}")
         return None
 
     def list_sources(self, enabled_only: bool = False) -> list[DataSourceVersion]:
@@ -355,7 +359,7 @@ class VersionManager:
                     data = json.load(f)
                 return SyncTask(**data)
             except Exception as e:
-                print(f"⚠️  读取同步任务失败 {task_id}: {e}")
+                logger.warning(f"⚠️  读取同步任务失败 {task_id}: {e}")
         return None
 
     def update_task_progress(
@@ -587,7 +591,7 @@ class VersionManager:
                 }
                 self._save_json(self._sources_index_file, self._sources_index)
         except Exception as e:
-            print(f"⚠️  保存数据源失败: {e}")
+            logger.warning(f"⚠️  保存数据源失败: {e}")
 
     def _save_task(self, task: SyncTask):
         """保存任务"""
@@ -622,7 +626,7 @@ class VersionManager:
 
                 self._save_json(self._tasks_index_file, self._tasks_index)
         except Exception as e:
-            print(f"⚠️  保存同步任务失败: {e}")
+            logger.warning(f"⚠️  保存同步任务失败: {e}")
 
     def _load_json(self, file_path: Path, default):
         """加载 JSON 文件"""
@@ -640,7 +644,7 @@ class VersionManager:
             with open(file_path, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️  保存 JSON 失败: {e}")
+            logger.warning(f"⚠️  保存 JSON 失败: {e}")
 
 
 # =============================================================================

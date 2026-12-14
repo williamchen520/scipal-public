@@ -4,8 +4,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-import psycopg
-from psycopg.rows import dict_row
+from services.db.pg_pool import pg_connection
 
 
 def _dsn() -> str:
@@ -19,7 +18,7 @@ def _query(where: str, value: str, limit: int) -> list[dict[str, Any]]:
     dsn = _dsn()
     if not dsn:
         raise RuntimeError("SCIPAL_TRACE_READER_DSN/SCIPAL_TRACE_DSN is not configured")
-    with psycopg.connect(dsn, connect_timeout=5, row_factory=dict_row) as conn:
+    with pg_connection(dsn) as conn:
         rows = conn.execute(
             f"SELECT event_id,trace_id,span_id,parent_span_id,task_id,run_id,service,name,"
             f"kind,status,started_at,duration_ms,attributes FROM trace_events "

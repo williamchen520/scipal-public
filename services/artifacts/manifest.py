@@ -63,12 +63,12 @@ def create_manifest(
                 source_claim_snapshots[claim_id] = snapshot.to_source()
     with _pg() as pg:
         row = pg.execute(
-            "INSERT INTO artifact_manifest "
+            "INSERT INTO publication.artifact_manifest "
             "(artifact_id,artifact_class,storage_mode,visibility,state,scope,retention,content_hash,"
             "storage_ref,source_claim_ids,source_claim_hashes,source_claim_snapshots,source_evidence_ids,workspace_id,owner_id,"
             "environment_hash,test_status,license) "
             "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s) "
-            "RETURNING *",
+            "ON CONFLICT (artifact_id) DO NOTHING RETURNING *",
             (
                 artifact_id, artifact_class, storage_mode, visibility, state, scope,
                 retention_for_mode(storage_mode), content_hash, storage_ref,
@@ -84,17 +84,20 @@ def create_manifest(
 def get_manifest(artifact_id: str) -> dict[str, Any] | None:
     with _pg() as pg:
         row = pg.execute(
-            "SELECT * FROM artifact_manifest WHERE artifact_id=%s", (artifact_id,)
+            "SELECT * FROM publication.artifact_manifest WHERE artifact_id=%s", (artifact_id,)
         ).fetchone()
     return dict(row) if row else None
 
 
-def list_manifests(*, owner_id: str = "", state: str = "", limit: int = 100) -> list[dict[str, Any]]:
-    sql = "SELECT * FROM artifact_manifest WHERE 1=1"
+def list_manifests(*, owner_id: str = "", workspace_id: str = "", state: str = "", limit: int = 100) -> list[dict[str, Any]]:
+    sql = "SELECT * FROM publication.artifact_manifest WHERE 1=1"
     args: list[Any] = []
     if owner_id:
         sql += " AND owner_id=%s"
         args.append(owner_id)
+    if workspace_id:
+        sql += " AND workspace_id=%s"
+        args.append(workspace_id)
     if state:
         sql += " AND state=%s"
         args.append(state)
@@ -108,7 +111,7 @@ def list_revisions(artifact_id: str) -> list[dict[str, Any]]:
     with _pg() as pg:
         rows = pg.execute(
             "SELECT artifact_id,revision,content_hash,size_bytes,media_type,created_by,note,created_at "
-            "FROM artifact_revisions WHERE artifact_id=%s ORDER BY revision",
+            "FROM publication.artifact_revisions WHERE artifact_id=%s ORDER BY revision",
             (artifact_id,),
         ).fetchall()
     return [dict(row) for row in rows]
@@ -120,9 +123,10 @@ def add_revision(
 ) -> dict[str, Any]:
     with _pg() as pg:
         row = pg.execute(
-            "INSERT INTO artifact_revisions "
+            "INSERT INTO publication.artifact_revisions "
             "(artifact_id,revision,content_hash,size_bytes,media_type,created_by,note) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING *",
+            "VALUES (%s,%s,%s,%s,%s,%s,%s) "
+            "ON CONFLICT (artifact_id, revision) DO NOTHING RETURNING *",
             (artifact_id, revision, content_hash, size_bytes, media_type, created_by, note),
         ).fetchone()
         pg.commit()
@@ -131,12 +135,19 @@ def add_revision(
 
 def append_event(artifact_id: str, action: str, actor: str, note: str = "") -> None:
     with _pg() as pg:
+        row = pg.execute(
+            "SELECT workspace_id FROM publication.artifact_manifest WHERE artifact_id=%s",
+            (artifact_id,),
+        ).fetchone()
+        if row is None:
+            raise ValueError("artifact not found")
         pg.execute(
-            "INSERT INTO artifact_manifest_events (event_id,artifact_id,action,actor,note) "
+            "INSERT INTO publication.artifact_manifest_events (event_id,artifact_id,action,actor,note) "
             "VALUES (%s,%s,%s,%s,%s)",
             ("aevt_" + uuid.uuid4().hex[:16], artifact_id, action, actor, note),
         )
         append_audit(pg, new_event(
+            workspace_id=str(row["workspace_id"] or "ws_default"),
             aggregate_type="artifact", aggregate_id=artifact_id, action=action,
             result="succeeded", actor_id=actor, reason=note,
         ))
@@ -147,7 +158,7 @@ def list_events(artifact_id: str) -> list[dict[str, Any]]:
     with _pg() as pg:
         rows = pg.execute(
             "SELECT event_id,artifact_id,action,actor,note,created_at "
-            "FROM artifact_manifest_events WHERE artifact_id=%s "
+            "FROM publication.artifact_manifest_events WHERE artifact_id=%s "
             "ORDER BY created_at,event_id",
             (artifact_id,),
         ).fetchall()
@@ -157,7 +168,7 @@ def list_events(artifact_id: str) -> list[dict[str, Any]]:
 def set_content_hash(artifact_id: str, content_hash: str) -> dict[str, Any]:
     with _pg() as pg:
         row = pg.execute(
-            "UPDATE artifact_manifest SET content_hash=%s,updated_at=now() "
+            "UPDATE publication.artifact_manifest SET content_hash=%s,updated_at=now() "
             "WHERE artifact_id=%s RETURNING *",
             (content_hash, artifact_id),
         ).fetchone()
@@ -170,7 +181,7 @@ def set_content_hash(artifact_id: str, content_hash: str) -> dict[str, Any]:
 def set_storage_ref(artifact_id: str, storage_ref: str) -> dict[str, Any]:
     with _pg() as pg:
         row = pg.execute(
-            "UPDATE artifact_manifest SET storage_ref=%s,updated_at=now() "
+            "UPDATE publication.artifact_manifest SET storage_ref=%s,updated_at=now() "
             "WHERE artifact_id=%s RETURNING *",
             (storage_ref, artifact_id),
         ).fetchone()
@@ -184,7 +195,7 @@ def set_scope(artifact_id: str, scope: str, *, actor: str = "local") -> dict[str
     validate_scope(scope)
     with _pg() as pg:
         row = pg.execute(
-            "UPDATE artifact_manifest SET scope=%s,formalized_at=CASE WHEN %s='formal' THEN now() "
+            "UPDATE publication.artifact_manifest SET scope=%s,formalized_at=CASE WHEN %s='formal' THEN now() "
             "ELSE formalized_at END,formalized_by=CASE WHEN %s='formal' THEN %s ELSE formalized_by END,"
             "updated_at=now() WHERE artifact_id=%s RETURNING *",
             (scope, scope, scope, actor, artifact_id),
@@ -192,7 +203,7 @@ def set_scope(artifact_id: str, scope: str, *, actor: str = "local") -> dict[str
         if not row:
             raise ValueError("artifact not found")
         pg.execute(
-            "INSERT INTO artifact_manifest_events (event_id,artifact_id,action,actor) "
+            "INSERT INTO publication.artifact_manifest_events (event_id,artifact_id,action,actor) "
             "VALUES (%s,%s,%s,%s)",
             ("aevt_" + uuid.uuid4().hex[:16], artifact_id, f"scope:{scope}", actor),
         )
@@ -211,7 +222,7 @@ def promote(
     validate(storage_mode, "accepted", "code")
     with _pg() as pg:
         existing = pg.execute(
-            "SELECT * FROM artifact_manifest WHERE artifact_id=%s FOR UPDATE", (artifact_id,)
+            "SELECT * FROM publication.artifact_manifest WHERE artifact_id=%s FOR UPDATE", (artifact_id,)
         ).fetchone()
         if not existing:
             raise ValueError("artifact not found")
@@ -239,7 +250,7 @@ def promote(
             raise ValueError(f"source claims are not accepted: {sorted(not_accepted)}")
         claim_hashes = {cid: str(snap.get("content_hash") or "") for cid, snap in snapshots.items()}
         row = pg.execute(
-            "UPDATE artifact_manifest SET storage_mode=%s,retention=%s,state='accepted',"
+            "UPDATE publication.artifact_manifest SET storage_mode=%s,retention=%s,state='accepted',"
             "source_claim_ids=%s::jsonb,source_claim_hashes=%s::jsonb,source_claim_snapshots=%s::jsonb,"
             "updated_at=now() WHERE artifact_id=%s RETURNING *",
             (
@@ -248,7 +259,7 @@ def promote(
             ),
         ).fetchone()
         pg.execute(
-            "INSERT INTO artifact_manifest_events (event_id,artifact_id,action,actor) "
+            "INSERT INTO publication.artifact_manifest_events (event_id,artifact_id,action,actor) "
             "VALUES (%s,%s,'promoted',%s)",
             ("aevt_" + uuid.uuid4().hex[:16], artifact_id, actor),
         )

@@ -10,22 +10,7 @@ from typing import Any
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 
-TICKET_ACTIONS = {
-    "open": "pending",
-    "reviewing": "reviewing",
-    "accept_main": "accepted_main",
-    "accept_side": "accepted_side",
-    "reject_rerun": "rejected_rerun",
-    "disputed": "disputed",
-}
-TRANSITIONS = {
-    "pending": {"reviewing", "disputed"},
-    "reviewing": {"accepted_main", "accepted_side", "rejected_rerun", "disputed"},
-    "disputed": {"reviewing", "rejected_rerun"},
-    "accepted_main": {"disputed"},
-    "accepted_side": {"disputed"},
-    "rejected_rerun": {"reviewing"},
-}
+from services.arbitration.transitions import ACTION_TARGET as TICKET_ACTIONS, TRANSITIONS
 
 
 def state_from_events(events: list[dict[str, Any]]) -> str:

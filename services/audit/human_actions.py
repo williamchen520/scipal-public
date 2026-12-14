@@ -19,50 +19,65 @@ def normalize_action(*, actor: str, action: str, target: str, at: str, source: s
 
 
 def collect(limit: int = 500) -> dict[str, Any]:
+    limit = max(1, min(int(limit), 5000))
     with core_connection() as pg:
         roles = {
             str(row["user_id"]): str(row["role"])
-            for row in pg.execute("SELECT user_id,role FROM memberships").fetchall()
+            for row in pg.execute(
+                "SELECT user_id,role FROM memberships LIMIT 5000"
+            ).fetchall()
         }
-        rows: list[dict[str, Any]] = []
-        for row in pg.execute(
-            "SELECT claim_id,action,actor,created_at FROM claims.claim_card_events "
-            "WHERE actor IS NOT NULL AND actor <> '' ORDER BY created_at DESC LIMIT %s",
+        rows = pg.execute(
+            """
+            SELECT actor,action,target,at,source,detail FROM (
+              SELECT actor,action,claim_id::text AS target,created_at AS at,
+                     'claim_event' AS source,'{}'::jsonb AS detail
+              FROM claims.claim_card_events
+              WHERE actor IS NOT NULL AND actor <> ''
+              UNION ALL
+              SELECT editor AS actor,'adjudicate:' || decision AS action,
+                     paper_id::text AS target,created_at AS at,
+                     'adjudication' AS source,
+                     jsonb_build_object('project_id',project_id) AS detail
+              FROM adjudications
+              UNION ALL
+              SELECT actor,action,target,created_at AS at,'review_event' AS source,
+                     '{}'::jsonb AS detail
+              FROM review_events
+              UNION ALL
+              SELECT created_by AS actor,'import:' || status AS action,
+                     import_id::text AS target,created_at AS at,
+                     'import_session' AS source,'{}'::jsonb AS detail
+              FROM import_sessions
+              UNION ALL
+              SELECT payload->>'actor' AS actor,event_type AS action,
+                     event_id::text AS target,created_at AS at,
+                     'audit_event' AS source,payload AS detail
+              FROM audit_event
+            ) events
+            ORDER BY at DESC LIMIT %s
+            """,
             (limit,),
-        ).fetchall():
-            rows.append(normalize_action(actor=str(row["actor"]), action=str(row["action"]), target=str(row["claim_id"]), at=str(row["created_at"]), source="claim_event"))
-        for row in pg.execute(
-            "SELECT project_id,paper_id,decision,editor,created_at FROM adjudications ORDER BY created_at DESC LIMIT %s",
-            (limit,),
-        ).fetchall():
-            rows.append(normalize_action(actor=str(row["editor"] or ""), action=f"adjudicate:{row['decision']}", target=str(row["paper_id"]), at=str(row["created_at"]), source="adjudication", detail={"project_id": row["project_id"]}))
-        for row in pg.execute(
-            "SELECT project_id,actor,action,target,created_at FROM review_events ORDER BY created_at DESC LIMIT %s",
-            (limit,),
-        ).fetchall():
-            rows.append(normalize_action(actor=str(row["actor"] or ""), action=str(row["action"]), target=str(row["target"] or row["project_id"]), at=str(row["created_at"]), source="review_event"))
-        for row in pg.execute(
-            "SELECT import_id,created_by,status,created_at FROM import_sessions ORDER BY created_at DESC LIMIT %s",
-            (limit,),
-        ).fetchall():
-            rows.append(normalize_action(actor=str(row["created_by"] or ""), action=f"import:{row['status']}", target=str(row["import_id"]), at=str(row["created_at"]), source="import_session"))
-        for row in pg.execute(
-            "SELECT event_id,event_type,payload,created_at FROM audit_event ORDER BY created_at DESC LIMIT %s",
-            (limit,),
-        ).fetchall():
-            payload = row["payload"]
-            if isinstance(payload, str):
-                try:
-                    payload = json.loads(payload)
-                except ValueError:
-                    payload = {}
-            actor = str((payload or {}).get("actor") or (payload or {}).get("user_id") or "")
-            rows.append(normalize_action(actor=actor, action=str(row["event_type"]), target=str(row["event_id"]), at=str(row["created_at"]), source="audit_event", detail=payload))
+        ).fetchall()
+    actions = []
     for row in rows:
+        detail = row["detail"]
+        if isinstance(detail, str):
+            try:
+                detail = json.loads(detail)
+            except ValueError:
+                detail = {}
+        item = normalize_action(
+            actor=str(row["actor"] or ""), action=str(row["action"] or ""),
+            target=str(row["target"] or ""), at=str(row["at"]),
+            source=str(row["source"]), detail=detail,
+        )
+        actions.append(item)
+    for row in actions:
         row["role"] = roles.get(row["actor"], "unknown")
     return {
-        "actions": sorted(rows, key=lambda item: item["at"], reverse=True)[:limit],
-        "count": len(rows),
+        "actions": actions,
+        "count": len(actions),
         "roles": roles,
         "limits": ["Read-only; role enforcement is not implemented."],
     }

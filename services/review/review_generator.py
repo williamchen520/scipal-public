@@ -15,10 +15,14 @@ V25.0 范围：
 用法:
     generator = ReviewGenerator(llm_client, retriever)
     output = generator.generate(topic="STAT1 干扰素调控", max_papers=20)
-    print(output.markdown)
+    logger.info(output.markdown)
 """
 
 from __future__ import annotations
+
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
 
 from collections import defaultdict
 from pathlib import Path
@@ -181,19 +185,19 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
 
         # V31.83: 如果 custom_outline 里已经有证据卡片（按大纲搜索并分配时保存的），就直接用
         custom_evidence_cards = None
-        print(f"🔍 V31.83 调试: custom_outline is None? {custom_outline is None}")
+        logger.info(f"🔍 V31.83 调试: custom_outline is None? {custom_outline is None}")
         if custom_outline is not None:
-            print(f"🔍 V31.83 调试: custom_outline type? {type(custom_outline)}")
+            logger.info(f"🔍 V31.83 调试: custom_outline type? {type(custom_outline)}")
             if isinstance(custom_outline, dict):
-                print(f"🔍 V31.83 调试: custom_outline keys? {list(custom_outline.keys())}")
+                logger.info(f"🔍 V31.83 调试: custom_outline keys? {list(custom_outline.keys())}")
                 raw_evidence = custom_outline.get("evidence_cards")
-                print(f"🔍 V31.83 调试: evidence_cards is None? {raw_evidence is None}")
+                logger.info(f"🔍 V31.83 调试: evidence_cards is None? {raw_evidence is None}")
                 if raw_evidence is not None:
-                    print(f"🔍 V31.83 调试: evidence_cards type? {type(raw_evidence)}")
+                    logger.info(f"🔍 V31.83 调试: evidence_cards type? {type(raw_evidence)}")
                     if isinstance(raw_evidence, list):
-                        print(f"🔍 V31.83 调试: evidence_cards length? {len(raw_evidence)}")
+                        logger.info(f"🔍 V31.83 调试: evidence_cards length? {len(raw_evidence)}")
                         if len(raw_evidence) > 0:
-                            print(f"🔍 V31.83 调试: first evidence keys? {list(raw_evidence[0].keys()) if isinstance(raw_evidence[0], dict) else type(raw_evidence[0])}")
+                            logger.info(f"🔍 V31.83 调试: first evidence keys? {list(raw_evidence[0].keys()) if isinstance(raw_evidence[0], dict) else type(raw_evidence[0])}")
                 if raw_evidence and isinstance(raw_evidence, list) and len(raw_evidence) > 0:
                     from .models import EvidenceCard
                     custom_evidence_cards = []
@@ -205,10 +209,10 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
                         except Exception as e:
                             failed_count += 1
                             if failed_count <= 3:
-                                print(f"⚠️  V31.83 调试: EvidenceCard 转换失败: {e}, ev_dict keys: {list(ev_dict.keys()) if isinstance(ev_dict, dict) else type(ev_dict)}")
-                    print(f"🔍 V31.83 调试: 转换成功 {len(custom_evidence_cards)} 条，失败 {failed_count} 条")
+                                logger.warning(f"⚠️  V31.83 调试: EvidenceCard 转换失败: {e}, ev_dict keys: {list(ev_dict.keys()) if isinstance(ev_dict, dict) else type(ev_dict)}")
+                    logger.warning(f"🔍 V31.83 调试: 转换成功 {len(custom_evidence_cards)} 条，失败 {failed_count} 条")
                     if custom_evidence_cards:
-                        print(f"📋 V31.83: 使用 custom_outline 里的证据卡片，共 {len(custom_evidence_cards)} 条（按章节主题搜索的，内容更相关）")
+                        logger.info(f"📋 V31.83: 使用 custom_outline 里的证据卡片，共 {len(custom_evidence_cards)} 条（按章节主题搜索的，内容更相关）")
                         warnings.append(f"📋 使用按大纲搜索分配的证据卡片：{len(custom_evidence_cards)} 条（按章节主题搜索，内容更相关）")
 
         # ── Step 1: 检索 ──
@@ -250,7 +254,47 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
                     stats={"total_sentences": 0, "total_evidence": 0},
                     warnings=["证据抽取失败或所有段落均为 boilerplate。"],
                 )
+        evidence_cards = self._apply_type_confidence(evidence_cards)
         warnings.append(f"🔍 共 {len(evidence_cards)} 条证据卡片。")
+
+        from services.review.sufficiency_gate import precheck as precheck_sufficiency
+
+        pre = precheck_sufficiency(evidence_cards, paragraphs=paragraphs, query=topic)
+        if not pre.ok:
+            from services.sources.snapshot import build_snapshot
+
+            self._last_draft = None
+            self._last_evidence_cards = evidence_cards
+            warnings.append("⚠️ 证据不足，未进入撰写：" + "; ".join(pre.reasons))
+            from services.review.metrics import record as record_review_metric
+
+            record_review_metric(
+                topic,
+                {"total_evidence": len(evidence_cards), "total_sentences": 0},
+                "refused_precheck",
+                pre.reasons,
+                build_snapshot(card.paper_id for card in evidence_cards),
+            )
+            markdown = (
+                f"# {topic}\n\n## Insufficient Evidence\n\n"
+                "The retrieved corpus is too thin for a reliable review.\n\n"
+                + "\n".join(f"- {reason}" for reason in pre.reasons)
+                + "\n\nPlease add full-text evidence or narrow the topic."
+            ) if language.lower() == "en" else (
+                f"# {topic}\n\n## 证据不足\n\n"
+                "当前语料过少，未进入撰写。\n\n"
+                + "\n".join(f"- {reason}" for reason in pre.reasons)
+                + "\n\n请补充全文证据或缩小主题范围。"
+            )
+            return ReviewOutput(
+                topic=topic,
+                markdown=markdown,
+                references=[],
+                stats={"total_sentences": 0, "total_evidence": len(evidence_cards)},
+                warnings=warnings,
+                review_type=review_type,
+                corpus_snapshot=build_snapshot(card.paper_id for card in evidence_cards),
+            )
 
         # ── Step 2.5: 全局短 ID 重映射（V25.1）──
         # V31.83: 如果用的是 custom_outline 里的证据卡片，就不要做短 ID 重映射
@@ -281,7 +325,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
         # ── Step 3.5: 关系抽取 + 冲突识别（V25.3）──
         # V31.82: 综述生成不需要关系抽取和冲突检测！这些是问答/分析功能用的，综述跳过！
         # 关系抽取会对196个证据卡片做O(n²)的LLM判定，卡住几小时，完全没必要！
-        print(f"⏭️  V31.82: 综述生成跳过关系抽取和冲突检测（这些是问答功能用的）")
+        logger.info(f"⏭️  V31.82: 综述生成跳过关系抽取和冲突检测（这些是问答功能用的）")
         relations = []
         conflicts = []
 
@@ -299,11 +343,72 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
         draft, verify_warnings = self.verifier.verify(draft, use_llm=self.use_llm_verification)
         warnings.extend(verify_warnings)
 
+        from services.review.sufficiency_gate import evaluate as evaluate_sufficiency
+
+        sufficiency = evaluate_sufficiency(draft.stats())
+        if not sufficiency.ok:
+            from services.sources.snapshot import build_snapshot
+
+            self._last_draft = draft
+            self._last_evidence_cards = evidence_cards
+            warnings.append("⚠️ 证据不足，已停止生成正式综述：" + "; ".join(sufficiency.reasons))
+            from services.review.metrics import record as record_review_metric
+
+            record_review_metric(
+                topic,
+                draft.stats(),
+                "refused_postcheck",
+                sufficiency.reasons,
+                build_snapshot(card.paper_id for card in evidence_cards),
+            )
+            if language.lower() == "en":
+                markdown = (
+                    f"# {topic}\n\n## Insufficient Evidence\n\n"
+                    "The retrieved corpus does not support a reliable review.\n\n"
+                    + "\n".join(f"- {reason}" for reason in sufficiency.reasons)
+                    + "\n\nPlease add full-text evidence or narrow the topic."
+                )
+            else:
+                markdown = (
+                    f"# {topic}\n\n## 证据不足\n\n"
+                    "当前语料不足以生成可靠综述。\n\n"
+                    + "\n".join(f"- {reason}" for reason in sufficiency.reasons)
+                    + "\n\n请补充全文证据或缩小主题范围。"
+                )
+            return ReviewOutput(
+                topic=topic,
+                markdown=markdown,
+                references=[],
+                stats=draft.stats(),
+                warnings=warnings,
+                review_type=review_type,
+                corpus_snapshot=build_snapshot(card.paper_id for card in evidence_cards),
+            )
+
         # ── Step 6: 输出 Markdown（V25.3: 含研究争议章节）──
         # V25.7: 查询论文元数据，用于多格式参考文献格式化
         paper_metadata_map = self._fetch_paper_metadata(evidence_cards)
         markdown = self._render_markdown(topic, draft, evidence_dict, conflicts=conflicts, paper_metadata_map=paper_metadata_map, citation_style=citation_style, language=language)
-        references = self._build_references(evidence_cards, paper_metadata_map=paper_metadata_map, citation_style=citation_style)
+        # Only list papers that actually support a verified sentence; otherwise
+        # a wider retrieval pool leaves uncited entries in the reference list.
+        cited_ids = {
+            eid
+            for sentence in draft.sentences
+            if sentence.status == SentenceStatus.VERIFIED
+            for eid in sentence.evidence_ids
+        }
+        cited_cards = [card for card in evidence_cards if card.evidence_id in cited_ids]
+        references = self._build_references(
+            cited_cards or evidence_cards,
+            paper_metadata_map=paper_metadata_map,
+            citation_style=citation_style,
+        )
+        from services.sources.snapshot import build_snapshot
+
+        corpus_snapshot = build_snapshot(card.paper_id for card in cited_cards or evidence_cards)
+        from services.review.metrics import record as record_review_metric
+
+        record_review_metric(topic, draft.stats(), "generated", [], corpus_snapshot)
 
         # V25.6: 保存最后一次的 draft 和 evidence_cards，用于前端点击溯源
         self._last_draft = draft
@@ -318,6 +423,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             relations=[r.model_dump() for r in relations],
             conflicts=[c.model_dump() for c in conflicts],
             review_type=review_type,
+            corpus_snapshot=corpus_snapshot,
         )
 
     def generate_outline(
@@ -412,11 +518,11 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
             from .outline_generator import OutlineGenerator
             outline = OutlineGenerator.from_custom_json(topic, custom_outline, evidence_cards=evidence_cards)
         else:
-            print(f"📝 开始生成大纲（规则版）...")
+            logger.info(f"📝 开始生成大纲（规则版）...")
             outline = self.outline_generator.generate(topic, evidence_cards, use_communities=True, review_type=review_type, language=language)
-            print(f"✅ 大纲生成完成：{len(outline.sections)} 个章节")
+            logger.info(f"✅ 大纲生成完成：{len(outline.sections)} 个章节")
 
-        print(f"📚 开始构建论文列表...")
+        logger.info(f"📚 开始构建论文列表...")
         # V26.1: 构建论文列表 - 从 paragraphs 里提取所有论文，不只是 evidence_cards 里的
         paper_map = {}
         for p in paragraphs:
@@ -472,7 +578,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
 
         total_paragraphs = sum(len(s.paragraphs) for s in outline.sections)
 
-        print(f"✅ 大纲生成全部完成：{len(outline.sections)} 个章节，{total_paragraphs} 个段落，{len(paper_map)} 篇论文")
+        logger.info(f"✅ 大纲生成全部完成：{len(outline.sections)} 个章节，{total_paragraphs} 个段落，{len(paper_map)} 篇论文")
 
         return {
             "topic": topic,
@@ -523,9 +629,12 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
 
         try:
             # V31.71: 回退到旧的 self.retriever.retrieve(...)，检索层不改，只改数据层
+            # Retrieve a wider paragraph pool than the final paper cap so one
+            # section is not built from only a handful of evidence cards.
+            top_paragraphs = max(12, min(max_papers * 3, 30))
             result = self.retriever.retrieve(
                 query=topic,
-                top_paragraphs=max_papers,
+                top_paragraphs=top_paragraphs,
                 top_figures=0,
             )
             paragraphs = []
@@ -549,6 +658,7 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
                     "paper_title": p.get("paper_title", ""),
                     "source": p.get("source", "full_text"),  # V26.0: 标注来源
                     "source_type": "full_text",  # V33.17: 证据抽取层读这个字段
+                    "score": p.get("score", p.get("rerank_score", 0.0)),
                 })
 
             # V26.0: 如果需要包含摘要库，也检索摘要库
@@ -593,13 +703,72 @@ class ReviewGenerator(ReviewDraftMixin, ReviewCitationMixin, ReviewRenderMixin):
                             "source_type": "abstract",  # V33.17: 证据抽取层读这个字段
                         })
                 except Exception as e:
-                    print(f"⚠️  摘要库检索失败: {e}")
+                    logger.warning(f"⚠️  摘要库检索失败: {e}")
 
-            print(f"📚 检索到 {len(paragraphs)} 个相关段落")
+            paragraphs = self._drop_non_evidence(paragraphs)
+            logger.info(f"📚 检索到 {len(paragraphs)} 个相关段落")
             return paragraphs
         except Exception as e:
-            print(f"⚠️  检索失败: {e}")
+            logger.warning(f"⚠️  检索失败: {e}")
             return []
+
+    def _drop_non_evidence(self, paragraphs: list[dict]) -> list[dict]:
+        """Remove editorials, corrections, letters, etc. from the evidence pool."""
+        if not paragraphs:
+            return paragraphs
+        from services.db.pg_pool import corpus_connection
+        from services.papers.article_types import is_evidence_type
+
+        paper_ids = sorted({str(p.get("paper_id") or "") for p in paragraphs} - {""})
+        if not paper_ids:
+            return paragraphs
+        try:
+            pg = corpus_connection()
+            try:
+                rows = pg.execute(
+                    "SELECT paper_id, paper_type, acquisition FROM papers WHERE paper_id = ANY(%s)",
+                    (paper_ids,),
+                ).fetchall()
+            finally:
+                pg.close()
+        except Exception as exc:  # noqa: BLE001 - type enrichment is best-effort
+            logger.warning(f"article-type filter skipped: {exc}")
+            return paragraphs
+        type_by = {
+            str(row["paper_id"]): (row.get("paper_type") or "J") for row in rows
+        }
+        for paragraph in paragraphs:
+            paper_id = str(paragraph.get("paper_id") or "")
+            paragraph["paper_type"] = type_by.get(paper_id, "J")
+        excluded = {
+            str(row["paper_id"])
+            for row in rows
+            if not is_evidence_type(row.get("paper_type"))
+            or (row.get("acquisition") or "") == "abstract"
+        }
+        if not excluded:
+            return paragraphs
+        logger.info(f"article-type filter: dropped {len(excluded)} non-evidence papers")
+        return [p for p in paragraphs if str(p.get("paper_id") or "") not in excluded]
+
+    def _apply_type_confidence(self, cards: list[EvidenceCard]) -> list[EvidenceCard]:
+        from services.papers.article_types import canonical_article_type
+        from .models import ConfidenceLevel
+
+        for card in cards:
+            paper_type = canonical_article_type(card.paper_type)
+            if paper_type == "abstract":
+                card.confidence = min(card.confidence, 0.5)
+                card.confidence_level = ConfidenceLevel.LOW
+            elif paper_type == "case_report":
+                card.confidence = min(card.confidence, 0.6)
+                card.confidence_level = ConfidenceLevel.LOW
+            elif paper_type == "brief_report":
+                card.confidence = min(card.confidence, 0.8)
+                card.confidence_level = ConfidenceLevel.MEDIUM
+            elif paper_type in {"review", "systematic_review"}:
+                card.confidence = min(1.0, card.confidence + 0.1)
+        return cards
 
     def _limit_evidence_per_paper(self, cards: list[EvidenceCard]) -> list[EvidenceCard]:
         """每篇论文最多保留 max_evidence_per_paper 条证据（按置信度排序）。"""

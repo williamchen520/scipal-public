@@ -17,6 +17,7 @@ V1.1 - 增加 Protocols.io 实验方法搜索源
 Protocols.io 实验方法作为独立结果返回（跟论文是不同类型内容，不混合去重）。
 """
 
+import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Optional, Tuple
 
@@ -30,6 +31,9 @@ from services.search.protocols_io_client import ProtocolsIOClient
 DB_PATH = "data/research.db"
 
 
+
+logger = logging.getLogger(__name__)
+
 class HybridRetriever:
     """
     混合检索器：本地 + 在线同时搜索，合并去重。
@@ -42,7 +46,7 @@ class HybridRetriever:
             use_online=True,
         )
         for r in results:
-            print(f"[{r['source']}] {r['title']} (score={r['score']:.2f})")
+            logger.info(f"[{r['source']}] {r['title']} (score={r['score']:.2f})")
     """
 
     def __init__(
@@ -51,7 +55,7 @@ class HybridRetriever:
         online_max_results: int = 30,
         use_protocols_io: bool = True,
         protocols_io_max_results: int = 10,
-        verbose: bool = True,
+        verbose: bool = False,
     ):
         self.use_online = use_online
         self.online_max_results = online_max_results
@@ -63,10 +67,10 @@ class HybridRetriever:
         try:
             self.local_searcher = get_shared_hybrid()
             if self.verbose:
-                print("✅ 混合检索器：本地检索已加载")
+                logger.info("✅ 混合检索器：本地检索已加载")
         except Exception as e:
             if self.verbose:
-                print(f"⚠️  混合检索器：本地检索加载失败: {e}")
+                logger.warning(f"⚠️  混合检索器：本地检索加载失败: {e}")
             self.local_searcher = None
 
         # 在线检索器
@@ -74,10 +78,10 @@ class HybridRetriever:
             try:
                 self.online_searcher = OnlineSearcher(verbose=verbose)
                 if self.verbose:
-                    print("✅ 混合检索器：在线检索已加载")
+                    logger.info("✅ 混合检索器：在线检索已加载")
             except Exception as e:
                 if self.verbose:
-                    print(f"⚠️  混合检索器：在线检索加载失败: {e}")
+                    logger.warning(f"⚠️  混合检索器：在线检索加载失败: {e}")
                 self.online_searcher = None
         else:
             self.online_searcher = None
@@ -88,14 +92,14 @@ class HybridRetriever:
                 self.protocols_io_client = ProtocolsIOClient()
                 if self.protocols_io_client.is_enabled:
                     if self.verbose:
-                        print("✅ 混合检索器：Protocols.io 实验方法检索已加载")
+                        logger.info("✅ 混合检索器：Protocols.io 实验方法检索已加载")
                 else:
                     if self.verbose:
-                        print("ℹ️  混合检索器：Protocols.io 未启用（未配置 token，可通过 SCIPAL_PROTOCOLS_IO_TOKEN 启用）")
+                        logger.info("ℹ️  混合检索器：Protocols.io 未启用（未配置 token，可通过 SCIPAL_PROTOCOLS_IO_TOKEN 启用）")
                     self.protocols_io_client = None
             except Exception as e:
                 if self.verbose:
-                    print(f"⚠️  混合检索器：Protocols.io 加载失败: {e}")
+                    logger.warning(f"⚠️  混合检索器：Protocols.io 加载失败: {e}")
                 self.protocols_io_client = None
         else:
             self.protocols_io_client = None
@@ -139,11 +143,11 @@ class HybridRetriever:
                 }
 
             if self.verbose:
-                print(f"  📚 本地论文索引: {len(self._local_paper_ids)} 篇")
+                logger.info(f"  📚 本地论文索引: {len(self._local_paper_ids)} 篇")
 
         except Exception as e:
             if self.verbose:
-                print(f"  ⚠️  加载本地论文索引失败: {e}")
+                logger.warning(f"  ⚠️  加载本地论文索引失败: {e}")
 
     def _extract_identifiers(self, paper: Dict) -> Tuple[str, str, str]:
         """
@@ -270,7 +274,7 @@ class HybridRetriever:
             return [self._normalize_local_paper(r) for r in results]
         except Exception as e:
             if self.verbose:
-                print(f"  ⚠️  本地搜索失败: {e}")
+                logger.warning(f"  ⚠️  本地搜索失败: {e}")
             return []
 
     def _search_online(self, query: str, max_results: int) -> List[Dict]:
@@ -290,7 +294,7 @@ class HybridRetriever:
             return [self._normalize_online_result(r) for r in results]
         except Exception as e:
             if self.verbose:
-                print(f"  ⚠️  在线搜索失败: {e}")
+                logger.warning(f"  ⚠️  在线搜索失败: {e}")
             return []
 
     def _search_protocols_io(self, query: str, max_results: int) -> List[Dict]:
@@ -312,7 +316,7 @@ class HybridRetriever:
             return results
         except Exception as e:
             if self.verbose:
-                print(f"  ⚠️  Protocols.io 搜索失败: {e}")
+                logger.warning(f"  ⚠️  Protocols.io 搜索失败: {e}")
             return []
 
     def search_papers(
@@ -359,7 +363,7 @@ class HybridRetriever:
             protocols_io_max_results = self.protocols_io_max_results
 
         if self.verbose:
-            print(f"\n🔍 混合检索: '{query}' (top_k={top_k}, online={use_online}, protocols_io={use_protocols_io})")
+            logger.info(f"\n🔍 混合检索: '{query}' (top_k={top_k}, online={use_online}, protocols_io={use_protocols_io})")
 
         # 并行搜索本地、在线论文、Protocols.io（提速）
         local_results: List[Dict] = []
@@ -385,18 +389,18 @@ class HybridRetriever:
                 protocols_results = tasks["protocols"].result()
 
         if self.verbose:
-            print(f"  📚 本地搜索: {len(local_results)} 篇")
-            print(f"  🌐 在线搜索: {len(online_results)} 篇")
+            logger.info(f"  📚 本地搜索: {len(local_results)} 篇")
+            logger.info(f"  🌐 在线搜索: {len(online_results)} 篇")
             if protocols_results:
-                print(f"  🧪 Protocols.io 实验方法: {len(protocols_results)} 条")
+                logger.info(f"  🧪 Protocols.io 实验方法: {len(protocols_results)} 条")
 
         # 统计在线论文中已在本地的数量
         online_in_local = sum(1 for r in online_results if r.get("in_local_db"))
         online_new = [r for r in online_results if not r.get("in_local_db")]
 
         if self.verbose:
-            print(f"  🌐 在线论文中已在本地: {online_in_local} 篇")
-            print(f"  🌐 在线新论文（不在本地）: {len(online_new)} 篇")
+            logger.info(f"  🌐 在线论文中已在本地: {online_in_local} 篇")
+            logger.info(f"  🌐 在线新论文（不在本地）: {len(online_new)} 篇")
 
         # D0: local and online are separate buckets. Scores are not comparable.
         def _dedupe(rows: List[Dict]) -> List[Dict]:
@@ -410,7 +414,7 @@ class HybridRetriever:
         local_bucket = _dedupe(local_results)
         online_bucket = _dedupe(online_new)
         if self.verbose:
-            print(
+            logger.info(
                 f"  local bucket {len(local_bucket)} / online bucket {len(online_bucket)}"
             )
 

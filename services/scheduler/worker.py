@@ -1,6 +1,10 @@
 """S9 Phase 3 single worker: paper metadata and controlled code_rag sandbox."""
 from __future__ import annotations
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 import json
 import os
 import socket
@@ -11,7 +15,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
@@ -53,7 +57,7 @@ def execute_paper_analysis(payload: dict[str, Any]) -> dict[str, Any]:
     paper_id = validate_paper_input(payload)
     dsn = corpus_dsn()
     if dsn:
-        with psycopg.connect(dsn) as pg:
+        with pg_connection(dsn) as pg:
             row = pg.execute(
                 "SELECT paper_id,title,doi,year,journal,authors FROM papers WHERE paper_id=%s",
                 (paper_id,),
@@ -66,8 +70,7 @@ def execute_paper_analysis(payload: dict[str, Any]) -> dict[str, Any]:
             ).fetchone()
     if not row:
         raise ValueError(f"paper not found: {paper_id}")
-    columns = ["paper_id", "title", "doi", "year", "journal", "authors"]
-    data = dict(zip(columns, row))
+    data = dict(row)
     return {
         "kind": "paper_analysis",
         "analysis_mode": "metadata_only",
@@ -233,7 +236,7 @@ def main(*, once: bool = False, worker: str = "", poll: float = 2.0) -> int:
     while True:
         result = run_once(worker)
         if result:
-            print(json.dumps(result, ensure_ascii=False), flush=True)
+            logger.info(json.dumps(result, ensure_ascii=False))
         if once:
             return 0
         if not result:

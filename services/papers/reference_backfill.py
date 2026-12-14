@@ -7,7 +7,7 @@ import json
 import os
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 from services.papers import citations, external_ids
 from services.search import metadata_sources
@@ -27,7 +27,7 @@ def _dsn() -> str:
 
 def top_referenced(*, limit: int = 20, dsn: str = "") -> list[str]:
     dsn = dsn or _dsn()
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         rows = conn.execute(
             "SELECT dst_external_id,count(*) AS n FROM paper_citation_edges "
             "WHERE dst_paper_id IS NULL AND dst_external_source='openalex' "
@@ -35,7 +35,7 @@ def top_referenced(*, limit: int = 20, dsn: str = "") -> list[str]:
             "GROUP BY dst_external_id ORDER BY n DESC,dst_external_id LIMIT %s",
             (max(1, min(int(limit), 50)),),
         ).fetchall()
-    return [row[0] for row in rows]
+    return [row["dst_external_id"] for row in rows]
 
 
 def _paper_id(openalex_id: str) -> str:
@@ -75,7 +75,7 @@ def backfill(
         if existing:
             skipped += 1
             continue
-        with psycopg.connect(dsn) as conn:
+        with pg_connection(dsn) as conn:
             conn.execute(
                 "INSERT INTO papers "
                 "(paper_id,title,doi,abstract,journal,year,authors,filename,"

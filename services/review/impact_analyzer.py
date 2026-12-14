@@ -24,6 +24,10 @@ from typing import Optional
 from dataclasses import dataclass, field, asdict
 from enum import Enum
 
+from services.observability.logging_setup import get_logger
+
+logger = get_logger(__name__)
+
 
 # =============================================================================
 # 数据结构
@@ -478,7 +482,7 @@ class ImpactAnalyzer:
                 report.impacted_sections = sections
                 return report
             except Exception as e:
-                print(f"⚠️  读取影响报告失败 {report_id}: {e}")
+                logger.warning(f"⚠️  读取影响报告失败 {report_id}: {e}")
         return None
 
     def list_reports(self, limit: int = 50) -> list[ImpactReport]:
@@ -601,7 +605,7 @@ class ImpactAnalyzer:
 
                 self._save_json(self._reports_index_file, self._reports_index)
         except Exception as e:
-            print(f"⚠️  保存影响报告失败: {e}")
+            logger.warning(f"⚠️  保存影响报告失败: {e}")
 
     def _load_dependency_graph(self):
         """加载依赖图"""
@@ -616,7 +620,7 @@ class ImpactAnalyzer:
                 self._dep_graph.paper_to_evidence = {k: set(v) for k, v in data.get("paper_to_evidence", {}).items()}
                 self._section_metadata = data.get("section_metadata", {})
             except Exception as e:
-                print(f"⚠️  加载依赖图失败: {e}")
+                logger.warning(f"⚠️  加载依赖图失败: {e}")
 
     def _save_dependency_graph(self):
         """保存依赖图"""
@@ -632,7 +636,7 @@ class ImpactAnalyzer:
             with open(self._dep_graph_file, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️  保存依赖图失败: {e}")
+            logger.warning(f"⚠️  保存依赖图失败: {e}")
 
     def _load_json(self, file_path: Path, default):
         """加载 JSON 文件"""
@@ -650,7 +654,7 @@ class ImpactAnalyzer:
             with open(file_path, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️  保存 JSON 失败: {e}")
+            logger.warning(f"⚠️  保存 JSON 失败: {e}")
 
 
 # =============================================================================

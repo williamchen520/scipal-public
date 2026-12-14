@@ -17,7 +17,7 @@ from services.search.mmr_diversifier import MMRDiversifier
 from services.search.retrieval_diagnostics import RetrievalDiagnostics
 from services.search.dedup import suppress_near_duplicates, threshold_from_env
 
-from config.paths import CHROMA_PATH, DB_PATH, EMBEDDING_MODEL
+from config.paths import CHROMA_PATH, DB_PATH, EMBEDDING_MODEL, EMBEDDING_REVISION
 RRF_K = 60  # RRF constant
 VECTOR_TOP_K = 20
 FTS_TOP_K = 20
@@ -117,7 +117,9 @@ class HybridSearch:
                 os.environ["SCIPAL_VECTOR_BACKEND"] = "pgvector"
 
         from sentence_transformers import SentenceTransformer
-        self.model = SentenceTransformer(EMBEDDING_MODEL)
+        self.model = SentenceTransformer(
+            EMBEDDING_MODEL, revision=EMBEDDING_REVISION if "/" in EMBEDDING_MODEL else None
+        )
 
         # V22.1: query expander (deterministic multi-query + optional HyDE).
         self.query_expander = QueryExpander(
@@ -708,7 +710,7 @@ class HybridSearch:
                 all_lists.append(self.vector_search(hyde_text, top_k, paper_id, filters))
             fused = self.rrf_fuse_multi(all_lists, top_k)
             fused = self._apply_near_dup_suppression(fused)
-            return fused, len(variants), len(all_lists)
+            return self._attach_licenses(fused), len(variants), len(all_lists)
 
         vector_results = self.vector_search(query, top_k, paper_id, filters)
         fts_results = self.fts_search(query, top_k, paper_id, filters)
@@ -722,7 +724,27 @@ class HybridSearch:
         fused = self.rrf_fuse(vector_results, fts_results, top_k,
                                vector_weight=vec_w, fts_weight=fts_w)
         fused = self._apply_near_dup_suppression(fused)
-        return fused, 1, 2
+        return self._attach_licenses(fused), 1, 2
+
+    def _attach_licenses(self, hits: List[Dict]) -> List[Dict]:
+        """Attach papers.license when the column exists; never fail retrieval."""
+        if not hits:
+            return hits
+        ids = sorted({str(hit.get("paper_id") or "") for hit in hits if hit.get("paper_id")})
+        if not ids:
+            return hits
+        try:
+            marks = ",".join("?" * len(ids))
+            rows = self.conn.execute(
+                f"SELECT paper_id, license FROM papers WHERE paper_id IN ({marks})",
+                ids,
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return hits
+        licenses = {str(row["paper_id"]): (row["license"] or "") for row in rows}
+        for hit in hits:
+            hit["license"] = licenses.get(str(hit.get("paper_id") or ""), "")
+        return hits
 
     def _apply_near_dup_suppression(self, fused: List[Dict]) -> List[Dict]:
         """Optional near-duplicate suppression; disabled by default.
@@ -846,8 +868,10 @@ class HybridSearch:
         return result
 
     def _paper_row(self, paper_id: str):
-        if os.environ.get("SCIPAL_SEARCH_META_BACKEND", "").strip().lower() in {
-            "postgres", "postgresql", "pg", "1", "true"
+        meta_backend = os.environ.get("SCIPAL_SEARCH_META_BACKEND", "").strip().lower()
+        vector_backend = os.environ.get("SCIPAL_VECTOR_BACKEND", "").strip().lower()
+        if meta_backend in {"postgres", "postgresql", "pg", "1", "true"} or vector_backend in {
+            "pgvector", "pg_vec", "postgres"
         }:
             from services.db.pg_pool import corpus_connection
 

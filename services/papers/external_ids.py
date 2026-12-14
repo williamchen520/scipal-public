@@ -6,7 +6,7 @@ import json
 import os
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 
 class ExternalIdError(ValueError):
@@ -35,12 +35,12 @@ def _normalize(source: str, external_id: str) -> tuple[str, str]:
 
 def _row(row) -> dict[str, Any]:
     return {
-        "paper_id": row[0],
-        "source": row[1],
-        "external_id": row[2],
-        "confidence": float(row[3]),
-        "metadata": row[4] or {},
-        "fetched_at": row[5].isoformat() if row[5] else None,
+        "paper_id": row["paper_id"],
+        "source": row["source"],
+        "external_id": row["external_id"],
+        "confidence": float(row["confidence"]),
+        "metadata": row["metadata"] or {},
+        "fetched_at": row["fetched_at"].isoformat() if row["fetched_at"] else None,
     }
 
 
@@ -64,7 +64,7 @@ def upsert_external_id(
     if not 0.0 <= confidence <= 1.0:
         raise ExternalIdError("confidence must be 0..1")
     dsn = dsn or _dsn()
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         if not conn.execute(
             "SELECT 1 FROM papers WHERE paper_id=%s", (paper_id,)
         ).fetchone():
@@ -97,7 +97,7 @@ def list_external_ids(
     if source:
         where += " AND source=%s"
         params.append(str(source).strip().lower())
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         rows = conn.execute(
             f"SELECT {_COLUMNS} FROM paper_external_ids WHERE {where} "
             "ORDER BY source,external_id",
@@ -111,11 +111,11 @@ def resolve_paper_by_external_id(
 ) -> str | None:
     source, external_id = _normalize(source, external_id)
     dsn = dsn or _dsn()
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         row = conn.execute(
             "SELECT paper_id FROM paper_external_ids "
             "WHERE source=%s AND external_id=%s "
             "ORDER BY confidence DESC,fetched_at DESC LIMIT 1",
             (source, external_id),
         ).fetchone()
-    return row[0] if row else None
+    return row["paper_id"] if row else None

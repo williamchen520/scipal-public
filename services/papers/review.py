@@ -6,7 +6,7 @@ import json
 import os
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 
 class ReviewError(ValueError):
@@ -59,7 +59,7 @@ def ensure_review(paper_id: str, dsn: str = "") -> None:
     dsn = dsn or _dsn()
     if not dsn:
         return
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         conn.execute(
             "INSERT INTO paper_reviews (paper_id,status) VALUES (%s,'draft') "
             "ON CONFLICT (paper_id) DO NOTHING",
@@ -76,21 +76,21 @@ def _compute_quality(conn, paper_id: str) -> dict[str, Any]:
     if not paper:
         raise ReviewError("paper not found")
     sections = conn.execute(
-        "SELECT count(DISTINCT section_path) FROM paragraphs "
+        "SELECT count(DISTINCT section_path) AS n FROM paragraphs "
         "WHERE paper_id=%s AND section_path IS NOT NULL AND section_path <> ''",
         (paper_id,),
-    ).fetchone()[0]
+    ).fetchone()["n"]
     sentences = conn.execute(
-        "SELECT count(*) FROM sentences WHERE paper_id=%s", (paper_id,)
-    ).fetchone()[0]
+        "SELECT count(*) AS n FROM sentences WHERE paper_id=%s", (paper_id,)
+    ).fetchone()["n"]
     code_links = conn.execute(
-        "SELECT count(*) FROM paper_code_links WHERE paper_id=%s AND status='validated'",
+        "SELECT count(*) AS n FROM paper_code_links WHERE paper_id=%s AND status='validated'",
         (paper_id,),
-    ).fetchone()[0]
+    ).fetchone()["n"]
     return quality_summary(
-        title=paper[0] or "",
-        abstract=paper[1] or "",
-        paragraphs=int(paper[2] or 0),
+        title=paper["title"] or "",
+        abstract=paper["abstract"] or "",
+        paragraphs=int(paper["total_paragraphs"] or 0),
         sections=int(sections or 0),
         sentences=int(sentences or 0),
         code_links=int(code_links or 0),
@@ -99,14 +99,14 @@ def _compute_quality(conn, paper_id: str) -> dict[str, Any]:
 
 def _row(row) -> dict[str, Any]:
     return {
-        "paper_id": row[0],
-        "status": row[1],
-        "reviewer": row[2] or "",
-        "notes": row[3] or "",
-        "quality": row[4] or {},
-        "reviewed_at": row[5].isoformat() if row[5] else None,
-        "published_at": row[6].isoformat() if row[6] else None,
-        "updated_at": row[7].isoformat() if row[7] else None,
+        "paper_id": row["paper_id"],
+        "status": row["status"],
+        "reviewer": row["reviewer"] or "",
+        "notes": row["notes"] or "",
+        "quality": row["quality"] or {},
+        "reviewed_at": row["reviewed_at"].isoformat() if row["reviewed_at"] else None,
+        "published_at": row["published_at"].isoformat() if row["published_at"] else None,
+        "updated_at": row["updated_at"].isoformat() if row["updated_at"] else None,
     }
 
 
@@ -115,7 +115,7 @@ def get_review(paper_id: str, dsn: str = "") -> dict[str, Any]:
     if not dsn:
         raise ReviewError("review database not configured")
     ensure_review(paper_id, dsn)
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         quality = _compute_quality(conn, paper_id)
         conn.execute(
             "UPDATE paper_reviews SET quality=%s::jsonb, updated_at=now() WHERE paper_id=%s",
@@ -149,13 +149,13 @@ def set_decision(
     quality = get_review(paper_id, dsn)["quality"]
     if decision == "approve" and not quality.get("ok") and not force:
         raise ReviewError("quality gate failed: " + "; ".join(quality.get("issues") or []))
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         current = conn.execute(
             "SELECT status FROM paper_reviews WHERE paper_id=%s", (paper_id,)
         ).fetchone()
         if not current:
             raise ReviewError("paper not found")
-        if current[0] == "published":
+        if current["status"] == "published":
             raise ReviewError("published paper cannot be re-reviewed")
         conn.execute(
             "UPDATE paper_reviews SET status=%s,reviewer=%s,notes=%s,"
@@ -169,15 +169,15 @@ def set_decision(
 def publish(paper_id: str, *, dsn: str = "") -> dict[str, Any]:
     dsn = dsn or _dsn()
     ensure_review(paper_id, dsn)
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         current = conn.execute(
             "SELECT status FROM paper_reviews WHERE paper_id=%s", (paper_id,)
         ).fetchone()
         if not current:
             raise ReviewError("paper not found")
-        if current[0] == "published":
+        if current["status"] == "published":
             return get_review(paper_id, dsn)
-        if current[0] != "reviewed":
+        if current["status"] != "reviewed":
             raise ReviewError("only reviewed papers can be published")
         conn.execute(
             "UPDATE paper_reviews SET status='published',published_at=now(),updated_at=now() "
@@ -193,7 +193,7 @@ def reset_for_rebuild(paper_id: str, dsn: str = "") -> None:
     dsn = dsn or _dsn()
     if not dsn:
         return
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         conn.execute(
             "UPDATE paper_reviews SET status='draft',reviewed_at=NULL,published_at=NULL,"
             "updated_at=now() WHERE paper_id=%s",

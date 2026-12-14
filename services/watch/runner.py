@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from services.security.path_guard import PathGuardError, validate_pmcid
+
 import hashlib
 import json
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-from services.watch import discovery, pg_store, repo
+from services.watch import discovery, pg_store, repo, source_bridge
 from services.watch.import_session import enabled as watch_import_sessions_enabled
 from services.watch.pg_writes import enabled as watch_pg_enabled, delete_paper_best_effort
 
@@ -66,7 +68,10 @@ def _paper_id(doi: str, title: str) -> str:
 
 def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
     """Store metadata + abstract only (acquisition='abstract')."""
+    from services.papers.article_types import canonical_article_type
+
     paper_id = _paper_id(candidate.get("doi") or "", candidate.get("title") or "")
+    paper_type = canonical_article_type(candidate.get("article_type") or "other")
     if _pg_mode():
         from services.db.pg_pool import pg_connection
 
@@ -74,16 +79,16 @@ def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
         try:
             pg.execute(
                 "INSERT INTO papers "
-                "(paper_id, filename, title, authors, abstract, journal, year, doi, parse_status, "
+                "(paper_id, filename, title, authors, abstract, journal, year, doi, paper_type, parse_status, "
                 "parse_engine, acquisition, created_at, updated_at) "
-                "VALUES (%s, '', %s, %s, %s, %s, %s, %s, 'abstract', 'watch', 'abstract', %s, %s) "
+                "VALUES (%s, '', %s, %s, %s, %s, %s, %s, %s, 'abstract', 'watch', 'abstract', %s, %s) "
                 "ON CONFLICT (paper_id) DO NOTHING",
                 (
                     paper_id, candidate.get("title"),
                     json.dumps(candidate.get("authors") or [], ensure_ascii=False),
                     candidate.get("abstract") or "", candidate.get("journal"),
                     (candidate.get("published") or "")[:4] or None, candidate.get("doi"),
-                    repo.now_iso(), repo.now_iso(),
+                    paper_type, repo.now_iso(), repo.now_iso(),
                 ),
             )
             pg.commit()
@@ -92,9 +97,9 @@ def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
         return paper_id
     conn.execute(
         "INSERT OR IGNORE INTO papers "
-        "(paper_id, filename, title, authors, abstract, journal, year, doi, parse_status, "
+        "(paper_id, filename, title, authors, abstract, journal, year, doi, paper_type, parse_status, "
         "parse_engine, acquisition, created_at, updated_at) "
-        "VALUES (?, '', ?, ?, ?, ?, ?, ?, 'abstract', 'watch', 'abstract', ?, ?)",
+        "VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, 'abstract', 'watch', 'abstract', ?, ?)",
         (
             paper_id,
             candidate.get("title"),
@@ -103,6 +108,7 @@ def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
             candidate.get("journal"),
             (candidate.get("published") or "")[:4] or None,
             candidate.get("doi"),
+            paper_type,
             repo.now_iso(),
             repo.now_iso(),
         ),
@@ -154,6 +160,10 @@ def try_fulltext(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: st
             pmcid = next((h.get("pmcid") for h in hits if h.get("pmcid")), None)
             if not pmcid:
                 return None
+            try:
+                pmcid = validate_pmcid(pmcid)
+            except PathGuardError:
+                return None
             xml = client.fetch_fulltext_xml(pmcid)
             if not xml:
                 return None
@@ -191,6 +201,10 @@ def try_fulltext(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: st
         hits = client.search(f'DOI:"{doi}"', page_size=3)
         pmcid = next((h.get("pmcid") for h in hits if h.get("pmcid")), None)
         if not pmcid:
+            return None
+        try:
+            pmcid = validate_pmcid(pmcid)
+        except PathGuardError:
             return None
         full_id = f"paper_watch_{pmcid.lower()}"
         conn.execute(
@@ -293,14 +307,14 @@ def run_profile(
     run_id = store.create_run(
         conn, profile_id, start.isoformat(), now.isoformat(), owner=owner
     )
-    stats = {"found": 0, "selected": 0, "imported_full": 0, "imported_abstract": 0, "skipped": 0}
+    stats = {"found": 0, "selected": 0, "imported_full": 0, "imported_abstract": 0, "skipped": 0, "quarantined": 0}
     try:
         journals = store.list_journals(conn, profile_id)
         if not journals and (profile.get("field_text") or profile.get("openalex_topic_ids")):
             journals = discovery.discover_journals(conn, profile)
         issns = [row["issn_l"] for row in journals if row.get("issn_l")]
         metrics = store.journal_metrics(conn, issns)
-        search = candidate_fn or discovery.crossref_candidates
+        search = candidate_fn or source_bridge.candidates
         candidates = search(
             issns,
             start.date().isoformat(),
@@ -359,7 +373,18 @@ def run_profile(
 
         items = []
         fulltext_fn = fulltext_fn or try_fulltext
+        from services.sources.gate import candidate_record, evaluate_watch
+
         for candidate in selected:
+            gate = evaluate_watch(candidate_record(candidate))
+            if gate.decision == "quarantine":
+                stats["quarantined"] = stats.get("quarantined", 0) + 1
+                continue
+            if gate.decision == "reject":
+                stats["skipped"] += 1
+                continue
+            candidate["gate_decision"] = gate.decision
+            candidate["gate_reasons"] = gate.reasons
             paper_id = ingest_abstract(conn, candidate)
             acquisition = "abstract"
             full_paper_id = fulltext_fn(db_path, conn, candidate, paper_id)

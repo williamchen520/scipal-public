@@ -127,15 +127,16 @@ def _upsert_paper_row(pg, row: dict) -> None:
         "total_figures": row.get("total_figures"),
         "total_tables": row.get("total_tables"),
         "total_citations": row.get("total_citations"),
+        "uploaded_by": row.get("uploaded_by") or "",
     }
     pg.execute(
         "INSERT INTO papers (paper_id, filename, title, abstract, authors, parse_engine, journal, year, doi, "
         "keywords, volume, issue, pages, paper_type, publisher, language, affiliations, funding, parse_status, "
-        "total_paragraphs, total_figures, total_tables, total_citations) "
+        "total_paragraphs, total_figures, total_tables, total_citations, uploaded_by) "
         "VALUES (%(paper_id)s, %(filename)s, %(title)s, %(abstract)s, %(authors)s, %(parse_engine)s, "
         "%(journal)s, %(year)s, %(doi)s, %(keywords)s, %(volume)s, %(issue)s, %(pages)s, %(paper_type)s, "
         "%(publisher)s, %(language)s, %(affiliations)s, %(funding)s, %(parse_status)s, "
-        "%(total_paragraphs)s, %(total_figures)s, %(total_tables)s, %(total_citations)s) "
+        "%(total_paragraphs)s, %(total_figures)s, %(total_tables)s, %(total_citations)s, %(uploaded_by)s) "
         "ON CONFLICT (paper_id) DO UPDATE SET "
         "filename=EXCLUDED.filename, title=EXCLUDED.title, abstract=EXCLUDED.abstract, "
         "authors=EXCLUDED.authors, parse_engine=EXCLUDED.parse_engine, journal=EXCLUDED.journal, "
@@ -146,7 +147,8 @@ def _upsert_paper_row(pg, row: dict) -> None:
         "total_paragraphs=COALESCE(EXCLUDED.total_paragraphs, papers.total_paragraphs), "
         "total_figures=COALESCE(EXCLUDED.total_figures, papers.total_figures), "
         "total_tables=COALESCE(EXCLUDED.total_tables, papers.total_tables), "
-        "total_citations=COALESCE(EXCLUDED.total_citations, papers.total_citations)",
+        "total_citations=COALESCE(EXCLUDED.total_citations, papers.total_citations), "
+        "uploaded_by=COALESCE(NULLIF(EXCLUDED.uploaded_by, ''), papers.uploaded_by)",
         values,
     )
 
@@ -179,26 +181,26 @@ def write_papers_batch(papers: list[dict], children: list[tuple[str, list[dict],
             for paper_id, paragraphs, sentences in children:
                 pg.execute("DELETE FROM sentences WHERE paper_id = %s", (paper_id,))
                 pg.execute("DELETE FROM paragraphs WHERE paper_id = %s", (paper_id,))
-                for row in paragraphs:
-                    pg.execute(
-                        "INSERT INTO paragraphs "
-                        "(para_id, paper_id, section_level1, text, sequence, parse_engine) "
-                        "VALUES (%s, %s, %s, %s, %s, 'xml')",
-                        (
-                            row["para_id"], paper_id, row.get("section_level1"), row["text"],
-                            row["sequence"],
-                        ),
-                    )
-                for row in sentences:
-                    pg.execute(
-                        "INSERT INTO sentences "
-                        "(sentence_id, para_id, paper_id, text, sequence) "
-                        "VALUES (%s, %s, %s, %s, %s)",
-                        (
-                            row["sentence_id"], row["para_id"], paper_id, row["text"],
-                            row["sequence"],
-                        ),
-                    )
+                pg.executemany(
+                    "INSERT INTO paragraphs "
+                    "(para_id, paper_id, section_level1, text, sequence, parse_engine) "
+                    "VALUES (%s, %s, %s, %s, %s, 'xml') "
+                    "ON CONFLICT (para_id) DO NOTHING",
+                    [
+                        (row["para_id"], paper_id, row.get("section_level1"), row["text"], row["sequence"])
+                        for row in paragraphs
+                    ],
+                )
+                pg.executemany(
+                    "INSERT INTO sentences "
+                    "(sentence_id, para_id, paper_id, text, sequence) "
+                    "VALUES (%s, %s, %s, %s, %s) "
+                    "ON CONFLICT (sentence_id) DO NOTHING",
+                    [
+                        (row["sentence_id"], row["para_id"], paper_id, row["text"], row["sequence"])
+                        for row in sentences
+                    ],
+                )
     except Exception as exc:  # noqa: BLE001
         LOGGER.error("PG paper batch failed; rolling back SQLite batch: %s", exc)
         raise PaperWriteError("paper write backend unavailable") from exc
@@ -221,7 +223,8 @@ def replace_children(paper_id: str, paragraphs: list[dict], sentences: list[dict
                 pg.execute(
                     "INSERT INTO paragraphs "
                     "(para_id, paper_id, section_level1, text, sequence, parse_engine) "
-                    "VALUES (%s, %s, %s, %s, %s, 'xml')",
+                    "VALUES (%s, %s, %s, %s, %s, 'xml') "
+                    "ON CONFLICT (para_id) DO NOTHING",
                     (
                         row["para_id"], paper_id, row.get("section_level1"), row["text"],
                         row["sequence"],
@@ -231,7 +234,8 @@ def replace_children(paper_id: str, paragraphs: list[dict], sentences: list[dict
                 pg.execute(
                     "INSERT INTO sentences "
                     "(sentence_id, para_id, paper_id, text, sequence) "
-                    "VALUES (%s, %s, %s, %s, %s)",
+                    "VALUES (%s, %s, %s, %s, %s) "
+                    "ON CONFLICT (sentence_id) DO NOTHING",
                     (
                         row["sentence_id"], row["para_id"], paper_id, row["text"],
                         row["sequence"],
@@ -421,7 +425,8 @@ def replace_sections(paper_id: str, rows: list[tuple], para_map: list[tuple[str,
                 pg.execute(
                     "INSERT INTO sections "
                     "(section_id,paper_id,parent_id,level,title,seq,page,bbox,source) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (section_id) DO NOTHING",
                     row,
                 )
             for para_id, section_id in para_map:
@@ -444,7 +449,7 @@ def replace_all_sentences(rows: list[tuple]) -> bool:
             pg.execute("DELETE FROM sentences")
             pg.executemany(
                 "INSERT INTO sentences (sentence_id,para_id,paper_id,text,sequence) "
-                "VALUES (%s,%s,%s,%s,%s)",
+                "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (sentence_id) DO NOTHING",
                 [(sid, para, paper, text, seq) for sid, para, paper, text, seq in rows],
             )
     except Exception as exc:  # noqa: BLE001
@@ -499,7 +504,8 @@ def sync_paper_graph(conn, paper_id: str) -> bool:
             for row in paragraphs:
                 pg.execute(
                     "INSERT INTO paragraphs (para_id,paper_id,section_level1,section_level2,section_level3,text,sequence,page,bbox,parse_engine,section_path,section_id) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (para_id) DO NOTHING",
                     (row["para_id"], paper_id, row.get("section_level1"), row.get("section_level2"),
                      row.get("section_level3"), row["text"], row.get("sequence"), row.get("page"),
                      row.get("bbox"), row.get("parse_engine"), row.get("section_path"), row.get("section_id")),
@@ -507,23 +513,27 @@ def sync_paper_graph(conn, paper_id: str) -> bool:
             for row in sentences:
                 pg.execute(
                     "INSERT INTO sentences (sentence_id,para_id,paper_id,text,sequence,page,bbox,section_id,char_start,char_end) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (sentence_id) DO NOTHING",
                     (row["sentence_id"], row["para_id"], paper_id, row["text"], row["sequence"],
                      row.get("page"), row.get("bbox"), row.get("section_id"), row.get("char_start"), row.get("char_end")),
                 )
             for row in figures:
                 pg.execute(
-                    "INSERT INTO figures (fig_id,paper_id,fig_number,caption,file_path,page,bbox) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                    "INSERT INTO figures (fig_id,paper_id,fig_number,caption,file_path,page,bbox) VALUES (%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (fig_id) DO NOTHING",
                     (row["fig_id"], paper_id, row.get("fig_number"), row.get("caption"), row.get("file_path"), row.get("page"), row.get("bbox")),
                 )
             for row in tables:
                 pg.execute(
-                    'INSERT INTO "tables" (table_id,paper_id,table_number,caption,markdown,page) VALUES (%s,%s,%s,%s,%s,%s)',
+                    'INSERT INTO "tables" (table_id,paper_id,table_number,caption,markdown,page) VALUES (%s,%s,%s,%s,%s,%s) '
+                    'ON CONFLICT (table_id) DO NOTHING',
                     (row["table_id"], paper_id, row.get("table_number"), row.get("caption"), row.get("markdown"), row.get("page")),
                 )
             for row in citations:
                 pg.execute(
-                    "INSERT INTO citations (citation_id,paper_id,ref_number,raw_text,doi,title,authors,journal,year) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    "INSERT INTO citations (citation_id,paper_id,ref_number,raw_text,doi,title,authors,journal,year) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (citation_id) DO NOTHING",
                     (row["citation_id"], paper_id, row.get("ref_number"), row.get("raw_text"), row.get("doi"),
                      row.get("title"), row.get("authors"), row.get("journal"), row.get("year")),
                 )

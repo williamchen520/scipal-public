@@ -62,6 +62,7 @@ class PaperSink:
                 payload,
                 source_kind=context.get("source_kind") or "html",
                 source_uri=context.get("source_uri") or "",
+                uploaded_by=context.get("created_by") or "",
             )
 
 

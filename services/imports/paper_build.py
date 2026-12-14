@@ -7,7 +7,7 @@ import json
 import os
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 from services.papers.sentences import build_for_paper
 from services.observability.tracing import span
@@ -98,6 +98,7 @@ def build_paper(
     source_kind: str,
     source_uri: str,
     dsn: str | None = None,
+    uploaded_by: str = "",
 ) -> dict[str, Any]:
     rows = _paragraph_rows(payload)
     dsn = dsn or _dsn()
@@ -108,7 +109,7 @@ def build_paper(
     content_hash = str(payload.get("content_hash") or "")
     parse_engine = str(payload.get("parse_engine") or f"import-{source_kind}")
     with span("db.papers.connect", "db"):
-        connection = psycopg.connect(dsn)
+        connection = pg_connection(dsn)
     with connection as conn:
         paper_id = find_existing_paper_id(
             conn,
@@ -121,8 +122,8 @@ def build_paper(
         conn.execute(
             """
             INSERT INTO papers
-              (paper_id,title,doi,abstract,journal,year,authors,filename,parse_engine,total_paragraphs,acquisition)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'fulltext')
+              (paper_id,title,doi,abstract,journal,year,authors,filename,parse_engine,total_paragraphs,acquisition,uploaded_by)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'fulltext',%s)
             ON CONFLICT (paper_id) DO UPDATE SET
               title=EXCLUDED.title,
               doi=EXCLUDED.doi,
@@ -133,7 +134,8 @@ def build_paper(
               filename=EXCLUDED.filename,
               parse_engine=EXCLUDED.parse_engine,
               acquisition='fulltext',
-              total_paragraphs=EXCLUDED.total_paragraphs
+              total_paragraphs=EXCLUDED.total_paragraphs,
+              uploaded_by=COALESCE(NULLIF(EXCLUDED.uploaded_by,''), papers.uploaded_by)
             """,
             (
                 paper_id,
@@ -146,6 +148,7 @@ def build_paper(
                 source_uri,
                 parse_engine,
                 len(rows),
+                uploaded_by,
             ),
         )
         source_id = "src_" + hashlib.sha1(

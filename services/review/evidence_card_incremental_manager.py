@@ -17,6 +17,7 @@ Sci-Pal EvidenceCard 增量维护管理器 V33.5
 """
 
 import json
+import logging
 import time
 import uuid
 import threading
@@ -30,6 +31,9 @@ from enum import Enum
 # =============================================================================
 # 数据结构
 # =============================================================================
+
+
+logger = logging.getLogger(__name__)
 
 class CardOperationType(str, Enum):
     """卡片操作类型"""
@@ -758,7 +762,7 @@ class EvidenceCardIncrementalManager:
             with open(state_file, "w", encoding="utf-8") as f:
                 json.dump(state, f, ensure_ascii=False, indent=2, default=str)
         except Exception as e:
-            print(f"⚠️  保存增量维护状态失败: {e}")
+            logger.warning(f"⚠️  保存增量维护状态失败: {e}")
 
     def _load_state(self):
         """从磁盘加载状态"""
@@ -779,7 +783,7 @@ class EvidenceCardIncrementalManager:
                     k: set(v) for k, v in state.get("section_cards", {}).items()
                 }
         except Exception as e:
-            print(f"⚠️  加载增量维护状态失败: {e}")
+            logger.warning(f"⚠️  加载增量维护状态失败: {e}")
 
     def clear(self):
         """清空所有数据（慎用）"""

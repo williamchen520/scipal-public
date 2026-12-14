@@ -16,23 +16,7 @@ from services.arbitration.contracts import (
     ArbitrationSubject,
 )
 
-TRANSITIONS = {
-    "none": {"pending"},
-    "pending": {"reviewing", "disputed"},
-    "reviewing": {"accepted_main", "accepted_side", "rejected_rerun", "disputed"},
-    "disputed": {"reviewing", "rejected_rerun"},
-    "accepted_main": {"disputed"},
-    "accepted_side": {"disputed"},
-    "rejected_rerun": {"reviewing"},
-}
-ACTION_TARGET = {
-    "open": "pending",
-    "reviewing": "reviewing",
-    "accept_main": "accepted_main",
-    "accept_side": "accepted_side",
-    "reject_rerun": "rejected_rerun",
-    "disputed": "disputed",
-}
+from services.arbitration.transitions import ACTION_TARGET, TRANSITIONS
 
 
 def _now() -> str:

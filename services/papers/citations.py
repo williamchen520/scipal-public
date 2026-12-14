@@ -7,7 +7,7 @@ import os
 import uuid
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 
 class CitationError(ValueError):
@@ -45,21 +45,21 @@ def _project(conn, edge: dict[str, Any]) -> bool:
 
 def _row(row) -> dict[str, Any]:
     return {
-        "edge_id": row[0],
-        "src_paper_id": row[1] or "",
-        "dst_paper_id": row[2] or "",
-        "src_doi": row[3] or "",
-        "dst_doi": row[4] or "",
-        "src_external_source": row[5] or "",
-        "src_external_id": row[6] or "",
-        "dst_external_source": row[7] or "",
-        "dst_external_id": row[8] or "",
-        "dst_title": row[9] or "",
-        "dst_year": row[10] or "",
-        "source": row[11],
-        "relation": row[12],
-        "provenance": row[13] or {},
-        "projected": bool(row[14]),
+        "edge_id": row["edge_id"],
+        "src_paper_id": row["src_paper_id"] or "",
+        "dst_paper_id": row["dst_paper_id"] or "",
+        "src_doi": row["src_doi"] or "",
+        "dst_doi": row["dst_doi"] or "",
+        "src_external_source": row["src_external_source"] or "",
+        "src_external_id": row["src_external_id"] or "",
+        "dst_external_source": row["dst_external_source"] or "",
+        "dst_external_id": row["dst_external_id"] or "",
+        "dst_title": row["dst_title"] or "",
+        "dst_year": row["dst_year"] or "",
+        "source": row["source"],
+        "relation": row["relation"],
+        "provenance": row["provenance"] or {},
+        "projected": bool(row["projected"]),
     }
 
 
@@ -67,7 +67,7 @@ _COLUMNS = (
     "e.edge_id,e.src_paper_id,e.dst_paper_id,e.src_doi,e.dst_doi,"
     "e.src_external_source,e.src_external_id,e.dst_external_source,e.dst_external_id,"
     "e.dst_title,e.dst_year,e.source,e.relation,e.provenance,"
-    "(c.link_id IS NOT NULL)"
+    "(c.link_id IS NOT NULL) AS projected"
 )
 
 
@@ -97,7 +97,7 @@ def upsert_edge(
         raise CitationError("destination is required")
     dsn = dsn or _dsn()
     edge_id = edge_id or "edge_" + uuid.uuid4().hex[:16]
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         row = conn.execute(
             "INSERT INTO paper_citation_edges "
             "(edge_id,src_paper_id,dst_paper_id,src_doi,dst_doi,"
@@ -135,19 +135,19 @@ def upsert_edge(
         _project(
             conn,
             {
-                "edge_id": row[0],
+                "edge_id": row["edge_id"],
                 "src_paper_id": src_paper_id,
                 "dst_paper_id": dst_paper_id,
                 "relation": relation,
             },
         )
         conn.commit()
-        return get_edge(row[0], dsn=dsn)
+        return get_edge(row["edge_id"], dsn=dsn)
 
 
 def get_edge(edge_id: str, *, dsn: str = "") -> dict[str, Any]:
     dsn = dsn or _dsn()
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         row = conn.execute(
             f"SELECT {_COLUMNS} FROM paper_citation_edges e "
             "LEFT JOIN cross_paper_index c ON c.link_id=e.edge_id "
@@ -161,7 +161,7 @@ def get_edge(edge_id: str, *, dsn: str = "") -> dict[str, Any]:
 
 def delete_edge(edge_id: str, *, dsn: str = "") -> dict[str, Any]:
     dsn = dsn or _dsn()
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         row = conn.execute(
             "DELETE FROM paper_citation_edges WHERE edge_id=%s RETURNING edge_id",
             (edge_id,),
@@ -175,7 +175,7 @@ def delete_edge(edge_id: str, *, dsn: str = "") -> dict[str, Any]:
 
 def reproject_all(*, dsn: str = "") -> dict[str, int]:
     dsn = dsn or _dsn()
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         rows = conn.execute(
             "SELECT edge_id,src_paper_id,dst_paper_id,relation FROM paper_citation_edges"
         ).fetchall()
@@ -185,10 +185,10 @@ def reproject_all(*, dsn: str = "") -> dict[str, int]:
                 _project(
                     conn,
                     {
-                        "edge_id": edge[0],
-                        "src_paper_id": edge[1],
-                        "dst_paper_id": edge[2],
-                        "relation": edge[3],
+                        "edge_id": edge["edge_id"],
+                        "src_paper_id": edge["src_paper_id"],
+                        "dst_paper_id": edge["dst_paper_id"],
+                        "relation": edge["relation"],
                     },
                 )
             )
@@ -208,7 +208,7 @@ def _list_edges(
     column: str, paper_id: str, *, limit: int = 200, dsn: str = ""
 ) -> list[dict[str, Any]]:
     dsn = dsn or _dsn()
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         rows = conn.execute(
             f"SELECT {_COLUMNS} FROM paper_citation_edges e "
             "LEFT JOIN cross_paper_index c ON c.link_id=e.edge_id "
@@ -222,7 +222,7 @@ def resolve_local_destinations(*, dsn: str = "") -> dict[str, int]:
     """Fill dst_paper_id for edges whose DOI or external ID matches a local paper."""
     dsn = dsn or _dsn()
     resolved: set[str] = set()
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         rows = conn.execute(
             "UPDATE paper_citation_edges e SET dst_paper_id=("
             "  SELECT p.paper_id FROM papers p "
@@ -233,7 +233,7 @@ def resolve_local_destinations(*, dsn: str = "") -> dict[str, int]:
             "AND EXISTS (SELECT 1 FROM papers p WHERE lower(p.doi)=lower(e.dst_doi)) "
             "RETURNING e.edge_id"
         ).fetchall()
-        resolved.update(row[0] for row in rows)
+        resolved.update(row["edge_id"] for row in rows)
         rows = conn.execute(
             "UPDATE paper_citation_edges e SET dst_paper_id=("
             "  SELECT x.paper_id FROM paper_external_ids x "
@@ -247,7 +247,7 @@ def resolve_local_destinations(*, dsn: str = "") -> dict[str, int]:
             "            AND x.external_id=e.dst_external_id) "
             "RETURNING e.edge_id"
         ).fetchall()
-        resolved.update(row[0] for row in rows)
+        resolved.update(row["edge_id"] for row in rows)
         for edge_id in resolved:
             edge = conn.execute(
                 "SELECT edge_id,src_paper_id,dst_paper_id,relation "
@@ -258,10 +258,10 @@ def resolve_local_destinations(*, dsn: str = "") -> dict[str, int]:
                 _project(
                     conn,
                     {
-                        "edge_id": edge[0],
-                        "src_paper_id": edge[1],
-                        "dst_paper_id": edge[2],
-                        "relation": edge[3],
+                        "edge_id": edge["edge_id"],
+                        "src_paper_id": edge["src_paper_id"],
+                        "dst_paper_id": edge["dst_paper_id"],
+                        "relation": edge["relation"],
                     },
                 )
         conn.commit()

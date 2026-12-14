@@ -21,7 +21,7 @@ def claim_event(worker_id: str, *, lease_seconds: int = 300, conn=None) -> dict 
     try:
         set_search_path(conn, "publication")
         event = conn.execute(
-            """SELECT * FROM viewpoint_outbox
+            """SELECT * FROM publication.viewpoint_outbox
                WHERE status='queued' OR (status='running' AND lease_until < now())
                ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1"""
         ).fetchone()
@@ -29,7 +29,7 @@ def claim_event(worker_id: str, *, lease_seconds: int = 300, conn=None) -> dict 
             return None
         event = dict(event)
         conn.execute(
-            """UPDATE viewpoint_outbox SET status='running',attempts=attempts+1,
+            """UPDATE publication.viewpoint_outbox SET status='running',attempts=attempts+1,
                worker_id=%s,lease_until=now() + (%s * interval '1 second'),updated_at=now()
                WHERE event_id=%s""",
             (worker_id, lease_seconds, event["event_id"]),
@@ -46,11 +46,12 @@ def claim_event(worker_id: str, *, lease_seconds: int = 300, conn=None) -> dict 
 
 def run_once(worker_id: str = "outbox", *, conn=None) -> dict | None:
     owns = conn is None
+    event = None
     if owns:
-        event = claim_event(worker_id)
+        conn = core_connection()
+        event = claim_event(worker_id, conn=conn)
         if not event:
             return None
-        conn = core_connection()
     else:
         event = claim_event(worker_id, conn=conn)
         if not event:
@@ -58,11 +59,11 @@ def run_once(worker_id: str = "outbox", *, conn=None) -> dict | None:
     conn.row_factory = dict_row
     try:
         set_search_path(conn, "publication")
-        viewpoint = conn.execute("SELECT * FROM viewpoint_entries WHERE viewpoint_id=%s", (event["viewpoint_id"],)).fetchone()
+        viewpoint = conn.execute("SELECT * FROM publication.viewpoint_entries WHERE viewpoint_id=%s", (event["viewpoint_id"],)).fetchone()
         if not viewpoint:
             raise ValueError("viewpoint not found")
         conn.execute(
-            """INSERT INTO viewpoint_index(viewpoint_id,workspace_id,claim_id,title,claim_text,evidence_root_id,evidence_hash,indexed_at)
+            """INSERT INTO publication.viewpoint_index(viewpoint_id,workspace_id,claim_id,title,claim_text,evidence_root_id,evidence_hash,indexed_at)
                VALUES (%s,%s,%s,%s,%s,%s,%s,now())
                ON CONFLICT (viewpoint_id) DO UPDATE SET
                  title=EXCLUDED.title, claim_text=EXCLUDED.claim_text,
@@ -71,7 +72,7 @@ def run_once(worker_id: str = "outbox", *, conn=None) -> dict | None:
             (viewpoint["viewpoint_id"], viewpoint["workspace_id"], viewpoint["claim_id"],
              viewpoint["title"], viewpoint["claim_text"], viewpoint["evidence_root_id"], viewpoint["evidence_hash"]),
         )
-        conn.execute("UPDATE viewpoint_outbox SET status='succeeded',lease_until=NULL,last_error=NULL,updated_at=now() WHERE event_id=%s", (event["event_id"],))
+        conn.execute("UPDATE publication.viewpoint_outbox SET status='succeeded',lease_until=NULL,last_error=NULL,updated_at=now() WHERE event_id=%s", (event["event_id"],))
         if owns:
             conn.commit()
         return {"event_id": str(event["event_id"]), "viewpoint_id": str(event["viewpoint_id"]), "status": "succeeded"}
@@ -82,9 +83,9 @@ def run_once(worker_id: str = "outbox", *, conn=None) -> dict | None:
             with core_connection() as err:
                 err.row_factory = dict_row
                 set_search_path(err, "publication")
-                current = err.execute("SELECT attempts,max_attempts FROM viewpoint_outbox WHERE event_id=%s", (event["event_id"],)).fetchone()
+                current = err.execute("SELECT attempts,max_attempts FROM publication.viewpoint_outbox WHERE event_id=%s", (event["event_id"],)).fetchone()
                 status = next_status(int(current["attempts"]), int(current["max_attempts"])) if current else "failed"
-                err.execute("UPDATE viewpoint_outbox SET status=%s,last_error=%s,lease_until=NULL,updated_at=now() WHERE event_id=%s", (status, str(exc)[:500], event["event_id"]))
+                err.execute("UPDATE publication.viewpoint_outbox SET status=%s,last_error=%s,lease_until=NULL,updated_at=now() WHERE event_id=%s", (status, str(exc)[:500], event["event_id"]))
                 err.commit()
             return {"event_id": str(event["event_id"]), "error": str(exc), "status": status}
         raise

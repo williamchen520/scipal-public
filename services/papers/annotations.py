@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-import psycopg
+from services.db.pg_pool import pg_connection
 
 KINDS = {"highlight", "note", "question"}
 COLORS = {"yellow", "green", "blue", "red", "purple"}
@@ -88,7 +88,7 @@ def _validate_target(
         ).fetchone()
         if not row:
             raise AnnotationNotFound("paragraph not found")
-        if row[0] != paper_id:
+        if row["paper_id"] != paper_id:
             raise AnnotationConflict("paragraph does not belong to paper")
     if sentence_id:
         row = conn.execute(
@@ -97,25 +97,25 @@ def _validate_target(
         ).fetchone()
         if not row:
             raise AnnotationNotFound("sentence not found")
-        if row[0] != paper_id:
+        if row["paper_id"] != paper_id:
             raise AnnotationConflict("sentence does not belong to paper")
-        if para_id and row[1] and row[1] != para_id:
+        if para_id and row["para_id"] and row["para_id"] != para_id:
             raise AnnotationError("sentence does not belong to paragraph")
 
 
 def _row(row) -> dict[str, Any]:
     return {
-        "annotation_id": row[0],
-        "paper_id": row[1],
-        "para_id": row[2] or "",
-        "sentence_id": row[3] or "",
-        "kind": row[4],
-        "color": row[5],
-        "comment": row[6] or "",
-        "tags": row[7] or [],
-        "created_by": row[8] or "",
-        "created_at": row[9].isoformat() if isinstance(row[9], datetime) else row[9],
-        "updated_at": row[10].isoformat() if isinstance(row[10], datetime) else row[10],
+        "annotation_id": row["annotation_id"],
+        "paper_id": row["paper_id"],
+        "para_id": row["para_id"] or "",
+        "sentence_id": row["sentence_id"] or "",
+        "kind": row["kind"],
+        "color": row["color"],
+        "comment": row["comment"] or "",
+        "tags": row["tags"] or [],
+        "created_by": row["created_by"] or "",
+        "created_at": row["created_at"].isoformat() if isinstance(row["created_at"], datetime) else row["created_at"],
+        "updated_at": row["updated_at"].isoformat() if isinstance(row["updated_at"], datetime) else row["updated_at"],
     }
 
 
@@ -144,7 +144,7 @@ def create_annotation(
     if not dsn:
         raise AnnotationError("annotation database not configured")
     annotation_id = "ann_" + uuid.uuid4().hex[:16]
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         _validate_target(
             conn,
             paper_id=paper_id,
@@ -197,7 +197,7 @@ def list_annotations(
         where.append("tags ? %s")
         params.append(tag)
     params.append(max(1, min(int(limit), 500)))
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         rows = conn.execute(
             f"SELECT {_COLUMNS} FROM paper_annotations WHERE {' AND '.join(where)} "
             "ORDER BY created_at DESC LIMIT %s",
@@ -222,7 +222,7 @@ def update_annotation(
     if paper_id:
         where += " AND paper_id=%s"
         params.append(paper_id)
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         row = conn.execute(
             f"SELECT {_COLUMNS} FROM paper_annotations WHERE {where}",
             tuple(params),
@@ -268,7 +268,7 @@ def delete_annotation(
     if paper_id:
         where += " AND paper_id=%s"
         params.append(paper_id)
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         row = conn.execute(
             f"UPDATE paper_annotations SET deleted_at=now(),updated_at=now() "
             f"WHERE {where} RETURNING annotation_id",

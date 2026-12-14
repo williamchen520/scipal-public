@@ -8,6 +8,7 @@ V1.0 - 混合检索系统 P0 模块
 跟本地搜索结果格式统一，方便 hybrid_retriever 合并去重。
 """
 
+import os
 import time
 import hashlib
 import json
@@ -25,8 +26,8 @@ EUTILS_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
 # 工具标识（NCBI 要求每个请求带 tool 和 email）
 DEFAULT_TOOL = "scipal-online-search"
-DEFAULT_EMAIL = "chenwei-ucas@outlook.com"
-DEFAULT_API_KEY = "76012a329673a2911604807c76294bf98507"
+DEFAULT_EMAIL = os.environ.get("NCBI_EMAIL", "")
+DEFAULT_API_KEY = os.environ.get("NCBI_API_KEY", "")
 
 # 速率限制（秒/请求）
 RATE_LIMIT_NO_KEY = 0.35   # 3次/秒
@@ -102,20 +103,20 @@ class OnlineSearcher:
         searcher = OnlineSearcher()
         results = searcher.search("STAT1 interferon", max_results=50)
         for r in results:
-            print(r.title, r.pmcid, r.has_fulltext)
+            logger.info(r.title, r.pmcid, r.has_fulltext)
     """
 
     def __init__(
         self,
-        api_key: str = DEFAULT_API_KEY,
+        api_key: str | None = None,
         tool: str = DEFAULT_TOOL,
-        email: str = DEFAULT_EMAIL,
+        email: str | None = None,
         cache_enabled: bool = True,
-        verbose: bool = True,
+        verbose: bool = False,
     ):
-        self.api_key = api_key
+        self.api_key = api_key if api_key is not None else os.environ.get("NCBI_API_KEY", "")
         self.tool = tool
-        self.email = email
+        self.email = email if email is not None else os.environ.get("NCBI_EMAIL", "")
         self.cache_enabled = cache_enabled
         self.verbose = verbose
 
@@ -156,15 +157,15 @@ class OnlineSearcher:
                     # 限速，等久一点
                     wait_time = RETRY_DELAY * (attempt + 1)
                     if self.verbose:
-                        print(f"  ⚠️  NCBI 限速，等待 {wait_time} 秒后重试 ({attempt+1}/{MAX_RETRIES})")
+                        logger.warning(f"  ⚠️  NCBI 限速，等待 {wait_time} 秒后重试 ({attempt+1}/{MAX_RETRIES})")
                     time.sleep(wait_time)
                 else:
                     if self.verbose:
-                        print(f"  ⚠️  HTTP {resp.status_code}，重试 ({attempt+1}/{MAX_RETRIES})")
+                        logger.warning(f"  ⚠️  HTTP {resp.status_code}，重试 ({attempt+1}/{MAX_RETRIES})")
                     time.sleep(RETRY_DELAY)
             except requests.RequestException as e:
                 if self.verbose:
-                    print(f"  ⚠️  请求异常: {e}，重试 ({attempt+1}/{MAX_RETRIES})")
+                    logger.warning(f"  ⚠️  请求异常: {type(e).__name__}，重试 ({attempt+1}/{MAX_RETRIES})")
                 time.sleep(RETRY_DELAY)
         return None
 
@@ -232,7 +233,7 @@ class OnlineSearcher:
             return id_list
         except Exception as e:
             if self.verbose:
-                print(f"  ⚠️  ESearch 解析失败: {e}")
+                logger.warning(f"  ⚠️  ESearch 解析失败: {e}")
             return []
 
     def _esummary(self, db: str, id_list: List[str]) -> List[Dict]:
@@ -273,7 +274,7 @@ class OnlineSearcher:
                         results.append(result[uid])
             except Exception as e:
                 if self.verbose:
-                    print(f"  ⚠️  ESummary 解析失败: {e}")
+                    logger.warning(f"  ⚠️  ESummary 解析失败: {e}")
 
         return results
 
@@ -405,25 +406,25 @@ class OnlineSearcher:
             OnlineSearchResult 列表
         """
         if self.verbose:
-            print(f"  🌐 在线搜索 PubMed: {query}")
+            logger.info(f"  online PubMed: len={len(query)} hash={hashlib.sha256(query.encode()).hexdigest()[:8]}")
 
         # 缓存检查
         cache_key = self._cache_key("pubmed", query, max_results)
         cached = self._cache_get(cache_key)
         if cached is not None:
             if self.verbose:
-                print(f"    ✅ 缓存命中: {len(cached)} 篇")
+                logger.info(f"    ✅ 缓存命中: {len(cached)} 篇")
             return [OnlineSearchResult(**r) for r in cached]
 
         # 搜索
         id_list = self._esearch("pubmed", query, max_results)
         if not id_list:
             if self.verbose:
-                print(f"    ⚠️  未找到结果")
+                logger.warning(f"    ⚠️  未找到结果")
             return []
 
         if self.verbose:
-            print(f"    找到 {len(id_list)} 个 PMID，获取元数据...")
+            logger.info(f"    找到 {len(id_list)} 个 PMID，获取元数据...")
 
         # 批量获取元数据
         summaries = self._esummary("pubmed", id_list)
@@ -438,13 +439,13 @@ class OnlineSearcher:
                 results.append(result)
             except Exception as e:
                 if self.verbose:
-                    print(f"    ⚠️  解析失败: {e}")
+                    logger.warning(f"    ⚠️  解析失败: {e}")
 
         # 写入缓存
         self._cache_set(cache_key, [r.to_dict() for r in results])
 
         if self.verbose:
-            print(f"    ✅ 返回 {len(results)} 篇 PubMed 结果")
+            logger.info(f"    ✅ 返回 {len(results)} 篇 PubMed 结果")
 
         return results
 
@@ -460,25 +461,25 @@ class OnlineSearcher:
             OnlineSearchResult 列表
         """
         if self.verbose:
-            print(f"  🌐 在线搜索 PMC: {query}")
+            logger.info("online PMC search: len=%d hash=%s", len(query), hashlib.sha256(query.encode()).hexdigest()[:8])
 
         # 缓存检查
         cache_key = self._cache_key("pmc", query, max_results)
         cached = self._cache_get(cache_key)
         if cached is not None:
             if self.verbose:
-                print(f"    ✅ 缓存命中: {len(cached)} 篇")
+                logger.info(f"    ✅ 缓存命中: {len(cached)} 篇")
             return [OnlineSearchResult(**r) for r in cached]
 
         # 搜索
         id_list = self._esearch("pmc", query, max_results)
         if not id_list:
             if self.verbose:
-                print(f"    ⚠️  未找到结果")
+                logger.warning(f"    ⚠️  未找到结果")
             return []
 
         if self.verbose:
-            print(f"    找到 {len(id_list)} 个 PMCID，获取元数据...")
+            logger.info(f"    找到 {len(id_list)} 个 PMCID，获取元数据...")
 
         # 批量获取元数据
         summaries = self._esummary("pmc", id_list)
@@ -492,13 +493,13 @@ class OnlineSearcher:
                 results.append(result)
             except Exception as e:
                 if self.verbose:
-                    print(f"    ⚠️  解析失败: {e}")
+                    logger.warning(f"    ⚠️  解析失败: {e}")
 
         # 写入缓存
         self._cache_set(cache_key, [r.to_dict() for r in results])
 
         if self.verbose:
-            print(f"    ✅ 返回 {len(results)} 篇 PMC 结果")
+            logger.info(f"    ✅ 返回 {len(results)} 篇 PMC 结果")
 
         return results
 
@@ -527,7 +528,7 @@ class OnlineSearcher:
             results.extend(pmc_results)
 
         if self.verbose:
-            print(f"  🌐 在线搜索总计: {len(results)} 篇 (PubMed+PMC)")
+            logger.info(f"  🌐 在线搜索总计: {len(results)} 篇 (PubMed+PMC)")
 
         return results
 

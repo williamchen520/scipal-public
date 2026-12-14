@@ -11,7 +11,7 @@ import html
 import re
 from dataclasses import dataclass, field
 from typing import Iterable, Mapping
-from xml.etree import ElementTree
+from defusedxml import ElementTree
 
 
 @dataclass

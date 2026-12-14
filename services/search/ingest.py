@@ -16,15 +16,18 @@ the batch and rollback behaviour can be tested without network or models.
 
 from __future__ import annotations
 
+from services.security.path_guard import PathGuardError, validate_pmcid
+
 import json
 import os
+import queue
 import sqlite3
 import threading
 import time
 import uuid
 from pathlib import Path
 
-from config.paths import EMBEDDING_MODEL
+from config.paths import EMBEDDING_MODEL, EMBEDDING_REVISION
 from services.papers import pg_writes as paper_pg_writes
 from services.papers import preflight
 from services.papers.pg_writes import update_metadata_if_exists
@@ -35,6 +38,11 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 DEFAULT_BATCH_SIZE = 5
 MAX_BATCH_SIZE = 25
 RUN_LOCK = threading.Lock()
+INLINE_QUEUE_MAX = max(1, int(os.environ.get("SCIPAL_INGEST_INLINE_QUEUE_MAX", "32")))
+
+
+class IngestQueueFull(RuntimeError):
+    """Inline ingest queue is full; caller should retry later."""
 
 
 def _now() -> str:
@@ -78,6 +86,30 @@ class IngestService:
         )
         self.download_retry_delay = float(download_retry_delay)
         self.log = log
+        self._inline_queue: queue.Queue[tuple[str, list[str], int]] = queue.Queue(maxsize=INLINE_QUEUE_MAX)
+        self._inline_worker: threading.Thread | None = None
+        self._inline_lock = threading.Lock()
+        self._model_lock = threading.Lock()
+
+    def _ensure_inline_worker(self) -> None:
+        with self._inline_lock:
+            if self._inline_worker is not None and self._inline_worker.is_alive():
+                return
+            self._inline_worker = threading.Thread(
+                target=self._inline_loop, name="ingest-inline", daemon=True
+            )
+            self._inline_worker.start()
+
+    def _inline_loop(self) -> None:
+        while True:
+            task_id, ids, size = self._inline_queue.get()
+            try:
+                self._run(task_id, ids, size)
+            except Exception as exc:  # noqa: BLE001
+                self.log(f"inline ingest failed: {task_id}: {exc}")
+                self.tasks.set(task_id, status="failed", error=str(exc)[:500])
+            finally:
+                self._inline_queue.task_done()
 
     # ---------------------------------------------------------------- submit
     def start(
@@ -85,24 +117,33 @@ class IngestService:
         pmc_ids: Iterable[str],
         *,
         batch_size: int | None = None,
+        requested_by: str = "system",
+        workspace_id: str = "ws_default",
     ) -> str:
-        ids = [str(value).strip() for value in pmc_ids if str(value).strip()]
+        try:
+            ids = [validate_pmcid(value) for value in pmc_ids if str(value).strip()]
+        except PathGuardError as exc:
+            raise ValueError(str(exc)) from exc
         if not ids:
             raise ValueError("pmc_ids must not be empty")
+        if len(ids) > 2000:
+            raise ValueError("pmc_ids exceeds 2000")
 
         task_id = f"ing_{uuid.uuid4().hex[:12]}"
         size = _clamp_batch(batch_size or self.default_batch_size)
-        self.tasks.create(task_id, total=len(ids), batch_size=size, pmc_ids=json.dumps(ids))
+        self.tasks.create(task_id, total=len(ids), batch_size=size, pmc_ids=json.dumps(ids), requested_by=requested_by, workspace_id=workspace_id)
 
         self.log(f"ingest queued: {task_id} ({len(ids)} papers, batch={size})")
         if self.queue_dir is not None:
             self._enqueue_job(task_id, ids, size)
             return task_id
 
-        thread = threading.Thread(
-            target=self._run, args=(task_id, ids, size), name=f"ingest-{task_id}", daemon=True
-        )
-        thread.start()
+        self._ensure_inline_worker()
+        try:
+            self._inline_queue.put_nowait((task_id, ids, size))
+        except queue.Full as exc:
+            self.tasks.set(task_id, status="failed", error="ingest queue is full")
+            raise IngestQueueFull("ingest queue is full") from exc
         return task_id
 
     def _enqueue_job(self, task_id: str, ids: list[str], size: int) -> None:
@@ -164,6 +205,11 @@ class IngestService:
                             failures.append(
                                 {"pmc_id": item["pmc_id"], "error": "embed: timeout"}
                             )
+                        self.tasks.set(
+                            task_id, status="failed",
+                            error="embedding timeout; task stopped to avoid orphan worker",
+                        )
+                        return
                     except Exception as exc:  # noqa: BLE001 - index can be rebuilt later
                         for item in parsed:
                             failures.append({"pmc_id": item["pmc_id"], "error": f"embed: {exc}"})
@@ -517,7 +563,10 @@ class IngestService:
             model = getattr(self, "_model", None)
             if model is None:
                 device = os.environ.get("SCIPAL_INGEST_DEVICE", "cpu").strip() or "cpu"
-                model = SentenceTransformer(str(model_path), device=device)
+                model = SentenceTransformer(
+                str(model_path), device=device,
+                revision=EMBEDDING_REVISION if "/" in str(model_path) else None,
+            )
                 self._model = model
             vectors = model.encode(
                 [row["text"] for row in rows],
@@ -554,33 +603,37 @@ class IngestService:
             # Default to CPU: worker + Flask both load models, and two CUDA
             # contexts on one GPU made ingest stall indefinitely.
             device = os.environ.get("SCIPAL_INGEST_DEVICE", "cpu").strip() or "cpu"
-            model = SentenceTransformer(str(model_path), device=device)
+            model = SentenceTransformer(
+                str(model_path), device=device,
+                revision=EMBEDDING_REVISION if "/" in str(model_path) else None,
+            )
             self._model = model
         client = chromadb.PersistentClient(path=str(self.chroma_path))
         collection = client.get_collection("paragraphs")
         documents = [row["text"] for row in rows]
-        embeddings = model.encode(documents, show_progress_bar=False).tolist()
-        collection.add(
-            ids=[row["para_id"] for row in rows],
-            documents=documents,
-            metadatas=[
-                {
-                    "paper_id": row["paper_id"],
-                    "section_l1": row["section"],
-                    "section_l2": "",
-                }
-                for row in rows
-            ],
-            embeddings=embeddings,
-        )
+        with self._model_lock:
+            embeddings = model.encode(documents, show_progress_bar=False).tolist()
+            collection.add(
+                ids=[row["para_id"] for row in rows],
+                documents=documents,
+                metadatas=[
+                    {
+                        "paper_id": row["paper_id"],
+                        "section_l1": row["section"],
+                        "section_l2": "",
+                    }
+                    for row in rows
+                ],
+                embeddings=embeddings,
+            )
         return len(rows)
 
     # ---------------------------------------------------------------- status
-    def status(self, task_id: str) -> dict[str, Any] | None:
-        return self.tasks.get(task_id)
+    def status(self, task_id: str, workspace_id: str | None = None) -> dict[str, Any] | None:
+        return self.tasks.get(task_id, workspace_id=workspace_id)
 
-    def cancel(self, task_id: str) -> bool:
-        return self.tasks.cancel(task_id)
+    def cancel(self, task_id: str, workspace_id: str | None = None) -> bool:
+        return self.tasks.cancel(task_id, workspace_id=workspace_id)
 
     # --------------------------------------------------------------- helpers
     def _connect(self):

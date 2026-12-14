@@ -21,3 +21,21 @@ def find_parsed_paper(filename: str) -> Optional[Dict[str, Any]]:
         return dict(row) if row else None
     finally:
         pg.close()
+
+
+def find_parsed_papers(filenames: list[str]) -> dict[str, Dict[str, Any]]:
+    """Batch version of find_parsed_paper; one query for the whole directory."""
+    names = [str(name) for name in filenames if str(name).strip()]
+    if not names:
+        return {}
+    pg = main_read_connection()
+    try:
+        rows = pg.execute(
+            "SELECT DISTINCT ON (filename) paper_id, filename, title, authors, year, total_paragraphs "
+            "FROM papers WHERE filename = ANY(%s) "
+            "ORDER BY filename, total_paragraphs DESC NULLS LAST, created_at ASC",
+            (names,),
+        ).fetchall()
+        return {str(row["filename"]): dict(row) for row in rows}
+    finally:
+        pg.close()

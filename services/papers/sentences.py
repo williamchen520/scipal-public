@@ -66,16 +66,15 @@ def paragraph_sentences(paper_id: str, paragraph: dict[str, Any]) -> list[dict[s
 
 
 def build_for_paper(*, paper_id: str, dsn: str, replace: bool = True) -> dict[str, int]:
-    import psycopg
+    from services.db.pg_pool import pg_connection
 
-    with psycopg.connect(dsn) as conn:
+    with pg_connection(dsn) as conn:
         paragraphs = conn.execute(
             "SELECT para_id, paper_id, section_id, page, bbox, text "
             "FROM paragraphs WHERE paper_id=%s ORDER BY sequence",
             (paper_id,),
         ).fetchall()
-        columns = ["para_id", "paper_id", "section_id", "page", "bbox", "text"]
-        rows = [dict(zip(columns, row)) for row in paragraphs]
+        rows = [dict(row) for row in paragraphs]
         if replace:
             conn.execute("DELETE FROM sentences WHERE paper_id=%s", (paper_id,))
         inserted = 0

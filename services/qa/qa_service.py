@@ -9,6 +9,8 @@ RAG Q&A Service (V26.0)
 4. 解析引用 ID，关联到具体论文和段落
 5. 返回答案 + 引用来源 + 检索诊断
 """
+import hashlib
+import logging
 import os
 import re
 from typing import Dict, List, Any, Optional
@@ -20,6 +22,7 @@ from services.qa.verify import verify_answer
 from services.qa.budget import choose_top_k
 from services.qa.citations import fallback_citations, paragraph_citation
 from services.tenancy.scoping import allowed_paper_ids
+from services.llm.export_policy import filter_env_for_cloud
 
 
 # ============================================================
@@ -54,6 +57,9 @@ def parse_citations(answer: str) -> List[Dict[str, Any]]:
 # ============================================================
 # Q&A 服务
 # ============================================================
+
+
+logger = logging.getLogger(__name__)
 
 class QAService:
     """
@@ -193,7 +199,7 @@ class QAService:
             }
 
         question = question.strip()
-        print(f"🤖 RAG Q&A: {question}")
+        logger.info("RAG Q&A: question_len=%d question_hash=%s", len(question), hashlib.sha256(question.encode()).hexdigest()[:8])
 
         # Step 1: 检索（按问题复杂度自适应预算）
         top_paragraphs = choose_top_k(
@@ -204,7 +210,7 @@ class QAService:
                 int(os.environ.get("SCIPAL_QA_COMPLEX_TOPK", "10")),
             ),
         )
-        print(f"🔍 Step 1: Retrieving relevant passages (top_paragraphs={top_paragraphs})...")
+        logger.info(f"🔍 Step 1: Retrieving relevant passages (top_paragraphs={top_paragraphs})...")
         allowed = allowed_paper_ids(workspace_id) if workspace_id else None
         retrieval_result = self.retriever.retrieve(
             question,
@@ -253,7 +259,7 @@ class QAService:
                 ]
                 sufficiency = evaluate_sufficiency(question, evidence_items)
             if not sufficiency.get("sufficient", False):
-                print(f"Domain refusal: domain={top_domain}, sufficiency={sufficiency}")
+                logger.info(f"Domain refusal: domain={top_domain}, sufficiency={sufficiency}")
                 return {
                     "answer": (
                         "The retrieved evidence is insufficient to answer this question. "
@@ -269,8 +275,11 @@ class QAService:
                     "llm_model": self.llm.model,
                 }
 
+        # P1: NC/ND/unknown passages must not leave for a cloud provider.
+        retrieval_result = filter_env_for_cloud(retrieval_result, self.llm.provider)
+
         # Step 2: build envelope from the retrieval already done in Step 1.
-        print("📦 Step 2: Building evidence envelope...")
+        logger.info("📦 Step 2: Building evidence envelope...")
         if hasattr(self.retriever, "envelope_from_result"):
             envelope = self.retriever.envelope_from_result(question, retrieval_result)
         else:
@@ -283,7 +292,7 @@ class QAService:
             )
 
         # Step 3: 调用 LLM（英文优先，与文献语言一致，准确性更高）
-        print("🧠 Step 3: Generating answer with LLM (English-first)...")
+        logger.info("🧠 Step 3: Generating answer with LLM (English-first)...")
         system_prompt = (
             "You are a professional academic research assistant. Answer the user's question strictly based on the provided literature evidence.\n"
             "Rules:\n"
@@ -309,7 +318,7 @@ class QAService:
                 temperature=self.temperature,
             )
         except LLMError as e:
-            print(f"⚠️  LLM error: {e}")
+            logger.warning(f"⚠️  LLM error: {e}")
             return {
                 "answer": "",
                 "citations": [],
@@ -319,7 +328,7 @@ class QAService:
                 "llm_model": self.llm.model,
             }
         except Exception as e:
-            print(f"⚠️  Unexpected error: {e}")
+            logger.warning(f"⚠️  Unexpected error: {e}")
             return {
                 "answer": "",
                 "citations": [],
@@ -330,7 +339,7 @@ class QAService:
             }
 
         # Step 3.5: RAG 防幻觉校验（V33.14 新增）
-        print("🛡️  Step 3.5: RAG validation...")
+        logger.info("🛡️  Step 3.5: RAG validation...")
         envelope_text = str(envelope)
         required_item_ids = list(set(re.findall(r'\[([TPFRCG]\d+)\]', envelope_text)))
         validation_info = {
@@ -343,10 +352,10 @@ class QAService:
 
         if required_item_ids:
             validation = self.validator.validate(answer, required_item_ids)
-            print(f"  📊 {validation['message']}")
+            logger.info(f"  📊 {validation['message']}")
 
             if not validation["passed"] and validation["missing"]:
-                print(f"  ⚠️  Retrying LLM call with missing items hint...")
+                logger.warning(f"  ⚠️  Retrying LLM call with missing items hint...")
                 retry_user_prompt = self.validator.build_retry_prompt(
                     user_prompt, validation["missing"]
                 )
@@ -358,9 +367,9 @@ class QAService:
                     )
                     validation_info["retried"] = True
                     validation = self.validator.validate(answer, required_item_ids)
-                    print(f"  📊 After retry: {validation['message']}")
+                    logger.info(f"  📊 After retry: {validation['message']}")
                 except Exception as e:
-                    print(f"  ⚠️  Retry failed: {e}")
+                    logger.warning(f"  ⚠️  Retry failed: {e}")
 
             validation_info = {
                 "coverage": float(validation["coverage"]),
@@ -371,7 +380,7 @@ class QAService:
             }
 
         # Step 4: 解析引用
-        print("📝 Step 4: Parsing citations...")
+        logger.info("📝 Step 4: Parsing citations...")
         citations = parse_citations(answer)
         citation_fallback = False
         if not citations:
@@ -391,7 +400,7 @@ class QAService:
             ),
         )
         if os.environ.get("SCIPAL_GROUNDED_ANSWER") == "1" and not grounding["grounded"]:
-            print(f"Ungrounded answer: {grounding}")
+            logger.warning(f"Ungrounded answer: {grounding}")
             return {
                 "answer": (
                     "The retrieved evidence does not support the generated answer. "
@@ -425,7 +434,7 @@ class QAService:
                 min_ratio=float(os.environ.get("SCIPAL_SEMANTIC_MIN_RATIO", "0.5")),
             )
             if not semantic["grounded"]:
-                print(f"Ungrounded semantic answer: {semantic}")
+                logger.warning(f"Ungrounded semantic answer: {semantic}")
                 return {
                     "answer": (
                         "The retrieved evidence does not support the generated answer. "
@@ -454,7 +463,7 @@ class QAService:
                 min_ratio=float(os.environ.get("SCIPAL_LLM_GROUNDING_RATIO", "0.6")),
             )
             if not llm_grounding["grounded"]:
-                print(f"Ungrounded LLM answer: {llm_grounding}")
+                logger.warning(f"Ungrounded LLM answer: {llm_grounding}")
                 return {
                     "answer": (
                         "The retrieved evidence does not support the generated answer. "
@@ -552,7 +561,7 @@ class QAService:
         if include_diagnostics:
             result["diagnostics"] = retrieval_result.get("diagnostics", {})
 
-        print(f"✅ Done! Answer length: {len(answer)}, citations: {len(citations)}")
+        logger.info(f"✅ Done! Answer length: {len(answer)}, citations: {len(citations)}")
         return result
 
     def _build_sources(

@@ -72,6 +72,7 @@ class ReviewStore:
 
         entry = {
             "review_id": review_id,
+            "corpus_snapshot": review_output.corpus_snapshot,
             "created_at": time.time(),
             "topic": review_output.topic,
             "markdown": review_output.markdown,
@@ -87,6 +88,9 @@ class ReviewStore:
                     "paper_id": c.paper_id,
                     "para_id": c.para_id,
                     "paper_title": c.paper_title,
+                    "paper_type": c.paper_type,
+                    "confidence": c.confidence,
+                    "confidence_level": c.confidence_level.value,
                     "section_l1": c.section_l1,
                     "page": c.page,
                     "content": c.content,

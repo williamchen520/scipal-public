@@ -166,9 +166,9 @@ class DownloadTaskManager:
                         task.error = "服务重启，任务中断"
                         task.end_time = time.time()
                     self.tasks[task_id] = task
-                print(f"📂 加载了 {len(self.tasks)} 条下载历史记录")
+                logger.info(f"📂 加载了 {len(self.tasks)} 条下载历史记录")
         except Exception as e:
-            print(f"⚠️  加载下载历史失败: {e}")
+            logger.warning(f"⚠️  加载下载历史失败: {e}")
 
     def _save_to_disk(self):
         """保存任务到 JSON 文件（持久化）。"""
@@ -209,10 +209,14 @@ class DownloadTaskManager:
             with open(self.PERSIST_FILE, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"⚠️  保存下载历史失败: {e}")
+            logger.warning(f"⚠️  保存下载历史失败: {e}")
 
     def create_task(self, pmc_ids: List[str]) -> DownloadTask:
         """创建下载任务。如果当前有任务在运行，新任务进入队列。"""
+        try:
+            pmc_ids = [validate_pmcid(value) for value in pmc_ids]
+        except PathGuardError as exc:
+            raise ValueError(str(exc)) from exc
         task_id = f"dl_{uuid.uuid4().hex[:12]}"
         task = DownloadTask(task_id, pmc_ids)
 
@@ -224,7 +228,7 @@ class DownloadTaskManager:
                 task.status = "queued"
                 task.current_stage = "queued"
                 self._queue.append(task_id)
-                print(f"📋 任务 {task_id} 已加入队列（当前队列长度: {len(self._queue)}）")
+                logger.info(f"📋 任务 {task_id} 已加入队列（当前队列长度: {len(self._queue)}）")
             else:
                 self._current_task_id = task_id
 
@@ -234,8 +238,8 @@ class DownloadTaskManager:
         try:
             from services.unified_task_manager import create_task as _ut_create
             _ut_create("download", {"pmc_ids": pmc_ids}, task_id=task_id)
-        except:
-            pass
+        except Exception as exc:
+            logger.warning("unified task create failed: %s", exc)
         return task
 
     def mark_task_started(self, task_id: str):
@@ -273,12 +277,12 @@ class DownloadTaskManager:
         try:
             from services.unified_task_manager import complete_task as _ut_complete
             _ut_complete(task_id, {"downloaded": task.total_papers if task else 0})
-        except:
-            pass
+        except Exception as exc:
+            logger.warning("unified task complete failed: %s", exc)
 
         # 启动下一个任务（在锁外执行，避免死锁）
         if next_task_id:
-            print(f"🔄 启动队列中的下一个任务: {next_task_id}")
+            logger.info(f"🔄 启动队列中的下一个任务: {next_task_id}")
             from services.search.online_downloader import get_online_downloader
             downloader = get_online_downloader()
             next_task = self.get_task(next_task_id)
@@ -317,12 +321,12 @@ class DownloadTaskManager:
         try:
             from services.unified_task_manager import fail_task as _ut_fail
             _ut_fail(task_id, error)
-        except:
-            pass
+        except Exception as exc:
+            logger.warning("unified task fail failed: %s", exc)
 
         # 启动下一个任务
         if next_task_id:
-            print(f"🔄 启动队列中的下一个任务: {next_task_id}")
+            logger.info(f"🔄 启动队列中的下一个任务: {next_task_id}")
             from services.search.online_downloader import get_online_downloader
             downloader = get_online_downloader()
             next_task = self.get_task(next_task_id)
@@ -392,7 +396,7 @@ class OnlineDownloader:
         # 前端轮询 /api/search/download_status?task_id=xxx 获取进度
     """
 
-    def __init__(self, verbose: bool = True):
+    def __init__(self, verbose: bool = False):
         self.verbose = verbose
         self._downloader = None  # 懒加载 PMCXMLDownloader
 
@@ -423,7 +427,7 @@ class OnlineDownloader:
         # 如果任务是 queued 状态，不立即启动（等队列调度）
         if task.status == "queued":
             if self.verbose:
-                print(f"📋 下载任务已加入队列: {task.task_id}（{len(pmc_ids)} 篇），当前队列位置: {len(get_task_manager()._queue)}")
+                logger.info(f"📋 下载任务已加入队列: {task.task_id}（{len(pmc_ids)} 篇），当前队列位置: {len(get_task_manager()._queue)}")
             return task.task_id
 
         # 后台线程执行
@@ -435,7 +439,7 @@ class OnlineDownloader:
         thread.start()
 
         if self.verbose:
-            print(f"🚀 下载任务已启动: {task.task_id}（{len(pmc_ids)} 篇）")
+            logger.info(f"🚀 下载任务已启动: {task.task_id}（{len(pmc_ids)} 篇）")
 
         return task.task_id
 
@@ -449,21 +453,21 @@ class OnlineDownloader:
 
             # ===== 阶段1：下载 =====
             if self.verbose:
-                print(f"\n{'='*60}")
-                print(f"📥 阶段 1/3: 下载 {len(task.pmc_ids)} 篇 PMC 全文")
-                print(f"{'='*60}")
+                logger.info(f"\n{'='*60}")
+                logger.info(f"📥 阶段 1/3: 下载 {len(task.pmc_ids)} 篇 PMC 全文")
+                logger.info(f"{'='*60}")
 
             downloader = self._get_pmc_downloader()
 
             for i, pmc_id in enumerate(task.pmc_ids, 1):
                 if self.verbose:
-                    print(f"  [{i}/{len(task.pmc_ids)}] {pmc_id}", end=" ")
+                    logger.info(f"  [{i}/{len(task.pmc_ids)}] {pmc_id}")
 
                 # 检查是否已存在
                 xml_file = Path(XML_OUTPUT_DIR) / f"{pmc_id}.xml"
                 if xml_file.exists() and xml_file.stat().st_size > 1024:
                     if self.verbose:
-                        print("⏭️  已存在，跳过")
+                        logger.info("⏭️  已存在，跳过")
                     task.download_skipped += 1
                     task.new_paper_ids.append(pmc_id)
                     continue
@@ -478,16 +482,16 @@ class OnlineDownloader:
                     task.failed_pmc_ids.append(pmc_id)  # V33.3: 记录失败的 PMCID
 
             if self.verbose:
-                print(f"\n  ✅ 下载完成: 新下载 {task.downloaded} + 已存在 {task.download_skipped} + 失败 {task.download_failed}")
-                print(f"  📚 待导入论文: {len(task.new_paper_ids)} 篇")
+                logger.warning(f"\n  ✅ 下载完成: 新下载 {task.downloaded} + 已存在 {task.download_skipped} + 失败 {task.download_failed}")
+                logger.info(f"  📚 待导入论文: {len(task.new_paper_ids)} 篇")
 
             # ===== 阶段2：增量导入 =====
             task.current_stage = "importing"
 
             if self.verbose:
-                print(f"\n{'='*60}")
-                print(f"📥 阶段 2/3: 增量导入到数据库（{len(task.new_paper_ids)} 篇）")
-                print(f"{'='*60}")
+                logger.info(f"\n{'='*60}")
+                logger.info(f"📥 阶段 2/3: 增量导入到数据库（{len(task.new_paper_ids)} 篇）")
+                logger.info(f"{'='*60}")
 
             self._import_new_papers(task)
 
@@ -495,9 +499,9 @@ class OnlineDownloader:
             task.current_stage = "indexing"
 
             if self.verbose:
-                print(f"\n{'='*60}")
-                print(f"🔢 阶段 3/3: 增量建向量索引（{len(task.new_paper_ids)} 篇）")
-                print(f"{'='*60}")
+                logger.info(f"\n{'='*60}")
+                logger.info(f"🔢 阶段 3/3: 增量建向量索引（{len(task.new_paper_ids)} 篇）")
+                logger.info(f"{'='*60}")
 
             self._incremental_index(task)
 
@@ -506,17 +510,17 @@ class OnlineDownloader:
             get_task_manager().mark_task_completed(task.task_id)
 
             if self.verbose:
-                print(f"\n{'='*60}")
-                print(f"✅ 下载任务完成!")
-                print(f"   新下载: {task.downloaded} 篇")
-                print(f"   已存在: {task.download_skipped} 篇")
-                print(f"   失败: {task.download_failed} 篇")
-                print(f"   导入: {task.imported} 篇")
-                print(f"   索引: {task.indexed} 篇")
+                logger.info(f"\n{'='*60}")
+                logger.info(f"✅ 下载任务完成!")
+                logger.info(f"   新下载: {task.downloaded} 篇")
+                logger.info(f"   已存在: {task.download_skipped} 篇")
+                logger.warning(f"   失败: {task.download_failed} 篇")
+                logger.info(f"   导入: {task.imported} 篇")
+                logger.info(f"   索引: {task.indexed} 篇")
                 if task.failed_pmc_ids:
-                    print(f"   失败列表: {', '.join(task.failed_pmc_ids)}")
-                print(f"   总耗时: {task.end_time - task.start_time:.1f} 秒")
-                print(f"{'='*60}")
+                    logger.warning(f"   失败列表: {', '.join(task.failed_pmc_ids)}")
+                logger.info(f"   总耗时: {task.end_time - task.start_time:.1f} 秒")
+                logger.info(f"{'='*60}")
 
         except Exception as e:
             # V33.3: 使用任务管理器标记失败（会自动启动队列中的下一个任务）
@@ -524,17 +528,24 @@ class OnlineDownloader:
             import traceback
             traceback.print_exc()
             if self.verbose:
-                print(f"❌ 下载任务失败: {e}")
+                logger.warning(f"❌ 下载任务失败: {e}")
 
     def _import_new_papers(self, task: DownloadTask):
         """Import newly downloaded XML directly into PostgreSQL."""
-        from import_xml_v2 import parse_jats_xml
+        from build_db.pg_v2_import_xml import parse_jats_xml
 
         if not paper_pg_writes.enabled():
             raise RuntimeError("paper write backend unavailable")
 
         children: list[tuple[str, list[dict], list[dict]]] = []
         paper_rows: list[dict] = []
+
+        def flush() -> None:
+            if paper_rows:
+                flush()
+                paper_rows.clear()
+                children.clear()
+
         for i, pmc_id in enumerate(task.new_paper_ids, 1):
             xml_file = Path(XML_OUTPUT_DIR) / f"{pmc_id}.xml"
             if not xml_file.exists():
@@ -567,13 +578,15 @@ class OnlineDownloader:
                 ]
                 children.append((paper_id, paper_paragraphs, []))
                 task.imported += 1
+                if len(paper_rows) >= 20:
+                    flush()
             except Exception as bex:  # noqa: BLE001
                 if self.verbose:
-                    print(f"  FAIL {pmc_id}: {str(bex)[:100]}")
-        paper_pg_writes.write_papers_batch(paper_rows, children)
+                    logger.info(f"  FAIL {pmc_id}: {str(bex)[:100]}")
+        flush()
 
     def _incremental_index(self, task: DownloadTask):
-        """Embed only newly downloaded papers into pgvector."""
+        """Embed only newly downloaded papers into pgvector, one batch per connection."""
         if not task.new_paper_ids:
             return
         if os.environ.get("SCIPAL_VECTOR_BACKEND", "").strip().lower() not in {
@@ -593,33 +606,44 @@ class OnlineDownloader:
             f"paper_{pmc_id}_{hashlib.md5(pmc_id.encode()).hexdigest()[:8]}_xml"
             for pmc_id in task.new_paper_ids
         ]
-        pg = ingest_connection()
-        try:
-            rows = pg.execute(
-                "SELECT para_id,paper_id,section_level1,text FROM paragraphs "
-                "WHERE paper_id = ANY(%s) AND length(btrim(text)) >= 10",
-                (paper_ids,),
-            ).fetchall()
-            for start in range(0, len(rows), 256):
-                batch = rows[start:start + 256]
-                vectors = model.encode(
-                    [row["text"] for row in batch],
-                    normalize_embeddings=True,
-                    show_progress_bar=False,
-                )
+        indexed: set[str] = set()
+        offset = 0
+        while True:
+            pg = ingest_connection()
+            try:
+                rows = pg.execute(
+                    "SELECT para_id,paper_id,section_level1,text FROM paragraphs "
+                    "WHERE paper_id = ANY(%s) AND length(btrim(text)) >= 10 "
+                    "ORDER BY para_id LIMIT 256 OFFSET %s",
+                    (paper_ids, offset),
+                ).fetchall()
+            finally:
+                pg.close()
+            if not rows:
+                break
+            vectors = model.encode(
+                [row["text"] for row in rows],
+                normalize_embeddings=True,
+                show_progress_bar=False,
+            )
+            pg = ingest_connection()
+            try:
                 with pg.cursor() as cur:
                     cur.executemany(
                         "INSERT INTO paragraph_embeddings (para_id,paper_id,embedding) "
                         "VALUES (%s,%s,%s::vector) ON CONFLICT (para_id) DO NOTHING",
                         [
                             (row["para_id"], row["paper_id"], "[" + ",".join(f"{float(v):.6f}" for v in vec) + "]")
-                            for row, vec in zip(batch, vectors)
+                            for row, vec in zip(rows, vectors)
                         ],
                     )
                 pg.commit()
-        finally:
-            pg.close()
-        task.indexed = len({row["paper_id"] for row in rows})
+            finally:
+                pg.close()
+            indexed.update(str(row["paper_id"]) for row in rows)
+            offset += len(rows)
+        task.indexed = len(indexed)
+
 
 _online_downloader: Optional[OnlineDownloader] = None
 
