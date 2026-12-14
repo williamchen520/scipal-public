@@ -9,8 +9,8 @@
 modules:          611
 internal imports: 1044
 cycles:           5
-parse errors:     11
-source SHA-256:   9c8ecc072d693651e4e93b7004721e153af13cac369592af04fd17c1a5164573
+parse errors:     10
+source SHA-256:   fa115a7a7e54d42ac0b2c97ff568d2665d147749d3b82948045205628c01090d
 ```
 
 ## Package graph
@@ -102,7 +102,6 @@ flowchart LR
 - `services.papers.access_policy`: invalid non-printable character U+FEFF (access_policy.py, line 1)
 - `services.papers.retention`: invalid non-printable character U+FEFF (retention.py, line 1)
 - `services.platform`: invalid non-printable character U+FEFF (__init__.py, line 1)
-- `services.runtime`: invalid non-printable character U+FEFF (__init__.py, line 1)
 - `services.utils.retry_utils`: invalid non-printable character U+FEFF (retry_utils.py, line 1)
 
 ## Cycles
