@@ -99,8 +99,6 @@ H1 定义假说/机制
 
 ```text
 working
-  -> formal_requested
-  -> formal_ready
   -> formal
 
 阻断条件：
@@ -129,15 +127,21 @@ none
   -> disputed
 ```
 
-迁移：
+迁移（与 `services/arbitration/transitions.py` 一致）：
 
 ```text
-pending -> reviewing        human 开始处理
-reviewing -> accepted_main  human 接受主证据
-reviewing -> accepted_side  human 接受旁证
-reviewing -> rejected_rerun 需要重跑
-reviewing -> disputed       仍无法判断
-disputed -> reviewing       人工重新打开
+none -> pending
+pending -> reviewing
+pending -> disputed
+reviewing -> accepted_main
+reviewing -> accepted_side
+reviewing -> rejected_rerun
+reviewing -> disputed
+disputed -> reviewing
+disputed -> rejected_rerun
+accepted_main -> disputed
+accepted_side -> disputed
+rejected_rerun -> reviewing
 ```
 
 禁止：

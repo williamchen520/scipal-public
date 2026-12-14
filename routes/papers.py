@@ -17,6 +17,7 @@ from flask import Blueprint, jsonify, request
 
 from services.db.fallback_stats import record as record_fallback
 from services.db.read_router import ReadRouter
+from services.papers.paper_store import PaperStore
 from services.tenancy.web import resolve_workspace
 
 
@@ -29,6 +30,7 @@ def build_papers_blueprint(
     detail_router_factory: Callable[..., Any] = ReadRouter,
 ) -> Blueprint:
     bp = Blueprint("papers", __name__, url_prefix="/api")
+    store = PaperStore(db_path)
 
     def _log(message: str) -> None:
         if callable(log):
@@ -59,11 +61,33 @@ def build_papers_blueprint(
             or request.args.get("canary_key")
             or secrets.token_hex(8)
         )
-        result = router.list_papers(workspace_id, canary_key=canary_key)
+        limit = max(0, min(_int_arg("limit", 0), 100))
+        offset = max(0, _int_arg("offset", 0))
+        sort = str(request.args.get("sort") or "year_desc")
+        if sort not in {"year_desc", "year_asc", "title"}:
+            return jsonify({"error": "invalid sort"}), 400
+        result = router.list_papers(
+            workspace_id,
+            canary_key=canary_key,
+            q=str(request.args.get("q") or ""),
+            license_value=str(request.args.get("license") or ""),
+            retracted=str(request.args.get("retracted") or ""),
+            sort=sort,
+            limit=limit,
+            offset=offset,
+        )
         if result.backend != "postgres" or result.error:
             _log(f"papers list PG read failed: {result.error}")
             return jsonify({"error": "paper read backend unavailable"}), 503
-        response = jsonify({"count": len(result.rows), "papers": result.rows})
+        response = jsonify(
+            {
+                "count": len(result.rows),
+                "total": result.total,
+                "limit": limit,
+                "offset": offset,
+                "papers": result.rows,
+            }
+        )
         response.headers["X-SciPal-Read-Backend"] = "postgres"
         return response
 
@@ -83,7 +107,12 @@ def build_papers_blueprint(
             return jsonify({"error": "paper read backend unavailable"}), 503
         if not result.payload:
             return jsonify({"error": "Paper not found"}), 404
-        response = jsonify(result.payload)
+        payload = dict(result.payload)
+        try:
+            payload["audit"] = store.audit_events(paper_id, workspace_id)
+        except Exception:
+            payload["audit"] = []
+        response = jsonify(payload)
         response.headers["X-SciPal-Read-Backend"] = "postgres"
         return response
 

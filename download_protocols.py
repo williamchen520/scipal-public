@@ -37,6 +37,7 @@ Sci-Pal 实验方法（Protocol）专项批量下载脚本 V1.0
   python download_protocols.py --query "PCR" --no-filter
 """
 
+from config.contact import user_agent
 import argparse
 import json
 import os
@@ -208,15 +209,15 @@ BATCH_TOPICS = {
 # NCBI E-utilities 配置
 # ============================================================
 BROWSER_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": user_agent(),
     "Accept": "application/json,application/xml,*/*",
 }
 
 EUTILS_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
 DEFAULT_TOOL = "scipal-protocol-downloader"
-DEFAULT_EMAIL = "chenwei-ucas@outlook.com"
-DEFAULT_API_KEY = "76012a329673a2911604807c76294bf98507"
+DEFAULT_EMAIL = os.environ.get("NCBI_EMAIL", "")
+DEFAULT_API_KEY = os.environ.get("NCBI_API_KEY", "")
 
 RATE_LIMIT_NO_KEY = 0.35
 RATE_LIMIT_WITH_KEY = 0.12
@@ -235,7 +236,7 @@ class ProtocolDownloader:
         api_key: str = None,
         abstract_dir: str = "abstracts_protocols",
         xml_dir: str = "documents_protocols",
-        verbose: bool = True,
+        verbose: bool = False,
     ):
         self.tool = tool
         self.email = email

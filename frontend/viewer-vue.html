@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SciPal PDF Viewer (Vue 3)</title>
+<style>
+  :root { --bg:#f6f7f9; --panel:#fff; --line:#d9dde3; --text:#1f2937; --muted:#6b7280; --accent:#2563eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  .toolbar { position:sticky; top:0; z-index:10; display:flex; gap:8px; align-items:center; padding:10px 14px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .title { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 10px; cursor:pointer; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .meta { color:var(--muted); font-size:13px; min-width:70px; text-align:center; }
+  .license { padding:8px 14px; background:#fff7ed; border-bottom:1px solid #fed7aa; color:#9a3412; font-size:13px; }
+  .stage { display:flex; justify-content:center; padding:20px; }
+  canvas { max-width:100%; height:auto; box-shadow:0 2px 12px rgba(0,0,0,.12); background:#fff; }
+  .status { text-align:center; color:var(--muted); padding:24px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="toolbar">
+    <button class="btn" :disabled="pageNumber <= 1" @click="prev">上一页</button>
+    <span class="meta">{{ pageNumber }} / {{ totalPages || '-' }}</span>
+    <button class="btn" :disabled="pageNumber >= totalPages" @click="next">下一页</button>
+    <button class="btn" @click="zoomOut">−</button>
+    <span class="meta">{{ Math.round(scale * 100) }}%</span>
+    <button class="btn" @click="zoomIn">+</button>
+    <div class="title" :title="title">{{ title || 'PDF' }}</div>
+  </div>
+  <div v-if="license" class="license">许可：{{ license }}。仅限当前工作空间阅读，请勿再分发。</div>
+  <div v-if="error" class="status">❌ {{ error }}</div>
+  <div v-else class="stage">
+    <canvas ref="canvasEl"></canvas>
+  </div>
+</div>
+<script type="module">
+import { createApp, ref, onMounted, onBeforeUnmount } from '/vendor/vue.esm-browser.prod.js';
+import * as pdfjsLib from '/vendor/pdf.min.mjs';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.mjs';
+
+createApp({
+  setup() {
+    const params = new URLSearchParams(window.location.search);
+    const fileUrl = params.get('file') || '';
+    const title = params.get('title') || '';
+    const pageNumber = ref(Math.max(1, parseInt(params.get('page') || '1', 10) || 1));
+    const totalPages = ref(0);
+    const scale = ref(1.2);
+    const license = ref('');
+    const error = ref('');
+    const canvasEl = ref(null);
+    let pdfDoc = null;
+    let loadingTask = null;
+
+    function describeError(e) {
+      return e && e.message ? e.message : String(e);
+    }
+
+    async function renderPage() {
+      if (!pdfDoc || !canvasEl.value) return;
+      try {
+        const page = await pdfDoc.getPage(pageNumber.value);
+        const viewport = page.getViewport({ scale: scale.value });
+        const canvas = canvasEl.value;
+        const ctx = canvas.getContext('2d');
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+      } catch (e) {
+        error.value = describeError(e);
+      }
+    }
+
+    async function load() {
+      if (!fileUrl) {
+        error.value = '未指定 PDF 文件（?file=/api/papers/<id>/pdf）';
+        return;
+      }
+      try {
+        if (fileUrl.startsWith('/')) {
+          const head = await fetch(fileUrl, { method: 'HEAD' });
+          license.value = head.headers.get('X-SciPal-License') || '';
+          if (!head.ok) {
+            error.value = `PDF 不可用（HTTP ${head.status}）`;
+            return;
+          }
+        }
+        loadingTask = pdfjsLib.getDocument({
+          url: fileUrl,
+          isEvalSupported: false,
+          enableScripting: false,
+        });
+        pdfDoc = await loadingTask.promise;
+        totalPages.value = pdfDoc.numPages;
+        pageNumber.value = Math.min(pageNumber.value, totalPages.value);
+        await renderPage();
+      } catch (e) {
+        error.value = describeError(e);
+      }
+    }
+
+    async function go(delta) {
+      const nextPage = pageNumber.value + delta;
+      if (nextPage < 1 || nextPage > totalPages.value) return;
+      pageNumber.value = nextPage;
+      await renderPage();
+    }
+
+    function prev() { go(-1); }
+    function next() { go(1); }
+    function zoomIn() { scale.value = Math.min(3, scale.value + 0.2); renderPage(); }
+    function zoomOut() { scale.value = Math.max(0.5, scale.value - 0.2); renderPage(); }
+
+    onMounted(load);
+    onBeforeUnmount(() => {
+      if (loadingTask && typeof loadingTask.destroy === 'function') loadingTask.destroy();
+      if (pdfDoc && typeof pdfDoc.destroy === 'function') pdfDoc.destroy();
+      pdfDoc = null;
+      loadingTask = null;
+    });
+
+    return { title, pageNumber, totalPages, scale, license, error, canvasEl, prev, next, zoomIn, zoomOut, Math };
+  },
+}).mount('#app');
+</script>
+</body>
+</html>

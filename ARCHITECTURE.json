@@ -1,12 +1,12 @@
 {
   "schema_version": "4.1",
   "generated_for": "SciPal",
-  "generated_at": "2026-11-08",
+  "generated_at": "2026-12-10",
   "project": {
     "name": "SciPal",
     "description": "Local-first retrieval-augmented research workbench for literature search, structured evidence, systematic review and traceable writing.",
     "status": "tenant-ready single-tenant / PG-only",
-    "version": "dev @ 2026-11-08",
+    "version": "dev @ 2026-12-10",
     "license": "See LICENSE",
     "repository": "https://github.com/williamchen520/sci-pal"
   },
@@ -256,7 +256,8 @@
           "/api/health",
           "/api/retrieve",
           "/api/graph/stats",
-          "/api/communities"
+          "/api/communities",
+          "/api/audit"
         ]
       },
       {
@@ -1209,6 +1210,14 @@
         "parameters": [
           "note_id"
         ]
+      },
+      {
+        "rule": "/api/audit",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "audit.list_audit",
+        "status": "implemented"
       },
       {
         "rule": "/api/papers",
@@ -3761,6 +3770,14 @@
         "parameters": [
           "artifact_id"
         ]
+      },
+      {
+        "rule": "/api/papers/<paper_id>",
+        "methods": [
+          "DELETE"
+        ],
+        "endpoint": "papers_actions.delete_paper",
+        "status": "implemented"
       }
     ]
   },

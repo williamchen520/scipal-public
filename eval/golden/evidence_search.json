@@ -1,0 +1,22 @@
+{
+  "name": "evidence.search",
+  "recorded_from": "http://127.0.0.1:5000/api/evidence/search",
+  "recorded_at": "2026-12-04",
+  "request": {"method": "POST", "path": "/api/evidence/search", "body": {"query": "hepatitis", "top_k": 1}},
+  "status": 200,
+  "response": {
+    "query": "hepatitis",
+    "sufficient": true,
+    "evidence": [
+      {
+        "paper_id": "paper_PMC13631779",
+        "para_id": "paper_PMC13631779_para_00074",
+        "highlight": [
+          {
+            "sentence_id": "paper_PMC13631779_para_00074_sent_001"
+          }
+        ]
+      }
+    ]
+  }
+}

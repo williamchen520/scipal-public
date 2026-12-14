@@ -100,3 +100,5 @@ logs/deploy-events.jsonl
 logs/sandbox-events.jsonl
 deploy/.env.test
 !services/quality/data/lexicon_manifest.json
+
+.env.llm.local

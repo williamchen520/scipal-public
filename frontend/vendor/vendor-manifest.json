@@ -1,0 +1,68 @@
+{
+  "assets": [
+    {
+      "name": "pdf.min.js",
+      "version": "3.11.174",
+      "license": "Apache-2.0",
+      "author": "Mozilla Foundation",
+      "source": "https://github.com/mozilla/pdf.js",
+      "sha256": "86791280654fb3403853a2e3a39212941fd1c4af0c7e3608ae8f85cead458be0"
+    },
+    {
+      "name": "pdf.worker.min.js",
+      "version": "3.11.174",
+      "license": "Apache-2.0",
+      "author": "Mozilla Foundation",
+      "source": "https://github.com/mozilla/pdf.js",
+      "sha256": "6195a19b81679dfb8fbd6c387aa37cf212c83f02628d768d142925fddc3d88fb"
+    },
+    {
+      "name": "csl_styles/apa.csl",
+      "version": "snapshot",
+      "license": "CC-BY-SA-3.0",
+      "author": "Citation Style Language contributors",
+      "source": "https://github.com/citation-style-language/styles",
+      "sha256": "c8bfa285972c3c65b0e7b59cdd1d47c210942295cf8c858123ecb4c3dd81b745"
+    },
+    {
+      "name": "csl_styles/nature.csl",
+      "version": "snapshot",
+      "license": "CC-BY-SA-3.0",
+      "author": "Citation Style Language contributors",
+      "source": "https://github.com/citation-style-language/styles",
+      "sha256": "ed3daa6a84e7e2223f597854841fc1aa0645bb08ab256c80e3d0bf2561af8ca7"
+    },
+    {
+      "name": "csl_styles/vancouver.csl",
+      "version": "snapshot",
+      "license": "CC-BY-SA-3.0",
+      "author": "Citation Style Language contributors",
+      "source": "https://github.com/citation-style-language/styles",
+      "sha256": "30c63e286b4c5ba18d21061c94583126518092d00a5e60f6924c5f8d18b7bf54"
+    },
+    {
+      "name": "pdf.min.mjs",
+      "version": "4.2.67",
+      "license": "Apache-2.0",
+      "author": "Mozilla Foundation",
+      "source": "https://github.com/mozilla/pdf.js",
+      "sha256": "410b149eae133506e6c3f2764e95d5d444fa706bbc450d6e63060ea7605c707d"
+    },
+    {
+      "name": "pdf.worker.min.mjs",
+      "version": "4.2.67",
+      "license": "Apache-2.0",
+      "author": "Mozilla Foundation",
+      "source": "https://github.com/mozilla/pdf.js",
+      "sha256": "094d2c8f779f6bc19d81bca80711748a63b4a95ffa79a5b67f9fcc6cd8c85e3b"
+    },
+    {
+      "name": "vue.esm-browser.prod.js",
+      "version": "3.5.22",
+      "license": "MIT",
+      "author": "Vue.js authors",
+      "source": "https://github.com/vuejs/core",
+      "sha256": "f1dfbe4ca6bdc0f8eac639eea8652654a073433018be9bfd1cc55e75574b78f0"
+    }
+  ]
+}

@@ -41,7 +41,7 @@ def build_data_blueprint(*, db_path, log) -> Blueprint:
         if not path or not project_id:
             return jsonify({"error": "需要 path 与 project_id"}), 400
         try:
-            frame = policy.load_table(path, data.get("sheet"))
+            frame = policy.load_table(path, data.get("sheet"), root=store.root())
             store.create_project(_owner(), project_id, path, frame)
             profile_artifact = store.write_profile(_owner(), project_id, frame)
             sample_artifact = store.write_sample(_owner(), project_id, frame)
@@ -66,7 +66,7 @@ def build_data_blueprint(*, db_path, log) -> Blueprint:
         if not path or not project_id or not group_by:
             return jsonify({"error": "需要 path / project_id / group_by"}), 400
         try:
-            frame = policy.load_table(path, data.get("sheet"))
+            frame = policy.load_table(path, data.get("sheet"), root=store.root())
             if not store.load_manifest(_owner(), project_id):
                 store.create_project(_owner(), project_id, path, frame)
             artifact = store.write_aggregate(
@@ -83,7 +83,7 @@ def build_data_blueprint(*, db_path, log) -> Blueprint:
         project_id = data.get("project_id", "")
         if not path or not project_id:
             return jsonify({"error": "需要 path 与 project_id"}), 400
-        frame = policy.load_table(path, data.get("sheet"))
+        frame = policy.load_table(path, data.get("sheet"), root=store.root())
         if not store.load_manifest(_owner(), project_id):
             store.create_project(_owner(), project_id, path, frame)
         artifact = store.write_sample(_owner(), project_id, frame)

@@ -16,10 +16,10 @@ from flask.sessions import SecureCookieSessionInterface
 from services.db.pg_pool import pg_connection
 
 
-def _one(sql: str, key: str) -> str:
+def _one(sql: str, key: str, params: tuple = ()) -> str:
     pg = pg_connection()
     try:
-        row = pg.execute(sql).fetchone()
+        row = pg.execute(sql, params).fetchone()
         return str(row[key]) if row and row.get(key) else ""
     finally:
         pg.close()
@@ -35,7 +35,7 @@ def main() -> int:
     )
     project = _one("SELECT project_id FROM review_projects LIMIT 1", "project_id")
     paper = _one("SELECT paper_id FROM papers LIMIT 1", "paper_id")
-    sentence = _one("SELECT sentence_id FROM sentences WHERE paper_id = %s LIMIT 1" % ("'" + paper.replace("'", "''") + "'"), "sentence_id") if paper else ""
+    sentence = _one("SELECT sentence_id FROM sentences WHERE paper_id = %s LIMIT 1", "sentence_id", (paper,)) if paper else ""
     base = os.environ.get("SCIPAL_SMOKE_BASE", "http://127.0.0.1")
 
     urls = []

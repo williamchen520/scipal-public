@@ -11,6 +11,7 @@ from services.artifacts.manifest import (
 )
 from services.artifacts.publication import publication_record
 from services.security.human_action import require_human_action
+from services.security.principal import current
 from services.artifacts.store import get as get_payload, get_revision, put as put_payload, put_revision, replace as replace_payload
 
 
@@ -33,12 +34,42 @@ def _release_required(artifact_id: str):
 def build_artifacts_blueprint() -> Blueprint:
     bp = Blueprint("artifacts", __name__, url_prefix="/api/artifacts")
 
+    def _principal():
+        return current()
+
+    def _actor() -> str:
+        principal = _principal()
+        return principal.user_id if principal is not None else "human"
+
+    def _owned(row: dict) -> bool:
+        principal = _principal()
+        if principal is None:
+            return True
+        if principal.workspace_id and row.get("workspace_id") and row["workspace_id"] != principal.workspace_id:
+            return False
+        owner = str(row.get("owner_id") or "")
+        if owner == principal.user_id:
+            return True
+        return principal.user_id == "local" and owner in {"", "human", "local"}
+
+    @bp.before_request
+    def _artifact_owner():
+        artifact_id = (request.view_args or {}).get("artifact_id")
+        if not artifact_id:
+            return None
+        row = get_manifest(str(artifact_id))
+        if not row or not _owned(row):
+            return _error("artifact not found", 404)
+        return None
+
     @bp.get("")
     def list_artifacts():
+        principal = _principal()
         return jsonify({
             "ok": True,
             "artifacts": list_manifests(
-                owner_id=request.args.get("owner", ""),
+                owner_id=principal.user_id if principal is not None else request.args.get("owner", ""),
+                workspace_id=principal.workspace_id if principal is not None else "",
                 state=request.args.get("state", ""),
                 limit=request.args.get("limit", 100, type=int),
             ),
@@ -66,13 +97,14 @@ def build_artifacts_blueprint() -> Blueprint:
                 state="draft",
                 scope=scope,
                 source_claim_ids=[str(item) for item in claims],
-                owner_id=str(data.get("owner_id") or "human"),
+                owner_id=_actor(),
+                workspace_id=_principal().workspace_id if _principal() is not None else request.args.get("workspace_id", "ws_default"),
             )
             put_payload(manifest["artifact_id"], content, media_type)
             manifest = set_storage_ref(
                 manifest["artifact_id"], f"artifact://{manifest['artifact_id']}"
             )
-            append_event(manifest["artifact_id"], "created", str(data.get("owner_id") or "human"), "artifact center create")
+            append_event(manifest["artifact_id"], "created", _actor(), "artifact center create")
         except Exception as exc:  # noqa: BLE001
             return _error(str(exc), 400)
         return jsonify({"ok": True, "artifact": manifest}), 201
@@ -101,7 +133,7 @@ def build_artifacts_blueprint() -> Blueprint:
             row = set_scope(
                 artifact_id,
                 str(data.get("scope") or ""),
-                actor=str(data.get("actor") or "human"),
+                actor=_actor(),
             )
         except Exception as exc:  # noqa: BLE001
             return _error(str(exc), 409 if "artifact not found" in str(exc) else 400)
@@ -120,7 +152,7 @@ def build_artifacts_blueprint() -> Blueprint:
                 artifact_id,
                 storage_mode=mode,
                 source_claim_ids=[str(item) for item in claims],
-                actor=str(data.get("actor") or "human"),
+                actor=_actor(),
             )
         except Exception as exc:  # noqa: BLE001
             return _error(str(exc), 409 if "artifact not found" in str(exc) else 400)
@@ -142,7 +174,7 @@ def build_artifacts_blueprint() -> Blueprint:
         if not content.strip():
             return _error("content is required")
         media_type = str(data.get("media_type") or "application/json")
-        actor = str(data.get("actor") or "human")
+        actor = _actor()
         note = str(data.get("note") or "")
         revisions = list_revisions(artifact_id)
         revision = max((int(item["revision"]) for item in revisions), default=0) + 1
@@ -177,7 +209,7 @@ def build_artifacts_blueprint() -> Blueprint:
         payload = get_revision(artifact_id, revision)
         if not payload:
             return _error("revision payload not found", 404)
-        actor = str((request.get_json(silent=True) or {}).get("actor") or "human")
+        actor = _actor()
         try:
             result = replace_payload(artifact_id, payload["content"], "application/octet-stream")
             manifest = set_content_hash(artifact_id, result["sha256"])
@@ -207,8 +239,14 @@ def build_artifacts_blueprint() -> Blueprint:
     def artifact_pdf(artifact_id: str):
         from services.artifacts.pdf import render_artifact_pdf
         from services.artifacts.publication import publication_record
+        from services.security.signed_url import verify_path
 
-        if not get_manifest(artifact_id):
+        path = f"/api/artifacts/{artifact_id}/pdf"
+        token = request.args.get("token")
+        if token and not verify_path(path, token, request.args.get("expires")):
+            return _error("invalid or expired token", 403)
+        row = get_manifest(artifact_id)
+        if not row or not _owned(row):
             return _error("artifact not found", 404)
         try:
             publication = publication_record(artifact_id)
@@ -296,7 +334,7 @@ def build_artifacts_blueprint() -> Blueprint:
                 artifact_id,
                 target=str(data.get("target") or "external"),
                 note=str(data.get("note") or ""),
-                actor=str(data.get("actor") or "human"),
+                actor=_actor(),
             )
         except ValueError as exc:
             return _error(str(exc), 409 if "publication gate" in str(exc) else 400)

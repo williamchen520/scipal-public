@@ -1,0 +1,47 @@
+﻿name: web-real
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "web/**"
+      - "services/search/**"
+      - "routes/search.py"
+      - "scripts/web_e2e_server.py"
+      - ".github/workflows/web-real.yml"
+
+jobs:
+  real-web:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 35
+    env:
+      SCIPAL_LLM_PROVIDER: openai
+      SCIPAL_LLM_BASE_URL: https://api.deepseek.com/v1
+      SCIPAL_LLM_MODEL: deepseek-chat
+      SCIPAL_LLM_LIGHT_MODEL: deepseek-chat
+      SCIPAL_LLM_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web dependencies
+        run: npm ci
+      - name: Build web
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+      - name: Configure DeepSeek key
+        shell: powershell
+        run: |
+          if (-not $env:SCIPAL_LLM_API_KEY) { throw "DEEPSEEK_API_KEY secret is missing" }
+          "SCIPAL_LLM_API_KEY=$env:SCIPAL_LLM_API_KEY" | Out-File -FilePath .env.llm.local -Encoding utf8
+      - name: Real backend E2E
+        run: npx playwright test --config playwright.real.config.ts

@@ -7,6 +7,7 @@ resolved only when a request calls them, avoiding an import cycle.
 
 from __future__ import annotations
 
+import hmac
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,8 +16,11 @@ from typing import Any, Callable
 from flask import Flask, g, jsonify, request, send_from_directory, session
 
 from services.observability.alerting import register_alerting
+from services.observability.logging_setup import configure_logging, init_request_context
 from services.observability.tracing import register_tracing
 from services.review.task_manager import task_manager
+from services.security.principal import Principal, from_api_token, set_current
+from services.security import csrf
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DB_PATH = PROJECT_ROOT / "data" / "research.db"
@@ -50,18 +54,23 @@ def _embed_rows(rows: list[dict[str, Any]]) -> int:
 
 
 def _install_auth_hook(app: Flask) -> None:
-    api_token = os.environ.get("SCIPAL_API_TOKEN", "")
-    tokens: dict[str, str] = {}
+    api_token = os.environ.get("SCIPAL_API_TOKEN", "").strip()
+    tokens: dict[str, Any] = {}
     try:
         import json
 
         tokens = json.loads(os.environ.get("SCIPAL_API_TOKENS", "{}") or "{}")
     except Exception:
         tokens = {}
+    if api_token and tokens:
+        raise RuntimeError("SCIPAL_API_TOKEN and SCIPAL_API_TOKENS cannot both be set")
+
+    default_workspace = os.environ.get("SCIPAL_DEFAULT_WORKSPACE_ID", "ws_default")
 
     @app.before_request
     def _require_api_token():
-        g.owner = os.environ.get("SCIPAL_DEFAULT_OWNER", "default")
+        g.principal = None
+        g.owner = "anonymous"
         path = request.path
         if not path.startswith("/api/"):
             return None
@@ -70,42 +79,81 @@ def _install_auth_hook(app: Flask) -> None:
         if path == "/api/webhooks/h5-digest":
             return None
         if path.endswith("/pdf") and request.args.get("token"):
-            return None
-        if session.get("user_id"):
-            return None
-        auth = request.headers.get("Authorization", "")
-        token = auth[7:] if auth.startswith("Bearer ") else ""
-        internal = request.headers.get("X-SCIPAL-Internal-Token", "")
-        expected_internal = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
-        if expected_internal and internal == expected_internal:
-            g.owner = "internal"
-            if not session.get("user_id"):
-                session["user_id"] = os.environ.get("SCIPAL_INTERNAL_USER_ID", "")
-                session["workspace_id"] = os.environ.get(
-                    "SCIPAL_INTERNAL_WORKSPACE_ID", "ws_default"
-                )
-            return None
-        worker = request.headers.get("X-SCIPAL-RAG-Worker-Token", "")
-        expected_worker = os.environ.get("SCIPAL_RAG_WORKER_TOKEN", "").strip()
-        if expected_worker and worker == expected_worker:
-            g.owner = "rag-worker"
-            return None
-        if tokens:
-            owner = tokens.get(token)
-            if owner:
-                g.owner = owner
+            from services.security.signed_url import verify_path
+
+            if verify_path(path, request.args.get("token"), request.args.get("expires")):
                 return None
-        elif api_token and token == api_token:
+            return jsonify({"error": "invalid or expired token"}), 403
+
+        if session.get("user_id"):
+            user_id = str(session.get("user_id") or "")
+            set_current(
+                Principal(
+                    user_id=user_id,
+                    workspace_id=str(session.get("workspace_id") or default_workspace),
+                    roles=tuple(str(role) for role in (session.get("roles") or ())),
+                    kind="user",
+                    owner=user_id,
+                )
+            )
+            return None
+
+        internal = request.headers.get("X-SCIPAL-Internal-Token", "").strip()
+        expected_internal = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+        if expected_internal and hmac.compare_digest(internal, expected_internal):
+            internal_user = os.environ.get("SCIPAL_INTERNAL_USER_ID", "").strip()
+            if not internal_user:
+                return jsonify({"error": "internal identity not configured"}), 401
+            set_current(
+                Principal(
+                    user_id=internal_user,
+                    workspace_id=os.environ.get("SCIPAL_INTERNAL_WORKSPACE_ID", default_workspace),
+                    kind="agent",
+                    owner=internal_user,
+                )
+            )
+            return None
+
+        worker = request.headers.get("X-SCIPAL-RAG-Worker-Token", "").strip()
+        expected_worker = os.environ.get("SCIPAL_RAG_WORKER_TOKEN", "").strip()
+        if expected_worker and hmac.compare_digest(worker, expected_worker):
+            if not path.startswith("/api/rag/"):
+                return jsonify({"error": "worker token is limited to /api/rag/"}), 401
+            set_current(
+                Principal(
+                    user_id="rag_worker",
+                    workspace_id=default_workspace,
+                    roles=("worker",),
+                    kind="worker",
+                    owner="rag_worker",
+                )
+            )
+            return None
+
+        auth = request.headers.get("Authorization", "")
+        bearer = auth[7:] if auth.startswith("Bearer ") else ""
+        if tokens and bearer:
+            principal = from_api_token(tokens.get(bearer), default_workspace=default_workspace)
+            if principal is not None:
+                set_current(principal)
+                return None
+        elif api_token and bearer and hmac.compare_digest(bearer, api_token):
+            user_id = os.environ.get("SCIPAL_DEFAULT_USER_ID", "local").strip() or "local"
+            set_current(
+                Principal(
+                    user_id=user_id,
+                    workspace_id=default_workspace,
+                    roles=("service",),
+                    kind="service",
+                    owner=user_id,
+                )
+            )
             return None
         return jsonify(
             {
                 "error": "unauthorized",
                 "code": "auth_required",
-                "hint": (
-                    "Use Authorization: Bearer <SCIPAL_API_TOKEN> or "
-                    "X-SCIPAL-Internal-Token: <SCIPAL_INTERNAL_TOKEN>. "
-                    "Confirm the token is configured, not expired, and allowed to import."
-                ),
+                "hint": "Please sign in or provide a valid service token.",
             }
         ), 401
 
@@ -135,6 +183,7 @@ def _register_blueprints(app: Flask) -> None:
     from routes.guard import build_guard_blueprint
     from routes.hypotheses import build_hypotheses_blueprint
     from routes.imports import build_imports_blueprint
+    from routes.audit import build_audit_blueprint
     from routes.ingest import build_ingest_blueprint
     from routes.ledger import build_ledger_blueprint
     from routes.libraries import build_libraries_blueprint
@@ -165,6 +214,7 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(
         build_papers_blueprint(db_path=DB_PATH, get_graph=_api("get_graph"), log=app.logger)
     )
+    app.register_blueprint(build_audit_blueprint(db_path=DB_PATH))
     app.register_blueprint(
         build_search_blueprint(
             get_task_manager=_api("_download_task_manager"),
@@ -305,6 +355,7 @@ def _register_blueprints(app: Flask) -> None:
 
 def create_app(config: AppConfig | None = None) -> Flask:
     config = config or AppConfig()
+    configure_logging()
     from services.db.sqlite_guard import install_sqlite_guard
 
     install_sqlite_guard()
@@ -313,13 +364,31 @@ def create_app(config: AppConfig | None = None) -> Flask:
         static_folder=str(config.static_folder),
         static_url_path="",
     )
+    init_request_context(app)
 
     if config.strict_env:
         from services.db.env_guard import check_env
 
         check_env()
 
-    app.secret_key = os.environ.get("SCIPAL_SECRET_KEY") or os.urandom(32)
+    secret = os.environ.get("SCIPAL_SECRET_KEY", "").strip()
+    weak = {
+        "replace-with-32-byte-random",
+        "replace-with-a-long-random-string",
+        "CHANGE_ME_STAGING_SECRET",
+    }
+    if secret in weak or (secret and len(secret.encode("utf-8")) < 32):
+        raise RuntimeError("SCIPAL_SECRET_KEY is a placeholder or shorter than 32 bytes")
+    if not secret:
+        if os.environ.get("SCIPAL_ENV", "").strip().lower() == "production":
+            raise RuntimeError("SCIPAL_SECRET_KEY is required in production")
+        secret = os.urandom(32)
+    app.secret_key = secret
+    if os.environ.get("SCIPAL_ENV", "").strip().lower() == "production" and not os.environ.get(
+        "SCIPAL_URL_SECRET", ""
+    ).strip():
+        raise RuntimeError("SCIPAL_URL_SECRET is required in production")
+
     try:
         max_body_mb = max(1, int(os.environ.get("SCIPAL_MAX_CONTENT_LENGTH_MB", "128")))
     except ValueError:
@@ -340,6 +409,7 @@ def create_app(config: AppConfig | None = None) -> Flask:
             app.logger.exception("tenancy bootstrap failed")
 
     _install_auth_hook(app)
+    csrf.install(app)
     register_alerting(app)
     register_tracing(app)
     _register_blueprints(app)

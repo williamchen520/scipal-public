@@ -8,6 +8,16 @@
 sentinel="$(git rev-parse --git-path SCIPAL_OVERWRITE_ALLOW)"
 bulk_sentinel="$(git rev-parse --git-path SCIPAL_BULK_CHANGE_APPROVED)"
 rm -f "$sentinel" "$bulk_sentinel"
+
+if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks protect --staged --config .gitleaks.toml --redact || {
+        echo "pre-commit: gitleaks found a staged secret; refusing commit." >&2
+        exit 1
+    }
+else
+    echo "pre-commit: gitleaks not installed; secret scan skipped locally (CI still scans)." >&2
+fi
+
 if command -v python >/dev/null 2>&1; then
     python scripts/precheck_stock_module.py --staged || {
         echo "pre-commit: stock-module overwrite precheck failed; refusing commit." >&2
@@ -94,12 +104,8 @@ if [ -n "$changed" ]; then
             echo "pre-commit: update ARCHITECTURE.json or fix the route mismatch." >&2
             exit 1
         }
-        python scripts/export_code_map.py --check || {
-            echo "pre-commit: global code map is stale; run python scripts/export_code_map.py --write" >&2
-            exit 1
-        }
-        python scripts/export_code_graph.py --check || {
-            echo "pre-commit: code graph is stale; run python scripts/export_code_graph.py --write" >&2
+        python scripts/generate_all.py --check || {
+            echo "pre-commit: generated artifacts are stale; run python scripts/generate_all.py --write" >&2
             exit 1
         }
         python scripts/check_spec_trace.py || {

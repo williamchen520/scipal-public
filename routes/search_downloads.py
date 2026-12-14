@@ -14,6 +14,8 @@ from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
+from services.security.path_guard import PathGuardError, validate_pmcid
+
 _PARSED_PAPER_ORDER = (
     "ORDER BY (total_paragraphs IS NULL) ASC, total_paragraphs DESC"
 )

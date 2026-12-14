@@ -11,7 +11,7 @@ import json
 import os
 from typing import Any
 
-import psycopg
+from code_rag.db import lease
 
 SCHEMA_VERSION = 1
 
@@ -27,7 +27,7 @@ def dsn() -> str:
 
 
 def connect():
-    return psycopg.connect(dsn())
+    return lease(dsn())
 
 
 def health(conn=None) -> dict[str, Any]:
@@ -37,27 +37,27 @@ def health(conn=None) -> dict[str, Any]:
         version = conn.execute(
             "SELECT version FROM code_rag.schema_version ORDER BY version DESC LIMIT 1"
         ).fetchone()
-        units = conn.execute("SELECT count(*) FROM code_rag.code_units").fetchone()[0]
+        units = conn.execute("SELECT count(*) AS n FROM code_rag.code_units").fetchone()["n"]
         indexable = conn.execute(
-            "SELECT count(*) FROM code_rag.code_units WHERE unit_type <> 'file'"
-        ).fetchone()[0]
+            "SELECT count(*) AS n FROM code_rag.code_units WHERE unit_type <> 'file'"
+        ).fetchone()["n"]
         missing = conn.execute(
-            "SELECT count(*) FROM code_rag.code_units u "
+            "SELECT count(*) AS n FROM code_rag.code_units u "
             "LEFT JOIN code_rag.code_embeddings e ON e.unit_id=u.unit_id "
             "WHERE u.unit_type <> 'file' AND e.unit_id IS NULL"
-        ).fetchone()[0]
+        ).fetchone()["n"]
         active = conn.execute(
-            "SELECT count(*) FROM code_rag.code_snapshots WHERE is_active"
-        ).fetchone()[0]
-        snapshots = conn.execute("SELECT count(*) FROM code_rag.code_snapshots").fetchone()[0]
+            "SELECT count(*) AS n FROM code_rag.code_snapshots WHERE is_active"
+        ).fetchone()["n"]
+        snapshots = conn.execute("SELECT count(*) AS n FROM code_rag.code_snapshots").fetchone()["n"]
         libraries = conn.execute(
-            "SELECT count(DISTINCT library_id) FROM code_rag.code_sources"
-        ).fetchone()[0]
+            "SELECT count(DISTINCT library_id) AS n FROM code_rag.code_sources"
+        ).fetchone()["n"]
         indexed = max(0, indexable - missing)
         return {
-            "ok": bool(version and version[0] == SCHEMA_VERSION and missing == 0),
+            "ok": bool(version and version["version"] == SCHEMA_VERSION and missing == 0),
             "module_id": "code",
-            "schema_version": version[0] if version else None,
+            "schema_version": version["version"] if version else None,
             "expected_schema_version": SCHEMA_VERSION,
             "libraries": libraries,
             "snapshots": snapshots,

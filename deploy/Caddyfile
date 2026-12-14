@@ -1,4 +1,4 @@
-(security_headers) {
+﻿(security_headers) {
 	header {
 		X-Content-Type-Options "nosniff"
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -9,15 +9,30 @@
 	}
 }
 
-:80 {
+# Vue SPA. Build with `cd web && npm ci && npm run build` before deploy.
+{$SCIPAL_APP_HOST:app.localhost} {
 	encode zstd gzip
 	import security_headers
-	reverse_proxy app:5000
+	root * /srv/web
+	try_files {path} /index.html
+	file_server
+	header {
+		Content-Security-Policy "default-src 'self'; connect-src 'self' https://{$SCIPAL_API_HOST:api.localhost}; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'"
+	}
 }
 
-https://localhost {
-	tls internal
+# Flask API. CORS is restricted to the app origin; cookies are host-only on this host.
+{$SCIPAL_API_HOST:api.localhost} {
 	encode zstd gzip
 	import security_headers
+	header {
+		Access-Control-Allow-Origin "https://{$SCIPAL_APP_HOST:app.localhost}"
+		Access-Control-Allow-Credentials "true"
+		Access-Control-Allow-Headers "Content-Type, X-CSRF-Token, Authorization, X-Request-ID"
+		Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+		Vary "Origin"
+	}
+	@options method OPTIONS
+	respond @options 204
 	reverse_proxy app:5000
 }

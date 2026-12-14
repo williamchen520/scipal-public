@@ -12,6 +12,9 @@ from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
+from services.runtime.async_tasks import AsyncCapacityError, submit_background
+from services.runtime.llm_gate import LLMBusy
+
 
 def build_review_actions_blueprint(
     *,
@@ -94,8 +97,11 @@ def build_review_actions_blueprint(
                     get_task_manager().fail_task(task_id, str(e))
 
         # 启动后台线程
-        thread = threading.Thread(target=run_task, daemon=True)
-        thread.start()
+        try:
+            submit_background(run_task)
+        except AsyncCapacityError:
+            get_task_manager().fail_task(task_id, "async queue is full")
+            return jsonify({"error": "server busy", "task_id": task_id}), 429
 
         # V26.3: 立即返回 task_id
         return jsonify({"task_id": task_id})
@@ -354,6 +360,8 @@ def build_review_actions_blueprint(
                 "conflicts": output.conflicts,
                 "review_id": review_id,  # V25.6: 用于前端预览页点击溯源
             })
+        except LLMBusy:
+            return jsonify({"error": "LLM is busy, retry shortly"}), 429
         except Exception as e:
             return jsonify({"error": f"Review generation failed: {str(e)}"}), 500
 
@@ -459,6 +467,7 @@ def build_review_actions_blueprint(
                     "relations": output.relations,
                     "conflicts": output.conflicts,
                     "review_id": review_id,
+                    "corpus_snapshot": output.corpus_snapshot,
                     # C-2: 回显本次任务实际使用的参数，便于验证并发任务没有串台
                     "use_llm_verify": use_llm_verify,
                     "max_papers": max_papers,
@@ -475,8 +484,11 @@ def build_review_actions_blueprint(
                     traceback.print_exc()
                     get_task_manager().fail_task(task_id, str(e))
 
-        thread = threading.Thread(target=run_task, daemon=True)
-        thread.start()
+        try:
+            submit_background(run_task)
+        except AsyncCapacityError:
+            get_task_manager().fail_task(task_id, "async queue is full")
+            return jsonify({"error": "server busy", "task_id": task_id}), 429
 
         return jsonify({"task_id": task_id})
 

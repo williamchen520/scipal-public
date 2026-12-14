@@ -30,6 +30,7 @@ PMC (PubMed Central) 批量下载脚本 V1.0
 NCBI API Key 免费申请：https://www.ncbi.nlm.nih.gov/account/settings/
 """
 
+from config.contact import user_agent
 import argparse
 import json
 import os
@@ -43,7 +44,7 @@ import requests
 
 # 浏览器 User-Agent（S3 和某些 CDN 会拒绝空 UA 的请求）
 BROWSER_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": user_agent(),
     "Accept": "application/pdf,*/*",
 }
 
@@ -55,8 +56,8 @@ S3_BASE = "https://pmc-oa-opendata.s3.amazonaws.com"
 
 # 工具标识（NCBI 要求每个请求带 tool 和 email）
 DEFAULT_TOOL = "scipal-pmc-downloader"
-DEFAULT_EMAIL = "chenwei-ucas@outlook.com"
-DEFAULT_API_KEY = "76012a329673a2911604807c76294bf98507"
+DEFAULT_EMAIL = os.environ.get("NCBI_EMAIL", "")
+DEFAULT_API_KEY = os.environ.get("NCBI_API_KEY", "")
 
 # 速率限制（秒/请求）
 RATE_LIMIT_NO_KEY = 0.35   # 3次/秒 ≈ 0.33秒，留余量

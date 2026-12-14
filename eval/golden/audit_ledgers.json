@@ -1,0 +1,413 @@
+{
+  "name": "audit.ledgers",
+  "recorded_from": "http://127.0.0.1:5000/api/audit/ledgers",
+  "recorded_at": "2026-12-04",
+  "request": {
+    "method": "GET",
+    "path": "/api/audit/ledgers"
+  },
+  "status": 200,
+  "response": {
+    "ledgers": [
+      {
+        "answer_id": "ans_ffa239ccab5b",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-26T05:37:46.602635+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 0,
+          "claims": 0,
+          "evidence": 1,
+          "high_priority": 0,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_2819b890a191",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-26T05:37:46.267474+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 1,
+          "high_priority": 1,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_0855e3a7220d",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-25T11:47:46.221264+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 0,
+          "claims": 0,
+          "evidence": 1,
+          "high_priority": 0,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_70b0737543c7",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-25T11:47:46.007023+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 1,
+          "high_priority": 1,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_9f74fb8d1e97",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-25T11:44:40.327315+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 0,
+          "claims": 0,
+          "evidence": 1,
+          "high_priority": 0,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_42a3340554c6",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-25T11:44:40.022028+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 1,
+          "high_priority": 1,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_28ddc6161b57",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-23T22:13:04.096394+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 0,
+          "claims": 0,
+          "evidence": 1,
+          "high_priority": 0,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_dee35396650f",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-23T22:13:03.905624+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 1,
+          "high_priority": 1,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_98bdc09246ad",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-23T22:02:32.756645+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 0,
+          "claims": 0,
+          "evidence": 1,
+          "high_priority": 0,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_7b3b38f6eec9",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-23T22:02:32.564651+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 1,
+          "high_priority": 1,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_fc0186b0c4f4",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-18T09:22:15.430296+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 0,
+          "claims": 0,
+          "evidence": 1,
+          "high_priority": 0,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_bb6687ce7ffc",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-18T09:22:15.146914+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 1,
+          "high_priority": 1,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_35daedaee29b",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-18T09:19:02.667615+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 0,
+          "claims": 0,
+          "evidence": 1,
+          "high_priority": 0,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_324cac587631",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-18T09:19:02.254011+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 1,
+          "high_priority": 1,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_c2d4ca933098",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-18T09:16:08.835668+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 0,
+          "claims": 0,
+          "evidence": 1,
+          "high_priority": 0,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_79a7c1e868d0",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-18T09:16:08.460621+00:00",
+        "query": "q",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 1,
+          "high_priority": 1,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "a2",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-18T09:16:08.352232+00:00",
+        "query": "q",
+        "summary": {}
+      },
+      {
+        "answer_id": "a1",
+        "config_id": "",
+        "corpus_snapshot_id": "",
+        "created_at": "2026-11-18T09:16:08.339254+00:00",
+        "query": "q",
+        "summary": {
+          "evidence": 1
+        }
+      },
+      {
+        "answer_id": "ans_c583bd165636",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T07:55:18.452955+00:00",
+        "query": "How many neurons does the mouse brain contain?",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 6,
+          "high_priority": 5,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_dep_57ec0005",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T07:54:58.575524+00:00",
+        "query": "How many neurons does the mouse brain contain?",
+        "summary": {}
+      },
+      {
+        "answer_id": "ans_4b7352f72769",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T07:45:50.813217+00:00",
+        "query": "How many neurons does the mouse brain contain?",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 6,
+          "high_priority": 5,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_one_a0d0a3c8",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T07:45:48.719109+00:00",
+        "query": "How many neurons does the mouse brain contain?",
+        "summary": {}
+      },
+      {
+        "answer_id": "ans_be3fc6614dda",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T07:34:04.769273+00:00",
+        "query": "How many neurons does the mouse brain contain?",
+        "summary": {
+          "cited_evidence": 10,
+          "claims": 3,
+          "evidence": 10,
+          "high_priority": 0,
+          "uncited_claims": 1,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_48588ca8adf9",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T07:33:47.129495+00:00",
+        "query": "How many neurons does the mouse brain contain?",
+        "summary": {
+          "cited_evidence": 10,
+          "claims": 3,
+          "evidence": 10,
+          "high_priority": 0,
+          "uncited_claims": 1,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_rl_02fa9ed8",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T07:21:03.138679+00:00",
+        "query": "q",
+        "summary": {}
+      },
+      {
+        "answer_id": "ans_b6e4417715a7",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T07:07:37.320195+00:00",
+        "query": "How many neurons does the mouse brain contain?",
+        "summary": {
+          "cited_evidence": 1,
+          "claims": 1,
+          "evidence": 6,
+          "high_priority": 5,
+          "uncited_claims": 0,
+          "unknown_evidence_claims": 0
+        }
+      },
+      {
+        "answer_id": "ans_rg_f0c65851",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T07:07:31.836882+00:00",
+        "query": "How many neurons does the mouse brain contain?",
+        "summary": {}
+      },
+      {
+        "answer_id": "ans_ob_ebef2b09",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T06:56:01.978663+00:00",
+        "query": "q",
+        "summary": {}
+      },
+      {
+        "answer_id": "ans_ob_93a39fa4",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T06:55:38.529109+00:00",
+        "query": "q",
+        "summary": {}
+      },
+      {
+        "answer_id": "ans_pg_6bd4c447",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T06:50:25.428814+00:00",
+        "query": "q",
+        "summary": {}
+      },
+      {
+        "answer_id": "ans_pg_badc0b96",
+        "config_id": "baseline-v1",
+        "corpus_snapshot_id": "corpus-2026-11-18",
+        "created_at": "2026-11-18T04:46:39.460593+00:00",
+        "query": "pg smoke",
+        "summary": {
+          "evidence": 0
+        }
+      }
+    ]
+  }
+}

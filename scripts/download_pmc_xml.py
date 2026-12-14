@@ -39,8 +39,8 @@ EUTILS_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
 # 工具标识（NCBI 要求每个请求带 tool 和 email）
 DEFAULT_TOOL = "scipal-pmc-xml-downloader"
-DEFAULT_EMAIL = "chenwei-ucas@outlook.com"
-DEFAULT_API_KEY = "76012a329673a2911604807c76294bf98507"
+DEFAULT_EMAIL = os.environ.get("NCBI_EMAIL", "")
+DEFAULT_API_KEY = os.environ.get("NCBI_API_KEY", "")
 
 # 速率限制（秒/请求）
 RATE_LIMIT_NO_KEY = 0.35   # 3次/秒 ≈ 0.33秒，留余量

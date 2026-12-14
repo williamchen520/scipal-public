@@ -1,467 +1,252 @@
-# .dsh_rules — SciPal 最高优先级协作规则
+# .dsh_rules — SciPal 协作规则
 
-> **任何 AI / Agent 在唤醒、读取本项目、修改代码、写数据库、创建 PR 之前，必须先完整加载本文件。**
-> 本文件优先于 README、AGENTS.md、docs/ 下的任何其他说明。
-> 详细解释见 [docs/协作规范.md](docs/协作规范.md)。
+> 任何 AI / Agent 在唤醒、改代码、写数据库、创建 PR 之前，必须先完整加载本文件。
+> 本文件优先于 README、AGENTS.md、docs/ 下的其他说明。
+>
+> 结构：0 红线 / 1 机器门禁 / 2 人机协作 / 3 例外与事故。
+> 详细说明见 `docs/协作规范.md`；机器清单见 `docs/sdd/CHECKLIST.generated.md`。
 
-## SDD-Pipeline-Falsify 自检（元治理层，最高优先级）
+## 0. 四条红线
 
-> 归属：元治理层，高于业务功能验收。项目超过 10w 行，治理管线本身也有腐化风险。
+### 0.1 ARCHITECTURE.json 只读
 
-- 自动触发：
-  1. 每次系统迭代完成；
-  2. 每累计 20 次提交（CI 每次 push 运行，严格小于该间隔）；
-  3. 每一次门禁 / 预检 / 仲裁规则修改；
-  4. 每日定时与手动 `workflow_dispatch`。
-- 固定四项爆破：
-  - 阈值边界：300 预警、500 拦截、存量 200 告警，逐条证伪；
-  - 环境一致性：local / CI / DSH 三环境输出哈希比对；
-  - 原子回滚：临时仓库破坏性变异后 100% 复原；
-  - 守卫语义：normal=0 / hit=1 / error=2。
-- 失败优先级：
+- `ARCHITECTURE.json` 是架构宪法，AI 不得擅自修改。
+- 必须修改时：先给拟修改 JSON + 原因 + 影响路由/契约，等待人类明确回复 **“批准修改”**。
+- 收到批准后修改，并运行 `python scripts/validate_arch.py`。
+- 未收到“批准修改”就改 JSON，视为最高级别违规。
 
-  ```text
-  SDD falsify FAILED
-  => 禁止合并任何业务代码
-  => 治理可信性 > 业务功能
-  ```
+### 0.2 合并必须由人类批准
 
-- 禁止跳过、延后、用业务优先掩盖管线腐化；禁止为适配业务悄悄放宽门禁底层规则。
-- 每次输出《SDD 管线可信性自检报告》：
-  `reports/sdd-falsify-latest.md` / `.json`，包含规则一致性、环境一致性、原子性、语义正确性、腐化风险点。
-- 执行：`python scripts/sdd_falsify.py`；CI 检查名 `sdd-pipeline-falsify`，应设为必需检查。
-- 详细说明：[docs/sdd/SDD-Pipeline-Falsify.md](docs/sdd/SDD-Pipeline-Falsify.md)。
+- AI 不得自行 merge / squash / rebase 到 `dev`。
+- 只有人类明确说 **“批准合并”** 才可执行。
+- 条件式批准遵循规则 13：`merge-approved` 标签 + 精确 head SHA + 全绿。
+- AI 不得自己添加 `merge-approved`、`governance-approved`、`impact-reviewed` 等人类标签。
 
-## 规则 0：ARCHITECTURE.json 只读与人工审批（最高安全红线）
+### 0.3 研究裁决与工程实现分开
 
-- `ARCHITECTURE.json` 是系统唯一宪法。**AI 绝对禁止擅自修改。**
-- 开发新功能若必须改 JSON：
-  1. 先在对话框输出拟修改的 JSON 代码块；
-  2. 说明原因、影响的路由/契约；
-  3. 等待人类明确回复 **“批准修改”**；
-  4. 收到“批准修改”后才允许写入文件。
-- 未收到“批准修改”前，JSON 和 Python 路由都不得改动。
-- 批准后提交的 commit message 必须包含：
+- claim 状态、证据关系、语料取舍、实验结论属于研究裁决。
+- AI 可以整理证据、指出冲突，不能替人类做最终裁决。
+- 涉及研究裁决时，必须先问人类，不得直接改状态机或结论。
 
-  ```text
-  [APPROVED_BY_HUMAN]
-  ```
+### 0.4 不可逆操作与密钥
 
-- 如果测试失败是因为代码与 JSON 契约不一致：
-  - **必须改 Python 适配 JSON**；
-  - 绝对禁止为了跑通测试反向修改 JSON 参数。
-- 修改 JSON 后运行：
+- 删除/不可逆修改生产数据、重置数据库、强制推送共享分支：必须先问人类。
+- 不得把真实 token / 密钥 / 密码写入代码、测试、日志、PR 正文。
+- 发现密钥泄露：立即停止扩展，报告位置与影响，等待人类轮换。
+- `gitleaks` 命中的历史指纹只是基线，不等于密钥已失效。
 
-  ```powershell
-  python scripts/validate_arch.py
-  ```
+## 1. 机器门禁
 
-- 新节点标 `status: "planned"`，用下面命令生成骨架：
+门禁只写“查什么”，不抄命令和阈值；具体命令以脚本与工作流为准。
 
-  ```powershell
-  python scripts/scaffold_from_arch.py --node <codegen.id>
-  ```
+| 门禁 | 执行者 | 作用 |
+|---|---|---|
+| `arch-guard` | CI（PR + push dev） | 架构/边界/预算/生成物/基线 |
+| `tests` / `pr.yml` | CI | 变更分类、SQL/耦合/边界、单测 |
+| `governance-gate` | CI | 治理标签、physical-moat 顺序 |
+| `executable-contract` | CI | `contract/spec.json` 编译与路由 |
+| `sdd-pipeline-falsify` | CI | 门禁自身的可信性 |
+| `impact` | CI | 影响面 + 契约面标签 |
+| `fail-first` | CI | bugfix 新测试必须在父提交红 |
+| `gitleaks` | CI + 可选本地 hook | 密钥扫描 |
+| `dependency-audit` | 每周 CI | 依赖漏洞报告，不阻断 |
+| `baselines` | CI | 质量指标只降不升 |
 
-- 实现完成、blueprint 注册后，把状态改为 `implemented`，再次运行 `validate_arch.py`。
-- 禁止“野路由”绕过 JSON；禁止用跳过校验的方式合并。
-- 物理拦截：`.githooks/pre-commit` + `.githooks/commit-msg`；后者检查 `[APPROVED_BY_HUMAN]`。
-- 自动同步守卫：
-  - `pre-commit` 检测 `ARCHITECTURE.json`、`api_server.py`、`routes/**` 变更后自动运行 `validate_arch.py`；
-  - `arch-guard` GitHub Actions 在 PR 上再次校验；
-  - PR 模板要求勾选 `validate_arch` 与 `arch-guard`。
-- 详细流程见 [docs/开发流程规范.md](docs/开发流程规范.md)。
-
-## 规则 0A：架构变更授权审查（强制）
-
-涉及以下任一层面的变更，必须先向人类发出授权审查，再写代码或执行 DDL：
+### 1.1 失败语义
 
 ```text
-schema
-接口契约
-权限 / 租户隔离
-检索语义
+0  normal
+1  hit / block
+2  error / 无法判定
 ```
 
-审查必须包含六项：
+- 不得把 `2` 静默当成 `0`。
+- 不得为了过门禁改测试断言、删测试、放宽阈值。
+- 新增/修改门禁必须加入 `scripts/sdd_falsify.py` 的必红清单；无法加入时在 PR 写明原因。
+
+### 1.2 门禁自身
+
+- 门禁脚本从 base 分支取，PR 不能削弱正在审判它的规则。
+- 未识别的变更路径按 `code` 处理，不按 `docs_only` 跳过测试。
+- 生成物与事实源冲突时，以事实源为准；禁止手改生成视图。
+- 质量基线只降不升；改善后运行 `scripts/check_baselines.py --write`。
+
+## 2. 人机协作
+
+### 2.1 一个 PR 一个主题
+
+- 一个 PR 只做一件事；重构、功能、治理不要混。
+- 发现顺手要改的第二个问题：记录到 `docs/sdd/BACKLOG.md`，另开 PR。
+- 例外：修复本 PR 自身引入的失败，不算第二主题。
+
+### 2.2 证据优先于动作
+
+- 不得用“我已经检查过”代替可核验证据。
+- 证据包括：测试输出、CI check 列表、文件路径、日志、引用、migration 状态。
+- 每轮结束回答三件事：做了什么 / 证据是什么 / 需要人类决定什么。
+
+### 2.3 变更分级
+
+| 级别 | 条件 | 最低要求 |
+|---|---|---|
+| Tier 0 | 纯文档/注释，无代码、无契约、无 schema | 相关文档检查；可跳过全量测试 |
+| Tier 1 | 单模块，无契约/schema | 受影响测试 + CI |
+| Tier 2 | 跨 domain，或碰 contract/schema | 影响面报告 + 人类评审 + 全量测试 |
+| LARGE | 净变更 > 300 行 | 标题 `[LARGE]`，不得自动合并 |
+
+- 分级不确定时按更高一级处理。
+- 预检编号：`PRE-002`（变更体量）、`PRE-006`（存量模块覆盖）。
+- 存量模块覆盖、变更体量、复用检查以 `scripts/precheck_*.py` 为准。
+
+### 2.3.1 bugfix 证据
+
+标了 `bugfix` 的 PR，必须同时给出：
 
 ```text
-1. 问题
-   现在哪里不成立，证据是什么
-
-2. 变更
-   改哪一层：schema / 接口 / 权限 / 检索
-
-3. 理由
-   为什么必须改，不改的代价
-
-4. 影响
-   影响哪些模块、数据、兼容性
-
-5. 迁移
-   回填、双写、回滚方案
-
-6. 验证
-   用什么数据/端点证明改对了
+1. fail-first：新增测试在父提交上失败
+2. impact 报告：changed/affected modules、affected tests、contract_surfaces
+3. 碰 contract/schema/auth 时，人类加 impact-reviewed 标签
 ```
 
-执行规则：
+- 不要求“先读后改”的顺序；要求 PR 里有可核验的链路证据。
+- 找不到新增测试或无法在父提交运行：按 `fail_first_check.py` 的 rc=2 记录原因，不假装通过。
+- 单模块小修也至少要有受影响测试 + fail-first；不得以“改动小”跳过复现。
 
-- 授权审查写入 `docs/架构变更-<主题>.md`，并在 PR 描述中引用。
-- 未收到人类明确“批准修改”前，不得执行 schema / migration / 权限变更。
-- 架构变更不得藏在功能 PR 里。
-- 变更必须有回滚方案；不可逆变更必须单独列出。
-- 人类批准后，commit message 含 `[APPROVED_BY_HUMAN]`。
-- 首批已确认决策：D1-D8（2026-11-08），见 `docs/数据层与评测工作计划.md`。
+### 2.4 测试标准
 
-## 规则 0B：存量模块覆盖前置预检（分级门禁）
-
-- 修改任何文件前，先运行并输出预检报告：
-
-  ```powershell
-  python scripts/precheck_stock_module.py --files <path>
-  ```
-
-- 分级（脚本只读 git/tests/diff 元数据）：
-
-  ```text
-  GREEN   新建文件，或删除比例 0 的纯增量
-  YELLOW  存量无测试；或删除 <20% 的小增量
-  ORANGE  存量 + 测试，删除 20%–79%：默认阻断，需评审/覆盖审批
-  RED     存量 + 测试，删除 >=80%：全量覆盖，阻断
-  ```
-
-- 默认失败级别：
-
-  ```text
-  SCIPAL_PRECHECK_FAIL_LEVEL=orange
-  ```
-
-  即 YELLOW 只提醒，ORANGE/RED 阻断。可用 `--fail-level red` 放宽，或 `yellow/green` 收紧。
-
-- 禁止 DSH 直接全量覆写存量且带测试契约的模块；优先增量新增函数，保留原有接口。
-- 确需 ORANGE/RED 级重构时：
-  1. 暂存 `docs/refactor-<topic>.md`，正文包含 `[OVERWRITE_ALLOW]` 和重构说明；
-  2. 等待人类明确回复“批准覆盖”；
-  3. 使用 `SCIPAL_OVERWRITE_ALLOW=1 git commit ... [OVERWRITE_ALLOW]`；
-  4. pre-commit 写一次性 sentinel，commit-msg 校验 tag 后删除。
-- 存量文件无配套测试默认只黄色提醒。
-- 物理拦截：`.githooks/pre-commit`、`.githooks/commit-msg`、`arch-guard` 的 `--base` 检查。
-
-## PRE-002：变更体量审批门禁
-
-- 触发：预提交阶段，与 PRE-006 存量模块预检同步执行。
-- 统计口径：有效代码行（新增 + 修改，剔除空行、单行注释；删除行不计）。
-- 阈值：
-  - 单次提交累计有效代码 `>=300` 行：黄色预警，报告高亮，**不阻断**。
-  - 单次提交累计有效代码 `>=500` 行：红色强制拦截，DSH 不可自主提交/合并；
-    必须添加 `[BULK_CHANGE_APPROVED]` 标签，附带复核说明，人工审批通过后放行。
-- 联动 PRE-006：存量带测试契约模块，单文件有效变更 `>=200` 行，
-  独立标记 `HIGH` 高风险告警，不管总行数多少。
-- 反规避：禁止 DSH 把同一连贯需求、同一套逻辑拆成多次提交规避 500 行拦截；
-  禁止切割接口或配套测试来拆分行数。脚本只校验单次提交，本条是行为约束。
-- 输出必须包含：总有效变更行数、等级（`NORMAL/WARN/BLOCK`）、存量单文件风险；
-  以 `scripts/precheck_change_size.py` 输出为唯一判定，禁止模型估算。
-- 物理拦截：`.githooks/pre-commit`、`.githooks/commit-msg`、`arch-guard`。
-
-## 规则 1：一个 PR 一个主题
-
-- 一个 PR 只解决一个单一主题。
-- 不把架构文档、功能、数据修正、格式化混进同一个 PR。
-- PR 创建后不再扩大范围；新主题必须新分支 / 新 PR。
-- PR 标题必须能一句话说明这个单一主题。
-
-## 规则 2：合并必须由人类明确批准
-
-- AI 可以创建 PR、跑测试、给建议、准备合并。
-- **只有人类明确回复“批准合并”后，AI 才能合并 PR。**
-- “合并”“可以”“LGTM”“CI 通过”都不算授权；必须是明确的“批准合并”。
-- 不自动合并，不因为 CI 通过就合并。
-- PR 创建后状态必须是 `Pending Review`，等待人工确认。
-
-## 规则 3：研究裁决与工程实现分开
-
-- 工程实现（代码、测试、文档、部署）可由 AI 推进。
-- 研究裁决（claim 状态、证据关系、是否接受、writing brief、语料取舍）必须先给建议，等人类确认后再写库。
-- 写库前必须说明：将写入哪个 claim、什么关系、什么理由、影响什么状态。
-- 不得把“检索到一条证据”自动升级为“claim 成立/不成立”。
-
-## 规则 4：负结果止损
-
-- 同一方向连续两次负结果，必须停下来讨论，不得继续调参掩盖问题。
-- 必须明确写“未发现 / 未提升 / 失败”，不得包装成成功。
-- 负结果也是结果；记录它，而不是删除它。
-
-强制执行：
-
-```bash
-# 同一个测试连续 2 次失败 -> 退出码 2
-python scripts/run_tests_guarded.py
-
-# 同一个指标连续 2 次未提升 -> 退出码 2
-python scripts/record_eval_metric.py --name Recall@10 --value 0.5885
-```
-
-触发后必须输出：
+开发态：
 
 ```text
-触发止损规则，停止调参，等待人类介入
+1. 受影响模块单测
+2. 机器门禁/生成物检查
+3. 合并前全量 unittest（CI 已跑同一 SHA 可替代本地）
+4. 改动路径 smoke test
 ```
 
-## 规则 5：每轮结束必须回答三件事
-
-1. 做了什么？
-2. 证据是什么？
-3. 需要人类决定什么？
-
-不能只报告“完成了”，必须给出可核验的证据（测试、日志、引用、文件路径）。
-
-## 规则 6：全自动施工闭环
-
-默认模式：收到需求后自动推进，不逐步询问。
+生产态（上服务器前）：
 
 ```text
-1. 如需改 JSON：先给拟修改代码块 + 原因，等“批准修改”
-2. 收到批准后改 ARCHITECTURE.json
-3. validate_arch.py
-4. 写代码/生成骨架
-5. 跑全量测试
-6. 失败 -> 读日志 -> 修复 -> 重跑，直到 100% 通过
-7. 写 Worklog
-8. 提交分支 + 创建 PR（Pending Review）
-9. 等待“批准合并”
+并发/P95、异地备份、恢复演练、30 天观察、真实 PostgreSQL
 ```
 
-必须停下来问的例外：
+- 不硬编码测试数量；以实际运行结果为准。
+- 全量测试是合并前要求，不是每次小改的即时要求。
+- CI 全量测试成功是权威证据；本地全量只作为 CI 基础设施失败时的补充。
 
-```text
-- 无法解决的循环报错（同一错误 2 次以上）
-- 需要修改 ARCHITECTURE.json，但尚未收到“批准修改”
-- 需要修改核心鉴权逻辑（auth / tenancy / 权限判定）
-- 需要删除或不可逆修改生产数据
-- 研究裁决（claim 状态、证据关系、语料取舍）
-- 超过 300 行净变更的重大重构（只标记，不自动合并）
-```
-
-除以上例外，不得因为“想确认下一步”而中断。
-
-## 规则 7：Worklog 与 PR 报告
-
-测试全绿后，必须写：
-
-```text
-worklogs/YYYY-MM-DD-<topic>.md
-```
-
-Worklog 必须包含：
-
-```text
-1. 需求
-2. ARCHITECTURE.json 变化
-3. 修改文件
-4. 业务逻辑变化
-5. validate_arch 结果
-6. 测试命令与通过率
-7. 风险 / 外部 API
-8. 未完成项
-```
-
-PR 描述必须包含：
-
-```text
-- 修改了哪些模块
-- 具体业务逻辑变化
-- 测试通过率
-- 风险提示（新增外部 API / 数据写入 / 权限变化）
-- 净变更行数
-```
-
-净变更超过 **300 行**：
-
-```text
-标题前加 [LARGE]
-PR 描述顶部高亮“重大重构，需要专门评审”
-不得自动合并
-```
-
-测试数量写当前套件实际结果，不硬编码旧数字（735 是历史值；以实际全量测试为准）。
-
-## 规则 8：PR 状态
+### 2.5 PR 与合并
 
 ```text
 创建后       Pending Review
 等待人类     批准合并
 收到批准后   merge
-未收到批准   不得 merge / squash / rebase
+未批准       不得 merge / squash / rebase
 ```
 
-## 规则 9：云端断服时禁止代码施工
+- PR 正文至少包含：改了什么、证据、风险、净变更行数。
+- 条件式批准：人类给 `merge-approved` + 精确 head SHA；AI 校验 SHA 与最新 checks 后执行。
+- physical-moat/新 service：先人类“批准执行” + `governance-approved` 标签，再等 gate 绿，最后“批准合并”。
+- 合并前必须列出观察到的 check 列表；“CI passed”不是证据。
 
-当云端 API 断服，系统降级到本地 Ollama（如 qwen2.5:7b）时：
+### 2.6 Worklog
+
+- 普通代码 PR：PR 正文即报告，不强制单独 Worklog。
+- 以下必须写 `worklogs/YYYY-MM-DD-<topic>.md`：
+  - LARGE 变更
+  - 研究裁决
+  - 事故/回滚
+  - 治理规则重写
+- Worklog 写需求、改动、证据、风险、未完成项；不抄大段代码。
+
+### 2.7 云端断服
+
+- 云端 API 断服、降级到本地模型时：禁止写代码、改架构、执行 schema/migration、创建或合并代码 PR。
+- 本地模型只允许摘要、意图识别、闲聊。
+- 用户要求写代码时直接拒绝并说明等待云端恢复。
+
+## 3. 例外与事故
+
+### 3.1 红与没跑成
 
 ```text
-绝对禁止：
-  写代码
-  修改 ARCHITECTURE.json
-  重构路由
-  执行 schema / migration
-  创建或合并代码 PR
+failure / assertion error        -> 代码问题，禁止绕过
+cancelled / timed_out            -> 先判断原因
+  runner 排队、网络、缓存、超时  -> 基础设施，可重跑一次
+  新 commit 取消旧 run           -> 不是证据，等新 run
+queued / in_progress             -> 等待
 ```
 
-本地模型只允许：
+基础设施失败重跑一次仍失败时：
 
 ```text
-简单文本摘要
-意图识别
-闲聊问答
+1. 本地跑等价全量测试并保存日志
+2. 在 PR 记录命令、结果、失败原因
+3. 人类明确批准后合并
+4. 在 GOVERNANCE-EXCEPTIONS.md 记录
 ```
 
-如果用户要求写代码，必须直接拒答并提示：
+不得把断言失败归类为“基础设施”。
+
+### 3.2 必须停下来的情况
 
 ```text
-当前处于离线降级模式，无法进行代码重构，请等待云端恢复。
+同一错误连续 2 次以上无法解决
+需要改 ARCHITECTURE.json 但未获“批准修改”
+需要改核心鉴权 / tenancy / 权限判定
+需要删除或不可逆修改生产数据
+涉及研究裁决
+LARGE 变更需要专门评审
+发现密钥泄露
 ```
 
-不得用本地模型“先写一版”，也不得跳过人工审批。
+其余情况默认自动推进，不逐步询问。
 
-## 规则 10：单机开发态测试标准
+### 3.3 违规处理
 
-当前环境是单机台式机开发环境，不是生产服务器。测试分两档，不得把生产门槛压到日常开发。
-
-### 开发态（现在必须做）
+发现违反本文件：
 
 ```text
-1. python scripts/validate_arch.py
-2. 受影响模块的单元测试
-3. 全量 unittest（当前 824 项，约 1 分钟）
-4. 改动路径的 smoke test
-5. Worklog + Pending Review PR
+1. 立即停止
+2. 输出：RULE_VIOLATION: <section> — <具体内容>
+3. 说明影响（文件/库/PR）
+4. 给出回滚或修复方案
+5. 等待人类指示
 ```
 
-### 生产态（上服务器前再做）
+不得用“下次注意”代替报告。
+
+### 3.4 启动自检
 
 ```text
-50/100 并发压测与 P95 基线
-异地备份、失败告警、恢复演练
-30 天无回退观察
-全部核心路径跑真实 PostgreSQL
-P6 SQLite 归档
-```
-
-原则：
-
-```text
-功能正确性和数据安全不能降
-并发、容量、异地、高可用属于生产态门槛
-开发态不因“没做生产压测”阻塞 PR
-```
-
----
-
-## 违规处理（强制）
-
-如果 AI 发现自己或他人违反以上任一规则：
-
-1. **立即停止当前操作**；
-2. 输出一行：
-
-   ```text
-   RULE_VIOLATION: 规则 N — <具体违反内容>
-   ```
-
-3. 说明已经造成的影响（改了哪些文件 / 写了哪些库 / 开了哪个 PR）；
-4. 提出回滚或修复方案；
-5. 等待人类指示，不得继续扩展工作。
-
-违反规则时，不允许用“下次注意”代替报错。
-
----
-
-## 启动自检
-
-每次开始本项目工作前，按顺序确认：
-
-```text
-[ ] 已读 .dsh_rules
+[ ] 已读本文件
 [ ] 本轮只做一个主题
-[ ] 是否涉及 claim/证据/研究裁决？如是，先问人类
-[ ] 是否已改 ARCHITECTURE.json 并跑 validate_arch？
-[ ] 是否已跑全量测试？
-[ ] 是否已写 Worklog 并创建 Pending Review PR？
-[ ] 合并？只有人类明确说“批准合并”才做
-[ ] 净变更是否 >300 行？如是，标记 [LARGE]
+[ ] 变更分级：Tier 0 / 1 / 2 / LARGE
+[ ] 是否触碰四条红线
+[ ] 是否有可核验证据
+[ ] 合并是否已获人类明确批准
 [ ] 结束时回答：做了什么 / 证据 / 需要决定什么
 ```
 
+## 4. 旧编号映射
 
----
+保留旧编号，避免台账与历史 PR 断链。
 
-## Rule 11: physical-moat merge order
-
-For changes that add a new service under `services/` or otherwise trigger the
-governance gate's physical-moat rule:
-
-```text
-1. human says "批准执行" for the change
-2. add the `governance-approved` label to the PR
-3. push a commit or otherwise trigger a synchronize event so the gate
-   receives the label in its event payload
-4. wait for the governance gate to pass
-5. only after a green gate may the human say "批准合并"
-6. AI must not merge while the gate is red
-```
-
-Merged PRs cannot be retroactively fixed by adding a label: GitHub rejects
-reopening a merged PR, and rerunning a workflow reuses the original event
-payload. Record such cases in `docs/sdd/GOVERNANCE-EXCEPTIONS.md`; do not fake
-a green check.
-
-
----
-
-## Rule 12: no merge while any check is red or pending
-
-Before any merge, enumerate the check runs for the PR head SHA:
-
-```text
-all check runs must be completed
-all conclusions must be success, neutral, or skipped
-any failure, cancelled, timed_out, action_required, queued, or in_progress
-  -> do not merge
-```
-
-The governance gate alone is not enough. A green gate does not cancel a red
-`check`, `tests`, `validate`, or `contract` job. If a PR body check is red,
-fix the body and wait for a new successful run; do not merge on the old run.
-
-AI must report the check list it observed before merging. "CI passed" without
-the list is not evidence.
-
-
----
-
-## Rule 13: conditional merge approval
-
-A human may pre-approve a merge that a waiter executes later, but only under
-these conditions:
-
-```text
-1. human says: 批准合并；条件：head SHA <sha>，全绿
-2. human adds label: merge-approved
-3. the waiter verifies the label and the exact head SHA
-4. every latest check run is completed success / neutral / skipped
-5. mergeable is true and mergeable_state is not blocked
-6. merge uses the approved SHA as a guard
-```
-
-Any of these invalidates the approval and blocks merge:
-
-```text
-new commit / head SHA changed
-any failure, cancelled, timed_out, action_required, stale, startup_failure
-any queued or in_progress check
-mergeable is false or unknown
-timeout
-```
-
-AI must not add `merge-approved` itself. The label is the human approval; the
-waiter is only the executor. A green PR without the label is not mergeable.
+| 旧编号 | 新位置 |
+|---|---|
+| `rule.0.arch-readonly` | 0.1 |
+| `rule.0a.arch-review` | 0.1 / 2.3 |
+| `rule.0b.stock-precheck` | 1 / 2.3 |
+| `pre-002.change-size` | 2.3 / 2.4 |
+| `rule.1.one-topic` | 2.1 |
+| `rule.2.human-approval` | 0.2 / 2.5 |
+| `rule.3.research-separation` | 0.3 |
+| `rule.4.negative-result-stop` | 3.2 |
+| `rule.5.round-close` | 2.2 |
+| `rule.6.automation-loop` | 2.2 / 3.2 |
+| `rule.7.worklog` | 2.6 |
+| `rule.8.pr-state` | 2.5 |
+| `rule.9.offline-stop` | 2.7 |
+| `rule.10.test-standard` | 2.4 |
+| `rule.11.merge-order` | 2.5 |
+| `rule.12.no-red-merge` | 0.2 / 3.1 |
+| `rule.13.conditional-approval` | 2.5 |
+| `sdd.pipeline-falsify` | 1.1 |

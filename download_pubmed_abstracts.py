@@ -21,6 +21,7 @@ PubMed 批量下载摘要脚本 V1.0
   python download_pubmed_abstracts.py --query "STAT1 interferon" --output abstracts/
 """
 
+from config.contact import user_agent
 import argparse
 import json
 import os
@@ -34,7 +35,7 @@ import requests
 
 # 浏览器 User-Agent
 BROWSER_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": user_agent(),
     "Accept": "application/xml,*/*",
 }
 
@@ -43,8 +44,8 @@ EUTILS_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
 # 工具标识（从 download_pmc_xml.py 复制过来的）
 DEFAULT_TOOL = "scipal-pubmed-abstract-downloader"
-DEFAULT_EMAIL = "chenwei-ucas@outlook.com"
-DEFAULT_API_KEY = "76012a329673a2911604807c76294bf98507"
+DEFAULT_EMAIL = os.environ.get("NCBI_EMAIL", "")
+DEFAULT_API_KEY = os.environ.get("NCBI_API_KEY", "")
 
 # 速率限制
 RATE_LIMIT_NO_KEY = 0.35

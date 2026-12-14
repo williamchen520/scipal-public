@@ -27,6 +27,7 @@ V2.0 新增：自动过滤只有摘要、没有全文正文的文章
   python download_pmc_xml.py --query "STAT1" --dry-run
 """
 
+from config.contact import user_agent
 import argparse
 import json
 import os
@@ -35,6 +36,8 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import quote_plus
+
+from services.security.path_guard import PathGuardError, validate_pmcid
 
 import requests
 
@@ -48,7 +51,7 @@ if sys.platform == "win32":
 
 # 浏览器 User-Agent
 BROWSER_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": user_agent(),
     "Accept": "application/xml,*/*",
 }
 
@@ -57,8 +60,8 @@ EUTILS_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
 # 工具标识
 DEFAULT_TOOL = "scipal-pmc-xml-downloader"
-DEFAULT_EMAIL = "chenwei-ucas@outlook.com"
-DEFAULT_API_KEY = "76012a329673a2911604807c76294bf98507"
+DEFAULT_EMAIL = os.environ.get("NCBI_EMAIL", "")
+DEFAULT_API_KEY = os.environ.get("NCBI_API_KEY", "")
 
 # 速率限制
 RATE_LIMIT_NO_KEY = 0.35
@@ -78,7 +81,7 @@ class PMCXMLDownloader:
         email: str = DEFAULT_EMAIL,
         api_key: str = None,
         output_dir: str = "documents_xml",
-        verbose: bool = True,
+        verbose: bool = False,
     ):
         self.tool = tool
         self.email = email
@@ -201,6 +204,10 @@ class PMCXMLDownloader:
 
     def download_xml(self, pmc_id: str) -> bool:
         """下载单篇论文的 JATS XML 全文"""
+        try:
+            pmc_id = validate_pmcid(pmc_id)
+        except PathGuardError:
+            return False
         output_file = self.output_dir / f"{pmc_id}.xml"
 
         # 断点续传

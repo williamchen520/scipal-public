@@ -10,6 +10,9 @@ from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
+from services.search.ingest import IngestQueueFull
+from services.security.path_guard import PathGuardError, validate_pmcid
+
 
 def build_ingest_blueprint(
     *,
@@ -18,6 +21,19 @@ def build_ingest_blueprint(
     embed_rows: Callable[[list[dict[str, Any]]], int] | None = None,
 ) -> Blueprint:
     bp = Blueprint("ingest", __name__, url_prefix="/api")
+
+    def identity() -> tuple[str, str]:
+        requested_by = (
+            request.headers.get("X-SCIPAL-User-Id", "").strip()
+            or os.environ.get("SCIPAL_INTERNAL_USER_ID", "").strip()
+            or "system"
+        )
+        workspace_id = (
+            request.headers.get("X-SCIPAL-Workspace-Id", "").strip()
+            or os.environ.get("SCIPAL_INTERNAL_WORKSPACE_ID", "").strip()
+            or "ws_default"
+        )
+        return requested_by, workspace_id
 
     def internal_denied():
         expected = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
@@ -58,8 +74,21 @@ def build_ingest_blueprint(
         pmc_ids = body.get("pmc_ids") or []
         if not isinstance(pmc_ids, list) or not pmc_ids:
             return jsonify({"ok": False, "error": "pmc_ids must be a non-empty list"}), 400
+        if len(pmc_ids) > 2000:
+            return jsonify({"ok": False, "error": "pmc_ids exceeds 2000"}), 413
         try:
-            task_id = get_service().start(pmc_ids, batch_size=body.get("batch_size"))
+            pmc_ids = [validate_pmcid(value) for value in pmc_ids]
+            requested_by, workspace_id = identity()
+            task_id = get_service().start(
+                pmc_ids,
+                batch_size=body.get("batch_size"),
+                requested_by=requested_by,
+                workspace_id=workspace_id,
+            )
+        except IngestQueueFull as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 503
+        except PathGuardError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
         except (TypeError, ValueError) as exc:
             return jsonify({"ok": False, "error": str(exc)}), 400
         return jsonify({"ok": True, "task_id": task_id}), 202
@@ -69,7 +98,8 @@ def build_ingest_blueprint(
         denied = internal_denied()
         if denied:
             return denied
-        task = get_service().status(task_id)
+        _, workspace_id = identity()
+        task = get_service().status(task_id, workspace_id=workspace_id)
         if task is None:
             return jsonify({"ok": False, "error": "task not found"}), 404
         return jsonify({"ok": True, "task": task})
@@ -79,7 +109,8 @@ def build_ingest_blueprint(
         denied = internal_denied()
         if denied:
             return denied
-        if not get_service().cancel(task_id):
+        _, workspace_id = identity()
+        if not get_service().cancel(task_id, workspace_id=workspace_id):
             return jsonify({"ok": False, "error": "task not found"}), 404
         return jsonify({"ok": True, "task_id": task_id})
 

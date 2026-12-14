@@ -8,6 +8,7 @@ import os
 
 from services.claims import service as default_service
 from services.security.human_action import require_human_action
+from services.security.principal import current
 
 
 def _pg_read() -> bool:
@@ -18,6 +19,28 @@ def _pg_read() -> bool:
 
 def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=None, service=None) -> Blueprint:
     bp = Blueprint("claims", __name__, url_prefix="/api/claims")
+
+    @bp.before_request
+    def _claim_owner():
+        claim_id = (request.view_args or {}).get("claim_id")
+        if not claim_id:
+            return None
+        principal = current()
+        if principal is None:
+            return None
+        try:
+            claim = service.get_claim(None, str(claim_id))
+        except Exception:  # noqa: BLE001
+            return None
+        if not claim:
+            return jsonify({"error": "claim not found"}), 404
+        workspace = str(claim.get("workspace_id") or "")
+        if workspace and principal.workspace_id and workspace != principal.workspace_id:
+            return jsonify({"error": "claim not found"}), 404
+        owner = str(claim.get("owner_id") or "")
+        if owner and principal.kind == "user" and owner != principal.user_id:
+            return jsonify({"error": "claim not found"}), 404
+        return None
     service = service or default_service
     service.ensure_schema(db_path)
 
@@ -27,12 +50,17 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
         if _pg_read():
             from services.claims import pg_read
 
-            return jsonify({"claims": pg_read.list_claims()})
-        conn = service.connect(db_path)
-        try:
-            return jsonify({"claims": service.list_claims(conn)})
-        finally:
-            conn.close()
+            rows = pg_read.list_claims()
+        else:
+            conn = service.connect(db_path)
+            try:
+                rows = service.list_claims(conn)
+            finally:
+                conn.close()
+        principal = current()
+        if principal is not None:
+            rows = [row for row in rows if str(row.get("workspace_id") or "") in {"", principal.workspace_id}]
+        return jsonify({"claims": rows})
 
     def _with_anchors(claim: dict) -> dict:
         if request.args.get("include_anchors") != "1":
@@ -217,10 +245,12 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
     @bp.post("/<claim_id>/decision")
     def decision(claim_id: str):
         data = request.get_json(silent=True) or {}
-        if str(data.get("decision") or "") == "accept":
-            from services.security.human_action import require_human_action
-
-            require_human_action()
+        decision = str(data.get("decision") or "")
+        if decision not in {"accept", "revise", "reject", "contest"}:
+            return jsonify({"error": "invalid decision"}), 400
+        require_human_action()
+        principal = current()
+        actor = principal.user_id if principal is not None else "human"
         if _pg_read():
             from services.claims import pg_write
 
@@ -228,8 +258,9 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
                 return jsonify(
                     pg_write.decide(
                         claim_id,
-                        str(data.get("decision") or ""),
+                        decision,
                         note=str(data.get("note") or ""),
+                        actor=actor,
                     )
                 )
             except ValueError as exc:
@@ -238,8 +269,9 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             claim = service.decide(
                 conn := service.connect(db_path),
                 claim_id,
-                str(data.get("decision") or ""),
+                decision,
                 note=str(data.get("note") or ""),
+                actor=actor,
             )
             return jsonify(claim)
         except ValueError as exc:
@@ -260,12 +292,14 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
         data = request.get_json(silent=True) or {}
         from services.claims import service as claims_service
 
+        principal = current()
+        actor = principal.user_id if principal is not None else "human"
         try:
             return jsonify(
                 claims_service.set_scope(
                     claim_id,
                     str(data.get("scope") or ""),
-                    actor=str(data.get("actor") or "human"),
+                    actor=actor,
                     note=str(data.get("note") or ""),
                 )
             )
@@ -319,12 +353,14 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
         from services.claims.disposition import set_disposition
 
         data = request.get_json(silent=True) or {}
+        principal = current()
+        actor = principal.user_id if principal is not None else "human"
         try:
             result = set_disposition(
                 claim_id,
                 str(data.get("choice") or ""),
                 str(data.get("note") or ""),
-                actor=str(data.get("actor") or "human"),
+                actor=actor,
             )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400

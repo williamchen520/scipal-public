@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-import psycopg
+from code_rag.db import connection
 
 
 def record_execution(
@@ -22,12 +22,13 @@ def record_execution(
     error: str = "",
 ) -> str:
     execution_id = uuid.uuid4().hex
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         conn.execute(
             "INSERT INTO code_rag.execution_events "
             "(execution_id,library_id,proposal_id,status,exit_code,duration_seconds,"
             "test_module,image,workspace_id,error) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+            "ON CONFLICT (execution_id) DO NOTHING",
             (
                 execution_id, library_id, proposal_id[:128], status[:32],
                 exit_code, duration_seconds, test_module[:200], image[:300],
@@ -39,7 +40,7 @@ def record_execution(
 
 
 def list_executions(*, dsn: str, library_id: str, limit: int = 50) -> list[dict[str, Any]]:
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         rows = conn.execute(
             "SELECT execution_id,created_at,library_id,proposal_id,status,exit_code,"
             "duration_seconds,test_module,image,workspace_id,error "
@@ -47,9 +48,7 @@ def list_executions(*, dsn: str, library_id: str, limit: int = 50) -> list[dict[
             "ORDER BY created_at DESC LIMIT %s",
             (library_id, max(1, min(limit, 200))),
         ).fetchall()
-    keys = ("execution_id", "created_at", "library_id", "proposal_id", "status",
-            "exit_code", "duration_seconds", "test_module", "image", "workspace_id", "error")
-    return [dict(zip(keys, row)) for row in rows]
+    return [dict(row) for row in rows]
 
 
 def _percentile(values: list[float], p: float) -> float | None:
@@ -78,12 +77,12 @@ def summarize_executions(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def execution_stats(*, dsn: str, library_id: str, days: int = 30) -> dict[str, Any]:
     days = max(1, min(days, 365))
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         rows = conn.execute(
             "SELECT status,duration_seconds FROM code_rag.execution_events "
             "WHERE library_id=%s AND created_at >= now() - (%s * interval '1 day')",
             (library_id, days),
         ).fetchall()
     return {"library_id": library_id, "days": days, **summarize_executions(
-        [{"status": row[0], "duration_seconds": row[1]} for row in rows]
+        [{"status": row["status"], "duration_seconds": row["duration_seconds"]} for row in rows]
     )}

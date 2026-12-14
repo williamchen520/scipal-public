@@ -4,11 +4,15 @@ on:
   workflow_dispatch:
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tests:
     # Needs a self-hosted runner with SciPal dependencies.
     runs-on: [self-hosted, Windows]
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,6 +30,19 @@ jobs:
       - name: Import boundary guard
         if: steps.changes.outputs.code == 'true'
         run: python scripts/check_import_boundaries.py --strict
+      - name: Print ratchet
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/check_print_usage.py
+      - name: Direct PG guard
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/check_direct_pg.py
+      - name: Insert idempotency guard
+        if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
+        run: python scripts/check_insert_idempotency.py
+      - name: Cross-schema write guard
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/cross_schema_write_guard.py --fail
+
       - name: Drift guard
         if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
         run: python scripts/drift_guard.py --base "origin/${{ github.base_ref || 'dev' }}" --strict
@@ -37,14 +54,32 @@ jobs:
       - name: Capability binding
         if: steps.changes.outputs.code == 'true'
         run: python scripts/capability_binding_guard.py
+      - name: Requirements resolvable
+        if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
+        run: python -m pip install --dry-run -r requirements.txt
+
+      - name: Route coverage
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/check_route_coverage.py --min 0.90
+
       - name: Unit tests (timed)
         if: steps.changes.outputs.tests_required == 'true'
-        run: python scripts/run_tests.py --output artifacts/test-duration.json
-      - name: Upload test duration
+        run: python scripts/run_tests.py --output artifacts/test-duration.json --results artifacts/test-results.json
+      - name: Audit event gate
+        if: steps.changes.outputs.tests_required == 'true'
+        run: python scripts/check_audit_coverage.py --min-rows 1 --required-domains claim,arbitration_case,proposal,artifact
+
+      - name: Flaky report
+        if: always() && steps.changes.outputs.tests_required == 'true'
+        run: python scripts/flaky_report.py --results artifacts/test-results.json --commit "${{ github.sha }}"
+
+      - name: Upload test artifacts
         if: always() && steps.changes.outputs.tests_required == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: test-duration
-          path: artifacts/test-duration.json
+          path: |
+            artifacts/test-duration.json
+            artifacts/test-results.json
           if-no-files-found: warn
 

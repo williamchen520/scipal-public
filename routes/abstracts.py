@@ -6,6 +6,8 @@ from pathlib import Path
 
 from flask import Blueprint, jsonify, request
 
+from contracts.limits import clamp_int
+
 
 def _pg():
     from services.db.pg_pool import corpus_connection
@@ -18,8 +20,8 @@ def build_abstracts_blueprint(*, db_path: Path | None = None) -> Blueprint:
 
     @bp.get("/abstracts/list")
     def list_abstracts():
-        page = request.args.get("page", 1, type=int)
-        page_size = request.args.get("page_size", 20, type=int)
+        page = clamp_int("page", 1, 1, 10_000, request.args.get("page"))
+        page_size = clamp_int("page_size", 20, 1, 100, request.args.get("page_size"))
         search = request.args.get("search", "", type=str)
         offset = (page - 1) * page_size
 

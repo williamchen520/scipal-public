@@ -16,7 +16,7 @@
 
 ### 0.1) 全自动施工与审批
 
-- [ ] Worklog：`worklogs/YYYY-MM-DD-<topic>.md`
+- [ ] Worklog：仅 LARGE / 研究裁决 / 事故 / 规则重写必填；普通 PR 正文即可
 - [ ] PR 状态：`Pending Review`
 - [ ] 只有人类明确回复“批准合并”才会 merge
 - [ ] 净变更行数：____（>300 行必须在标题加 `[LARGE]`）
@@ -81,6 +81,29 @@ AI 不得自行合并。
 ## 2. 核心改动
 
 <!-- 改了什么：模块、接口、行为、兼容性。 -->
+
+### 2.1) 影响半径（C-04）
+
+<!-- 修改 services/ routes/ code_rag/ 时必填。-->
+- [ ] 已运行 `python scripts/impact_radius.py --files <changed>`
+- 受影响路由：
+- 受影响表：
+- 建议重跑测试：
+
+### 2.2) Bugfix 证据（标了 `bugfix` 必填）
+
+<!--
+不要求“先读后改”，但必须有可核验的链路证据。
+对应 .dsh_rules 2.3.1。
+-->
+
+- [ ] 新增测试在父提交上失败（fail-first）
+- 失败测试：
+- [ ] 已附 `impact.json`（impact 报告）
+- 受影响模块：
+- 受影响路由 / 契约面：
+- [ ] 碰 contract/schema/auth 时，人类已加 `impact-reviewed` 标签
+- 无法在父提交运行的原因（rc=2 时填）：
 
 ## 3. 基准测试指标变化
 

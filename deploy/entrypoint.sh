@@ -1,12 +1,12 @@
 #!/bin/sh
 set -eu
 
-MODE="${APP_MODE:-DEV_MODE}"
+MODE="${APP_MODE:-PROD_MODE}"
 PORT="${PORT:-5000}"
 
 case "$MODE" in
   DEV_MODE|dev)
-    echo "SciPal mode: DEV_MODE (Flask development server)"
+    echo "WARNING: SciPal mode: DEV_MODE (Flask development server)"
     exec python api_server.py
     ;;
   PROD_MODE|prod)
@@ -18,6 +18,7 @@ case "$MODE" in
       --timeout "${GUNICORN_TIMEOUT:-300}" \
       --graceful-timeout "${GUNICORN_GRACEFUL_TIMEOUT:-30}" \
       --access-logfile - \
+      --access-logformat '%(h)s %(l)s %(u)s %(t)s "%(m)s %(U)s" %(s)s %(b)s' \
       --error-logfile - \
       api_server:app
     ;;

@@ -15,6 +15,7 @@ from services.governance.audit import append_audit, new_event  # noqa: E402
 
 def main() -> int:
     event = new_event(
+        workspace_id="ws_default",
         aggregate_type="system",
         aggregate_id="audit-write-smoke",
         action="smoke",

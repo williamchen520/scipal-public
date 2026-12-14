@@ -1,0 +1,41 @@
+﻿import { createRouter, createWebHistory } from 'vue-router';
+import { useSessionStore } from '../stores/session';
+import PaperList from '../views/PaperList.vue';
+import PaperDetail from '../views/PaperDetail.vue';
+import Login from '../views/Login.vue';
+import Audit from '../views/Audit.vue';
+import Search from '../views/Search.vue';
+import Qa from '../views/Qa.vue';
+import Review from '../views/Review.vue';
+import Hitl from '../views/Hitl.vue';
+import NotFound from '../views/NotFound.vue';
+
+const router = createRouter({
+  history: createWebHistory('/'),
+  routes: [
+    { path: '/', redirect: '/papers' },
+    { path: '/login', component: Login, meta: { public: true } },
+    { path: '/papers', component: PaperList },
+    { path: '/search', component: Search },
+    { path: '/qa', component: Qa },
+    { path: '/reviews', component: Review },
+    { path: '/hitl', component: Hitl },
+    { path: '/papers/:id', component: PaperDetail },
+    { path: '/audit', component: Audit },
+    { path: '/:pathMatch(.*)*', component: NotFound },
+  ],
+});
+
+router.beforeEach(async (to) => {
+  const session = useSessionStore();
+  await session.ensure();
+  if (!to.meta.public && !session.authenticated) {
+    return { path: '/login', query: { next: to.fullPath } };
+  }
+  if (to.path === '/login' && session.authenticated) {
+    return { path: '/papers' };
+  }
+  return true;
+});
+
+export default router;

@@ -1,18 +1,13 @@
-# Sci-Pal Build Environment Dependencies
-# Install this in your offline GPU machine for database building
-# Usage: pip install -r build_db/requirements-build.txt
+﻿# Offline build dependencies are split by target because mineru, pdfplumber
+# and grobid-client pin mutually exclusive transitive versions.
+#
+# Install one group at a time:
+#   pip install --require-hashes -r build_db/requirements-mineru.lock
+#   pip install --require-hashes -r build_db/requirements-pdf.lock
+#   pip install --require-hashes -r build_db/requirements-grobid.lock
+#
+# Sources:
+#   requirements-mineru.txt  -> requirements-mineru.lock
+#   requirements-pdf.txt     -> requirements-pdf.lock
+#   requirements-grobid.txt  -> requirements-grobid.lock
 
-# PDF Parsers
-mineru[core]>=2.5.0        # Primary parser (GPU recommended)
-pdfplumber>=0.11.0         # Table extraction
-
-# GROBID client (if using GROBID server)
-grobid-client>=0.1.0        # Python client for GROBID server
-
-# Document processing
-pymupdf>=1.24.0            # PyMuPDF (fallback text extraction)
-Pillow>=10.0.0             # Image processing
-
-# Utilities
-tqdm>=4.66.0               # Progress bars
-python-dotenv>=1.0.0       # Environment variables

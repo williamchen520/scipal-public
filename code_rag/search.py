@@ -8,14 +8,15 @@ import os
 import re
 import threading
 
-import psycopg
+from code_rag.db import connection
 from sentence_transformers import SentenceTransformer
 
 from code_rag.aliases import expand_query
 from code_rag.ranking import path_weight
 from code_rag.symbols import normalize_symbol
 
-MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", r"G:/models/bge-small-zh-v1.5")
+MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", "models/bge-small-zh-v1.5")
+REVISION = os.environ.get("SCIPAL_CODE_EMBED_REVISION", "7999e1d3359715c523056ef9478215996d62a620")
 _MODEL = None
 _MODEL_LOCK = threading.Lock()
 
@@ -51,7 +52,7 @@ def active_snapshot(conn, library_id: str) -> str:
         "WHERE library_id=%s AND is_active ORDER BY created_at DESC LIMIT 1",
         (library_id,),
     ).fetchone()
-    return row[0] if row else ""
+    return row["snapshot_id"] if row else ""
 
 
 def search(
@@ -67,12 +68,12 @@ def search(
     query = (query or "").strip()[:1000]
     model = model or get_model()
     vector = json.dumps(model.encode([query], normalize_embeddings=True)[0].tolist())
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         if not snapshot_id:
             snapshot_id = active_snapshot(conn, library_id)
             if not snapshot_id:
                 return []
-        vec = conn.execute(
+        vec = [row["unit_id"] for row in conn.execute(
             """
             SELECT e.unit_id
             FROM code_rag.code_embeddings e
@@ -83,8 +84,8 @@ def search(
             LIMIT 40
             """,
             (library_id, snapshot_id, snapshot_id, vector),
-        ).fetchall()
-        lex = conn.execute(
+        ).fetchall()]
+        lex = [row["unit_id"] for row in conn.execute(
             """
             SELECT unit_id
             FROM code_rag.code_units
@@ -103,23 +104,29 @@ def search(
             LIMIT 40
             """,
             (library_id, snapshot_id, snapshot_id, query, query, query, query, query, query),
-        ).fetchall()
+        ).fetchall()]
         symbol_norm = normalize_symbol(query)
         symbol_exact = []
         symbol_prefix = []
         if symbol_norm:
-            symbol_exact = conn.execute(
-                "SELECT unit_id FROM code_rag.code_symbols "
-                "WHERE library_id=%s AND snapshot_id=%s AND normalized_name=%s LIMIT 20",
-                (library_id, snapshot_id, symbol_norm),
-            ).fetchall()
-            symbol_prefix = conn.execute(
-                "SELECT unit_id FROM code_rag.code_symbols "
-                "WHERE library_id=%s AND snapshot_id=%s AND normalized_name LIKE %s "
-                "AND normalized_name <> %s LIMIT 50",
-                (library_id, snapshot_id, f"{symbol_norm}%", symbol_norm),
-            ).fetchall()
-        exact = conn.execute(
+            symbol_exact = [
+                row["unit_id"]
+                for row in conn.execute(
+                    "SELECT unit_id FROM code_rag.code_symbols "
+                    "WHERE library_id=%s AND snapshot_id=%s AND normalized_name=%s LIMIT 20",
+                    (library_id, snapshot_id, symbol_norm),
+                ).fetchall()
+            ]
+            symbol_prefix = [
+                row["unit_id"]
+                for row in conn.execute(
+                    "SELECT unit_id FROM code_rag.code_symbols "
+                    "WHERE library_id=%s AND snapshot_id=%s AND normalized_name LIKE %s "
+                    "AND normalized_name <> %s LIMIT 50",
+                    (library_id, snapshot_id, f"{symbol_norm}%", symbol_norm),
+                ).fetchall()
+            ]
+        exact = [row["unit_id"] for row in conn.execute(
             """
             SELECT unit_id FROM code_rag.code_units
             WHERE library_id=%s AND (%s='' OR snapshot_id=%s)
@@ -133,7 +140,7 @@ def search(
                 query,
                 query.strip().lower().replace(" ", "_"),
             ),
-        ).fetchall()
+        ).fetchall()]
 
         expanded = expand_query(query)
         tokens = [
@@ -154,20 +161,21 @@ def search(
             ).fetchall()
 
         scores: dict[str, float] = {}
-        for rank, (unit_id,) in enumerate(vec, 1):
+        for rank, unit_id in enumerate(vec, 1):
             scores[unit_id] = scores.get(unit_id, 0.0) + 1.0 / (60 + rank)
-        for rank, (unit_id,) in enumerate(lex, 1):
+        for rank, unit_id in enumerate(lex, 1):
             scores[unit_id] = scores.get(unit_id, 0.0) + 1.0 / (60 + rank)
-        for unit_id, in exact:
+        for unit_id in exact:
             scores[unit_id] = scores.get(unit_id, 0.0) + 8.0 / 61
-        for unit_id, in symbol_exact:
+        for unit_id in symbol_exact:
             scores[unit_id] = scores.get(unit_id, 0.0) + 12.0
-        for unit_id, in symbol_prefix:
+        for unit_id in symbol_prefix:
             scores[unit_id] = scores.get(unit_id, 0.0) + 4.0
         query_norm = expanded.strip().lower().replace(" ", "_")
         generic = {"read", "write", "get", "set", "run", "main", "test", "load", "save", "plot"}
-        for unit_id, symbol in symbol_rows:
-            name = (symbol or "").lower()
+        for symbol_row in symbol_rows:
+            unit_id = symbol_row["unit_id"]
+            name = (symbol_row["symbol_name"] or "").lower()
             if not name:
                 continue
             exact_name = name in tokens
@@ -199,10 +207,10 @@ def search(
             """,
             (ids,),
         ).fetchall()
-        by_id = {row[0]: row for row in rows}
+        by_id = {row["unit_id"]: row for row in rows}
         path_tokens = set(tokens)
         for unit_id, row in by_id.items():
-            path = (row[8] or "").lower()
+            path = (row["path"] or "").lower()
             path_words = set(re.findall(r"[a-z0-9]+", path))
             path_matches = sum(
                 1
@@ -224,15 +232,15 @@ def search(
             continue
         result.append(
             {
-                "unit_id": row[0],
-                "library_id": row[1],
-                "snapshot_id": row[2],
-                "symbol_name": row[3],
-                "unit_type": row[4],
-                "snippet": (row[5] or "")[:500],
-                "start_line": row[6],
-                "end_line": row[7],
-                "path": row[8],
+                "unit_id": row["unit_id"],
+                "library_id": row["library_id"],
+                "snapshot_id": row["snapshot_id"],
+                "symbol_name": row["symbol_name"],
+                "unit_type": row["unit_type"],
+                "snippet": (row["text"] or "")[:500],
+                "start_line": row["start_line"],
+                "end_line": row["end_line"],
+                "path": row["path"],
                 "score": score,
             }
         )

@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-import psycopg
+from code_rag.db import connection
 
 
 def parse_imports(text: str) -> list[str]:
@@ -40,7 +40,7 @@ def build_context(
     dsn = dsn or os.environ.get("SCIPAL_CODE_READ_DSN") or os.environ.get("SCIPAL_CODE_DSN", "")
     if not dsn:
         raise SystemExit("SCIPAL_CODE_READ_DSN is required")
-    with psycopg.connect(dsn) as conn:
+    with connection(dsn) as conn:
         row = conn.execute(
             """
             SELECT u.unit_id,u.symbol_name,u.unit_type,f.path,u.start_line,u.end_line,
@@ -57,9 +57,9 @@ def build_context(
         file_row = conn.execute(
             "SELECT u.text FROM code_rag.code_units u JOIN code_rag.code_files f ON f.file_id=u.file_id "
             "WHERE u.library_id=%s AND f.path=%s AND u.unit_type='file' LIMIT 1",
-            (library_id, row[3]),
+            (library_id, row["path"]),
         ).fetchone()
-        imports = parse_imports(file_row[0] if file_row else "")
+        imports = parse_imports(file_row["text"] if file_row else "")
         if direction == "out":
             edge_where = "src_unit_id=%s"
             edge_params = (library_id, unit_id, max_neighbors * 2)
@@ -75,7 +75,9 @@ def build_context(
             edge_params,
         ).fetchall()
         neighbor_ids = []
-        for src, dst, _ in edges:
+        for edge_row in edges:
+            src = edge_row["src_unit_id"]
+            dst = edge_row["dst_unit_id"]
             other = dst if src == unit_id else src
             if other.startswith("unresolved:") or other in neighbor_ids:
                 continue
@@ -91,25 +93,25 @@ def build_context(
                 (neighbor_ids, library_id),
             ).fetchall():
                 neighbors.append(
-                    {"unit_id": n[0], "symbol_name": n[1], "unit_type": n[2], "path": n[3], "start_line": n[4], "end_line": n[5], "snippet": (n[6] or "")[:1000]}
+                    {"unit_id": n["unit_id"], "symbol_name": n["symbol_name"], "unit_type": n["unit_type"], "path": n["path"], "start_line": n["start_line"], "end_line": n["end_line"], "snippet": (n["text"] or "")[:1000]}
                 )
     result = {
         "library_id": library_id,
         "unit": {
-            "unit_id": row[0],
-            "symbol_name": row[1],
-            "unit_type": row[2],
-            "path": row[3],
-            "start_line": row[4],
-            "end_line": row[5],
-            "ref": row[6] or row[7] or "",
+            "unit_id": row["unit_id"],
+            "symbol_name": row["symbol_name"],
+            "unit_type": row["unit_type"],
+            "path": row["path"],
+            "start_line": row["start_line"],
+            "end_line": row["end_line"],
+            "ref": row["ref"] or row["package_version"] or "",
         },
         "direction": direction,
         "max_tokens": max(200, min(int(max_tokens), 20000)),
         "imports": imports,
         "neighbors": neighbors,
-        "target_text": (row[8] or "")[:4000],
-        "edges": [{"src": s, "dst": d, "relation": r} for s, d, r in edges],
+        "target_text": (row["text"] or "")[:4000],
+        "edges": [{"src": e["src_unit_id"], "dst": e["dst_unit_id"], "relation": e["relation"]} for e in edges],
     }
     def estimate() -> int:
         payload = json.dumps(result, ensure_ascii=False)

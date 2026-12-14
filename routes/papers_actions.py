@@ -84,12 +84,15 @@ def build_papers_actions_blueprint(
     from routes.papers_actions_context import PaperActionsContext
     from routes.papers_actions_local import register as register_paper_local_routes
 
+    from services.papers.lookup import find_parsed_papers as _find_parsed_papers
+
     paper_ctx = PaperActionsContext(
         db_path=db_path,
         project_root=project_root,
         documents_dir=project_root / "documents",
         store=store,
         find_parsed_paper=_find_parsed_paper,
+        find_parsed_papers=_find_parsed_papers,
         paper_exists=_paper_exists,
         paper_filename=_paper_filename,
         supplementary_counts=_supplementary_counts,
