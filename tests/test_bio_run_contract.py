@@ -7,6 +7,7 @@ from pathlib import Path
 
 from services.agents.contracts import ArtifactRef
 from services.runtime.bio_runner import (
+    FixtureBioRunner,
     RunContractError,
     RunRequest,
     RunResult,
@@ -76,6 +77,22 @@ class BioRunContractTest(unittest.TestCase):
     def test_receipt_requires_runner_job(self) -> None:
         with self.assertRaises(RunContractError):
             RunnerReceipt("")
+
+    def test_fixture_runner_is_idempotent(self) -> None:
+        runner = FixtureBioRunner(auto_complete=True)
+        receipt = runner.submit(request())
+        again = runner.submit(request())
+        self.assertEqual(receipt.runner_job_id, again.runner_job_id)
+        self.assertEqual(runner.status(receipt.runner_job_id).status, "completed")
+        self.assertEqual(runner.collect(receipt.runner_job_id).status, "completed")
+        self.assertFalse(runner.cancel(receipt.runner_job_id).accepted)
+
+    def test_fixture_cancel(self) -> None:
+        runner = FixtureBioRunner(auto_complete=False)
+        receipt = runner.submit(request())
+        self.assertEqual(runner.cancel(receipt.runner_job_id).status, "cancelled")
+        with self.assertRaises(RunContractError):
+            runner.collect(receipt.runner_job_id)
 
     def test_migration_declares_contract_columns(self) -> None:
         text = Path("deploy/sql/106_bio_run_contract.sql").read_text(encoding="utf-8")
