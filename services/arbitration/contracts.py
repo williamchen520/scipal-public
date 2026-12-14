@@ -110,6 +110,7 @@ class ArbitrationFeedback:
     evidence_refs: tuple[EvidenceRef, ...] = ()
     confidence: float | None = None
     requires_human: bool = True
+    status: str = "pending"
 
     def __post_init__(self) -> None:
         if not self.feedback_id or not self.case_id:
@@ -118,6 +119,8 @@ class ArbitrationFeedback:
             raise ArbitrationError("target_agent_id and parameter are required")
         if self.bounds is not None and len(self.bounds) != 2:
             raise ArbitrationError("bounds must contain two values")
+        if self.status not in {"pending", "applied", "rejected", "superseded"}:
+            raise ArbitrationError(f"invalid feedback status: {self.status!r}")
 
 
 @dataclass(frozen=True)

@@ -541,6 +541,11 @@
       "version": "107_computed_evidence",
       "file": "deploy/sql/107_computed_evidence.sql",
       "sha256": "2682fcedd7681c8366027242f27f9f1dae63f9433f2eae6c59b2c35bf2a9038a"
+    },
+    {
+      "version": "108_arbitration_feedback",
+      "file": "deploy/sql/108_arbitration_feedback.sql",
+      "sha256": "8bccc7f3b52a239f658e6787f1181a75be357f6ce34084068b29f07fd3b411a4"
     }
   ]
 }

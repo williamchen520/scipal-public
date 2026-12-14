@@ -75,6 +75,14 @@ class ArbitrationServiceTest(unittest.TestCase):
         self.assertEqual(decision.state, "pending")
         self.assertEqual(store.cases, {})
 
+    def test_transition_generic_case(self):
+        store = FakeStore()
+        service = ArbitrationService(store)
+        case = service.ensure_claim_case("c2", _case_positions())
+        decision = service.transition_case(case.case_id, "reviewing", actor="human")
+        self.assertEqual(decision.state, "reviewing")
+        self.assertEqual(service.get_case(case.case_id).case_id, case.case_id)
+
     def test_positions_map_agent_kind(self):
         positions = positions_for_claim(
             {
