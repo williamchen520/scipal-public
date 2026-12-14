@@ -8,8 +8,12 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import psycopg
 
@@ -45,11 +49,17 @@ def main() -> int:
 
         with psycopg.connect(artifacts_dsn) as artifacts:
             for artifact_id, created_at in rows:
-                deleted = artifacts.execute(
-                    "DELETE FROM artifact_payloads WHERE artifact_id=%s",
+                payload_row = artifacts.execute(
+                    "DELETE FROM artifact_payloads WHERE artifact_id=%s "
+                    "RETURNING storage_kind, object_key",
                     (artifact_id,),
-                ).rowcount
+                ).fetchone()
                 artifacts.commit()
+                deleted = 1 if payload_row else 0
+                if args.apply and payload_row:
+                    storage_kind, object_key = str(payload_row[0] or "postgres"), str(payload_row[1] or "")
+                    if storage_kind not in {"postgres", "database", "bytea"} and object_key:
+                        object_store_for_kind(storage_kind).delete(object_key)
                 if args.apply:
                     core.execute(
                         "UPDATE publication.artifact_manifest SET storage_ref='',updated_at=now() "
