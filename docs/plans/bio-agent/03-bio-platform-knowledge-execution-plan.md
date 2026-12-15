@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.12）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.13）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3 done；K4 in progress  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3 done；K4 in progress（K4.4 done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1169,4 +1169,47 @@ SiteRunner 在本地校验 tool_contract 的规则
 ```
 
 K4 状态：in progress；K4 验收中的“本地与 fake scheduler 可执行同一契约”尚未完成。
+
+
+---
+
+## 25. K4.4 S4.1 signed bundle -> outbound client -> Scanpy HPC step（2026-12-15）
+
+```text
+services/runtime/scanpy_step_site_runner.py
+tests/test_scanpy_step_site_runner.py
+```
+
+桥接：
+
+```text
+ToolContract (approved)
+  -> build_signed_contract_bundle
+  -> SiteJob (signed)
+  -> SiteRunnerClient.claim_once
+  -> SiteRunner.verify
+  -> ScanpyStepSiteRunner (BioRunnerPort adapter)
+  -> ScanpyHpcStepRunner
+  -> HpcScheduler (fake scheduler in test)
+  -> RunResult / metrics
+```
+
+安全边界：
+
+```text
+bundle 仍由 SiteRunner 验签
+site allowlist / data class / read-only mount 保持有效
+ScanpyStepSiteRunner 可配置 allowed_input_roots
+step 参数通过 RunRequest.parameters 传递：
+  step_id / input_path / node_id / data_path / step_params
+```
+
+测试：
+
+```text
+test_signed_bundle_runs_scanpy_step_on_outbound_client
+test_step_runner_requires_step_context
+```
+
+K4.4 状态：done；K4.3 CLI/Python/Nextflow 实际 adapter execution 仍未完成。
 
