@@ -1,0 +1,244 @@
+"""K2: deterministic ToolContract draft inspection.
+
+Code/CLI/schema extraction is deterministic. Documentation and literature are
+retrieved separately through the existing RAG gateway; the result is a draft
+for human review, never an approved contract.
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import re
+from typing import Any, Callable
+
+from services.rag_control.gateway import query as gateway_query
+
+CRITICAL_HINTS = (
+    "threshold", "cutoff", "resolution", "min_", "max_", "min", "max", "version", "build",
+    "reference", "genome", "database", "model", "weights", "seed",
+)
+
+
+class ToolInspectorError(ValueError):
+    def __init__(self, message: str, code: str = "tool_inspector_error") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _literal(node: Any, default: Any = None) -> Any:
+    try:
+        return ast.literal_eval(node)
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def _type_name(node: Any) -> str:
+    return node.id if isinstance(node, ast.Name) else "unknown"
+
+
+def _candidate(name: str, default: Any, param_type: str, help_text: str, source: str, ref: str) -> dict[str, Any]:
+    return {
+        "name": name, "default": default, "type": param_type, "help": help_text,
+        "sources": [{"kind": source, "ref": ref}],
+    }
+
+
+def extract_argparse(source: str) -> list[dict[str, Any]]:
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ToolInspectorError(f"invalid python source: {exc}", "invalid_python_source") from exc
+    found: list[dict[str, Any]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute) or node.func.attr != "add_argument":
+            continue
+        flags = []
+        for arg in node.args:
+            value = _literal(arg)
+            if isinstance(value, str):
+                flags.append(value)
+        dest = ""
+        default = None
+        help_text = ""
+        param_type = "string"
+        for keyword in node.keywords:
+            value = _literal(keyword.value)
+            if keyword.arg == "dest":
+                dest = str(value or "")
+            elif keyword.arg == "default":
+                default = value
+            elif keyword.arg == "help":
+                help_text = str(value or "")
+            elif keyword.arg == "type":
+                param_type = _type_name(keyword.value)
+        name = dest or (flags[-1].lstrip("-").replace("-", "_") if flags else "")
+        if name:
+            found.append(_candidate(name, default, param_type, help_text, "python_argparse", f"line:{getattr(node, 'lineno', 0)}"))
+    return found
+
+
+def extract_cli_help(text: str) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    pattern = re.compile(r"^\s*(?:-[A-Za-z],\s*)?--([A-Za-z0-9][A-Za-z0-9-]*)(?:\s+([A-Z][A-Z0-9_.-]*))?(?:\s{2,}(.*))?$")
+    for line in str(text or "").splitlines():
+        match = pattern.match(line)
+        if not match:
+            continue
+        name = match.group(1).replace("-", "_")
+        found.append(_candidate(name, None, (match.group(2) or "string").lower(), (match.group(3) or "").strip(), "cli_help", "cli_help"))
+    return found
+
+
+def extract_json_schema(schema: dict[str, Any]) -> list[dict[str, Any]]:
+    if not isinstance(schema, dict) or not isinstance(schema.get("properties"), dict):
+        return []
+    required = set(schema.get("required") or [])
+    found: list[dict[str, Any]] = []
+    for name, spec in schema["properties"].items():
+        if not isinstance(spec, dict):
+            continue
+        found.append(_candidate(
+            str(name), spec.get("default"), str(spec.get("type") or "string"),
+            str(spec.get("description") or ""), "json_schema", f"schema:{name}",
+        ))
+        if name in required:
+            found[-1]["required"] = True
+    return found
+
+
+def extract_nextflow_params(text: str) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    pattern = re.compile(r"params\.([A-Za-z_]\w*)\s*=\s*([^\n#]+)")
+    for name, raw in pattern.findall(str(text or "")):
+        value = raw.strip().strip('"').strip("'")
+        default: Any = value
+        if value.lower() in {"true", "false"}:
+            default = value.lower() == "true"
+        elif re.fullmatch(r"-?\d+", value):
+            default = int(value)
+        found.append(_candidate(name, default, type(default).__name__, "", "nextflow_params", "nextflow.config"))
+    return found
+
+
+class RagEvidenceResolver:
+    """Separate docs and literature retrieval, no cross-corpus score merging."""
+
+    def __init__(self, query_fn: Callable[..., dict[str, Any]] | None = None, top_k: int = 5) -> None:
+        self.query_fn = query_fn or gateway_query
+        self.top_k = int(top_k)
+
+    def resolve(self, tool_id: str, tool_version: str, parameter: str) -> dict[str, Any]:
+        query_text = f"{tool_id} {tool_version} parameter {parameter} default range meaning"
+        result = {"docs": [], "literature": [], "errors": []}
+        for capability, target in (("doc_search", "docs"), ("evidence_search", "literature")):
+            try:
+                payload = self.query_fn(
+                    capability=capability, library_id="", query_text=query_text, top_k=self.top_k,
+                )
+            except Exception as exc:  # noqa: BLE001
+                result["errors"].append({"capability": capability, "error": str(exc)})
+                continue
+            for item in (payload or {}).get("results") or []:
+                if not isinstance(item, dict):
+                    continue
+                if target == "docs":
+                    result[target].append({
+                        "source_kind": "tool_doc",
+                        "text": str(item.get("text") or ""),
+                        "ref": str(item.get("path") or item.get("doc_id") or ""),
+                        "title": str(item.get("title") or ""),
+                        "heading": str(item.get("heading") or ""),
+                        "score": item.get("score"), "evidence_id": item.get("evidence_id") or "",
+                    })
+                else:
+                    result[target].append({
+                        "source_kind": "literature",
+                        "text": str(item.get("paragraph") or ""),
+                        "ref": f"{item.get('paper_id') or ''}/{item.get('para_id') or ''}".strip("/"),
+                        "paper_id": item.get("paper_id") or "", "para_id": item.get("para_id") or "",
+                        "score": item.get("score"), "evidence_id": item.get("evidence_id") or "",
+                    })
+        return result
+
+
+def _merge(found: dict[str, dict[str, Any]], items: list[dict[str, Any]], conflicts: list[dict[str, Any]]) -> None:
+    for item in items:
+        name = item["name"]
+        if name not in found:
+            found[name] = {**item, "sources": list(item["sources"]), "conflicts": []}
+            continue
+        existing = found[name]
+        existing["sources"].extend(item["sources"])
+        if existing.get("default") != item.get("default") and existing.get("default") is not None and item.get("default") is not None:
+            existing["conflicts"].append({"field": "default", "values": [existing.get("default"), item.get("default")], "source": item["sources"]})
+            conflicts.append({"parameter": name, "field": "default", "values": [existing.get("default"), item.get("default")]})
+        if not existing.get("help") and item.get("help"):
+            existing["help"] = item["help"]
+
+
+class ToolInspector:
+    def __init__(self, resolver: RagEvidenceResolver | None = None) -> None:
+        self.resolver = resolver or RagEvidenceResolver()
+
+    def inspect(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(payload, dict):
+            raise ToolInspectorError("inspection payload must be an object")
+        tool_id = str(payload.get("tool_id") or "").strip()
+        tool_version = str(payload.get("tool_version") or "").strip()
+        code_digest = str(payload.get("code_digest") or "").strip()
+        if not tool_id or not tool_version or not code_digest:
+            raise ToolInspectorError("tool_id, tool_version and code_digest are required", "invalid_inspection")
+        found: dict[str, dict[str, Any]] = {}
+        conflicts: list[dict[str, Any]] = []
+        sources = payload.get("sources") or []
+        if not isinstance(sources, list):
+            raise ToolInspectorError("sources must be a list", "invalid_inspection")
+        for source in sources:
+            if not isinstance(source, dict):
+                continue
+            kind = str(source.get("kind") or "")
+            if kind == "python_argparse":
+                items = extract_argparse(str(source.get("text") or ""))
+            elif kind == "cli_help":
+                items = extract_cli_help(str(source.get("text") or ""))
+            elif kind == "json_schema":
+                items = extract_json_schema(source.get("schema") or {})
+            elif kind == "nextflow_params":
+                items = extract_nextflow_params(str(source.get("text") or ""))
+            else:
+                continue
+            _merge(found, items, conflicts)
+        evidence_errors: list[dict[str, Any]] = []
+        for name, candidate in found.items():
+            evidence = self.resolver.resolve(tool_id, tool_version, name)
+            evidence_errors.extend(evidence.get("errors") or [])
+            candidate["docs_evidence"] = evidence.get("docs") or []
+            candidate["literature_evidence"] = evidence.get("literature") or []
+            has_evidence = bool(candidate["docs_evidence"] or candidate["literature_evidence"])
+            hinted = any(token in name.lower() for token in CRITICAL_HINTS)
+            candidate["criticality"] = "candidate" if (has_evidence or hinted) else "unspecified"
+            candidate["gate_policy"] = "review_required" if candidate["criticality"] == "candidate" else "none"
+            if candidate["docs_evidence"]:
+                candidate["confidence"] = "high" if candidate["default"] is not None else "medium"
+            elif candidate["literature_evidence"]:
+                candidate["confidence"] = "low"
+            else:
+                candidate["confidence"] = "unknown"
+        param_meta = {name: {
+            "type": c.get("type"), "default": c.get("default"), "description": c.get("help") or "",
+            "sources": c.get("sources") or [], "docs_evidence": c.get("docs_evidence") or [],
+            "literature_evidence": c.get("literature_evidence") or [],
+            "criticality": c.get("criticality"), "gate_policy": c.get("gate_policy"),
+            "confidence": c.get("confidence"), "conflicts": c.get("conflicts") or [],
+        } for name, c in found.items()}
+        return {
+            "tool_id": tool_id, "tool_version": tool_version, "code_digest": code_digest,
+            "params_schema": {name: {"type": c.get("type"), "default": c.get("default")} for name, c in found.items()},
+            "param_meta": param_meta,
+            "critical_parameters": [name for name, c in found.items() if c.get("criticality") == "candidate"],
+            "gate_policy": {name: c.get("gate_policy") for name, c in found.items()},
+            "docs_snapshot": {"tool_id": tool_id, "tool_version": tool_version, "source": "rag_docs_literature"},
+            "known_issues": [], "failure_modes": [], "recommended_checks": [], "validation_refs": [],
+            "inspection": {"sources": sources, "conflicts": conflicts, "evidence_errors": evidence_errors, "requires_human_review": True},
+        }

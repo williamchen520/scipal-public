@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.3）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.4）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1 done；K2 next  
+> 状态：in_progress；K0/K1 done；K2 in progress（K2.0 done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -766,4 +766,42 @@ contract binding: ok
 ```
 
 K1 状态：done；K2 ToolInspector v0.1 未开始。
+
+
+---
+
+## 16. K2.0 完成（2026-12-15）
+
+```text
+services/runtime/tool_inspector.py
+routes/bio.py
+tests/test_tool_inspector.py
+```
+
+能力：
+
+```text
+argparse / CLI help / JSON Schema / Nextflow params 提取
+RagEvidenceResolver：
+  doc_search 与 evidence_search 分开调用
+  不合并文档与文献分数
+ParameterCandidate + docs/literature evidence
+参数冲突标记
+ToolContractDraft（requires_human_review）
+POST /api/bio/tool-contracts/inspect
+```
+
+测试：
+
+```text
+K2.0 tests: 5 tests OK
+```
+
+S2/K2 边界：
+
+```text
+K2.0 done：确定性提取 + RAG 证据接口 + draft
+K2.1 next：Scanpy/CADD 正式文档语料入库和真实 RAG 证据链
+K3：draft -> human review -> ToolContract approved
+```
 
