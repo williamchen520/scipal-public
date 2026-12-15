@@ -13,6 +13,7 @@ from services.runtime.bio_runner import RunRequest
 from services.runtime.data_policy import validate_run_request
 from services.runtime.tool_releases import require_runnable_tool
 from services.runtime.bio_cases import BioCaseRegistry
+from services.runtime.bio_workflow import EXECUTION_MODES
 
 
 class BioRunError(ValueError):
@@ -86,6 +87,12 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         for item in refs_payload
         if isinstance(item, dict)
     )
+    execution_mode = str(payload.get("execution_mode") or "straight_through")
+    if execution_mode not in EXECUTION_MODES:
+        raise BioRunError("invalid execution mode")
+    workflow_contract_hash = str(payload.get("workflow_contract_hash") or "")
+    base_step_id = str(payload.get("base_step_id") or "")
+    base_checkpoint_id = str(payload.get("base_checkpoint_id") or "")
     parameter_set_id = str(payload.get("parameter_set_id") or ("ps_" + uuid.uuid4().hex[:12]))
     parameter_version = str(payload.get("parameter_version") or "v1")
     request = RunRequest(
@@ -130,9 +137,10 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
             "planned_json,actual_json,created_at,updated_at,tool_id,tool_version,engine_ref,"
             "image_digest,container_image,parameter_set_id,parameter_version,data_class,input_artifact_refs,"
             "idempotency_key,correlation_id,runner_kind,attempts,"
-            "case_id,task_graph_id,plan_hash,run_version,site_id,data_asset_ids,code_derivation_id,tool_release_id) "
+            "case_id,task_graph_id,plan_hash,run_version,site_id,data_asset_ids,code_derivation_id,tool_release_id,"
+            "workflow_contract_hash,execution_mode,base_step_id,base_checkpoint_id) "
             "VALUES (%s,%s,%s,%s,%s,%s,'queued',%s,'{}',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,0,"
-            "%s,%s,%s,%s,%s,%s::jsonb,%s,%s) "
+            "%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s) "
             "ON CONFLICT (workspace_id, idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING",
             (
                 run_id, experiment_id, experiment_id, workspace_id, user_id,
@@ -146,6 +154,7 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
                 str(payload.get("site_id") or ""), json.dumps(payload.get("data_asset_ids") or [], ensure_ascii=False),
                 str(payload.get("code_derivation_id") or ""),
                 str(payload.get("tool_release_id") or f"{tool_id}@{tool_version}"),
+                workflow_contract_hash, execution_mode, base_step_id, base_checkpoint_id,
             ),
         )
         pg.commit()
