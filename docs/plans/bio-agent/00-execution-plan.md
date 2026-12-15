@@ -1,10 +1,10 @@
-# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.3）
+# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.4）
 
 > 日期：2026-12-15  
-> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 next  
-> 版本：v0.3（加入 DSH-Science / DCS-Harness 调查）  
+> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 pre-research；B5 next  
+> 版本：v0.4（B4 改为预研项目）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
-> 前置：P0/P1、B2–B4、E3–E8 已完成；C-001 继续冻结  
+> 前置：P0/P1、B2–B3、E3–E8 已完成；B4 为预研；C-001 继续冻结  
 > 机器可读：`00-execution-plan.json`
 
 ---
@@ -277,7 +277,7 @@ SiteRunner
 | B1 | ExecutionSite + DataAsset + locality | site 注册、能力广告、数据绑定、数据分级；调度优先匹配 dataset site；无匹配时 `site_unavailable` | migration + service + API/CLI + scheduler contract | 本机 + 1 个服务器 site 可见；无权限 site 被拒绝；不在错误 site 自动复制 raw 数据 |
 | B2 | SiteRunner 基础 | Workstation / local / server runner；outbound-only；bundle 签名；只读挂载；scratch | runner CLI + submit/status/collect | 一个固定 ToolRelease 在 workstation/server site 完成 QC |
 | B3 | HPC 站点 | Slurm/TES adapter；job id/租约/日志/artifact 回传 | HPC runner adapter + tests | Slurm/TES 任务可提交、取消、回传 manifest |
-| B4 | 仪器电脑 | 流式细胞仪等设备 SiteRunner；FCS/CSV/TSV 数据接入；只回传结果 | instrument runner + FCS DataAsset 示例 | 客户机数据不出站；QC/图可回传（除非政策允许） |
+| B4 | 仪器电脑（pre-research） | 无仪器电脑/真实数据；研究 SiteRunner 安装、只读目录、FCS/CSV/TSV、网络/权限、样本数据与上传策略 | 预研记录 + 可行性结论 + 门禁决策 | 满足硬件/数据/安全条件后才进入实现；不写 instrument runner |
 | B5 | 代码库接入与搜索 | GitHub/Zenodo/zip/package → CodeSnapshot；code_rag 索引；license/SBOM | code ingest CLI + search test | 搜到代码能追溯 repo/commit/license |
 | B6 | DSH CodeWorkspace | DSH 读取代码、解包、改算法、写 patch、跑单测、跑小数据、生成 Derivations；DSHAdapter 只调用 SciPal API，不直连站点/生产 DSN | workspace API + sandbox test + adapter | DSH 修改代码有 diff、测试和快照；不自动生产 |
 | B7 | ToolRelease 发布 | image digest + params/QC contract + test/SBOM/license + human approve | release pipeline + registry extension | 生产 run 只能引用已批准 ToolRelease |
@@ -551,4 +551,40 @@ Slurm/TES 的 command/HTTP transport 可注入，单元测试覆盖适配逻辑
 site job lease 仍由 B2b 中心队列提供
 ```
 
-B3 状态：done；B4 未开始。
+B3 状态：done；B4 为 pre-research。
+
+---
+
+## 12. B4 预研（pre-research）
+
+当前没有仪器电脑和真实仪器数据，因此 B4 从“待实施”改为“预研”：
+
+```text
+B4 implementation: not started
+B4 pre-research: active
+blocked_by: instrument computer + real data
+```
+
+详见：`docs/plans/bio-agent/B4-instrument-preresearch.md`
+
+预研目标：
+
+```text
+SiteRunner 安装可行性
+只读共享目录 / watch folder / 离线介质 / 厂商 API
+FCS / CSV / TSV 元数据与样本格式
+网络、权限、账号、磁盘与数据留存策略
+raw 数据不出站、artifact 回传边界
+```
+
+进入 B4 实现前必须有：
+
+```text
+可用的仪器电脑
+一份可授权使用的真实样本导出数据
+明确的 SiteRunner 安装与只读访问路径
+安全/权限评审通过
+```
+
+B4 预研期间不写 instrument runner，不接真实仪器，不把 B4 标成 done。
+B5 是当前下一个实施阶段。
