@@ -601,6 +601,11 @@
       "version": "119_bio_case_mode",
       "file": "deploy/sql/119_bio_case_mode.sql",
       "sha256": "8d0380d6ce79712f44076b425ed6de5eb0728c3a05d99bb7755a615a37aa589d"
+    },
+    {
+      "version": "120_bio_run_steps",
+      "file": "deploy/sql/120_bio_run_steps.sql",
+      "sha256": "5bb6ba07bbaf61f953be8ad5f7a2457fa463e6c0c050bc864c32d7f336725e2d"
     }
   ]
 }
