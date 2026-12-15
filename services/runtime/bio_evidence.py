@@ -44,15 +44,44 @@ def build_computed_from_run(run: dict[str, Any], payload: dict[str, Any]) -> dic
                     break
     if not artifact_id:
         raise BioEvidenceError("artifact_id is required for computed evidence", "artifact_required")
+    artifact_sha256 = ""
+    if isinstance(refs, list):
+        for item in refs:
+            if isinstance(item, dict) and str(item.get("artifact_id") or "") == artifact_id:
+                artifact_sha256 = str(item.get("sha256") or "")
+                break
+    planned = _json(run.get("planned_json"), {})
+    tool_contract = planned.get("tool_contract") if isinstance(planned, dict) else {}
+    if not isinstance(tool_contract, dict):
+        tool_contract = {}
     computed = {
         "run_id": str(run.get("run_id") or ""),
         "artifact_id": artifact_id,
+        "artifact_sha256": artifact_sha256,
         "metric": metric,
         "value": metrics[metric],
+        "tool_id": str(run.get("tool_id") or ""),
+        "tool_version": str(run.get("tool_version") or ""),
+        "code_digest": str(run.get("code_digest") or ""),
+        "plan_hash": str(run.get("plan_hash") or ""),
+        "validation_id": str(run.get("validation_id") or ""),
+        "validation_tier": str(run.get("validation_tier") or ""),
+        "sampling_manifest_id": str(run.get("sampling_manifest_id") or ""),
+        "site_id": str(run.get("site_id") or ""),
+        "code_derivation_id": str(run.get("code_derivation_id") or ""),
+        "workflow_contract_hash": str(run.get("workflow_contract_hash") or ""),
+        "contract_id": str(tool_contract.get("contract_id") or ""),
+        "contract_hash": str(tool_contract.get("contract_hash") or ""),
     }
     for key in ("threshold", "unit", "comparator", "method", "locator", "derived_from"):
         if key in payload:
             computed[key] = payload[key]
+    for key in ("literature_refs", "guideline_refs"):
+        if key in payload:
+            value = payload[key]
+            if not isinstance(value, list):
+                raise BioEvidenceError(f"{key} must be a list", "invalid_evidence_refs")
+            computed[key] = value
     return computed
 
 

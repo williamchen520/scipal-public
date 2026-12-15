@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 16,
+  "version": 17,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K6",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K6 arbitration / knowledge loop; multi-tool workflow validation still pending",
+  "next": "K6.2 literature/guideline evidence association; K6.5 incident/repair audit; K7",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -397,5 +397,10 @@
     "services/runtime/validation_policy.py",
     "services/experiments/bio_runs.py",
     "tests/test_validation_sensitivity.py"
+  ],
+  "k6_1_status": "done",
+  "k6_1_outputs": [
+    "services/runtime/bio_evidence.py",
+    "tests/test_bio_evidence.py"
   ]
 }
