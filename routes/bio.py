@@ -29,6 +29,7 @@ from services.runtime.tool_contracts import ToolContractError, ToolContractRegis
 from services.runtime.tool_inspector import ToolInspector, ToolInspectorError
 from services.runtime.platform_readiness import platform_readiness
 from services.runtime.platform_audit_report import platform_audit_report
+from services.runtime.provider_health import refresh_provider_health
 from services.security.human_action import require_human_action
 
 
@@ -1156,6 +1157,16 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except ValueError:
             limit = 10
         return jsonify(platform_audit_report(workspace_id, limit=limit))
+
+
+    @bp.post("/api/bio/platform/refresh-providers")
+    def bio_platform_refresh_providers():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        return jsonify({"providers": refresh_provider_health()})
 
 
     return bp

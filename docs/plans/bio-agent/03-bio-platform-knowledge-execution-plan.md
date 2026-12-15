@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.25）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.26）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire + auto resume + audit report done）  
+> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire + auto resume + audit report + provider health done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1673,4 +1673,41 @@ runs: 3
 ```
 
 K7.3 状态：审计报表 done；三工具族真实试点、真实 HPC 仍未完成。
+
+
+---
+
+## 38. K7.4 Provider health worker（2026-12-15）
+
+```text
+services/runtime/provider_health.py
+routes/bio.py
+tests/test_provider_health.py
+```
+
+API / CLI：
+
+```text
+POST /api/bio/platform/refresh-providers
+python -m services.runtime.provider_health --once
+```
+
+能力：
+
+```text
+刷新 code / docs / literature / tool_docs 的 health
+写回 rag_providers.status
+供 readiness 使用最新状态
+```
+
+本地 smoke：
+
+```text
+docs: active
+tool_docs: active
+code: offline (local timeout)
+literature: unknown (local SCIPAL_PG_CORPUS_DSN missing)
+```
+
+K7.4 状态：provider health worker done；真实工具族 / 真实 HPC 仍未完成。
 

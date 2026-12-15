@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "06ef912f8c2f101d99c2305f920ce9917c5fca9aa2823b9c0a7fde21f3c4e9b9"
+    "source_sha256": "d97fd2d36b073b523fbf524a0c4a536809f9d85ccc6c8da3b3b6307a3c1d76f5"
   },
   "bindings": [
     {
@@ -1350,7 +1350,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "dynamic_getattr",
-      "line": 814,
+      "line": 815,
       "name": "code",
       "source_module": "routes.bio",
       "target_module": "",
@@ -6230,7 +6230,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "registry",
-      "line": 153,
+      "line": 154,
       "name": "register_data_asset",
       "source_module": "routes.bio",
       "target_module": "",
@@ -6240,7 +6240,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "registry",
-      "line": 114,
+      "line": 115,
       "name": "register_site",
       "source_module": "routes.bio",
       "target_module": "",
@@ -6250,7 +6250,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "registry",
-      "line": 58,
+      "line": 59,
       "name": "register_tool",
       "source_module": "routes.bio",
       "target_module": "",
