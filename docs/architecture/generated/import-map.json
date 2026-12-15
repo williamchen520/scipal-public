@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "2276c2e0a53a78a24f5b78065c7ffa96f69deaaeaa91dbfbc1ab880837dbbe1e"
+    "source_sha256": "bfed464fa6ab7bd2bc4eb459bd71a4f318615626a2afbbde3b3674bf6cc24b87"
   },
   "cycles": [
     [
@@ -625,6 +625,10 @@
     {
       "from": "routes.bio",
       "to": "services.runtime.execution_sites"
+    },
+    {
+      "from": "routes.bio",
+      "to": "services.runtime.platform_readiness"
     },
     {
       "from": "routes.bio",
@@ -3655,6 +3659,14 @@
       "to": "services.runtime.bio_runner"
     },
     {
+      "from": "services.runtime.platform_readiness",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.platform_readiness",
+      "to": "services.db.tenant_pilot"
+    },
+    {
       "from": "services.runtime.run_outbox",
       "to": "services.db.pg_pool"
     },
@@ -5266,6 +5278,7 @@
     "services.runtime.hpc_runner",
     "services.runtime.llm_gate",
     "services.runtime.nextflow_runner",
+    "services.runtime.platform_readiness",
     "services.runtime.process_job",
     "services.runtime.run_outbox",
     "services.runtime.run_worker",
@@ -5490,8 +5503,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1180,
-    "modules": 659,
+    "internal_imports": 1183,
+    "modules": 660,
     "parse_errors": 11
   }
 }

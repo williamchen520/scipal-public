@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "f59c62bda12a82a5eba8e0c6226f448937d27decf7c90e86a3a92775de2eeed6"
+    "source_sha256": "e774b4521d0913165f1787be70fcb174417ae5a431133f7eb4f9d99559d6f5d5"
   },
   "bindings": [
     {
@@ -1350,7 +1350,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "dynamic_getattr",
-      "line": 812,
+      "line": 813,
       "name": "code",
       "source_module": "routes.bio",
       "target_module": "",
@@ -4788,6 +4788,26 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\runtime\\platform_readiness.py",
+      "kind": "env",
+      "line": 33,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "services.runtime.platform_readiness",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\platform_readiness.py",
+      "kind": "env",
+      "line": 34,
+      "name": "SCIPAL_INTERNAL_TOKEN",
+      "source_module": "services.runtime.platform_readiness",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
       "line": 299,
@@ -6210,7 +6230,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "registry",
-      "line": 151,
+      "line": 152,
       "name": "register_data_asset",
       "source_module": "routes.bio",
       "target_module": "",
@@ -6220,7 +6240,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "registry",
-      "line": 112,
+      "line": 113,
       "name": "register_site",
       "source_module": "routes.bio",
       "target_module": "",
@@ -6230,7 +6250,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "registry",
-      "line": 56,
+      "line": 57,
       "name": "register_tool",
       "source_module": "routes.bio",
       "target_module": "",
@@ -6483,12 +6503,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 647,
+    "bindings": 649,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 68,
       "dynamic_import": 6,
-      "env": 425,
+      "env": 427,
       "registry": 30
     },
     "unresolved_dynamic": 16,

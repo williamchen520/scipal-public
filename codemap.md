@@ -8,7 +8,7 @@
 ## Current counters
 
 ```text
-endpoint paths: 436
+endpoint paths: 437
 migrations: 126
 capabilities: 18
 harness tools: 8
