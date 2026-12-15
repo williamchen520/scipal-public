@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.7）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.8）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0 done；K2.1/K2.2 prototype 需要按 D-RAG-001 返工  
+> 状态：in_progress；K0/K1/K2.0 done；K2.1R 首段完成；K2.2R next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -942,4 +942,44 @@ K2.3R 重新入库 Scanpy/CADD
 K2.4 ToolInspector 接入独立 tool_docs provider
 K3 human review / approved ToolContract
 ```
+
+
+---
+
+## 20. K2.1R 首段：RAG 引擎实例配置（2026-12-15）
+
+```text
+services/rag_engine/config.py
+services/search/pg_fts.py
+services/search/pg_vector.py
+services/search/pg_paragraph_retriever.py
+tests/test_rag_engine_config.py
+```
+
+完成：
+
+```text
+RagTables / RagInstanceConfig
+literature_config() 保持现有默认行为
+tool_docs_config() 使用独立 dsn_env / schema / tables / provider / route
+PGParagraphFTS / PGVectorParagraphSearch / PGParagraphRetriever 可注入 tables
+```
+
+未完成：
+
+```text
+tool_docs 独立数据库/schema 尚未创建
+tool_docs 建库和 ingest 未迁移到共享引擎
+ToolInspector 尚未切换到 tool_docs provider
+Scanpy/CADD 尚未重新入库
+```
+
+测试：
+
+```text
+RAG config tests: 4 tests OK
+PG FTS/retriever/vector regressions: 21 tests OK
+```
+
+K2.1R 状态：首段完成，仍需 K2.2R 建独立 tool_docs 实例。
 

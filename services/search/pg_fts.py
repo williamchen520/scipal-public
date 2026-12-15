@@ -9,6 +9,7 @@ import os
 from dataclasses import asdict, dataclass
 from typing import List, Optional
 
+from services.rag_engine.config import RagTables
 from services.search.fts_query_builder import _extract_keywords
 
 
@@ -52,9 +53,11 @@ class SummaryHit:
 
 
 class _BasePG:
-    def __init__(self, dsn: Optional[str] = None, *, connector=None, ranker: str = "rank_cd"):
+    def __init__(self, dsn: Optional[str] = None, *, connector=None, ranker: str = "rank_cd",
+                 tables: Optional[RagTables] = None):
         self.dsn = dsn
         self._connector = connector
+        self.tables = tables or RagTables()
         if ranker not in ("rank", "rank_cd"):
             raise ValueError("ranker must be rank or rank_cd")
         self.ranker = ranker
@@ -163,8 +166,8 @@ class PGParagraphFTS(_BasePG):
             WITH q AS (SELECT to_tsquery('english', %s) AS query)
             SELECT p.para_id, p.paper_id, p.section_level1, p.section_level2,
                    p.text, {self._rank_expr}(p.search_vector, q.query) AS rank
-            FROM paragraphs p
-            JOIN papers pp ON pp.paper_id = p.paper_id AND pp.duplicate_of IS NULL
+            FROM {self.tables.paragraphs} p
+            JOIN {self.tables.papers} pp ON pp.paper_id = p.paper_id AND pp.duplicate_of IS NULL
             CROSS JOIN q
             WHERE {where}
             ORDER BY rank DESC, p.para_id
@@ -210,8 +213,8 @@ class PGParagraphFTS(_BasePG):
             WITH q AS (SELECT to_tsquery('english', %s) AS query)
             SELECT p.para_id, p.paper_id, p.section_level1, p.section_level2,
                    p.text, 0.0::float8 AS rank
-            FROM paragraphs p
-            JOIN papers pp ON pp.paper_id = p.paper_id AND pp.duplicate_of IS NULL
+            FROM {self.tables.paragraphs} p
+            JOIN {self.tables.papers} pp ON pp.paper_id = p.paper_id AND pp.duplicate_of IS NULL
             CROSS JOIN q
             WHERE {where}
             LIMIT %s

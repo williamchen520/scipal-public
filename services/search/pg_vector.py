@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 from typing import List, Optional
 
+from services.rag_engine.config import RagTables
 from services.search.pg_fts import ParagraphHit
 
 
@@ -16,9 +17,11 @@ def vector_literal(values) -> str:
 
 
 class PGVectorParagraphSearch:
-    def __init__(self, dsn: Optional[str] = None, *, connector=None):
+    def __init__(self, dsn: Optional[str] = None, *, connector=None,
+                 tables: Optional[RagTables] = None):
         self.dsn = dsn
         self._connector = connector
+        self.tables = tables or RagTables()
 
     def _connection(self):
         if self._connector is not None:
@@ -56,9 +59,9 @@ class PGVectorParagraphSearch:
         sql = f"""
             SELECT e.para_id, e.paper_id, p.section_level1, p.section_level2,
                    p.text, 1 - (e.embedding <=> %s::vector) AS rank
-            FROM paragraph_embeddings e
-            JOIN paragraphs p ON p.para_id = e.para_id
-            JOIN papers pp ON pp.paper_id = e.paper_id AND pp.duplicate_of IS NULL
+            FROM {self.tables.paragraph_embeddings} e
+            JOIN {self.tables.paragraphs} p ON p.para_id = e.para_id
+            JOIN {self.tables.papers} pp ON pp.paper_id = e.paper_id AND pp.duplicate_of IS NULL
             WHERE {where}
             ORDER BY e.embedding <=> %s::vector, e.para_id
             LIMIT %s
