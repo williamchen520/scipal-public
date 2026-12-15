@@ -51,6 +51,7 @@ class RunRequest:
     parameter_set_id: str
     parameter_version: str
     parameters: dict[str, Any] = field(default_factory=dict)
+    container_image: str = ""
     input_artifact_refs: tuple[ArtifactRef, ...] = ()
     data_class: str = "raw"
     idempotency_key: str = ""
@@ -80,6 +81,7 @@ class RunRequest:
             "engine_ref": self.engine_ref,
             "image_digest": self.image_digest,
             "parameter_set_id": self.parameter_set_id,
+            "container_image": self.container_image,
             "parameter_version": self.parameter_version,
             "parameters": self.parameters,
             "input_artifact_refs": [item.__dict__ for item in self.input_artifact_refs],

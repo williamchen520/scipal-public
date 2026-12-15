@@ -83,6 +83,7 @@ def build_request(row: dict[str, Any]) -> RunRequest:
         tool_version=str(row.get("tool_version") or ""),
         engine_ref=str(row.get("engine_ref") or ""),
         image_digest=str(row.get("image_digest") or ""),
+        container_image=str(row.get("container_image") or ""),
         parameter_set_id=str(row.get("parameter_set_id") or run_id),
         parameter_version=str(row.get("parameter_version") or "v1"),
         parameters=parameters,
