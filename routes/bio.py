@@ -356,7 +356,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
 
 
     def bio_case_error(exc: BioCaseError):
-        status = 404 if exc.code in {"case_not_found", "task_graph_not_approvable"} else 400
+        status = 404 if exc.code in {"case_not_found", "task_graph_not_approvable", "report_not_found"} else 409 if exc.code in {"report_signed", "report_not_reviewed"} else 400
         return jsonify({"error": str(exc), "code": exc.code}), status
 
     @bp.post("/api/bio/cases")
@@ -632,6 +632,58 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except BioCaseError as exc:
             return bio_case_error(exc)
         return jsonify(row), 201
+
+
+    @bp.get("/api/bio/reports/<report_id>")
+    def bio_report_detail(report_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = BioCaseRegistry().get_report(workspace_id, report_id)
+        if row is None:
+            return error("report not found", 404)
+        return jsonify(row)
+
+    @bp.get("/api/bio/reports/<report_id>/reviews")
+    def bio_report_reviews(report_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if BioCaseRegistry().get_report(workspace_id, report_id) is None:
+            return error("report not found", 404)
+        return jsonify({"reviews": BioCaseRegistry().list_reviews_by_subject(workspace_id, "report", report_id)})
+
+    @bp.post("/api/bio/reports/<report_id>/review")
+    def bio_report_review(report_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = BioCaseRegistry().review_report(workspace_id, user_id, report_id, request.get_json(silent=True) or {})
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row)
+
+    @bp.post("/api/bio/reports/<report_id>/signoff")
+    def bio_report_signoff(report_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = BioCaseRegistry().signoff_report(workspace_id, user_id, report_id)
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row)
 
 
     return bp

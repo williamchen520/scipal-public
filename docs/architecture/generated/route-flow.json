@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "b7dd8f29fbba6ea71721d9ddef7eca27aae74bd0e541a5eb94cb19ee16e40c25"
+    "source_sha256": "304ac2bb2d597484da09a88355ec9bd875cbea23b8014853e858f437ec8460b5"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",

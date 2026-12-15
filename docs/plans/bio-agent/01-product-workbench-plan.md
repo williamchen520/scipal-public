@@ -1,7 +1,7 @@
-# Bio Case Workbench 产品计划表（v0.6）
+# Bio Case Workbench 产品计划表（v0.7）
 
 > 日期：2026-12-15  
-> 状态：W3 done；W4 next  
+> 状态：W4 done；W5 next  
 > 机器可读：`01-product-workbench-plan.json`  
 > W0 产物：`W0-product-contract.md` / `W0-product-contract.json`  
 > 依赖：B1–B9 已完成的执行、证据与验收基座；B4 仍为 pre-research  
@@ -297,3 +297,49 @@ validate_arch: json_routes=418 app_routes=418
 ```
 
 W3 状态：done；W4 Report/Review/Signoff 未开始。
+
+---
+
+## 14. W4 完成（2026-12-15）
+
+```text
+web/src/views/BioReport.vue
+web/src/api/bio.ts
+web/src/router/index.ts
+web/src/views/BioCaseCockpit.vue
+services/runtime/bio_cases.py
+routes/bio.py
+tests/test_bio_report_routes.py
+```
+
+能力：
+
+```text
+/bio/cases/:case_id/report
+报告版本列表
+创建报告草稿
+报告 sections / evidence / artifacts / runs
+report review：supported / needs_work / refuted
+reviewed 后才能 human signoff
+signed 报告不可修改
+```
+
+新增 API：
+
+```text
+GET  /api/bio/reports/<report_id>
+GET  /api/bio/reports/<report_id>/reviews
+POST /api/bio/reports/<report_id>/review
+POST /api/bio/reports/<report_id>/signoff
+```
+
+验证：
+
+```text
+npm run build: OK
+npm test: 2 tests OK
+W4 route tests: 5 tests OK
+validate_arch: json_routes=422 app_routes=422
+```
+
+W4 状态：done；W5 Code Workbench 未开始。

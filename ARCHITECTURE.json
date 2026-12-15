@@ -485,7 +485,11 @@
           "/api/bio/cases/<case_id>/decision-traces",
           "/api/bio/runs/<run_id>/observations",
           "/api/bio/runs/<run_id>/artifacts",
-          "/api/bio/runs/<run_id>/reviews"
+          "/api/bio/runs/<run_id>/reviews",
+          "/api/bio/reports/<report_id>",
+          "/api/bio/reports/<report_id>/reviews",
+          "/api/bio/reports/<report_id>/review",
+          "/api/bio/reports/<report_id>/signoff"
         ]
       }
     ],
@@ -4322,6 +4326,50 @@
         "status": "implemented",
         "parameters": [
           "run_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/reports/<report_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_report_detail",
+        "status": "implemented",
+        "parameters": [
+          "report_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/reports/<report_id>/reviews",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_report_reviews",
+        "status": "implemented",
+        "parameters": [
+          "report_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/reports/<report_id>/review",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_report_review",
+        "status": "implemented",
+        "parameters": [
+          "report_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/reports/<report_id>/signoff",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_report_signoff",
+        "status": "implemented",
+        "parameters": [
+          "report_id"
         ]
       }
     ]

@@ -137,7 +137,7 @@ onMounted(load);
         </section>
 
         <section class="bio-card">
-          <h2>Report</h2>
+          <h2>Report <RouterLink class="plan-link" :to="`/bio/cases/${encodeURIComponent(caseId)}/report`">打开 Report</RouterLink></h2>
           <p v-if="!latestReport" class="muted">还没有报告。</p>
           <template v-else>
             <dl>
