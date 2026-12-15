@@ -6,18 +6,19 @@ not lose an in-flight job.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import signal
 import subprocess
 import sys
 import time
-import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
 from services.agents.contracts import ArtifactRef
+from services.runtime.artifact_manifest import collect_manifest_artifacts
 from services.runtime.bio_runner import (
     RUN_STATUSES,
     RunContractError,
@@ -59,6 +60,7 @@ class NextflowConfig:
     nextflow_bin: str = "nextflow"
     work_dir: str = ""
     spawn: Callable[..., Any] = subprocess.Popen
+    artifact_sink: Callable[[str, bytes, str], Any] | None = None
 
 
 class NextflowBioRunner:
@@ -80,10 +82,21 @@ class NextflowBioRunner:
             raise RunContractError(f"runner job not found: {job_id}")
         return json.loads(path.read_text(encoding="utf-8"))
 
+    def _job_id(self, request: RunRequest) -> str:
+        raw = f"{request.workspace_id}:{request.idempotency_key}".encode("utf-8")
+        return "nf_" + hashlib.sha256(raw).hexdigest()[:16]
+
     def submit(self, request: RunRequest) -> RunnerReceipt:
-        job_id = "nf_" + uuid.uuid4().hex[:16]
+        job_id = self._job_id(request)
         directory = self._dir(job_id)
-        directory.mkdir(parents=True, exist_ok=True)
+        try:
+            directory.mkdir(parents=True, exist_ok=False)
+        except FileExistsError:
+            existing = directory / "job.json"
+            if existing.is_file():
+                status = json.loads(existing.read_text(encoding="utf-8")).get("status") or "queued"
+                return RunnerReceipt(runner_job_id=job_id, accepted=True, status=str(status))
+            raise RunContractError("incomplete runner job directory")
         (directory / "request.json").write_text(
             json.dumps(request.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
         )
@@ -124,16 +137,22 @@ class NextflowBioRunner:
         status = str(job.get("status") or "failed")
         result_path = self._dir(runner_job_id) / "result.json"
         payload = json.loads(result_path.read_text(encoding="utf-8")) if result_path.is_file() else {}
-        refs = tuple(
-            ArtifactRef(
-                artifact_id=str(item.get("artifact_id") or ""),
-                sha256=str(item.get("sha256") or ""),
-                media_type=str(item.get("media_type") or ""),
-                role=str(item.get("role") or "output"),
+        if "artifacts" in payload:
+            sink = self.config.artifact_sink
+            if sink is None:
+                from services.artifacts.store import put as sink
+            refs = collect_manifest_artifacts(self._dir(runner_job_id), payload, sink)
+        else:
+            refs = tuple(
+                ArtifactRef(
+                    artifact_id=str(item.get("artifact_id") or ""),
+                    sha256=str(item.get("sha256") or ""),
+                    media_type=str(item.get("media_type") or ""),
+                    role=str(item.get("role") or "output"),
+                )
+                for item in (payload.get("artifact_refs") or [])
+                if isinstance(item, dict)
             )
-            for item in (payload.get("artifact_refs") or [])
-            if isinstance(item, dict)
-        )
         return RunResult(
             runner_job_id=runner_job_id,
             status=status if status in {"completed", "failed", "cancelled"} else "failed",
