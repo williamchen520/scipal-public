@@ -112,3 +112,4 @@ They are not counted as passed and not counted as local readiness blockers.
 - [RAG engine decision correction](../plans/bio-agent/03a-rag-engine-decision-correction.md)
 - [Scanpy validation plan](../plans/bio-agent/02-scanpy-workflow-validation-plan.md)
 - [Execution and platform plan](../plans/bio-agent/00-execution-plan.md)
+- [Clinical translational data access and audit design (design only)](../plans/bio-agent/04-clinical-translational-data-audit-design.md)
