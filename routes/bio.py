@@ -22,6 +22,8 @@ from services.runtime.tool_releases import ToolReleaseError, ToolReleaseRegistry
 from services.runtime.bio_cases import BioCaseError, BioCaseRegistry
 from services.runtime.bio_evidence import BioEvidenceError, attach_computed_from_run
 from services.runtime.bio_steps import BioStepError, BioStepRegistry
+from services.runtime.bio_sampling import SamplingError, SamplingRegistry
+from services.runtime.bio_validation import ValidationError, ValidationRegistry
 from services.security.human_action import require_human_action
 
 
@@ -801,6 +803,111 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except BioStepError as exc:
             return bio_step_error(exc)
         return jsonify(row), 201
+
+
+    def bio_validation_error(exc: Exception):
+        code = getattr(exc, "code", "validation_error")
+        status = 404 if code in {
+            "case_not_found", "data_asset_not_found", "sampling_plan_not_found", "sampling_manifest_not_found",
+            "run_not_found", "validation_not_found",
+        } else 409 if code in {"validation_not_awaiting_approval"} else 400
+        return jsonify({"error": str(exc), "code": code}), status
+
+    @bp.post("/api/bio/cases/<case_id>/sampling-plans")
+    def bio_sampling_plan_create(case_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if BioCaseRegistry().get_case(workspace_id, case_id) is None:
+            return error("case not found", 404)
+        payload = request.get_json(silent=True) or {}
+        payload["case_id"] = case_id
+        try:
+            row = SamplingRegistry().create_plan(workspace_id, user_id, payload)
+        except SamplingError as exc:
+            return bio_validation_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/cases/<case_id>/sampling-plans")
+    def bio_sampling_plans_list(case_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if BioCaseRegistry().get_case(workspace_id, case_id) is None:
+            return error("case not found", 404)
+        return jsonify({"sampling_plans": SamplingRegistry().list_plans(workspace_id, case_id)})
+
+    @bp.post("/api/bio/cases/<case_id>/sampling-manifests")
+    def bio_sampling_manifest_create(case_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if BioCaseRegistry().get_case(workspace_id, case_id) is None:
+            return error("case not found", 404)
+        try:
+            row = SamplingRegistry().create_manifest(workspace_id, user_id, request.get_json(silent=True) or {})
+        except SamplingError as exc:
+            return bio_validation_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/cases/<case_id>/sampling-manifests")
+    def bio_sampling_manifests_list(case_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if BioCaseRegistry().get_case(workspace_id, case_id) is None:
+            return error("case not found", 404)
+        return jsonify({"sampling_manifests": SamplingRegistry().list_manifests(workspace_id, case_id)})
+
+    @bp.post("/api/bio/runs/<run_id>/validation-records")
+    def bio_validation_create(run_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if get_bio_run(run_id, workspace_id, user_id) is None:
+            return error("run not found", 404)
+        payload = request.get_json(silent=True) or {}
+        payload["run_id"] = run_id
+        try:
+            row = ValidationRegistry().create_validation(workspace_id, user_id, payload)
+        except ValidationError as exc:
+            return bio_validation_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/cases/<case_id>/validation-records")
+    def bio_validation_list(case_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if BioCaseRegistry().get_case(workspace_id, case_id) is None:
+            return error("case not found", 404)
+        return jsonify({"validation_records": ValidationRegistry().list_validations(workspace_id, case_id)})
+
+    @bp.post("/api/bio/validations/<validation_id>/approve")
+    def bio_validation_approve(validation_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = ValidationRegistry().approve_validation(workspace_id, user_id, validation_id, request.get_json(silent=True) or {})
+        except ValidationError as exc:
+            return bio_validation_error(exc)
+        return jsonify(row)
 
 
     return bp

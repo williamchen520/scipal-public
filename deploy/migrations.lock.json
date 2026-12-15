@@ -606,6 +606,11 @@
       "version": "120_bio_run_steps",
       "file": "deploy/sql/120_bio_run_steps.sql",
       "sha256": "5bb6ba07bbaf61f953be8ad5f7a2457fa463e6c0c050bc864c32d7f336725e2d"
+    },
+    {
+      "version": "121_bio_sampling_validation",
+      "file": "deploy/sql/121_bio_sampling_validation.sql",
+      "sha256": "2416c66c6061496d4259e1e24aedde8a0f889bd32d576e1525506d92c072513d"
     }
   ]
 }

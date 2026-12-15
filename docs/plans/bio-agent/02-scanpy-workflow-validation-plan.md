@@ -1,7 +1,7 @@
 # Scanpy + HPC 执行验证与分层抽样计划（v0.1）
 
 > 日期：2026-12-15  
-> 状态：executing；S0 done；S1 done；S2 next  
+> 状态：executing；S0–S2 done；S3 next  
 > 机器可读：`02-scanpy-workflow-validation-plan.json`  
 > 前置：`00-execution-plan`（B0–B9 done）；`01-product-workbench-plan`（W0–W8 done）  
 > 目标：让代码、参数、结果可仲裁；支持 straight-through、stepwise、staged validation；支持本地与 HPC 同一执行契约。
@@ -309,4 +309,50 @@ branch 需要 human action
 未批准 gate 不能继续
 branch 复用 create_bio_run 的 run 准入
 ```
+
+
+---
+
+## 13. S2 完成（2026-12-15）
+
+```text
+deploy/sql/121_bio_sampling_validation.sql
+services/runtime/bio_sampling.py
+services/runtime/bio_validation.py
+services/experiments/bio_runs.py
+routes/bio.py
+tests/test_bio_sampling_validation_routes.py
+```
+
+能力：
+
+```text
+sampling plan / manifest
+validation record
+validation human approve（复用 review / decision trace）
+L3 run 准入检查 approved L2 promotion、code_digest、plan_hash
+```
+
+API：
+
+```text
+POST /api/bio/cases/<case_id>/sampling-plans
+GET  /api/bio/cases/<case_id>/sampling-plans
+POST /api/bio/cases/<case_id>/sampling-manifests
+GET  /api/bio/cases/<case_id>/sampling-manifests
+POST /api/bio/runs/<run_id>/validation-records
+GET  /api/bio/cases/<case_id>/validation-records
+POST /api/bio/validations/<validation_id>/approve
+```
+
+验证：
+
+```text
+S2 route tests: 7 tests OK
+bio steps / run / cases / insert / migration: 28 tests OK
+validate_arch: json_routes=437 app_routes=437
+migration lock: 121_bio_sampling_validation
+```
+
+S2 状态：done；S3 Scanpy local runner 未开始。
 

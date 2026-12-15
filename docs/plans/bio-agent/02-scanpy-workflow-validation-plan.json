@@ -3,7 +3,7 @@
   "version": 1,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "S2",
+  "current_phase": "S3",
   "principles": [
     "audit code/params/results",
     "site is execution location",
@@ -72,7 +72,7 @@
     {
       "id": "S2",
       "title": "Sampling and promotion",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "sampling plan/manifest",
         "validation record",
@@ -80,7 +80,12 @@
       ],
       "acceptance": [
         "no promotion cannot create L3"
-      ]
+      ],
+      "verification": {
+        "routes": "7 tests OK",
+        "integration_checks": "28 tests OK",
+        "migration": "121_bio_sampling_validation applied"
+      }
     },
     {
       "id": "S3",
@@ -152,11 +157,20 @@
     "tests/test_bio_workflow.py",
     "tests/test_bio_steps_routes.py"
   ],
-  "next": "S2 sampling/validation/promotion",
+  "next": "S3 Scanpy local runner",
   "s1_contract_status": "done",
   "s1_contract_outputs": [
     "services/runtime/bio_workflow.py",
     "tests/test_bio_workflow.py"
   ],
-  "s1_1_status": "done"
+  "s1_1_status": "done",
+  "s2_status": "done",
+  "s2_outputs": [
+    "deploy/sql/121_bio_sampling_validation.sql",
+    "services/runtime/bio_sampling.py",
+    "services/runtime/bio_validation.py",
+    "services/experiments/bio_runs.py",
+    "routes/bio.py",
+    "tests/test_bio_sampling_validation_routes.py"
+  ]
 }
