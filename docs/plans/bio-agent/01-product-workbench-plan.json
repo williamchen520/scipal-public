@@ -1,0 +1,275 @@
+{
+  "plan_id": "BIO-WORKBENCH",
+  "title": "Bio Case Workbench Product Plan",
+  "version": 1,
+  "date": "2026-12-15",
+  "status": "planned",
+  "current_phase": "W0",
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "BioCase is the primary object, not chat or a single run"
+    },
+    {
+      "id": "D2",
+      "decision": "first user: bioinformatician/research user"
+    },
+    {
+      "id": "D3",
+      "decision": "Research Mode first; Regulated/Clinical later"
+    },
+    {
+      "id": "D4",
+      "decision": "first assay: bulk RNA-seq QC"
+    },
+    {
+      "id": "D5",
+      "decision": "first data: synthetic or public data"
+    },
+    {
+      "id": "D6",
+      "decision": "first execution: local site; HPC/instrument not prerequisites"
+    },
+    {
+      "id": "D7",
+      "decision": "one plan approval + QC/report human signoff"
+    },
+    {
+      "id": "D8",
+      "decision": "SciPal Web is primary UI; DSH is code/Agent client, not sole entry"
+    },
+    {
+      "id": "D9",
+      "decision": "DSH CodeWorkspace for code edits; production only human-approved ToolRelease"
+    },
+    {
+      "id": "D10",
+      "decision": "B4 instrument remains pre-research; UI shows gap honestly"
+    }
+  ],
+  "first_screens": [
+    "Case List",
+    "Case Cockpit",
+    "TaskGraph/Plan approval"
+  ],
+  "routes": [
+    {
+      "route": "/bio/cases",
+      "page": "Case list",
+      "api": [
+        "GET /api/bio/cases"
+      ],
+      "status": "planned"
+    },
+    {
+      "route": "/bio/cases/:case_id",
+      "page": "Case cockpit",
+      "api": [
+        "GET /api/bio/cases/<id>"
+      ],
+      "status": "planned"
+    },
+    {
+      "route": "/bio/cases/:case_id/plan",
+      "page": "TaskGraph/Plan",
+      "api": [
+        "POST/GET task-graphs",
+        "POST approve"
+      ],
+      "status": "planned"
+    },
+    {
+      "route": "/bio/runs/:run_id",
+      "page": "Run/QC/Evidence",
+      "api": [
+        "runs",
+        "observations",
+        "computed-evidence"
+      ],
+      "status": "planned"
+    },
+    {
+      "route": "/bio/cases/:case_id/report",
+      "page": "Report/Review",
+      "api": [
+        "reports",
+        "reviews"
+      ],
+      "status": "planned"
+    },
+    {
+      "route": "/bio/code",
+      "page": "Code Workbench",
+      "api": [
+        "code-workspaces",
+        "derivations",
+        "tool-releases"
+      ],
+      "status": "planned"
+    }
+  ],
+  "phase_status": "planned",
+  "phases": [
+    {
+      "id": "W0",
+      "title": "Product contract and information architecture",
+      "status": "planned",
+      "tasks": [
+        "states/gates/roles/routes/API mapping",
+        "wireframes",
+        "DSH boundary"
+      ],
+      "acceptance": [
+        "review approved",
+        "no business code"
+      ]
+    },
+    {
+      "id": "W1",
+      "title": "Case List and Case Cockpit",
+      "status": "planned",
+      "tasks": [
+        "case list/create",
+        "case cockpit",
+        "gate summary",
+        "data/runs/audit summary"
+      ],
+      "acceptance": [
+        "synthetic case opens",
+        "unauthorized actions unavailable"
+      ]
+    },
+    {
+      "id": "W2",
+      "title": "TaskGraph/Plan approval",
+      "status": "planned",
+      "tasks": [
+        "graph nodes/edges",
+        "plan hash and versions",
+        "human approve/reject"
+      ],
+      "acceptance": [
+        "unapproved graph cannot run",
+        "approved hash traceable"
+      ]
+    },
+    {
+      "id": "W3",
+      "title": "Run/QC/Evidence",
+      "status": "planned",
+      "tasks": [
+        "run card",
+        "execution observation",
+        "metrics",
+        "QC gate",
+        "computed evidence button"
+      ],
+      "acceptance": [
+        "synthetic run shows metrics",
+        "evidence attaches to existing claim"
+      ]
+    },
+    {
+      "id": "W4",
+      "title": "Report/Review/Signoff",
+      "status": "planned",
+      "tasks": [
+        "report draft",
+        "evidence refs",
+        "review",
+        "human signoff"
+      ],
+      "acceptance": [
+        "unsigned report not signed",
+        "review/decision trace visible"
+      ]
+    },
+    {
+      "id": "W5",
+      "title": "Code Workbench/Derivation",
+      "status": "planned",
+      "tasks": [
+        "CodeSnapshot search",
+        "workspace",
+        "diff/tests",
+        "derivation",
+        "ToolRelease draft/approve"
+      ],
+      "acceptance": [
+        "draft release cannot run",
+        "approve enables reference"
+      ]
+    },
+    {
+      "id": "W6",
+      "title": "Risk and modes",
+      "status": "planned",
+      "tasks": [
+        "Research/Regulated modes",
+        "approval policy",
+        "audit"
+      ],
+      "acceptance": [
+        "high-risk gate cannot be Agent-approved"
+      ]
+    },
+    {
+      "id": "W7",
+      "title": "Site/Data and B4 pre-research entry",
+      "status": "planned",
+      "tasks": [
+        "site/data status",
+        "locality denial reasons",
+        "B4 pre-research banner"
+      ],
+      "acceptance": [
+        "missing instrument data shows pre-research, no fake capability"
+      ]
+    },
+    {
+      "id": "W8",
+      "title": "Demo and acceptance",
+      "status": "planned",
+      "tasks": [
+        "synthetic RNA-seq QC vertical slice",
+        "code derivation demo",
+        "Playwright/API regression"
+      ],
+      "acceptance": [
+        "Case to Report chain passes"
+      ]
+    }
+  ],
+  "mvp": {
+    "assay": "bulk RNA-seq QC",
+    "data": "synthetic/public",
+    "site": "local",
+    "flow": [
+      "create case",
+      "agent task graph",
+      "human approve plan",
+      "local run",
+      "QC metrics",
+      "computed evidence on existing claim",
+      "report draft",
+      "human signoff"
+    ]
+  },
+  "out_of_scope": [
+    "real HPC/TES integration",
+    "real instrument/FCS ingest",
+    "clinical automatic conclusions",
+    "automatic claim acceptance",
+    "automatic ToolRelease promotion",
+    "chat as sole source of truth",
+    "DSH as production runtime",
+    "cross-tenant data sharing"
+  ],
+  "open_questions": [
+    "First UI host: SciPal Web vs DSH Web?",
+    "Need one-plan approval or per-node gates?",
+    "Which claim/evidence UX for computed evidence?",
+    "When to add Regulated Mode?"
+  ],
+  "next": "W0"
+}
