@@ -1,7 +1,7 @@
 # 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.3）
 
 > 日期：2026-12-15  
-> 状态：executing；B0 契约草稿完成，待评审；B1 未开始  
+> 状态：executing；B0 done；B1 done；B2 next  
 > 版本：v0.3（加入 DSH-Science / DCS-Harness 调查）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B4、E3–E8 已完成；C-001 继续冻结  
@@ -465,3 +465,28 @@ docs/contracts/bio-dsh-adapter-contract.md
 ```
 
 B0 只定义契约和边界，不写运行时业务代码。等待评审后再进入 B1。
+
+---
+
+## 9. B1 产出（2026-12-15）
+
+```text
+deploy/sql/114_bio_execution_sites.sql
+services/runtime/execution_sites.py
+routes/bio.py
+tests/test_execution_sites.py
+tests/test_bio_routes.py
+```
+
+已实现：
+
+```text
+ExecutionSite registry
+DataAsset registry
+require / prefer / allow locality
+data_class / tool allowlist / runner_kind / status admission
+workspace isolation
+stable denial codes
+```
+
+B1 状态：done；B2 未开始。
