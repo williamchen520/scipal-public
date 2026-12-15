@@ -1,9 +1,9 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 15,
+  "version": 16,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "K5",
+  "current_phase": "K6",
   "positioning": "Bio tool knowledge, code, parameters, execution, result and audit loop",
   "two_layers": [
     "knowledge production",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K5.2 sensitivity / multi-tool validation; K6 arbitration next",
+  "next": "K6 arbitration / knowledge loop; multi-tool workflow validation still pending",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -388,5 +388,14 @@
     "services/runtime/bio_validation.py",
     "services/experiments/bio_runs.py",
     "tests/test_validation_contract.py"
+  ],
+  "k5_2_status": "done",
+  "k5_2_outputs": [
+    "deploy/sql/124_bio_validation_tool_sensitivity.sql",
+    "services/runtime/validation_sensitivity.py",
+    "services/runtime/bio_validation.py",
+    "services/runtime/validation_policy.py",
+    "services/experiments/bio_runs.py",
+    "tests/test_validation_sensitivity.py"
   ]
 }
