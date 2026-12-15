@@ -227,6 +227,15 @@ class BioStepRegistry:
             pg.commit()
         if row is None:
             raise BioStepError("step not found", "step_not_found")
+        try:
+            from services.runtime.bio_incidents import IncidentRegistry, incident_id_for
+            IncidentRegistry().report(workspace_id, "system", {
+                "run_id": run_id, "step_id": step_id, "phase": "step",
+                "error_code": str(error_code), "message": str(error_message)[:1000],
+                "incident_id": incident_id_for(run_id, step_id, str(error_code)),
+            })
+        except Exception:  # noqa: BLE001 - incident audit must not hide step failure
+            pass
         return _row(row) or {}
 
     def create_branch(self, workspace_id: str, user_id: str, source_run_id: str, payload: dict[str, Any]) -> dict[str, Any]:

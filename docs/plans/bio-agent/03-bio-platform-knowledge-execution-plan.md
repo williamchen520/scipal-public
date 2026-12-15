@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.18）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.19）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4/K5.1/K5.2/K6.1 done；K6.5 partial；K6.2 next  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4/K5.1/K5.2/K6.1/K6.5(自动捕获) partial；K6.2 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1414,4 +1414,44 @@ incident closed
 ```
 
 K6.5 状态：partial；手工 incident/repair/approval/closure 已通；自动捕获 run failure、worker retry 与 checkpoint 恢复联动尚未接入。
+
+
+---
+
+## 31. K6.5 自动失败捕获（2026-12-15）
+
+```text
+services/runtime/bio_incidents.py
+services/runtime/run_worker.py
+services/runtime/bio_steps.py
+tests/test_bio_incidents.py
+```
+
+自动登记：
+
+```text
+run 状态 failed -> ExecutionIncident
+worker 最终失败 -> ExecutionIncident (worker_error)
+step fail -> ExecutionIncident (step/error_code)
+incident_id 由 run_id / step_id / error_code / attempt 派生
+重复失败不重复创建
+```
+
+真实 DB smoke：
+
+```text
+run bio_e381636f3cd8460a failed
+incident inc_auto_1d40d476ddb8ef49
+  error_class=deterministic_code retryable=false
+```
+
+边界：
+
+```text
+旧 run / 旧错误 / 旧 code 不删除
+incident 自动捕获不改变 worker retry 状态机
+自动从 checkpoint 恢复尚未接入
+```
+
+K6.5 状态：partial；自动失败捕获完成，checkpoint 自动恢复 pending。
 
