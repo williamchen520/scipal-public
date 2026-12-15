@@ -19,7 +19,11 @@ def run_row(**overrides):
     data = {
         "run_id": "run_1",
         "metrics_json": '{"mapping_rate": 0.91}',
-        "artifact_refs": [{"artifact_id": "artifact_qc", "sha256": "abc", "role": "output"}],
+        "artifact_refs": [{"artifact_id": "artifact_qc", "sha256": "sha256:abc", "role": "output"}],
+        "tool_id": "scanpy-pbmc3k", "tool_version": "0.1.0", "site_id": "site_lab",
+        "code_digest": "sha256:code", "plan_hash": "sha256:plan", "validation_id": "val_1",
+        "validation_tier": "L3", "sampling_manifest_id": "sm_1",
+        "planned_json": '{"tool_contract": {"contract_id": "tc_1", "contract_hash": "sha256:contract"}}',
     }
     data.update(overrides)
     return data
@@ -27,11 +31,19 @@ def run_row(**overrides):
 
 class BioEvidenceTest(unittest.TestCase):
     def test_build_computed_from_run(self):
-        computed = build_computed_from_run(run_row(), {"metric": "mapping_rate", "threshold": 0.7})
+        computed = build_computed_from_run(run_row(), {"metric": "mapping_rate", "threshold": 0.7,
+            "literature_refs": [{"paper_id": "pm1", "sentence_id": "s1"}]})
         self.assertEqual(computed["run_id"], "run_1")
         self.assertEqual(computed["artifact_id"], "artifact_qc")
         self.assertEqual(computed["value"], 0.91)
         self.assertEqual(computed["threshold"], 0.7)
+        self.assertEqual(computed["tool_id"], "scanpy-pbmc3k")
+        self.assertEqual(computed["contract_id"], "tc_1")
+        self.assertEqual(computed["contract_hash"], "sha256:contract")
+        self.assertEqual(computed["validation_id"], "val_1")
+        self.assertEqual(computed["sampling_manifest_id"], "sm_1")
+        self.assertEqual(computed["artifact_sha256"], "sha256:abc")
+        self.assertEqual(computed["literature_refs"][0]["paper_id"], "pm1")
         tree = {"source_kind": "computed", "document_id": "artifact_qc", "node_id": "mapping_rate",
                 "anchor": {"run_id": "run_1", "artifact_id": "artifact_qc", "metric": "mapping_rate", "value": 0.91}}
         self.assertEqual(EvidenceRef.from_tree(tree).source_kind, "computed")
