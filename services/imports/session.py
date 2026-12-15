@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Iterable
@@ -12,8 +13,18 @@ from services.imports.router import route
 from services.imports.libraries import resolve_library_id
 
 
+TENANT_RE = re.compile(r"^[a-z][a-z0-9-]{2,40}$")
+
+
 class ImportSessionError(ValueError):
     """Invalid import request."""
+
+
+def _validate_tenant(value: str) -> str:
+    tenant = str(value or "").strip().lower()
+    if not TENANT_RE.fullmatch(tenant):
+        raise ImportSessionError("invalid tenant_id")
+    return tenant
 
 
 def _new_id(prefix: str) -> str:
@@ -37,7 +48,8 @@ def create_import(
         raise ImportSessionError(f"invalid origin: {origin}")
     if library_id:
         library_id = resolve_library_id(library_id)
-    if not tenant_id or not library_id:
+    tenant_id = _validate_tenant(tenant_id)
+    if not library_id:
         raise ImportSessionError("tenant_id and library_id are required")
 
     import_id = _new_id("imp")

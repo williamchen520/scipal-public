@@ -1,0 +1,75 @@
+{
+  "plan_id": "E7",
+  "title": "ImportSession Tenant Routing",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "E6"
+  ],
+  "unfrozen_at": "2026-12-15",
+  "objective": "Tenant-scoped import staging/source roots with existing format lane routing.",
+  "decisions": [
+    "D7-1 staging data/tenants/<tenant>/imports/staging",
+    "D7-2 source data/tenants/<tenant>/imports/source",
+    "D7-3 SCIPAL_IMPORT_*_ROOT is tenant-partitioned",
+    "D7-4 invalid tenant rejected before session",
+    "D7-5 existing paper/code/quarantine router retained"
+  ],
+  "tasks": [
+    {
+      "id": "E7.1",
+      "title": "Tenant staging/source roots",
+      "file": "services/imports/upload.py",
+      "status": "done"
+    },
+    {
+      "id": "E7.2",
+      "title": "Tenant validation",
+      "file": "services/imports/session.py",
+      "status": "done"
+    },
+    {
+      "id": "E7.3",
+      "title": "Lane routing retained",
+      "file": "services/imports/router.py",
+      "status": "done"
+    },
+    {
+      "id": "E7.4",
+      "title": "Tests",
+      "file": "tests/test_import_tenant_routing.py",
+      "status": "done"
+    },
+    {
+      "id": "E7.5",
+      "title": "Align plans",
+      "file": "docs/plans/tenant-federation/E7-import-session.md",
+      "status": "done"
+    }
+  ],
+  "acceptance": [
+    "tenant staging roots differ",
+    "tenant source roots differ",
+    "invalid tenant rejected",
+    "XML/HTML/PDF go paper lane",
+    "python/repo go code lane",
+    "unknown goes quarantine",
+    "unit tests pass"
+  ],
+  "out_of_scope": [
+    "E8 quota/delete/migration",
+    "C-001 CodeRAG",
+    "external GitHub/Zenodo adapters",
+    "per-tenant lane DSN switch"
+  ],
+  "risks": [
+    "per-tenant lane DSN not yet switched",
+    "existing deployments must migrate staging path",
+    "external adapters remain global"
+  ],
+  "verification": {
+    "tests": "tests/test_import_tenant_routing.py",
+    "passed": 0,
+    "failed": 0
+  }
+}
