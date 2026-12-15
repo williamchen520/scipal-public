@@ -1,0 +1,188 @@
+{
+  "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
+  "version": 1,
+  "date": "2026-12-15",
+  "status": "planned",
+  "current_phase": "K0",
+  "positioning": "Bio tool knowledge, code, parameters, execution, result and audit loop",
+  "two_layers": [
+    "knowledge production",
+    "execution platform"
+  ],
+  "reuse": [
+    "CodeDerivation/ToolRelease",
+    "computed evidence/claim/review/report",
+    "decision trace/human action",
+    "site job/Slurm/TES",
+    "S0-S3 Scanpy workflow and validation"
+  ],
+  "principles": [
+    "audit code/params/results",
+    "one runtime, N tool contracts, thin adapters, M assay workflows",
+    "inspect once, freeze contract, reuse without re-inspection",
+    "docs and literature separate collections/domains",
+    "RAG is evidence, not authority",
+    "Agent cannot self-approve",
+    "clinical mode separation of duties",
+    "L1/L2/L3 validation and promotion",
+    "AI review/paper cannot be self-certifying evidence",
+    "site/HPC is execution location"
+  ],
+  "core_objects": [
+    "ToolContract",
+    "ToolRelease",
+    "WorkflowContract",
+    "PlanRevision",
+    "Run",
+    "RunStep",
+    "Checkpoint",
+    "SamplingPlan",
+    "SamplingManifest",
+    "ValidationRecord",
+    "Promotion",
+    "Evidence",
+    "Claim",
+    "Review",
+    "DecisionTrace",
+    "Report"
+  ],
+  "tool_contract_lifecycle": [
+    "draft",
+    "inspected",
+    "in_review",
+    "approved",
+    "deprecated",
+    "retired"
+  ],
+  "param_classes": [
+    "execution",
+    "workflow",
+    "analysis",
+    "provenance",
+    "clinical"
+  ],
+  "sources": {
+    "code": "names/types/defaults/behavior",
+    "docs": "meaning/ranges/version",
+    "literature": "rationale/history",
+    "guideline": "criticality/gate/clinical"
+  },
+  "inspector": {
+    "extractors": [
+      "argparse",
+      "click/typer",
+      "Pydantic/JSON Schema",
+      "Nextflow",
+      "CWL/WDL",
+      "model config",
+      "CLI help",
+      "HTML docs",
+      "PDF tables"
+    ],
+    "evidence_policy": "source-specific, conflicts human review",
+    "sensitivity": "L1 parameter sensitivity"
+  },
+  "phases": [
+    {
+      "id": "K0",
+      "title": "Plan and boundary freeze",
+      "status": "planned",
+      "acceptance": [
+        "plan reviewed",
+        "no new audit chain"
+      ]
+    },
+    {
+      "id": "K1",
+      "title": "ToolContract model",
+      "status": "planned",
+      "acceptance": [
+        "contract schema/hash/status",
+        "ToolRelease binding",
+        "approved contract persists"
+      ]
+    },
+    {
+      "id": "K2",
+      "title": "ToolInspector v0.1",
+      "status": "planned",
+      "acceptance": [
+        "code/CLI/schema extraction",
+        "docs RAG",
+        "literature evidence",
+        "citations"
+      ]
+    },
+    {
+      "id": "K3",
+      "title": "Review, freeze and reuse",
+      "status": "planned",
+      "acceptance": [
+        "human approval",
+        "reuse path skips Inspector",
+        "run admission"
+      ]
+    },
+    {
+      "id": "K4",
+      "title": "Adapters and site/HPC",
+      "status": "planned",
+      "acceptance": [
+        "CLI/Python/Nextflow adapters",
+        "S4.1 signed bundle bridge",
+        "same contract local/fake HPC"
+      ]
+    },
+    {
+      "id": "K5",
+      "title": "Validation and promotion",
+      "status": "planned",
+      "acceptance": [
+        "L1/L2 sampling",
+        "L3 requires promotion",
+        "tool family validation"
+      ]
+    },
+    {
+      "id": "K6",
+      "title": "Result arbitration and knowledge loop",
+      "status": "planned",
+      "acceptance": [
+        "code/params/result audit chain",
+        "paper/review evidence linkage without self-certification"
+      ]
+    },
+    {
+      "id": "K7",
+      "title": "Acceptance and operations",
+      "status": "planned",
+      "acceptance": [
+        "Scanpy/CADD/WES/GWAS pilots",
+        "audit reports",
+        "B4 remains pre-research"
+      ]
+    }
+  ],
+  "target_tool_families": [
+    "Scanpy (Python library)",
+    "CADD (CLI)",
+    "WES/GWAS (multi-tool workflow)",
+    "AF3 (model/GPU, later)"
+  ],
+  "out_of_scope": [
+    "universal parameter semantics",
+    "per-script approval/audit/UI",
+    "literature overriding current code",
+    "AI self-approval",
+    "auto clinical conclusions",
+    "raw upload by default",
+    "B4 real instruments",
+    "real HPC without site verification"
+  ],
+  "done_dependencies": {
+    "B": "B0-B9 done",
+    "W": "W0-W8 done",
+    "S": "S0-S3 done; S4.0 done; S4.1 pending"
+  },
+  "next": "K1 ToolContract model; K2 ToolInspector v0.1"
+}
