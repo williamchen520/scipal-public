@@ -24,6 +24,7 @@ from services.runtime.bio_evidence import BioEvidenceError, attach_computed_from
 from services.runtime.bio_steps import BioStepError, BioStepRegistry
 from services.runtime.bio_sampling import SamplingError, SamplingRegistry
 from services.runtime.bio_validation import ValidationError, ValidationRegistry
+from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry
 from services.security.human_action import require_human_action
 
 
@@ -907,6 +908,94 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             row = ValidationRegistry().approve_validation(workspace_id, user_id, validation_id, request.get_json(silent=True) or {})
         except ValidationError as exc:
             return bio_validation_error(exc)
+        return jsonify(row)
+
+
+    def tool_contract_error(exc: ToolContractError):
+        status = 404 if exc.code == "contract_not_found" else 409 if exc.code in {
+            "invalid_contract_status", "contract_not_in_review"
+        } else 400
+        return jsonify({"error": str(exc), "code": exc.code}), status
+
+    @bp.post("/api/bio/tool-contracts")
+    def tool_contract_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = ToolContractRegistry().create(workspace_id, user_id, request.get_json(silent=True) or {})
+        except ToolContractError as exc:
+            return tool_contract_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/tool-contracts")
+    def tool_contract_list():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        rows = ToolContractRegistry().list(
+            workspace_id,
+            tool_id=str(request.args.get("tool_id") or ""),
+            status=str(request.args.get("status") or ""),
+        )
+        return jsonify({"contracts": rows})
+
+    @bp.get("/api/bio/tool-contracts/<contract_id>")
+    def tool_contract_detail(contract_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = ToolContractRegistry().get(workspace_id, contract_id)
+        if row is None:
+            return error("contract not found", 404)
+        return jsonify(row)
+
+    @bp.post("/api/bio/tool-contracts/<contract_id>/submit")
+    def tool_contract_submit(contract_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = ToolContractRegistry().submit(workspace_id, user_id, contract_id)
+        except ToolContractError as exc:
+            return tool_contract_error(exc)
+        return jsonify(row)
+
+    @bp.post("/api/bio/tool-contracts/<contract_id>/approve")
+    def tool_contract_approve(contract_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = ToolContractRegistry().approve(workspace_id, user_id, contract_id, str(payload.get("rationale") or ""))
+        except ToolContractError as exc:
+            return tool_contract_error(exc)
+        return jsonify(row)
+
+    @bp.post("/api/bio/tool-contracts/<contract_id>/deprecate")
+    def tool_contract_deprecate(contract_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = ToolContractRegistry().deprecate(workspace_id, user_id, contract_id)
+        except ToolContractError as exc:
+            return tool_contract_error(exc)
         return jsonify(row)
 
 

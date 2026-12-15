@@ -41,6 +41,8 @@ def register_tool(workspace_id: str, actor: str, payload: dict[str, Any]) -> dic
         qc_contract=payload.get("qc_contract") or {},
         resource_profile=payload.get("resource_profile") or {},
         status=str(payload.get("status") or "active").strip(),
+        contract_id=str(payload.get("contract_id") or ""),
+        contract_hash=str(payload.get("contract_hash") or ""),
     )
     return ToolRegistry().register(workspace_id, spec, actor=actor)
 

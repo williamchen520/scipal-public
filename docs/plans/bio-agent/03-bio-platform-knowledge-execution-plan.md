@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.2）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.3）
 
 > 日期：2026-12-15  
-> 状态：planned；当前阶段 K0  
+> 状态：in_progress；K0/K1 done；K2 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -728,3 +728,42 @@ K4：接 S4.1 site job/signed bundle bridge
 先验证“Scanpy + CADD + 一个 WES/GWAS workflow”
 再考虑 AF3 这类 GPU/模型权重/no-arbitration 的特殊 adapter
 ```
+
+---
+
+## 15. K1 完成（2026-12-15）
+
+```text
+deploy/sql/122_bio_tool_contracts.sql
+services/runtime/tool_contracts.py
+services/experiments/tool_registry.py
+services/runtime/tool_releases.py
+routes/bio.py
+tests/test_bio_tool_contracts_routes.py
+```
+
+能力：
+
+```text
+ToolContract:
+  contract_id / tool_id / tool_version / contract_hash
+  draft -> in_review -> approved -> deprecated
+  code_digest / image_digest / contract_json / approved_by
+  human approve；deprecate
+
+ToolRelease 绑定：
+  contract_id / contract_hash 写入 experiment_tools
+```
+
+真实 DB smoke：
+
+```text
+contract: tc_3e75e171f66c4195
+hash: sha256:391efbe7...
+status: approved
+ToolRelease: scanpy-contract-demo
+contract binding: ok
+```
+
+K1 状态：done；K2 ToolInspector v0.1 未开始。
+

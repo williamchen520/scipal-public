@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "16ef19f32e8edc4e6f653c8804b5096b0bdcddfa7f57fb3f598d8fc73e4db948"
+    "source_sha256": "b57acdfaf03893fc7601ab5387c22ad854b3b504d52e7ea11419f8576346314c"
   },
   "cycles": [
     [
@@ -621,6 +621,10 @@
     {
       "from": "routes.bio",
       "to": "services.runtime.site_jobs"
+    },
+    {
+      "from": "routes.bio",
+      "to": "services.runtime.tool_contracts"
     },
     {
       "from": "routes.bio",
@@ -3603,6 +3607,14 @@
       "to": "services.runtime.nextflow_runner"
     },
     {
+      "from": "services.runtime.scanpy_hpc_runner",
+      "to": "services.runtime.hpc_runner"
+    },
+    {
+      "from": "services.runtime.scanpy_hpc_runner",
+      "to": "services.runtime.scanpy_runner"
+    },
+    {
       "from": "services.runtime.scanpy_runner",
       "to": "services.runtime.bio_steps"
     },
@@ -3637,6 +3649,18 @@
     {
       "from": "services.runtime.site_runner_client",
       "to": "services.runtime.site_runner"
+    },
+    {
+      "from": "services.runtime.tool_contracts",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.tool_contracts",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.runtime.tool_contracts",
+      "to": "services.runtime.bio_cases"
     },
     {
       "from": "services.runtime.tool_releases",
@@ -5107,12 +5131,14 @@
     "services.runtime.process_job",
     "services.runtime.run_outbox",
     "services.runtime.run_worker",
+    "services.runtime.scanpy_hpc_runner",
     "services.runtime.scanpy_runner",
     "services.runtime.scanpy_workflow",
     "services.runtime.site_bundle",
     "services.runtime.site_jobs",
     "services.runtime.site_runner",
     "services.runtime.site_runner_client",
+    "services.runtime.tool_contracts",
     "services.runtime.tool_releases",
     "services.scheduler",
     "services.scheduler.client",
@@ -5320,8 +5346,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 1142,
-    "modules": 645,
+    "internal_imports": 1148,
+    "modules": 647,
     "parse_errors": 11
   }
 }

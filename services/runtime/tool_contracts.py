@@ -1,0 +1,197 @@
+"""K1: Bio ToolContract model, hash and approval lifecycle."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import uuid
+from datetime import datetime, timezone
+from typing import Any
+
+from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
+from services.runtime.bio_cases import BioCaseRegistry
+
+STATUSES = {"draft", "inspected", "in_review", "approved", "deprecated", "retired"}
+CONTRACT_FIELDS = {
+    "tool_id", "tool_version", "code_digest", "image_digest", "entrypoint",
+    "license", "sbom", "docs_snapshot", "params_schema", "param_meta",
+    "critical_parameters", "gate_policy", "notes", "known_issues",
+    "failure_modes", "recommended_checks", "validation_refs",
+}
+
+
+class ToolContractError(ValueError):
+    def __init__(self, message: str, code: str = "tool_contract_error") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _row(row) -> dict[str, Any] | None:
+    if row is None:
+        return None
+    value = dict(row)
+    for key in ("created_at", "updated_at", "approved_at"):
+        if value.get(key) is not None and hasattr(value[key], "isoformat"):
+            value[key] = value[key].isoformat()
+    if "contract_json" in value:
+        value["contract"] = value.pop("contract_json") or {}
+    return value
+
+
+def _json_obj(value: Any, name: str, *, allow_list: bool = False) -> Any:
+    if value is None:
+        return [] if allow_list else {}
+    if allow_list and isinstance(value, list):
+        return value
+    if not isinstance(value, dict):
+        raise ToolContractError(f"{name} must be an object" + (" or list" if allow_list else ""), "invalid_contract")
+    return value
+
+
+def validate_contract(payload: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise ToolContractError("contract must be an object", "invalid_contract")
+    tool_id = str(payload.get("tool_id") or "").strip()
+    tool_version = str(payload.get("tool_version") or "").strip()
+    code_digest = str(payload.get("code_digest") or "").strip()
+    if not tool_id or not tool_version or not code_digest:
+        raise ToolContractError("tool_id, tool_version and code_digest are required", "invalid_contract")
+    value = {key: payload.get(key) for key in CONTRACT_FIELDS}
+    value["tool_id"] = tool_id
+    value["tool_version"] = tool_version
+    value["code_digest"] = code_digest
+    value["image_digest"] = str(payload.get("image_digest") or "")
+    value["entrypoint"] = str(payload.get("entrypoint") or "")
+    value["license"] = str(payload.get("license") or "")
+    value["notes"] = str(payload.get("notes") or "")
+    for key in ("sbom", "docs_snapshot", "params_schema", "param_meta", "gate_policy"):
+        value[key] = _json_obj(payload.get(key), key)
+    for key in ("critical_parameters", "known_issues", "failure_modes", "recommended_checks", "validation_refs"):
+        value[key] = _json_obj(payload.get(key), key, allow_list=True)
+    return value
+
+
+def contract_hash(payload: dict[str, Any]) -> str:
+    value = validate_contract(payload)
+    raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return "sha256:" + hashlib.sha256(raw).hexdigest()
+
+
+class ToolContractRegistry:
+    def get(self, workspace_id: str, contract_id: str) -> dict[str, Any] | None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM bio_tool_contracts WHERE workspace_id=%s AND contract_id=%s",
+                (workspace_id, contract_id),
+            ).fetchone()
+        return _row(row)
+
+    def list(self, workspace_id: str, *, tool_id: str = "", status: str = "") -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            clauses = ["workspace_id=%s"]
+            params: list[Any] = [workspace_id]
+            if tool_id:
+                clauses.append("tool_id=%s")
+                params.append(tool_id)
+            if status:
+                clauses.append("status=%s")
+                params.append(status)
+            rows = pg.execute(
+                "SELECT * FROM bio_tool_contracts WHERE " + " AND ".join(clauses) + " ORDER BY created_at DESC",
+                tuple(params),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
+    def find_approved(self, workspace_id: str, tool_id: str, tool_version: str) -> dict[str, Any] | None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM bio_tool_contracts WHERE workspace_id=%s AND tool_id=%s AND tool_version=%s AND status='approved' "
+                "ORDER BY approved_at DESC NULLS LAST LIMIT 1",
+                (workspace_id, tool_id, tool_version),
+            ).fetchone()
+        return _row(row)
+
+    def create(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        value = validate_contract(payload)
+        digest = contract_hash(value)
+        contract_id = str(payload.get("contract_id") or ("tc_" + uuid.uuid4().hex[:16]))
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "INSERT INTO bio_tool_contracts "
+                "(workspace_id,contract_id,tool_id,tool_version,contract_hash,status,code_digest,image_digest,"
+                "contract_json,created_by) VALUES (%s,%s,%s,%s,%s,'draft',%s,%s,%s::jsonb,%s) "
+                "ON CONFLICT (workspace_id,contract_id) DO NOTHING RETURNING *",
+                (workspace_id, contract_id, value["tool_id"], value["tool_version"], digest,
+                 value["code_digest"], value["image_digest"], json.dumps(value, ensure_ascii=False), actor),
+            ).fetchone()
+            pg.commit()
+        if row is None:
+            row = self.get(workspace_id, contract_id)
+        return _row(row) or {}
+
+    def submit(self, workspace_id: str, actor: str, contract_id: str) -> dict[str, Any]:
+        contract = self.get(workspace_id, contract_id)
+        if contract is None:
+            raise ToolContractError("contract not found", "contract_not_found")
+        if contract.get("status") not in {"draft", "inspected"}:
+            raise ToolContractError("only draft/inspected contract can be submitted", "invalid_contract_status")
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE bio_tool_contracts SET status='in_review', updated_at=now() "
+                "WHERE workspace_id=%s AND contract_id=%s AND status IN ('draft','inspected') RETURNING *",
+                (workspace_id, contract_id),
+            ).fetchone()
+            pg.commit()
+        return _row(row) or {}
+
+    def approve(self, workspace_id: str, actor: str, contract_id: str, rationale: str = "") -> dict[str, Any]:
+        contract = self.get(workspace_id, contract_id)
+        if contract is None:
+            raise ToolContractError("contract not found", "contract_not_found")
+        if contract.get("status") == "approved":
+            return contract
+        if contract.get("status") != "in_review":
+            raise ToolContractError("contract must be in_review before approval", "contract_not_in_review")
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE bio_tool_contracts SET status='approved', approved_by=%s, approved_at=now(), updated_at=now() "
+                "WHERE workspace_id=%s AND contract_id=%s AND status='in_review' RETURNING *",
+                (actor, workspace_id, contract_id),
+            ).fetchone()
+            pg.commit()
+        review = BioCaseRegistry().add_review(workspace_id, actor, {
+            "subject_type": "tool_contract",
+            "subject_id": contract_id,
+            "verdict": "supported",
+            "next_action": rationale or "tool contract approved",
+        })
+        result = _row(row) or {}
+        result["review"] = review
+        return result
+
+    def deprecate(self, workspace_id: str, actor: str, contract_id: str) -> dict[str, Any]:
+        contract = self.get(workspace_id, contract_id)
+        if contract is None:
+            raise ToolContractError("contract not found", "contract_not_found")
+        if contract.get("status") not in {"approved", "deprecated"}:
+            raise ToolContractError("only approved contract can be deprecated", "invalid_contract_status")
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE bio_tool_contracts SET status='deprecated', updated_at=now() "
+                "WHERE workspace_id=%s AND contract_id=%s AND status='approved' RETURNING *",
+                (workspace_id, contract_id),
+            ).fetchone()
+            pg.commit()
+        return _row(row) or contract

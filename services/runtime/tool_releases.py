@@ -50,6 +50,8 @@ def _spec_from_row(row: dict[str, Any]) -> ToolSpec:
         build_report=row.get("build_report") or row.get("build_report_json") or {},
         approved_by=str(row.get("approved_by") or ""),
         approved_at=str(row.get("approved_at") or ""),
+        contract_id=str(row.get("contract_id") or ""),
+        contract_hash=str(row.get("contract_hash") or ""),
     )
 
 
@@ -99,6 +101,8 @@ class ToolReleaseRegistry:
             sbom=sbom,
             test_report=payload.get("test_report") or {"status": derivation.get("test_status"), "tests": derivation.get("tests") or []},
             build_report=payload.get("build_report") or {},
+            contract_id=str(payload.get("contract_id") or ""),
+            contract_hash=str(payload.get("contract_hash") or ""),
         )
         return self.tools.register(workspace_id, spec, actor=actor)
 

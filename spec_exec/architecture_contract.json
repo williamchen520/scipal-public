@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 423,
+  "endpoint_count": 429,
   "endpoints": [
     {
       "methods": [
@@ -2988,6 +2988,48 @@
         "POST"
       ],
       "rule": "/api/bio/validations/<validation_id>/approve",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/tool-contracts",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/tool-contracts",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/tool-contracts/<contract_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/tool-contracts/<contract_id>/submit",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/tool-contracts/<contract_id>/approve",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/tool-contracts/<contract_id>/deprecate",
       "status": "implemented"
     }
   ]

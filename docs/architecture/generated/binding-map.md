@@ -9,7 +9,7 @@
 bindings:          644
 unresolved target: 220
 unresolved dynamic: 13
-source SHA-256:    168abf30cb79961e89b19f9907ccee0652911288b17657b23d588ede4013e4d2
+source SHA-256:    40914670d21f1c17fa2964b7ebc948713366a3c9fd5e45bc7726deee1e68e55a
 ```
 
 ## By kind
@@ -119,7 +119,7 @@ registry: 30
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:67` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:66` | non-literal module argument |
 | `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
-| `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:72` | non-literal attribute name |
+| `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:74` | non-literal attribute name |
 | `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
 | `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |
