@@ -169,6 +169,64 @@ class BioCaseRegistry:
             pg.commit()
         return _row(row) or {}
 
+    def list_task_graphs(self, workspace_id: str, case_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM bio_task_graphs WHERE workspace_id=%s AND case_id=%s ORDER BY version DESC",
+                (workspace_id, case_id),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
+    def list_runs(self, workspace_id: str, case_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM experiment_runs WHERE workspace_id=%s AND case_id=%s ORDER BY created_at DESC",
+                (workspace_id, case_id),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def list_reports(self, workspace_id: str, case_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM bio_reports WHERE workspace_id=%s AND case_id=%s ORDER BY revision DESC",
+                (workspace_id, case_id),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
+    def list_reviews(self, workspace_id: str, case_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM bio_review_records WHERE workspace_id=%s AND ("
+                "(subject_type='case' AND subject_id=%s) OR subject_id IN ("
+                "SELECT task_graph_id FROM bio_task_graphs WHERE workspace_id=%s AND case_id=%s) OR subject_id IN ("
+                "SELECT report_id FROM bio_reports WHERE workspace_id=%s AND case_id=%s) OR subject_id IN ("
+                "SELECT run_id FROM experiment_runs WHERE workspace_id=%s AND case_id=%s)) ORDER BY created_at DESC",
+                (workspace_id, case_id, workspace_id, case_id, workspace_id, case_id, workspace_id, case_id),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
+    def list_decision_traces(self, workspace_id: str, case_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM bio_decision_traces WHERE workspace_id=%s AND case_id=%s ORDER BY created_at DESC",
+                (workspace_id, case_id),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
+    def list_observations(self, workspace_id: str, run_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM bio_execution_observations WHERE workspace_id=%s AND run_id=%s ORDER BY sequence",
+                (workspace_id, run_id),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
     def add_review(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
         subject_type = str(payload.get("subject_type") or "")
         verdict = str(payload.get("verdict") or "")

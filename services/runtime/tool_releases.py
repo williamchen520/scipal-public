@@ -121,3 +121,6 @@ class ToolReleaseRegistry:
 
     def get(self, workspace_id: str, tool_id: str, version: str) -> dict[str, Any] | None:
         return self.tools.get(workspace_id, tool_id, version)
+
+    def list(self, workspace_id: str, status: str = "") -> list[dict[str, Any]]:
+        return self.tools.list(workspace_id, status)
