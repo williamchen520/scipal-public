@@ -1,8 +1,9 @@
-# Bio Case Workbench 产品计划表（v0.10）
+# Bio Case Workbench 产品计划表（v0.11）
 
 > 日期：2026-12-15  
-> 状态：W7 done；W8 next  
+> 状态：completed；W0–W8 done；B4 pre-research remains open  
 > 机器可读：`01-product-workbench-plan.json`  
+> W8 产物：`W8-demo-script.md` / `W8-acceptance.md`  
 > W0 产物：`W0-product-contract.md` / `W0-product-contract.json`  
 > 依赖：B1–B9 已完成的执行、证据与验收基座；B4 仍为 pre-research  
 > 目标：先做 Case 驱动的 Research Mode 工作台，不做聊天式空壳，不做真实 HPC/仪器联调
@@ -472,4 +473,37 @@ W7 状态：done；W8 Demo 与验收未开始。
 ```text
 仪器电脑 / 真实 FCS 数据仍为 pre-research
 DataAsset 表单只登记元数据，不上传 raw 数据
+```
+
+---
+
+## 18. W8 完成（2026-12-15）
+
+```text
+scripts/bio_workbench_acceptance.py
+tests/test_bio_workbench_acceptance.py
+web/src/api/bio.test.ts
+docs/plans/bio-agent/W8-demo-script.md
+docs/plans/bio-agent/W8-acceptance.md
+```
+
+验收结果：
+
+```text
+API tests: 43 tests OK
+Web tests: 6 tests OK
+Web build: OK
+static files/routes: OK
+B4 gate: pre_research
+```
+
+W8 状态：done；产品计划 W0–W8 完成。
+
+未覆盖：
+
+```text
+真实 HPC/TES
+真实仪器电脑/FCS
+真实 Nextflow 全链路
+浏览器 Playwright E2E
 ```
