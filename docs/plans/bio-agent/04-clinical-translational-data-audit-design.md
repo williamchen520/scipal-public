@@ -710,3 +710,4 @@ Research use 与 clinical use 明确分离
 本方案只覆盖数据访问与披露控制面；研究方案如何多角色审阅、修订、共识、冻结并拆解执行，见：
 
 - [05 研究方案治理、审阅与执行编排——详细设计方案](05-research-protocol-review-and-execution-audit-design.md)
+- [06 研究执行基础设施与平台自审计——详细设计方案](06-research-execution-infrastructure-and-platform-audit-design.md)
