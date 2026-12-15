@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 1,
+  "version": 2,
   "date": "2026-12-15",
-  "status": "planned",
-  "current_phase": "W0",
+  "status": "in_progress",
+  "current_phase": "W1",
   "decisions": [
     {
       "id": "D1",
@@ -113,7 +113,7 @@
     {
       "id": "W0",
       "title": "Product contract and information architecture",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "states/gates/roles/routes/API mapping",
         "wireframes",
@@ -122,7 +122,11 @@
       "acceptance": [
         "review approved",
         "no business code"
-      ]
+      ],
+      "verification": {
+        "document": "docs/plans/bio-agent/W0-product-contract.md",
+        "note": "state/gates/routes/API mapping/wireframe/DSH boundary; read-model gaps listed for W1"
+      }
     },
     {
       "id": "W1",
@@ -271,5 +275,20 @@
     "Which claim/evidence UX for computed evidence?",
     "When to add Regulated Mode?"
   ],
-  "next": "W0"
+  "next": "W0",
+  "w0_outputs": [
+    "docs/plans/bio-agent/W0-product-contract.md",
+    "docs/plans/bio-agent/W0-product-contract.json"
+  ],
+  "w1_prerequisites": [
+    "case runs list",
+    "case task graphs list",
+    "case reports list",
+    "case reviews list",
+    "case observations list",
+    "case decision traces list",
+    "report review/signoff update",
+    "run QC decision",
+    "artifact list"
+  ]
 }
