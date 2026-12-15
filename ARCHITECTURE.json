@@ -477,7 +477,8 @@
           "/api/bio/reports",
           "/api/bio/reviews",
           "/api/bio/observations",
-          "/api/bio/decision-traces"
+          "/api/bio/decision-traces",
+          "/api/bio/runs/<run_id>/computed-evidence"
         ]
       }
     ],
@@ -4196,6 +4197,17 @@
         "endpoint": "bio.bio_decision_traces_create",
         "status": "implemented",
         "parameters": []
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/computed-evidence",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_computed_evidence",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
+        ]
       }
     ]
   },
