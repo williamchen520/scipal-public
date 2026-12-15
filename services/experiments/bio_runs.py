@@ -11,6 +11,7 @@ from services.db.pg_pool import core_connection
 from services.experiments.tool_registry import ToolRegistry, ToolSpec
 from services.runtime.bio_runner import RunRequest
 from services.runtime.data_policy import validate_run_request
+from services.runtime.tool_releases import require_runnable_tool
 
 
 class BioRunError(ValueError):
@@ -52,6 +53,7 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
     tool = ToolRegistry().get(workspace_id, tool_id, tool_version)
     if tool is None:
         raise BioRunError("tool is not registered for this workspace")
+    require_runnable_tool(tool)
     experiment_id = str(payload.get("experiment_id") or f"bio-{workspace_id}").strip()
     run_id = "bio_" + uuid.uuid4().hex[:16]
     parameters = payload.get("parameters") or {}

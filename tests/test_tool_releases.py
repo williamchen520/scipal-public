@@ -1,0 +1,124 @@
+"""B7: ToolRelease promotion and run admission."""
+
+from __future__ import annotations
+
+import unittest
+
+from services.experiments.tool_registry import ToolRegistry, ToolSpec
+from services.runtime.tool_releases import (
+    ToolReleaseError,
+    ToolReleaseRegistry,
+    require_runnable_tool,
+)
+
+
+class FakeTools:
+    def __init__(self):
+        self.items = {}
+
+    def save(self, workspace_id, spec, *, actor=""):
+        row = spec.to_dict()
+        self.items[(workspace_id, spec.tool_id, spec.version)] = row
+        return row
+
+    def get(self, workspace_id, tool_id, version):
+        return self.items.get((workspace_id, tool_id, version))
+
+    def list(self, workspace_id, status=""):
+        return [v for (ws, _id, _ver), v in self.items.items() if ws == workspace_id]
+
+
+class FakeDerivations:
+    def __init__(self, row):
+        self.row = row
+
+    def get_derivation(self, workspace_id, derivation_id):
+        return self.row if derivation_id == self.row.get("derivation_id") else None
+
+
+def derivation(**overrides):
+    data = {
+        "derivation_id": "deriv_1",
+        "base_snapshot_id": "snap_1",
+        "base_tool_release": "scanpy@1.10.0",
+        "test_status": "passed",
+        "tests": [{"name": "test_qc", "status": "passed"}],
+        "sbom": {"bomFormat": "CycloneDX", "components": []},
+        "status": "candidate",
+    }
+    data.update(overrides)
+    return data
+
+
+def release_payload(**overrides):
+    data = {
+        "derivation_id": "deriv_1",
+        "tool_id": "scanpy.qc",
+        "version": "1.0.0",
+        "name": "scanpy QC",
+        "engine_ref": "nextflow:scanpy/qc@1.0.0",
+        "image_digest": "sha256:" + "a" * 64,
+        "container_image": "registry.example/scanpy@sha256:" + "a" * 64,
+        "license": "MIT",
+    }
+    data.update(overrides)
+    return data
+
+
+class ToolReleaseTest(unittest.TestCase):
+    def setUp(self):
+        self.tools = ToolRegistry(FakeTools())
+        self.registry = ToolReleaseRegistry(self.tools, FakeDerivations(derivation()))
+
+    def test_create_draft_from_derivation(self):
+        row = self.registry.create_from_derivation("ws_1", "u1", release_payload())
+        self.assertEqual(row["release_status"], "draft")
+        self.assertEqual(row["status"], "draft")
+        self.assertEqual(row["derivation_id"], "deriv_1")
+        self.assertEqual(row["source_snapshot_id"], "snap_1")
+        self.assertEqual(row["license"], "MIT")
+        self.assertTrue(row["approved_at"] == "")
+        with self.assertRaises(ToolReleaseError):
+            require_runnable_tool(row)
+
+    def test_approve_activates_release(self):
+        self.registry.create_from_derivation("ws_1", "u1", release_payload())
+        row = self.registry.approve("ws_1", "human", "scanpy.qc", "1.0.0")
+        self.assertEqual(row["release_status"], "approved")
+        self.assertEqual(row["status"], "active")
+        self.assertEqual(row["approved_by"], "human")
+        self.assertTrue(row["approved_at"])
+        require_runnable_tool(row)
+        self.assertEqual(self.registry.get("ws_1", "scanpy.qc", "1.0.0")["release_status"], "approved")
+
+    def test_release_requires_passing_tests(self):
+        registry = ToolReleaseRegistry(self.tools, FakeDerivations(derivation(test_status="failed")))
+        with self.assertRaises(ToolReleaseError) as ctx:
+            registry.create_from_derivation("ws_1", "u1", release_payload())
+        self.assertEqual(ctx.exception.code, "tests_not_passed")
+
+    def test_release_requires_sbom_and_license(self):
+        registry = ToolReleaseRegistry(self.tools, FakeDerivations(derivation(sbom={})))
+        with self.assertRaises(ToolReleaseError) as ctx:
+            registry.create_from_derivation("ws_1", "u1", release_payload())
+        self.assertEqual(ctx.exception.code, "sbom_required")
+        registry = ToolReleaseRegistry(self.tools, FakeDerivations(derivation()))
+        with self.assertRaises(ToolReleaseError) as ctx:
+            registry.create_from_derivation("ws_1", "u1", release_payload(license=""))
+        self.assertEqual(ctx.exception.code, "license_required")
+
+    def test_approve_only_draft(self):
+        self.registry.create_from_derivation("ws_1", "u1", release_payload())
+        self.registry.approve("ws_1", "human", "scanpy.qc", "1.0.0")
+        with self.assertRaises(ToolReleaseError) as ctx:
+            self.registry.approve("ws_1", "human", "scanpy.qc", "1.0.0")
+        self.assertEqual(ctx.exception.code, "not_draft")
+
+    def test_legacy_tool_stays_runnable(self):
+        require_runnable_tool({"release_status": "legacy"})
+        with self.assertRaises(ToolReleaseError):
+            require_runnable_tool({"release_status": "rejected"})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -18,6 +18,8 @@ from services.tenancy.web import resolve_workspace
 from services.runtime.execution_sites import SiteRegistry, SiteRegistryError
 from services.runtime.site_jobs import SiteJobError, SiteJobRegistry
 from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
+from services.runtime.tool_releases import ToolReleaseError, ToolReleaseRegistry
+from services.security.human_action import require_human_action
 
 
 def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
@@ -303,6 +305,51 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         row = CodeWorkspaceRegistry().get_derivation(workspace_id, derivation_id)
         if row is None:
             return error("code derivation not found", 404)
+        return jsonify(row)
+
+
+    def tool_release_error(exc: ToolReleaseError):
+        status = 404 if exc.code in {"tool_release_not_found", "derivation_not_found"} else 400
+        return jsonify({"error": str(exc), "code": exc.code}), status
+
+    @bp.post("/api/bio/tool-releases")
+    def tool_releases_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = ToolReleaseRegistry().create_from_derivation(workspace_id, user_id, payload)
+        except (ToolReleaseError, ValueError) as exc:
+            return tool_release_error(exc) if isinstance(exc, ToolReleaseError) else error(str(exc))
+        return jsonify(row), 201
+
+    @bp.post("/api/bio/tool-releases/<tool_id>/<version>/approve")
+    def tool_releases_approve(tool_id: str, version: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = ToolReleaseRegistry().approve(workspace_id, user_id, tool_id, version)
+        except ToolReleaseError as exc:
+            return tool_release_error(exc)
+        return jsonify(row)
+
+    @bp.get("/api/bio/tool-releases/<tool_id>/<version>")
+    def tool_releases_detail(tool_id: str, version: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = ToolReleaseRegistry().get(workspace_id, tool_id, version)
+        if row is None:
+            return error("tool release not found", 404)
         return jsonify(row)
 
 
