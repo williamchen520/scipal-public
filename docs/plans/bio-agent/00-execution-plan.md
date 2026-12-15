@@ -1,7 +1,7 @@
 # 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.3）
 
 > 日期：2026-12-15  
-> 状态：executing；B0 done；B1 done；B2 next  
+> 状态：executing；B0 done；B1 done；B2 in progress（security kernel done）  
 > 版本：v0.3（加入 DSH-Science / DCS-Harness 调查）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B4、E3–E8 已完成；C-001 继续冻结  
@@ -490,3 +490,37 @@ stable denial codes
 ```
 
 B1 状态：done；B2 未开始。
+
+---
+
+## 10. B2 进展（2026-12-15）
+
+已完成的安全内核：
+
+```text
+services/runtime/site_bundle.py
+services/runtime/site_runner.py
+scripts/site_runner.py
+tests/test_site_runner.py
+```
+
+```text
+Ed25519 signed bundle
+site / workspace / plan_hash validation
+read-only data_mounts path check
+allowed_data_classes / allowed_tool_ids
+scratch audit envelope
+arbitrary shell fields rejected
+BioRunnerPort delegation
+CLI: verify / submit / status / collect / cancel
+```
+
+仍未完成：
+
+```text
+SiteRunner outbound claim loop
+site job queue / lease API
+真实固定 ToolRelease 的 QC E2E
+```
+
+因此 B2 仍是 in_progress；不把 B2 标为 done。
