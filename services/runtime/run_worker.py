@@ -25,6 +25,7 @@ from services.runtime.bio_runner import (
     RunRequest,
     RunResult,
 )
+from services.runtime.bio_incidents import IncidentRegistry, incident_id_for
 
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 60
@@ -171,6 +172,18 @@ def complete(run_id: str, result: RunResult) -> None:
                {"status": result.status, "error_code": result.error_code},
                f"result:{result.status}")
         pg.commit()
+    if result.status == "failed":
+        try:
+            with core_connection() as pg:
+                row = pg.execute("SELECT workspace_id FROM experiment_runs WHERE run_id=%s", (run_id,)).fetchone()
+            if row:
+                IncidentRegistry().report(str(row["workspace_id"]), "worker", {
+                    "run_id": run_id, "phase": "execution", "error_code": result.error_code or "unknown",
+                    "message": result.error_message or "", "attempt": 1,
+                    "incident_id": incident_id_for(run_id, "", result.error_code or "unknown", 1),
+                })
+        except Exception:  # noqa: BLE001 - incident audit must not hide run completion
+            pass
 
 
 def retry_or_fail(run_id: str, attempts: int, error: Exception) -> str:
@@ -189,6 +202,17 @@ def retry_or_fail(run_id: str, attempts: int, error: Exception) -> str:
             )
             _event(pg, run_id, "failed", {"error": str(error)[:500]}, f"worker_fail:{attempts}")
             pg.commit()
+            try:
+                with core_connection() as pg:
+                    row = pg.execute("SELECT workspace_id FROM experiment_runs WHERE run_id=%s", (run_id,)).fetchone()
+                if row:
+                    IncidentRegistry().report(str(row["workspace_id"]), "worker", {
+                        "run_id": run_id, "phase": "execution", "error_code": "worker_error",
+                        "message": str(error)[:1000], "attempt": attempts,
+                        "incident_id": incident_id_for(run_id, "", "worker_error", attempts),
+                    })
+            except Exception:  # noqa: BLE001
+                pass
         return status
     with core_connection() as pg:
         _update_run(
