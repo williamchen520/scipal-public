@@ -88,5 +88,5 @@ def tool_docs_config() -> RagInstanceConfig:
             schema="tool_docs",
         ),
         provider="tool_docs",
-        route="doc_search",
+        route="tool_doc_search",
     )

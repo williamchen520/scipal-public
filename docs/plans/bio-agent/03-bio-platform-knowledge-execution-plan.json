@@ -1,9 +1,9 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 9,
+  "version": 10,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "K2R",
+  "current_phase": "K3",
   "positioning": "Bio tool knowledge, code, parameters, execution, result and audit loop",
   "two_layers": [
     "knowledge production",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K2.4 ToolInspector switch to independent tool_docs provider; K3 review/freeze",
+  "next": "K3 human review / approved ToolContract; literature provider token still pending",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -343,5 +343,13 @@
       "scanpy 1.12.6",
       "CADD 1.7.3"
     ]
-  }
+  },
+  "k2_4_status": "done",
+  "k2_4_outputs": [
+    "services/rag_engine/provider.py",
+    "services/rag_control/manifests/tool_docs.json",
+    "services/rag_control/gateway.py",
+    "services/runtime/tool_inspector.py",
+    "tests/test_tool_docs_provider.py"
+  ]
 }

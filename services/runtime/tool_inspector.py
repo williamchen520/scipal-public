@@ -131,7 +131,7 @@ class RagEvidenceResolver:
     def resolve(self, tool_id: str, tool_version: str, parameter: str) -> dict[str, Any]:
         query_text = f"{tool_id} {tool_version} parameter {parameter} default range meaning"
         result = {"docs": [], "literature": [], "errors": []}
-        for capability, target in (("doc_search", "docs"), ("evidence_search", "literature")):
+        for capability, target in (("tool_doc_search", "docs"), ("evidence_search", "literature")):
             try:
                 kwargs = {"capability": capability, "library_id": "", "query_text": query_text, "top_k": self.top_k}
                 if target == "docs":
@@ -151,6 +151,11 @@ class RagEvidenceResolver:
                         "title": str(item.get("title") or ""),
                         "heading": str(item.get("heading") or ""),
                         "score": item.get("score"), "evidence_id": item.get("evidence_id") or "",
+                        "tool_id": item.get("tool_id") or "",
+                        "tool_version": item.get("tool_version") or "",
+                        "doc_version": item.get("doc_version") or "",
+                        "source_url": item.get("source_url") or "",
+                        "license": item.get("license") or "",
                     })
                 else:
                     result[target].append({

@@ -126,13 +126,14 @@ def _query_literature(*, query_text: str, top_k: int, timeout: int) -> dict[str,
     }
 
 
-def _query_docs(*, query_text: str, top_k: int, timeout: int, filters: dict[str, Any] | None = None) -> dict[str, Any]:
-    provider = get_provider("docs")
+def _query_docs(*, query_text: str, top_k: int, timeout: int, filters: dict[str, Any] | None = None,
+                provider_id: str = "docs", capability: str = "doc_search") -> dict[str, Any]:
+    provider = get_provider(provider_id)
     if not provider:
-        raise GatewayError("docs provider not registered")
+        raise GatewayError(f"{provider_id} provider not registered")
     endpoint = str(provider.get("endpoint") or "").rstrip("/")
     if not endpoint.startswith("http"):
-        raise GatewayError("docs provider endpoint is not HTTP")
+        raise GatewayError(f"{provider_id} provider endpoint is not HTTP")
     body = json.dumps(
         {"query": query_text, "top_k": max(1, min(int(top_k), 50)), "mode": "hybrid", "filters": filters or {}}, ensure_ascii=False
     ).encode("utf-8")
@@ -147,17 +148,17 @@ def _query_docs(*, query_text: str, top_k: int, timeout: int, filters: dict[str,
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")
-        raise GatewayError(f"docs RAG rejected query: {detail}") from exc
+        raise GatewayError(f"{provider_id} RAG rejected query: {detail}") from exc
     except Exception as exc:  # noqa: BLE001
-        raise GatewayError(f"docs RAG unavailable: {exc}") from exc
+        raise GatewayError(f"{provider_id} RAG unavailable: {exc}") from exc
     hits = payload.get("hits") or []
     model_version = str((provider.get("model_bindings") or {}).get("embedding") or "")
     run_id = _run(
-        "docs",
+        provider_id,
         "",
         "",
         model_version,
-        {"capability": "doc_search", "query": query_text, "hits": len(hits)},
+        {"capability": capability, "query": query_text, "hits": len(hits)},
     )
     results = []
     for hit in hits:
@@ -165,7 +166,7 @@ def _query_docs(*, query_text: str, top_k: int, timeout: int, filters: dict[str,
         evidence = append_evidence(
             run_id,
             {
-                "rag_id": "docs",
+                "rag_id": provider_id,
                 "library_id": "",
                 "snapshot": "",
                 "source_path": str(hit.get("path") or ""),
@@ -186,7 +187,7 @@ def _query_docs(*, query_text: str, top_k: int, timeout: int, filters: dict[str,
         results.append(item)
     return {
         "run_id": run_id,
-        "rag_id": "docs",
+        "rag_id": provider_id,
         "library_id": "",
         "query": query_text,
         "results": results,
@@ -197,6 +198,7 @@ _RAG_CAPABILITY = {
     "code": "code_search",
     "literature": "evidence_search",
     "docs": "doc_search",
+    "tool_docs": "tool_doc_search",
 }
 
 
@@ -300,6 +302,9 @@ def query(*, capability: str, library_id: str, query_text: str, top_k: int = 10,
         return _query_literature(query_text=query_text, top_k=top_k, timeout=timeout)
     if capability == "doc_search":
         return _query_docs(query_text=query_text, top_k=top_k, timeout=timeout, filters=filters)
+    if capability == "tool_doc_search":
+        return _query_docs(query_text=query_text, top_k=top_k, timeout=timeout, filters=filters,
+                           provider_id="tool_docs", capability="tool_doc_search")
     if capability != "code_search":
         raise GatewayError(f"unsupported capability: {capability}")
     if not library_id:

@@ -104,7 +104,7 @@ RagEngine（公共代码/模板）
        schema/tables: tool docs 专用
        index: 工具文档索引
        provider: tool_docs
-       route: doc_search
+       route: tool_doc_search
        chunking: heading / section / parameter block
        build chain: separate
        retrieval/generation chain: separate
