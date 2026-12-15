@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.6）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.7）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1/K2.2 done；K2.3 next  
+> 状态：in_progress；K0/K1/K2.0 done；K2.1/K2.2 prototype 需要按 D-RAG-001 返工  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -899,4 +899,47 @@ source_url 和 license 随结果返回
 ```
 
 K2.2 状态：done；K2.3 literature provider 配置 / 真实文献证据未完成。
+
+
+---
+
+## 19. RAG 引擎决策纠正（D-RAG-001）
+
+纠正文书：`03a-rag-engine-decision-correction.md` / `.json`
+
+决策：
+
+```text
+共用文献 RAG 的建库逻辑和检索引擎代码
+但 tool_docs 与 literature 是独立 RagInstance
+独立 DB / schema / tables / index / provider / route
+独立建库链路 / 检索链路 / 生成链路
+```
+
+不允许：
+
+```text
+一个服务两个 collection
+一个数据库 source_kind 过滤代替独立实例
+共享 vector 表 / embedding 表 / 生成状态
+跨实例查询 / 合并分数
+```
+
+当前判定：
+
+```text
+当前 K2.1/K2.2 的 docs_rag 实现是原型
+需要返工为共享 RagEngine 的独立 tool_docs 实例
+Scanpy/CADD 文档需要重新入库
+```
+
+下一步：
+
+```text
+K2.1R 抽取共享 RagEngine
+K2.2R 创建独立 tool_docs instance
+K2.3R 重新入库 Scanpy/CADD
+K2.4 ToolInspector 接入独立 tool_docs provider
+K3 human review / approved ToolContract
+```
 
