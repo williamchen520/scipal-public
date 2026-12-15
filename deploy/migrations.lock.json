@@ -561,6 +561,11 @@
       "version": "111_support_access",
       "file": "deploy/sql/111_support_access.sql",
       "sha256": "71f76f30f17920b1515dbe7dd79d6dd19dcae20d3e636f087d8530ade1e1eb1a"
+    },
+    {
+      "version": "112_nextflow_image_lock",
+      "file": "deploy/sql/112_nextflow_image_lock.sql",
+      "sha256": "f3b6c074fb2f02206862628eb1f0cd1db6a9ee5ef6ed7e98e4e43bb9a673112b"
     }
   ]
 }
