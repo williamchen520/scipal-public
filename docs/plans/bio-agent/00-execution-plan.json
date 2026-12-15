@@ -1,9 +1,9 @@
 {
   "plan_id": "BIO-AGENT-EXECUTION",
   "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
-  "version": 9,
+  "version": 10,
   "date": "2026-12-15",
-  "status": "in_progress",
+  "status": "completed",
   "current_phase": "B9",
   "reasons": [
     {
@@ -283,7 +283,7 @@
     {
       "id": "B9",
       "title": "Evaluation and acceptance",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "B8"
       ],
@@ -299,7 +299,13 @@
         "no raw data leakage across sites",
         "failures map to stable error codes",
         "human review acceptance measured"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_bio_b9_acceptance.py + 9 key modules",
+        "passed": 59,
+        "failed": 0,
+        "note": "scenario checks and key tests pass; B4 remains pre-research"
+      }
     }
   ],
   "mvp": {
@@ -528,5 +534,13 @@
     "QC metric -> computed EvidenceRef -> claim/arbitration bridge",
     "complete execution observation writeback",
     "final report/claim/evidence arbitration wiring"
+  ],
+  "b9_outputs": [
+    "services/harness/bio_acceptance.py",
+    "scripts/bio_acceptance.py",
+    "tests/test_bio_b9_acceptance.py"
+  ],
+  "open_items": [
+    "B4 instrument computer/data pre-research"
   ]
 }
