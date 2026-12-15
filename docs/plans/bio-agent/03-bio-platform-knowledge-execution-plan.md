@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.9）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.10）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0 done；K2.1R/K2.2R/K2.3R done；K2.4 next  
+> 状态：in_progress；K0/K1/K2.0 done；K2.1R–K2.4 done；K3 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1037,4 +1037,47 @@ ToolDocsEngine.search('scanpy max_genes filter cells', tool_id='scanpy')
 ```
 
 K2.2R/K2.3R 状态：done；K2.4 ToolInspector 切到独立 tool_docs provider 未完成。
+
+
+---
+
+## 22. K2.4 ToolInspector 切换独立 tool_docs provider（2026-12-15）
+
+```text
+services/rag_engine/provider.py
+services/rag_control/manifests/tool_docs.json
+services/rag_control/gateway.py
+services/runtime/tool_inspector.py
+tests/test_tool_docs_provider.py
+```
+
+路由：
+
+```text
+ToolInspector
+  -> RagEvidenceResolver
+  -> gateway capability tool_doc_search
+  -> provider tool_docs (port 5012)
+  -> scipal_tool_docs.tool_docs
+```
+
+旧链路：
+
+```text
+ToolInspector 不再调用 docs_rag 的 doc_search
+docs_rag 继续仅作为 internal docs / 旧原型
+```
+
+实际 smoke：
+
+```text
+provider seeded (rag_providers)
+独立 provider HTTP /search 200
+ToolInspector max_genes -> 5 tool_doc evidence
+ToolInspector min_genes -> 5 tool_doc evidence
+evidence ref = scanpy_pp_filter_cells.md
+literature 仍因 SCIPAL_INTERNAL_TOKEN 缺失报 evidence_errors
+```
+
+K2.4 状态：done；K3 human review / approved ToolContract next。
 

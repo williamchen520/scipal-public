@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "25f50903d63fb68df1d1047739d3ce26670a390a04da3d9d2f02e5461bfe3205"
+    "source_sha256": "c4fee2455a323b987522f8c4d7a1a860c79654e6969125d0a37166a9c5c4e88c"
   },
   "cycles": [
     [
@@ -3027,6 +3027,22 @@
       "to": "services.rag_engine.config"
     },
     {
+      "from": "services.rag_engine.tool_docs",
+      "to": "services.rag_engine.config"
+    },
+    {
+      "from": "services.rag_engine.tool_docs",
+      "to": "services.search.chunker"
+    },
+    {
+      "from": "services.rag_engine.tool_docs",
+      "to": "services.search.pg_paragraph_retriever"
+    },
+    {
+      "from": "services.rag_engine.tool_docs",
+      "to": "services.search.pg_vector"
+    },
+    {
       "from": "services.records.citation_graph",
       "to": "services.records.provenance"
     },
@@ -5080,6 +5096,7 @@
     "services.rag_control.signing",
     "services.rag_engine",
     "services.rag_engine.config",
+    "services.rag_engine.tool_docs",
     "services.records",
     "services.records.citation_graph",
     "services.records.provenance",
@@ -5373,8 +5390,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 1154,
-    "modules": 650,
+    "internal_imports": 1158,
+    "modules": 651,
     "parse_errors": 11
   }
 }

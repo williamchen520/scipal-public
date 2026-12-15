@@ -161,6 +161,12 @@ class ToolDocsEngine:
                     records[para_id]["vector_score"] = hit.get("score")
         return [{**records[key], "score": scores[key]} for key in sorted(scores, key=scores.get, reverse=True)]
 
+    def counts(self) -> dict[str, int]:
+        with psycopg.connect(self.dsn) as conn:
+            docs = conn.execute(f"SELECT count(*) FROM {self.tables.qualify('papers')}").fetchone()[0]
+            chunks = conn.execute(f"SELECT count(*) FROM {self.tables.qualify('paragraphs')}").fetchone()[0]
+        return {"documents": int(docs), "chunks": int(chunks)}
+
     def search(self, query: str, *, top_k: int = 8, tool_id: str = "", tool_version: str = "") -> list[dict[str, Any]]:
         meta = self._document_meta()
         allowed = {pid for pid, item in meta.items()
