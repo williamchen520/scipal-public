@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-AGENT-EXECUTION",
   "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
-  "version": 3,
+  "version": 4,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "B4",
+  "current_phase": "B5",
   "reasons": [
     {
       "id": "R1",
@@ -157,21 +157,24 @@
     {
       "id": "B4",
       "title": "Instrument computer integration",
-      "status": "planned",
+      "status": "pre_research",
       "depends_on": [
         "B2"
       ],
       "tasks": [
-        "instrument SiteRunner",
-        "FCS/CSV/TSV DataAsset",
-        "metadata/panel validation",
-        "read-only data policy",
-        "artifact-only upload"
+        "research SiteRunner installation and read-only data paths",
+        "research FCS/CSV/TSV metadata and sample exports",
+        "research network/permission/retention/upload policy",
+        "define B4 entry gate; do not implement instrument runner yet"
       ],
       "acceptance": [
-        "flow cytometry data stays local",
-        "QC/chart artifacts returned",
-        "no DSH direct SSH"
+        "pre-research note",
+        "feasibility and gate decision",
+        "no implementation without hardware/data"
+      ],
+      "blocked_by": [
+        "instrument computer",
+        "real instrument data"
       ]
     },
     {
@@ -453,5 +456,15 @@
   "b3_outputs": [
     "services/runtime/hpc_runner.py",
     "tests/test_hpc_runner.py"
-  ]
+  ],
+  "b4_preresearch": {
+    "status": "active",
+    "blocked_by": [
+      "instrument computer",
+      "real instrument data"
+    ],
+    "implementation": "not started",
+    "document": "docs/plans/bio-agent/B4-instrument-preresearch.md",
+    "next_phase": "B5"
+  }
 }
