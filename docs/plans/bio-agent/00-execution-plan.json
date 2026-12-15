@@ -1,7 +1,7 @@
 {
   "plan_id": "BIO-AGENT-EXECUTION",
   "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
-  "version": 1,
+  "version": 2,
   "date": "2026-12-15",
   "status": "planned",
   "current_phase": "B0",
@@ -42,7 +42,11 @@
     "CodeDerivation",
     "ToolRelease",
     "Run",
-    "Artifact"
+    "Artifact",
+    "BioCase",
+    "TaskGraph",
+    "Report",
+    "AgentDecisionTrace"
   ],
   "phases": [
     {
@@ -51,8 +55,9 @@
       "status": "planned",
       "depends_on": [],
       "tasks": [
-        "define ExecutionSite/DataAsset/SiteRunner contracts",
+        "define ExecutionSite/DataAsset/BioCase/TaskGraph/SiteRunner contracts",
         "define CodeSnapshot/CodeWorkspace/CodeDerivation/ToolRelease contracts",
+        "define Report/AgentDecisionTrace contracts",
         "write DSH vs SciPal responsibility ADR"
       ],
       "acceptance": [
@@ -82,7 +87,7 @@
     },
     {
       "id": "B2",
-      "title": "SiteRunner local/server",
+      "title": "SiteRunner workstation/local/server",
       "status": "planned",
       "depends_on": [
         "B1"
@@ -194,7 +199,7 @@
     },
     {
       "id": "B8",
-      "title": "Run and evidence integration",
+      "title": "Case, Run and Evidence integration",
       "status": "planned",
       "depends_on": [
         "B7",
@@ -202,14 +207,16 @@
         "B4"
       ],
       "tasks": [
+        "BioCase/TaskGraph binding",
         "run binding site/data/tool/derivation",
-        "artifact manifest",
-        "computed evidence",
-        "arbitration/human review"
+        "Report as auditable artifact",
+        "AgentDecisionTrace",
+        "computed evidence and controlled feedback"
       ],
       "acceptance": [
+        "case/run/evidence/report chain traceable",
         "QC metric reaches computed evidence",
-        "run/evidence chain is traceable"
+        "feedback creates new version and requires review"
       ]
     },
     {
@@ -223,7 +230,8 @@
         "site scheduling tests",
         "instrument data tests",
         "code derivation tests",
-        "reproducibility regression"
+        "reproducibility regression",
+        "case-level orchestration and report consistency tests"
       ],
       "acceptance": [
         "no raw data leakage across sites",
@@ -247,7 +255,8 @@
     "Is flow cytometry FCS the first instrument data type?",
     "Which assay first: bulk RNA-seq, scRNA-seq or flow cytometry?",
     "Which DSH code edits are allowed before promotion?",
-    "Is offline data import required?"
+    "Is offline data import required?",
+    "Which two additional projects need to be reviewed?"
   ],
   "out_of_scope": [
     "C-001 CodeRAG zero-cross-db",
@@ -256,5 +265,48 @@
     "auto-approved production code changes",
     "automatic raw-data transfer between sites",
     "clinical automatic conclusions"
+  ],
+  "references": [
+    {
+      "name": "iGeneT Pro",
+      "url": "https://www.bgi.com/news/2025103004",
+      "public_focus": [
+        "professional interpretation platform/workstation",
+        "end-to-end variant/report",
+        "literature/evidence database"
+      ]
+    },
+    {
+      "name": "GeneT Agent",
+      "url": "https://www.bgi.com/news/2025092501",
+      "public_focus": [
+        "general genetic testing agent",
+        "task decomposition",
+        "clinical inquiry/bioinformatics/QC/evidence/report"
+      ]
+    },
+    {
+      "name": "BGI 智惠医学系统",
+      "url": "https://www.bgi.com/news/2025090901",
+      "public_focus": [
+        "five-layer data architecture",
+        "cloud-edge collaboration",
+        "workstation/edge"
+      ]
+    }
+  ],
+  "additional_reference_projects": {
+    "count": 2,
+    "items": [],
+    "note": "names/links pending from user"
+  },
+  "bgi_design_implications": [
+    "add BioCase above Run",
+    "upgrade BioPlan to TaskGraph",
+    "add workstation/edge execution site",
+    "add data governance to DataAsset",
+    "add Report as first-class artifact",
+    "add AgentDecisionTrace",
+    "bounded feedback for self-optimization"
   ]
 }

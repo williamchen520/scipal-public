@@ -1,7 +1,8 @@
-# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.1）
+# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.2）
 
 > 日期：2026-12-15  
 > 状态：planned，尚未授权实施  
+> 版本：v0.2（加入 iGeneT Pro / GeneT Agent 调查启示）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B4、E3–E8 已完成；C-001 继续冻结  
 > 机器可读：`00-execution-plan.json`
@@ -46,6 +47,51 @@ SciPal 所在主机执行。
 
 ---
 
+## 0.1 外部参考：iGeneT Pro 与 GeneT Agent
+
+2026-12-15 调查的公开资料显示：
+
+| 项目 | 公开定位 | 可借鉴点 |
+|---|---|---|
+| iGeneT Pro | 专业级基因检测智能解读平台/工作站；从变异解析到报告，支持多类变异并集成文献证据/评级库 | 工作站/边缘部署、端到端链路、报告作为输出、证据和评级库 |
+| GeneT Agent | 基因检测通用智能体；自动识别需求、任务拆解、临床问诊、生信分析、质控、证据查询、报告、咨询 | case 级任务编排、任务图、工具/数据库检索、可追溯步骤、受控反馈 |
+
+它们背后的 BGI 智惠医学系统公开强调：
+
+```text
+数据聚生态
+智能惠场景
+云边智协同
+数据底座 -> 数据治理 -> 数据资产 -> 应用平台 -> 专业服务
+```
+
+对计划的影响：
+
+```text
+1. 增加 BioCase，承载一个案例的 context / task graph / runs / evidence / report
+2. 把 BioPlan 升级为 TaskGraph，而不是线性 steps
+3. 把 Workstation / Edge 作为正式 ExecutionSite 类型
+4. DataAsset 增加治理字段，不只是 path/hash
+5. 把 Report 作为一等 artifact
+6. 增加 Agent decision trace
+7. 把“自我优化”限定为受控 feedback -> 新参数版本/新 task graph -> 人工/仲裁
+
+参考来源：
+- https://www.bgi.com/news/2025103004
+- https://www.bgi.com/news/2025092501
+- https://www.bgi.com/news/2025090901
+- https://www.bgi.com/news/2025102204
+
+注意：公开资料主要是产品/新闻口径，没有公开 iGeneT Pro/GeneT Agent 的内部框架、代码或详细调度实现；
+厂商给出的 98.5%、60.7% 等数字不可当作独立评测结论。
+
+### 待确认的两个项目
+
+用户另有两个项目需要纳入参考，但目前尚未给出名称/链接；待确认后补充到本节和 JSON 的
+`additional_reference_projects`。
+
+---
+
 ## 1. 总体结构
 
 ```text
@@ -75,13 +121,17 @@ SiteRunner
 
 | 对象 | 作用 | 归属 |
 |---|---|---|
-| `ExecutionSite` | 一个可执行位置及其能力、策略、健康状态 | SciPal |
-| `DataAsset` | 绑定 site 的数据集/路径/hash/data_class | SciPal |
+| `ExecutionSite` | 一个可执行位置及其能力、策略、健康状态；含 workstation/edge/instrument | SciPal |
+| `BioCase` | 一个案例的临床/实验上下文、任务图、runs、证据、报告 | SciPal |
+| `DataAsset` | 绑定 site 的数据集/路径/hash/data_class/治理/谱系 | SciPal |
 | `SiteRunner` | 安装在数据所在地的受信任执行组件 | site 管理员 |
 | `CodeSnapshot` | 上游代码/包/commit/license | Code 索引 |
 | `CodeWorkspace` | DSH 可编辑的隔离工作区 | DSH / Code 索引 |
 | `CodeDerivation` | 对某个 CodeSnapshot 的 patch/测试/构建 | Code 索引 |
-| `ToolRelease` | 可执行、不可变、带 image digest 的生产工具版本 | Tool registry |
+| `ToolRelease` | 可执行、不可变、带 image digest 与 provenance 的生产工具版本 | Tool registry |
+| `TaskGraph` | case 内的任务节点、依赖、分支、人工 gate | SciPal |
+| `Report` | 由 case/runs/evidence/artifact 生成的可审计报告 | SciPal |
+| `AgentDecisionTrace` | 计划/参数/工具/重规划决策的轨迹 | SciPal |
 | `Run` | 一次执行，绑定 dataset、site、tool release、参数 | SciPal |
 | `Artifact` | 运行输出/QC/图/日志，带 sha256 和来源 | Artifact store |
 
@@ -91,16 +141,16 @@ SiteRunner
 
 | 阶段 | 目标 | 关键任务 | 产出 | 验收 |
 |---|---|---|---|---|
-| B0 | 建立契约与边界 | 定义 Site/Data/CodeDerivation/ToolRelease/Run 字段；确认 DSH 与 SciPal 权责 | 5 份契约草案 + 1 份 ADR | 文档评审通过；不写业务代码 |
+| B0 | 建立契约与边界 | 定义 Site/Data/CodeDerivation/ToolRelease/Run/BioCase/TaskGraph/Report/DecisionTrace 字段；确认 DSH 与 SciPal 权责 | 核心契约草案 + 1 份 ADR | 文档评审通过；不写业务代码 |
 | B1 | ExecutionSite + DataAsset + locality | site 注册、能力广告、数据绑定、数据分级；调度优先匹配 dataset site；无匹配时 `site_unavailable` | migration + service + API/CLI + scheduler contract | 本机 + 1 个服务器 site 可见；无权限 site 被拒绝；不在错误 site 自动复制 raw 数据 |
-| B2 | SiteRunner 基础 | 本机/服务器 runner；outbound-only；bundle 签名；只读挂载；scratch | runner CLI + submit/status/collect | 一个固定 ToolRelease 在服务器 site 完成 QC |
+| B2 | SiteRunner 基础 | Workstation / local / server runner；outbound-only；bundle 签名；只读挂载；scratch | runner CLI + submit/status/collect | 一个固定 ToolRelease 在 workstation/server site 完成 QC |
 | B3 | HPC 站点 | Slurm/TES adapter；job id/租约/日志/artifact 回传 | HPC runner adapter + tests | Slurm/TES 任务可提交、取消、回传 manifest |
 | B4 | 仪器电脑 | 流式细胞仪等设备 SiteRunner；FCS/CSV/TSV 数据接入；只回传结果 | instrument runner + FCS DataAsset 示例 | 客户机数据不出站；QC/图可回传（除非政策允许） |
 | B5 | 代码库接入与搜索 | GitHub/Zenodo/zip/package → CodeSnapshot；code_rag 索引；license/SBOM | code ingest CLI + search test | 搜到代码能追溯 repo/commit/license |
 | B6 | DSH CodeWorkspace | DSH 读取代码、解包、改算法、写 patch、跑单测、跑小数据、生成 Derivations | workspace API + sandbox test | DSH 修改代码有 diff、测试和快照；不自动生产 |
 | B7 | ToolRelease 发布 | image digest + params/QC contract + test/SBOM/license + human approve | release pipeline + registry extension | 生产 run 只能引用已批准 ToolRelease |
-| B8 | Run/Evidence 串联 | run 绑定 site/dataset/code/derivation/release/artifact；computed evidence | migration + run API + evidence path | QC metric → computed evidence → human/arbitration |
-| B9 | 评估与验收 | site 调度、仪器数据、代码派生、可复现性回归 | harness bio assertions + benchmark | 失败可定位；无跨 site raw 数据泄漏 |
+| B8 | Case / Run / Evidence 串联 | BioCase + TaskGraph；run 绑定 site/dataset/code/derivation/release/artifact；Report；AgentDecisionTrace；computed evidence；受控 feedback | migration + case/run API + report + evidence path | case 可从头追溯；QC metric → computed evidence → human/arbitration；报告可审计 |
+| B9 | 评估与验收 | site 调度、仪器数据、代码派生、case 级编排、报告、可复现性回归 | harness bio assertions + benchmark | 失败可定位；无跨 site raw 数据泄漏；case/run/evidence/report 一致 |
 
 ---
 
@@ -245,6 +295,7 @@ ToolRelease（在 ToolSpec 上扩展 provenance）
 3. DSH 代码修改边界：允许拆包改算法，但生产必须经过 ToolRelease 审批？
 4. 第一类 assay：bulk RNA-seq、scRNA-seq 或流式？
 5. 允许离线数据导入，还是要求 site 始终 outbound-only？
+6. 另外两个待调研项目的名称/链接是什么？
 ```
 
 推荐 v0.1：
