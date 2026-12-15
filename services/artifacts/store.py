@@ -28,7 +28,7 @@ def sha256(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-def replace(artifact_id: str, content: bytes | str, media_type: str = "application/octet-stream") -> dict[str, Any]:
+def replace(artifact_id: str, content: bytes | str, media_type: str = "application/octet-stream", workspace_id: str = "") -> dict[str, Any]:
     data = content.encode("utf-8") if isinstance(content, str) else content
     digest = sha256(data)
     conn_dsn = dsn()
@@ -36,33 +36,33 @@ def replace(artifact_id: str, content: bytes | str, media_type: str = "applicati
         raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
     backend = configured_store()
     if backend is not None:
-        key = artifact_key(artifact_id, digest)
+        key = artifact_key(artifact_id, digest, workspace_id)
         backend.put(key, data, media_type)
         with pg_connection(conn_dsn) as pg:
             pg.execute(
                 "INSERT INTO artifact_payloads "
-                "(artifact_id,content,media_type,size_bytes,sha256,storage_kind,object_key) "
-                "VALUES (%s,NULL,%s,%s,%s,%s,%s) ON CONFLICT (artifact_id) DO UPDATE SET "
+                "(artifact_id,content,media_type,size_bytes,sha256,storage_kind,object_key,workspace_id) "
+                "VALUES (%s,NULL,%s,%s,%s,%s,%s,%s) ON CONFLICT (artifact_id) DO UPDATE SET "
                 "content=NULL,media_type=EXCLUDED.media_type,size_bytes=EXCLUDED.size_bytes,"
                 "sha256=EXCLUDED.sha256,storage_kind=EXCLUDED.storage_kind,"
                 "object_key=EXCLUDED.object_key,created_at=now()",
-                (artifact_id, media_type, len(data), digest, backend.kind, key),
+                (artifact_id, media_type, len(data), digest, backend.kind, key, workspace_id),
             )
             pg.commit()
         return {"artifact_id": artifact_id, "sha256": digest, "size_bytes": len(data), "media_type": media_type}
     with pg_connection(conn_dsn) as pg:
         pg.execute(
-            "INSERT INTO artifact_payloads (artifact_id,content,media_type,size_bytes,sha256) "
-            "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (artifact_id) DO UPDATE SET "
+            "INSERT INTO artifact_payloads (artifact_id,content,media_type,size_bytes,sha256,workspace_id) "
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (artifact_id) DO UPDATE SET "
             "content=EXCLUDED.content,media_type=EXCLUDED.media_type,"
-            "size_bytes=EXCLUDED.size_bytes,sha256=EXCLUDED.sha256,created_at=now()",
-            (artifact_id, data, media_type, len(data), digest),
+            "size_bytes=EXCLUDED.size_bytes,sha256=EXCLUDED.sha256,workspace_id=EXCLUDED.workspace_id,created_at=now()",
+            (artifact_id, data, media_type, len(data), digest, workspace_id),
         )
         pg.commit()
     return {"artifact_id": artifact_id, "sha256": digest, "size_bytes": len(data), "media_type": media_type}
 
 
-def put(artifact_id: str, content: bytes | str, media_type: str = "application/octet-stream") -> dict[str, Any]:
+def put(artifact_id: str, content: bytes | str, media_type: str = "application/octet-stream", workspace_id: str = "") -> dict[str, Any]:
     data = content.encode("utf-8") if isinstance(content, str) else content
     digest = sha256(data)
     conn_dsn = dsn()
@@ -70,7 +70,7 @@ def put(artifact_id: str, content: bytes | str, media_type: str = "application/o
         raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
     backend = configured_store()
     if backend is not None:
-        key = artifact_key(artifact_id, digest)
+        key = artifact_key(artifact_id, digest, workspace_id)
         with pg_connection(conn_dsn) as pg:
             existing = pg.execute(
                 "SELECT artifact_id,sha256,size_bytes,media_type FROM artifact_payloads WHERE artifact_id=%s",
@@ -85,15 +85,15 @@ def put(artifact_id: str, content: bytes | str, media_type: str = "application/o
                 "INSERT INTO artifact_payloads "
                 "(artifact_id,content,media_type,size_bytes,sha256,storage_kind,object_key) "
                 "VALUES (%s,NULL,%s,%s,%s,%s,%s)",
-                (artifact_id, media_type, len(data), digest, backend.kind, key),
+                (artifact_id, media_type, len(data), digest, backend.kind, key, workspace_id),
             )
             pg.commit()
         return {"artifact_id": artifact_id, "sha256": digest, "size_bytes": len(data), "media_type": media_type}
     with pg_connection(conn_dsn) as pg:
         row = pg.execute(
-            "INSERT INTO artifact_payloads (artifact_id,content,media_type,size_bytes,sha256) "
-            "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (artifact_id) DO NOTHING RETURNING *",
-            (artifact_id, data, media_type, len(data), digest),
+            "INSERT INTO artifact_payloads (artifact_id,content,media_type,size_bytes,sha256,workspace_id) "
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (artifact_id) DO NOTHING RETURNING *",
+            (artifact_id, data, media_type, len(data), digest, workspace_id),
         ).fetchone()
         if not row:
             existing = pg.execute(
@@ -144,7 +144,7 @@ def get(artifact_id: str) -> dict[str, Any] | None:
         raise RuntimeError("SCIPAL_ARTIFACTS_DSN is not configured")
     with pg_connection(conn_dsn) as pg:
         row = pg.execute(
-            "SELECT artifact_id,content,media_type,size_bytes,sha256,created_at,storage_kind,object_key "
+            "SELECT artifact_id,content,media_type,size_bytes,sha256,created_at,storage_kind,object_key,workspace_id "
             "FROM artifact_payloads WHERE artifact_id=%s",
             (artifact_id,),
         ).fetchone()
@@ -161,4 +161,5 @@ def get(artifact_id: str) -> dict[str, Any] | None:
     return {
         "artifact_id": row["artifact_id"], "content": content, "media_type": row["media_type"],
         "size_bytes": row["size_bytes"], "sha256": row["sha256"], "created_at": row["created_at"],
+        "workspace_id": row.get("workspace_id") or "",
     }
