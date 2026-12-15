@@ -166,8 +166,8 @@ class PGParagraphFTS(_BasePG):
             WITH q AS (SELECT to_tsquery('english', %s) AS query)
             SELECT p.para_id, p.paper_id, p.section_level1, p.section_level2,
                    p.text, {self._rank_expr}(p.search_vector, q.query) AS rank
-            FROM {self.tables.paragraphs} p
-            JOIN {self.tables.papers} pp ON pp.paper_id = p.paper_id AND pp.duplicate_of IS NULL
+            FROM {self.tables.qualify("paragraphs")} p
+            JOIN {self.tables.qualify("papers")} pp ON pp.paper_id = p.paper_id AND pp.duplicate_of IS NULL
             CROSS JOIN q
             WHERE {where}
             ORDER BY rank DESC, p.para_id
@@ -213,8 +213,8 @@ class PGParagraphFTS(_BasePG):
             WITH q AS (SELECT to_tsquery('english', %s) AS query)
             SELECT p.para_id, p.paper_id, p.section_level1, p.section_level2,
                    p.text, 0.0::float8 AS rank
-            FROM {self.tables.paragraphs} p
-            JOIN {self.tables.papers} pp ON pp.paper_id = p.paper_id AND pp.duplicate_of IS NULL
+            FROM {self.tables.qualify("paragraphs")} p
+            JOIN {self.tables.qualify("papers")} pp ON pp.paper_id = p.paper_id AND pp.duplicate_of IS NULL
             CROSS JOIN q
             WHERE {where}
             LIMIT %s

@@ -59,9 +59,9 @@ class PGVectorParagraphSearch:
         sql = f"""
             SELECT e.para_id, e.paper_id, p.section_level1, p.section_level2,
                    p.text, 1 - (e.embedding <=> %s::vector) AS rank
-            FROM {self.tables.paragraph_embeddings} e
-            JOIN {self.tables.paragraphs} p ON p.para_id = e.para_id
-            JOIN {self.tables.papers} pp ON pp.paper_id = e.paper_id AND pp.duplicate_of IS NULL
+            FROM {self.tables.qualify("paragraph_embeddings")} e
+            JOIN {self.tables.qualify("paragraphs")} p ON p.para_id = e.para_id
+            JOIN {self.tables.qualify("papers")} pp ON pp.paper_id = e.paper_id AND pp.duplicate_of IS NULL
             WHERE {where}
             ORDER BY e.embedding <=> %s::vector, e.para_id
             LIMIT %s
