@@ -26,7 +26,10 @@ def safe_id(value: str) -> str:
     return text
 
 
-def artifact_key(artifact_id: str, sha256: str) -> str:
+def artifact_key(artifact_id: str, sha256: str, workspace_id: str = "") -> str:
+    workspace = str(workspace_id or "").strip()
+    if workspace:
+        return f"tenants/{safe_id(workspace)}/artifacts/{safe_id(artifact_id)}/{safe_id(sha256)}"
     return f"artifacts/{safe_id(artifact_id)}/{safe_id(sha256)}"
 
 

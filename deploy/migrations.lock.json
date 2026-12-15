@@ -566,6 +566,11 @@
       "version": "112_nextflow_image_lock",
       "file": "deploy/sql/112_nextflow_image_lock.sql",
       "sha256": "f3b6c074fb2f02206862628eb1f0cd1db6a9ee5ef6ed7e98e4e43bb9a673112b"
+    },
+    {
+      "version": "113_tenant_lifecycle",
+      "file": "deploy/sql/113_tenant_lifecycle.sql",
+      "sha256": "9ff91080f91060c43b5fc6185fc3087f74a1c5ba32f412ccd3fc8abd6bc4ff98"
     }
   ]
 }
