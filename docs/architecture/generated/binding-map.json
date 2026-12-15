@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "8ba3256a6278bc881d00c2345e870150236e27356d698eff84d332966c037574"
+    "source_sha256": "e88e96108e4c51c85c8f106bd5d4259df09e5f27b08909771db21214e6edba8e"
   },
   "bindings": [
     {
@@ -6158,6 +6158,16 @@
     },
     {
       "confidence": "heuristic",
+      "file": "routes\\bio.py",
+      "kind": "registry",
+      "line": 43,
+      "name": "register_tool",
+      "source_module": "routes.bio",
+      "target_module": "",
+      "target_symbol": "workspace_id"
+    },
+    {
+      "confidence": "heuristic",
       "file": "routes\\papers_actions.py",
       "kind": "registry",
       "line": 103,
@@ -6255,6 +6265,16 @@
       "source_module": "services.artifacts.pdf",
       "target_module": "",
       "target_symbol": "UnicodeCIDFont"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\experiments\\bio_runs.py",
+      "kind": "registry",
+      "line": 42,
+      "name": "register",
+      "source_module": "services.experiments.bio_runs",
+      "target_module": "",
+      "target_symbol": "workspace_id"
     },
     {
       "confidence": "heuristic",
@@ -6373,16 +6393,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 636,
+    "bindings": 638,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 66,
       "dynamic_import": 5,
       "env": 423,
-      "registry": 24
+      "registry": 26
     },
     "unresolved_dynamic": 13,
-    "unresolved_target": 213
+    "unresolved_target": 215
   },
   "unresolved_dynamic": [
     {

@@ -30,6 +30,7 @@ from services.review.task_manager import task_manager
 # B2b 试点：统一响应契约（仅这两个只读路由使用，其余路由暂不动）
 from contracts import InternalError, fail, ok
 from routes.abstracts import build_abstracts_blueprint
+from routes.bio import build_bio_blueprint
 from routes.core import build_core_blueprint
 from routes.claims import build_claims_blueprint
 from routes.domain_packs import build_domain_packs_blueprint
