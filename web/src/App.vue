@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSessionStore } from './stores/session';
@@ -43,6 +43,7 @@ onBeforeUnmount(() => window.removeEventListener('scipal:unauthorized', onUnauth
     <RouterLink v-if="session.user" class="nav" to="/bio/cases">Bio</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/bio/code">Code</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/bio/sites">Sites</RouterLink>
+    <RouterLink v-if="session.user" class="nav" to="/bio/platform">平台</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/search">检索</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/qa">问答</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/reviews">综述</RouterLink>

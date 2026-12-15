@@ -103,6 +103,16 @@ class IncidentRegistry:
                 ).fetchall()
         return [_row(row) for row in rows if row]
 
+    def list_repairs(self, workspace_id: str, incident_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM bio_repair_records WHERE workspace_id=%s AND incident_id=%s "
+                "ORDER BY created_at DESC",
+                (workspace_id, incident_id),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
     def report(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
         error_code = str(payload.get("error_code") or "").strip()
         if not error_code:

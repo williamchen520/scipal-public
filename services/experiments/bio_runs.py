@@ -215,8 +215,8 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
 def get_bio_run(run_id: str, workspace_id: str, user_id: str) -> dict[str, Any] | None:
     with core_connection() as pg:
         row = pg.execute(
-            "SELECT * FROM experiment_runs WHERE run_id=%s AND workspace_id=%s AND owner_user_id=%s",
-            (run_id, workspace_id, user_id),
+            "SELECT * FROM experiment_runs WHERE run_id=%s AND workspace_id=%s",
+            (run_id, workspace_id),
         ).fetchone()
         if not row:
             return None

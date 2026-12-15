@@ -182,6 +182,60 @@ export interface BioModePolicy {
   agent_may_approve: boolean;
 }
 
+export interface BioReadinessCheck {
+  id: string;
+  ok: boolean;
+  detail?: unknown;
+}
+
+export interface BioReadiness {
+  workspace_id: string;
+  generated_at: string;
+  status: string;
+  checks: BioReadinessCheck[];
+  blockers: string[];
+  known_limits: Array<Record<string, unknown>>;
+  external_requirements: Array<Record<string, unknown>>;
+  counts: Record<string, number>;
+}
+
+export interface BioIncident {
+  incident_id: string;
+  run_id?: string;
+  case_id?: string;
+  status: string;
+  error_code?: string;
+  error_class?: string;
+  message?: string;
+  simulation?: boolean;
+  retryable?: boolean;
+  attempt?: number;
+  created_at?: string;
+}
+
+export interface BioRepair {
+  repair_id: string;
+  incident_id: string;
+  status: string;
+  repair_type?: string;
+  diagnosis?: string;
+  resume_from_checkpoint?: string;
+  created_at?: string;
+}
+
+export interface BioAuditReport {
+  generated_at: string;
+  readiness: BioReadiness;
+  counts: Record<string, number>;
+  recent: {
+    tool_contracts?: Array<Record<string, unknown>>;
+    validations?: Array<Record<string, unknown>>;
+    incidents?: BioIncident[];
+    repairs?: BioRepair[];
+    runs?: Array<Record<string, unknown>>;
+  };
+}
+
 export const bioApi = {
   listCases: () => api.get<{ cases: BioCase[] }>('/bio/cases'),
   getCase: (caseId: string) => api.get<BioCase>(`/bio/cases/${encodeURIComponent(caseId)}`),
@@ -243,4 +297,13 @@ export const bioApi = {
     api.post<BioToolRelease>('/bio/tool-releases', payload),
   approveToolRelease: (toolId: string, version: string) =>
     api.post<BioToolRelease>(`/bio/tool-releases/${encodeURIComponent(toolId)}/${encodeURIComponent(version)}/approve`, {}),
+  listIncidents: (status = '') =>
+    api.get<{ incidents: BioIncident[] }>(`/bio/incidents${status ? `?status=${encodeURIComponent(status)}` : ''}`),
+  getIncident: (incidentId: string) =>
+    api.get<BioIncident>(`/bio/incidents/${encodeURIComponent(incidentId)}`),
+  listIncidentRepairs: (incidentId: string) =>
+    api.get<{ repairs: BioRepair[] }>(`/bio/incidents/${encodeURIComponent(incidentId)}/repairs`),
+  getPlatformReadiness: () => api.get<BioReadiness>('/bio/platform/readiness'),
+  getPlatformAuditReport: (limit = 20) =>
+    api.get<BioAuditReport>(`/bio/platform/audit-report?limit=${encodeURIComponent(limit)}`),
 };

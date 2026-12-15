@@ -227,8 +227,8 @@ docs/capabilities/        capability manifest
 Current scale (2026-12-15):
 
 ```text
-441 endpoint paths
-461 route+method
+443 endpoint paths
+463 route+method
 18 blueprint groups
 127 locked migrations
 18 capability entries

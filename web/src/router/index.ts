@@ -1,4 +1,4 @@
-﻿import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 import { useSessionStore } from '../stores/session';
 import PaperList from '../views/PaperList.vue';
 import PaperDetail from '../views/PaperDetail.vue';
@@ -15,6 +15,8 @@ import BioRun from '../views/BioRun.vue';
 import BioReport from '../views/BioReport.vue';
 import BioCodeWorkbench from '../views/BioCodeWorkbench.vue';
 import BioSites from '../views/BioSites.vue';
+import BioPlatform from '../views/BioPlatform.vue';
+import BioIncident from '../views/BioIncident.vue';
 import NotFound from '../views/NotFound.vue';
 
 const router = createRouter({
@@ -36,6 +38,8 @@ const router = createRouter({
     { path: '/bio/cases/:case_id/report', component: BioReport },
     { path: '/bio/code', component: BioCodeWorkbench },
     { path: '/bio/sites', component: BioSites },
+    { path: '/bio/platform', component: BioPlatform },
+    { path: '/bio/incidents/:incident_id', component: BioIncident },
     { path: '/:pathMatch(.*)*', component: NotFound },
   ],
 });

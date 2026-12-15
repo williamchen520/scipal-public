@@ -49,6 +49,24 @@ class IncidentRouteTest(unittest.TestCase):
             response = self.client.post("/api/bio/incidents", json={"error_code": "timeout"})
         self.assertEqual(response.status_code, 201)
 
+    def test_list_incidents(self):
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.IncidentRegistry") as registry:
+            registry.return_value.list_incidents.return_value = [{"incident_id": "inc_1", "status": "open"}]
+            response = self.client.get("/api/bio/incidents?status=open")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["incidents"][0]["incident_id"], "inc_1")
+        registry.return_value.list_incidents.assert_called_once_with("ws_1", status="open")
+
+    def test_list_incident_repairs(self):
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.IncidentRegistry") as registry:
+            registry.return_value.get_incident.return_value = {"incident_id": "inc_1"}
+            registry.return_value.list_repairs.return_value = [{"repair_id": "rep_1"}]
+            response = self.client.get("/api/bio/incidents/inc_1/repairs")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["repairs"][0]["repair_id"], "rep_1")
+
     def test_repair_approve_requires_human(self):
         with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
             response = self.client.post("/api/bio/repairs/rep_1/approve", json={})
