@@ -504,7 +504,8 @@
           "/api/bio/tool-contracts/<contract_id>",
           "/api/bio/tool-contracts/<contract_id>/submit",
           "/api/bio/tool-contracts/<contract_id>/approve",
-          "/api/bio/tool-contracts/<contract_id>/deprecate"
+          "/api/bio/tool-contracts/<contract_id>/deprecate",
+          "/api/bio/tool-contracts/inspect"
         ]
       }
     ],
@@ -4614,6 +4615,15 @@
         "parameters": [
           "contract_id"
         ]
+      },
+      {
+        "rule": "/api/bio/tool-contracts/inspect",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_contract_inspect",
+        "status": "implemented",
+        "parameters": []
       }
     ]
   },
