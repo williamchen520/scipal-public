@@ -1,7 +1,7 @@
 # Bio Case Workbench 产品计划表（v0.2）
 
 > 日期：2026-12-15  
-> 状态：W0 done；W1 next  
+> 状态：W0 done；W1 in progress（W1.0 read models done）  
 > 机器可读：`01-product-workbench-plan.json`  
 > W0 产物：`W0-product-contract.md` / `W0-product-contract.json`  
 > 依赖：B1–B9 已完成的执行、证据与验收基座；B4 仍为 pre-research  
@@ -165,3 +165,29 @@ W3：Run/QC/Evidence
 ```
 
 在 W0 评审通过前，不开始写新的 Vue 页面。
+
+---
+
+## 10. W1.0 读模型完成（2026-12-15）
+
+已补只读 API：
+
+```text
+GET /api/bio/cases/<case_id>/runs
+GET /api/bio/cases/<case_id>/task-graphs
+GET /api/bio/cases/<case_id>/reports
+GET /api/bio/cases/<case_id>/reviews
+GET /api/bio/cases/<case_id>/decision-traces
+GET /api/bio/runs/<run_id>/observations
+GET /api/bio/tool-releases
+```
+
+仍未补（W1 后续/相关页面）：
+
+```text
+report review / signoff 更新接口
+run QC decision 接口
+artifact 按 run/case 列表
+```
+
+W1 页面仍待开始。
