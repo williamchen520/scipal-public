@@ -473,6 +473,8 @@ returned_for_revision
 
 ## 6. AI 编排与任务分配
 
+关于多个可并行子任务、依赖 DAG、独立任务并发和多个仲裁对象，见第 17 节。
+
 ### 6.1 AI 能做什么
 
 ```text
@@ -707,6 +709,7 @@ DataGovernanceIncident
 2. ReviewRound / ReviewComment / RevisionResponse
 3. ConsensusDecision / ApprovedProtocolVersion / Amendment
 4. WorkPackage / Task / TaskAssignment / ExecutionPlan
+   StudyExecutionGraph / TaskDependency / join / failure / selection policy
 5. MedicalAgent output / research-only flag
 6. WetLabProtocol / BenchExecution / BenchRecord / WetLabDeviation / WetLabResult
 7. Protocol review events and multi-party authority records
@@ -798,6 +801,11 @@ Phase 4：湿实验执行接入
 所有失败可分类、可审计、可人工处置
 AI 不能批准、不能伪造、不能自签
 研究用途与临床用途明确分离
+独立任务可以并行
+依赖关系显式，不把研究任务压成一个顺序 TaskGraph
+多个 ArbitrationCase 可以并发，不用一个大 case 覆盖所有子任务
+互补任务不强行走二选一；替代方案 run 完再比较
+join / failure / selection policy 可审计
 ```
 
 ---
@@ -814,7 +822,249 @@ AI 不能批准、不能伪造、不能自签
 
 ---
 
-## 17. 相关设计：执行基础设施与平台自审计
+## 17. 并行子任务、依赖 DAG 与多个仲裁对象
+
+### 17.1 这是一个上层执行图问题
+
+一个 ApprovedProtocol 可能产生多个子实验，其中一部分互不依赖，可以并行执行。当前 Bio TaskGraph 描述的是一个计算流程内部的步骤依赖，不能直接等同于整个研究任务的执行图。
+
+因此需要在 Bio TaskGraph 之上增加：
+
+```text
+StudyExecutionGraph
+  WorkPackage
+    Task
+      depends_on
+      join_policy
+      failure_policy
+      selection_policy
+```
+
+关系应为：
+
+```text
+ApprovedProtocolVersion
+  -> StudyExecutionGraph
+       -> WorkPackage
+            -> Task(s)
+                 -> TaskGraph / BioRun
+                 -> MedicalAgent task
+                 -> WetLabTask
+```
+
+`TaskGraph` 仍然是计算执行细节；`StudyExecutionGraph` 负责研究任务级的并行、汇合、替代方案和仲裁边界。
+
+### 17.2 先区分互补任务和替代任务
+
+互补任务：
+
+```text
+Task A：RNA-seq QC / 聚类
+Task B：临床特征分析
+Task C：影像或病理特征分析
+```
+
+它们可以并行，最终汇合：
+
+```text
+A、B、C 各自执行 -> Integration Task -> Report
+```
+
+不需要“A 和 B 二选一”的仲裁。
+
+替代任务：
+
+```text
+Task A：流程 A 得到 marker 集合 A
+Task B：流程 B 得到 marker 集合 B
+```
+
+它们是候选方案。应让 A、B 独立并行运行，全部完成后创建 `SelectionArbitrationCase`，由人选择、接受两者或标记不确定；未选择的结果保留。
+
+```text
+不能：A 跑完 -> 全局仲裁 -> B 才能开始
+不能：A、B 都进同一个未区分 scope 的 ArbitrationCase
+```
+
+### 17.3 依赖和策略
+
+TaskDependency 至少需要：
+
+```text
+task_id
+depends_on: [task_id]
+join_policy: all / any / quorum
+failure_policy: block_dependents / continue_independent / retry_only
+selection_policy: independent / alternative
+required_by: [task_id]
+```
+
+建议语义：
+
+```text
+all     = 所有前置完成后可执行
+any     = 任一前置完成后可执行
+quorum  = 达到 N 个后可执行
+```
+
+示例：
+
+```text
+T1、T2 独立，depends_on = []
+T3 depends_on = [T1, T2], join_policy = all
+T4 alternative with T3, selection_policy = alternative
+T5 depends_on = [T3, T4], selection_policy = alternative_choice
+```
+
+### 17.4 调度、并发和 fork-join
+
+AI 编排器可生成 `StudyExecutionGraphDraft`：
+
+```text
+识别可并行的 Task
+生成 depends_on
+生成 WorkPackage
+生成 join / failure / selection policy
+```
+
+执行计划经人工确认后，独立任务可以并行派发：
+
+```text
+TaskAssignment A -> BioRun A
+TaskAssignment B -> BioRun B
+TaskAssignment C -> MedicalAgent / WetLabTask
+```
+
+独立任务不得互相阻塞。只有明确依赖或 join policy 要求的汇合任务才等待。
+
+资源层：
+
+```text
+每个 Task 独立 input manifest
+每个 Task 独立 output namespace
+每个 Task 独立 checkpoint
+每个 Task 独立 idempotency key
+只读数据可并发读
+写同一路径/artifact 必须拒绝或分命名空间
+site/HPC 统一 quota 调度
+```
+
+### 17.5 多个仲裁对象的边界
+
+不是所有子任务都进入同一个仲裁：
+
+```text
+TaskResult A -> Validation / Review
+TaskResult B -> Validation / Review
+TaskResult C -> WetLabResult -> human review
+```
+
+只有需要选择或冲突时创建：
+
+```text
+ArbitrationCase
+  scope = task_choice / method_comparison / result_conflict
+  protocol_hash
+  work_package_id
+  candidate_refs: [result_A, result_B]
+  criteria
+  dependencies
+```
+
+多个 ArbitrationCase 可以同时存在：
+
+```text
+case A：流程 A vs 流程 B 的方法比较
+case B：marker 结果冲突
+case C：湿实验结果与生信结果的偏差
+```
+
+它们各自有 `case_id`、`subject`、`status`、`candidate_refs` 和人工决定；不能因为一个 case 未完成而阻塞无关任务，也不能用一个大 case 代替所有任务。
+
+### 17.6 失败与选择
+
+`failure_policy` 必须显式：
+
+```text
+block_dependents     = 前置失败则下游阻塞
+continue_independent = 无关任务继续
+retry_only           = 只重试可重试任务
+```
+
+示例：
+
+```text
+T1 失败：
+  T2 继续
+  T3 因依赖 T1 阻塞
+  T1 产生 StepIncident / Repair
+  T2 的 checkpoint 和结果不受 T1 影响
+```
+
+替代方案：
+
+```text
+A、B 均完成
+  -> SelectionArbitrationCase
+  -> human decision: select A / select B / accept both / reject both / rerun
+  -> 未选择结果保留，不删除
+```
+
+### 17.7 审计事件
+
+```text
+task.dependency_registered
+task.ready
+task.dispatched
+task.started
+task.result_recorded
+task.failed
+task.retried
+task.join_evaluated
+arbitration.case_created
+arbitration.decision_recorded
+task.selected
+task.not_selected
+task.blocked_by_dependency
+```
+
+事件必须带：
+
+```text
+protocol_hash
+work_package_id
+task_id
+depends_on
+assignment_id
+run_id / wet_lab_execution_id
+candidate_refs
+decision_id
+```
+
+### 17.8 与现有对象的映射
+
+```text
+05 Task / TaskAssignment
+  -> 新增 StudyExecutionGraph / TaskDependency
+  -> 独立任务映射到 BioRun / MedicalAgent task / WetLabTask
+  -> 每个 Task 保留自己的 checkpoint / incident / evidence
+  -> 有冲突或选择时再建 ArbitrationCase
+  -> 最后 IntegrationTask / Report
+```
+
+当前缺口：
+
+```text
+StudyExecutionGraph / TaskDependency
+并行调度和 fork-join
+multiple ArbitrationCase per WorkPackage
+TaskResult 的独立 review
+join / selection / failure policy
+```
+
+---
+
+## 18. 相关设计：执行基础设施与平台自审计
 
 05 依赖的执行位置、网络、HPC、实验室接入和平台自身审计，见：
 
