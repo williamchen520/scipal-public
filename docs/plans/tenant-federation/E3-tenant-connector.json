@@ -1,0 +1,79 @@
+{
+  "plan_id": "E3",
+  "title": "Tenant Connector",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "E2"
+  ],
+  "unfrozen_at": "2026-12-15",
+  "objective": "Tenant-to-main connector with short-lived token, no shared DSN and no shared database account.",
+  "decisions": [
+    "D3-1 tenant->main only",
+    "D3-2 short-lived signed token TTL<=300s",
+    "D3-3 HTTP gateway, no shared DSN",
+    "D3-4 token bound to tenant/library, no shared DB account",
+    "D3-5 main scope only; peer tenant scope rejected"
+  ],
+  "tasks": [
+    {
+      "id": "E3.1",
+      "title": "Issue short-lived token",
+      "file": "services/federation/connector.py",
+      "status": "done"
+    },
+    {
+      "id": "E3.2",
+      "title": "Verify token signature/expiry/audience",
+      "file": "services/federation/connector.py",
+      "status": "done"
+    },
+    {
+      "id": "E3.3",
+      "title": "Gateway HTTP client without DSN",
+      "file": "services/federation/connector.py",
+      "status": "done"
+    },
+    {
+      "id": "E3.4",
+      "title": "Add connector tests",
+      "file": "tests/test_tenant_connector.py",
+      "status": "done"
+    },
+    {
+      "id": "E3.5",
+      "title": "Align Markdown and JSON plans",
+      "file": "docs/plans/tenant-federation/E3-tenant-connector.md",
+      "status": "done"
+    }
+  ],
+  "acceptance": [
+    "tenant.read required",
+    "tenant and library membership required",
+    "TTL <= 300 seconds",
+    "only main scope",
+    "token excludes DSN and database account",
+    "expired/tampered/wrong-audience token rejected",
+    "HTTP client uses Bearer token",
+    "unit tests pass"
+  ],
+  "out_of_scope": [
+    "E4 gateway route",
+    "E5 peer deny integration",
+    "E6 support access",
+    "E7 ImportSession",
+    "E8 quota/delete/migration",
+    "C-001 CodeRAG multi-tenancy"
+  ],
+  "risks": [
+    "connector secret leakage",
+    "token replay",
+    "tenant cross-access via gateway",
+    "DSN accidentally embedded in client"
+  ],
+  "verification": {
+    "tests": "tests/test_tenant_connector.py",
+    "passed": 7,
+    "failed": 0
+  }
+}
