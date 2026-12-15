@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.24）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.25）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire + auto resume worker done）  
+> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire + auto resume + audit report done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1632,4 +1632,45 @@ python -m services.runtime.incident_worker --once
 ```
 
 K6.5 状态：自动失败捕获 + checkpoint resume + resume worker done；K7 三工具族真实试点/真实 HPC 仍 pending。
+
+
+---
+
+## 37. K7.3 Operational audit report（2026-12-15）
+
+```text
+services/runtime/platform_audit_report.py
+routes/bio.py
+tests/test_platform_audit_report.py
+```
+
+API：
+
+```text
+GET /api/bio/platform/audit-report?limit=10
+```
+
+内容：
+
+```text
+readiness summary
+recent tool contracts
+recent validations
+recent incidents
+recent repairs
+recent runs
+```
+
+当前真实 DB snapshot：
+
+```text
+readiness: not_ready
+tool_contracts: 2
+validations: 2
+incidents: 3
+repairs: 2
+runs: 3
+```
+
+K7.3 状态：审计报表 done；三工具族真实试点、真实 HPC 仍未完成。
 
