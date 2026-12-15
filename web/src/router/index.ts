@@ -14,6 +14,7 @@ import BioPlan from '../views/BioPlan.vue';
 import BioRun from '../views/BioRun.vue';
 import BioReport from '../views/BioReport.vue';
 import BioCodeWorkbench from '../views/BioCodeWorkbench.vue';
+import BioSites from '../views/BioSites.vue';
 import NotFound from '../views/NotFound.vue';
 
 const router = createRouter({
@@ -34,6 +35,7 @@ const router = createRouter({
     { path: '/bio/runs/:run_id', component: BioRun },
     { path: '/bio/cases/:case_id/report', component: BioReport },
     { path: '/bio/code', component: BioCodeWorkbench },
+    { path: '/bio/sites', component: BioSites },
     { path: '/:pathMatch(.*)*', component: NotFound },
   ],
 });

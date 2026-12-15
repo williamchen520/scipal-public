@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 9,
+  "version": 10,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "W7",
+  "current_phase": "W8",
   "decisions": [
     {
       "id": "D1",
@@ -250,7 +250,7 @@
     {
       "id": "W7",
       "title": "Site/Data and B4 pre-research entry",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "site/data status",
         "locality denial reasons",
@@ -258,7 +258,12 @@
       ],
       "acceptance": [
         "missing instrument data shows pre-research, no fake capability"
-      ]
+      ],
+      "verification": {
+        "build": "npm run build OK",
+        "tests": "npm test 2 tests OK",
+        "note": "Site/Data entry and B4 pre-research banner; metadata only"
+      }
     },
     {
       "id": "W8",
@@ -380,5 +385,11 @@
     "web/src/views/BioCaseCockpit.vue",
     "web/src/views/BioCaseList.vue",
     "tests/test_bio_modes.py"
+  ],
+  "w7_outputs": [
+    "web/src/views/BioSites.vue",
+    "web/src/api/bio.ts",
+    "web/src/router/index.ts",
+    "web/src/App.vue"
   ]
 }
