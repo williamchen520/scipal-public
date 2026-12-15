@@ -1,7 +1,7 @@
 {
   "plan_id": "BIO-AGENT-EXECUTION",
   "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
-  "version": 2,
+  "version": 3,
   "date": "2026-12-15",
   "status": "planned",
   "current_phase": "B0",
@@ -46,7 +46,12 @@
     "BioCase",
     "TaskGraph",
     "Report",
-    "AgentDecisionTrace"
+    "AgentDecisionTrace",
+    "DSHAdapter",
+    "ExecutionObservation",
+    "ReviewRecord",
+    "PlanHash",
+    "RunVersion"
   ],
   "phases": [
     {
@@ -57,7 +62,7 @@
       "tasks": [
         "define ExecutionSite/DataAsset/BioCase/TaskGraph/SiteRunner contracts",
         "define CodeSnapshot/CodeWorkspace/CodeDerivation/ToolRelease contracts",
-        "define Report/AgentDecisionTrace contracts",
+        "define DSHAdapter/PlanHash/RunVersion/ExecutionObservation/ReviewRecord contracts",
         "write DSH vs SciPal responsibility ADR"
       ],
       "acceptance": [
@@ -171,7 +176,8 @@
         "checkout/unpack workspace",
         "DSH patch and algorithm modification",
         "sandbox tests/small data",
-        "derivation record"
+        "derivation record",
+        "DSH adapter uses SciPal API only; no direct site SSH or production DSN"
       ],
       "acceptance": [
         "every edit has diff/test/snapshot",
@@ -208,9 +214,10 @@
       ],
       "tasks": [
         "BioCase/TaskGraph binding",
-        "run binding site/data/tool/derivation",
+        "run binding plan-hash/site/data/tool/derivation",
+        "RunVersion and ExecutionObservation",
         "Report as auditable artifact",
-        "AgentDecisionTrace",
+        "ReviewRecord/OAA",
         "computed evidence and controlled feedback"
       ],
       "acceptance": [
@@ -231,7 +238,8 @@
         "instrument data tests",
         "code derivation tests",
         "reproducibility regression",
-        "case-level orchestration and report consistency tests"
+        "case-level orchestration and report consistency tests",
+        "DSH adapter and no-escape-hatch policy tests"
       ],
       "acceptance": [
         "no raw data leakage across sites",
@@ -264,7 +272,8 @@
     "arbitrary shell execution",
     "auto-approved production code changes",
     "automatic raw-data transfer between sites",
-    "clinical automatic conclusions"
+    "clinical automatic conclusions",
+    "DSH production shell/SSH escape hatch"
   ],
   "references": [
     {
@@ -297,8 +306,41 @@
   ],
   "additional_reference_projects": {
     "count": 2,
-    "items": [],
-    "note": "names/links pending from user"
+    "items": [
+      {
+        "name": "DSH-Science",
+        "repo": "https://github.com/biociao/dsh-science",
+        "package": "dsh-science",
+        "version": "0.2.1",
+        "license": "MIT",
+        "focus": [
+          "research loop",
+          "plan freeze/hash",
+          "artifact provenance",
+          "remote SSH",
+          "NGS observation",
+          "task graph validation",
+          "reviewer gate"
+        ]
+      },
+      {
+        "name": "DCS-Harness",
+        "repo": "https://github.com/BGIResearch/DCS-Harness",
+        "package": "dsh-dcs-cloud",
+        "version": "2.17.3",
+        "license": "MIT",
+        "focus": [
+          "DSH planning/guidance vs external execution",
+          "project/module/run versions",
+          "online/offline jobs",
+          "plan approval",
+          "script audit",
+          "OAA/self-review",
+          "watchdog resume"
+        ]
+      }
+    ],
+    "note": "confirmed"
   },
   "bgi_design_implications": [
     "add BioCase above Run",
@@ -308,5 +350,38 @@
     "add Report as first-class artifact",
     "add AgentDecisionTrace",
     "bounded feedback for self-optimization"
+  ],
+  "dsh_science_borrow": [
+    "plan freeze + sha256 checksum",
+    "exact argv execution",
+    "execution observation",
+    "artifact provenance (command/input/env/sha)",
+    "task graph deterministic validation",
+    "independent reviewer/gate",
+    "code-first with sandbox/approval"
+  ],
+  "dcs_harness_borrow": [
+    "DSH as planner/mentor, not compute runtime",
+    "plan -> approval -> execution",
+    "project/module/run version history",
+    "online/offline execution split",
+    "static script audit",
+    "OAA/self-review",
+    "watchdog/resume"
+  ],
+  "dsh_avoid": [
+    "DSH local JSON as sole authority",
+    "DSH prod data DSN",
+    "direct SSH/shell escape hatch",
+    "automatic execution without per-step gates",
+    "self-review as authoritative conclusion",
+    "vendor-specific cloud coupling"
+  ],
+  "dsh_adapter_contracts": [
+    "DSHAdapter calls SciPal API/MCP only",
+    "PlanHash",
+    "RunVersion",
+    "ExecutionObservation",
+    "ReviewRecord"
   ]
 }
