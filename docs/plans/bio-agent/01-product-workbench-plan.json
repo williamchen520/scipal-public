@@ -1,7 +1,7 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 2,
+  "version": 3,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "W1",
@@ -131,7 +131,7 @@
     {
       "id": "W1",
       "title": "Case List and Case Cockpit",
-      "status": "planned",
+      "status": "in_progress",
       "tasks": [
         "case list/create",
         "case cockpit",
@@ -290,5 +290,19 @@
     "report review/signoff update",
     "run QC decision",
     "artifact list"
+  ],
+  "w1_read_models_done": [
+    "case runs",
+    "case task graphs",
+    "case reports",
+    "case reviews",
+    "case decision traces",
+    "run observations",
+    "tool releases"
+  ],
+  "w1_prerequisites_remaining": [
+    "report review/signoff update",
+    "run QC decision",
+    "artifact list by run/case"
   ]
 }
