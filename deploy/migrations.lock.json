@@ -576,6 +576,11 @@
       "version": "114_bio_execution_sites",
       "file": "deploy/sql/114_bio_execution_sites.sql",
       "sha256": "58fd823e2401e5e1b3bbfb363e72727acd129f93890472206ed20bae2da086a8"
+    },
+    {
+      "version": "115_bio_site_jobs",
+      "file": "deploy/sql/115_bio_site_jobs.sql",
+      "sha256": "93633c2df4fdebc32b62f55c981d720bd0b2d3f77dd6dd3a8da28baa06395171"
     }
   ]
 }

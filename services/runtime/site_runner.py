@@ -161,6 +161,8 @@ class SiteRunner:
             raise SiteRunnerError(f"invalid run request: {exc}", "invalid_run_request") from exc
         if not DIGEST_RE.match(request.image_digest):
             raise SiteRunnerError("image_digest must be sha256:<64 hex>", "invalid_image_digest")
+        if request.workspace_id != str(self.site.get("workspace_id") or ""):
+            raise SiteRunnerError("run request workspace does not match this site", "workspace_mismatch")
         return request
 
     def _audit(self, payload: dict[str, Any], receipt: dict[str, Any]) -> None:

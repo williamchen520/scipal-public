@@ -16,6 +16,7 @@ from services.experiments.bio_runs import (
 from services.security.principal import current
 from services.tenancy.web import resolve_workspace
 from services.runtime.execution_sites import SiteRegistry, SiteRegistryError
+from services.runtime.site_jobs import SiteJobError, SiteJobRegistry
 
 
 def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
@@ -171,6 +172,72 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except ValueError as exc:
             return error(str(exc))
         return jsonify({"ok": True, **result})
+
+
+    def site_job_error(exc: SiteJobError):
+        status = 401 if exc.code == "invalid_site_token" else 404 if exc.code == "job_not_found" else 400
+        return jsonify({"error": str(exc), "code": exc.code}), status
+
+    def runner_token() -> str:
+        return str(request.headers.get("X-SCIPAL-Runner-Token") or "").strip()
+
+    @bp.post("/api/bio/sites/<site_id>/runner-token")
+    def site_runner_token(site_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if SiteRegistry().get_site(workspace_id, site_id) is None:
+            return error("site not found", 404)
+        try:
+            row = SiteJobRegistry().issue_token(workspace_id, site_id, user_id)
+        except SiteJobError as exc:
+            return site_job_error(exc)
+        return jsonify(row), 201
+
+    @bp.post("/api/bio/site-jobs")
+    def site_jobs_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = SiteJobRegistry().enqueue(workspace_id, user_id, payload)
+        except SiteJobError as exc:
+            return site_job_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/site-jobs/<job_id>")
+    def site_jobs_detail(job_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = SiteJobRegistry().get(workspace_id, job_id)
+        if row is None:
+            return error("site job not found", 404)
+        return jsonify(row)
+
+    @bp.post("/api/bio/site-jobs/claim")
+    def site_jobs_claim():
+        try:
+            row = SiteJobRegistry().claim(runner_token())
+        except SiteJobError as exc:
+            return site_job_error(exc)
+        return jsonify({"job": row})
+
+    @bp.post("/api/bio/site-jobs/<job_id>/complete")
+    def site_jobs_complete(job_id: str):
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = SiteJobRegistry().complete(runner_token(), job_id, payload.get("result") or {})
+        except SiteJobError as exc:
+            return site_job_error(exc)
+        return jsonify({"job": row})
 
 
     return bp
