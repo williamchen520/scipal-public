@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.10）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.11）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0 done；K2.1R–K2.4 done；K3 next  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3 done；K4 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1080,4 +1080,51 @@ literature 仍因 SCIPAL_INTERNAL_TOKEN 缺失报 evidence_errors
 ```
 
 K2.4 状态：done；K3 human review / approved ToolContract next。
+
+
+---
+
+## 23. K3 冻结与复用（2026-12-15）
+
+```text
+services/runtime/tool_contracts.py
+services/runtime/tool_releases.py
+services/experiments/bio_runs.py
+tests/test_tool_contract_reuse.py
+```
+
+能力：
+
+```text
+ToolContractRegistry.resolve_for_run
+  -> 依据 tool.contract_id + tool.contract_hash 查 approved contract
+  -> 校验 contract_hash
+  -> 校验 run parameters 类型 / enum / range / unknown
+  -> 返回冻结契约
+
+ToolReleaseRegistry
+  -> 绑定的 contract 必须 approved
+  -> contract_hash 必须匹配
+
+create_bio_run
+  -> 不再调用 ToolInspector
+  -> planned_json 记录 tool_contract (contract_id/hash/critical_parameters)
+```
+
+真实 DB smoke：
+
+```text
+contract: tc_fdcd4d89273a43d3
+hash: sha256:192df5d7...
+status: approved
+run: bio_417641f4165843d5
+planned_json.tool_contract:
+  contract_id: tc_fdcd4d89273a43d3
+  contract_hash: sha256:192df5d7...
+  critical_parameters: [max_genes]
+invalid parameter:
+  max_genes=0 -> parameter_range
+```
+
+K3 状态：done；K4 Adapter / site/HPC next。
 
