@@ -66,7 +66,7 @@ tenant -> tenant
 | E3 | tenant connector | E2 | done | `E3-tenant-connector.md/.json` | 只允许 main；短时 token |
 | E4 | gateway scope | E3 | done | `E4-gateway-scope.md/.json` | own/main/both |
 | E5 | tenant→tenant 拒绝测试 | E4 | done | `E5-peer-deny-tests.md/.json` | 结构性拒绝 |
-| E6 | support access + audit | E5 | planned | `E6-support-access-audit.md/.json` | break-glass + 双人审批 |
+| E6 | support access + audit | E5 | done | `E6-support-access-audit.md/.json` | break-glass + 双人审批 |
 | E7 | ImportSession 接租户 | E6 | planned | `E7-import-session.md/.json` | XML/PDF/HTML/code 分流 |
 | E8 | 配额、删除、迁移 | E7 | planned | `E8-quota-delete-migration.md/.json` | 生命周期闭环 |
 
