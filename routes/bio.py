@@ -1114,4 +1114,33 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         return jsonify(platform_readiness(workspace_id))
 
 
+    @bp.post("/api/bio/tool-contracts/<contract_id>/retire")
+    def tool_contract_retire(contract_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = ToolContractRegistry().retire(workspace_id, user_id, contract_id)
+        except ToolContractError as exc:
+            return tool_contract_error(exc)
+        return jsonify(row)
+
+    @bp.post("/api/bio/tool-releases/<tool_id>/<version>/retire")
+    def tool_releases_retire(tool_id: str, version: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = ToolReleaseRegistry().retire(workspace_id, user_id, tool_id, version)
+        except ToolReleaseError as exc:
+            return jsonify({"error": str(exc), "code": exc.code}), 404 if exc.code == "tool_release_not_found" else 409
+        return jsonify(row)
+
+
     return bp

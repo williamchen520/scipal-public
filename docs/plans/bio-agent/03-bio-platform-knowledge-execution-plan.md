@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.22）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.23）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness report done）  
+> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire rollback done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1573,4 +1573,35 @@ blockers:
 ```
 
 K7.1 状态：done；K7 三个代表性工具族试点、真实 HPC 和 rollback 运营尚未完成。
+
+
+---
+
+## 35. K7.2 Retirement / rollback safety（2026-12-15）
+
+```text
+services/runtime/tool_contracts.py
+services/runtime/tool_releases.py
+routes/bio.py
+tests/test_platform_rollback_ops.py
+```
+
+API：
+
+```text
+POST /api/bio/tool-contracts/<contract_id>/retire (human action)
+POST /api/bio/tool-releases/<tool_id>/<version>/retire (human action)
+```
+
+规则：
+
+```text
+approved/deprecated contract -> retired
+approved/draft release -> retired
+retired release 不再 runnable
+旧 run / 旧 validation / 旧 evidence 不删除
+retire 不是删除，是回退与隔离
+```
+
+K7.2 状态：retire 操作 done；三个代表性工具族真实试点、真实 HPC、完整 rollback 流程仍未完成。
 

@@ -252,6 +252,24 @@ class ToolContractRegistry:
         result["review"] = review
         return result
 
+    def retire(self, workspace_id: str, actor: str, contract_id: str) -> dict[str, Any]:
+        contract = self.get(workspace_id, contract_id)
+        if contract is None:
+            raise ToolContractError("contract not found", "contract_not_found")
+        if contract.get("status") == "retired":
+            return contract
+        if contract.get("status") not in {"approved", "deprecated"}:
+            raise ToolContractError("only approved/deprecated contract can be retired", "invalid_contract_status")
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE bio_tool_contracts SET status='retired', updated_at=now() "
+                "WHERE workspace_id=%s AND contract_id=%s AND status IN ('approved','deprecated') RETURNING *",
+                (workspace_id, contract_id),
+            ).fetchone()
+            pg.commit()
+        return _row(row) or contract
+
     def deprecate(self, workspace_id: str, actor: str, contract_id: str) -> dict[str, Any]:
         contract = self.get(workspace_id, contract_id)
         if contract is None:
