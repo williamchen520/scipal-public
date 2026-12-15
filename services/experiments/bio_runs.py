@@ -1,0 +1,146 @@
+"""Bio tool registration and queued experiment run creation."""
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import datetime, timezone
+from typing import Any
+
+from services.agents.contracts import ArtifactRef
+from services.db.pg_pool import core_connection
+from services.experiments.tool_registry import ToolRegistry, ToolSpec
+from services.runtime.bio_runner import RunRequest
+from services.runtime.data_policy import validate_run_request
+
+
+class BioRunError(ValueError):
+    """Invalid bio tool or run request."""
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def register_tool(workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if not str(workspace_id or "").strip():
+        raise BioRunError("workspace_id is required")
+    spec = ToolSpec(
+        tool_id=str(payload.get("tool_id") or "").strip(),
+        version=str(payload.get("version") or "").strip(),
+        name=str(payload.get("name") or "").strip(),
+        description=str(payload.get("description") or "").strip(),
+        engine_ref=str(payload.get("engine_ref") or "").strip(),
+        image_digest=str(payload.get("image_digest") or "").strip(),
+        entrypoint=str(payload.get("entrypoint") or "").strip(),
+        input_schema=payload.get("input_schema") or {},
+        output_schema=payload.get("output_schema") or {},
+        parameter_schema=payload.get("parameter_schema") or {},
+        qc_contract=payload.get("qc_contract") or {},
+        resource_profile=payload.get("resource_profile") or {},
+        status=str(payload.get("status") or "active").strip(),
+    )
+    return ToolRegistry().register(workspace_id, spec, actor=actor)
+
+
+def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if not str(workspace_id or "").strip() or not str(user_id or "").strip():
+        raise BioRunError("workspace_id and user_id are required")
+    tool_id = str(payload.get("tool_id") or "").strip()
+    tool_version = str(payload.get("tool_version") or "").strip()
+    if not tool_id or not tool_version:
+        raise BioRunError("tool_id and tool_version are required")
+    tool = ToolRegistry().get(workspace_id, tool_id, tool_version)
+    if tool is None:
+        raise BioRunError("tool is not registered for this workspace")
+    experiment_id = str(payload.get("experiment_id") or f"bio-{workspace_id}").strip()
+    run_id = "bio_" + uuid.uuid4().hex[:16]
+    parameters = payload.get("parameters") or {}
+    refs_payload = payload.get("input_artifact_refs") or []
+    refs = tuple(
+        ArtifactRef(
+            artifact_id=str(item.get("artifact_id") or ""),
+            sha256=str(item.get("sha256") or ""),
+            media_type=str(item.get("media_type") or ""),
+            role=str(item.get("role") or "input"),
+        )
+        for item in refs_payload
+        if isinstance(item, dict)
+    )
+    parameter_set_id = str(payload.get("parameter_set_id") or ("ps_" + uuid.uuid4().hex[:12]))
+    parameter_version = str(payload.get("parameter_version") or "v1")
+    request = RunRequest(
+        run_id=run_id,
+        workspace_id=workspace_id,
+        experiment_id=experiment_id,
+        tool_id=tool_id,
+        tool_version=tool_version,
+        engine_ref=str(tool.get("engine_ref") or ""),
+        image_digest=str(tool.get("image_digest") or ""),
+        parameter_set_id=parameter_set_id,
+        parameter_version=parameter_version,
+        parameters=parameters,
+        input_artifact_refs=refs,
+        data_class=str(payload.get("data_class") or "raw"),
+        idempotency_key=str(payload.get("idempotency_key") or f"bio:{run_id}"),
+        correlation_id=str(payload.get("correlation_id") or f"bio:{run_id}"),
+    )
+    validate_run_request(request, tool)
+    planned = {"parameters": request.parameters}
+    now = _now()
+    with core_connection() as pg:
+        existing = pg.execute(
+            "SELECT * FROM experiment_runs WHERE workspace_id=%s AND idempotency_key=%s",
+            (workspace_id, request.idempotency_key),
+        ).fetchone()
+        if existing:
+            return dict(existing)
+        pg.execute(
+            "INSERT INTO experiment_runs "
+            "(run_id,protocol_id,experiment_id,workspace_id,owner_user_id,title,status,"
+            "planned_json,actual_json,created_at,updated_at,tool_id,tool_version,engine_ref,"
+            "image_digest,parameter_set_id,parameter_version,data_class,input_artifact_refs,"
+            "idempotency_key,correlation_id,runner_kind,attempts) "
+            "VALUES (%s,%s,%s,%s,%s,%s,'queued',%s,'{}',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,0) "
+            "ON CONFLICT (workspace_id, idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING",
+            (
+                run_id, experiment_id, experiment_id, workspace_id, user_id,
+                str(payload.get("title") or f"{tool_id}@{tool_version}"),
+                json.dumps(planned, ensure_ascii=False), now, now,
+                tool_id, tool_version, request.engine_ref, request.image_digest,
+                parameter_set_id, parameter_version, request.data_class,
+                json.dumps(refs_payload, ensure_ascii=False), request.idempotency_key,
+                request.correlation_id, "nextflow" if request.engine_ref.startswith("nextflow:") else "",
+            ),
+        )
+        pg.commit()
+        row = pg.execute(
+            "SELECT * FROM experiment_runs WHERE run_id=%s", (run_id,)
+        ).fetchone()
+        if row is None:
+            row = pg.execute(
+                "SELECT * FROM experiment_runs WHERE workspace_id=%s AND idempotency_key=%s",
+                (workspace_id, request.idempotency_key),
+            ).fetchone()
+    return dict(row)
+
+
+def get_bio_run(run_id: str, workspace_id: str, user_id: str) -> dict[str, Any] | None:
+    with core_connection() as pg:
+        row = pg.execute(
+            "SELECT * FROM experiment_runs WHERE run_id=%s AND workspace_id=%s AND owner_user_id=%s",
+            (run_id, workspace_id, user_id),
+        ).fetchone()
+        if not row:
+            return None
+        events = pg.execute(
+            "SELECT id,kind,payload_json,idempotency_key,created_at,published_at "
+            "FROM experiment_run_events WHERE run_id=%s ORDER BY id",
+            (run_id,),
+        ).fetchall()
+    result = dict(row)
+    result["events"] = [dict(event) for event in events]
+    return result
+
+
+def list_tools(workspace_id: str, status: str = "") -> list[dict[str, Any]]:
+    return ToolRegistry().list(workspace_id, status)

@@ -246,8 +246,8 @@
   ],
   "api": {
     "blueprints": 31,
-    "routes": 235,
-    "get_routes": 138,
+    "routes": 239,
+    "get_routes": 140,
     "groups": [
       {
         "name": "core/system",
@@ -444,6 +444,15 @@
           "/api/claim-proposals/drafts/<draft_id>/submit",
           "/api/claim-proposals/batch-review",
           "/api/claim-proposals"
+        ]
+      },
+      {
+        "name": "bio",
+        "prefix": "/api/bio",
+        "routes": [
+          "/api/bio/tools",
+          "/api/bio/runs",
+          "/api/bio/runs/<run_id>"
         ]
       }
     ],
@@ -3834,6 +3843,44 @@
         "status": "implemented",
         "parameters": [
           "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tools",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tools_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tools",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tools_list",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/runs",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.runs_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.runs_detail",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
         ]
       }
     ]

@@ -1,0 +1,87 @@
+"""Bio tool registration and run admission API."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from flask import Blueprint, jsonify, request, session
+
+from services.experiments.bio_runs import (
+    BioRunError,
+    create_bio_run,
+    get_bio_run,
+    list_tools,
+    register_tool,
+)
+from services.security.principal import current
+from services.tenancy.web import resolve_workspace
+
+
+def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
+    bp = Blueprint("bio", __name__)
+    db = str(db_path)
+
+    def context() -> tuple[str | None, str | None]:
+        principal = current()
+        user_id = session.get("user_id") or (principal.user_id if principal is not None else None)
+        if not user_id:
+            return None, None
+        return user_id, resolve_workspace(db_path=db)
+
+    def error(message: str, status: int = 400):
+        return jsonify({"error": message}), status
+
+    @bp.post("/api/bio/tools")
+    def tools_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = register_tool(workspace_id, user_id, payload)
+        except (BioRunError, ValueError) as exc:
+            return error(str(exc))
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/tools")
+    def tools_list():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            rows = list_tools(workspace_id, str(request.args.get("status") or ""))
+        except ValueError as exc:
+            return error(str(exc))
+        return jsonify({"tools": rows})
+
+    @bp.post("/api/bio/runs")
+    def runs_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = create_bio_run(workspace_id, user_id, payload)
+        except (BioRunError, ValueError) as exc:
+            return error(str(exc))
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/runs/<run_id>")
+    def runs_detail(run_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = get_bio_run(run_id, workspace_id, user_id)
+        if row is None:
+            return error("run not found", 404)
+        return jsonify(row)
+
+    return bp
