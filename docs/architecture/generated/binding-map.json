@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "eca48d82d88847e5f0398e0f96742ba5a2a4fc3a79eb4f52c55f083e02a54b51"
+    "source_sha256": "cb2f63564bf38d63f94cea923816c1333d840d0e774923e16353bb2691f2e858"
   },
   "bindings": [
     {
@@ -1895,6 +1895,16 @@
       "source_module": "services.papers.pg_writes",
       "target_module": "",
       "target_symbol": "json"
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\tool_adapters.py",
+      "kind": "dynamic_import",
+      "line": 77,
+      "name": "__import__",
+      "source_module": "services.runtime.tool_adapters",
+      "target_module": "",
+      "target_symbol": "subprocess"
     },
     {
       "confidence": "exact",
@@ -6473,16 +6483,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 646,
+    "bindings": 647,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 68,
-      "dynamic_import": 5,
+      "dynamic_import": 6,
       "env": 425,
       "registry": 30
     },
     "unresolved_dynamic": 16,
-    "unresolved_target": 221
+    "unresolved_target": 222
   },
   "unresolved_dynamic": [
     {

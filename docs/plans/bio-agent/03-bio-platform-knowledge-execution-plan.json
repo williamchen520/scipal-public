@@ -1,9 +1,9 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 13,
+  "version": 14,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "K4",
+  "current_phase": "K5",
   "positioning": "Bio tool knowledge, code, parameters, execution, result and audit loop",
   "two_layers": [
     "knowledge production",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K4.3 execute CLI/Python/Nextflow adapters; K5 validation next",
+  "next": "K5 validation / promotion / sampling; real cluster deployment remains",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -364,16 +364,21 @@
     "run_id": "bio_417641f4165843d5",
     "invalid_parameter": "parameter_range"
   },
-  "k4_status": "partial: adapter plan selectors and signed site contract bundle done; actual adapter execution and S4.1 HPC step bridge pending",
+  "k4_status": "done",
   "k4_outputs": [
     "services/runtime/tool_adapters.py",
+    "services/runtime/entrypoint_runner.py",
     "services/runtime/site_contract_bridge.py",
+    "services/runtime/scanpy_step_site_runner.py",
     "tests/test_tool_adapters.py",
-    "tests/test_site_contract_bridge.py"
+    "tests/test_entrypoint_runner.py",
+    "tests/test_site_contract_bridge.py",
+    "tests/test_scanpy_step_site_runner.py"
   ],
   "k4_4_status": "done",
   "k4_4_outputs": [
     "services/runtime/scanpy_step_site_runner.py",
     "tests/test_scanpy_step_site_runner.py"
-  ]
+  ],
+  "k4_3_status": "done"
 }
