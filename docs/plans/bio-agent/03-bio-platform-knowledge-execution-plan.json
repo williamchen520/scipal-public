@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 22,
+  "version": 23,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K7",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K7.2 three representative tool families / operations rollback; B4 remains pre-research",
+  "next": "K7.3 three tool families / real HPC / operational rollback",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -418,5 +418,6 @@
     "services/runtime/platform_readiness.py",
     "routes/bio.py",
     "tests/test_platform_readiness.py"
-  ]
+  ],
+  "k7_2_status": "retire operations done; multi-tool pilot/HPC rollback pending"
 }

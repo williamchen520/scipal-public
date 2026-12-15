@@ -512,7 +512,9 @@
           "/api/bio/repairs/<repair_id>/approve",
           "/api/bio/incidents/<incident_id>/close",
           "/api/bio/incidents/<incident_id>/resume",
-          "/api/bio/platform/readiness"
+          "/api/bio/platform/readiness",
+          "/api/bio/tool-contracts/<contract_id>/retire",
+          "/api/bio/tool-releases/<tool_id>/<version>/retire"
         ]
       }
     ],
@@ -4704,6 +4706,29 @@
         "endpoint": "bio.bio_platform_readiness",
         "status": "implemented",
         "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-contracts/<contract_id>/retire",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_contract_retire",
+        "status": "implemented",
+        "parameters": [
+          "contract_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-releases/<tool_id>/<version>/retire",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_releases_retire",
+        "status": "implemented",
+        "parameters": [
+          "tool_id",
+          "version"
+        ]
       }
     ]
   },
