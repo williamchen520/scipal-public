@@ -47,6 +47,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--docs", default=str(ROOT / "docs"))
     parser.add_argument("--model", default=os.environ.get("SCIPAL_DOCS_EMBED_MODEL", r"G:/models/bge-small-zh-v1.5"))
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--source-kind", default="internal_doc")
+    parser.add_argument("--tool-id", default="")
+    parser.add_argument("--tool-version", default="")
+    parser.add_argument("--doc-version", default="")
+    parser.add_argument("--source-url", default="")
+    parser.add_argument("--license", default="")
     args = parser.parse_args(argv)
     if not args.dsn:
         raise SystemExit("SCIPAL_DOCS_DSN is required")
@@ -72,26 +78,41 @@ def main(argv: list[str] | None = None) -> int:
             rel = path.relative_to(docs_dir).as_posix()
             content = path.read_text(encoding="utf-8", errors="ignore")
             title, summary = title_and_summary(path)
+            try:
+                category_value = category(path)
+            except ValueError:
+                category_value = args.source_kind
             doc_id = doc_id_for(path, docs_dir)
             chunks = chunk_markdown(content)
             conn.execute(
                 """
                 INSERT INTO docs_rag.documents
-                  (doc_id, path, title, category, summary, content, content_sha256)
-                VALUES (%s,%s,%s,%s,%s,%s,%s)
+                  (doc_id, path, title, category, summary, content, content_sha256,
+                   source_kind, tool_id, tool_version, doc_version, source_url, source_sha256, license)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT (path) DO UPDATE SET
                   title=EXCLUDED.title, category=EXCLUDED.category,
                   summary=EXCLUDED.summary, content=EXCLUDED.content,
-                  content_sha256=EXCLUDED.content_sha256, updated_at=now()
+                  content_sha256=EXCLUDED.content_sha256, source_kind=EXCLUDED.source_kind,
+                  tool_id=EXCLUDED.tool_id, tool_version=EXCLUDED.tool_version,
+                  doc_version=EXCLUDED.doc_version, source_url=EXCLUDED.source_url,
+                  source_sha256=EXCLUDED.source_sha256, license=EXCLUDED.license, updated_at=now()
                 """,
                 (
                     doc_id,
                     rel,
                     title,
-                    category(path),
+                    category_value,
                     summary,
                     content,
                     hashlib.sha256(content.encode("utf-8")).hexdigest(),
+                    args.source_kind,
+                    args.tool_id,
+                    args.tool_version,
+                    args.doc_version,
+                    args.source_url,
+                    hashlib.sha256(content.encode("utf-8")).hexdigest(),
+                    args.license,
                 ),
             )
             conn.execute("DELETE FROM docs_rag.chunks WHERE doc_id=%s", (doc_id,))

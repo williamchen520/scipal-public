@@ -126,7 +126,7 @@ def _query_literature(*, query_text: str, top_k: int, timeout: int) -> dict[str,
     }
 
 
-def _query_docs(*, query_text: str, top_k: int, timeout: int) -> dict[str, Any]:
+def _query_docs(*, query_text: str, top_k: int, timeout: int, filters: dict[str, Any] | None = None) -> dict[str, Any]:
     provider = get_provider("docs")
     if not provider:
         raise GatewayError("docs provider not registered")
@@ -134,7 +134,7 @@ def _query_docs(*, query_text: str, top_k: int, timeout: int) -> dict[str, Any]:
     if not endpoint.startswith("http"):
         raise GatewayError("docs provider endpoint is not HTTP")
     body = json.dumps(
-        {"query": query_text, "top_k": max(1, min(int(top_k), 50)), "mode": "hybrid"}, ensure_ascii=False
+        {"query": query_text, "top_k": max(1, min(int(top_k), 50)), "mode": "hybrid", "filters": filters or {}}, ensure_ascii=False
     ).encode("utf-8")
     req = urllib.request.Request(
         endpoint + "/search",
@@ -291,14 +291,15 @@ def multi_query(
     }
 
 
-def query(*, capability: str, library_id: str, query_text: str, top_k: int = 10, timeout: int = 30) -> dict[str, Any]:
+def query(*, capability: str, library_id: str, query_text: str, top_k: int = 10, timeout: int = 30,
+          filters: dict[str, Any] | None = None) -> dict[str, Any]:
     capability = (capability or "").strip()
     if not (query_text or "").strip():
         raise GatewayError("query is required")
     if capability == "evidence_search":
         return _query_literature(query_text=query_text, top_k=top_k, timeout=timeout)
     if capability == "doc_search":
-        return _query_docs(query_text=query_text, top_k=top_k, timeout=timeout)
+        return _query_docs(query_text=query_text, top_k=top_k, timeout=timeout, filters=filters)
     if capability != "code_search":
         raise GatewayError(f"unsupported capability: {capability}")
     if not library_id:

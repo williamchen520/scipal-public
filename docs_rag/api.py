@@ -40,6 +40,7 @@ def create_app() -> Flask:
                 query,
                 top_k=max(1, min(int(body.get("top_k") or 8), 50)),
                 mode=mode,
+                filters=body.get("filters") or {},
             )
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": str(exc)[:500]}), 503

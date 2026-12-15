@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.4）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.5）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1 done；K2 in progress（K2.0 done）  
+> 状态：in_progress；K0/K1/K2.0 done；K2.1 in progress  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -804,4 +804,55 @@ K2.0 done：确定性提取 + RAG 证据接口 + draft
 K2.1 next：Scanpy/CADD 正式文档语料入库和真实 RAG 证据链
 K3：draft -> human review -> ToolContract approved
 ```
+
+
+---
+
+## 17. K2.1 Scanpy 文档入库（2026-12-15）
+
+```text
+docs_rag/schema.sql / migrations/001_tool_docs.sql
+docs_rag/ingest.py
+docs_rag/search.py / api.py
+services/rag_control/gateway.py
+services/runtime/tool_inspector.py
+```
+
+能力：
+
+```text
+docs_rag 元数据：
+  source_kind / tool_id / tool_version / doc_version / source_url / source_sha256 / license
+
+docs_search 过滤：
+  source_kind=tool_doc
+  tool_id / tool_version
+
+ToolInspector 只查询 tool_doc 文档，不再混入 internal_doc
+文献仍走 evidence_search，独立返回
+```
+
+实际入库：
+
+```text
+Scanpy API reference (1.12.6 docstrings)
+docs=10 chunks=40 dim=512
+```
+
+实际查询：
+
+```text
+source_kind=tool_doc, tool_id=scanpy, tool_version=1.12.6
+返回 scanpy_pp_filter_cells / highly_variable_genes / tl_leiden 等
+```
+
+限制：
+
+```text
+CADD 官方文档尚未入库
+本地 literature provider 缺 SCIPAL_INTERNAL_TOKEN，literature 查询记录为 evidence_errors
+docs API 5011 需要重启以加载新的 filters 支持（当前代码已更新）
+```
+
+K2.1 状态：Scanpy 文档入库完成；CADD 文档和 K3 review/reuse 未开始。
 

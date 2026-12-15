@@ -69,12 +69,14 @@ class ToolInspectorTest(unittest.TestCase):
     def test_rag_resolver_queries_two_capabilities(self):
         calls = []
         def query(**kwargs):
-            calls.append(kwargs["capability"])
+            calls.append((kwargs["capability"], kwargs.get("filters")))
             if kwargs["capability"] == "doc_search":
                 return {"results": [{"text": "docs", "path": "p", "evidence_id": "e1"}]}
             return {"results": [{"paragraph": "paper", "paper_id": "pm1", "para_id": "p1", "evidence_id": "e2"}]}
         result = RagEvidenceResolver(query_fn=query).resolve("scanpy", "1.0.0", "max_genes")
-        self.assertEqual(calls, ["doc_search", "evidence_search"])
+        self.assertEqual(calls[0][0], "doc_search")
+        self.assertEqual(calls[0][1], {"source_kind": "tool_doc", "tool_id": "scanpy", "tool_version": "1.0.0"})
+        self.assertEqual(calls[1][0], "evidence_search")
         self.assertEqual(result["docs"][0]["source_kind"], "tool_doc")
         self.assertEqual(result["literature"][0]["source_kind"], "literature")
 
