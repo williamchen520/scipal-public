@@ -1,0 +1,88 @@
+{
+  "phase": "W0",
+  "title": "Bio Case Workbench Product Contract and Information Architecture",
+  "date": "2026-12-15",
+  "status": "done",
+  "decisions": {
+    "primary_object": "BioCase",
+    "first_mode": "Research",
+    "first_assay": "bulk RNA-seq QC",
+    "first_data": "synthetic/public",
+    "first_site": "local",
+    "plan_approval": "one plan approval + QC/report signoff",
+    "primary_ui": "SciPal Web",
+    "dsh_role": "code/Agent client, not runtime authority",
+    "b4": "pre-research"
+  },
+  "state_machine": [
+    "draft",
+    "planning",
+    "awaiting_plan_approval",
+    "ready_to_run",
+    "running",
+    "awaiting_qc_review",
+    "report_draft",
+    "awaiting_report_signoff",
+    "signed",
+    "archived",
+    "blocked",
+    "failed",
+    "needs_replan"
+  ],
+  "gates": [
+    "plan_gate",
+    "data_site_gate",
+    "qc_gate",
+    "report_gate",
+    "release_gate"
+  ],
+  "routes": [
+    "/bio/cases",
+    "/bio/cases/:case_id",
+    "/bio/cases/:case_id/plan",
+    "/bio/runs/:run_id",
+    "/bio/cases/:case_id/report",
+    "/bio/code",
+    "/bio/sites"
+  ],
+  "first_screens": [
+    "Case List",
+    "Case Cockpit",
+    "TaskGraph/Plan approval"
+  ],
+  "api_gaps_for_w1": [
+    "GET /api/bio/cases/<case_id>/runs",
+    "GET /api/bio/cases/<case_id>/task-graphs",
+    "GET /api/bio/cases/<case_id>/reports",
+    "GET /api/bio/cases/<case_id>/reviews",
+    "GET /api/bio/cases/<case_id>/decision-traces",
+    "GET /api/bio/runs/<run_id>/observations",
+    "GET /api/bio/tool-releases",
+    "report review/signoff update",
+    "run QC decision/review",
+    "artifact list by run/case"
+  ],
+  "dsh_boundary": {
+    "may": [
+      "create/edit CodeWorkspace",
+      "submit CodeDerivation",
+      "read Case/Plan/Run/Evidence"
+    ],
+    "may_not": [
+      "write DB",
+      "connect SiteRunner directly",
+      "approve TaskGraph/ToolRelease",
+      "accept claim",
+      "be Case authority"
+    ]
+  },
+  "acceptance": [
+    "state/gates/roles/routes defined",
+    "wireframes done",
+    "API mapping defined",
+    "read gaps listed for W1",
+    "DSH boundary defined",
+    "no business code"
+  ],
+  "next": "W1.0 read model API; W1 Case List + Case Cockpit"
+}
