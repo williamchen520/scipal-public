@@ -686,4 +686,16 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         return jsonify(row)
 
 
+    @bp.get("/api/bio/code-workspaces/<code_workspace_id>/derivations")
+    def code_workspace_derivations(code_workspace_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if CodeWorkspaceRegistry().get_workspace(workspace_id, code_workspace_id) is None:
+            return error("code workspace not found", 404)
+        return jsonify({"derivations": CodeWorkspaceRegistry().list_derivations(workspace_id, code_workspace_id)})
+
+
     return bp
