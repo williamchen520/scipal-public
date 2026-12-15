@@ -4,7 +4,7 @@
   "version": 3,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "B3",
+  "current_phase": "B4",
   "reasons": [
     {
       "id": "R1",
@@ -133,7 +133,7 @@
     {
       "id": "B3",
       "title": "HPC site adapter",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "B2"
       ],
@@ -146,7 +146,13 @@
       "acceptance": [
         "submit/status/cancel/collect on HPC",
         "manifest and QC returned"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_hpc_runner.py",
+        "passed": 7,
+        "failed": 0,
+        "note": "Slurm/TES adapters with injected command/HTTP transports; no real cluster/TES E2E"
+      }
     },
     {
       "id": "B4",
@@ -443,5 +449,9 @@
     "scripts/site_runner_poll.py",
     "tests/test_site_jobs.py",
     "tests/test_bio_site_jobs_routes.py"
+  ],
+  "b3_outputs": [
+    "services/runtime/hpc_runner.py",
+    "tests/test_hpc_runner.py"
   ]
 }

@@ -1,7 +1,7 @@
 # 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.3）
 
 > 日期：2026-12-15  
-> 状态：executing；B0 done；B1 done；B2 done；B3 next  
+> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 next  
 > 版本：v0.3（加入 DSH-Science / DCS-Harness 调查）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B4、E3–E8 已完成；C-001 继续冻结  
@@ -523,3 +523,32 @@ production artifact upload / evidence binding
 ```
 
 B2 状态：done（固定 QC fixture E2E）；B3 未开始。
+
+---
+
+## 11. B3 完成（2026-12-15）
+
+```text
+services/runtime/hpc_runner.py
+tests/test_hpc_runner.py
+```
+
+实现：
+
+```text
+HpcBioRunner
+SlurmScheduler (sbatch / squeue / sacct / scancel)
+TesScheduler (HTTP /tasks)
+job dir + Nextflow command + result.json/artifacts
+idempotent submit, status, collect, cancel
+```
+
+说明：
+
+```text
+Slurm/TES 的 command/HTTP transport 可注入，单元测试覆盖适配逻辑
+未在真实超算/TES 服务上运行
+site job lease 仍由 B2b 中心队列提供
+```
+
+B3 状态：done；B4 未开始。
