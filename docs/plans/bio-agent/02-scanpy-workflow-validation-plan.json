@@ -157,7 +157,7 @@
     "tests/test_bio_workflow.py",
     "tests/test_bio_steps_routes.py"
   ],
-  "next": "S3 Scanpy local runner",
+  "next": "S3.1 DB step orchestration",
   "s1_contract_status": "done",
   "s1_contract_outputs": [
     "services/runtime/bio_workflow.py",
@@ -172,5 +172,12 @@
     "services/experiments/bio_runs.py",
     "routes/bio.py",
     "tests/test_bio_sampling_validation_routes.py"
+  ],
+  "s3_0_status": "done",
+  "s3_0_outputs": [
+    "scripts/scanpy_pbmc3k_step.py",
+    "services/runtime/scanpy_workflow.py",
+    "services/runtime/scanpy_runner.py",
+    "tests/test_scanpy_runner.py"
   ]
 }

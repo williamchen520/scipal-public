@@ -1,7 +1,7 @@
 # Scanpy + HPC 执行验证与分层抽样计划（v0.1）
 
 > 日期：2026-12-15  
-> 状态：executing；S0–S2 done；S3 next  
+> 状态：executing；S0–S2 done；S3 in progress（S3.0 done）  
 > 机器可读：`02-scanpy-workflow-validation-plan.json`  
 > 前置：`00-execution-plan`（B0–B9 done）；`01-product-workbench-plan`（W0–W8 done）  
 > 目标：让代码、参数、结果可仲裁；支持 straight-through、stepwise、staged validation；支持本地与 HPC 同一执行契约。
@@ -355,4 +355,50 @@ migration lock: 121_bio_sampling_validation
 ```
 
 S2 状态：done；S3 Scanpy local runner 未开始。
+
+
+---
+
+## 14. S3.0 完成（2026-12-15）
+
+```text
+scripts/scanpy_pbmc3k_step.py
+services/runtime/scanpy_workflow.py
+services/runtime/scanpy_runner.py
+tests/test_scanpy_runner.py
+```
+
+能力：
+
+```text
+固定 PBMC3K WorkflowContract
+load / qc / filter / normalize / hvg / pca / neighbors / cluster / markers
+每步写入 h5ad checkpoint + metrics.json
+local runner 支持 review_after / approve_before gate
+file checkpoint result 可重复
+```
+
+真实执行：
+
+```text
+PBMC3K 步进执行成功
+checkpoint 9 个步骤
+cluster: 9 clusters
+markers: T / Myeloid / B / NK / Platelet
+```
+
+测试：
+
+```text
+scanpy runner tests: 2 tests OK
+实际 PBMC3K step runner: 通过
+```
+
+S3 仍为 in progress；S3.1 需要：
+
+```text
+把 ScanpyLocalRunner 接到 bio_run_steps
+step start / checkpoint / gate approve 后继续
+local run CLI / coordinator
+```
 
