@@ -1037,6 +1037,16 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return incident_error(exc)
         return jsonify(row), 201
 
+    @bp.get("/api/bio/incidents")
+    def bio_incident_list():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        status = str(request.args.get("status") or "").strip()
+        return jsonify({"incidents": IncidentRegistry().list_incidents(workspace_id, status=status)})
+
     @bp.get("/api/bio/incidents/<incident_id>")
     def bio_incident_detail(incident_id: str):
         user_id, workspace_id = context()
@@ -1048,6 +1058,17 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         if row is None:
             return error("incident not found", 404)
         return jsonify(row)
+
+    @bp.get("/api/bio/incidents/<incident_id>/repairs")
+    def bio_incident_repairs(incident_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if IncidentRegistry().get_incident(workspace_id, incident_id) is None:
+            return error("incident not found", 404)
+        return jsonify({"repairs": IncidentRegistry().list_repairs(workspace_id, incident_id)})
 
     @bp.post("/api/bio/incidents/<incident_id>/repairs")
     def bio_repair_create(incident_id: str):

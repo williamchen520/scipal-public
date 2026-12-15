@@ -4749,6 +4749,26 @@
         "endpoint": "bio.bio_platform_refresh_providers",
         "status": "implemented",
         "parameters": []
+      },
+      {
+        "rule": "/api/bio/incidents",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_incident_list",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/incidents/<incident_id>/repairs",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_incident_repairs",
+        "status": "implemented",
+        "parameters": [
+          "incident_id"
+        ]
       }
     ]
   },
