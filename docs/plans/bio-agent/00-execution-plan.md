@@ -1,8 +1,8 @@
-# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.9）
+# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.10）
 
 > 日期：2026-12-15  
-> 状态：executing；B8 done；B9 next  
-> 版本：v0.9（B8 Case/Evidence 完成）  
+> 状态：completed；B0–B9 done；B4 pre-research remains open  
+> 版本：v0.10（B9 验收完成）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B3、E3–E8 已完成；B4 为预研；C-001 继续冻结  
 > 机器可读：`00-execution-plan.json`
@@ -777,3 +777,36 @@ computed evidence 进入现有 claim 后，由现有 formal gate / arbitration �
 ```
 
 B8 状态：done（manual observation API + computed evidence bridge）；B9 未开始。
+
+---
+
+## 18. B9 完成（2026-12-15）
+
+```text
+services/harness/bio_acceptance.py
+scripts/bio_acceptance.py
+tests/test_bio_b9_acceptance.py
+```
+
+验收覆盖：
+
+```text
+site locality（raw 不跨 site）
+no raw cross-site scheduling
+TaskGraph plan_hash 稳定性/变更
+CodeWorkspace candidate derivation
+ToolRelease draft -> human approve -> runnable
+computed evidence from run metrics
+harness metric_range / artifact_sha256 / artifact_role / evidence_source
+B4 pre-research gate
+```
+
+结果：
+
+```text
+scenario checks: all pass
+key test modules: 59 tests OK
+B4: pre_research（无仪器电脑/真实数据）
+```
+
+B9 状态：done；B4 仍为 pre-research，不属于 B9 实现验收范围。
