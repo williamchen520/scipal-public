@@ -10,9 +10,9 @@ layers:              5
 API groups:          18
 blueprints:          31
 architecture routes: 239
-endpoints:           408
+endpoints:           409
 retrieval stages:    7
-source SHA-256:      0818743fa51abf1b7f5bfa885bc8cfa975cf75f0016987901401dafbc0ac933c
+source SHA-256:      1468c11dac6bf0465a4a96da17ddaaeb7271b83d8961fdcdf30fd72bca0a1be5
 ```
 
 ## Layers
