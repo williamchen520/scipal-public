@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "51f1894667fbcf47dbe215dff3bc9b751c222fe5f79334c1937479d964fb990e"
+    "source_sha256": "f1659b334ff3961c0ebaae20748d78505b9c1292011f3df24cd27a5970362672"
   },
   "cycles": [
     [
@@ -625,6 +625,10 @@
     {
       "from": "routes.bio",
       "to": "services.runtime.execution_sites"
+    },
+    {
+      "from": "routes.bio",
+      "to": "services.runtime.platform_audit_report"
     },
     {
       "from": "routes.bio",
@@ -3643,6 +3647,18 @@
       "to": "services.runtime.nextflow_runner"
     },
     {
+      "from": "services.runtime.incident_worker",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.incident_worker",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.runtime.incident_worker",
+      "to": "services.runtime.bio_incidents"
+    },
+    {
       "from": "services.runtime.nextflow_runner",
       "to": "services.agents.contracts"
     },
@@ -3657,6 +3673,18 @@
     {
       "from": "services.runtime.nextflow_runner",
       "to": "services.runtime.bio_runner"
+    },
+    {
+      "from": "services.runtime.platform_audit_report",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.platform_audit_report",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.runtime.platform_audit_report",
+      "to": "services.runtime.platform_readiness"
     },
     {
       "from": "services.runtime.platform_readiness",
@@ -5276,8 +5304,10 @@
     "services.runtime.entrypoint_runner",
     "services.runtime.execution_sites",
     "services.runtime.hpc_runner",
+    "services.runtime.incident_worker",
     "services.runtime.llm_gate",
     "services.runtime.nextflow_runner",
+    "services.runtime.platform_audit_report",
     "services.runtime.platform_readiness",
     "services.runtime.process_job",
     "services.runtime.run_outbox",
@@ -5503,8 +5533,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1183,
-    "modules": 660,
+    "internal_imports": 1190,
+    "modules": 662,
     "parse_errors": 11
   }
 }
