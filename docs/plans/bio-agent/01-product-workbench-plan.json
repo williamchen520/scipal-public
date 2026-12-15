@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 7,
+  "version": 8,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "W5",
+  "current_phase": "W6",
   "decisions": [
     {
       "id": "D1",
@@ -211,7 +211,7 @@
     {
       "id": "W5",
       "title": "Code Workbench/Derivation",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "CodeSnapshot search",
         "workspace",
@@ -222,7 +222,12 @@
       "acceptance": [
         "draft release cannot run",
         "approve enables reference"
-      ]
+      ],
+      "verification": {
+        "build": "npm run build OK",
+        "tests": "npm test 2 tests OK; code workspace/tool release routes 17 tests OK",
+        "note": "CodeWorkbench, derivation records and human-approved ToolRelease"
+      }
     },
     {
       "id": "W6",
@@ -353,5 +358,13 @@
     "services/runtime/bio_cases.py",
     "routes/bio.py",
     "tests/test_bio_report_routes.py"
+  ],
+  "w5_outputs": [
+    "web/src/views/BioCodeWorkbench.vue",
+    "web/src/api/bio.ts",
+    "web/src/router/index.ts",
+    "web/src/App.vue",
+    "services/runtime/code_workspaces.py",
+    "routes/bio.py"
   ]
 }

@@ -4371,6 +4371,17 @@
         "parameters": [
           "report_id"
         ]
+      },
+      {
+        "rule": "/api/bio/code-workspaces/<code_workspace_id>/derivations",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.code_workspace_derivations",
+        "status": "implemented",
+        "parameters": [
+          "code_workspace_id"
+        ]
       }
     ]
   },

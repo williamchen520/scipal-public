@@ -1,7 +1,7 @@
-# Bio Case Workbench 产品计划表（v0.7）
+# Bio Case Workbench 产品计划表（v0.8）
 
 > 日期：2026-12-15  
-> 状态：W4 done；W5 next  
+> 状态：W5 done；W6 next  
 > 机器可读：`01-product-workbench-plan.json`  
 > W0 产物：`W0-product-contract.md` / `W0-product-contract.json`  
 > 依赖：B1–B9 已完成的执行、证据与验收基座；B4 仍为 pre-research  
@@ -343,3 +343,53 @@ validate_arch: json_routes=422 app_routes=422
 ```
 
 W4 状态：done；W5 Code Workbench 未开始。
+
+---
+
+## 15. W5 完成（2026-12-15）
+
+```text
+web/src/views/BioCodeWorkbench.vue
+web/src/api/bio.ts
+web/src/router/index.ts
+web/src/App.vue
+services/runtime/code_workspaces.py
+routes/bio.py
+```
+
+能力：
+
+```text
+/bio/code
+CodeWorkspace 列表 / 创建
+CodeDerivation 记录与列表
+patch / tests / SBOM / license
+ToolRelease draft
+human approve
+draft release 明确不可运行
+```
+
+新增 API：
+
+```text
+GET /api/bio/code-workspaces/<code_workspace_id>/derivations
+```
+
+验证：
+
+```text
+npm run build: OK
+npm test: 2 tests OK
+code workspace/tool release route tests: 17 tests OK
+validate_arch: json_routes=423 app_routes=423
+```
+
+W5 状态：done；W6 Risk/Mode 未开始。
+
+边界：
+
+```text
+DSH 负责真实代码编辑与测试
+浏览器记录 workspace/derivation/release
+生产只接受 human approved ToolRelease
+```
