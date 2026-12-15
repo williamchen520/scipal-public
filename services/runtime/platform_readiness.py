@@ -26,8 +26,6 @@ def build_readiness(workspace_id: str, counts: dict[str, int], providers: list[d
          "detail": counts.get("release_approved", 0)},
         {"id": "approved_l2_validation", "ok": counts.get("validation_l2_approved", 0) > 0,
          "detail": counts.get("validation_l2_approved", 0)},
-        {"id": "multi_tool_validation", "ok": counts.get("validation_l2_tool_count", 0) >= 2,
-         "detail": counts.get("validation_l2_tool_count", 0)},
         {"id": "tool_docs_provider", "ok": provider_ids.get("tool_docs") == "active",
          "detail": provider_ids.get("tool_docs") or "missing"},
         {"id": "literature_provider", "ok": provider_ids.get("literature") == "active" and bool(env.get("SCIPAL_INTERNAL_TOKEN")),
@@ -36,9 +34,16 @@ def build_readiness(workspace_id: str, counts: dict[str, int], providers: list[d
          "detail": counts.get("incidents_open", 0)},
     ]
     known_limits = [
-        {"id": "b4_instrument", "status": "pre_research"},
-        {"id": "real_hpc_cluster", "status": "not_validated"},
-        {"id": "real_cadd_binary", "status": "not_validated"},
+        {"id": "b4_instrument", "status": "deferred_external", "reason": "pre_research / no instrument access"},
+        {"id": "real_hpc_cluster", "status": "deferred_external", "reason": "server/cluster access unavailable"},
+        {"id": "real_cadd_binary", "status": "deferred_external", "reason": "CADD binary/data unavailable"},
+        {"id": "wes_gwas_pilot", "status": "deferred_external", "reason": "WES/GWAS tools and data unavailable"},
+    ]
+    external_requirements = [
+        {"id": "multi_tool_validation", "status": "deferred_external",
+         "detail": {"tool_families": counts.get("validation_l2_tool_count", 0), "required": 3}},
+        {"id": "real_hpc_validation", "status": "deferred_external", "reason": "external cluster/server dependency"},
+        {"id": "cadd_wes_gwas_pilots", "status": "deferred_external", "reason": "external tools/data dependency"},
     ]
     blockers = [item["id"] for item in checks if not item["ok"]]
     return {
@@ -48,6 +53,7 @@ def build_readiness(workspace_id: str, counts: dict[str, int], providers: list[d
         "checks": checks,
         "blockers": blockers,
         "known_limits": known_limits,
+        "external_requirements": external_requirements,
         "counts": counts,
         "rag_providers": providers,
     }

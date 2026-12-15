@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.27）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.28）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire + auto resume + audit + health + simulation done）  
+> 状态：in_progress；K0–K6.5 core done；K7 local scope in progress；external validation deferred  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1751,4 +1751,47 @@ artifacts/scanpy-process-simulation-20261215.json
 ```
 
 K7.5 状态：done（process simulation only）；真实工具族 / 真实 HPC 仍需外部运行时。
+
+
+---
+
+## 40. K7 scope split: local acceptance vs external validation（2026-12-15）
+
+用户确认：CADD/WES/GWAS、真实 HPC/服务器、B4 仪器没有工具/数据/访问条件，本机无法验证。
+
+readiness 现在分层：
+
+```text
+checks = 本地平台检查
+blockers = 本地 blockers
+external_requirements = 外部环境依赖
+known_limits = 明确不能验证项
+```
+
+外部项：
+
+```text
+multi_tool_validation -> deferred_external
+real_hpc_validation -> deferred_external
+cadd_wes_gwas_pilots -> deferred_external
+b4_instrument -> deferred_external
+```
+
+原则：
+
+```text
+外部验证不冒充本地失败
+外部验证不冒充已通过
+本地 readiness 仍如实报告本地 blockers
+```
+
+当前本地 blockers（需要真实 release 或人工/rerun）：
+
+```text
+approved_tool_release
+no_open_incidents
+（本地进程可能另有 literature token blocker）
+```
+
+K7 状态：本地平台能力验证为 in progress；外部工具族/真实 HPC 验收 deferred_external。
 
