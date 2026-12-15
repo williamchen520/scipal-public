@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "08b6b051d1eabbf792fdd64ef4687d1192cfc4e6350407b66ddf49adfe969a76"
+    "source_sha256": "265731d8d3431090656c06bb2ae3c46fefc9001fca9cc9aeb4cc510af8e8afd6"
   },
   "cycles": [
     [
@@ -4015,6 +4015,18 @@
       "to": "services.tenancy.pg_service"
     },
     {
+      "from": "services.tenancy.support_access",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.tenancy.support_access",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.tenancy.support_access",
+      "to": "services.tenancy.capabilities"
+    },
+    {
       "from": "services.tenancy.web",
       "to": "services.security.principal"
     },
@@ -4880,6 +4892,7 @@
     "services.tenancy.schema",
     "services.tenancy.scoping",
     "services.tenancy.service",
+    "services.tenancy.support_access",
     "services.tenancy.web",
     "services.trust",
     "services.trust.injection",
@@ -4983,8 +4996,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 1064,
-    "modules": 620,
+    "internal_imports": 1067,
+    "modules": 621,
     "parse_errors": 11
   }
 }
