@@ -145,6 +145,18 @@ class ToolReleaseRegistry:
         )
         return self.tools.register(workspace_id, approved, actor=actor)
 
+    def retire(self, workspace_id: str, actor: str, tool_id: str, version: str) -> dict[str, Any]:
+        row = self.tools.get(workspace_id, tool_id, version)
+        if row is None:
+            raise ToolReleaseError("tool release not found", "tool_release_not_found")
+        if str(row.get("release_status") or "") == "retired":
+            return row
+        if str(row.get("release_status") or "") not in {"approved", "draft"}:
+            raise ToolReleaseError("only approved/draft release can be retired", "not_retirable")
+        spec = _spec_from_row(row)
+        retired = ToolSpec(**{**spec.__dict__, "status": "retired", "release_status": "retired"})
+        return self.tools.register(workspace_id, retired, actor=actor)
+
     def get(self, workspace_id: str, tool_id: str, version: str) -> dict[str, Any] | None:
         return self.tools.get(workspace_id, tool_id, version)
 
