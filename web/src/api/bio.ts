@@ -98,6 +98,45 @@ export interface BioObservation {
   observed_at?: string;
 }
 
+export interface BioCodeWorkspace {
+  code_workspace_id: string;
+  base_snapshot_id: string;
+  base_tool_release?: string;
+  workspace_path: string;
+  status: string;
+  created_by?: string;
+  created_at?: string;
+}
+
+export interface BioDerivation {
+  derivation_id: string;
+  code_workspace_id: string;
+  base_snapshot_id: string;
+  base_tool_release?: string;
+  patch_hash: string;
+  patch?: string;
+  tests?: unknown[];
+  test_status: string;
+  sbom?: Record<string, unknown>;
+  notes?: string;
+  status: string;
+  created_at?: string;
+}
+
+export interface BioToolRelease {
+  tool_id: string;
+  version: string;
+  name?: string;
+  release_status: string;
+  status: string;
+  source_snapshot_id?: string;
+  derivation_id?: string;
+  license?: string;
+  image_digest?: string;
+  approved_by?: string;
+  approved_at?: string;
+}
+
 export interface BioDecisionTrace {
   trace_id: string;
   case_id: string;
@@ -150,5 +189,16 @@ export const bioApi = {
     api.post<BioReview>(`/bio/runs/${encodeURIComponent(runId)}/reviews`, payload),
   attachComputedEvidence: (runId: string, payload: Record<string, unknown>) =>
     api.post<Record<string, unknown>>(`/bio/runs/${encodeURIComponent(runId)}/computed-evidence`, payload),
-  listToolReleases: () => api.get<{ tool_releases: Array<Record<string, unknown>> }>('/bio/tool-releases'),
+  listToolReleases: () => api.get<{ tool_releases: BioToolRelease[] }>('/bio/tool-releases'),
+  listCodeWorkspaces: () => api.get<{ code_workspaces: BioCodeWorkspace[] }>('/bio/code-workspaces'),
+  createCodeWorkspace: (payload: { base_snapshot_id: string; base_tool_release?: string }) =>
+    api.post<BioCodeWorkspace>('/bio/code-workspaces', payload),
+  listDerivations: (codeWorkspaceId: string) =>
+    api.get<{ derivations: BioDerivation[] }>(`/bio/code-workspaces/${encodeURIComponent(codeWorkspaceId)}/derivations`),
+  createDerivation: (codeWorkspaceId: string, payload: Record<string, unknown>) =>
+    api.post<BioDerivation>(`/bio/code-workspaces/${encodeURIComponent(codeWorkspaceId)}/derivations`, payload),
+  createToolRelease: (payload: Record<string, unknown>) =>
+    api.post<BioToolRelease>('/bio/tool-releases', payload),
+  approveToolRelease: (toolId: string, version: string) =>
+    api.post<BioToolRelease>(`/bio/tool-releases/${encodeURIComponent(toolId)}/${encodeURIComponent(version)}/approve`, {}),
 };

@@ -98,6 +98,16 @@ class CodeWorkspaceStore(Protocol):
     def get_workspace(self, workspace_id: str, code_workspace_id: str) -> dict[str, Any] | None: ...
     def list_workspaces(self, workspace_id: str) -> list[dict[str, Any]]: ...
     def save_derivation(self, derivation: CodeDerivation, actor: str) -> dict[str, Any]: ...
+    def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]: ...
+    def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM code_derivations WHERE workspace_id=%s AND code_workspace_id=%s ORDER BY created_at DESC",
+                (workspace_id, code_workspace_id),
+            ).fetchall()
+        return [self._row(row) for row in rows if row]
+
     def get_derivation(self, workspace_id: str, derivation_id: str) -> dict[str, Any] | None: ...
 
 
@@ -169,6 +179,15 @@ class PostgresCodeWorkspaceStore:
             ).fetchone()
             pg.commit()
         return self._row(row) or {}
+
+    def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM code_derivations WHERE workspace_id=%s AND code_workspace_id=%s ORDER BY created_at DESC",
+                (workspace_id, code_workspace_id),
+            ).fetchall()
+        return [self._row(row) for row in rows if row]
 
     def get_derivation(self, workspace_id: str, derivation_id: str) -> dict[str, Any] | None:
         with core_connection() as pg:
@@ -253,6 +272,18 @@ class CodeWorkspaceRegistry:
             created_by=actor,
         )
         return self.store.save_derivation(derivation, actor) or derivation.to_dict()
+
+    def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM code_derivations WHERE workspace_id=%s AND code_workspace_id=%s ORDER BY created_at DESC",
+                (workspace_id, code_workspace_id),
+            ).fetchall()
+        return [self._row(row) for row in rows if row]
+
+    def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]:
+        return self.store.list_derivations(workspace_id, code_workspace_id)
 
     def get_derivation(self, workspace_id: str, derivation_id: str) -> dict[str, Any] | None:
         return self.store.get_derivation(workspace_id, derivation_id)
