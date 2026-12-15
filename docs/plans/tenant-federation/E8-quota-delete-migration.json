@@ -1,0 +1,77 @@
+{
+  "plan_id": "E8",
+  "title": "Tenant Quota, Delete and Migration",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "E7"
+  ],
+  "unfrozen_at": "2026-12-15",
+  "objective": "Configure tenant quotas and record non-destructive delete/migrate lifecycle plans.",
+  "decisions": [
+    "D8-1 quota max artifacts/bytes/concurrent runs",
+    "D8-2 delete is planned then disabled, not dropped",
+    "D8-3 migrate requires explicit target",
+    "D8-4 platform.tenant.manage",
+    "D8-5 quota/plan/disable audit"
+  ],
+  "tasks": [
+    {
+      "id": "E8.1",
+      "title": "Quota store/service",
+      "file": "services/tenancy/lifecycle.py",
+      "status": "done"
+    },
+    {
+      "id": "E8.2",
+      "title": "Migration plan",
+      "file": "services/tenancy/lifecycle.py",
+      "status": "done"
+    },
+    {
+      "id": "E8.3",
+      "title": "Delete plan + disable",
+      "file": "services/tenancy/lifecycle.py",
+      "status": "done"
+    },
+    {
+      "id": "E8.4",
+      "title": "Tests",
+      "file": "tests/test_tenant_lifecycle.py",
+      "status": "done"
+    },
+    {
+      "id": "E8.5",
+      "title": "Align plans",
+      "file": "docs/plans/tenant-federation/E8-quota-delete-migration.md",
+      "status": "done"
+    }
+  ],
+  "acceptance": [
+    "non-platform denied",
+    "negative quota rejected",
+    "delete/migrate plan persisted",
+    "migrate requires target",
+    "disable changes status only",
+    "quota_allows boundaries",
+    "unit tests pass"
+  ],
+  "out_of_scope": [
+    "actual DROP DATABASE/SCHEMA",
+    "automatic data migration/dual write",
+    "backup/restore orchestration",
+    "quota enforcement on every write path",
+    "support UI",
+    "C-001 CodeRAG"
+  ],
+  "risks": [
+    "quota not enforced at all write paths",
+    "plans require human execution",
+    "no automatic backup/restore"
+  ],
+  "verification": {
+    "tests": "tests/test_tenant_lifecycle.py",
+    "passed": 5,
+    "failed": 0
+  }
+}

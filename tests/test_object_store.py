@@ -85,6 +85,10 @@ class ObjectStoreTest(unittest.TestCase):
             s3.delete("artifacts/a1/x")
             self.assertEqual(client.deleted, ["scipal/artifacts/a1/x"])
 
+    def test_workspace_object_key_is_scoped(self) -> None:
+        key = artifact_key("a1", "abc", "ws/acme")
+        self.assertTrue(key.startswith("tenants/ws_acme/artifacts/a1/"))
+
     def test_store_object_path_and_legacy_read(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             local = LocalObjectStore(tmp)
