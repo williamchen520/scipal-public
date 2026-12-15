@@ -100,7 +100,7 @@ def attach_computed_from_run(
         raise BioEvidenceError("invalid relation", "invalid_relation")
     computed = build_computed_from_run(run, payload)
     try:
-        return pg_write.add_computed_evidence(
+        claim = pg_write.add_computed_evidence(
             claim_id,
             computed,
             relation,
@@ -109,5 +109,19 @@ def attach_computed_from_run(
             actor=actor,
             corpus_snapshot_id=str(payload.get("corpus_snapshot_id") or ""),
         )
+        for ref in (payload.get("literature_refs") or []) + (payload.get("guideline_refs") or []):
+            if not isinstance(ref, dict):
+                raise ValueError("literature/guideline ref must be an object")
+            sentence_id = str(ref.get("sentence_id") or ref.get("node_id") or "").strip()
+            if not sentence_id:
+                raise ValueError("literature/guideline ref requires sentence_id")
+            claim = pg_write.add_evidence(
+                claim_id, sentence_id, str(ref.get("relation") or relation),
+                rationale=str(ref.get("rationale") or payload.get("rationale") or ""),
+                strength=float(ref.get("strength") or payload.get("strength") or 0.5),
+                actor=actor,
+                corpus_snapshot_id=str(ref.get("corpus_snapshot_id") or payload.get("corpus_snapshot_id") or ""),
+            )
+        return claim
     except (ValueError, TypeError) as exc:
         raise BioEvidenceError(str(exc), "claim_evidence_failed") from exc

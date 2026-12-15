@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.19）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.20）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4/K5.1/K5.2/K6.1/K6.5(自动捕获) partial；K6.2 next  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4/K5.1/K5.2/K6.1/K6.2/K6.5(自动捕获) partial；K7 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1454,4 +1454,28 @@ incident 自动捕获不改变 worker retry 状态机
 ```
 
 K6.5 状态：partial；自动失败捕获完成，checkpoint 自动恢复 pending。
+
+
+---
+
+## 32. K6.2 Literature / guideline evidence association（2026-12-15）
+
+```text
+services/runtime/bio_evidence.py
+tests/test_bio_evidence.py
+```
+
+行为：
+
+```text
+computed evidence -> claim (source_type=computed)
+literature/guideline refs -> pg_write.add_evidence (source_type=literature)
+```
+
+- computed 与 literature 分开写入同一 claim evidence 表
+- literature ref 必须有 sentence_id
+- relation / rationale / strength / corpus_snapshot 可分别指定
+- 仍不做 claim 自动接受；正式 gate 不变
+
+K6.2 状态：done；K6.5 checkpoint 自动恢复未完成。
 
