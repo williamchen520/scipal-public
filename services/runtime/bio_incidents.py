@@ -217,6 +217,50 @@ class IncidentRegistry:
         })
         return {"repair": _row(row) or {}, "review": review}
 
+    def resume_incident(self, workspace_id: str, user_id: str, incident_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        payload = payload or {}
+        incident = self.get_incident(workspace_id, incident_id)
+        if incident is None:
+            raise IncidentError("incident not found", "incident_not_found")
+        if incident.get("status") == "closed":
+            raise IncidentError("incident is already closed", "incident_closed")
+        source_run_id = str(incident.get("run_id") or "").strip()
+        if not source_run_id:
+            raise IncidentError("incident has no source run", "run_required")
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            repair_row = pg.execute(
+                "SELECT * FROM bio_repair_records WHERE workspace_id=%s AND incident_id=%s AND status='approved' "
+                "ORDER BY approved_at DESC LIMIT 1",
+                (workspace_id, incident_id),
+            ).fetchone()
+        repair = _row(repair_row)
+        if repair is None:
+            raise IncidentError("incident has no approved repair", "repair_not_approved")
+        from services.runtime.bio_steps import BioStepRegistry
+        steps = BioStepRegistry()
+        checkpoint_id = str(payload.get("base_checkpoint_id") or repair.get("resume_from_checkpoint") or "").strip()
+        if not checkpoint_id or checkpoint_id.lower() in {"true", "latest"}:
+            checkpoints = steps.list_checkpoints(workspace_id, source_run_id)
+            if not checkpoints:
+                raise IncidentError("no checkpoint available for resume", "checkpoint_not_found")
+            checkpoint_id = str(checkpoints[-1].get("checkpoint_id") or "")
+        if not checkpoint_id:
+            raise IncidentError("checkpoint is required for resume", "checkpoint_not_found")
+        run = steps.create_branch(workspace_id, user_id, source_run_id, {
+            "base_checkpoint_id": checkpoint_id,
+            "base_step_id": str(payload.get("base_step_id") or ""),
+            "idempotency_key": str(payload.get("idempotency_key") or f"bio:incident:{incident_id}:{checkpoint_id}"),
+        })
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            pg.execute(
+                "UPDATE bio_repair_records SET rerun_run_id=%s, updated_at=now() WHERE workspace_id=%s AND repair_id=%s",
+                (str(run.get("run_id") or ""), workspace_id, repair.get("repair_id")),
+            )
+            pg.commit()
+        return {"incident": incident, "repair": self.get_repair(workspace_id, str(repair.get("repair_id"))), "run": run}
+
     def close_incident(self, workspace_id: str, actor: str, incident_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         incident = self.get_incident(workspace_id, incident_id)
         if incident is None:

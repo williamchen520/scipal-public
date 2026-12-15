@@ -7,10 +7,10 @@
 
 ```text
 modules:          659
-internal imports: 1179
-cycles:           5
+internal imports: 1180
+cycles:           6
 parse errors:     11
-source SHA-256:   e58cee05e75527e9a26af6ff31b550d89f81d5c81c7ed6b3673b233c49d6128f
+source SHA-256:   2276c2e0a53a78a24f5b78065c7ffa96f69deaaeaa91dbfbc1ab880837dbbe1e
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `build_db.parse_service` | `build_db.parsers.pipeline` |
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
-| … | 1119 more |
+| … | 1120 more |
 
 ## Parse errors
 
@@ -108,6 +108,7 @@ flowchart LR
 ## Cycles
 
 - `services.claims.pg_write` ↔ `services.claims.service`
+- `services.runtime.bio_incidents` ↔ `services.runtime.bio_steps`
 - `services.search.hybrid_search` ↔ `services.search.pg_paragraph_retriever` ↔ `services.search.reranker`
 - `services.search.agentic_search` ↔ `services.search.unified_retriever`
 - `services.imports.paper_lane` ↔ `services.pipeline.builtin` ↔ `services.pipeline.registry`
