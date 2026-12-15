@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.21）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.22）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4/K5.1/K5.2/K6.1/K6.2/K6.5(自动捕获+checkpoint恢复) done；K7 next  
+> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness report done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1517,4 +1517,60 @@ base_checkpoint ckpt_a358a9a0fbfe4a4b
 ```
 
 K6.5 状态：自动失败捕获 + checkpoint resume done；worker 自动从 checkpoint 恢复（无需人工触发）仍未实现。
+
+
+---
+
+## 34. K7.1 Platform readiness / audit summary（2026-12-15）
+
+```text
+services/runtime/platform_readiness.py
+routes/bio.py
+tests/test_platform_readiness.py
+```
+
+API：
+
+```text
+GET /api/bio/platform/readiness
+```
+
+检查：
+
+```text
+approved ToolContract
+approved ToolRelease
+approved L2 validation
+multi-tool validation coverage
+tool_docs provider
+literature provider + SCIPAL_INTERNAL_TOKEN
+open incidents
+```
+
+明确限制：
+
+```text
+b4_instrument = pre_research
+real_hpc_cluster = not_validated
+real_cadd_binary = not_validated
+```
+
+真实 DB snapshot：
+
+```text
+status: not_ready
+contract_approved: 2
+release_approved: 0
+validation_l2_approved: 1
+validation_l2_tool_count: 1
+incidents_open: 2
+blockers:
+  approved_tool_release
+  multi_tool_validation
+  tool_docs_provider
+  literature_provider
+  no_open_incidents
+```
+
+K7.1 状态：done；K7 三个代表性工具族试点、真实 HPC 和 rollback 运营尚未完成。
 

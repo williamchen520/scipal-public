@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 21,
+  "version": 22,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K7",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K7 acceptance/operations; worker auto-resume; multi-tool real validation",
+  "next": "K7.2 three representative tool families / operations rollback; B4 remains pre-research",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -412,5 +412,11 @@
   ],
   "k6_5_auto_capture_status": "done",
   "k6_2_status": "done",
-  "k6_5_resume_status": "manual checkpoint resume done; worker auto-resume pending"
+  "k6_5_resume_status": "manual checkpoint resume done; worker auto-resume pending",
+  "k7_1_status": "done",
+  "k7_1_outputs": [
+    "services/runtime/platform_readiness.py",
+    "routes/bio.py",
+    "tests/test_platform_readiness.py"
+  ]
 }
