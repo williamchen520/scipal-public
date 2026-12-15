@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "a8bf725e23db8f47bb1ab9dc8f92f6bd65dbefd912218e05998713e4ff277d66"
+    "source_sha256": "f59c62bda12a82a5eba8e0c6226f448937d27decf7c90e86a3a92775de2eeed6"
   },
   "bindings": [
     {
@@ -1730,7 +1730,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\run_worker.py",
       "kind": "dynamic_getattr",
-      "line": 230,
+      "line": 254,
       "name": "kind",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -4790,7 +4790,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 275,
+      "line": 299,
       "name": "SCIPAL_BIO_NEXTFLOW_BIN",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -4800,7 +4800,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 268,
+      "line": 292,
       "name": "SCIPAL_BIO_RUNNER",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -4810,7 +4810,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 274,
+      "line": 298,
       "name": "SCIPAL_BIO_RUNNER_ROOT",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -4820,7 +4820,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 276,
+      "line": 300,
       "name": "SCIPAL_BIO_WORK_DIR",
       "source_module": "services.runtime.run_worker",
       "target_module": "",

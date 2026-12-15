@@ -9,7 +9,7 @@ from flask import Flask
 from werkzeug.exceptions import Forbidden
 
 from routes.bio import build_bio_blueprint
-from services.runtime.bio_incidents import classify_error
+from services.runtime.bio_incidents import classify_error, incident_id_for
 
 
 class IncidentClassifyTest(unittest.TestCase):
@@ -20,6 +20,13 @@ class IncidentClassifyTest(unittest.TestCase):
     def test_deterministic_and_unknown_are_not_retryable(self):
         self.assertEqual(classify_error("scanpy_step_failed"), ("deterministic_code", False))
         self.assertEqual(classify_error("something_else"), ("unknown", False))
+
+    def test_automatic_incident_id_is_stable(self):
+        first = incident_id_for("run_1", "step_qc", "timeout")
+        second = incident_id_for("run_1", "step_qc", "timeout")
+        self.assertEqual(first, second)
+        self.assertTrue(first.startswith("inc_auto_"))
+        self.assertNotEqual(first, incident_id_for("run_1", "step_qc", "tool_error"))
 
     def test_contract_and_data_are_not_retryable(self):
         self.assertEqual(classify_error("parameter_range"), ("input_contract", False))

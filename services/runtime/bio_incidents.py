@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import uuid
 from typing import Any
@@ -58,6 +59,11 @@ def classify_error(error_code: str) -> tuple[str, bool]:
     if any(term in code for term in ("test_", "validation_failed")):
         return "test_failure", False
     return "unknown", False
+
+
+def incident_id_for(run_id: str, step_id: str = "", error_code: str = "", attempt: int = 0) -> str:
+    raw = f"{run_id}:{step_id}:{error_code}:{attempt}".encode("utf-8")
+    return "inc_auto_" + hashlib.sha1(raw).hexdigest()[:16]
 
 
 def _run(workspace_id: str, run_id: str) -> dict[str, Any] | None:
