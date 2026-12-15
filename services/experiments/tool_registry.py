@@ -32,6 +32,7 @@ class ToolSpec:
     engine_ref: str
     image_digest: str
     entrypoint: str = ""
+    container_image: str = ""
     input_schema: dict[str, Any] = field(default_factory=dict)
     output_schema: dict[str, Any] = field(default_factory=dict)
     parameter_schema: dict[str, Any] = field(default_factory=dict)
@@ -48,6 +49,8 @@ class ToolSpec:
             raise ToolRegistryError("engine_ref is required")
         if not DIGEST_RE.match(self.image_digest or ""):
             raise ToolRegistryError("image_digest must be sha256:<64 hex>")
+        if self.container_image and not self.container_image.rstrip().endswith("@" + self.image_digest):
+            raise ToolRegistryError("container_image must end with @<image_digest>")
         if self.status not in STATUSES:
             raise ToolRegistryError(f"invalid status: {self.status!r}")
         for name in (
@@ -66,6 +69,7 @@ class ToolSpec:
             "engine_ref": self.engine_ref,
             "image_digest": self.image_digest,
             "entrypoint": self.entrypoint,
+            "container_image": self.container_image,
             "input_schema": self.input_schema,
             "output_schema": self.output_schema,
             "parameter_schema": self.parameter_schema,
@@ -94,19 +98,20 @@ class PostgresToolStore:
             row = pg.execute(
                 "INSERT INTO experiment_tools "
                 "(workspace_id, tool_id, version, name, description, engine_ref, image_digest, "
-                "entrypoint, input_schema, output_schema, parameter_schema, qc_contract, "
+                "entrypoint, container_image, input_schema, output_schema, parameter_schema, qc_contract, "
                 "resource_profile, status, created_by) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s) "
                 "ON CONFLICT (workspace_id, tool_id, version) DO UPDATE SET "
                 "name=EXCLUDED.name, description=EXCLUDED.description, engine_ref=EXCLUDED.engine_ref, "
                 "image_digest=EXCLUDED.image_digest, entrypoint=EXCLUDED.entrypoint, "
+                "container_image=EXCLUDED.container_image, "
                 "input_schema=EXCLUDED.input_schema, output_schema=EXCLUDED.output_schema, "
                 "parameter_schema=EXCLUDED.parameter_schema, qc_contract=EXCLUDED.qc_contract, "
                 "resource_profile=EXCLUDED.resource_profile, status=EXCLUDED.status, updated_at=now() "
                 "RETURNING *",
                 (
                     workspace_id, spec.tool_id, spec.version, spec.name, spec.description,
-                    spec.engine_ref, spec.image_digest, spec.entrypoint,
+                    spec.engine_ref, spec.image_digest, spec.entrypoint, spec.container_image,
                     json.dumps(spec.input_schema, ensure_ascii=False),
                     json.dumps(spec.output_schema, ensure_ascii=False),
                     json.dumps(spec.parameter_schema, ensure_ascii=False),

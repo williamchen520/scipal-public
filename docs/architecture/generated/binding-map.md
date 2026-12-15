@@ -9,7 +9,7 @@
 bindings:          638
 unresolved target: 215
 unresolved dynamic: 13
-source SHA-256:    e88e96108e4c51c85c8f106bd5d4259df09e5f27b08909771db21214e6edba8e
+source SHA-256:    850a7621563fc7b541a0ce39b65d0e73cc03734a7026c1a6ebc2021417d1c718
 ```
 
 ## By kind
@@ -119,12 +119,12 @@ registry: 26
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:67` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:66` | non-literal module argument |
 | `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
-| `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:57` | non-literal attribute name |
+| `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:60` | non-literal attribute name |
 | `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
 | `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |
 | `getattr` | `services.review.section_prompts` | `services\review\section_prompts.py:101` | non-literal attribute name |
-| `getattr` | `services.runtime.bio_runner` | `services\runtime\bio_runner.py:65` | non-literal attribute name |
+| `getattr` | `services.runtime.bio_runner` | `services\runtime\bio_runner.py:66` | non-literal attribute name |
 
 ## Limits
 

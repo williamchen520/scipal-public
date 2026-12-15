@@ -14,6 +14,7 @@ def request(**overrides):
         "tool_id": "rnaseq.qc", "tool_version": "1.0.0",
         "engine_ref": "nextflow:nf-core/rnaseq@3.28.0",
         "image_digest": "sha256:" + "a" * 64,
+        "container_image": "registry.example/rnaseq@sha256:" + "a" * 64,
         "parameter_set_id": "ps", "parameter_version": "v1",
         "idempotency_key": "i1",
     }
@@ -26,6 +27,7 @@ def tool(**overrides):
         "workspace_id": "ws_1", "status": "active", "version": "1.0.0",
         "engine_ref": "nextflow:nf-core/rnaseq@3.28.0",
         "image_digest": "sha256:" + "a" * 64,
+        "container_image": "registry.example/rnaseq@sha256:" + "a" * 64,
         "resource_profile": {"data_class": "raw", "network": False, "cloud": False},
     }
     data.update(overrides)

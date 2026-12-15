@@ -30,6 +30,10 @@ def validate_run_request(request: RunRequest, tool: dict[str, Any] | None) -> No
         raise ExecutionPolicyError("tool engine_ref does not match the run request")
     if str(tool.get("version") or "") != request.tool_version:
         raise ExecutionPolicyError("tool version does not match the run request")
+    if str(tool.get("container_image") or "") != request.container_image:
+        raise ExecutionPolicyError("tool container_image does not match the run request")
+    if request.engine_ref.startswith("nextflow:") and not request.container_image:
+        raise ExecutionPolicyError("Nextflow runs require a pinned container_image")
 
     tool_class = _tool_class(tool)
     if tool_class not in DATA_CLASS_ORDER:

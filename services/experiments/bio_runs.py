@@ -76,6 +76,7 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         tool_version=tool_version,
         engine_ref=str(tool.get("engine_ref") or ""),
         image_digest=str(tool.get("image_digest") or ""),
+        container_image=str(tool.get("container_image") or ""),
         parameter_set_id=parameter_set_id,
         parameter_version=parameter_version,
         parameters=parameters,
@@ -98,16 +99,16 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
             "INSERT INTO experiment_runs "
             "(run_id,protocol_id,experiment_id,workspace_id,owner_user_id,title,status,"
             "planned_json,actual_json,created_at,updated_at,tool_id,tool_version,engine_ref,"
-            "image_digest,parameter_set_id,parameter_version,data_class,input_artifact_refs,"
+            "image_digest,container_image,parameter_set_id,parameter_version,data_class,input_artifact_refs,"
             "idempotency_key,correlation_id,runner_kind,attempts) "
-            "VALUES (%s,%s,%s,%s,%s,%s,'queued',%s,'{}',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,0) "
+            "VALUES (%s,%s,%s,%s,%s,%s,'queued',%s,'{}',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,0) "
             "ON CONFLICT (workspace_id, idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING",
             (
                 run_id, experiment_id, experiment_id, workspace_id, user_id,
                 str(payload.get("title") or f"{tool_id}@{tool_version}"),
                 json.dumps(planned, ensure_ascii=False), now, now,
                 tool_id, tool_version, request.engine_ref, request.image_digest,
-                parameter_set_id, parameter_version, request.data_class,
+                request.container_image, parameter_set_id, parameter_version, request.data_class,
                 json.dumps(refs_payload, ensure_ascii=False), request.idempotency_key,
                 request.correlation_id, "nextflow" if request.engine_ref.startswith("nextflow:") else "",
             ),
