@@ -1,0 +1,110 @@
+import { api } from './client';
+
+export interface BioCase {
+  case_id: string;
+  title: string;
+  objective: string;
+  assay: string;
+  organism: string;
+  data_class: string;
+  context?: Record<string, unknown>;
+  status: string;
+  created_by?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface BioTaskGraphNode {
+  node_id: string;
+  kind?: string;
+  tool_release_id?: string;
+  parameters?: Record<string, unknown>;
+  gate?: string;
+}
+
+export interface BioTaskGraph {
+  task_graph_id: string;
+  case_id: string;
+  version: number;
+  plan_hash: string;
+  status: string;
+  graph?: { nodes?: BioTaskGraphNode[]; edges?: Array<{ from: string; to: string; type?: string }> };
+  approved_by?: string;
+  approved_at?: string;
+  created_at?: string;
+}
+
+export interface BioRun {
+  run_id: string;
+  run_version?: number;
+  status: string;
+  tool_id?: string;
+  tool_version?: string;
+  plan_hash?: string;
+  site_id?: string;
+  created_at?: string;
+  started_at?: string;
+  finished_at?: string;
+}
+
+export interface BioReport {
+  report_id: string;
+  case_id: string;
+  revision: number;
+  status: string;
+  sections?: Record<string, string>;
+  human_signoff?: string;
+  created_at?: string;
+}
+
+export interface BioReview {
+  review_id: string;
+  subject_type: string;
+  subject_id: string;
+  reviewer_type: string;
+  verdict: string;
+  risks?: string[];
+  next_action?: string;
+  created_at?: string;
+}
+
+export interface BioObservation {
+  observation_id: string;
+  run_id: string;
+  sequence: number;
+  state: string;
+  counts?: Record<string, number>;
+  progress?: Record<string, unknown>;
+  observed_at?: string;
+}
+
+export interface BioDecisionTrace {
+  trace_id: string;
+  case_id: string;
+  actor?: string;
+  decision_type?: string;
+  subject_id?: string;
+  rationale?: string;
+  created_at?: string;
+}
+
+export const bioApi = {
+  listCases: () => api.get<{ cases: BioCase[] }>('/bio/cases'),
+  getCase: (caseId: string) => api.get<BioCase>(`/bio/cases/${encodeURIComponent(caseId)}`),
+  createCase: (payload: { title: string; objective?: string; assay?: string; organism?: string; data_class?: string }) =>
+    api.post<BioCase>('/bio/cases', payload),
+  listTaskGraphs: (caseId: string) =>
+    api.get<{ task_graphs: BioTaskGraph[] }>(`/bio/cases/${encodeURIComponent(caseId)}/task-graphs`),
+  listRuns: (caseId: string) =>
+    api.get<{ runs: BioRun[] }>(`/bio/cases/${encodeURIComponent(caseId)}/runs`),
+  listReports: (caseId: string) =>
+    api.get<{ reports: BioReport[] }>(`/bio/cases/${encodeURIComponent(caseId)}/reports`),
+  listReviews: (caseId: string) =>
+    api.get<{ reviews: BioReview[] }>(`/bio/cases/${encodeURIComponent(caseId)}/reviews`),
+  listDecisionTraces: (caseId: string) =>
+    api.get<{ decision_traces: BioDecisionTrace[] }>(`/bio/cases/${encodeURIComponent(caseId)}/decision-traces`),
+  getRun: (runId: string) => api.get<BioRun>(`/bio/runs/${encodeURIComponent(runId)}`),
+  listObservations: (runId: string) =>
+    api.get<{ observations: BioObservation[] }>(`/bio/runs/${encodeURIComponent(runId)}/observations`),
+  listToolReleases: () => api.get<{ tool_releases: Array<Record<string, unknown>> }>('/bio/tool-releases'),
+};

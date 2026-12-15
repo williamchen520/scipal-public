@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 3,
+  "version": 4,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "W1",
+  "current_phase": "W2",
   "decisions": [
     {
       "id": "D1",
@@ -131,7 +131,7 @@
     {
       "id": "W1",
       "title": "Case List and Case Cockpit",
-      "status": "in_progress",
+      "status": "done",
       "tasks": [
         "case list/create",
         "case cockpit",
@@ -141,7 +141,12 @@
       "acceptance": [
         "synthetic case opens",
         "unauthorized actions unavailable"
-      ]
+      ],
+      "verification": {
+        "build": "npm run build OK",
+        "tests": "npm test 2 tests OK",
+        "note": "Case List + Case Cockpit use W1.0 read models"
+      }
     },
     {
       "id": "W2",
@@ -304,5 +309,12 @@
     "report review/signoff update",
     "run QC decision",
     "artifact list by run/case"
+  ],
+  "w1_outputs": [
+    "web/src/api/bio.ts",
+    "web/src/views/BioCaseList.vue",
+    "web/src/views/BioCaseCockpit.vue",
+    "web/src/router/index.ts",
+    "web/src/App.vue"
   ]
 }

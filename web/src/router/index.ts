@@ -8,6 +8,8 @@ import Search from '../views/Search.vue';
 import Qa from '../views/Qa.vue';
 import Review from '../views/Review.vue';
 import Hitl from '../views/Hitl.vue';
+import BioCaseList from '../views/BioCaseList.vue';
+import BioCaseCockpit from '../views/BioCaseCockpit.vue';
 import NotFound from '../views/NotFound.vue';
 
 const router = createRouter({
@@ -22,6 +24,8 @@ const router = createRouter({
     { path: '/hitl', component: Hitl },
     { path: '/papers/:id', component: PaperDetail },
     { path: '/audit', component: Audit },
+    { path: '/bio/cases', component: BioCaseList },
+    { path: '/bio/cases/:case_id', component: BioCaseCockpit },
     { path: '/:pathMatch(.*)*', component: NotFound },
   ],
 });
