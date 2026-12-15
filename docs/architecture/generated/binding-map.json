@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "2aed066f60dccad179b5925f71bf909fbe0c2f0d4543637c2e62b58bd7bdb2d8"
+    "source_sha256": "169729fa4343de412e7ab8a9f258fc175687b1c2792f3e978b9c68b9ad35a460"
   },
   "bindings": [
     {
@@ -3498,6 +3498,16 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\federation\\connector.py",
+      "kind": "env",
+      "line": 43,
+      "name": "SCIPAL_CONNECTOR_SECRET",
+      "source_module": "services.federation.connector",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\governance\\audit.py",
       "kind": "env",
       "line": 71,
@@ -6363,12 +6373,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 635,
+    "bindings": 636,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 66,
       "dynamic_import": 5,
-      "env": 422,
+      "env": 423,
       "registry": 24
     },
     "unresolved_dynamic": 13,
