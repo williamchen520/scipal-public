@@ -304,6 +304,7 @@ not for clinical or regulated decisions
 - [Agent Contracts](docs/architecture/Agent-Contracts-Design.md)
 - [Bio Platform Architecture](docs/architecture/Bio-Platform-Architecture.md)
 - [Clinical Translational Data Access and Audit Design (design only)](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
+- [Research Protocol Review and Execution Audit Design (design only)](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
 - [Governance Gates Plan](docs/architecture/Governance-Gates-Plan.md)
 
 License: see [docs/许可证说明.md](docs/许可证说明.md).
