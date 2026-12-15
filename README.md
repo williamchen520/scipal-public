@@ -303,6 +303,7 @@ not for clinical or regulated decisions
 - [Harness Boundary and MCP Contract](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent Contracts](docs/architecture/Agent-Contracts-Design.md)
 - [Bio Platform Architecture](docs/architecture/Bio-Platform-Architecture.md)
+- [Clinical Translational Data Access and Audit Design (design only)](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [Governance Gates Plan](docs/architecture/Governance-Gates-Plan.md)
 
 License: see [docs/许可证说明.md](docs/许可证说明.md).

@@ -301,6 +301,7 @@ Harness MCP 的 GUI profile 挂载
 - [Harness 边界与 MCP 契约](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent 三契约](docs/architecture/Agent-Contracts-Design.md)
 - [Bio 平台架构](docs/architecture/Bio-Platform-Architecture.md)
+- [转化医学临床数据访问与审计设计（仅设计）](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [治理门禁计划](docs/architecture/Governance-Gates-Plan.md)
 
 许可证：[docs/许可证说明.md](docs/许可证说明.md)。
