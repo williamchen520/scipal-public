@@ -38,7 +38,12 @@ class RagTables:
         object.__setattr__(self, "schema", _ident(self.schema, "schema"))
 
     def qualify(self, name: str) -> str:
-        value = _ident(name, name)
+        # Accept either a logical slot (papers/paragraphs/paragraph_embeddings)
+        # or an explicit table identifier.
+        if name in {"papers", "paragraphs", "paragraph_embeddings"}:
+            value = getattr(self, name)
+        else:
+            value = _ident(name, name)
         return f"{self.schema}.{value}" if self.schema else value
 
 

@@ -8,7 +8,7 @@
 ```text
 bindings:          645
 unresolved target: 221
-unresolved dynamic: 13
+unresolved dynamic: 16
 source SHA-256:    e3f3c909ae793edfce4aafffd6725f1afdfb3558bc539c9164fda0396930bc08
 ```
 
@@ -123,6 +123,9 @@ registry: 30
 | `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
 | `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |
+| `getattr` | `services.rag_engine.config` | `services\rag_engine\config.py:35` | non-literal attribute name |
+| `getattr` | `services.rag_engine.config` | `services\rag_engine\config.py:36` | non-literal attribute name |
+| `getattr` | `services.rag_engine.config` | `services\rag_engine\config.py:44` | non-literal attribute name |
 | `getattr` | `services.review.section_prompts` | `services\review\section_prompts.py:101` | non-literal attribute name |
 | `getattr` | `services.runtime.bio_runner` | `services\runtime\bio_runner.py:66` | non-literal attribute name |
 
