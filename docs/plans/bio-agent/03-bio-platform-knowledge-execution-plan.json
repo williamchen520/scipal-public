@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 1,
+  "version": 2,
   "date": "2026-12-15",
   "status": "planned",
   "current_phase": "K0",
@@ -26,7 +26,10 @@
     "clinical mode separation of duties",
     "L1/L2/L3 validation and promotion",
     "AI review/paper cannot be self-certifying evidence",
-    "site/HPC is execution location"
+    "site/HPC is execution location",
+    "failure and repair are audited",
+    "no silent retry of deterministic errors",
+    "DSH cannot self-approve repairs"
   ],
   "core_objects": [
     "ToolContract",
@@ -44,7 +47,9 @@
     "Claim",
     "Review",
     "DecisionTrace",
-    "Report"
+    "Report",
+    "ExecutionIncident",
+    "RepairRecord"
   ],
   "tool_contract_lifecycle": [
     "draft",
@@ -153,6 +158,16 @@
       ]
     },
     {
+      "id": "K6.5",
+      "title": "Failure and repair audit loop",
+      "status": "planned",
+      "acceptance": [
+        "failure/fix/approval/rerun traceable",
+        "old run retained",
+        "DSH cannot self-approve"
+      ]
+    },
+    {
       "id": "K7",
       "title": "Acceptance and operations",
       "status": "planned",
@@ -177,12 +192,78 @@
     "auto clinical conclusions",
     "raw upload by default",
     "B4 real instruments",
-    "real HPC without site verification"
+    "real HPC without site verification",
+    "silent retry of deterministic errors",
+    "in-place production code mutation",
+    "DSH self-approval of repairs"
   ],
   "done_dependencies": {
     "B": "B0-B9 done",
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K1 ToolContract model; K2 ToolInspector v0.1"
+  "next": "K1 ToolContract model; K2 ToolInspector v0.1",
+  "failure_repair": {
+    "error_classes": [
+      "input_contract",
+      "admission",
+      "transient_infrastructure",
+      "resource",
+      "deterministic_code",
+      "data",
+      "result_qc",
+      "test_failure",
+      "unknown"
+    ],
+    "retry_policy": "transient only; same code/params; attempts recorded; deterministic errors stop",
+    "repair_types": [
+      "transient_retry",
+      "param_fix",
+      "code_fix",
+      "reference_fix",
+      "data_fix",
+      "infrastructure_fix"
+    ],
+    "incident_fields": [
+      "incident_id",
+      "run_id",
+      "step_id",
+      "error_code",
+      "error_class",
+      "retryable",
+      "log_refs",
+      "code_digest",
+      "contract_hash",
+      "plan_hash",
+      "site_id",
+      "scheduler_job_id",
+      "attempt",
+      "status"
+    ],
+    "repair_fields": [
+      "repair_id",
+      "incident_id",
+      "diagnosis",
+      "root_cause",
+      "evidence_refs",
+      "patch_ref",
+      "parameter_diff",
+      "tests_run",
+      "test_results",
+      "reviewed_by",
+      "approved_by",
+      "new_tool_release_id",
+      "resume_from_checkpoint",
+      "rerun_run_id",
+      "resolution"
+    ],
+    "flow": "failure -> incident -> classify -> DSH diagnosis -> code/param/ref proposal -> tests -> human review -> rerun/resume -> closure",
+    "rules": [
+      "DSH can diagnose/fix but cannot self-approve",
+      "no in-place production code mutation",
+      "old run/error/code retained",
+      "closure requires rerun or explicit reason"
+    ],
+    "tool_contract_feedback": "known_issues/failure_modes/recommended_checks require new ToolContract revision when affecting code/params/reference/criticality"
+  }
 }
