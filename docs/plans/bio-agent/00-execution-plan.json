@@ -4,7 +4,7 @@
   "version": 3,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "B0",
+  "current_phase": "B2",
   "reasons": [
     {
       "id": "R1",
@@ -57,7 +57,7 @@
     {
       "id": "B0",
       "title": "Contracts and boundaries",
-      "status": "awaiting_review",
+      "status": "done",
       "depends_on": [],
       "tasks": [
         "define ExecutionSite/DataAsset/BioCase/TaskGraph/SiteRunner contracts",
@@ -82,7 +82,7 @@
     {
       "id": "B1",
       "title": "Sites, data assets and locality scheduling",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "B0"
       ],
@@ -97,7 +97,13 @@
         "raw data is scheduled at its site",
         "no eligible site returns site_unavailable",
         "denied site is rejected"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_execution_sites.py + tests/test_bio_routes.py",
+        "passed": 17,
+        "failed": 0,
+        "note": "site/data registry and locality scheduler; no runner yet"
+      }
     },
     {
       "id": "B2",
@@ -398,5 +404,12 @@
     "docs/contracts/bio-execution-site-contract.md",
     "docs/contracts/bio-case-taskgraph-code-contract.md",
     "docs/contracts/bio-dsh-adapter-contract.md"
+  ],
+  "b1_outputs": [
+    "deploy/sql/114_bio_execution_sites.sql",
+    "services/runtime/execution_sites.py",
+    "routes/bio.py",
+    "tests/test_execution_sites.py",
+    "tests/test_bio_routes.py"
   ]
 }

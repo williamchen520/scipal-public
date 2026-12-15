@@ -452,7 +452,11 @@
         "routes": [
           "/api/bio/tools",
           "/api/bio/runs",
-          "/api/bio/runs/<run_id>"
+          "/api/bio/runs/<run_id>",
+          "/api/bio/sites",
+          "/api/bio/sites/<site_id>",
+          "/api/bio/data-assets",
+          "/api/bio/schedule"
         ]
       }
     ],
@@ -3882,6 +3886,62 @@
         "parameters": [
           "run_id"
         ]
+      },
+      {
+        "rule": "/api/bio/sites",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.sites_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/sites",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.sites_list",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/sites/<site_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.sites_detail",
+        "status": "implemented",
+        "parameters": [
+          "site_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/data-assets",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.data_assets_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/data-assets",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.data_assets_list",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/schedule",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.schedule",
+        "status": "implemented",
+        "parameters": []
       }
     ]
   },
