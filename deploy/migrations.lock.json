@@ -631,6 +631,11 @@
       "version": "125_bio_incidents_repairs",
       "file": "deploy/sql/125_bio_incidents_repairs.sql",
       "sha256": "28f65ec3b1a458fa3baedfae1a1e984f8180059e2c0dfe913ff1d9eecbab2056"
+    },
+    {
+      "version": "126_bio_incident_simulation",
+      "file": "deploy/sql/126_bio_incident_simulation.sql",
+      "sha256": "18ff63f85397c90076a3df032fbbbd5295a0ecea5250ea088d40acb5d41781d8"
     }
   ]
 }

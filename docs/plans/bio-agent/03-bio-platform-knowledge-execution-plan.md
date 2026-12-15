@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.26）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.27）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire + auto resume + audit report + provider health done）  
+> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire + auto resume + audit + health + simulation done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1710,4 +1710,45 @@ literature: unknown (local SCIPAL_PG_CORPUS_DSN missing)
 ```
 
 K7.4 状态：provider health worker done；真实工具族 / 真实 HPC 仍未完成。
+
+
+---
+
+## 39. K7.5 Scanpy process simulation（2026-12-15）
+
+```text
+deploy/sql/126_bio_incident_simulation.sql
+services/runtime/bio_incidents.py
+services/runtime/platform_readiness.py
+```
+
+`simulation` 显式标记 incident / repair：
+
+```text
+仿真 incident 不计入 readiness 的 open incident
+旧 run / 旧错误不改
+仿真结果不冒充 CADD/WES/GWAS 证据
+```
+
+实际执行：
+
+```text
+source run: bio_36b46a304829427d (Scanpy)
+incident: inc_sim_scanpy_20261215
+repair: rep_sim_scanpy_20261215
+resumed run: bio_543ce84563ac43d5
+incident: closed
+repair: closed
+simulation: true
+```
+
+rerun completion 为流程仿真，不是实际 CADD/WES/GWAS 验证。
+
+产物：
+
+```text
+artifacts/scanpy-process-simulation-20261215.json
+```
+
+K7.5 状态：done（process simulation only）；真实工具族 / 真实 HPC 仍需外部运行时。
 
