@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 440,
+  "endpoint_count": 441,
   "endpoints": [
     {
       "methods": [
@@ -3107,6 +3107,13 @@
         "GET"
       ],
       "rule": "/api/bio/platform/audit-report",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/platform/refresh-providers",
       "status": "implemented"
     }
   ]

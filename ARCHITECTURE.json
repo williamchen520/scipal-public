@@ -515,7 +515,8 @@
           "/api/bio/platform/readiness",
           "/api/bio/tool-contracts/<contract_id>/retire",
           "/api/bio/tool-releases/<tool_id>/<version>/retire",
-          "/api/bio/platform/audit-report"
+          "/api/bio/platform/audit-report",
+          "/api/bio/platform/refresh-providers"
         ]
       }
     ],
@@ -4737,6 +4738,15 @@
           "GET"
         ],
         "endpoint": "bio.bio_platform_audit_report",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/platform/refresh-providers",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_platform_refresh_providers",
         "status": "implemented",
         "parameters": []
       }

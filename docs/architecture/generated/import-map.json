@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "f1659b334ff3961c0ebaae20748d78505b9c1292011f3df24cd27a5970362672"
+    "source_sha256": "981ce7d4312a3e2bbe34bd7096faa414aee098ef769d175f74a3c901c56adf9e"
   },
   "cycles": [
     [
@@ -633,6 +633,10 @@
     {
       "from": "routes.bio",
       "to": "services.runtime.platform_readiness"
+    },
+    {
+      "from": "routes.bio",
+      "to": "services.runtime.provider_health"
     },
     {
       "from": "routes.bio",
@@ -3695,6 +3699,10 @@
       "to": "services.db.tenant_pilot"
     },
     {
+      "from": "services.runtime.provider_health",
+      "to": "services.rag_control.registry"
+    },
+    {
       "from": "services.runtime.run_outbox",
       "to": "services.db.pg_pool"
     },
@@ -5310,6 +5318,7 @@
     "services.runtime.platform_audit_report",
     "services.runtime.platform_readiness",
     "services.runtime.process_job",
+    "services.runtime.provider_health",
     "services.runtime.run_outbox",
     "services.runtime.run_worker",
     "services.runtime.scanpy_hpc_runner",
@@ -5533,8 +5542,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1190,
-    "modules": 662,
+    "internal_imports": 1192,
+    "modules": 663,
     "parse_errors": 11
   }
 }
