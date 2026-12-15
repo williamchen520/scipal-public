@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { bioApi, type BioCase, type BioDecisionTrace, type BioReport, type BioReview, type BioRun, type BioTaskGraph } from '../api/bio';
+import { bioApi, type BioCase, type BioDecisionTrace, type BioModePolicy, type BioReport, type BioReview, type BioRun, type BioTaskGraph } from '../api/bio';
 
 const route = useRoute();
 const caseId = computed(() => String(route.params.case_id || ''));
@@ -11,6 +11,9 @@ const runs = ref<BioRun[]>([]);
 const reports = ref<BioReport[]>([]);
 const reviews = ref<BioReview[]>([]);
 const traces = ref<BioDecisionTrace[]>([]);
+const modePolicy = ref<BioModePolicy | null>(null);
+const modeBusy = ref(false);
+const modeNotice = ref('');
 const loading = ref(true);
 const error = ref('');
 
@@ -48,11 +51,12 @@ async function load() {
   error.value = '';
   try {
     const id = caseId.value;
-    const [caseRow, taskGraphPage, runPage, reportPage, reviewPage, tracePage] = await Promise.all([
-      bioApi.getCase(id), bioApi.listTaskGraphs(id), bioApi.listRuns(id), bioApi.listReports(id),
+    const [caseRow, mode, taskGraphPage, runPage, reportPage, reviewPage, tracePage] = await Promise.all([
+      bioApi.getCase(id), bioApi.getCaseMode(id), bioApi.listTaskGraphs(id), bioApi.listRuns(id), bioApi.listReports(id),
       bioApi.listReviews(id), bioApi.listDecisionTraces(id),
     ]);
     bioCase.value = caseRow;
+    modePolicy.value = mode;
     graphs.value = taskGraphPage.task_graphs || [];
     runs.value = runPage.runs || [];
     reports.value = reportPage.reports || [];
@@ -62,6 +66,22 @@ async function load() {
     error.value = e instanceof Error ? e.message : String(e);
   } finally {
     loading.value = false;
+  }
+}
+
+async function switchMode(mode: string) {
+  if (modeBusy.value || mode === modePolicy.value?.mode) return;
+  modeBusy.value = true;
+  error.value = '';
+  modeNotice.value = '';
+  try {
+    await bioApi.setCaseMode(caseId.value, mode, 'switch from Case Cockpit');
+    modeNotice.value = `已切换为 ${mode}`;
+    await load();
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e);
+  } finally {
+    modeBusy.value = false;
   }
 }
 
@@ -90,6 +110,19 @@ onMounted(load);
         <strong>下一步：</strong>{{ nextAction }}
         <RouterLink class="plan-link" :to="`/bio/cases/${encodeURIComponent(caseId)}/plan`">打开 Plan</RouterLink>
       </p>
+
+      <div class="mode-panel">
+        <div>
+          <strong>Mode: {{ modePolicy?.label || bioCase.mode || 'Research' }}</strong>
+          <span class="muted"> · {{ modePolicy?.description || 'Research Mode' }}</span>
+          <div class="muted">Gates: {{ (modePolicy?.gates || []).join(' · ') }} · agent approval: {{ modePolicy?.agent_may_approve ? 'allowed' : 'blocked' }}</div>
+        </div>
+        <div class="mode-actions">
+          <button class="btn" :disabled="modeBusy || modePolicy?.mode === 'research'" @click="switchMode('research')">Research</button>
+          <button class="btn" :disabled="modeBusy || modePolicy?.mode === 'regulated'" @click="switchMode('regulated')">Regulated</button>
+        </div>
+      </div>
+      <p v-if="modeNotice" class="notice">{{ modeNotice }}</p>
 
       <div class="cockpit-grid">
         <section class="bio-card">
@@ -183,6 +216,9 @@ onMounted(load);
 .state-box .badge { margin-left: 0; }
 .next-action { padding: 10px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; }
 .plan-link { margin-left: 8px; font-weight: 600; }
+.mode-panel { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; }
+.mode-actions { display: flex; gap: 6px; }
+.notice { padding: 8px 10px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; color: #065f46; }
 .cockpit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .bio-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
 .bio-card h2 { margin: 0 0 10px; font-size: 15px; }

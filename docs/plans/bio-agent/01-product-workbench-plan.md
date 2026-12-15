@@ -1,7 +1,7 @@
-# Bio Case Workbench 产品计划表（v0.8）
+# Bio Case Workbench 产品计划表（v0.9）
 
 > 日期：2026-12-15  
-> 状态：W5 done；W6 next  
+> 状态：W6 done；W7 next  
 > 机器可读：`01-product-workbench-plan.json`  
 > W0 产物：`W0-product-contract.md` / `W0-product-contract.json`  
 > 依赖：B1–B9 已完成的执行、证据与验收基座；B4 仍为 pre-research  
@@ -393,3 +393,45 @@ DSH 负责真实代码编辑与测试
 浏览器记录 workspace/derivation/release
 生产只接受 human approved ToolRelease
 ```
+
+---
+
+## 16. W6 完成（2026-12-15）
+
+```text
+deploy/sql/119_bio_case_mode.sql
+services/runtime/bio_modes.py
+services/runtime/bio_cases.py
+routes/bio.py
+web/src/views/BioCaseCockpit.vue
+web/src/views/BioCaseList.vue
+tests/test_bio_modes.py
+```
+
+能力：
+
+```text
+bio_cases.mode：research / regulated
+GET  /api/bio/cases/<id>/mode
+POST /api/bio/cases/<id>/mode（human action）
+Cockpit 显示 mode / gates / agent approval blocked
+mode 切换写 decision trace
+```
+
+策略：
+
+```text
+research gates: plan / qc / report / release
+regulated gates: plan / data_site / qc / report / release / case_lock
+agent_may_approve: false
+```
+
+验证：
+
+```text
+W6 tests: 6 tests OK
+validate_arch: json_routes=425 app_routes=425
+migration lock: 119_bio_case_mode
+```
+
+W6 状态：done；W7 Site/Data + B4 pre-research 入口未开始。
