@@ -1,7 +1,7 @@
 # 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.3）
 
 > 日期：2026-12-15  
-> 状态：planned，尚未授权实施  
+> 状态：executing；B0 契约草稿完成，待评审；B1 未开始  
 > 版本：v0.3（加入 DSH-Science / DCS-Harness 调查）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B4、E3–E8 已完成；C-001 继续冻结  
@@ -452,3 +452,16 @@ C-001 CodeRAG 零跨库
 跨站点自动搬运 raw 数据
 临床自动结论
 ```
+
+---
+
+## 8. B0 产出（2026-12-15）
+
+```text
+docs/adr/ADR-007-bio-execution-topology.md
+docs/contracts/bio-execution-site-contract.md
+docs/contracts/bio-case-taskgraph-code-contract.md
+docs/contracts/bio-dsh-adapter-contract.md
+```
+
+B0 只定义契约和边界，不写运行时业务代码。等待评审后再进入 B1。
