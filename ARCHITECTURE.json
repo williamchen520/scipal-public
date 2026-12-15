@@ -494,7 +494,12 @@
           "/api/bio/runs/<run_id>/steps",
           "/api/bio/runs/<run_id>/steps/<step_id>/approve",
           "/api/bio/runs/<run_id>/checkpoints",
-          "/api/bio/runs/<run_id>/branches"
+          "/api/bio/runs/<run_id>/branches",
+          "/api/bio/cases/<case_id>/sampling-plans",
+          "/api/bio/cases/<case_id>/sampling-manifests",
+          "/api/bio/runs/<run_id>/validation-records",
+          "/api/bio/cases/<case_id>/validation-records",
+          "/api/bio/validations/<validation_id>/approve"
         ]
       }
     ],
@@ -4464,6 +4469,83 @@
         "status": "implemented",
         "parameters": [
           "run_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/sampling-plans",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_sampling_plan_create",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/sampling-plans",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_sampling_plans_list",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/sampling-manifests",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_sampling_manifest_create",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/sampling-manifests",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_sampling_manifests_list",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/validation-records",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_validation_create",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/validation-records",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_validation_list",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/validations/<validation_id>/approve",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_validation_approve",
+        "status": "implemented",
+        "parameters": [
+          "validation_id"
         ]
       }
     ]
