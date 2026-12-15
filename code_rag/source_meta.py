@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -65,3 +66,90 @@ def is_generated(rel: str) -> bool:
         "/generated/" in f"/{lower}"
         or lower.endswith((".min.js", ".min.css", "_pb2.py", ".pb.go", ".g.dart"))
     )
+
+
+def _component(name: str, version: str = "") -> dict:
+    return {
+        "type": "library",
+        "name": (name or "").strip(),
+        "version": (version or "").strip(),
+    }
+
+
+def _requirement_components(text: str) -> list[dict]:
+    components = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith("-"):
+            continue
+        for marker in ("==", ">=", "<=", "~=", "!=", ">", "<"):
+            if marker in line:
+                name, _, version = line.partition(marker)
+                components.append(_component(name.strip(), version.strip()))
+                break
+        else:
+            components.append(_component(line.split("[")[0].strip()))
+    return components
+
+
+def build_sbom(repo: Path, *, name: str = "", version: str = "") -> dict:
+    """Build a small CycloneDX-shaped SBOM from local manifests.
+
+    This is deliberately dependency-manifest based (no network, no resolver).
+    """
+    repo = Path(repo)
+    components: dict[tuple[str, str], dict] = {}
+
+    def add(items: list[dict]) -> None:
+        for item in items:
+            key = (str(item.get("name") or "").lower(), str(item.get("version") or ""))
+            if key[0]:
+                components[key] = item
+
+    for req in sorted(repo.glob("requirements*.txt")):
+        try:
+            add(_requirement_components(req.read_text(encoding="utf-8", errors="ignore")))
+        except OSError:
+            pass
+    try:
+        import tomllib
+        pyproject = repo / "pyproject.toml"
+        if pyproject.is_file():
+            data = tomllib.loads(pyproject.read_text(encoding="utf-8", errors="ignore"))
+            deps = list((data.get("project") or {}).get("dependencies") or [])
+            for dep in deps:
+                add(_requirement_components(str(dep)))
+    except Exception:  # noqa: BLE001
+        pass
+    package_json = repo / "package.json"
+    if package_json.is_file():
+        try:
+            data = json.loads(package_json.read_text(encoding="utf-8", errors="ignore"))
+            for section in ("dependencies", "devDependencies"):
+                for dep, ver in (data.get(section) or {}).items():
+                    add([_component(dep, str(ver))])
+        except Exception:  # noqa: BLE001
+            pass
+    env_file = repo / "environment.yml"
+    if env_file.is_file():
+        try:
+            lines = env_file.read_text(encoding="utf-8", errors="ignore").splitlines()
+            for line in lines:
+                stripped = line.strip()
+                if stripped.startswith("- "):
+                    add(_requirement_components(stripped[2:].strip()))
+        except OSError:
+            pass
+    return {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "version": 1,
+        "metadata": {
+            "component": {
+                "type": "application",
+                "name": name or repo.name,
+                "version": version,
+            }
+        },
+        "components": [components[key] for key in sorted(components)],
+    }

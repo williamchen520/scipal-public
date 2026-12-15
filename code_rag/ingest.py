@@ -23,7 +23,7 @@ from code_rag.parsers import (
     parse_typescript,
 )
 from code_rag.environments import record as record_environment
-from code_rag.source_meta import detect_license, is_generated, is_vendored, scan_secrets
+from code_rag.source_meta import build_sbom, detect_license, is_generated, is_vendored, scan_secrets
 from code_rag.symbols import normalize_symbol
 
 
@@ -195,6 +195,9 @@ def main() -> int:
     parser.add_argument("--library-id", required=True)
     parser.add_argument("--repo-url", required=True)
     parser.add_argument("--ref", default="")
+    parser.add_argument("--commit", default="", help="pinned commit/archive digest for non-git sources")
+    parser.add_argument("--source-type", default="git", help="github | zenodo | zip | package | git")
+    parser.add_argument("--archive-sha256", default="")
     parser.add_argument(
         "--language",
         choices=["python", "nextflow", "r", "rmd", "javascript", "typescript", "auto"],
@@ -207,20 +210,25 @@ def main() -> int:
     if not args.dsn:
         raise SystemExit("SCIPAL_CODE_DSN is required")
     repo = Path(args.repo)
-    commit = repo_commit(repo)
+    commit = args.commit or repo_commit(repo)
     source_id = stable("src", args.library_id, args.repo_url)
     snapshot_id = stable("snap", source_id, commit)
     files = files_for(repo, args.language, args.limit)
     license_id = detect_license(repo)
+    sbom = build_sbom(repo, name=args.repo_url.rstrip("/").split("/")[-1], version=args.ref)
 
     with connection(args.dsn) as conn:
         conn.execute(
             """
-            INSERT INTO code_rag.code_sources (source_id, library_id, repo_url, ref, license)
-            VALUES (%s,%s,%s,%s,%s)
-            ON CONFLICT (source_id) DO UPDATE SET ref=EXCLUDED.ref, license=EXCLUDED.license
+            INSERT INTO code_rag.code_sources
+              (source_id, library_id, repo_url, ref, license, source_type, archive_sha256, sbom_json)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb)
+            ON CONFLICT (source_id) DO UPDATE SET ref=EXCLUDED.ref, license=EXCLUDED.license,
+              source_type=EXCLUDED.source_type, archive_sha256=EXCLUDED.archive_sha256,
+              sbom_json=EXCLUDED.sbom_json
             """,
-            (source_id, args.library_id, args.repo_url, args.ref, license_id),
+            (source_id, args.library_id, args.repo_url, args.ref, license_id,
+             args.source_type, args.archive_sha256, json.dumps(sbom, ensure_ascii=False)),
         )
         prev_row = conn.execute(
             "SELECT snapshot_id FROM code_rag.code_snapshots "
