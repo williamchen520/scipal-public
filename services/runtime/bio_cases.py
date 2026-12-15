@@ -149,10 +149,12 @@ class BioCaseRegistry:
         digest = plan_hash(graph)
         with core_connection() as pg:
             set_search_path(pg, "public")
-            version = int(pg.execute(
-                "SELECT COALESCE(MAX(version),0)+1 FROM bio_task_graphs WHERE workspace_id=%s AND case_id=%s",
+            version_row = pg.execute(
+                "SELECT COALESCE(MAX(version),0)+1 AS next_version FROM bio_task_graphs "
+                "WHERE workspace_id=%s AND case_id=%s",
                 (workspace_id, case_id),
-            ).fetchone()[0])
+            ).fetchone()
+            version = int(version_row["next_version"] if isinstance(version_row, dict) else version_row[0])
             row = pg.execute(
                 "INSERT INTO bio_task_graphs (workspace_id,task_graph_id,case_id,version,plan_hash,status,graph_json,created_by) "
                 "VALUES (%s,%s,%s,%s,%s,'awaiting_review',%s::jsonb,%s) "
@@ -192,10 +194,12 @@ class BioCaseRegistry:
         report_id = str(payload.get("report_id") or ("report_" + uuid.uuid4().hex[:16]))
         with core_connection() as pg:
             set_search_path(pg, "public")
-            revision = int(pg.execute(
-                "SELECT COALESCE(MAX(revision),0)+1 FROM bio_reports WHERE workspace_id=%s AND case_id=%s",
+            revision_row = pg.execute(
+                "SELECT COALESCE(MAX(revision),0)+1 AS next_revision FROM bio_reports "
+                "WHERE workspace_id=%s AND case_id=%s",
                 (workspace_id, case_id),
-            ).fetchone()[0])
+            ).fetchone()
+            revision = int(revision_row["next_revision"] if isinstance(revision_row, dict) else revision_row[0])
             row = pg.execute(
                 "INSERT INTO bio_reports (workspace_id,report_id,case_id,revision,status,sections_json,run_ids,artifact_refs,evidence_refs,created_by) "
                 "VALUES (%s,%s,%s,%s,'draft',%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s) "
