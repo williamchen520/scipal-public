@@ -209,6 +209,15 @@ class BioCaseRegistry:
             ).fetchall()
         return [_row(row) for row in rows if row]
 
+    def list_reviews_by_subject(self, workspace_id: str, subject_type: str, subject_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM bio_review_records WHERE workspace_id=%s AND subject_type=%s AND subject_id=%s ORDER BY created_at DESC",
+                (workspace_id, subject_type, subject_id),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
     def list_decision_traces(self, workspace_id: str, case_id: str) -> list[dict[str, Any]]:
         with core_connection() as pg:
             set_search_path(pg, "public")

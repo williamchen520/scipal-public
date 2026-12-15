@@ -1,7 +1,7 @@
-# Bio Case Workbench 产品计划表（v0.5）
+# Bio Case Workbench 产品计划表（v0.6）
 
 > 日期：2026-12-15  
-> 状态：W2 done；W3 next  
+> 状态：W3 done；W4 next  
 > 机器可读：`01-product-workbench-plan.json`  
 > W0 产物：`W0-product-contract.md` / `W0-product-contract.json`  
 > 依赖：B1–B9 已完成的执行、证据与验收基座；B4 仍为 pre-research  
@@ -254,3 +254,46 @@ npm test: 2 tests OK
 ```
 
 W2 状态：done；W3 Run/QC/Evidence 未开始。
+
+---
+
+## 13. W3 完成（2026-12-15）
+
+```text
+web/src/views/BioRun.vue
+web/src/api/bio.ts
+web/src/router/index.ts
+services/runtime/bio_cases.py
+routes/bio.py
+tests/test_bio_run_detail_routes.py
+```
+
+能力：
+
+```text
+/bio/runs/:run_id
+execution observations
+run metrics
+artifacts
+QC review：通过 / 需复核 / 拒绝
+computed evidence 挂到已有 claim
+```
+
+新增 API：
+
+```text
+GET  /api/bio/runs/<run_id>/artifacts
+GET  /api/bio/runs/<run_id>/reviews
+POST /api/bio/runs/<run_id>/reviews
+```
+
+验证：
+
+```text
+npm run build: OK
+npm test: 2 tests OK
+W3 route tests: 4 tests OK
+validate_arch: json_routes=418 app_routes=418
+```
+
+W3 状态：done；W4 Report/Review/Signoff 未开始。

@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 401,
+  "endpoint_count": 404,
   "endpoints": [
     {
       "methods": [
@@ -2834,6 +2834,27 @@
         "GET"
       ],
       "rule": "/api/bio/tool-releases",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/runs/<run_id>/artifacts",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/runs/<run_id>/reviews",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/runs/<run_id>/reviews",
       "status": "implemented"
     }
   ]

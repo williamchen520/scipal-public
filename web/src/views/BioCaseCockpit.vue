@@ -127,7 +127,7 @@ onMounted(load);
             <thead><tr><th>Run</th><th>状态</th><th>Site</th><th>Tool</th></tr></thead>
             <tbody>
               <tr v-for="run in runs" :key="run.run_id">
-                <td><code>{{ short(run.run_id) }}</code></td>
+                <td><RouterLink :to="`/bio/runs/${encodeURIComponent(run.run_id)}`"><code>{{ short(run.run_id) }}</code></RouterLink></td>
                 <td><span class="badge">{{ run.status }}</span></td>
                 <td>{{ run.site_id || '—' }}</td>
                 <td>{{ run.tool_id || '—' }}<span v-if="run.tool_version">@{{ run.tool_version }}</span></td>

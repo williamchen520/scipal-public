@@ -11,6 +11,7 @@ import Hitl from '../views/Hitl.vue';
 import BioCaseList from '../views/BioCaseList.vue';
 import BioCaseCockpit from '../views/BioCaseCockpit.vue';
 import BioPlan from '../views/BioPlan.vue';
+import BioRun from '../views/BioRun.vue';
 import NotFound from '../views/NotFound.vue';
 
 const router = createRouter({
@@ -28,6 +29,7 @@ const router = createRouter({
     { path: '/bio/cases', component: BioCaseList },
     { path: '/bio/cases/:case_id', component: BioCaseCockpit },
     { path: '/bio/cases/:case_id/plan', component: BioPlan },
+    { path: '/bio/runs/:run_id', component: BioRun },
     { path: '/:pathMatch(.*)*', component: NotFound },
   ],
 });
