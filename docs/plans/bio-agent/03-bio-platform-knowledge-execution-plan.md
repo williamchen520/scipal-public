@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.14）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.15）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4 done；K5 next  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4 done；K5 in progress（K5.1 done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1252,4 +1252,39 @@ K4 adapter/site/hpc tests OK
 ```
 
 K4 状态：done；K5 validation / promotion next。真实集群、quota、bind mounts 和真实工具二进制仍需部署验收。
+
+
+---
+
+## 27. K5.1 Contract-aware validation / L3 promotion（2026-12-15）
+
+```text
+deploy/sql/123_bio_validation_contract.sql
+services/runtime/validation_policy.py
+services/runtime/bio_validation.py
+services/experiments/bio_runs.py
+tests/test_validation_contract.py
+```
+
+能力：
+
+```text
+run planned_json.tool_contract
+  -> ValidationRecord.contract_id / contract_hash
+
+L3 准入：
+  approved L2 validation
+  code_digest match
+  plan_hash match
+  sampling_manifest match
+  contract_id / contract_hash match
+```
+
+验证：
+
+```text
+K5 validation policy tests: 2 tests OK
+```
+
+K5.1 状态：done；K5.2 sensitivity / multi-tool validation next。
 

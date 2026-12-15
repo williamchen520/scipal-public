@@ -14,6 +14,7 @@ from services.runtime.data_policy import validate_run_request
 from services.runtime.tool_releases import require_runnable_tool
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry, contract_body
 from services.runtime.bio_cases import BioCaseRegistry
+from services.runtime.validation_policy import ValidationPolicyError, check_l3_promotion
 from services.runtime.bio_workflow import EXECUTION_MODES, VALIDATION_TIERS
 
 
@@ -137,14 +138,15 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         if row is None:
             raise BioRunError("validation record not found")
         record = dict(row)
-        if record.get("status") != "approved":
-            raise BioRunError("validation record is not approved")
-        if record.get("tier") != "L2":
-            raise BioRunError("promotion validation must be L2")
-        if str(record.get("code_digest") or "") != code_digest:
-            raise BioRunError("validation code_digest mismatch")
-        if str(record.get("plan_hash") or "") != resolved_plan_hash:
-            raise BioRunError("validation plan_hash mismatch")
+        try:
+            check_l3_promotion(
+                record, code_digest=code_digest, plan_hash=resolved_plan_hash,
+                sampling_manifest_id=sampling_manifest_id,
+                contract_id=str(contract.get("contract_id") or "") if contract else "",
+                contract_hash=str(contract.get("contract_hash") or "") if contract else "",
+            )
+        except ValidationPolicyError as exc:
+            raise BioRunError(str(exc)) from exc
     planned: dict[str, Any] = {"parameters": request.parameters}
     if contract:
         planned["tool_contract"] = {
