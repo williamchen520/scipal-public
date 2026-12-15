@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.20）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.21）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4/K5.1/K5.2/K6.1/K6.2/K6.5(自动捕获) partial；K7 next  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4/K5.1/K5.2/K6.1/K6.2/K6.5(自动捕获+checkpoint恢复) done；K7 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1478,4 +1478,43 @@ literature/guideline refs -> pg_write.add_evidence (source_type=literature)
 - 仍不做 claim 自动接受；正式 gate 不变
 
 K6.2 状态：done；K6.5 checkpoint 自动恢复未完成。
+
+
+---
+
+## 33. K6.5 checkpoint resume（2026-12-15）
+
+```text
+services/runtime/bio_incidents.py
+routes/bio.py
+tests/test_bio_incidents.py
+```
+
+API：
+
+```text
+POST /api/bio/incidents/<incident_id>/resume  (human action)
+```
+
+规则：
+
+```text
+必须有 approved repair
+resume_from_checkpoint 显式指定，或取该 run 最新 checkpoint
+调用 BioStepRegistry.create_branch 生成新 run
+旧 run 不被覆盖
+新 run 记录 base_checkpoint_id
+incident 仍保持未关闭，需 rerun completed 或明确 closure_reason
+```
+
+真实 DB smoke：
+
+```text
+incident inc_12d89d8f92744fa3
+repair rep_60c39cfa61234e2a
+new_run bio_beae920c1f7c4b41
+base_checkpoint ckpt_a358a9a0fbfe4a4b
+```
+
+K6.5 状态：自动失败捕获 + checkpoint resume done；worker 自动从 checkpoint 恢复（无需人工触发）仍未实现。
 
