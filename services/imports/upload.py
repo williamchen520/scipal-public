@@ -17,25 +17,35 @@ ALLOWED_EXTENSIONS = {".html", ".htm", ".pdf", ".xml"}
 MAX_FILE_BYTES = 50 * 1024 * 1024
 MAX_FILES = 50
 SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]+")
+TENANT_RE = re.compile(r"^[a-z][a-z0-9-]{2,40}$")
+
+
+def _tenant(value: str) -> str:
+    tenant = str(value or "").strip().lower()
+    if not TENANT_RE.fullmatch(tenant):
+        raise UploadError("invalid tenant_id")
+    return tenant
 
 
 class UploadError(ValueError):
     """Invalid or unsafe upload."""
 
 
-def staging_root() -> Path:
+def staging_root(tenant_id: str = "default") -> Path:
+    tenant = _tenant(tenant_id)
     raw = os.environ.get("SCIPAL_IMPORT_STAGING_ROOT", "").strip()
     if raw:
-        return Path(raw).expanduser().resolve()
-    return (Path(__file__).resolve().parents[2] / "data" / "imports" / "staging").resolve()
+        return (Path(raw).expanduser().resolve() / tenant)
+    return (Path(__file__).resolve().parents[2] / "data" / "tenants" / tenant / "imports" / "staging").resolve()
 
 
-def source_root() -> Path:
-    """Only files below this root may be imported by path."""
+def source_root(tenant_id: str = "default") -> Path:
+    """Only files below the tenant source root may be imported by path."""
+    tenant = _tenant(tenant_id)
     raw = os.environ.get("SCIPAL_IMPORT_SOURCE_ROOT", "").strip()
     if raw:
-        return Path(raw).expanduser().resolve()
-    return (Path(__file__).resolve().parents[2] / "data" / "imports" / "source").resolve()
+        return (Path(raw).expanduser().resolve() / tenant)
+    return (Path(__file__).resolve().parents[2] / "data" / "tenants" / tenant / "imports" / "source").resolve()
 
 
 def _safe_name(name: str) -> str:
@@ -63,7 +73,7 @@ def save_uploaded_files(
     if len(files) > MAX_FILES:
         raise UploadError(f"too many files (max {MAX_FILES})")
 
-    batch_dir = staging_root() / uuid.uuid4().hex[:16]
+    batch_dir = staging_root(tenant_id) / uuid.uuid4().hex[:16]
     batch_dir.mkdir(parents=True, exist_ok=False)
     items: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -126,14 +136,14 @@ def save_local_paths(
     if len(paths) > MAX_FILES:
         raise UploadError(f"too many files (max {MAX_FILES})")
 
-    batch_dir = staging_root() / uuid.uuid4().hex[:16]
+    batch_dir = staging_root(tenant_id) / uuid.uuid4().hex[:16]
     batch_dir.mkdir(parents=True, exist_ok=False)
     items: list[dict[str, Any]] = []
     seen: set[str] = set()
     try:
         for raw in paths:
             try:
-                source = resolve_within(source_root(), raw)
+                source = resolve_within(source_root(tenant_id), raw)
             except PathGuardError as exc:
                 raise UploadError(str(exc)) from exc
             if not source.is_file():

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "169729fa4343de412e7ab8a9f258fc175687b1c2792f3e978b9c68b9ad35a460"
+    "source_sha256": "8ba3256a6278bc881d00c2345e870150236e27356d698eff84d332966c037574"
   },
   "bindings": [
     {
@@ -1480,7 +1480,7 @@
       "confidence": "heuristic",
       "file": "services\\imports\\upload.py",
       "kind": "dynamic_getattr",
-      "line": 72,
+      "line": 82,
       "name": "filename",
       "source_module": "services.imports.upload",
       "target_module": "",
@@ -3680,7 +3680,7 @@
       "confidence": "exact",
       "file": "services\\imports\\upload.py",
       "kind": "env",
-      "line": 35,
+      "line": 45,
       "name": "SCIPAL_IMPORT_SOURCE_ROOT",
       "source_module": "services.imports.upload",
       "target_module": "",
@@ -3690,7 +3690,7 @@
       "confidence": "exact",
       "file": "services\\imports\\upload.py",
       "kind": "env",
-      "line": 27,
+      "line": 36,
       "name": "SCIPAL_IMPORT_STAGING_ROOT",
       "source_module": "services.imports.upload",
       "target_module": "",

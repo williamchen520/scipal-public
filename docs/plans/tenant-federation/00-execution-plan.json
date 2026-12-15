@@ -4,7 +4,7 @@
   "version": 1,
   "updated_at": "2026-12-15",
   "status": "active_phase2",
-  "current_phase": "E6",
+  "current_phase": "E7",
   "principles": [
     "permission model before data plane before federation",
     "every phase has Markdown and JSON plan files",
@@ -224,7 +224,7 @@
     {
       "id": "E7",
       "title": "ImportSession for Tenants",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "E6"
       ],
@@ -238,7 +238,12 @@
         "repo/zip route to code lane",
         "review and publish gates",
         "per-tenant indexes"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_import_tenant_routing.py",
+        "passed": 3,
+        "failed": 0
+      }
     },
     {
       "id": "E8",
