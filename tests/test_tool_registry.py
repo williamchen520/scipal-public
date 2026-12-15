@@ -49,6 +49,8 @@ class ToolRegistryTest(unittest.TestCase):
             spec(image_digest="latest")
         with self.assertRaises(ToolRegistryError):
             spec(version="v1")
+        with self.assertRaises(ToolRegistryError):
+            spec(container_image="registry.example/rnaseq@sha256:" + "b" * 64)
 
     def test_register_and_resolve(self):
         store = FakeStore()
@@ -67,6 +69,8 @@ class ToolRegistryTest(unittest.TestCase):
         text = Path("deploy/sql/109_bio_tool_registry.sql").read_text(encoding="utf-8")
         for field in ("image_digest", "parameter_schema", "qc_contract", "resource_profile"):
             self.assertIn(field, text)
+        image_lock = Path("deploy/sql/112_nextflow_image_lock.sql").read_text(encoding="utf-8")
+        self.assertIn("container_image", image_lock)
 
 
 if __name__ == "__main__":

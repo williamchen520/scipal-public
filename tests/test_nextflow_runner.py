@@ -29,10 +29,12 @@ class NextflowRunnerTest(unittest.TestCase):
     def test_build_command(self):
         command = build_command(
             "nextflow:nf-core/rnaseq@3.28.0", "nf_1", "params.json", "work", "nextflow",
+            "registry.example/rnaseq@sha256:" + "a" * 64,
         )
         self.assertEqual(command[:3], ["nextflow", "run", "nf-core/rnaseq"])
         self.assertIn("-r", command)
         self.assertIn("3.28.0", command)
+        self.assertIn("-with-docker", command)
 
     def test_submit_writes_job_dir(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -80,6 +82,7 @@ def _request():
         tool_id="rnaseq.qc", tool_version="1.2.0",
         engine_ref="nextflow:nf-core/rnaseq@3.28.0",
         image_digest="sha256:" + "a" * 64,
+        container_image="registry.example/rnaseq@sha256:" + "a" * 64,
         parameter_set_id="ps_1", parameter_version="v1",
         parameters={"qc": True}, idempotency_key="idem_1",
     )

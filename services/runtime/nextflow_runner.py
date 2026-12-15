@@ -45,11 +45,14 @@ def build_command(
     params_path: str,
     work_dir: str,
     nextflow_bin: str = "nextflow",
+    container_image: str = "",
 ) -> list[str]:
     pipeline, revision = parse_engine_ref(engine_ref)
     command = [nextflow_bin, "run", pipeline]
     if revision:
         command += ["-r", revision]
+    if container_image:
+        command += ["-with-docker", container_image]
     command += ["-name", job_id, "-params-file", params_path, "-work-dir", work_dir, "-ansi-log", "false"]
     return command
 
@@ -103,8 +106,11 @@ class NextflowBioRunner:
         params_path = directory / "params.json"
         params_path.write_text(json.dumps(request.parameters, ensure_ascii=False, indent=2), encoding="utf-8")
         work_dir = self.config.work_dir or str(directory / "work")
+        if not request.container_image:
+            raise RunContractError("container_image is required for Nextflow")
         command = build_command(
-            request.engine_ref, job_id, str(params_path), work_dir, self.config.nextflow_bin,
+            request.engine_ref, job_id, str(params_path), work_dir,
+            self.config.nextflow_bin, request.container_image,
         )
         job = {
             "job_id": job_id,
