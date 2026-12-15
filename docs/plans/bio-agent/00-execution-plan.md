@@ -1,8 +1,8 @@
-# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.4）
+# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.5）
 
 > 日期：2026-12-15  
-> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 pre-research；B5 next  
-> 版本：v0.4（B4 改为预研项目）  
+> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 pre-research；B5 done；B6 next  
+> 版本：v0.5（B5 代码库接入完成）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B3、E3–E8 已完成；B4 为预研；C-001 继续冻结  
 > 机器可读：`00-execution-plan.json`
@@ -588,3 +588,38 @@ raw 数据不出站、artifact 回传边界
 
 B4 预研期间不写 instrument runner，不接真实仪器，不把 B4 标成 done。
 B5 是当前下一个实施阶段。
+
+---
+
+## 13. B5 完成（2026-12-15）
+
+```text
+code_rag/source_ingest.py
+code_rag/source_meta.py
+code_rag/ingest.py
+code_rag/api.py
+code_rag/schema.sql
+scripts/ingest_code_source.py
+tests/test_code_source_ingest.py
+```
+
+能力：
+
+```text
+GitHub / Zenodo / zip / package 源物化为本地 snapshot
+license 检测
+CycloneDX-shaped SBOM（依赖 manifest）
+source_type / archive_sha256 / sbom_json
+搜索 hit 返回 repo / commit / license / source_type / sbom
+code_rag ingest 新增 --commit / --source-type / --archive-sha256
+```
+
+说明：
+
+```text
+SBOM 是 manifest 级别，不是完整依赖解析
+GitHub/Zenodo/package 的网络/外部服务路径未在单元测试中真实联网
+zip 物化、路径穿越、license/SBOM、搜索 provenance 已测试
+```
+
+B5 状态：done；B6 未开始。

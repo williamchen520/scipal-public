@@ -202,3 +202,12 @@ CREATE INDEX IF NOT EXISTS execution_events_library_time
 
 CREATE INDEX IF NOT EXISTS idx_code_units_file
   ON code_rag.code_units (file_id);
+
+
+-- B5: source provenance, archive hash and SBOM.
+ALTER TABLE code_rag.code_sources
+  ADD COLUMN IF NOT EXISTS source_type text NOT NULL DEFAULT '';
+ALTER TABLE code_rag.code_sources
+  ADD COLUMN IF NOT EXISTS archive_sha256 text NOT NULL DEFAULT '';
+ALTER TABLE code_rag.code_sources
+  ADD COLUMN IF NOT EXISTS sbom_json jsonb NOT NULL DEFAULT '{}'::jsonb;

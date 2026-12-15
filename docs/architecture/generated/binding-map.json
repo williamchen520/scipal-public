@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "f2843ec63681afca869434f4b6c706830dda05a02f43c641d57d1bf90c88accc"
+    "source_sha256": "d4a5745634322c902b36bd82a7fbdf2cc87d1b11f931a679104e2929e76d0f1a"
   },
   "bindings": [
     {
@@ -2160,7 +2160,7 @@
       "confidence": "exact",
       "file": "code_rag\\api.py",
       "kind": "env",
-      "line": 295,
+      "line": 304,
       "name": "SCIPAL_CODE_SEARCH_BACKEND",
       "source_module": "code_rag.api",
       "target_module": "",
@@ -2300,7 +2300,7 @@
       "confidence": "exact",
       "file": "code_rag\\ingest.py",
       "kind": "env",
-      "line": 205,
+      "line": 208,
       "name": "SCIPAL_CODE_DSN",
       "source_module": "code_rag.ingest",
       "target_module": "",

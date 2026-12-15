@@ -126,7 +126,8 @@ def create_app() -> Flask:
         try:
             with connection(_dsn()) as conn:
                 row = conn.execute(
-                    "SELECT s.repo_url, sn.commit_sha, sn.ref, sn.package_version, "
+                    "SELECT s.repo_url, s.license, s.source_type, s.archive_sha256, s.sbom_json, "
+                    "sn.commit_sha, sn.ref, sn.package_version, "
                     "e.environment_id, e.manager, e.base_version FROM code_rag.code_sources s "
                     "JOIN code_rag.code_snapshots sn ON sn.source_id=s.source_id "
                     "LEFT JOIN code_rag.code_environments e ON e.snapshot_id=sn.snapshot_id "
@@ -138,6 +139,10 @@ def create_app() -> Flask:
         if not row:
             return hits
         repo_url = row["repo_url"]
+        license_id = row.get("license") or ""
+        source_type = row.get("source_type") or ""
+        archive_sha256 = row.get("archive_sha256") or ""
+        sbom = row.get("sbom_json") if isinstance(row.get("sbom_json"), dict) else {}
         commit = row["commit_sha"]
         ref = row["ref"]
         package_version = row["package_version"]
@@ -154,6 +159,10 @@ def create_app() -> Flask:
             hit["environment_id"] = environment_id or ""
             hit["environment_manager"] = manager or ""
             hit["environment_base_version"] = base_version or ""
+            hit["license"] = license_id
+            hit["source_type"] = source_type
+            hit["archive_sha256"] = archive_sha256
+            hit["sbom"] = sbom
             hit["source_url"] = source_url(
                 repo_url,
                 commit,
