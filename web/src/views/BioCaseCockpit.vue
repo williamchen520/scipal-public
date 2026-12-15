@@ -86,7 +86,10 @@ onMounted(load);
         </div>
       </div>
 
-      <p class="next-action"><strong>下一步：</strong>{{ nextAction }}</p>
+      <p class="next-action">
+        <strong>下一步：</strong>{{ nextAction }}
+        <RouterLink class="plan-link" :to="`/bio/cases/${encodeURIComponent(caseId)}/plan`">打开 Plan</RouterLink>
+      </p>
 
       <div class="cockpit-grid">
         <section class="bio-card">
@@ -179,6 +182,7 @@ onMounted(load);
 .state-box { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
 .state-box .badge { margin-left: 0; }
 .next-action { padding: 10px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; }
+.plan-link { margin-left: 8px; font-weight: 600; }
 .cockpit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .bio-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
 .bio-card h2 { margin: 0 0 10px; font-size: 15px; }
