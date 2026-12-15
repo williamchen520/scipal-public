@@ -596,6 +596,11 @@
       "version": "118_bio_case_graph",
       "file": "deploy/sql/118_bio_case_graph.sql",
       "sha256": "4bb105a896f08c76b7742496bd82398036d9fdd37a6c31de45ad3618bb9049e5"
+    },
+    {
+      "version": "119_bio_case_mode",
+      "file": "deploy/sql/119_bio_case_mode.sql",
+      "sha256": "8d0380d6ce79712f44076b425ed6de5eb0728c3a05d99bb7755a615a37aa589d"
     }
   ]
 }

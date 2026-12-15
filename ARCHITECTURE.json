@@ -489,7 +489,8 @@
           "/api/bio/reports/<report_id>",
           "/api/bio/reports/<report_id>/reviews",
           "/api/bio/reports/<report_id>/review",
-          "/api/bio/reports/<report_id>/signoff"
+          "/api/bio/reports/<report_id>/signoff",
+          "/api/bio/cases/<case_id>/mode"
         ]
       }
     ],
@@ -4381,6 +4382,28 @@
         "status": "implemented",
         "parameters": [
           "code_workspace_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/mode",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_case_mode",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/mode",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_case_mode_set",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
         ]
       }
     ]

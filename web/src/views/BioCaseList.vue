@@ -104,6 +104,7 @@ onMounted(load);
         <div class="case-tags">
           <span class="badge">{{ item.data_class || 'raw' }}</span>
           <span class="badge">{{ item.status || 'draft' }}</span>
+          <span class="badge">{{ item.mode || 'research' }}</span>
         </div>
         <div class="case-id">{{ item.case_id }}</div>
       </RouterLink>

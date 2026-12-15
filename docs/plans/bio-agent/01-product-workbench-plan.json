@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 8,
+  "version": 9,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "W6",
+  "current_phase": "W7",
   "decisions": [
     {
       "id": "D1",
@@ -232,7 +232,7 @@
     {
       "id": "W6",
       "title": "Risk and modes",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "Research/Regulated modes",
         "approval policy",
@@ -240,7 +240,12 @@
       ],
       "acceptance": [
         "high-risk gate cannot be Agent-approved"
-      ]
+      ],
+      "verification": {
+        "build": "npm run build OK",
+        "tests": "W6 tests 6 tests OK",
+        "note": "Research/Regulated mode, gates and human-only mode change"
+      }
     },
     {
       "id": "W7",
@@ -366,5 +371,14 @@
     "web/src/App.vue",
     "services/runtime/code_workspaces.py",
     "routes/bio.py"
+  ],
+  "w6_outputs": [
+    "deploy/sql/119_bio_case_mode.sql",
+    "services/runtime/bio_modes.py",
+    "services/runtime/bio_cases.py",
+    "routes/bio.py",
+    "web/src/views/BioCaseCockpit.vue",
+    "web/src/views/BioCaseList.vue",
+    "tests/test_bio_modes.py"
   ]
 }

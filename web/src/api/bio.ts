@@ -9,6 +9,7 @@ export interface BioCase {
   data_class: string;
   context?: Record<string, unknown>;
   status: string;
+  mode?: string;
   created_by?: string;
   created_at?: string;
   updated_at?: string;
@@ -147,9 +148,21 @@ export interface BioDecisionTrace {
   created_at?: string;
 }
 
+export interface BioModePolicy {
+  case_id?: string;
+  mode: string;
+  label: string;
+  description: string;
+  gates: string[];
+  agent_may_approve: boolean;
+}
+
 export const bioApi = {
   listCases: () => api.get<{ cases: BioCase[] }>('/bio/cases'),
   getCase: (caseId: string) => api.get<BioCase>(`/bio/cases/${encodeURIComponent(caseId)}`),
+  getCaseMode: (caseId: string) => api.get<BioModePolicy>(`/bio/cases/${encodeURIComponent(caseId)}/mode`),
+  setCaseMode: (caseId: string, mode: string, rationale = '') =>
+    api.post<BioModePolicy & { decision_trace?: Record<string, unknown> }>(`/bio/cases/${encodeURIComponent(caseId)}/mode`, { mode, rationale }),
   createCase: (payload: { title: string; objective?: string; assay?: string; organism?: string; data_class?: string }) =>
     api.post<BioCase>('/bio/cases', payload),
   listTaskGraphs: (caseId: string) =>

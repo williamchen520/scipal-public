@@ -698,4 +698,31 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         return jsonify({"derivations": CodeWorkspaceRegistry().list_derivations(workspace_id, code_workspace_id)})
 
 
+    @bp.get("/api/bio/cases/<case_id>/mode")
+    def bio_case_mode(case_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            return jsonify(BioCaseRegistry().get_case_mode(workspace_id, case_id))
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+
+    @bp.post("/api/bio/cases/<case_id>/mode")
+    def bio_case_mode_set(case_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = BioCaseRegistry().set_case_mode(workspace_id, user_id, case_id, request.get_json(silent=True) or {})
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row)
+
+
     return bp
