@@ -1,8 +1,8 @@
-# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.2）
+# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.3）
 
 > 日期：2026-12-15  
 > 状态：planned，尚未授权实施  
-> 版本：v0.2（加入 iGeneT Pro / GeneT Agent 调查启示）  
+> 版本：v0.3（加入 DSH-Science / DCS-Harness 调查）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B4、E3–E8 已完成；C-001 继续冻结  
 > 机器可读：`00-execution-plan.json`
@@ -85,10 +85,139 @@ SciPal 所在主机执行。
 注意：公开资料主要是产品/新闻口径，没有公开 iGeneT Pro/GeneT Agent 的内部框架、代码或详细调度实现；
 厂商给出的 98.5%、60.7% 等数字不可当作独立评测结论。
 
-### 待确认的两个项目
+## 0.2 DSH-Science 与 DCS-Harness 调查
 
-用户另有两个项目需要纳入参考，但目前尚未给出名称/链接；待确认后补充到本节和 JSON 的
-`additional_reference_projects`。
+另外两个项目已确认：
+
+| 项目 | 公开仓库 / 包 | 公开定位 | 可借鉴 |
+|---|---|---|---|
+| DSH-Science | `biociao/dsh-science` / `dsh-science` 0.2.1 | DSH 原生科研工作台：研究循环、工件溯源、Remote SSH、NGS run card、路线图、Quarto 报告、Biomni 模式 | 计划冻结与校验、代码优先执行、工件 provenance、远程执行观测、任务图和评审门禁 |
+| DCS-Harness | `BGIResearch/DCS-Harness` / `dsh-dcs-cloud` 2.17.3 | DSH 到 DCS Cloud/Genpilot 的编排适配：项目、模块、运行版本、在线容器/离线任务、审计、报告 | DSH 只做规划/指导，计算交给执行平台；项目/模块/run 版本；先规划后执行；OAA/自评；看门狗断点续跑 |
+
+公开实现模式：
+
+### DSH-Science
+
+```text
+research_*  假说 -> 实验 -> 观察 -> 结论 -> 下一问题
+ngs_plan    冻结不可变计划 + sha256
+ngs_run     重新校验 checksum，审批后按精确 argv 执行
+ngs_observe 把日志解析成 ExecutionObservation
+artifact_*  版本化 + 每文件 sha256 + command/inputs/env 溯源
+remote_*    SSH 到工作站 / SLURM，项目级主机 allowlist
+roadmap_*   TaskGraph + 类型边 + 确定性质量校验
+reviewer    独立模型评审，可设 gate
+Biomni      检索增强规划 + 代码优先 + 反思
+```
+
+可借鉴：
+
+```text
+1. 计划必须先冻结（plan hash），执行只读冻结计划
+2. 代码优先执行要留下 command/input/env/image/artifact 溯源
+3. 长时间执行要有 execution observation 和看门狗/断点续跑
+4. TaskGraph 要有确定性校验，而不是只保存自然语言步骤
+5. 代码编辑可以有 sandbox/审批，但不能绕过执行准备
+```
+
+不应照搬：
+
+```text
+DSH 不是生产证据/多租户控制面的唯一状态源
+本地 .dsh / 项目文件不能代替 SciPal 的 run/evidence/audit DB
+SSH host allowlist 不等同于 outbound-only SiteRunner
+DSH 原生插件宿主执行不等于跨站/仪器数据隔离
+```
+
+### DCS-Harness
+
+```text
+DSH = 使用科学家/导师
+DCS Genpilot / 在线容器 / 离线任务 = 实际执行
+ds_project -> module -> run v1/v2...（历史保留）
+dcs_plan_update: drafting -> awaiting_review -> approved
+dcs_audit_script: 执行前静态审计
+dcs_offline_run / dcs_parallel_run / dcs_workflow_run
+dcs_self_review: pass / revise / rerun + OAA
+watchdog: 60s 巡检、断点续跑
+```
+
+可借鉴：
+
+```text
+1. 明确 DSH 是规划/指导层，不是重计算执行层
+2. 先规划、用户批准，再执行
+3. 项目/模块/run 版本化，重跑产生新版本而不是覆盖
+4. 在线容器与离线任务分层
+5. 执行前脚本审计；执行后 OAA/自评；看门狗断点续跑
+6. 数据/流程/技能的检索与复用入口
+```
+
+不应照搬：
+
+```text
+dcs_cli 任意命令逃生舱不能成为生产入口
+本地 JSON 项目状态不能代替 SciPal 持久化控制面
+DCS Cloud 强耦合，不能直接搬到本机/仪器/其他 HPC
+审批后全自动、无逐节点人工 gate 的设计不适合高风险生信
+自评结果必须当 evidence candidate，不能直接当权威结论
+```
+
+### 结论：我们借用哪条路线
+
+```text
+借鉴 DCS-Harness 的分层：
+  DSH 规划/代码/解释
+  SciPal 控制面
+  SiteRunner 执行
+借鉴 DSH-Science 的质量机制：
+  plan freeze + checksum
+  execution observation
+  artifact provenance
+  TaskGraph validation
+  independent review / gate
+```
+
+### 建议新增的 DSH 适配契约
+
+```text
+DSHAdapter
+  只调用 SciPal API/MCP
+  不直连站点 SSH
+  不持有生产数据 DSN
+  不把 .dsh 文件当权威状态
+  输出结构化 BioPlan / TaskGraph / BioResult
+
+PlanHash
+  BioCase 的 TaskGraph 冻结 hash
+  run 必须引用冻结 hash
+
+ExecutionObservation
+  counts / progress / task attempt / stage
+  来源 SiteRunner
+
+ReviewRecord
+  independent review + OAA
+  只能作为证据/仲裁输入，不能绕过 human gate
+
+RunVersion
+  重跑产生 v2/v3，历史不可变
+```
+
+### 许可证
+
+两项目公开仓库均为 MIT；代码可复用但需保留版权/许可声明，架构/产品概念可借鉴。
+仍不能从公开 README 推断其内部生产架构；以上是实现模式层面的调查，不是代码审计结论。
+
+参考：
+- https://github.com/biociao/dsh-science
+- https://github.com/BGIResearch/DCS-Harness
+- https://www.dshplugin.store/plugin/biociao/dsh-science
+- https://www.npmjs.com/package/dsh-dcs-cloud
+
+### 另外两个项目
+
+已确认的另外两个项目是 `DSH-Science` 与 `DCS-Harness`，已在上节补充；其中 `dsh-science` 是 DSH 原生工作台，`dsh-dcs-cloud` 是 DSH 到 DCS 的执行适配层。
 
 ---
 
@@ -132,6 +261,9 @@ SiteRunner
 | `TaskGraph` | case 内的任务节点、依赖、分支、人工 gate | SciPal |
 | `Report` | 由 case/runs/evidence/artifact 生成的可审计报告 | SciPal |
 | `AgentDecisionTrace` | 计划/参数/工具/重规划决策的轨迹 | SciPal |
+| `DSHAdapter` | DSH 到 SciPal 的薄适配层，不拥有权威状态 | DSH integration |
+| `ExecutionObservation` | 站点执行观测：阶段、counts、task attempt | SiteRunner |
+| `ReviewRecord` | 独立评审/OAA，作为证据或仲裁输入 | SciPal |
 | `Run` | 一次执行，绑定 dataset、site、tool release、参数 | SciPal |
 | `Artifact` | 运行输出/QC/图/日志，带 sha256 和来源 | Artifact store |
 
@@ -141,16 +273,16 @@ SiteRunner
 
 | 阶段 | 目标 | 关键任务 | 产出 | 验收 |
 |---|---|---|---|---|
-| B0 | 建立契约与边界 | 定义 Site/Data/CodeDerivation/ToolRelease/Run/BioCase/TaskGraph/Report/DecisionTrace 字段；确认 DSH 与 SciPal 权责 | 核心契约草案 + 1 份 ADR | 文档评审通过；不写业务代码 |
+| B0 | 建立契约与边界 | 定义 Site/Data/CodeDerivation/ToolRelease/Run/BioCase/TaskGraph/Report/DecisionTrace 字段；定义 DSHAdapter 边界与 plan-hash/run-version/observation/review 契约；确认 DSH 与 SciPal 权责 | 核心契约草案 + 1 份 ADR | 文档评审通过；不写业务代码 |
 | B1 | ExecutionSite + DataAsset + locality | site 注册、能力广告、数据绑定、数据分级；调度优先匹配 dataset site；无匹配时 `site_unavailable` | migration + service + API/CLI + scheduler contract | 本机 + 1 个服务器 site 可见；无权限 site 被拒绝；不在错误 site 自动复制 raw 数据 |
 | B2 | SiteRunner 基础 | Workstation / local / server runner；outbound-only；bundle 签名；只读挂载；scratch | runner CLI + submit/status/collect | 一个固定 ToolRelease 在 workstation/server site 完成 QC |
 | B3 | HPC 站点 | Slurm/TES adapter；job id/租约/日志/artifact 回传 | HPC runner adapter + tests | Slurm/TES 任务可提交、取消、回传 manifest |
 | B4 | 仪器电脑 | 流式细胞仪等设备 SiteRunner；FCS/CSV/TSV 数据接入；只回传结果 | instrument runner + FCS DataAsset 示例 | 客户机数据不出站；QC/图可回传（除非政策允许） |
 | B5 | 代码库接入与搜索 | GitHub/Zenodo/zip/package → CodeSnapshot；code_rag 索引；license/SBOM | code ingest CLI + search test | 搜到代码能追溯 repo/commit/license |
-| B6 | DSH CodeWorkspace | DSH 读取代码、解包、改算法、写 patch、跑单测、跑小数据、生成 Derivations | workspace API + sandbox test | DSH 修改代码有 diff、测试和快照；不自动生产 |
+| B6 | DSH CodeWorkspace | DSH 读取代码、解包、改算法、写 patch、跑单测、跑小数据、生成 Derivations；DSHAdapter 只调用 SciPal API，不直连站点/生产 DSN | workspace API + sandbox test + adapter | DSH 修改代码有 diff、测试和快照；不自动生产 |
 | B7 | ToolRelease 发布 | image digest + params/QC contract + test/SBOM/license + human approve | release pipeline + registry extension | 生产 run 只能引用已批准 ToolRelease |
-| B8 | Case / Run / Evidence 串联 | BioCase + TaskGraph；run 绑定 site/dataset/code/derivation/release/artifact；Report；AgentDecisionTrace；computed evidence；受控 feedback | migration + case/run API + report + evidence path | case 可从头追溯；QC metric → computed evidence → human/arbitration；报告可审计 |
-| B9 | 评估与验收 | site 调度、仪器数据、代码派生、case 级编排、报告、可复现性回归 | harness bio assertions + benchmark | 失败可定位；无跨 site raw 数据泄漏；case/run/evidence/report 一致 |
+| B8 | Case / Run / Evidence 串联 | BioCase + TaskGraph；run 绑定 plan-hash/site/dataset/code/derivation/release/artifact；RunVersion；ExecutionObservation；Report；ReviewRecord；AgentDecisionTrace；computed evidence；受控 feedback | migration + case/run API + report + evidence path | case 可从头追溯；QC metric → computed evidence → human/arbitration；报告可审计 |
+| B9 | 评估与验收 | site 调度、仪器数据、代码派生、case 级编排、报告、DSH 适配、可复现性回归 | harness bio assertions + benchmark | 失败可定位；无跨 site raw 数据泄漏；case/run/evidence/report 一致 |
 
 ---
 
