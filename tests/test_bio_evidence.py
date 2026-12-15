@@ -62,6 +62,15 @@ class BioEvidenceTest(unittest.TestCase):
         self.assertEqual(args[1]["run_id"], "run_1")
         self.assertEqual(write.call_args.kwargs["actor"], "u1")
 
+    def test_attach_literature_refs_as_separate_evidence(self):
+        with mock.patch("services.runtime.bio_evidence.pg_write.add_computed_evidence", return_value={"claim_id": "c1"}), \
+             mock.patch("services.runtime.bio_evidence.pg_write.add_evidence", return_value={"claim_id": "c1"}) as add:
+            attach_computed_from_run("c1", run_row(), {
+                "metric": "mapping_rate", "literature_refs": [{"paper_id": "pm1", "sentence_id": "s1"}],
+            }, actor="u1")
+        self.assertEqual(add.call_args.args[1], "s1")
+        self.assertEqual(add.call_args.args[2], "supports")
+
 
 class BioEvidenceRouteTest(unittest.TestCase):
     def setUp(self):
