@@ -456,7 +456,12 @@
           "/api/bio/sites",
           "/api/bio/sites/<site_id>",
           "/api/bio/data-assets",
-          "/api/bio/schedule"
+          "/api/bio/schedule",
+          "/api/bio/sites/<site_id>/runner-token",
+          "/api/bio/site-jobs",
+          "/api/bio/site-jobs/claim",
+          "/api/bio/site-jobs/<job_id>/complete",
+          "/api/bio/site-jobs/<job_id>"
         ]
       }
     ],
@@ -3942,6 +3947,57 @@
         "endpoint": "bio.schedule",
         "status": "implemented",
         "parameters": []
+      },
+      {
+        "rule": "/api/bio/sites/<site_id>/runner-token",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.site_runner_token",
+        "status": "implemented",
+        "parameters": [
+          "site_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/site-jobs",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.site_jobs_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/site-jobs/<job_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.site_jobs_detail",
+        "status": "implemented",
+        "parameters": [
+          "job_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/site-jobs/claim",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.site_jobs_claim",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/site-jobs/<job_id>/complete",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.site_jobs_complete",
+        "status": "implemented",
+        "parameters": [
+          "job_id"
+        ]
       }
     ]
   },
