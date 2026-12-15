@@ -483,7 +483,9 @@
           "/api/bio/cases/<case_id>/reports",
           "/api/bio/cases/<case_id>/reviews",
           "/api/bio/cases/<case_id>/decision-traces",
-          "/api/bio/runs/<run_id>/observations"
+          "/api/bio/runs/<run_id>/observations",
+          "/api/bio/runs/<run_id>/artifacts",
+          "/api/bio/runs/<run_id>/reviews"
         ]
       }
     ],
@@ -4288,6 +4290,39 @@
         "endpoint": "bio.bio_tool_releases_list",
         "status": "implemented",
         "parameters": []
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/artifacts",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_run_artifacts",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/reviews",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_run_reviews",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/reviews",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_run_review_create",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
+        ]
       }
     ]
   },

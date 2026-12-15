@@ -36,12 +36,22 @@ export interface BioTaskGraph {
 
 export interface BioRun {
   run_id: string;
+  case_id?: string;
+  task_graph_id?: string;
   run_version?: number;
   status: string;
   tool_id?: string;
   tool_version?: string;
+  tool_release_id?: string;
   plan_hash?: string;
   site_id?: string;
+  metrics_json?: string | Record<string, unknown>;
+  artifact_refs?: Array<Record<string, unknown>>;
+  planned_json?: string | Record<string, unknown>;
+  actual_json?: string | Record<string, unknown>;
+  error_code?: string;
+  error_message?: string;
+  events?: Array<Record<string, unknown>>;
   created_at?: string;
   started_at?: string;
   finished_at?: string;
@@ -66,6 +76,13 @@ export interface BioReview {
   risks?: string[];
   next_action?: string;
   created_at?: string;
+}
+
+export interface BioArtifact {
+  artifact_id?: string;
+  sha256?: string;
+  media_type?: string;
+  role?: string;
 }
 
 export interface BioObservation {
@@ -112,5 +129,13 @@ export const bioApi = {
   getRun: (runId: string) => api.get<BioRun>(`/bio/runs/${encodeURIComponent(runId)}`),
   listObservations: (runId: string) =>
     api.get<{ observations: BioObservation[] }>(`/bio/runs/${encodeURIComponent(runId)}/observations`),
+  listRunArtifacts: (runId: string) =>
+    api.get<{ artifacts: Array<Record<string, unknown>> }>(`/bio/runs/${encodeURIComponent(runId)}/artifacts`),
+  listRunReviews: (runId: string) =>
+    api.get<{ reviews: BioReview[] }>(`/bio/runs/${encodeURIComponent(runId)}/reviews`),
+  createRunReview: (runId: string, payload: { verdict: string; next_action?: string; risks?: string[] }) =>
+    api.post<BioReview>(`/bio/runs/${encodeURIComponent(runId)}/reviews`, payload),
+  attachComputedEvidence: (runId: string, payload: Record<string, unknown>) =>
+    api.post<Record<string, unknown>>(`/bio/runs/${encodeURIComponent(runId)}/computed-evidence`, payload),
   listToolReleases: () => api.get<{ tool_releases: Array<Record<string, unknown>> }>('/bio/tool-releases'),
 };
