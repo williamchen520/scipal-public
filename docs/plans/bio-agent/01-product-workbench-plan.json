@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 6,
+  "version": 7,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "W4",
+  "current_phase": "W5",
   "decisions": [
     {
       "id": "D1",
@@ -191,7 +191,7 @@
     {
       "id": "W4",
       "title": "Report/Review/Signoff",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "report draft",
         "evidence refs",
@@ -201,7 +201,12 @@
       "acceptance": [
         "unsigned report not signed",
         "review/decision trace visible"
-      ]
+      ],
+      "verification": {
+        "build": "npm run build OK",
+        "tests": "npm test 2 tests OK; W4 routes 5 tests OK",
+        "note": "report review/signoff UI and API"
+      }
     },
     {
       "id": "W5",
@@ -340,5 +345,13 @@
     "services/runtime/bio_cases.py",
     "routes/bio.py",
     "tests/test_bio_run_detail_routes.py"
+  ],
+  "w4_outputs": [
+    "web/src/views/BioReport.vue",
+    "web/src/api/bio.ts",
+    "web/src/router/index.ts",
+    "services/runtime/bio_cases.py",
+    "routes/bio.py",
+    "tests/test_bio_report_routes.py"
   ]
 }
