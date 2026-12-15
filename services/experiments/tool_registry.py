@@ -17,6 +17,7 @@ TOOL_ID_RE = re.compile(r"^[a-z][a-z0-9_.-]{1,80}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 STATUSES = {"draft", "active", "retired"}
+RELEASE_STATUSES = {"legacy", "draft", "approved", "rejected", "retired"}
 
 
 class ToolRegistryError(ValueError):
@@ -39,6 +40,15 @@ class ToolSpec:
     qc_contract: dict[str, Any] = field(default_factory=dict)
     resource_profile: dict[str, Any] = field(default_factory=dict)
     status: str = "active"
+    release_status: str = "legacy"
+    source_snapshot_id: str = ""
+    derivation_id: str = ""
+    license: str = ""
+    sbom: dict[str, Any] = field(default_factory=dict)
+    test_report: dict[str, Any] = field(default_factory=dict)
+    build_report: dict[str, Any] = field(default_factory=dict)
+    approved_by: str = ""
+    approved_at: str = ""
 
     def __post_init__(self) -> None:
         if not TOOL_ID_RE.match(self.tool_id or ""):
@@ -53,9 +63,11 @@ class ToolSpec:
             raise ToolRegistryError("container_image must end with @<image_digest>")
         if self.status not in STATUSES:
             raise ToolRegistryError(f"invalid status: {self.status!r}")
+        if self.release_status not in RELEASE_STATUSES:
+            raise ToolRegistryError(f"invalid release_status: {self.release_status!r}")
         for name in (
             "input_schema", "output_schema", "parameter_schema",
-            "qc_contract", "resource_profile",
+            "qc_contract", "resource_profile", "sbom", "test_report", "build_report",
         ):
             if not isinstance(getattr(self, name), dict):
                 raise ToolRegistryError(f"{name} must be an object")
@@ -76,6 +88,15 @@ class ToolSpec:
             "qc_contract": self.qc_contract,
             "resource_profile": self.resource_profile,
             "status": self.status,
+            "release_status": self.release_status,
+            "source_snapshot_id": self.source_snapshot_id,
+            "derivation_id": self.derivation_id,
+            "license": self.license,
+            "sbom": self.sbom,
+            "test_report": self.test_report,
+            "build_report": self.build_report,
+            "approved_by": self.approved_by,
+            "approved_at": self.approved_at,
         }
 
 
@@ -90,6 +111,11 @@ class PostgresToolStore:
         value = dict(row)
         value["created_at"] = value["created_at"].isoformat() if value.get("created_at") else None
         value["updated_at"] = value["updated_at"].isoformat() if value.get("updated_at") else None
+        value["approved_at"] = value["approved_at"].isoformat() if value.get("approved_at") else ""
+        for source, target in (("sbom_json", "sbom"), ("test_report_json", "test_report"),
+                               ("build_report_json", "build_report")):
+            if source in value and target not in value:
+                value[target] = value.pop(source) or {}
         return value
 
     def save(self, workspace_id: str, spec: ToolSpec, *, actor: str = "") -> dict[str, Any]:
@@ -99,15 +125,22 @@ class PostgresToolStore:
                 "INSERT INTO experiment_tools "
                 "(workspace_id, tool_id, version, name, description, engine_ref, image_digest, "
                 "entrypoint, container_image, input_schema, output_schema, parameter_schema, qc_contract, "
-                "resource_profile, status, created_by) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s) "
+                "resource_profile, status, release_status, source_snapshot_id, derivation_id, license, "
+                "sbom_json, test_report_json, build_report_json, approved_by, approved_at, created_by) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,"
+                "%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s) "
                 "ON CONFLICT (workspace_id, tool_id, version) DO UPDATE SET "
                 "name=EXCLUDED.name, description=EXCLUDED.description, engine_ref=EXCLUDED.engine_ref, "
                 "image_digest=EXCLUDED.image_digest, entrypoint=EXCLUDED.entrypoint, "
                 "container_image=EXCLUDED.container_image, "
                 "input_schema=EXCLUDED.input_schema, output_schema=EXCLUDED.output_schema, "
                 "parameter_schema=EXCLUDED.parameter_schema, qc_contract=EXCLUDED.qc_contract, "
-                "resource_profile=EXCLUDED.resource_profile, status=EXCLUDED.status, updated_at=now() "
+                "resource_profile=EXCLUDED.resource_profile, status=EXCLUDED.status, "
+                "release_status=EXCLUDED.release_status, source_snapshot_id=EXCLUDED.source_snapshot_id, "
+                "derivation_id=EXCLUDED.derivation_id, license=EXCLUDED.license, "
+                "sbom_json=EXCLUDED.sbom_json, test_report_json=EXCLUDED.test_report_json, "
+                "build_report_json=EXCLUDED.build_report_json, approved_by=EXCLUDED.approved_by, "
+                "approved_at=EXCLUDED.approved_at, updated_at=now() "
                 "RETURNING *",
                 (
                     workspace_id, spec.tool_id, spec.version, spec.name, spec.description,
@@ -117,7 +150,11 @@ class PostgresToolStore:
                     json.dumps(spec.parameter_schema, ensure_ascii=False),
                     json.dumps(spec.qc_contract, ensure_ascii=False),
                     json.dumps(spec.resource_profile, ensure_ascii=False),
-                    spec.status, actor,
+                    spec.status, spec.release_status, spec.source_snapshot_id, spec.derivation_id,
+                    spec.license, json.dumps(spec.sbom, ensure_ascii=False),
+                    json.dumps(spec.test_report, ensure_ascii=False),
+                    json.dumps(spec.build_report, ensure_ascii=False),
+                    spec.approved_by, spec.approved_at or None, actor,
                 ),
             ).fetchone()
             pg.commit()

@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 380,
+  "endpoint_count": 383,
   "endpoints": [
     {
       "methods": [
@@ -2687,6 +2687,27 @@
         "GET"
       ],
       "rule": "/api/bio/code-derivations/<derivation_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/tool-releases",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/tool-releases/<tool_id>/<version>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/tool-releases/<tool_id>/<version>/approve",
       "status": "implemented"
     }
   ]

@@ -1,8 +1,8 @@
-# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.6）
+# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.7）
 
 > 日期：2026-12-15  
-> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 pre-research；B5 done；B6 done；B7 next  
-> 版本：v0.6（B6 CodeWorkspace 完成）  
+> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 pre-research；B5 done；B6 done；B7 done；B8 next  
+> 版本：v0.7（B7 ToolRelease 完成）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B3、E3–E8 已完成；B4 为预研；C-001 继续冻结  
 > 机器可读：`00-execution-plan.json`
@@ -656,3 +656,46 @@ GET      /api/bio/code-derivations/<derivation_id>
 ```
 
 B6 状态：done；B7 未开始。
+
+---
+
+## 15. B7 完成（2026-12-15）
+
+```text
+deploy/sql/117_bio_tool_releases.sql
+services/runtime/tool_releases.py
+services/experiments/tool_registry.py
+services/experiments/bio_runs.py
+routes/bio.py
+tests/test_tool_releases.py
+tests/test_bio_tool_release_routes.py
+```
+
+能力：
+
+```text
+CodeDerivation -> ToolRelease draft
+tests must pass
+license + SBOM required
+source_snapshot_id / derivation_id / image_digest
+human action approval -> active / approved
+run admission rejects draft / rejected / retired
+legacy tools remain compatible
+```
+
+API：
+
+```text
+POST /api/bio/tool-releases
+POST /api/bio/tool-releases/<tool_id>/<version>/approve
+GET  /api/bio/tool-releases/<tool_id>/<version>
+```
+
+说明：
+
+```text
+legacy 直连工具保留兼容
+新 provenance release 必须 approved 才能进入 run admission
+```
+
+B7 状态：done；B8 未开始。
