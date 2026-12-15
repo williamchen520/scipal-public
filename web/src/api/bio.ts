@@ -99,6 +99,31 @@ export interface BioObservation {
   observed_at?: string;
 }
 
+export interface BioSite {
+  site_id: string;
+  kind: string;
+  runner_kind: string;
+  trust_zone?: string;
+  status: string;
+  allowed_data_classes?: string[];
+  allowed_tool_ids?: string[];
+  data_mounts?: unknown[];
+  capabilities?: unknown[];
+  egress_policy?: string;
+}
+
+export interface BioDataAsset {
+  data_asset_id: string;
+  site_id: string;
+  path?: string;
+  data_class: string;
+  sha256?: string;
+  assay?: string;
+  organism?: string;
+  status?: string;
+  governance?: Record<string, unknown>;
+}
+
 export interface BioCodeWorkspace {
   code_workspace_id: string;
   base_snapshot_id: string;
@@ -203,6 +228,10 @@ export const bioApi = {
   attachComputedEvidence: (runId: string, payload: Record<string, unknown>) =>
     api.post<Record<string, unknown>>(`/bio/runs/${encodeURIComponent(runId)}/computed-evidence`, payload),
   listToolReleases: () => api.get<{ tool_releases: BioToolRelease[] }>('/bio/tool-releases'),
+  listSites: () => api.get<{ sites: BioSite[] }>('/bio/sites'),
+  createSite: (payload: Record<string, unknown>) => api.post<BioSite>('/bio/sites', payload),
+  listDataAssets: () => api.get<{ data_assets: BioDataAsset[] }>('/bio/data-assets'),
+  createDataAsset: (payload: Record<string, unknown>) => api.post<BioDataAsset>('/bio/data-assets', payload),
   listCodeWorkspaces: () => api.get<{ code_workspaces: BioCodeWorkspace[] }>('/bio/code-workspaces'),
   createCodeWorkspace: (payload: { base_snapshot_id: string; base_tool_release?: string }) =>
     api.post<BioCodeWorkspace>('/bio/code-workspaces', payload),
