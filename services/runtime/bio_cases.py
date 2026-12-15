@@ -158,7 +158,8 @@ class BioCaseRegistry:
             ).fetchone()[0])
             row = pg.execute(
                 "INSERT INTO bio_reports (workspace_id,report_id,case_id,revision,status,sections_json,run_ids,artifact_refs,evidence_refs,created_by) "
-                "VALUES (%s,%s,%s,%s,'draft',%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s) RETURNING *",
+                "VALUES (%s,%s,%s,%s,'draft',%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s) "
+                "ON CONFLICT (workspace_id,report_id) DO NOTHING RETURNING *",
                 (workspace_id, report_id, case_id, revision,
                  json.dumps(payload.get("sections") or {}, ensure_ascii=False),
                  json.dumps(payload.get("run_ids") or [], ensure_ascii=False),
@@ -180,7 +181,8 @@ class BioCaseRegistry:
             set_search_path(pg, "public")
             row = pg.execute(
                 "INSERT INTO bio_review_records (workspace_id,review_id,subject_type,subject_id,reviewer_type,verdict,evidence_refs,risks,next_action,created_by) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s) RETURNING *",
+                "VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s) "
+                "ON CONFLICT (workspace_id,review_id) DO NOTHING RETURNING *",
                 (workspace_id, review_id, subject_type, str(payload.get("subject_id")), "human",
                  verdict, json.dumps(payload.get("evidence_refs") or [], ensure_ascii=False),
                  json.dumps(payload.get("risks") or [], ensure_ascii=False),
@@ -198,7 +200,8 @@ class BioCaseRegistry:
             set_search_path(pg, "public")
             row = pg.execute(
                 "INSERT INTO bio_decision_traces (workspace_id,trace_id,case_id,actor,decision_type,subject_id,input_refs,output_refs,rationale,created_by) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s) RETURNING *",
+                "VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s) "
+                "ON CONFLICT (workspace_id,trace_id) DO NOTHING RETURNING *",
                 (workspace_id, trace_id, case_id, actor, str(payload.get("decision_type") or ""),
                  str(payload.get("subject_id") or ""),
                  json.dumps(payload.get("input_refs") or [], ensure_ascii=False),
