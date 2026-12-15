@@ -11,6 +11,9 @@ from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 
 
+from services.runtime.bio_modes import policy_for, validate_mode
+
+
 class BioCaseError(ValueError):
     def __init__(self, message: str, code: str = "bio_case_error") -> None:
         super().__init__(message)
@@ -73,20 +76,57 @@ class BioCaseRegistry:
         data_class = str(payload.get("data_class") or "raw")
         if data_class not in {"raw", "mixed", "public"}:
             raise BioCaseError("invalid data_class", "invalid_request")
+        mode = "research"
         with core_connection() as pg:
             set_search_path(pg, "public")
             row = pg.execute(
-                "INSERT INTO bio_cases (workspace_id,case_id,title,objective,assay,organism,data_class,context_json,status,created_by) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s) "
+                "INSERT INTO bio_cases (workspace_id,case_id,title,objective,assay,organism,data_class,mode,context_json,status,created_by) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s) "
                 "ON CONFLICT (workspace_id,case_id) DO UPDATE SET title=EXCLUDED.title, objective=EXCLUDED.objective, "
                 "assay=EXCLUDED.assay, organism=EXCLUDED.organism, data_class=EXCLUDED.data_class, "
                 "context_json=EXCLUDED.context_json, updated_at=now() RETURNING *",
                 (workspace_id, case_id, str(payload.get("title") or ""), str(payload.get("objective") or ""),
-                 str(payload.get("assay") or ""), str(payload.get("organism") or ""), data_class,
+                 str(payload.get("assay") or ""), str(payload.get("organism") or ""), data_class, mode,
                  json.dumps(payload.get("context") or {}, ensure_ascii=False), "draft", actor),
             ).fetchone()
             pg.commit()
         return _row(row) or {}
+
+    def get_case_mode(self, workspace_id: str, case_id: str) -> dict[str, Any]:
+        case = self.get_case(workspace_id, case_id)
+        if case is None:
+            raise BioCaseError("case not found", "case_not_found")
+        return {"case_id": case_id, **policy_for(case.get("mode") or "research")}
+
+    def set_case_mode(self, workspace_id: str, actor: str, case_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        case = self.get_case(workspace_id, case_id)
+        if case is None:
+            raise BioCaseError("case not found", "case_not_found")
+        try:
+            mode = validate_mode(payload.get("mode"))
+        except ValueError as exc:
+            raise BioCaseError("invalid mode", "invalid_request") from exc
+        previous = case.get("mode") or "research"
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE bio_cases SET mode=%s, updated_at=now() WHERE workspace_id=%s AND case_id=%s RETURNING *",
+                (mode, workspace_id, case_id),
+            ).fetchone()
+            pg.commit()
+        trace = self.add_decision_trace(workspace_id, actor, {
+            "case_id": case_id,
+            "actor": actor,
+            "decision_type": "mode_changed",
+            "subject_id": case_id,
+            "input_refs": [{"mode": previous}],
+            "output_refs": [{"mode": mode}],
+            "rationale": str(payload.get("rationale") or ""),
+        })
+        result = _row(row) or {}
+        result["policy"] = policy_for(mode)
+        result["decision_trace"] = trace
+        return result
 
     def get_case(self, workspace_id: str, case_id: str) -> dict[str, Any] | None:
         with core_connection() as pg:
