@@ -11,7 +11,7 @@
 | ID | 名称 | 范围 | 状态 |
 |---|---|---|---|
 | T-001 | 租户联邦 Phase 2 | 平台级 E3–E8 | unfrozen (2026-12-15) |
-| C-001 | CodeRAG 多租户/绝对零跨库 | codeRAG 服务 | re-review required |
+| C-001 | CodeRAG 多租户/绝对零跨库 | codeRAG 服务 | re-review completed: frozen |
 
 不是重复：
 
