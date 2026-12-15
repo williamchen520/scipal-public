@@ -10,6 +10,7 @@ import Review from '../views/Review.vue';
 import Hitl from '../views/Hitl.vue';
 import BioCaseList from '../views/BioCaseList.vue';
 import BioCaseCockpit from '../views/BioCaseCockpit.vue';
+import BioPlan from '../views/BioPlan.vue';
 import NotFound from '../views/NotFound.vue';
 
 const router = createRouter({
@@ -26,6 +27,7 @@ const router = createRouter({
     { path: '/audit', component: Audit },
     { path: '/bio/cases', component: BioCaseList },
     { path: '/bio/cases/:case_id', component: BioCaseCockpit },
+    { path: '/bio/cases/:case_id/plan', component: BioPlan },
     { path: '/:pathMatch(.*)*', component: NotFound },
   ],
 });

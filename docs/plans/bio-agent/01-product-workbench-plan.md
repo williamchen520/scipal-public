@@ -1,7 +1,7 @@
-# Bio Case Workbench 产品计划表（v0.4）
+# Bio Case Workbench 产品计划表（v0.5）
 
 > 日期：2026-12-15  
-> 状态：W1 done；W2 next  
+> 状态：W2 done；W3 next  
 > 机器可读：`01-product-workbench-plan.json`  
 > W0 产物：`W0-product-contract.md` / `W0-product-contract.json`  
 > 依赖：B1–B9 已完成的执行、证据与验收基座；B4 仍为 pre-research  
@@ -221,3 +221,36 @@ npm test: 2 tests OK
 ```
 
 W1 状态：done；W2 Plan 页面未开始。
+
+---
+
+## 12. W2 完成（2026-12-15）
+
+```text
+web/src/views/BioPlan.vue
+web/src/api/bio.ts
+web/src/router/index.ts
+web/src/views/BioCaseCockpit.vue
+```
+
+能力：
+
+```text
+/bio/cases/:case_id/plan
+计划版本列表
+TaskGraph nodes/edges
+plan_hash 显示
+新建计划版本（原型 JSON 编辑器）
+human approve
+批准后显示 approver / timestamp
+Cockpit 增加 Plan 入口
+```
+
+验证：
+
+```text
+npm run build: OK
+npm test: 2 tests OK
+```
+
+W2 状态：done；W3 Run/QC/Evidence 未开始。

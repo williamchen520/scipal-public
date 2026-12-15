@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 4,
+  "version": 5,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "W2",
+  "current_phase": "W3",
   "decisions": [
     {
       "id": "D1",
@@ -151,7 +151,7 @@
     {
       "id": "W2",
       "title": "TaskGraph/Plan approval",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "graph nodes/edges",
         "plan hash and versions",
@@ -160,7 +160,12 @@
       "acceptance": [
         "unapproved graph cannot run",
         "approved hash traceable"
-      ]
+      ],
+      "verification": {
+        "build": "npm run build OK",
+        "tests": "npm test 2 tests OK",
+        "note": "Plan page with graph display, version creation and human approve"
+      }
     },
     {
       "id": "W3",
@@ -316,5 +321,11 @@
     "web/src/views/BioCaseCockpit.vue",
     "web/src/router/index.ts",
     "web/src/App.vue"
+  ],
+  "w2_outputs": [
+    "web/src/views/BioPlan.vue",
+    "web/src/api/bio.ts",
+    "web/src/router/index.ts",
+    "web/src/views/BioCaseCockpit.vue"
   ]
 }
