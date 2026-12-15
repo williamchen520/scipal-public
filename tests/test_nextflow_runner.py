@@ -39,10 +39,10 @@ class NextflowRunnerTest(unittest.TestCase):
             fake = SimpleNamespace(pid=123)
             spawn = mock.Mock(return_value=fake)
             runner = NextflowBioRunner(NextflowConfig(job_root=tmp, spawn=spawn))
-            with mock.patch("services.runtime.nextflow_runner.uuid.uuid4") as uuid4:
-                uuid4.return_value.hex = "abc"
-                receipt = runner.submit(_request())
-            self.assertEqual(receipt.runner_job_id, "nf_abc")
+            receipt = runner.submit(_request())
+            again = runner.submit(_request())
+            self.assertTrue(receipt.runner_job_id.startswith("nf_"))
+            self.assertEqual(receipt.runner_job_id, again.runner_job_id)
             self.assertEqual(runner.status(receipt.runner_job_id).status, "queued")
             spawn.assert_called_once()
 

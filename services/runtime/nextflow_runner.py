@@ -6,13 +6,13 @@ not lose an in-flight job.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import signal
 import subprocess
 import sys
 import time
-import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -82,10 +82,21 @@ class NextflowBioRunner:
             raise RunContractError(f"runner job not found: {job_id}")
         return json.loads(path.read_text(encoding="utf-8"))
 
+    def _job_id(self, request: RunRequest) -> str:
+        raw = f"{request.workspace_id}:{request.idempotency_key}".encode("utf-8")
+        return "nf_" + hashlib.sha256(raw).hexdigest()[:16]
+
     def submit(self, request: RunRequest) -> RunnerReceipt:
-        job_id = "nf_" + uuid.uuid4().hex[:16]
+        job_id = self._job_id(request)
         directory = self._dir(job_id)
-        directory.mkdir(parents=True, exist_ok=True)
+        try:
+            directory.mkdir(parents=True, exist_ok=False)
+        except FileExistsError:
+            existing = directory / "job.json"
+            if existing.is_file():
+                status = json.loads(existing.read_text(encoding="utf-8")).get("status") or "queued"
+                return RunnerReceipt(runner_job_id=job_id, accepted=True, status=str(status))
+            raise RunContractError("incomplete runner job directory")
         (directory / "request.json").write_text(
             json.dumps(request.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
         )
