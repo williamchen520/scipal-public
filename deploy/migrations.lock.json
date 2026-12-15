@@ -626,6 +626,11 @@
       "version": "124_bio_validation_tool_sensitivity",
       "file": "deploy/sql/124_bio_validation_tool_sensitivity.sql",
       "sha256": "6b76d8bd9d5e68379e8b187f96f3a97c51c0a7c772005482bae8518acf9871da"
+    },
+    {
+      "version": "125_bio_incidents_repairs",
+      "file": "deploy/sql/125_bio_incidents_repairs.sql",
+      "sha256": "28f65ec3b1a458fa3baedfae1a1e984f8180059e2c0dfe913ff1d9eecbab2056"
     }
   ]
 }
