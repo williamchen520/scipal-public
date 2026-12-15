@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 435,
+  "endpoint_count": 436,
   "endpoints": [
     {
       "methods": [
@@ -3072,6 +3072,13 @@
         "POST"
       ],
       "rule": "/api/bio/incidents/<incident_id>/close",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/incidents/<incident_id>/resume",
       "status": "implemented"
     }
   ]
