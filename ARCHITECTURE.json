@@ -505,7 +505,12 @@
           "/api/bio/tool-contracts/<contract_id>/submit",
           "/api/bio/tool-contracts/<contract_id>/approve",
           "/api/bio/tool-contracts/<contract_id>/deprecate",
-          "/api/bio/tool-contracts/inspect"
+          "/api/bio/tool-contracts/inspect",
+          "/api/bio/incidents",
+          "/api/bio/incidents/<incident_id>",
+          "/api/bio/incidents/<incident_id>/repairs",
+          "/api/bio/repairs/<repair_id>/approve",
+          "/api/bio/incidents/<incident_id>/close"
         ]
       }
     ],
@@ -4624,6 +4629,59 @@
         "endpoint": "bio.tool_contract_inspect",
         "status": "implemented",
         "parameters": []
+      },
+      {
+        "rule": "/api/bio/incidents",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_incident_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/incidents/<incident_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_incident_detail",
+        "status": "implemented",
+        "parameters": [
+          "incident_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/incidents/<incident_id>/repairs",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_repair_create",
+        "status": "implemented",
+        "parameters": [
+          "incident_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/repairs/<repair_id>/approve",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_repair_approve",
+        "status": "implemented",
+        "parameters": [
+          "repair_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/incidents/<incident_id>/close",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_incident_close",
+        "status": "implemented",
+        "parameters": [
+          "incident_id"
+        ]
       }
     ]
   },

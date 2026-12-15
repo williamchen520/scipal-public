@@ -24,6 +24,7 @@ from services.runtime.bio_evidence import BioEvidenceError, attach_computed_from
 from services.runtime.bio_steps import BioStepError, BioStepRegistry
 from services.runtime.bio_sampling import SamplingError, SamplingRegistry
 from services.runtime.bio_validation import ValidationError, ValidationRegistry
+from services.runtime.bio_incidents import IncidentError, IncidentRegistry
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry
 from services.runtime.tool_inspector import ToolInspector, ToolInspectorError
 from services.security.human_action import require_human_action
@@ -1012,6 +1013,79 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except ToolInspectorError as exc:
             return jsonify({"error": str(exc), "code": exc.code}), 400
         return jsonify({"draft": draft, "status": "inspection_draft_requires_human_review"}), 200
+
+
+    def incident_error(exc: IncidentError):
+        status = 404 if exc.code in {"incident_not_found", "repair_not_found", "rerun_not_found"} else 409 if exc.code in {
+            "incident_closed", "repair_not_proposed", "repair_not_approved", "rerun_not_completed", "closure_evidence_required"
+        } else 400
+        return jsonify({"error": str(exc), "code": exc.code}), status
+
+    @bp.post("/api/bio/incidents")
+    def bio_incident_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = IncidentRegistry().report(workspace_id, user_id, request.get_json(silent=True) or {})
+        except IncidentError as exc:
+            return incident_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/incidents/<incident_id>")
+    def bio_incident_detail(incident_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = IncidentRegistry().get_incident(workspace_id, incident_id)
+        if row is None:
+            return error("incident not found", 404)
+        return jsonify(row)
+
+    @bp.post("/api/bio/incidents/<incident_id>/repairs")
+    def bio_repair_create(incident_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = IncidentRegistry().add_repair(workspace_id, user_id, incident_id, request.get_json(silent=True) or {})
+        except IncidentError as exc:
+            return incident_error(exc)
+        return jsonify(row), 201
+
+    @bp.post("/api/bio/repairs/<repair_id>/approve")
+    def bio_repair_approve(repair_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = IncidentRegistry().approve_repair(workspace_id, user_id, repair_id, request.get_json(silent=True) or {})
+        except IncidentError as exc:
+            return incident_error(exc)
+        return jsonify(row)
+
+    @bp.post("/api/bio/incidents/<incident_id>/close")
+    def bio_incident_close(incident_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = IncidentRegistry().close_incident(workspace_id, user_id, incident_id, request.get_json(silent=True) or {})
+        except IncidentError as exc:
+            return incident_error(exc)
+        return jsonify(row)
 
 
     return bp

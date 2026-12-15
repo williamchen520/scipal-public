@@ -1,0 +1,57 @@
+"""K6.5: incident classification and API routes."""
+
+from __future__ import annotations
+
+import unittest
+from unittest import mock
+
+from flask import Flask
+from werkzeug.exceptions import Forbidden
+
+from routes.bio import build_bio_blueprint
+from services.runtime.bio_incidents import classify_error
+
+
+class IncidentClassifyTest(unittest.TestCase):
+    def test_transient_is_retryable(self):
+        self.assertEqual(classify_error("site_runner_error"), ("transient_infrastructure", True))
+        self.assertEqual(classify_error("hpc_timeout"), ("transient_infrastructure", True))
+
+    def test_deterministic_and_unknown_are_not_retryable(self):
+        self.assertEqual(classify_error("scanpy_step_failed"), ("deterministic_code", False))
+        self.assertEqual(classify_error("something_else"), ("unknown", False))
+
+    def test_contract_and_data_are_not_retryable(self):
+        self.assertEqual(classify_error("parameter_range"), ("input_contract", False))
+        self.assertEqual(classify_error("hash_mismatch"), ("data", False))
+
+
+class IncidentRouteTest(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__)
+        self.app.secret_key = "test"
+        self.app.register_blueprint(build_bio_blueprint(db_path="test.db"))
+        self.client = self.app.test_client()
+        with self.client.session_transaction() as sess:
+            sess["user_id"] = "u1"
+
+    def test_create_incident(self):
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.IncidentRegistry") as registry:
+            registry.return_value.report.return_value = {"incident_id": "inc_1"}
+            response = self.client.post("/api/bio/incidents", json={"error_code": "timeout"})
+        self.assertEqual(response.status_code, 201)
+
+    def test_repair_approve_requires_human(self):
+        with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
+            response = self.client.post("/api/bio/repairs/rep_1/approve", json={})
+        self.assertEqual(response.status_code, 403)
+
+    def test_close_requires_human(self):
+        with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
+            response = self.client.post("/api/bio/incidents/inc_1/close", json={})
+        self.assertEqual(response.status_code, 403)
+
+
+if __name__ == "__main__":
+    unittest.main()
