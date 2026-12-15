@@ -42,6 +42,7 @@ onBeforeUnmount(() => window.removeEventListener('scipal:unauthorized', onUnauth
     <RouterLink v-if="session.user" class="nav" to="/papers">文献</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/bio/cases">Bio</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/bio/code">Code</RouterLink>
+    <RouterLink v-if="session.user" class="nav" to="/bio/sites">Sites</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/search">检索</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/qa">问答</RouterLink>
     <RouterLink v-if="session.user" class="nav" to="/reviews">综述</RouterLink>

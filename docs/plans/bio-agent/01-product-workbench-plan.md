@@ -1,7 +1,7 @@
-# Bio Case Workbench 产品计划表（v0.9）
+# Bio Case Workbench 产品计划表（v0.10）
 
 > 日期：2026-12-15  
-> 状态：W6 done；W7 next  
+> 状态：W7 done；W8 next  
 > 机器可读：`01-product-workbench-plan.json`  
 > W0 产物：`W0-product-contract.md` / `W0-product-contract.json`  
 > 依赖：B1–B9 已完成的执行、证据与验收基座；B4 仍为 pre-research  
@@ -435,3 +435,41 @@ migration lock: 119_bio_case_mode
 ```
 
 W6 状态：done；W7 Site/Data + B4 pre-research 入口未开始。
+
+---
+
+## 17. W7 完成（2026-12-15）
+
+```text
+web/src/views/BioSites.vue
+web/src/api/bio.ts
+web/src/router/index.ts
+web/src/App.vue
+```
+
+能力：
+
+```text
+/bio/sites
+Site 列表 / 登记
+DataAsset 元数据列表 / 登记
+B4 pre-research 明确提示
+Locality 规则说明：跨 site raw 返回 data_locality_denied
+不提供仪器数据上传入口
+```
+
+验证：
+
+```text
+npm run build: OK
+npm test: 2 tests OK
+```
+
+W7 状态：done；W8 Demo 与验收未开始。
+
+边界：
+
+```text
+仪器电脑 / 真实 FCS 数据仍为 pre-research
+DataAsset 表单只登记元数据，不上传 raw 数据
+```
