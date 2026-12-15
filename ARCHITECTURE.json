@@ -511,7 +511,8 @@
           "/api/bio/incidents/<incident_id>/repairs",
           "/api/bio/repairs/<repair_id>/approve",
           "/api/bio/incidents/<incident_id>/close",
-          "/api/bio/incidents/<incident_id>/resume"
+          "/api/bio/incidents/<incident_id>/resume",
+          "/api/bio/platform/readiness"
         ]
       }
     ],
@@ -4694,6 +4695,15 @@
         "parameters": [
           "incident_id"
         ]
+      },
+      {
+        "rule": "/api/bio/platform/readiness",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_platform_readiness",
+        "status": "implemented",
+        "parameters": []
       }
     ]
   },
