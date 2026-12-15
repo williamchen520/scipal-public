@@ -11,6 +11,13 @@ CREATE TABLE IF NOT EXISTS docs_rag.documents (
   summary text NOT NULL DEFAULT '',
   content text NOT NULL,
   content_sha256 text NOT NULL,
+  source_kind text NOT NULL DEFAULT 'internal_doc',
+  tool_id text NOT NULL DEFAULT '',
+  tool_version text NOT NULL DEFAULT '',
+  doc_version text NOT NULL DEFAULT '',
+  source_url text NOT NULL DEFAULT '',
+  source_sha256 text NOT NULL DEFAULT '',
+  license text NOT NULL DEFAULT '',
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
