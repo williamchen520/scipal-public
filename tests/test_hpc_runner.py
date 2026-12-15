@@ -1,0 +1,134 @@
+"""B3: HPC BioRunner adapters (Slurm and TES)."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from services.runtime.bio_runner import RunRequest
+from services.runtime.hpc_runner import (
+    HpcBioRunner,
+    HpcConfig,
+    HpcError,
+    SlurmScheduler,
+    TesScheduler,
+    _status,
+)
+
+
+def request():
+    return RunRequest(
+        run_id="run_1", workspace_id="ws_1", experiment_id="exp_1",
+        tool_id="rnaseq.qc", tool_version="1.0.0", engine_ref="nextflow:nf-core/rnaseq@3.28.0",
+        image_digest="sha256:" + "a" * 64, container_image="registry.example/rnaseq@sha256:" + "a" * 64,
+        parameter_set_id="ps_1", parameter_version="v1", parameters={"qc": True},
+        idempotency_key="idem_1", correlation_id="corr_1",
+    )
+
+
+class FakeScheduler:
+    kind = "slurm"
+    def __init__(self):
+        self.jobs = {}
+        self.state = "running"
+        self.cancelled = []
+    def submit(self, job):
+        self.jobs["sched_1"] = job
+        return "sched_1"
+    def status(self, scheduler_job_id):
+        return self.state
+    def cancel(self, scheduler_job_id):
+        self.cancelled.append(scheduler_job_id)
+
+
+class SlurmSchedulerTest(unittest.TestCase):
+    def test_submit_status_cancel(self):
+        calls = []
+        def run(command):
+            calls.append(command)
+            if command[0] == "sbatch":
+                return 0, "123;cluster\n", ""
+            if command[0] == "squeue":
+                return 0, "RUNNING\n", ""
+            if command[0] == "sacct":
+                return 0, "COMPLETED\n", ""
+            return 0, "", ""
+        scheduler = SlurmScheduler(run_command=run)
+        self.assertEqual(scheduler.submit({"script_path": "run.sh"}), "123")
+        self.assertEqual(scheduler.status("123"), "running")
+        scheduler.cancel("123")
+        self.assertEqual(calls[-1][0], "scancel")
+
+    def test_sbatch_failure(self):
+        scheduler = SlurmScheduler(run_command=lambda command: (1, "", "boom"))
+        with self.assertRaises(HpcError):
+            scheduler.submit({"script_path": "run.sh"})
+
+
+class TesSchedulerTest(unittest.TestCase):
+    def test_submit_status_cancel(self):
+        calls = []
+        def post(path, payload):
+            calls.append(("POST", path, payload))
+            return {"id": "task_1"}
+        def get(path):
+            calls.append(("GET", path))
+            return {"state": "COMPLETE"}
+        scheduler = TesScheduler("http://tes", post=post, get=get)
+        self.assertEqual(scheduler.submit({"job_id": "j1", "command": ["nextflow", "run", "x"], "image": "img"}), "task_1")
+        self.assertEqual(scheduler.status("task_1"), "completed")
+        scheduler.cancel("task_1")
+        self.assertEqual(calls[-1][0], "POST")
+
+    def test_submit_requires_command_and_image(self):
+        with self.assertRaises(HpcError):
+            TesScheduler("http://tes").submit({"job_id": "j1"})
+
+
+class HpcBioRunnerTest(unittest.TestCase):
+    def test_status_mapping(self):
+        self.assertEqual(_status("PENDING"), "queued")
+        self.assertEqual(_status("RUNNING"), "running")
+        self.assertEqual(_status("COMPLETED"), "completed")
+        self.assertEqual(_status("CANCELLED"), "cancelled")
+        self.assertEqual(_status("OUT_OF_MEMORY"), "failed")
+        self.assertEqual(_status("EXECUTOR_ERROR"), "failed")
+
+    def test_submit_status_collect_cancel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scheduler = FakeScheduler()
+            runner = HpcBioRunner(HpcConfig(job_root=tmp, scheduler=scheduler, artifact_sink=lambda *a: None))
+            receipt = runner.submit(request())
+            job_id = receipt.runner_job_id
+            self.assertEqual(runner.status(job_id).status, "running")
+            directory = Path(tmp) / job_id
+            self.assertTrue((directory / "job.json").is_file())
+            self.assertTrue((directory / "run.sh").is_file())
+            (directory / "result.json").write_text(json.dumps({
+                "status": "completed", "actual": {"qc": True}, "metrics": {"mapping_rate": 0.91},
+                "artifacts": [{"path": "qc.txt", "media_type": "text/plain", "role": "output"}],
+            }), encoding="utf-8")
+            (directory / "qc.txt").write_text("ok", encoding="utf-8")
+            scheduler.state = "completed"
+            self.assertEqual(runner.status(job_id).status, "completed")
+            result = runner.collect(job_id)
+            self.assertEqual(result.metrics["mapping_rate"], 0.91)
+            self.assertEqual(result.artifact_refs[0].role, "output")
+            cancelled = runner.cancel(job_id)
+            self.assertEqual(cancelled.status, "completed")
+
+    def test_cancel_running_job(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scheduler = FakeScheduler()
+            runner = HpcBioRunner(HpcConfig(job_root=tmp, scheduler=scheduler))
+            receipt = runner.submit(request())
+            self.assertEqual(runner.status(receipt.runner_job_id).status, "running")
+            result = runner.cancel(receipt.runner_job_id)
+            self.assertEqual(result.status, "cancelled")
+            self.assertEqual(scheduler.cancelled, ["sched_1"])
+
+
+if __name__ == "__main__":
+    unittest.main()
