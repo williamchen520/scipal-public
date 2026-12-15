@@ -1,4 +1,4 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.1）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.2）
 
 > 日期：2026-12-15  
 > 状态：planned；当前阶段 K0  
@@ -139,6 +139,29 @@ Research Mode：
 但仍记录独立的提交/批准动作
 ```
 
+
+### 3.6 失败与修复也要审计
+
+```text
+成功要审计
+失败也要审计
+修复过程更要审计
+```
+
+执行错误不是只有日志：
+
+```text
+incident
+  -> 分类
+  -> 重试 / DSH 修复 / 人工处理
+  -> 新 ToolRelease / PlanRevision
+  -> human review
+  -> 新 run
+  -> incident closure
+```
+
+DSH 可以诊断和修复，但不能批准自己的修复，也不能直接覆盖生产代码或旧 ToolRelease。
+
 ## 4. 总体架构
 
 ```text
@@ -200,6 +223,8 @@ ToolRelease approved          Case / Run / Step
 | ValidationRecord / Promotion | 测试证据、human promotion、L3 准入 |
 | Evidence / Claim / Review | 结果证据和争议仲裁 |
 | DecisionTrace / Report | 审计轨迹与正式输出 |
+| ExecutionIncident | 执行失败、错误分类、重试/修复入口 |
+| RepairRecord | 诊断、修复、测试、审批、重跑和关闭记录 |
 
 ### 5.1 ToolContract
 
@@ -469,6 +494,179 @@ Research Mode 同人可操作但动作分开记录
 必须保留原始引用、代码事实、测试结果、人工 review
 ```
 
+## 10.5 失败与修复审计（K6.5）
+
+### 10.5.1 错误分类
+
+| 类型 | 例子 | 处理 |
+|---|---|---|
+| 输入/契约错误 | 参数不在范围、缺失必需参数、schema 不匹配 | 不执行；回到 PlanRevision |
+| 准入错误 | ToolRelease 未批准、data locality、promotion 缺失 | 阻止；修齐后重试 |
+| 临时基础设施错误 | 调度排队失败、lease 过期、临时节点不可用 | 同 code / 同 params 自动重试，记录 attempt |
+| 资源错误 | OOM、超时 | 按策略重试/换资源；不得静默改参数 |
+| 确定性代码错误 | 代码 bug、依赖缺失、输出格式错误 | 停止；DSH 修复新代码 |
+| 数据错误 | 输入损坏、hash 不匹配、参考库缺失 | 停止；修数据/资产 |
+| 结果/QC 错误 | 指标不达标、结果异常 | 进入结果 review/仲裁 |
+| 测试失败 | L1/L2 validation 失败 | 记录失败证据；禁止 promotion |
+| 未知错误 | 无法分类 | fail-closed，人工 triage |
+
+规则：
+
+```text
+临时错误：可 retry，但同 code / 同 params
+确定性错误：不能原地重试掩盖
+未知错误：停止并转人工
+```
+
+### 10.5.2 ExecutionIncident
+
+```text
+incident_id
+workspace_id
+case_id
+run_id
+step_id
+phase
+error_code / error_class
+retryable
+message
+log_refs / artifact_refs
+tool_release_id / code_digest / contract_hash
+plan_hash / params_hash
+site_id / scheduler_job_id
+attempt
+detected_by / detected_at
+status
+```
+
+### 10.5.3 RepairRecord
+
+```text
+repair_id
+incident_id
+repair_type:
+  transient_retry
+  param_fix
+  code_fix
+  reference_fix
+  data_fix
+  infrastructure_fix
+diagnosis / root_cause
+evidence_refs
+proposed_by / proposed_at
+patch_ref / code_derivation_id
+parameter_diff
+tests_run / test_results
+reviewed_by / approved_by
+new_tool_release_id / new_plan_hash
+resume_from_checkpoint
+rerun_run_id
+resolution
+closed_by / closed_at
+```
+
+### 10.5.4 DSH 修复流程
+
+```text
+执行失败
+  -> Incident
+  -> 分类
+  -> DSH 读取脱敏上下文
+  -> 诊断 + 修复提案
+  -> CodeWorkspace / CodeDerivation / PlanRevision
+  -> tests
+  -> ToolRelease draft 或参数修订
+  -> human review / approve
+  -> 从 checkpoint 恢复或重跑受影响节点
+  -> validation / run
+  -> 关闭 incident
+```
+
+DSH 可以做：
+
+```text
+诊断 / 写修复代码 / 生成测试 / 提交 Derivation / 提交修复计划
+```
+
+DSH 不可以做：
+
+```text
+批准自己的修复
+直接修改生产代码
+覆盖旧 ToolRelease
+绕过 human gate
+```
+
+### 10.5.5 重试和修复边界
+
+```text
+临时基础设施错误：
+  -> 同 code / 同 params 自动重试
+  -> 记录每次 attempt
+  -> 超过阈值转 Incident
+
+参数错误：
+  -> 新 PlanRevision
+  -> 新 gate
+  -> checkpoint branch
+
+代码错误：
+  -> CodeDerivation / new ToolRelease
+  -> 新 validation
+  -> 从 checkpoint/resume 或重跑受影响节点
+
+参考数据/模型权重错误：
+  -> 新 DataAsset / reference snapshot
+  -> 新 sampling / validation
+  -> 必要时重新巡查 ToolContract
+```
+
+### 10.5.6 关闭条件
+
+Incident 只有在以下条件满足后才能关闭：
+
+```text
+根因已记录
+修复已提交并经过 review/approve
+受影响节点已重跑或从 checkpoint 恢复
+新 validation/结果证据已记录
+旧 run / 旧错误 / 旧 code 未被删除
+```
+
+### 10.5.7 UI
+
+```text
+错误卡片：
+  error_code / phase / retryable / 影响节点 / checkpoint
+
+修复卡片：
+  诊断 / 修改 / diff / tests / reviewer / approver
+  新 ToolRelease / 新 PlanRevision / 新 run
+```
+
+用户看到的错误：
+
+```text
+error_code
+human-readable message
+retryable
+next action
+```
+
+不显示未经处理的 stack trace。
+
+### 10.5.8 ToolContract 反馈
+
+```text
+incident
+  -> known_issues
+  -> failure_modes
+  -> recommended_checks
+  -> new ToolContract revision
+```
+
+不能静默修改当前 approved ToolContract；影响 code/params/reference/criticality 时必须新版本、重新验证。
+
 ## 11. 阶段表
 
 | 阶段 | 目标 | 关键任务 | 验收 |
@@ -480,6 +678,7 @@ Research Mode 同人可操作但动作分开记录
 | K4 | Adapter 与 site/HPC | CLI/Python/Nextflow adapter；S4.1 site job/signed bundle；HPC adapter | 同一契约在本地与 fake scheduler 可执行 |
 | K5 | 验证与 promotion | L1/L2 sampling、敏感性、validation、L3 准入；多工具族验证 | L2 promotion 后才能 L3 |
 | K6 | 结果仲裁与知识内循环 | claim/evidence/review/decision/report；论文/综述证据关联 | 代码/参数/结果审计链完整 |
+| K6.5 | 失败与修复审计（插入 K6/K7 之间） | Incident/RepairRecord；错误分类/retry；DSH 修复；human review；checkpoint 恢复；incident closure | 失败、修复、审批、重跑可追溯；旧 run 不丢失 |
 | K7 | 验收与运营 | Scanpy/CADD/WES/GWAS 试点；运行时监控、审计报表、回滚 | 三个代表性工具族通过；B4 仍 pre-research |
 
 ## 12. 总体验收
@@ -494,6 +693,9 @@ docs 与 literature 分域
 critical 参数有来源和人工 gate
 L3 需要 promotion
 所有审批有 submitted_by/reviewed_by/approved_by/decision/evidence
+失败有 incident / 错误分类 / attempt 记录
+修复有 diagnosis / diff / tests / review / new version
+incident closure 必须关联成功 rerun 或明确关闭理由
 ```
 
 ## 13. 不做什么
@@ -507,6 +709,9 @@ L3 需要 promotion
 不把 raw 数据默认上传
 不把 B4 仪器电脑当成已接真实设备
 不把真实 HPC 当成已验证
+不静默 retry 确定性错误
+不原地修改生产代码
+不让 DSH 自批修复
 ```
 
 ## 14. 下一步
