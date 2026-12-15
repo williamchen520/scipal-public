@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 6,
+  "version": 7,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K2",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K2.3 literature provider; K3 review/freeze/reuse",
+  "next": "K2.1R extract shared RagEngine; K2.2R independent tool_docs instance; K2.3R re-ingest Scanpy/CADD",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -289,7 +289,7 @@
     "routes/bio.py",
     "tests/test_tool_inspector.py"
   ],
-  "k2_1_status": "done",
+  "k2_1_status": "prototype, rework required per D-RAG-001",
   "k2_1_outputs": [
     "docs_rag/schema.sql",
     "docs_rag/migrations/001_tool_docs.sql",
@@ -311,7 +311,7 @@
     "literature provider internal token missing",
     "docs API restart required to load filter code"
   ],
-  "k2_2_status": "done",
+  "k2_2_status": "prototype, rework required per D-RAG-001",
   "k2_2_ingest": {
     "tool_id": "CADD",
     "tool_version": "1.7.3",
@@ -319,5 +319,12 @@
     "chunks": 2,
     "source_url": "https://github.com/kircherlab/CADD-scripts",
     "license": "CADD non-commercial"
-  }
+  },
+  "decision_corrections": [
+    {
+      "id": "D-RAG-001",
+      "doc": "03a-rag-engine-decision-correction.md",
+      "decision": "share RagEngine code; tool_docs and literature are independent instances with independent DB/index/provider/chains"
+    }
+  ]
 }
