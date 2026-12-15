@@ -63,6 +63,9 @@ export interface BioReport {
   revision: number;
   status: string;
   sections?: Record<string, string>;
+  run_ids?: string[];
+  artifact_refs?: Array<Record<string, unknown>>;
+  evidence_refs?: Array<Record<string, unknown>>;
   human_signoff?: string;
   created_at?: string;
 }
@@ -122,6 +125,16 @@ export const bioApi = {
     api.get<{ runs: BioRun[] }>(`/bio/cases/${encodeURIComponent(caseId)}/runs`),
   listReports: (caseId: string) =>
     api.get<{ reports: BioReport[] }>(`/bio/cases/${encodeURIComponent(caseId)}/reports`),
+  getReport: (reportId: string) =>
+    api.get<BioReport>(`/bio/reports/${encodeURIComponent(reportId)}`),
+  createReport: (payload: { case_id: string; sections?: Record<string, string>; run_ids?: string[] }) =>
+    api.post<BioReport>('/bio/reports', payload),
+  listReportReviews: (reportId: string) =>
+    api.get<{ reviews: BioReview[] }>(`/bio/reports/${encodeURIComponent(reportId)}/reviews`),
+  reviewReport: (reportId: string, payload: { verdict: string; next_action?: string; risks?: string[] }) =>
+    api.post<{ report: BioReport; review: BioReview }>(`/bio/reports/${encodeURIComponent(reportId)}/review`, payload),
+  signoffReport: (reportId: string) =>
+    api.post<BioReport>(`/bio/reports/${encodeURIComponent(reportId)}/signoff`, {}),
   listReviews: (caseId: string) =>
     api.get<{ reviews: BioReview[] }>(`/bio/cases/${encodeURIComponent(caseId)}/reviews`),
   listDecisionTraces: (caseId: string) =>

@@ -196,6 +196,58 @@ class BioCaseRegistry:
             ).fetchall()
         return [_row(row) for row in rows if row]
 
+    def get_report(self, workspace_id: str, report_id: str) -> dict[str, Any] | None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM bio_reports WHERE workspace_id=%s AND report_id=%s",
+                (workspace_id, report_id),
+            ).fetchone()
+        return _row(row)
+
+    def review_report(self, workspace_id: str, actor: str, report_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        report = self.get_report(workspace_id, report_id)
+        if report is None:
+            raise BioCaseError("report not found", "report_not_found")
+        if report.get("status") == "signed":
+            raise BioCaseError("signed report is immutable", "report_signed")
+        verdict = str(payload.get("verdict") or "needs_work")
+        review_payload = {
+            "subject_type": "report",
+            "subject_id": report_id,
+            "verdict": verdict,
+            "risks": payload.get("risks") or [],
+            "next_action": str(payload.get("next_action") or ""),
+        }
+        review = self.add_review(workspace_id, actor, review_payload)
+        if verdict == "supported":
+            with core_connection() as pg:
+                set_search_path(pg, "public")
+                pg.execute(
+                    "UPDATE bio_reports SET status='reviewed' WHERE workspace_id=%s AND report_id=%s AND status='draft'",
+                    (workspace_id, report_id),
+                )
+                pg.commit()
+        return {"report": self.get_report(workspace_id, report_id), "review": review}
+
+    def signoff_report(self, workspace_id: str, actor: str, report_id: str) -> dict[str, Any]:
+        report = self.get_report(workspace_id, report_id)
+        if report is None:
+            raise BioCaseError("report not found", "report_not_found")
+        if report.get("status") != "reviewed":
+            raise BioCaseError("report must be reviewed before signoff", "report_not_reviewed")
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE bio_reports SET status='signed', human_signoff=%s "
+                "WHERE workspace_id=%s AND report_id=%s AND status='reviewed' RETURNING *",
+                (actor, workspace_id, report_id),
+            ).fetchone()
+            pg.commit()
+        if row is None:
+            raise BioCaseError("report could not be signed", "report_signoff_failed")
+        return _row(row) or {}
+
     def list_reviews(self, workspace_id: str, case_id: str) -> list[dict[str, Any]]:
         with core_connection() as pg:
             set_search_path(pg, "public")
