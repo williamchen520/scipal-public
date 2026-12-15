@@ -65,3 +65,19 @@ def build_adapter_plan(tool: dict[str, Any], contract: dict[str, Any]) -> dict[s
         "critical_parameters": list(body.get("critical_parameters") or []),
         "gate_policy": body.get("gate_policy") or {},
     }
+
+
+def build_adapter_runner(plan: dict[str, Any], *, job_root: str, nextflow_bin: str = "nextflow",
+                         spawn: Any = None) -> Any:
+    """Build the local runner for a validated adapter plan."""
+    adapter = str(plan.get("adapter") or "")
+    if adapter == "nextflow":
+        from services.runtime.nextflow_runner import NextflowBioRunner, NextflowConfig
+        return NextflowBioRunner(NextflowConfig(job_root=job_root, nextflow_bin=nextflow_bin,
+                                                spawn=spawn or __import__("subprocess").Popen))
+    if adapter in {"python", "cli"}:
+        from services.runtime.entrypoint_runner import EntrypointBioRunner, EntrypointConfig
+        return EntrypointBioRunner(EntrypointConfig(
+            entrypoint=str(plan.get("entrypoint") or ""), adapter=adapter, job_root=job_root,
+        ))
+    raise AdapterError(f"unsupported adapter: {adapter}", "unsupported_adapter")
