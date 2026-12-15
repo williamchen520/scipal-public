@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-AGENT-EXECUTION",
   "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
-  "version": 4,
+  "version": 5,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "B5",
+  "current_phase": "B6",
   "reasons": [
     {
       "id": "R1",
@@ -180,7 +180,7 @@
     {
       "id": "B5",
       "title": "Code library ingestion and search",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "B0"
       ],
@@ -193,7 +193,13 @@
       "acceptance": [
         "search result maps to repo/commit/license",
         "search is not executable"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_code_source_ingest.py",
+        "passed": 13,
+        "failed": 0,
+        "note": "zip materialization/license/SBOM/search provenance; online GitHub/Zenodo/package fetch not exercised"
+      }
     },
     {
       "id": "B6",
@@ -466,5 +472,14 @@
     "implementation": "not started",
     "document": "docs/plans/bio-agent/B4-instrument-preresearch.md",
     "next_phase": "B5"
-  }
+  },
+  "b5_outputs": [
+    "code_rag/source_ingest.py",
+    "code_rag/source_meta.py",
+    "code_rag/ingest.py",
+    "code_rag/api.py",
+    "code_rag/schema.sql",
+    "scripts/ingest_code_source.py",
+    "tests/test_code_source_ingest.py"
+  ]
 }
