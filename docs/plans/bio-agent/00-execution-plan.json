@@ -108,7 +108,7 @@
     {
       "id": "B2",
       "title": "SiteRunner workstation/local/server",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "B1"
       ],
@@ -122,7 +122,13 @@
       "acceptance": [
         "fixed ToolRelease completes QC on a server site",
         "runner cannot read unauthorized site data"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_site_runner.py",
+        "passed": 12,
+        "failed": 0,
+        "note": "signed bundle security kernel; outbound queue and fixed QC E2E still pending"
+      }
     },
     {
       "id": "B3",
@@ -411,5 +417,20 @@
     "routes/bio.py",
     "tests/test_execution_sites.py",
     "tests/test_bio_routes.py"
-  ]
+  ],
+  "b2_progress": {
+    "done": [
+      "signed bundle Ed25519",
+      "site/workspace/plan_hash checks",
+      "read-only data mount checks",
+      "scratch audit",
+      "BioRunnerPort delegation",
+      "CLI verify/submit/status/collect/cancel"
+    ],
+    "pending": [
+      "outbound claim loop",
+      "site job queue/lease API",
+      "fixed ToolRelease QC E2E"
+    ]
+  }
 }
