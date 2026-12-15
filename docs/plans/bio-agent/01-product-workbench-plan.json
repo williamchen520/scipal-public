@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 5,
+  "version": 6,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "W3",
+  "current_phase": "W4",
   "decisions": [
     {
       "id": "D1",
@@ -170,7 +170,7 @@
     {
       "id": "W3",
       "title": "Run/QC/Evidence",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "run card",
         "execution observation",
@@ -181,7 +181,12 @@
       "acceptance": [
         "synthetic run shows metrics",
         "evidence attaches to existing claim"
-      ]
+      ],
+      "verification": {
+        "build": "npm run build OK",
+        "tests": "npm test 2 tests OK; W3 routes 4 tests OK",
+        "note": "Run page with observations, QC review and computed evidence attach"
+      }
     },
     {
       "id": "W4",
@@ -327,5 +332,13 @@
     "web/src/api/bio.ts",
     "web/src/router/index.ts",
     "web/src/views/BioCaseCockpit.vue"
+  ],
+  "w3_outputs": [
+    "web/src/views/BioRun.vue",
+    "web/src/api/bio.ts",
+    "web/src/router/index.ts",
+    "services/runtime/bio_cases.py",
+    "routes/bio.py",
+    "tests/test_bio_run_detail_routes.py"
   ]
 }

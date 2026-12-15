@@ -10,9 +10,9 @@ layers:              5
 API groups:          18
 blueprints:          31
 architecture routes: 239
-endpoints:           401
+endpoints:           404
 retrieval stages:    7
-source SHA-256:      1b467a8e3fb70e4968b88c8680b0b8a1fe34be7cf40643f9d3e4b753ef42d7a4
+source SHA-256:      5b71400c3c191719b4aefde840284d6ab56d6c718cdaf1575e1fb68577fe2dbe
 ```
 
 ## Layers
@@ -51,7 +51,7 @@ flowchart LR
 | `arbitration` | `/api/arbitration` | 7 |
 | `webhooks` | `` | 1 |
 | `proposal_review` | `` | 4 |
-| `bio` | `/api/bio` | 34 |
+| `bio` | `/api/bio` | 36 |
 
 > `representative routes` are the routes listed in `ARCHITECTURE.json`;
 > the executable route manifest is `docs/architecture/generated/routes.md`.

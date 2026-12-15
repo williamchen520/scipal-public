@@ -592,4 +592,46 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         return jsonify({"tool_releases": ToolReleaseRegistry().list(workspace_id)})
 
 
+    @bp.get("/api/bio/runs/<run_id>/artifacts")
+    def bio_run_artifacts(run_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        run = get_bio_run(run_id, workspace_id, user_id)
+        if run is None:
+            return error("run not found", 404)
+        return jsonify({"artifacts": run.get("artifact_refs") or []})
+
+    @bp.get("/api/bio/runs/<run_id>/reviews")
+    def bio_run_reviews(run_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if get_bio_run(run_id, workspace_id, user_id) is None:
+            return error("run not found", 404)
+        return jsonify({"reviews": BioCaseRegistry().list_reviews_by_subject(workspace_id, "run", run_id)})
+
+    @bp.post("/api/bio/runs/<run_id>/reviews")
+    def bio_run_review_create(run_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if get_bio_run(run_id, workspace_id, user_id) is None:
+            return error("run not found", 404)
+        payload = request.get_json(silent=True) or {}
+        payload["subject_type"] = "run"
+        payload["subject_id"] = run_id
+        try:
+            row = BioCaseRegistry().add_review(workspace_id, user_id, payload)
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row), 201
+
+
     return bp
