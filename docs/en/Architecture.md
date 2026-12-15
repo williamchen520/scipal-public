@@ -1,6 +1,6 @@
 # SciPal Architecture
 
-> Date: 2026-11-28
+> Date: 2026-12-15
 > Baseline: `dev@1c18901`
 > Position: human-in-the-loop research agent workbench
 > Status: architecture stable; feature growth happens through Agent plugins
@@ -221,3 +221,11 @@ no direct Agent writes to arbitration
 no autonomous approval
 Harness is not the production Agent runtime
 ```
+
+## Bio platform extension
+
+![Bio platform architecture overview](../architecture/assets/bio-platform-overview.svg)
+
+![Bio platform detailed architecture](../architecture/assets/bio-platform-detailed.svg)
+
+See [Bio-Platform-Architecture.md](../architecture/Bio-Platform-Architecture.md) for the ToolContract, separate RAG instances, validation/promotion, signed site execution and incident/repair architecture.

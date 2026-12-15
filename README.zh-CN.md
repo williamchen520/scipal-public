@@ -16,6 +16,19 @@
 
 > 五 Lane：**Human / Orchestration / Domain / Data / Execution**。H1–H5 归人；DSH 只编排不裁决；scope gate 与 HITL 状态机显式存在。
 
+
+## Bio 平台架构
+
+![Bio 平台架构总览](docs/architecture/assets/bio-platform-overview.svg)
+
+> 总览：工具知识、独立 RAG 实例、执行、验证与审计平面。
+
+![Bio 平台详细架构](docs/architecture/assets/bio-platform-detailed.svg)
+
+> 详细视图：ToolContract 生命周期、分域 RAG、签名 site 执行、L3 promotion、incident/repair 与审计溯源。
+
+Bio 平台复用既有 SciPal 控制面、证据协议与审计边界，但不把工具文档与论文混合，也不把外部 CADD/WES/GWAS 或真实 HPC 验证冒充为已完成。详见 [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md)。
+
 ---
 
 ## 1. SciPal 是什么
@@ -28,6 +41,11 @@ SciPal 不是单一聊天机器人，也不是把主系统改造成 Harness。�
        └─ MCP gateway
             └─ SciPal 工作台
                  ├─ 文献 RAG / 代码 RAG
+                 ├─ Bio 平台
+                 │    ├─ ToolContract / ToolRelease
+                 │    ├─ tool_docs / literature RAG 实例
+                 │    ├─ validation / promotion
+                 │    └─ 执行 / incident 审计
                  ├─ Claims / Evidence
                  ├─ Review / Artifacts
                  ├─ 独立仲裁
@@ -57,6 +75,7 @@ SciPal 负责证据、账本、审计、状态
 | 发布 | Artifact 与 rendition | `publication` schema、`services/artifacts/` |
 | 仲裁 | 冲突 case 与 decision | `arbitration` schema、`services/arbitration/` |
 | Harness | trial、snapshot、assertion、trace | `harness` schema、`services/harness/` |
+| Bio 平台 | ToolContract、RAG 实例、validation、执行、incident | `services/runtime/`、`services/rag_engine/`、`services/experiments/` |
 | Agent | 插件契约与注册 | `services/agents/` |
 | 平台 | 审计、outbox、auth、tenancy | `services/governance/`、`services/db/` |
 | 数据 | PostgreSQL 16 + pgvector | `deploy/sql/` |
@@ -196,22 +215,21 @@ services/                 领域服务
 mcp_server/               MCP servers
 plugins/                  运行时插件与 adapter
 frontend/                 Web UI
-deploy/sql/               migrations 001–090
+deploy/sql/               migrations 001–126
 tests/                    单元/集成测试
 scripts/                  guards、导出、runner
 docs/architecture/        架构决策
 docs/capabilities/        capability manifest
 ```
 
-当前规模（2026-11-28）：
+当前规模（2026-12-15）：
 
 ```text
-354 endpoint paths
-368 route+method
-31 blueprints
-90 migrations
+441 endpoint paths
+461 route+method
+18 blueprint groups
+127 locked migrations
 18 capability entries
-112,115 行生产代码（上限 150,000）
 ```
 
 ---
@@ -251,6 +269,7 @@ Harness H1–H4
 AgentManifest / AgentResult / Intake / Feedback
 reference clustering vertical
 DSH MCP 回归
+Bio 平台：ToolContract / ToolRelease、独立 tool_docs RAG、validation/promotion、签名 site 执行、incident/repair/checkpoint recovery、readiness/audit 报表
 ```
 
 尚未实现：
@@ -258,7 +277,9 @@ DSH MCP 回归
 ```text
 生产级生信 Agent
 生产级 Excel 图表 Agent
-Nextflow / TES 执行适配器
+真实 CADD / WES / GWAS workflow 与数据
+真实 HPC / 集群 / quota / bind mounts 验证
+B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
 ```
 
@@ -279,6 +300,7 @@ Harness MCP 的 GUI profile 挂载
 - [仲裁独立化](docs/architecture/Arbitration-Independence.md)
 - [Harness 边界与 MCP 契约](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent 三契约](docs/architecture/Agent-Contracts-Design.md)
+- [Bio 平台架构](docs/architecture/Bio-Platform-Architecture.md)
 - [治理门禁计划](docs/architecture/Governance-Gates-Plan.md)
 
 许可证：[docs/许可证说明.md](docs/许可证说明.md)。

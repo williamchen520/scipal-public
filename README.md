@@ -17,6 +17,19 @@
 
 > Five lanes: **Human / Orchestration / Domain / Data / Execution**. Human owns H1–H5; DSH orchestrates but never adjudicates; scope gate and HITL state machine stay explicit.
 
+
+## Bio platform architecture
+
+![Bio platform architecture overview](docs/architecture/assets/bio-platform-overview.svg)
+
+> Overview: tool knowledge, separate RAG instances, execution, validation and audit planes.
+
+![Bio platform detailed architecture](docs/architecture/assets/bio-platform-detailed.svg)
+
+> Detailed view: ToolContract lifecycle, domain-separated RAG, signed site execution, L3 promotion, incident/repair and audit provenance.
+
+The Bio platform shares the existing SciPal control planes, evidence protocol and audit boundaries. It does not merge tool documentation with papers, and does not claim external CADD/WES/GWAS or real HPC validation. See [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md).
+
 ---
 
 ## 1. What SciPal is
@@ -30,6 +43,11 @@ Human
             └─ SciPal Workbench
                  ├─ Literature RAG
                  ├─ Code RAG
+                 ├─ Bio Platform
+                 │    ├─ ToolContract / ToolRelease
+                 │    ├─ tool_docs / literature RAG instances
+                 │    ├─ validation / promotion
+                 │    └─ execution / incident audit
                  ├─ Claims / Evidence
                  ├─ Review / Artifacts
                  ├─ Independent Arbitration
@@ -59,6 +77,7 @@ Arbitration owns conflict decisions — and does not depend on any Agent.
 | Publication | Artifacts and renditions | `publication` schema, `services/artifacts/` |
 | Arbitration | Conflict cases and decisions | `arbitration` schema, `services/arbitration/` |
 | Harness | Trials, snapshots, assertions, trace | `harness` schema, `services/harness/` |
+| Bio platform | Tool contracts, RAG instances, validation, execution, incidents | `services/runtime/`, `services/rag_engine/`, `services/experiments/` |
 | Agents | Plugin contracts and registry | `services/agents/` |
 | Platform | Audit, outbox, auth, tenancy | `services/governance/`, `services/db/` |
 | Data | PostgreSQL 16 + pgvector | `deploy/sql/` |
@@ -198,22 +217,21 @@ services/                 domain services
 mcp_server/               MCP servers
 plugins/                  runtime plugins and adapters
 frontend/                 web UI
-deploy/sql/               migrations 001–090
+deploy/sql/               migrations 001–126
 tests/                    unit and integration tests
 scripts/                  guards, exports, runners
 docs/architecture/        architecture decisions
 docs/capabilities/        capability manifest
 ```
 
-Current scale (2026-11-28):
+Current scale (2026-12-15):
 
 ```text
-354 endpoint paths
-368 route+method
-31 blueprints
-90 migrations
+441 endpoint paths
+461 route+method
+18 blueprint groups
+127 locked migrations
 18 capability entries
-112,115 production lines (limit 150,000)
 ```
 
 ---
@@ -253,6 +271,7 @@ Harness H1–H4
 AgentManifest / AgentResult / Intake / Feedback
 reference clustering vertical
 DSH MCP regression
+Bio platform: ToolContract / ToolRelease, separate tool-docs RAG, validation/promotion, signed site execution, incident/repair/checkpoint recovery, readiness/audit reports
 ```
 
 Not implemented yet:
@@ -260,7 +279,9 @@ Not implemented yet:
 ```text
 production bioinformatics Agent
 production Excel chart Agent
-Nextflow / TES execution adapters
+real CADD / WES / GWAS workflows and data
+real HPC / cluster / quota / bind-mount validation
+B4 instrument computer validation
 GUI mount of Harness MCP profile
 ```
 
@@ -281,6 +302,7 @@ not for clinical or regulated decisions
 - [Arbitration Independence](docs/architecture/Arbitration-Independence.md)
 - [Harness Boundary and MCP Contract](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent Contracts](docs/architecture/Agent-Contracts-Design.md)
+- [Bio Platform Architecture](docs/architecture/Bio-Platform-Architecture.md)
 - [Governance Gates Plan](docs/architecture/Governance-Gates-Plan.md)
 
 License: see [docs/许可证说明.md](docs/许可证说明.md).
