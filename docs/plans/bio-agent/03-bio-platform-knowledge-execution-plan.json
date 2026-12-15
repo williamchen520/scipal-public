@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 3,
+  "version": 4,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K2",
@@ -115,13 +115,17 @@
     {
       "id": "K2",
       "title": "ToolInspector v0.1",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "code/CLI/schema extraction",
         "docs RAG",
         "literature evidence",
         "citations"
-      ]
+      ],
+      "verification": {
+        "tests": "5 tests OK",
+        "note": "deterministic extractors + RAG resolver; K2.1 docs ingestion next"
+      }
     },
     {
       "id": "K3",
@@ -207,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K2 ToolInspector v0.1",
+  "next": "K2.1 docs corpus ingestion and real RAG evidence; K3 review/reuse",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -278,5 +282,11 @@
     "services/runtime/tool_releases.py",
     "routes/bio.py",
     "tests/test_bio_tool_contracts_routes.py"
+  ],
+  "k2_0_status": "done",
+  "k2_0_outputs": [
+    "services/runtime/tool_inspector.py",
+    "routes/bio.py",
+    "tests/test_tool_inspector.py"
   ]
 }
