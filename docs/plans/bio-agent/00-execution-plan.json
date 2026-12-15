@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-AGENT-EXECUTION",
   "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
-  "version": 8,
+  "version": 9,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "B8",
+  "current_phase": "B9",
   "reasons": [
     {
       "id": "R1",
@@ -254,7 +254,7 @@
     {
       "id": "B8",
       "title": "Case, Run and Evidence integration",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "B7",
         "B3",
@@ -274,10 +274,10 @@
         "feedback creates new version and requires review"
       ],
       "verification": {
-        "tests": "tests/test_bio_cases.py + tests/test_bio_case_routes.py",
-        "passed": 8,
+        "tests": "tests/test_bio_cases.py + tests/test_bio_evidence.py + route tests",
+        "passed": 13,
         "failed": 0,
-        "note": "case/taskgraph/report/review/observation/decision skeleton; computed evidence bridge pending"
+        "note": "case/taskgraph/report/review/observation + computed evidence bridge; no automatic claim acceptance"
       }
     },
     {
@@ -519,10 +519,10 @@
   "b8_outputs": [
     "deploy/sql/118_bio_case_graph.sql",
     "services/runtime/bio_cases.py",
+    "services/runtime/bio_evidence.py",
     "routes/bio.py",
-    "services/experiments/bio_runs.py",
     "tests/test_bio_cases.py",
-    "tests/test_bio_case_routes.py"
+    "tests/test_bio_evidence.py"
   ],
   "b8_pending": [
     "QC metric -> computed EvidenceRef -> claim/arbitration bridge",

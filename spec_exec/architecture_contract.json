@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 393,
+  "endpoint_count": 394,
   "endpoints": [
     {
       "methods": [
@@ -2778,6 +2778,13 @@
         "POST"
       ],
       "rule": "/api/bio/decision-traces",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/runs/<run_id>/computed-evidence",
       "status": "implemented"
     }
   ]

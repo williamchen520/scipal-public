@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "909f920540f0632ed1bf5bed8af115a85a4bd5248c97459d72decf0a02e27f5d"
+    "source_sha256": "757d314d105e77a13a4703948ce582987587c164cb4d1259a7d45c841d50a9e8"
   },
   "api": {
     "blueprints": 31,
-    "endpoints": 393,
+    "endpoints": 394,
     "groups": [
       {
         "name": "core/system",
@@ -180,7 +180,7 @@
       {
         "name": "bio",
         "prefix": "/api/bio",
-        "representative_routes": 28,
+        "representative_routes": 29,
         "sample_routes": [
           "/api/bio/tools",
           "/api/bio/runs",

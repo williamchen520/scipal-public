@@ -20,6 +20,7 @@ from services.runtime.site_jobs import SiteJobError, SiteJobRegistry
 from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
 from services.runtime.tool_releases import ToolReleaseError, ToolReleaseRegistry
 from services.runtime.bio_cases import BioCaseError, BioCaseRegistry
+from services.runtime.bio_evidence import BioEvidenceError, attach_computed_from_run
 from services.security.human_action import require_human_action
 
 
@@ -484,6 +485,27 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except BioCaseError as exc:
             return bio_case_error(exc)
         return jsonify(row), 201
+
+
+    @bp.post("/api/bio/runs/<run_id>/computed-evidence")
+    def bio_computed_evidence(run_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        claim_id = str(payload.get("claim_id") or "").strip()
+        if not claim_id:
+            return jsonify({"error": "claim_id is required", "code": "claim_required"}), 400
+        run = get_bio_run(run_id, workspace_id, user_id)
+        if run is None:
+            return error("run not found", 404)
+        try:
+            result = attach_computed_from_run(claim_id, run, payload, actor=user_id)
+        except BioEvidenceError as exc:
+            return jsonify({"error": str(exc), "code": exc.code}), 400
+        return jsonify(result), 201
 
 
     return bp

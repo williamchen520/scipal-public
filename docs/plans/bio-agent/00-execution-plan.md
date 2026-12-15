@@ -1,8 +1,8 @@
-# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.8）
+# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.9）
 
 > 日期：2026-12-15  
-> 状态：executing；B7 done；B8 in progress  
-> 版本：v0.8（B8 Case/Graph 进行中）  
+> 状态：executing；B8 done；B9 next  
+> 版本：v0.9（B8 Case/Evidence 完成）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B3、E3–E8 已完成；B4 为预研；C-001 继续冻结  
 > 机器可读：`00-execution-plan.json`
@@ -734,3 +734,46 @@ Report 与 claim/evidence 的最终仲裁串联
 ```
 
 B8 状态：in_progress；不标 done。
+
+---
+
+## 17. B8b 完成（2026-12-15）
+
+```text
+services/runtime/bio_evidence.py
+routes/bio.py
+tests/test_bio_evidence.py
+```
+
+能力：
+
+```text
+run.metrics_json / artifact_refs
+  -> computed EvidenceRef candidate
+  -> 现有 claims.pg_write.add_computed_evidence()
+  -> 现有 formal gate / arbitration
+```
+
+规则：
+
+```text
+不新建 evidence 表
+要求已有 claim_id，不自动创建/接受 claim
+metric 必须存在，artifact_id 必须存在
+relation 仅 supports / opposes / neutral
+```
+
+API：
+
+```text
+POST /api/bio/runs/<run_id>/computed-evidence
+```
+
+说明：
+
+```text
+ExecutionObservation 通过 B8a API 写入；SiteRunner 自动回填仍可在后续接入
+computed evidence 进入现有 claim 后，由现有 formal gate / arbitration 判断
+```
+
+B8 状态：done（manual observation API + computed evidence bridge）；B9 未开始。
