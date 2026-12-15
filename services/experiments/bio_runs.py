@@ -12,6 +12,7 @@ from services.experiments.tool_registry import ToolRegistry, ToolSpec
 from services.runtime.bio_runner import RunRequest
 from services.runtime.data_policy import validate_run_request
 from services.runtime.tool_releases import require_runnable_tool
+from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry, contract_body
 from services.runtime.bio_cases import BioCaseRegistry
 from services.runtime.bio_workflow import EXECUTION_MODES, VALIDATION_TIERS
 
@@ -78,6 +79,10 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
     experiment_id = str(payload.get("experiment_id") or f"bio-{workspace_id}").strip()
     run_id = "bio_" + uuid.uuid4().hex[:16]
     parameters = payload.get("parameters") or {}
+    try:
+        contract = ToolContractRegistry().resolve_for_run(workspace_id, tool, parameters)
+    except ToolContractError as exc:
+        raise BioRunError(str(exc)) from exc
     refs_payload = payload.get("input_artifact_refs") or []
     refs = tuple(
         ArtifactRef(
@@ -140,7 +145,13 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
             raise BioRunError("validation code_digest mismatch")
         if str(record.get("plan_hash") or "") != resolved_plan_hash:
             raise BioRunError("validation plan_hash mismatch")
-    planned = {"parameters": request.parameters}
+    planned: dict[str, Any] = {"parameters": request.parameters}
+    if contract:
+        planned["tool_contract"] = {
+            "contract_id": contract.get("contract_id"),
+            "contract_hash": contract.get("contract_hash"),
+            "critical_parameters": list(contract_body(contract).get("critical_parameters") or []),
+        }
     now = _now()
     with core_connection() as pg:
         existing = pg.execute(
