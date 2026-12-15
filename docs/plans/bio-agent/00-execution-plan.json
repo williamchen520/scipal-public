@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-AGENT-EXECUTION",
   "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
-  "version": 6,
+  "version": 7,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "B7",
+  "current_phase": "B8",
   "reasons": [
     {
       "id": "R1",
@@ -229,7 +229,7 @@
     {
       "id": "B7",
       "title": "ToolRelease promotion",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "B6"
       ],
@@ -243,7 +243,13 @@
       "acceptance": [
         "production run references only approved ToolRelease",
         "run records source/derivation/image"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_tool_releases.py + tests/test_bio_tool_release_routes.py",
+        "passed": 10,
+        "failed": 0,
+        "note": "draft -> human approval -> active; run admission gated; legacy tools compatible"
+      }
     },
     {
       "id": "B8",
@@ -494,5 +500,14 @@
     "routes/bio.py",
     "tests/test_code_workspaces.py",
     "tests/test_bio_code_workspaces_routes.py"
+  ],
+  "b7_outputs": [
+    "deploy/sql/117_bio_tool_releases.sql",
+    "services/runtime/tool_releases.py",
+    "services/experiments/tool_registry.py",
+    "services/experiments/bio_runs.py",
+    "routes/bio.py",
+    "tests/test_tool_releases.py",
+    "tests/test_bio_tool_release_routes.py"
   ]
 }

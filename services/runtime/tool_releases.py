@@ -1,0 +1,123 @@
+"""B7: ToolRelease promotion from CodeDerivation to approved production tool."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+from services.experiments.tool_registry import ToolRegistry, ToolSpec
+from services.runtime.code_workspaces import CodeWorkspaceRegistry
+
+
+class ToolReleaseError(ValueError):
+    def __init__(self, message: str, code: str = "tool_release_error") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def require_runnable_tool(tool: dict[str, Any]) -> None:
+    status = str(tool.get("release_status") or "legacy")
+    if status in {"legacy", "approved"}:
+        return
+    raise ToolReleaseError(f"tool release is not approved: {status}", "tool_release_not_approved")
+
+
+def _spec_from_row(row: dict[str, Any]) -> ToolSpec:
+    return ToolSpec(
+        tool_id=str(row.get("tool_id") or ""),
+        version=str(row.get("version") or ""),
+        name=str(row.get("name") or ""),
+        description=str(row.get("description") or ""),
+        engine_ref=str(row.get("engine_ref") or ""),
+        image_digest=str(row.get("image_digest") or ""),
+        entrypoint=str(row.get("entrypoint") or ""),
+        container_image=str(row.get("container_image") or ""),
+        input_schema=row.get("input_schema") or {},
+        output_schema=row.get("output_schema") or {},
+        parameter_schema=row.get("parameter_schema") or {},
+        qc_contract=row.get("qc_contract") or {},
+        resource_profile=row.get("resource_profile") or {},
+        status=str(row.get("status") or "draft"),
+        release_status=str(row.get("release_status") or "legacy"),
+        source_snapshot_id=str(row.get("source_snapshot_id") or ""),
+        derivation_id=str(row.get("derivation_id") or ""),
+        license=str(row.get("license") or ""),
+        sbom=row.get("sbom") or row.get("sbom_json") or {},
+        test_report=row.get("test_report") or row.get("test_report_json") or {},
+        build_report=row.get("build_report") or row.get("build_report_json") or {},
+        approved_by=str(row.get("approved_by") or ""),
+        approved_at=str(row.get("approved_at") or ""),
+    )
+
+
+class ToolReleaseRegistry:
+    def __init__(self, tools: ToolRegistry | None = None, derivations: CodeWorkspaceRegistry | None = None) -> None:
+        self.tools = tools or ToolRegistry()
+        self.derivations = derivations or CodeWorkspaceRegistry()
+
+    def create_from_derivation(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        derivation_id = str(payload.get("derivation_id") or "").strip()
+        if not derivation_id:
+            raise ToolReleaseError("derivation_id is required", "invalid_request")
+        derivation = self.derivations.get_derivation(workspace_id, derivation_id)
+        if derivation is None:
+            raise ToolReleaseError("code derivation not found", "derivation_not_found")
+        if derivation.get("test_status") != "passed":
+            raise ToolReleaseError("derivation tests must pass before release", "tests_not_passed")
+        sbom = payload.get("sbom") or derivation.get("sbom") or {}
+        if not isinstance(sbom, dict) or not sbom:
+            raise ToolReleaseError("SBOM is required for release", "sbom_required")
+        license_id = str(payload.get("license") or derivation.get("license") or "").strip()
+        if not license_id:
+            raise ToolReleaseError("license is required for release", "license_required")
+        tool_id = str(payload.get("tool_id") or "").strip()
+        version = str(payload.get("version") or "").strip()
+        if not tool_id or not version:
+            raise ToolReleaseError("tool_id and version are required", "invalid_request")
+        spec = ToolSpec(
+            tool_id=tool_id,
+            version=version,
+            name=str(payload.get("name") or f"{tool_id}@{version}"),
+            description=str(payload.get("description") or ""),
+            engine_ref=str(payload.get("engine_ref") or ""),
+            image_digest=str(payload.get("image_digest") or ""),
+            entrypoint=str(payload.get("entrypoint") or ""),
+            container_image=str(payload.get("container_image") or ""),
+            input_schema=payload.get("input_schema") or {},
+            output_schema=payload.get("output_schema") or {},
+            parameter_schema=payload.get("parameter_schema") or {},
+            qc_contract=payload.get("qc_contract") or {},
+            resource_profile=payload.get("resource_profile") or {},
+            status="draft",
+            release_status="draft",
+            source_snapshot_id=str(derivation.get("base_snapshot_id") or ""),
+            derivation_id=derivation_id,
+            license=license_id,
+            sbom=sbom,
+            test_report=payload.get("test_report") or {"status": derivation.get("test_status"), "tests": derivation.get("tests") or []},
+            build_report=payload.get("build_report") or {},
+        )
+        return self.tools.register(workspace_id, spec, actor=actor)
+
+    def approve(self, workspace_id: str, actor: str, tool_id: str, version: str) -> dict[str, Any]:
+        row = self.tools.get(workspace_id, tool_id, version)
+        if row is None:
+            raise ToolReleaseError("tool release not found", "tool_release_not_found")
+        if str(row.get("release_status") or "") != "draft":
+            raise ToolReleaseError("only draft tool releases can be approved", "not_draft")
+        if not row.get("license"):
+            raise ToolReleaseError("license is required", "license_required")
+        if not (row.get("sbom") or row.get("sbom_json")):
+            raise ToolReleaseError("SBOM is required", "sbom_required")
+        spec = _spec_from_row(row)
+        approved = ToolSpec(
+            **{**spec.__dict__, "status": "active", "release_status": "approved",
+               "approved_by": actor, "approved_at": _now()}
+        )
+        return self.tools.register(workspace_id, approved, actor=actor)
+
+    def get(self, workspace_id: str, tool_id: str, version: str) -> dict[str, Any] | None:
+        return self.tools.get(workspace_id, tool_id, version)

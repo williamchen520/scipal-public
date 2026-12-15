@@ -465,7 +465,10 @@
           "/api/bio/code-workspaces",
           "/api/bio/code-workspaces/<code_workspace_id>",
           "/api/bio/code-workspaces/<code_workspace_id>/derivations",
-          "/api/bio/code-derivations/<derivation_id>"
+          "/api/bio/code-derivations/<derivation_id>",
+          "/api/bio/tool-releases",
+          "/api/bio/tool-releases/<tool_id>/<version>",
+          "/api/bio/tool-releases/<tool_id>/<version>/approve"
         ]
       }
     ],
@@ -4052,6 +4055,39 @@
         "status": "implemented",
         "parameters": [
           "derivation_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-releases",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_releases_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-releases/<tool_id>/<version>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tool_releases_detail",
+        "status": "implemented",
+        "parameters": [
+          "tool_id",
+          "version"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-releases/<tool_id>/<version>/approve",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_releases_approve",
+        "status": "implemented",
+        "parameters": [
+          "tool_id",
+          "version"
         ]
       }
     ]
