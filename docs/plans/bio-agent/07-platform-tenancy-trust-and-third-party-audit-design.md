@@ -604,3 +604,4 @@ WORM / 时间戳 / 外部锚定
 - [04 临床数据访问与审计设计](04-clinical-translational-data-audit-design.md)
 - [05 研究方案治理、审阅与执行编排设计](05-research-protocol-review-and-execution-audit-design.md)
 - [06 研究执行基础设施与平台自审计设计](06-research-execution-infrastructure-and-platform-audit-design.md)
+- [08 开发者、维护者与 Agent 代码能力权限边界设计](08-developer-maintainer-and-agent-code-permission-design.md)
