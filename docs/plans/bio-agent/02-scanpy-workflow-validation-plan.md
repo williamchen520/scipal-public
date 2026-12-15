@@ -1,7 +1,7 @@
 # Scanpy + HPC 执行验证与分层抽样计划（v0.1）
 
 > 日期：2026-12-15  
-> 状态：executing；S0 done；S1.0 done；S1.1 next  
+> 状态：executing；S0 done；S1 done；S2 next  
 > 机器可读：`02-scanpy-workflow-validation-plan.json`  
 > 前置：`00-execution-plan`（B0–B9 done）；`01-product-workbench-plan`（W0–W8 done）  
 > 目标：让代码、参数、结果可仲裁；支持 straight-through、stepwise、staged validation；支持本地与 HPC 同一执行契约。
@@ -254,5 +254,59 @@ bio_run_steps
 checkpoint_ref
 base_step_id / base_checkpoint_id
 step approve / continue API
+```
+
+
+---
+
+## 12. S1.1 完成（2026-12-15）
+
+```text
+deploy/sql/120_bio_run_steps.sql
+services/runtime/bio_steps.py
+routes/bio.py
+tests/test_bio_steps_routes.py
+```
+
+能力：
+
+```text
+bio_run_steps
+bio_run_checkpoints
+experiment_runs.execution_mode / workflow_contract_hash
+experiment_runs.base_step_id / base_checkpoint_id
+step initialize / list / approve
+checkpoint list
+branch create（复用 create_bio_run 准入，parent_run_id + run_version）
+```
+
+API：
+
+```text
+GET  /api/bio/runs/<run_id>/steps
+POST /api/bio/runs/<run_id>/steps
+POST /api/bio/runs/<run_id>/steps/<step_id>/approve
+GET  /api/bio/runs/<run_id>/checkpoints
+POST /api/bio/runs/<run_id>/branches
+```
+
+验证：
+
+```text
+S1.1 route tests: 7 tests OK
+S1.0 contract: 5 tests OK
+migration lock: 120_bio_run_steps
+validate_arch: json_routes=430 app_routes=430
+```
+
+S1 状态：done；S2 sampling / validation / promotion 未开始。
+
+边界：
+
+```text
+step approve 需要 human action
+branch 需要 human action
+未批准 gate 不能继续
+branch 复用 create_bio_run 的 run 准入
 ```
 

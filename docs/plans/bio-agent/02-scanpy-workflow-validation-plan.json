@@ -3,7 +3,7 @@
   "version": 1,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "S1",
+  "current_phase": "S2",
   "principles": [
     "audit code/params/results",
     "site is execution location",
@@ -54,7 +54,7 @@
     {
       "id": "S1",
       "title": "WorkflowContract and state foundation",
-      "status": "in_progress",
+      "status": "done",
       "tasks": [
         "S1.0 contract/hash/param impact",
         "S1.1 run steps/checkpoint/branch"
@@ -62,7 +62,12 @@
       "acceptance": [
         "contract validates",
         "unapproved gate cannot continue"
-      ]
+      ],
+      "verification": {
+        "contract": "5 tests OK",
+        "routes": "7 tests OK",
+        "migration": "120_bio_run_steps applied"
+      }
     },
     {
       "id": "S2",
@@ -140,13 +145,18 @@
     "B4 real instrument"
   ],
   "s1_outputs": [
+    "deploy/sql/120_bio_run_steps.sql",
     "services/runtime/bio_workflow.py",
-    "tests/test_bio_workflow.py"
+    "services/runtime/bio_steps.py",
+    "routes/bio.py",
+    "tests/test_bio_workflow.py",
+    "tests/test_bio_steps_routes.py"
   ],
-  "next": "S1.1 run steps/checkpoint/branch",
+  "next": "S2 sampling/validation/promotion",
   "s1_contract_status": "done",
   "s1_contract_outputs": [
     "services/runtime/bio_workflow.py",
     "tests/test_bio_workflow.py"
-  ]
+  ],
+  "s1_1_status": "done"
 }
