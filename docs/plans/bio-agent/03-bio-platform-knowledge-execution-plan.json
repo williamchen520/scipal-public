@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 14,
+  "version": 15,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K5",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K5 validation / promotion / sampling; real cluster deployment remains",
+  "next": "K5.2 sensitivity / multi-tool validation; K6 arbitration next",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -380,5 +380,13 @@
     "services/runtime/scanpy_step_site_runner.py",
     "tests/test_scanpy_step_site_runner.py"
   ],
-  "k4_3_status": "done"
+  "k4_3_status": "done",
+  "k5_1_status": "done",
+  "k5_1_outputs": [
+    "deploy/sql/123_bio_validation_contract.sql",
+    "services/runtime/validation_policy.py",
+    "services/runtime/bio_validation.py",
+    "services/experiments/bio_runs.py",
+    "tests/test_validation_contract.py"
+  ]
 }
