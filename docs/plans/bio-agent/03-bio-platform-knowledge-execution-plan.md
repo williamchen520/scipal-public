@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.23）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.24）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire rollback done）  
+> 状态：in_progress；K0–K6.5 core done；K7 in progress（readiness + retire + auto resume worker done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1604,4 +1604,32 @@ retire 不是删除，是回退与隔离
 ```
 
 K7.2 状态：retire 操作 done；三个代表性工具族真实试点、真实 HPC、完整 rollback 流程仍未完成。
+
+
+---
+
+## 36. K6.5 Incident resume worker（2026-12-15）
+
+```text
+services/runtime/incident_worker.py
+tests/test_incident_worker.py
+```
+
+规则：
+
+```text
+扫描 repair_approved 且 rerun_run_id 为空的 incident
+只调用 approved repair 的 resume_incident
+使用源 run owner 作为 user_id
+生成新 run，不覆盖旧 run
+失败记录 worker 结果，不关闭 incident
+```
+
+CLI：
+
+```text
+python -m services.runtime.incident_worker --once
+```
+
+K6.5 状态：自动失败捕获 + checkpoint resume + resume worker done；K7 三工具族真实试点/真实 HPC 仍 pending。
 
