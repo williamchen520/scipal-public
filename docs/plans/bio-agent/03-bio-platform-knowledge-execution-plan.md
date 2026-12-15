@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.11）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.12）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3 done；K4 next  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3 done；K4 in progress  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1127,4 +1127,46 @@ invalid parameter:
 ```
 
 K3 状态：done；K4 Adapter / site/HPC next。
+
+
+---
+
+## 24. K4 首段：Adapter 选择与签名 site bundle（2026-12-15）
+
+```text
+services/runtime/tool_adapters.py
+services/runtime/site_contract_bridge.py
+tests/test_tool_adapters.py
+tests/test_site_contract_bridge.py
+```
+
+完成：
+
+```text
+approved ToolContract -> adapter plan
+  nextflow: engine_ref + container_image 检查
+  python:   entrypoint 检查
+  cli:      entrypoint 检查
+  contract_hash 重新校验
+  critical_parameters / gate_policy 带入计划
+```
+
+```text
+signed site bundle
+  -> bundle 增加 tool_contract
+  -> contract_id / contract_hash / critical_parameters
+  -> SiteJobRegistry.enqueue
+  -> outbound SiteRunnerClient 可 claim
+```
+
+未完成：
+
+```text
+CLI/Python/Nextflow 真正执行 adapter
+S4.1 Scanpy HPC step runner 接入 outbound SiteRunnerClient
+SiteRunner 在本地校验 tool_contract 的规则
+真实集群/quota/bind mounts
+```
+
+K4 状态：in progress；K4 验收中的“本地与 fake scheduler 可执行同一契约”尚未完成。
 
