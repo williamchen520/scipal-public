@@ -1,8 +1,9 @@
-# Bio Case Workbench 产品计划表（v0.1）
+# Bio Case Workbench 产品计划表（v0.2）
 
 > 日期：2026-12-15  
-> 状态：planned，尚未授权实现  
+> 状态：W0 done；W1 next  
 > 机器可读：`01-product-workbench-plan.json`  
+> W0 产物：`W0-product-contract.md` / `W0-product-contract.json`  
 > 依赖：B1–B9 已完成的执行、证据与验收基座；B4 仍为 pre-research  
 > 目标：先做 Case 驱动的 Research Mode 工作台，不做聊天式空壳，不做真实 HPC/仪器联调
 
@@ -66,7 +67,7 @@ web/src/api/bio.ts
 
 | 阶段 | 目标 | 关键任务 | 产出 | 验收 |
 |---|---|---|---|---|
-| W0 | 产品契约与信息架构 | 定义状态、gate、角色、路由、API 映射、空态/错误态；确认 DSH 边界 | IA/状态表/wireframe | 文档评审通过；不写业务代码 |
+| W0 | 产品契约与信息架构 | 定义状态、gate、角色、路由、API 映射、空态/错误态；确认 DSH 边界 | [W0-product-contract.md](W0-product-contract.md) | done；W1 需先补读模型 API |
 | W1 | Case List + Case Cockpit | 列表、创建、状态、当前 gate、数据资产、runs、审计摘要 | 2 个页面 + API client | 能打开一个合成 RNA-seq case；未授权操作不可用 |
 | W2 | TaskGraph / Plan 审批 | 节点/边展示、plan hash、版本、human approve、拒绝/修改路径 | Plan 页面 + gate 组件 | 未批准 graph 不能进入 run；批准后 hash 可追溯 |
 | W3 | Run / QC / Evidence | run 卡片、observation、metrics、QC gate、artifact 链接、computed evidence 按钮 | Run 页面 + QC/Evidence 卡片 | 合成 run 完成后显示指标；证据仅挂已有 claim |
