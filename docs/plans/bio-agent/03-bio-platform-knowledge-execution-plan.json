@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 11,
+  "version": 12,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K4",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K4 adapters / S4.1 site job bridge / HPC; K3 review complete",
+  "next": "K4.2 execute CLI/Python/Nextflow adapter and S4.1 HPC step -> outbound SiteRunnerClient",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -363,5 +363,12 @@
     "contract_id": "tc_fdcd4d89273a43d3",
     "run_id": "bio_417641f4165843d5",
     "invalid_parameter": "parameter_range"
-  }
+  },
+  "k4_status": "partial: adapter plan selectors and signed site contract bundle done; actual adapter execution and S4.1 HPC step bridge pending",
+  "k4_outputs": [
+    "services/runtime/tool_adapters.py",
+    "services/runtime/site_contract_bridge.py",
+    "tests/test_tool_adapters.py",
+    "tests/test_site_contract_bridge.py"
+  ]
 }
