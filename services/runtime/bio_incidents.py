@@ -120,8 +120,8 @@ class IncidentRegistry:
                 "INSERT INTO bio_execution_incidents "
                 "(workspace_id,incident_id,case_id,run_id,step_id,phase,error_code,error_class,retryable,message,"
                 "log_refs_json,artifact_refs_json,tool_release_id,code_digest,contract_hash,plan_hash,params_hash,site_id,"
-                "scheduler_job_id,attempt,detected_by,status) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                "scheduler_job_id,attempt,detected_by,status,simulation) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
                 "ON CONFLICT (workspace_id,incident_id) DO NOTHING RETURNING *",
                 (workspace_id, incident_id, case_id, run_id, str(payload.get("step_id") or ""),
                  str(payload.get("phase") or "execution"), error_code, error_class, retryable,
@@ -132,7 +132,8 @@ class IncidentRegistry:
                  str(payload.get("code_digest") or (run.get("code_digest") if run else "") or ""),
                  contract_hash, str(payload.get("plan_hash") or (run.get("plan_hash") if run else "") or ""),
                  str(payload.get("params_hash") or ""), str(payload.get("site_id") or (run.get("site_id") if run else "") or ""),
-                 str(payload.get("scheduler_job_id") or ""), int(payload.get("attempt") or 1), actor, status),
+                 str(payload.get("scheduler_job_id") or ""), int(payload.get("attempt") or 1), actor, status,
+                 bool(payload.get("simulation"))),
             ).fetchone()
             pg.commit()
         if row is None:
@@ -158,8 +159,8 @@ class IncidentRegistry:
                 "INSERT INTO bio_repair_records "
                 "(workspace_id,repair_id,incident_id,repair_type,diagnosis,root_cause,evidence_refs_json,proposed_by,"
                 "patch_ref,code_derivation_id,parameter_diff_json,tests_run_json,test_results_json,new_plan_hash,"
-                "resume_from_checkpoint,status) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,'proposed') "
+                "resume_from_checkpoint,status,simulation) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,'proposed',%s) "
                 "ON CONFLICT (workspace_id,repair_id) DO NOTHING RETURNING *",
                 (workspace_id, repair_id, incident_id, repair_type, diagnosis, str(payload.get("root_cause") or ""),
                  json.dumps(payload.get("evidence_refs") or [], ensure_ascii=False), actor,
@@ -167,7 +168,8 @@ class IncidentRegistry:
                  json.dumps(payload.get("parameter_diff") or {}, ensure_ascii=False),
                  json.dumps(payload.get("tests_run") or [], ensure_ascii=False),
                  json.dumps(payload.get("test_results") or {}, ensure_ascii=False),
-                 str(payload.get("new_plan_hash") or ""), str(payload.get("resume_from_checkpoint") or "")),
+                 str(payload.get("new_plan_hash") or ""), str(payload.get("resume_from_checkpoint") or ""),
+                 bool(payload.get("simulation", incident.get("simulation")))),
             ).fetchone()
             pg.execute(
                 "UPDATE bio_execution_incidents SET status='repair_proposed', updated_at=now() "

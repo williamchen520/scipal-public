@@ -61,7 +61,7 @@ def platform_readiness(workspace_id: str) -> dict[str, Any]:
             "release_approved": _count(pg, "SELECT count(*) FROM experiment_tools WHERE workspace_id=%s AND release_status='approved'", (workspace_id,)),
             "validation_l2_approved": _count(pg, "SELECT count(*) FROM bio_validation_records WHERE workspace_id=%s AND tier='L2' AND status='approved'", (workspace_id,)),
             "validation_l2_tool_count": _count(pg, "SELECT count(DISTINCT tool_id) FROM bio_validation_records WHERE workspace_id=%s AND tier='L2' AND status='approved'", (workspace_id,)),
-            "incidents_open": _count(pg, "SELECT count(*) FROM bio_execution_incidents WHERE workspace_id=%s AND status NOT IN ('closed')", (workspace_id,)),
+            "incidents_open": _count(pg, "SELECT count(*) FROM bio_execution_incidents WHERE workspace_id=%s AND status NOT IN ('closed') AND simulation=false", (workspace_id,)),
         }
         providers = [dict(row) for row in pg.execute(
             "SELECT rag_id,status,capabilities FROM rag_providers ORDER BY rag_id"
