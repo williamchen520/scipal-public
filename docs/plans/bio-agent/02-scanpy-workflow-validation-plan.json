@@ -3,7 +3,7 @@
   "version": 1,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "S3",
+  "current_phase": "S4",
   "principles": [
     "audit code/params/results",
     "site is execution location",
@@ -90,7 +90,7 @@
     {
       "id": "S3",
       "title": "Scanpy local runner",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "fixed PBMC3K workflow",
         "step checkpoints",
@@ -98,7 +98,11 @@
       ],
       "acceptance": [
         "L2 to L3 local reproducible"
-      ]
+      ],
+      "verification": {
+        "local_runner": "S3.0/S3.1 done",
+        "e2e": "L1 300 / L2 676 / L3 2700; validation approved; L3 admission passed"
+      }
     },
     {
       "id": "S4",
@@ -157,7 +161,7 @@
     "tests/test_bio_workflow.py",
     "tests/test_bio_steps_routes.py"
   ],
-  "next": "S3.2 L1/L2 sampling and promotion E2E",
+  "next": "S4 HPC adapter",
   "s1_contract_status": "done",
   "s1_contract_outputs": [
     "services/runtime/bio_workflow.py",
@@ -187,5 +191,17 @@
     "tests/test_scanpy_runner.py",
     "services/experiments/tool_registry.py"
   ],
-  "s3_demo_run": "bio_cd632d2e4b3a4997"
+  "s3_demo_run": "bio_cd632d2e4b3a4997",
+  "s3_2_status": "done",
+  "s3_2_outputs": [
+    "scripts/scanpy_pbmc3k_sample.py",
+    "services/runtime/bio_cases.py"
+  ],
+  "s3_demo": {
+    "case": "case_scanpy_validation_demo",
+    "l1_run": "bio_a2e11fceb2ac4343",
+    "l2_run": "bio_d6e7269ef2014b9d",
+    "validation": "val_796e406540854c3f",
+    "l3_run": "bio_36b46a304829427d"
+  }
 }

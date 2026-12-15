@@ -1,7 +1,7 @@
 # Scanpy + HPC 执行验证与分层抽样计划（v0.1）
 
 > 日期：2026-12-15  
-> 状态：executing；S0–S2 done；S3.1 done；S3.2 next  
+> 状态：executing；S0–S3 done；S4 next  
 > 机器可读：`02-scanpy-workflow-validation-plan.json`  
 > 前置：`00-execution-plan`（B0–B9 done）；`01-product-workbench-plan`（W0–W8 done）  
 > 目标：让代码、参数、结果可仲裁；支持 straight-through、stepwise、staged validation；支持本地与 HPC 同一执行契约。
@@ -446,4 +446,46 @@ scanpy runner/coordinator tests: 4 tests OK
 ```
 
 S3.1 状态：done；S3.2 需要实际 L1/L2 sampling 与 promotion E2E。
+
+
+---
+
+## 16. S3.2 完成（2026-12-15）
+
+```text
+scripts/scanpy_pbmc3k_sample.py
+services/runtime/bio_cases.py（修复 dict row 版本查询）
+```
+
+抽样：
+
+```text
+L1: 300 cells, random, seed=0
+L2: 676 cells, stratified by n_genes_by_counts QC quartiles
+     strata 0/1/2/3 each 169
+     selected_ids_hash 2dbb...
+L2: validation approved
+L3: full PBMC3K 2700 cells, admission passed
+```
+
+真实 E2E：
+
+```text
+case_id: case_scanpy_validation_demo
+task_graph_id: tg_4b50e4fcca6648e9
+L1 run: bio_a2e11fceb2ac4343
+L2 run: bio_d6e7269ef2014b9d
+validation: val_796e406540854c3f (approved)
+L3 run: bio_36b46a304829427d
+```
+
+每一步：
+
+```text
+L1/L2/L3 均完成 9 steps
+qc / cluster / markers 三个 gate 人工批准
+L3 创建前通过 approved L2 promotion
+```
+
+S3.2 状态：done；S4 HPC adapter 未开始。
 
