@@ -4,7 +4,7 @@
   "version": 1,
   "updated_at": "2026-12-15",
   "status": "active_phase2",
-  "current_phase": "E4",
+  "current_phase": "E5",
   "principles": [
     "permission model before data plane before federation",
     "every phase has Markdown and JSON plan files",
@@ -177,7 +177,7 @@
     {
       "id": "E5",
       "title": "Peer Tenant Deny Tests",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "E4"
       ],
@@ -190,7 +190,12 @@
         "tenant A cannot query tenant B",
         "tenant B cannot query tenant C",
         "denial is structural, not UI-only"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_tenant_peer_deny.py",
+        "passed": 6,
+        "failed": 0
+      }
     },
     {
       "id": "E6",
