@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.13）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.14）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3 done；K4 in progress（K4.4 done）  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4 done；K5 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1212,4 +1212,44 @@ test_step_runner_requires_step_context
 ```
 
 K4.4 状态：done；K4.3 CLI/Python/Nextflow 实际 adapter execution 仍未完成。
+
+
+---
+
+## 26. K4.3 本地 CLI/Python adapter 执行（2026-12-15）
+
+```text
+services/runtime/entrypoint_runner.py
+services/runtime/tool_adapters.py
+tests/test_entrypoint_runner.py
+```
+
+能力：
+
+```text
+approved adapter plan
+  -> build_adapter_runner
+  -> nextflow: NextflowBioRunner
+  -> python:   EntrypointBioRunner([python, entrypoint, --params-file])
+  -> cli:      EntrypointBioRunner([entrypoint, --params-file])
+```
+
+边界：
+
+```text
+不使用 shell 字符串
+entrypoint 是显式 argv
+参数通过 params.json 文件传递
+子进程 job 目录持久化
+result.json 提供 status / actual / metrics / artifact_refs
+```
+
+测试：
+
+```text
+3 entrypoint tests OK
+K4 adapter/site/hpc tests OK
+```
+
+K4 状态：done；K5 validation / promotion next。真实集群、quota、bind mounts 和真实工具二进制仍需部署验收。
 
