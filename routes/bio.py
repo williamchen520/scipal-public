@@ -1088,4 +1088,19 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         return jsonify(row)
 
 
+    @bp.post("/api/bio/incidents/<incident_id>/resume")
+    def bio_incident_resume(incident_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = IncidentRegistry().resume_incident(workspace_id, user_id, incident_id, request.get_json(silent=True) or {})
+        except IncidentError as exc:
+            return incident_error(exc)
+        return jsonify(row), 201
+
+
     return bp

@@ -59,6 +59,11 @@ class IncidentRouteTest(unittest.TestCase):
             response = self.client.post("/api/bio/incidents/inc_1/close", json={})
         self.assertEqual(response.status_code, 403)
 
+    def test_resume_requires_human(self):
+        with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
+            response = self.client.post("/api/bio/incidents/inc_1/resume", json={})
+        self.assertEqual(response.status_code, 403)
+
 
 if __name__ == "__main__":
     unittest.main()
