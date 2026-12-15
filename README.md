@@ -307,6 +307,7 @@ not for clinical or regulated decisions
 - [Research Protocol Review and Execution Audit Design (design only)](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
 - [Research Execution Infrastructure and Platform Audit Design (design only)](docs/plans/bio-agent/06-research-execution-infrastructure-and-platform-audit-design.md)
 - [Platform Tenancy, Trust and Third-Party Audit Design (design only)](docs/plans/bio-agent/07-platform-tenancy-trust-and-third-party-audit-design.md)
+- [Developer, Maintainer and Agent Code Permission Design (design only)](docs/plans/bio-agent/08-developer-maintainer-and-agent-code-permission-design.md)
 - [Governance Gates Plan](docs/architecture/Governance-Gates-Plan.md)
 
 License: see [docs/许可证说明.md](docs/许可证说明.md).
