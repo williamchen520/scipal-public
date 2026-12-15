@@ -461,7 +461,11 @@
           "/api/bio/site-jobs",
           "/api/bio/site-jobs/claim",
           "/api/bio/site-jobs/<job_id>/complete",
-          "/api/bio/site-jobs/<job_id>"
+          "/api/bio/site-jobs/<job_id>",
+          "/api/bio/code-workspaces",
+          "/api/bio/code-workspaces/<code_workspace_id>",
+          "/api/bio/code-workspaces/<code_workspace_id>/derivations",
+          "/api/bio/code-derivations/<derivation_id>"
         ]
       }
     ],
@@ -3997,6 +4001,57 @@
         "status": "implemented",
         "parameters": [
           "job_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/code-workspaces",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.code_workspaces_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/code-workspaces",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.code_workspaces_list",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/code-workspaces/<code_workspace_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.code_workspaces_detail",
+        "status": "implemented",
+        "parameters": [
+          "code_workspace_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/code-workspaces/<code_workspace_id>/derivations",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.code_derivations_create",
+        "status": "implemented",
+        "parameters": [
+          "code_workspace_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/code-derivations/<derivation_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.code_derivations_detail",
+        "status": "implemented",
+        "parameters": [
+          "derivation_id"
         ]
       }
     ]
