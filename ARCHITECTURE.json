@@ -478,7 +478,12 @@
           "/api/bio/reviews",
           "/api/bio/observations",
           "/api/bio/decision-traces",
-          "/api/bio/runs/<run_id>/computed-evidence"
+          "/api/bio/runs/<run_id>/computed-evidence",
+          "/api/bio/cases/<case_id>/runs",
+          "/api/bio/cases/<case_id>/reports",
+          "/api/bio/cases/<case_id>/reviews",
+          "/api/bio/cases/<case_id>/decision-traces",
+          "/api/bio/runs/<run_id>/observations"
         ]
       }
     ],
@@ -4208,6 +4213,81 @@
         "parameters": [
           "run_id"
         ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/runs",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_case_runs",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/task-graphs",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_case_task_graphs",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/reports",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_case_reports",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/reviews",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_case_reviews",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/decision-traces",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_case_decision_traces",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/observations",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_run_observations",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-releases",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_tool_releases_list",
+        "status": "implemented",
+        "parameters": []
       }
     ]
   },

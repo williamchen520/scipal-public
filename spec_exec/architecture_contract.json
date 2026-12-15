@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 394,
+  "endpoint_count": 401,
   "endpoints": [
     {
       "methods": [
@@ -2785,6 +2785,55 @@
         "POST"
       ],
       "rule": "/api/bio/runs/<run_id>/computed-evidence",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/cases/<case_id>/runs",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/cases/<case_id>/task-graphs",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/cases/<case_id>/reports",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/cases/<case_id>/reviews",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/cases/<case_id>/decision-traces",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/runs/<run_id>/observations",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/tool-releases",
       "status": "implemented"
     }
   ]
