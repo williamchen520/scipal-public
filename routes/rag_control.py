@@ -346,6 +346,7 @@ def build_rag_control_blueprint() -> Blueprint:
                     query_text=str(body.get("query") or ""),
                     top_k=int(body.get("top_k") or 10),
                     timeout=int(body.get("timeout") or 30),
+                    filters=body.get("filters") or {},
                 )
         except GatewayError as exc:
             return jsonify({"error": str(exc)}), 400

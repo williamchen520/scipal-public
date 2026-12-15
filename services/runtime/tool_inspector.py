@@ -133,9 +133,10 @@ class RagEvidenceResolver:
         result = {"docs": [], "literature": [], "errors": []}
         for capability, target in (("doc_search", "docs"), ("evidence_search", "literature")):
             try:
-                payload = self.query_fn(
-                    capability=capability, library_id="", query_text=query_text, top_k=self.top_k,
-                )
+                kwargs = {"capability": capability, "library_id": "", "query_text": query_text, "top_k": self.top_k}
+                if target == "docs":
+                    kwargs["filters"] = {"source_kind": "tool_doc", "tool_id": tool_id, "tool_version": tool_version}
+                payload = self.query_fn(**kwargs)
             except Exception as exc:  # noqa: BLE001
                 result["errors"].append({"capability": capability, "error": str(exc)})
                 continue

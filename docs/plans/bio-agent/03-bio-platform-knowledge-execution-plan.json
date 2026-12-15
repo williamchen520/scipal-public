@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 4,
+  "version": 5,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K2",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K2.1 docs corpus ingestion and real RAG evidence; K3 review/reuse",
+  "next": "K2.2 CADD docs; K3 review/freeze/reuse",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -288,5 +288,27 @@
     "services/runtime/tool_inspector.py",
     "routes/bio.py",
     "tests/test_tool_inspector.py"
+  ],
+  "k2_1_status": "partial: Scanpy tool docs ingested; CADD pending",
+  "k2_1_outputs": [
+    "docs_rag/schema.sql",
+    "docs_rag/migrations/001_tool_docs.sql",
+    "docs_rag/ingest.py",
+    "docs_rag/search.py",
+    "docs_rag/api.py",
+    "services/rag_control/gateway.py",
+    "services/runtime/tool_inspector.py"
+  ],
+  "k2_1_ingest": {
+    "tool_id": "scanpy",
+    "tool_version": "1.12.6",
+    "docs": 10,
+    "chunks": 40,
+    "embedding_dim": 512
+  },
+  "k2_1_limits": [
+    "CADD docs pending",
+    "literature provider internal token missing",
+    "docs API restart required to load filter code"
   ]
 }
