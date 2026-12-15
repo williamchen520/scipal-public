@@ -49,6 +49,8 @@ class ToolSpec:
     build_report: dict[str, Any] = field(default_factory=dict)
     approved_by: str = ""
     approved_at: str = ""
+    contract_id: str = ""
+    contract_hash: str = ""
 
     def __post_init__(self) -> None:
         if not TOOL_ID_RE.match(self.tool_id or ""):
@@ -97,6 +99,8 @@ class ToolSpec:
             "build_report": self.build_report,
             "approved_by": self.approved_by,
             "approved_at": self.approved_at,
+            "contract_id": self.contract_id,
+            "contract_hash": self.contract_hash,
         }
 
 
@@ -126,9 +130,9 @@ class PostgresToolStore:
                 "(workspace_id, tool_id, version, name, description, engine_ref, image_digest, "
                 "entrypoint, container_image, input_schema, output_schema, parameter_schema, qc_contract, "
                 "resource_profile, status, release_status, source_snapshot_id, derivation_id, license, "
-                "sbom_json, test_report_json, build_report_json, approved_by, approved_at, created_by) "
+                "sbom_json, test_report_json, build_report_json, approved_by, approved_at, contract_id, contract_hash, created_by) "
                 "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,"
-                "%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s) "
+                "%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s) "
                 "ON CONFLICT (workspace_id, tool_id, version) DO UPDATE SET "
                 "name=EXCLUDED.name, description=EXCLUDED.description, engine_ref=EXCLUDED.engine_ref, "
                 "image_digest=EXCLUDED.image_digest, entrypoint=EXCLUDED.entrypoint, "
@@ -140,7 +144,8 @@ class PostgresToolStore:
                 "derivation_id=EXCLUDED.derivation_id, license=EXCLUDED.license, "
                 "sbom_json=EXCLUDED.sbom_json, test_report_json=EXCLUDED.test_report_json, "
                 "build_report_json=EXCLUDED.build_report_json, approved_by=EXCLUDED.approved_by, "
-                "approved_at=EXCLUDED.approved_at, updated_at=now() "
+                "approved_at=EXCLUDED.approved_at, contract_id=EXCLUDED.contract_id, "
+                "contract_hash=EXCLUDED.contract_hash, updated_at=now() "
                 "RETURNING *",
                 (
                     workspace_id, spec.tool_id, spec.version, spec.name, spec.description,
@@ -154,7 +159,7 @@ class PostgresToolStore:
                     spec.license, json.dumps(spec.sbom, ensure_ascii=False),
                     json.dumps(spec.test_report, ensure_ascii=False),
                     json.dumps(spec.build_report, ensure_ascii=False),
-                    spec.approved_by, spec.approved_at or None, actor,
+                    spec.approved_by, spec.approved_at or None, spec.contract_id, spec.contract_hash, actor,
                 ),
             ).fetchone()
             pg.commit()
