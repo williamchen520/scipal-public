@@ -21,6 +21,7 @@ from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRe
 from services.runtime.tool_releases import ToolReleaseError, ToolReleaseRegistry
 from services.runtime.bio_cases import BioCaseError, BioCaseRegistry
 from services.runtime.bio_evidence import BioEvidenceError, attach_computed_from_run
+from services.runtime.bio_steps import BioStepError, BioStepRegistry
 from services.security.human_action import require_human_action
 
 
@@ -723,6 +724,83 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except BioCaseError as exc:
             return bio_case_error(exc)
         return jsonify(row)
+
+
+    def bio_step_error(exc: BioStepError):
+        status = 404 if exc.code in {"run_not_found", "step_not_found", "checkpoint_not_found"} else 409 if exc.code in {
+            "step_gate_required", "step_gate_not_required", "step_not_awaiting_review", "step_not_pending"
+        } else 400
+        return jsonify({"error": str(exc), "code": exc.code}), status
+
+    @bp.get("/api/bio/runs/<run_id>/steps")
+    def bio_run_steps_list(run_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if get_bio_run(run_id, workspace_id, user_id) is None:
+            return error("run not found", 404)
+        return jsonify({"steps": BioStepRegistry().list_steps(workspace_id, run_id)})
+
+    @bp.post("/api/bio/runs/<run_id>/steps")
+    def bio_run_steps_initialize(run_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if get_bio_run(run_id, workspace_id, user_id) is None:
+            return error("run not found", 404)
+        payload = request.get_json(silent=True) or {}
+        try:
+            rows = BioStepRegistry().initialize_steps(workspace_id, run_id, payload.get("contract") or {})
+        except BioStepError as exc:
+            return bio_step_error(exc)
+        return jsonify({"steps": rows}), 201
+
+    @bp.post("/api/bio/runs/<run_id>/steps/<step_id>/approve")
+    def bio_run_step_approve(run_id: str, step_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if get_bio_run(run_id, workspace_id, user_id) is None:
+            return error("run not found", 404)
+        try:
+            row = BioStepRegistry().approve_step(workspace_id, user_id, run_id, step_id, request.get_json(silent=True) or {})
+        except BioStepError as exc:
+            return bio_step_error(exc)
+        return jsonify(row)
+
+    @bp.get("/api/bio/runs/<run_id>/checkpoints")
+    def bio_run_checkpoints_list(run_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if get_bio_run(run_id, workspace_id, user_id) is None:
+            return error("run not found", 404)
+        return jsonify({"checkpoints": BioStepRegistry().list_checkpoints(workspace_id, run_id)})
+
+    @bp.post("/api/bio/runs/<run_id>/branches")
+    def bio_run_branch_create(run_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        if get_bio_run(run_id, workspace_id, user_id) is None:
+            return error("run not found", 404)
+        try:
+            row = BioStepRegistry().create_branch(workspace_id, user_id, run_id, request.get_json(silent=True) or {})
+        except BioStepError as exc:
+            return bio_step_error(exc)
+        return jsonify(row), 201
 
 
     return bp

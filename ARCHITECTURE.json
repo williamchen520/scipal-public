@@ -490,7 +490,11 @@
           "/api/bio/reports/<report_id>/reviews",
           "/api/bio/reports/<report_id>/review",
           "/api/bio/reports/<report_id>/signoff",
-          "/api/bio/cases/<case_id>/mode"
+          "/api/bio/cases/<case_id>/mode",
+          "/api/bio/runs/<run_id>/steps",
+          "/api/bio/runs/<run_id>/steps/<step_id>/approve",
+          "/api/bio/runs/<run_id>/checkpoints",
+          "/api/bio/runs/<run_id>/branches"
         ]
       }
     ],
@@ -4404,6 +4408,62 @@
         "status": "implemented",
         "parameters": [
           "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/steps",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_run_steps_list",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/steps",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_run_steps_initialize",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/steps/<step_id>/approve",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_run_step_approve",
+        "status": "implemented",
+        "parameters": [
+          "run_id",
+          "step_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/checkpoints",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_run_checkpoints_list",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/runs/<run_id>/branches",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_run_branch_create",
+        "status": "implemented",
+        "parameters": [
+          "run_id"
         ]
       }
     ]
