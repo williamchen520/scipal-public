@@ -116,3 +116,4 @@ They are not counted as passed and not counted as local readiness blockers.
 - [Research protocol review and execution audit design (design only)](../plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
 - [Research execution infrastructure and platform audit design (design only)](../plans/bio-agent/06-research-execution-infrastructure-and-platform-audit-design.md)
 - [Platform tenancy, trust and third-party audit design (design only)](../plans/bio-agent/07-platform-tenancy-trust-and-third-party-audit-design.md)
+- [Developer, maintainer and agent code permission design (design only)](../plans/bio-agent/08-developer-maintainer-and-agent-code-permission-design.md)

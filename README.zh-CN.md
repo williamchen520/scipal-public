@@ -305,6 +305,7 @@ Harness MCP 的 GUI profile 挂载
 - [研究方案治理、审阅与执行编排设计（仅设计）](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
 - [研究执行基础设施与平台自审计设计（仅设计）](docs/plans/bio-agent/06-research-execution-infrastructure-and-platform-audit-design.md)
 - [平台多租户、信任边界与第三方审计设计（仅设计）](docs/plans/bio-agent/07-platform-tenancy-trust-and-third-party-audit-design.md)
+- [开发者、维护者与 Agent 代码权限设计（仅设计）](docs/plans/bio-agent/08-developer-maintainer-and-agent-code-permission-design.md)
 - [治理门禁计划](docs/architecture/Governance-Gates-Plan.md)
 
 许可证：[docs/许可证说明.md](docs/许可证说明.md)。
