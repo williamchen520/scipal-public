@@ -1,0 +1,152 @@
+{
+  "plan_id": "BIO-SCANPY-HPC",
+  "version": 1,
+  "date": "2026-12-15",
+  "status": "in_progress",
+  "current_phase": "S1",
+  "principles": [
+    "audit code/params/results",
+    "site is execution location",
+    "UI is arbitration surface",
+    "reuse existing arbitration/audit chain"
+  ],
+  "reused_chain": [
+    "CodeSnapshot/CodeDerivation/ToolRelease",
+    "TaskGraph/plan_hash",
+    "computed evidence/claim/review/report",
+    "decision trace/human action",
+    "execution site/site job/runner token",
+    "Slurm/TES adapter"
+  ],
+  "execution_modes": [
+    "straight_through",
+    "stepwise",
+    "staged"
+  ],
+  "sampling_tiers": [
+    "L0",
+    "L1",
+    "L2",
+    "L3"
+  ],
+  "scanpy_baseline": {
+    "scanpy": "1.12.6",
+    "dataset": "official PBMC3K",
+    "raw": [
+      2700,
+      32738
+    ],
+    "after_qc": [
+      2638,
+      13714
+    ],
+    "hvg": 1838,
+    "clusters": 9,
+    "file_sha256": "89a96f1beaa2dd83a687666d3f19a4513ac27a2a2d12581fcd77afed7ea653a1"
+  },
+  "phases": [
+    {
+      "id": "S0",
+      "title": "Scanpy feasibility",
+      "status": "done",
+      "verification": "official PBMC3K pipeline ran in isolated venv"
+    },
+    {
+      "id": "S1",
+      "title": "WorkflowContract and state foundation",
+      "status": "in_progress",
+      "tasks": [
+        "S1.0 contract/hash/param impact",
+        "S1.1 run steps/checkpoint/branch"
+      ],
+      "acceptance": [
+        "contract validates",
+        "unapproved gate cannot continue"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Sampling and promotion",
+      "status": "planned",
+      "tasks": [
+        "sampling plan/manifest",
+        "validation record",
+        "promotion gate"
+      ],
+      "acceptance": [
+        "no promotion cannot create L3"
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Scanpy local runner",
+      "status": "planned",
+      "tasks": [
+        "fixed PBMC3K workflow",
+        "step checkpoints",
+        "resume"
+      ],
+      "acceptance": [
+        "L2 to L3 local reproducible"
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "HPC adapter",
+      "status": "planned",
+      "tasks": [
+        "reuse Slurm/TES",
+        "one node per site job",
+        "outbound poll"
+      ],
+      "acceptance": [
+        "same contract on fake scheduler"
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Validation Ladder UI",
+      "status": "planned",
+      "tasks": [
+        "step timeline",
+        "param diff",
+        "branch compare",
+        "HPC job"
+      ],
+      "acceptance": [
+        "human approve/branch/compare"
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "E2E acceptance",
+      "status": "planned",
+      "tasks": [
+        "PBMC3K L0-L3",
+        "parameter branch",
+        "audit chain regression"
+      ],
+      "acceptance": [
+        "gates traceable; old run retained"
+      ]
+    }
+  ],
+  "out_of_scope": [
+    "new claim/evidence arbitration chain",
+    "automatic claim acceptance",
+    "automatic ToolRelease approval",
+    "arbitrary shell/python",
+    "raw upload to central",
+    "B4 real instrument"
+  ],
+  "s1_outputs": [
+    "services/runtime/bio_workflow.py",
+    "tests/test_bio_workflow.py"
+  ],
+  "next": "S1.1 run steps/checkpoint/branch",
+  "s1_contract_status": "done",
+  "s1_contract_outputs": [
+    "services/runtime/bio_workflow.py",
+    "tests/test_bio_workflow.py"
+  ]
+}
