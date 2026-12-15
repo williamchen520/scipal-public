@@ -1,8 +1,8 @@
-# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.5）
+# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.6）
 
 > 日期：2026-12-15  
-> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 pre-research；B5 done；B6 next  
-> 版本：v0.5（B5 代码库接入完成）  
+> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 pre-research；B5 done；B6 done；B7 next  
+> 版本：v0.6（B6 CodeWorkspace 完成）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B3、E3–E8 已完成；B4 为预研；C-001 继续冻结  
 > 机器可读：`00-execution-plan.json`
@@ -623,3 +623,36 @@ zip 物化、路径穿越、license/SBOM、搜索 provenance 已测试
 ```
 
 B5 状态：done；B6 未开始。
+
+---
+
+## 14. B6 完成（2026-12-15）
+
+```text
+deploy/sql/116_bio_code_workspaces.sql
+services/runtime/code_workspaces.py
+routes/bio.py
+tests/test_code_workspaces.py
+tests/test_bio_code_workspaces_routes.py
+```
+
+实现：
+
+```text
+CodeWorkspace 根目录由 SciPal 分配
+CodeDerivation 记录 patch / patch_hash / tests / test_status / SBOM
+derivation 初始状态 candidate
+不创建 ToolRelease（B7）
+DSH 通过 HTTP API 调用，不直连 DB/站点
+```
+
+API：
+
+```text
+POST/GET /api/bio/code-workspaces
+GET      /api/bio/code-workspaces/<code_workspace_id>
+POST     /api/bio/code-workspaces/<code_workspace_id>/derivations
+GET      /api/bio/code-derivations/<derivation_id>
+```
+
+B6 状态：done；B7 未开始。

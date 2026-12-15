@@ -17,6 +17,7 @@ from services.security.principal import current
 from services.tenancy.web import resolve_workspace
 from services.runtime.execution_sites import SiteRegistry, SiteRegistryError
 from services.runtime.site_jobs import SiteJobError, SiteJobRegistry
+from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
 
 
 def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
@@ -238,6 +239,71 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except SiteJobError as exc:
             return site_job_error(exc)
         return jsonify({"job": row})
+
+
+    def workspace_error(exc: CodeWorkspaceError):
+        return jsonify({"error": str(exc), "code": exc.code}), 400
+
+    @bp.post("/api/bio/code-workspaces")
+    def code_workspaces_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = CodeWorkspaceRegistry().create_workspace(workspace_id, user_id, payload)
+        except CodeWorkspaceError as exc:
+            return workspace_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/code-workspaces")
+    def code_workspaces_list():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        return jsonify({"code_workspaces": CodeWorkspaceRegistry().list_workspaces(workspace_id)})
+
+    @bp.get("/api/bio/code-workspaces/<code_workspace_id>")
+    def code_workspaces_detail(code_workspace_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = CodeWorkspaceRegistry().get_workspace(workspace_id, code_workspace_id)
+        if row is None:
+            return error("code workspace not found", 404)
+        return jsonify(row)
+
+    @bp.post("/api/bio/code-workspaces/<code_workspace_id>/derivations")
+    def code_derivations_create(code_workspace_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = CodeWorkspaceRegistry().create_derivation(workspace_id, user_id, code_workspace_id, payload)
+        except CodeWorkspaceError as exc:
+            return workspace_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/code-derivations/<derivation_id>")
+    def code_derivations_detail(derivation_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = CodeWorkspaceRegistry().get_derivation(workspace_id, derivation_id)
+        if row is None:
+            return error("code derivation not found", 404)
+        return jsonify(row)
 
 
     return bp
