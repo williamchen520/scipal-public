@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.15）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.16）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4 done；K5 in progress（K5.1 done）  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4 done；K5 in progress（K5.1/K5.2 done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1287,4 +1287,50 @@ K5 validation policy tests: 2 tests OK
 ```
 
 K5.1 状态：done；K5.2 sensitivity / multi-tool validation next。
+
+
+---
+
+## 28. K5.2 Sensitivity / multi-tool validation identity（2026-12-15）
+
+```text
+deploy/sql/124_bio_validation_tool_sensitivity.sql
+services/runtime/validation_sensitivity.py
+services/runtime/bio_validation.py
+services/runtime/validation_policy.py
+services/experiments/bio_runs.py
+tests/test_validation_sensitivity.py
+```
+
+能力：
+
+```text
+validation.tool_id / tool_version
+validation.sensitivity_json
+
+L1 sensitivity:
+  parameter
+  baseline_value / variant_value
+  baseline_metrics / variant_metrics
+  changed_metrics
+  result_sensitive
+
+L3 promotion:
+  tool_id / tool_version 也必须匹配（有值时）
+```
+
+真实 smoke：
+
+```text
+validation: val_fc66e167d8ed4fe3
+tier: L2
+tool_id: scanpy-pbmc3k
+tool_version: 0.1.0
+sensitivity:
+  max_genes 200 -> 300
+  changed_metrics: [n_obs]
+  result_sensitive: true
+```
+
+K5.2 状态：done；多工具族真实 workflow 验证仍未执行。
 

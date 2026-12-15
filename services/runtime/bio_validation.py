@@ -11,6 +11,7 @@ from services.db.tenant_pilot import set_search_path
 from services.runtime.bio_cases import BioCaseRegistry
 from services.runtime.bio_sampling import SamplingRegistry
 from services.runtime.bio_workflow import VALIDATION_TIERS
+from services.runtime.validation_sensitivity import SensitivityError, normalize_sensitivity
 
 
 def run_contract_identity(run: dict[str, Any]) -> tuple[str, str]:
@@ -41,10 +42,10 @@ def _row(row) -> dict[str, Any] | None:
     for key in ("created_at", "approved_at"):
         if value.get(key) is not None and hasattr(value[key], "isoformat"):
             value[key] = value[key].isoformat()
-    for key in ("metrics_json", "test_report_json"):
+    for key in ("metrics_json", "test_report_json", "sensitivity_json"):
         if key in value:
-            target = "metrics" if key == "metrics_json" else "test_report"
-            value[target] = value.pop(key) or {}
+            target = "metrics" if key == "metrics_json" else "test_report" if key == "test_report_json" else "sensitivity"
+            value[target] = value.pop(key) or ([] if target == "sensitivity" else {})
     return value
 
 
@@ -106,18 +107,24 @@ class ValidationRegistry:
         test_report = payload.get("test_report") or {}
         if not isinstance(metrics, dict) or not isinstance(test_report, dict):
             raise ValidationError("metrics and test_report must be objects", "invalid_validation_payload")
+        try:
+            sensitivity = normalize_sensitivity(payload.get("sensitivity"))
+        except SensitivityError as exc:
+            raise ValidationError(str(exc), exc.code) from exc
         contract_id, contract_hash = run_contract_identity(run)
         with core_connection() as pg:
             set_search_path(pg, "public")
             row = pg.execute(
                 "INSERT INTO bio_validation_records "
                 "(workspace_id,validation_id,case_id,tier,run_id,code_digest,plan_hash,sampling_manifest_id,"
-                "contract_id,contract_hash,metrics_json,test_report_json,status,created_by) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,'awaiting_approval',%s) "
+                "contract_id,contract_hash,tool_id,tool_version,sensitivity_json,metrics_json,test_report_json,status,created_by) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,'awaiting_approval',%s) "
                 "ON CONFLICT (workspace_id,validation_id) DO NOTHING RETURNING *",
                 (workspace_id, validation_id, case_id, tier, run_id,
                  str(payload.get("code_digest") or run.get("code_digest") or ""),
                  str(run.get("plan_hash") or ""), sampling_manifest_id, contract_id, contract_hash,
+                 str(run.get("tool_id") or ""), str(run.get("tool_version") or ""),
+                 json.dumps(sensitivity, ensure_ascii=False),
                  json.dumps(metrics, ensure_ascii=False), json.dumps(test_report, ensure_ascii=False), actor),
             ).fetchone()
             pg.commit()
@@ -155,7 +162,10 @@ class ValidationRegistry:
             "input_refs": [{"code_digest": validation["code_digest"], "plan_hash": validation["plan_hash"],
                             "sampling_manifest_id": validation["sampling_manifest_id"],
                             "contract_id": validation.get("contract_id") or "",
-                            "contract_hash": validation.get("contract_hash") or ""}],
+                            "contract_hash": validation.get("contract_hash") or "",
+                            "tool_id": validation.get("tool_id") or "",
+                            "tool_version": validation.get("tool_version") or "",
+                            "sensitivity": validation.get("sensitivity") or []}],
             "output_refs": [{"tier": validation["tier"], "status": "approved"}],
             "rationale": str((payload or {}).get("rationale") or ""),
         })

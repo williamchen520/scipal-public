@@ -12,7 +12,8 @@ class ValidationPolicyError(ValueError):
 
 
 def check_l3_promotion(record: dict[str, Any], *, code_digest: str, plan_hash: str,
-                       sampling_manifest_id: str = "", contract_id: str = "", contract_hash: str = "") -> None:
+                       sampling_manifest_id: str = "", contract_id: str = "", contract_hash: str = "",
+                       tool_id: str = "", tool_version: str = "") -> None:
     if str(record.get("status") or "") != "approved":
         raise ValidationPolicyError("validation record is not approved", "validation_not_approved")
     if str(record.get("tier") or "") != "L2":
@@ -23,6 +24,10 @@ def check_l3_promotion(record: dict[str, Any], *, code_digest: str, plan_hash: s
         raise ValidationPolicyError("validation plan_hash mismatch", "validation_plan_hash_mismatch")
     if sampling_manifest_id and str(record.get("sampling_manifest_id") or "") != str(sampling_manifest_id):
         raise ValidationPolicyError("validation sampling manifest mismatch", "validation_sampling_manifest_mismatch")
+    if record.get("tool_id") and tool_id and str(record.get("tool_id") or "") != str(tool_id):
+        raise ValidationPolicyError("validation tool_id mismatch", "validation_tool_mismatch")
+    if record.get("tool_version") and tool_version and str(record.get("tool_version") or "") != str(tool_version):
+        raise ValidationPolicyError("validation tool_version mismatch", "validation_tool_mismatch")
     record_contract_id = str(record.get("contract_id") or "")
     record_contract_hash = str(record.get("contract_hash") or "")
     if record_contract_id or record_contract_hash:
