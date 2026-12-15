@@ -468,7 +468,16 @@
           "/api/bio/code-derivations/<derivation_id>",
           "/api/bio/tool-releases",
           "/api/bio/tool-releases/<tool_id>/<version>",
-          "/api/bio/tool-releases/<tool_id>/<version>/approve"
+          "/api/bio/tool-releases/<tool_id>/<version>/approve",
+          "/api/bio/cases",
+          "/api/bio/cases/<case_id>",
+          "/api/bio/cases/<case_id>/task-graphs",
+          "/api/bio/task-graphs/<task_graph_id>",
+          "/api/bio/task-graphs/<task_graph_id>/approve",
+          "/api/bio/reports",
+          "/api/bio/reviews",
+          "/api/bio/observations",
+          "/api/bio/decision-traces"
         ]
       }
     ],
@@ -4089,6 +4098,104 @@
           "tool_id",
           "version"
         ]
+      },
+      {
+        "rule": "/api/bio/cases",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_cases_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/cases",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_cases_list",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_cases_detail",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/cases/<case_id>/task-graphs",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_task_graphs_create",
+        "status": "implemented",
+        "parameters": [
+          "case_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/task-graphs/<task_graph_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.bio_task_graphs_detail",
+        "status": "implemented",
+        "parameters": [
+          "task_graph_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/task-graphs/<task_graph_id>/approve",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_task_graphs_approve",
+        "status": "implemented",
+        "parameters": [
+          "task_graph_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/reports",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_reports_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/reviews",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_reviews_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/observations",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_observations_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/decision-traces",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.bio_decision_traces_create",
+        "status": "implemented",
+        "parameters": []
       }
     ]
   },

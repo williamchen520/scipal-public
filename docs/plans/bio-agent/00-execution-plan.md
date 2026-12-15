@@ -1,8 +1,8 @@
-# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.7）
+# 生信 Agent 执行站点、设备数据与代码二次开发计划表（v0.8）
 
 > 日期：2026-12-15  
-> 状态：executing；B0 done；B1 done；B2 done；B3 done；B4 pre-research；B5 done；B6 done；B7 done；B8 next  
-> 版本：v0.7（B7 ToolRelease 完成）  
+> 状态：executing；B7 done；B8 in progress  
+> 版本：v0.8（B8 Case/Graph 进行中）  
 > 范围：Bio Agent 的执行拓扑、仪器数据接入、代码工作区与生产工具沉淀  
 > 前置：P0/P1、B2–B3、E3–E8 已完成；B4 为预研；C-001 继续冻结  
 > 机器可读：`00-execution-plan.json`
@@ -699,3 +699,38 @@ legacy 直连工具保留兼容
 ```
 
 B7 状态：done；B8 未开始。
+
+---
+
+## 16. B8 进行中（2026-12-15）
+
+已完成骨架：
+
+```text
+deploy/sql/118_bio_case_graph.sql
+services/runtime/bio_cases.py
+routes/bio.py
+services/experiments/bio_runs.py
+tests/test_bio_cases.py
+tests/test_bio_case_routes.py
+```
+
+```text
+BioCase
+TaskGraph + plan_hash
+TaskGraph approve（human action）
+Report / Review / Observation / DecisionTrace
+experiment_runs: case_id / task_graph_id / plan_hash / run_version / site_id /
+                data_asset_ids / code_derivation_id / tool_release_id
+run creation 绑定 approved task graph 与 plan_hash
+```
+
+仍未完成：
+
+```text
+QC metric -> computed EvidenceRef -> claim/arbitration 的自动证据桥
+完整 execution observation 回填
+Report 与 claim/evidence 的最终仲裁串联
+```
+
+B8 状态：in_progress；不标 done。

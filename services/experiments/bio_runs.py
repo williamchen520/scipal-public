@@ -12,6 +12,7 @@ from services.experiments.tool_registry import ToolRegistry, ToolSpec
 from services.runtime.bio_runner import RunRequest
 from services.runtime.data_policy import validate_run_request
 from services.runtime.tool_releases import require_runnable_tool
+from services.runtime.bio_cases import BioCaseRegistry
 
 
 class BioRunError(ValueError):
@@ -54,6 +55,23 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
     if tool is None:
         raise BioRunError("tool is not registered for this workspace")
     require_runnable_tool(tool)
+    case_id = str(payload.get("case_id") or "").strip()
+    task_graph_id = str(payload.get("task_graph_id") or "").strip()
+    resolved_plan_hash = str(payload.get("plan_hash") or "").strip()
+    if case_id or task_graph_id:
+        if not case_id or not task_graph_id:
+            raise BioRunError("case_id and task_graph_id must be provided together")
+        graph = BioCaseRegistry().get_task_graph(workspace_id, task_graph_id)
+        if graph is None:
+            raise BioRunError("task graph not found for this workspace")
+        if str(graph.get("case_id") or "") != case_id:
+            raise BioRunError("task graph does not belong to the case")
+        if str(graph.get("status") or "") != "approved":
+            raise BioRunError("task graph is not approved")
+        graph_hash = str(graph.get("plan_hash") or "")
+        if resolved_plan_hash and resolved_plan_hash != graph_hash:
+            raise BioRunError("plan_hash does not match the approved task graph")
+        resolved_plan_hash = graph_hash
     experiment_id = str(payload.get("experiment_id") or f"bio-{workspace_id}").strip()
     run_id = "bio_" + uuid.uuid4().hex[:16]
     parameters = payload.get("parameters") or {}
@@ -97,13 +115,24 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         ).fetchone()
         if existing:
             return dict(existing)
+        parent_run_id = str(payload.get("parent_run_id") or "").strip()
+        run_version = int(payload.get("run_version") or 1)
+        if parent_run_id:
+            parent = pg.execute(
+                "SELECT run_version FROM experiment_runs WHERE workspace_id=%s AND run_id=%s",
+                (workspace_id, parent_run_id),
+            ).fetchone()
+            if parent:
+                run_version = int(parent.get("run_version") or 1) + 1
         pg.execute(
             "INSERT INTO experiment_runs "
             "(run_id,protocol_id,experiment_id,workspace_id,owner_user_id,title,status,"
             "planned_json,actual_json,created_at,updated_at,tool_id,tool_version,engine_ref,"
             "image_digest,container_image,parameter_set_id,parameter_version,data_class,input_artifact_refs,"
-            "idempotency_key,correlation_id,runner_kind,attempts) "
-            "VALUES (%s,%s,%s,%s,%s,%s,'queued',%s,'{}',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,0) "
+            "idempotency_key,correlation_id,runner_kind,attempts,"
+            "case_id,task_graph_id,plan_hash,run_version,site_id,data_asset_ids,code_derivation_id,tool_release_id) "
+            "VALUES (%s,%s,%s,%s,%s,%s,'queued',%s,'{}',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,0,"
+            "%s,%s,%s,%s,%s,%s::jsonb,%s,%s) "
             "ON CONFLICT (workspace_id, idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING",
             (
                 run_id, experiment_id, experiment_id, workspace_id, user_id,
@@ -113,6 +142,10 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
                 request.container_image, parameter_set_id, parameter_version, request.data_class,
                 json.dumps(refs_payload, ensure_ascii=False), request.idempotency_key,
                 request.correlation_id, "nextflow" if request.engine_ref.startswith("nextflow:") else "",
+                case_id, task_graph_id, resolved_plan_hash, run_version,
+                str(payload.get("site_id") or ""), json.dumps(payload.get("data_asset_ids") or [], ensure_ascii=False),
+                str(payload.get("code_derivation_id") or ""),
+                str(payload.get("tool_release_id") or f"{tool_id}@{tool_version}"),
             ),
         )
         pg.commit()
