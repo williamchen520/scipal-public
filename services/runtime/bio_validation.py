@@ -13,6 +13,21 @@ from services.runtime.bio_sampling import SamplingRegistry
 from services.runtime.bio_workflow import VALIDATION_TIERS
 
 
+def run_contract_identity(run: dict[str, Any]) -> tuple[str, str]:
+    planned = run.get("planned_json")
+    if isinstance(planned, str):
+        try:
+            planned = json.loads(planned)
+        except Exception:  # noqa: BLE001
+            planned = {}
+    if not isinstance(planned, dict):
+        planned = {}
+    tool_contract = planned.get("tool_contract") or {}
+    if not isinstance(tool_contract, dict):
+        tool_contract = {}
+    return str(tool_contract.get("contract_id") or ""), str(tool_contract.get("contract_hash") or "")
+
+
 class ValidationError(ValueError):
     def __init__(self, message: str, code: str = "validation_error") -> None:
         super().__init__(message)
@@ -91,17 +106,18 @@ class ValidationRegistry:
         test_report = payload.get("test_report") or {}
         if not isinstance(metrics, dict) or not isinstance(test_report, dict):
             raise ValidationError("metrics and test_report must be objects", "invalid_validation_payload")
+        contract_id, contract_hash = run_contract_identity(run)
         with core_connection() as pg:
             set_search_path(pg, "public")
             row = pg.execute(
                 "INSERT INTO bio_validation_records "
                 "(workspace_id,validation_id,case_id,tier,run_id,code_digest,plan_hash,sampling_manifest_id,"
-                "metrics_json,test_report_json,status,created_by) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,'awaiting_approval',%s) "
+                "contract_id,contract_hash,metrics_json,test_report_json,status,created_by) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,'awaiting_approval',%s) "
                 "ON CONFLICT (workspace_id,validation_id) DO NOTHING RETURNING *",
                 (workspace_id, validation_id, case_id, tier, run_id,
                  str(payload.get("code_digest") or run.get("code_digest") or ""),
-                 str(run.get("plan_hash") or ""), sampling_manifest_id,
+                 str(run.get("plan_hash") or ""), sampling_manifest_id, contract_id, contract_hash,
                  json.dumps(metrics, ensure_ascii=False), json.dumps(test_report, ensure_ascii=False), actor),
             ).fetchone()
             pg.commit()
@@ -137,7 +153,9 @@ class ValidationRegistry:
             "decision_type": "validation_promoted",
             "subject_id": validation_id,
             "input_refs": [{"code_digest": validation["code_digest"], "plan_hash": validation["plan_hash"],
-                            "sampling_manifest_id": validation["sampling_manifest_id"]}],
+                            "sampling_manifest_id": validation["sampling_manifest_id"],
+                            "contract_id": validation.get("contract_id") or "",
+                            "contract_hash": validation.get("contract_hash") or ""}],
             "output_refs": [{"tier": validation["tier"], "status": "approved"}],
             "rationale": str((payload or {}).get("rationale") or ""),
         })

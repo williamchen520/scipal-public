@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "cb2f63564bf38d63f94cea923816c1333d840d0e774923e16353bb2691f2e858"
+    "source_sha256": "7fc9fb079649fd67a339be90737914f3b2b7597a3ebbc08ddcce31916fddb5af"
   },
   "bindings": [
     {
@@ -6340,7 +6340,7 @@
       "confidence": "heuristic",
       "file": "services\\experiments\\bio_runs.py",
       "kind": "registry",
-      "line": 48,
+      "line": 49,
       "name": "register",
       "source_module": "services.experiments.bio_runs",
       "target_module": "",
