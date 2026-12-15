@@ -28,6 +28,7 @@ from services.runtime.bio_incidents import IncidentError, IncidentRegistry
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry
 from services.runtime.tool_inspector import ToolInspector, ToolInspectorError
 from services.runtime.platform_readiness import platform_readiness
+from services.runtime.platform_audit_report import platform_audit_report
 from services.security.human_action import require_human_action
 
 
@@ -1141,6 +1142,20 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except ToolReleaseError as exc:
             return jsonify({"error": str(exc), "code": exc.code}), 404 if exc.code == "tool_release_not_found" else 409
         return jsonify(row)
+
+
+    @bp.get("/api/bio/platform/audit-report")
+    def bio_platform_audit_report():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            limit = int(request.args.get("limit") or 10)
+        except ValueError:
+            limit = 10
+        return jsonify(platform_audit_report(workspace_id, limit=limit))
 
 
     return bp
