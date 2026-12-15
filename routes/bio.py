@@ -27,6 +27,7 @@ from services.runtime.bio_validation import ValidationError, ValidationRegistry
 from services.runtime.bio_incidents import IncidentError, IncidentRegistry
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry
 from services.runtime.tool_inspector import ToolInspector, ToolInspectorError
+from services.runtime.platform_readiness import platform_readiness
 from services.security.human_action import require_human_action
 
 
@@ -1101,6 +1102,16 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except IncidentError as exc:
             return incident_error(exc)
         return jsonify(row), 201
+
+
+    @bp.get("/api/bio/platform/readiness")
+    def bio_platform_readiness():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        return jsonify(platform_readiness(workspace_id))
 
 
     return bp
