@@ -157,7 +157,7 @@
     "tests/test_bio_workflow.py",
     "tests/test_bio_steps_routes.py"
   ],
-  "next": "S3.1 DB step orchestration",
+  "next": "S3.2 L1/L2 sampling and promotion E2E",
   "s1_contract_status": "done",
   "s1_contract_outputs": [
     "services/runtime/bio_workflow.py",
@@ -179,5 +179,13 @@
     "services/runtime/scanpy_workflow.py",
     "services/runtime/scanpy_runner.py",
     "tests/test_scanpy_runner.py"
-  ]
+  ],
+  "s3_1_status": "done",
+  "s3_1_outputs": [
+    "services/runtime/scanpy_runner.py",
+    "scripts/run_scanpy_local.py",
+    "tests/test_scanpy_runner.py",
+    "services/experiments/tool_registry.py"
+  ],
+  "s3_demo_run": "bio_cd632d2e4b3a4997"
 }
