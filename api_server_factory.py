@@ -170,6 +170,7 @@ def _install_static_routes(app: Flask) -> None:
 
 def _register_blueprints(app: Flask) -> None:
     from routes.abstracts import build_abstracts_blueprint
+    from routes.bio import build_bio_blueprint
     from routes.audit_queue import build_audit_queue_blueprint
     from routes.agent_tasks import build_agent_tasks_blueprint
     from routes.arbitration import build_arbitration_blueprint
@@ -284,6 +285,7 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(build_projects_blueprint(db_path=DB_PATH, log=app.logger))
     app.register_blueprint(build_experiments_blueprint(db_path=DB_PATH, log=app.logger))
     app.register_blueprint(build_runs_blueprint(db_path=DB_PATH, log=app.logger))
+    app.register_blueprint(build_bio_blueprint(db_path=DB_PATH, log=app.logger))
     app.register_blueprint(
         build_systematic_review_blueprint(db_path=DB_PATH, log=app.logger)
     )

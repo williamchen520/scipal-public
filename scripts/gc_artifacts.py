@@ -49,12 +49,19 @@ def main() -> int:
 
         with psycopg.connect(artifacts_dsn) as artifacts:
             for artifact_id, created_at in rows:
-                payload_row = artifacts.execute(
-                    "DELETE FROM artifact_payloads WHERE artifact_id=%s "
-                    "RETURNING storage_kind, object_key",
-                    (artifact_id,),
-                ).fetchone()
-                artifacts.commit()
+                if args.apply:
+                    payload_row = artifacts.execute(
+                        "DELETE FROM artifact_payloads WHERE artifact_id=%s "
+                        "RETURNING storage_kind, object_key",
+                        (artifact_id,),
+                    ).fetchone()
+                    artifacts.commit()
+                else:
+                    payload_row = artifacts.execute(
+                        "SELECT storage_kind, object_key FROM artifact_payloads "
+                        "WHERE artifact_id=%s",
+                        (artifact_id,),
+                    ).fetchone()
                 deleted = 1 if payload_row else 0
                 if args.apply and payload_row:
                     storage_kind, object_key = str(payload_row[0] or "postgres"), str(payload_row[1] or "")
