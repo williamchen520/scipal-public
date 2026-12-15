@@ -95,6 +95,12 @@ export const bioApi = {
     api.post<BioCase>('/bio/cases', payload),
   listTaskGraphs: (caseId: string) =>
     api.get<{ task_graphs: BioTaskGraph[] }>(`/bio/cases/${encodeURIComponent(caseId)}/task-graphs`),
+  createTaskGraph: (caseId: string, payload: { graph: unknown }) =>
+    api.post<BioTaskGraph>(`/bio/cases/${encodeURIComponent(caseId)}/task-graphs`, payload),
+  getTaskGraph: (taskGraphId: string) =>
+    api.get<BioTaskGraph>(`/bio/task-graphs/${encodeURIComponent(taskGraphId)}`),
+  approveTaskGraph: (taskGraphId: string) =>
+    api.post<BioTaskGraph>(`/bio/task-graphs/${encodeURIComponent(taskGraphId)}/approve`, {}),
   listRuns: (caseId: string) =>
     api.get<{ runs: BioRun[] }>(`/bio/cases/${encodeURIComponent(caseId)}/runs`),
   listReports: (caseId: string) =>
