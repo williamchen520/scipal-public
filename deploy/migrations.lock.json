@@ -591,6 +591,11 @@
       "version": "117_bio_tool_releases",
       "file": "deploy/sql/117_bio_tool_releases.sql",
       "sha256": "c15451c1abe6ccd6c752886888b1f5b37d8d700b48ee149f02dc2cee918f97a8"
+    },
+    {
+      "version": "118_bio_case_graph",
+      "file": "deploy/sql/118_bio_case_graph.sql",
+      "sha256": "4bb105a896f08c76b7742496bd82398036d9fdd37a6c31de45ad3618bb9049e5"
     }
   ]
 }

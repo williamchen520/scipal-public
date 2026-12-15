@@ -19,6 +19,7 @@ from services.runtime.execution_sites import SiteRegistry, SiteRegistryError
 from services.runtime.site_jobs import SiteJobError, SiteJobRegistry
 from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
 from services.runtime.tool_releases import ToolReleaseError, ToolReleaseRegistry
+from services.runtime.bio_cases import BioCaseError, BioCaseRegistry
 from services.security.human_action import require_human_action
 
 
@@ -351,6 +352,138 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         if row is None:
             return error("tool release not found", 404)
         return jsonify(row)
+
+
+    def bio_case_error(exc: BioCaseError):
+        status = 404 if exc.code in {"case_not_found", "task_graph_not_approvable"} else 400
+        return jsonify({"error": str(exc), "code": exc.code}), status
+
+    @bp.post("/api/bio/cases")
+    def bio_cases_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = BioCaseRegistry().create_case(workspace_id, user_id, request.get_json(silent=True) or {})
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/cases")
+    def bio_cases_list():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        return jsonify({"cases": BioCaseRegistry().list_cases(workspace_id)})
+
+    @bp.get("/api/bio/cases/<case_id>")
+    def bio_cases_detail(case_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = BioCaseRegistry().get_case(workspace_id, case_id)
+        if row is None:
+            return error("case not found", 404)
+        return jsonify(row)
+
+    @bp.post("/api/bio/cases/<case_id>/task-graphs")
+    def bio_task_graphs_create(case_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        payload["case_id"] = case_id
+        try:
+            row = BioCaseRegistry().create_task_graph(workspace_id, user_id, payload)
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/task-graphs/<task_graph_id>")
+    def bio_task_graphs_detail(task_graph_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = BioCaseRegistry().get_task_graph(workspace_id, task_graph_id)
+        if row is None:
+            return error("task graph not found", 404)
+        return jsonify(row)
+
+    @bp.post("/api/bio/task-graphs/<task_graph_id>/approve")
+    def bio_task_graphs_approve(task_graph_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = BioCaseRegistry().approve_task_graph(workspace_id, user_id, task_graph_id)
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row)
+
+    @bp.post("/api/bio/reports")
+    def bio_reports_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = BioCaseRegistry().create_report(workspace_id, user_id, request.get_json(silent=True) or {})
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row), 201
+
+    @bp.post("/api/bio/reviews")
+    def bio_reviews_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = BioCaseRegistry().add_review(workspace_id, user_id, request.get_json(silent=True) or {})
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row), 201
+
+    @bp.post("/api/bio/observations")
+    def bio_observations_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = BioCaseRegistry().add_observation(workspace_id, request.get_json(silent=True) or {})
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row), 201
+
+    @bp.post("/api/bio/decision-traces")
+    def bio_decision_traces_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            row = BioCaseRegistry().add_decision_trace(workspace_id, user_id, request.get_json(silent=True) or {})
+        except BioCaseError as exc:
+            return bio_case_error(exc)
+        return jsonify(row), 201
 
 
     return bp
