@@ -1,0 +1,27 @@
+{
+  "rag_id": "tool_docs",
+  "version": "0.1.0",
+  "display_name": "Tool Docs RAG",
+  "capabilities": [
+    "tool_doc_search"
+  ],
+  "endpoint": "http://127.0.0.1:5012",
+  "database_name": "scipal_tool_docs",
+  "schema_version": 1,
+  "model_bindings": {
+    "embedding": "BAAI/bge-base-en-v1.5",
+    "rerank": "none"
+  },
+  "resource_profile": {
+    "cpu": 1,
+    "ram_gb": 2,
+    "gpu": "none"
+  },
+  "data_residency": "local",
+  "health": {
+    "type": "http",
+    "url_env": "SCIPAL_TOOL_DOCS_API_URL",
+    "default_url": "http://127.0.0.1:5012",
+    "path": "/health"
+  }
+}
