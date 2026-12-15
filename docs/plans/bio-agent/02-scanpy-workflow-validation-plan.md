@@ -1,7 +1,7 @@
 # Scanpy + HPC 执行验证与分层抽样计划（v0.1）
 
 > 日期：2026-12-15  
-> 状态：executing；S0–S2 done；S3 in progress（S3.0 done）  
+> 状态：executing；S0–S2 done；S3.1 done；S3.2 next  
 > 机器可读：`02-scanpy-workflow-validation-plan.json`  
 > 前置：`00-execution-plan`（B0–B9 done）；`01-product-workbench-plan`（W0–W8 done）  
 > 目标：让代码、参数、结果可仲裁；支持 straight-through、stepwise、staged validation；支持本地与 HPC 同一执行契约。
@@ -401,4 +401,49 @@ S3 仍为 in progress；S3.1 需要：
 step start / checkpoint / gate approve 后继续
 local run CLI / coordinator
 ```
+
+
+---
+
+## 15. S3.1 完成（2026-12-15）
+
+```text
+services/runtime/scanpy_runner.py
+scripts/run_scanpy_local.py
+tests/test_scanpy_runner.py
+services/experiments/tool_registry.py（修复 INSERT placeholder）
+```
+
+能力：
+
+```text
+ScanpyRunCoordinator 连接 bio_run_steps
+step start -> Scanpy 执行 -> checkpoint -> gate
+review_after 停下等待 approve
+approve 后从 checkpoint 继续
+approve_before 未批准拒绝执行
+```
+
+真实 DB 联调：
+
+```text
+run_id: bio_cd632d2e4b3a4997
+history:
+  awaiting_approval: step_qc
+  awaiting_approval: step_cluster
+  awaiting_approval: step_markers
+  completed
+9 steps completed
+3 gates approved
+checkpoint 写入 bio_run_checkpoints
+```
+
+测试：
+
+```text
+scanpy runner/coordinator tests: 4 tests OK
+实际本地 DB + Scanpy 联调：通过
+```
+
+S3.1 状态：done；S3.2 需要实际 L1/L2 sampling 与 promotion E2E。
 
