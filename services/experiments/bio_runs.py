@@ -13,7 +13,7 @@ from services.runtime.bio_runner import RunRequest
 from services.runtime.data_policy import validate_run_request
 from services.runtime.tool_releases import require_runnable_tool
 from services.runtime.bio_cases import BioCaseRegistry
-from services.runtime.bio_workflow import EXECUTION_MODES
+from services.runtime.bio_workflow import EXECUTION_MODES, VALIDATION_TIERS
 
 
 class BioRunError(ValueError):
@@ -93,6 +93,12 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
     workflow_contract_hash = str(payload.get("workflow_contract_hash") or "")
     base_step_id = str(payload.get("base_step_id") or "")
     base_checkpoint_id = str(payload.get("base_checkpoint_id") or "")
+    validation_tier = str(payload.get("validation_tier") or "L1").strip().upper()
+    if validation_tier not in VALIDATION_TIERS:
+        raise BioRunError("invalid validation tier")
+    code_digest = str(payload.get("code_digest") or "")
+    sampling_manifest_id = str(payload.get("sampling_manifest_id") or "")
+    validation_id = str(payload.get("validation_id") or "")
     parameter_set_id = str(payload.get("parameter_set_id") or ("ps_" + uuid.uuid4().hex[:12]))
     parameter_version = str(payload.get("parameter_version") or "v1")
     request = RunRequest(
@@ -113,6 +119,25 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         correlation_id=str(payload.get("correlation_id") or f"bio:{run_id}"),
     )
     validate_run_request(request, tool)
+    if validation_tier == "L3":
+        if not validation_id or not code_digest or not resolved_plan_hash:
+            raise BioRunError("L3 run requires validation_id, code_digest and plan_hash")
+        with core_connection() as pg:
+            row = pg.execute(
+                "SELECT * FROM bio_validation_records WHERE workspace_id=%s AND validation_id=%s",
+                (workspace_id, validation_id),
+            ).fetchone()
+        if row is None:
+            raise BioRunError("validation record not found")
+        record = dict(row)
+        if record.get("status") != "approved":
+            raise BioRunError("validation record is not approved")
+        if record.get("tier") != "L2":
+            raise BioRunError("promotion validation must be L2")
+        if str(record.get("code_digest") or "") != code_digest:
+            raise BioRunError("validation code_digest mismatch")
+        if str(record.get("plan_hash") or "") != resolved_plan_hash:
+            raise BioRunError("validation plan_hash mismatch")
     planned = {"parameters": request.parameters}
     now = _now()
     with core_connection() as pg:
@@ -138,9 +163,10 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
             "image_digest,container_image,parameter_set_id,parameter_version,data_class,input_artifact_refs,"
             "idempotency_key,correlation_id,runner_kind,attempts,"
             "case_id,task_graph_id,plan_hash,run_version,site_id,data_asset_ids,code_derivation_id,tool_release_id,"
-            "workflow_contract_hash,execution_mode,base_step_id,base_checkpoint_id) "
+            "workflow_contract_hash,execution_mode,base_step_id,base_checkpoint_id,"
+            "code_digest,sampling_manifest_id,validation_tier,validation_id) "
             "VALUES (%s,%s,%s,%s,%s,%s,'queued',%s,'{}',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,0,"
-            "%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s) "
+            "%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
             "ON CONFLICT (workspace_id, idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING",
             (
                 run_id, experiment_id, experiment_id, workspace_id, user_id,
@@ -155,6 +181,7 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
                 str(payload.get("code_derivation_id") or ""),
                 str(payload.get("tool_release_id") or f"{tool_id}@{tool_version}"),
                 workflow_contract_hash, execution_mode, base_step_id, base_checkpoint_id,
+                code_digest, sampling_manifest_id, validation_tier, validation_id,
             ),
         )
         pg.commit()

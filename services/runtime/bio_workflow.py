@@ -8,6 +8,7 @@ import json
 from typing import Any
 
 EXECUTION_MODES = {"straight_through", "stepwise", "staged"}
+VALIDATION_TIERS = {"L0", "L1", "L2", "L3"}
 GATE_POLICIES = {"none", "checkpoint", "review_after", "approve_before"}
 
 

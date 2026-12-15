@@ -275,6 +275,10 @@ class BioStepRegistry:
             "base_checkpoint_id": base_checkpoint_id,
             "execution_mode": str(payload.get("execution_mode") or source.get("execution_mode") or "straight_through"),
             "workflow_contract_hash": source.get("workflow_contract_hash") or "",
+            "code_digest": source.get("code_digest") or "",
+            "sampling_manifest_id": source.get("sampling_manifest_id") or "",
+            "validation_tier": source.get("validation_tier") or "L1",
+            "validation_id": source.get("validation_id") or "",
             "input_artifact_refs": (checkpoint.get("artifact_refs") if checkpoint else None) or source.get("input_artifact_refs") or [],
             "idempotency_key": str(payload.get("idempotency_key") or f"bio:branch:{source_run_id}:{base_checkpoint_id}:{uuid.uuid4().hex[:8]}"),
         }
