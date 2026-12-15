@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.8）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.9）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0 done；K2.1R 首段完成；K2.2R next  
+> 状态：in_progress；K0/K1/K2.0 done；K2.1R/K2.2R/K2.3R done；K2.4 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -982,4 +982,59 @@ PG FTS/retriever/vector regressions: 21 tests OK
 ```
 
 K2.1R 状态：首段完成，仍需 K2.2R 建独立 tool_docs 实例。
+
+
+---
+
+## 21. K2.2R/K2.3R 独立 tool_docs 实例（2026-12-15）
+
+```text
+deploy/tool_docs/schema.sql
+services/rag_engine/tool_docs.py
+scripts/ingest_tool_docs.py
+tests/test_rag_engine_tool_docs.py
+```
+
+数据库与隔离：
+
+```text
+database: scipal_tool_docs
+schema: tool_docs
+tables:
+  tool_documents
+  tool_doc_paragraphs
+  tool_doc_paragraph_embeddings
+
+DSN env: SCIPAL_TOOL_DOCS_DSN
+provider: tool_docs
+route: doc_search
+```
+
+共享引擎：
+
+```text
+services.search.chunker.Chunker
+services.search.pg_fts / pg_vector / pg_paragraph_retriever
+embedding: bge-base-en-v1.5 (768 dim)
+```
+
+实际入库：
+
+```text
+Scanpy 1.12.6: 10 docs
+CADD 1.7.3:    2 docs
+documents:     12
+chunks:        14
+vectors:       14
+```
+
+实际独立检索：
+
+```text
+ToolDocsEngine.search('scanpy max_genes filter cells', tool_id='scanpy')
+返回 scanpy_pp_filter_cells / filter_genes / highly_variable_genes
+不读取文献库，不读取 scipal_docs
+```
+
+K2.2R/K2.3R 状态：done；K2.4 ToolInspector 切到独立 tool_docs provider 未完成。
 

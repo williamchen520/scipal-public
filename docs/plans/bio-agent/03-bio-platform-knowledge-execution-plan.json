@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 8,
+  "version": 9,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K2R",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K2.2R create independent tool_docs DB/schema and ingest; K2.4 ToolInspector provider switch",
+  "next": "K2.4 ToolInspector switch to independent tool_docs provider; K3 review/freeze",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -327,5 +327,21 @@
       "decision": "share RagEngine code; tool_docs and literature are independent instances with independent DB/index/provider/chains"
     }
   ],
-  "k2_1r_status": "partial: shared PG search config and instance config; independent tool_docs DB/ingest pending"
+  "k2_1r_status": "done",
+  "k2_2r_status": "done",
+  "k2_3r_status": "done",
+  "tool_docs_instance": {
+    "database": "scipal_tool_docs",
+    "schema": "tool_docs",
+    "dsn_env": "SCIPAL_TOOL_DOCS_DSN",
+    "provider": "tool_docs",
+    "route": "doc_search",
+    "documents": 12,
+    "chunks": 14,
+    "vectors": 14,
+    "tools": [
+      "scanpy 1.12.6",
+      "CADD 1.7.3"
+    ]
+  }
 }

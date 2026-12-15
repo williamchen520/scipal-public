@@ -6471,7 +6471,7 @@
       "env": 424,
       "registry": 30
     },
-    "unresolved_dynamic": 13,
+    "unresolved_dynamic": 16,
     "unresolved_target": 221
   },
   "unresolved_dynamic": [
@@ -6593,6 +6593,39 @@
       "name": "import_module",
       "reason": "non-literal module argument",
       "source_module": "services.plugins.registry",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\rag_engine\\config.py",
+      "kind": "unresolved_dynamic",
+      "line": 35,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.rag_engine.config",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\rag_engine\\config.py",
+      "kind": "unresolved_dynamic",
+      "line": 36,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.rag_engine.config",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\rag_engine\\config.py",
+      "kind": "unresolved_dynamic",
+      "line": 44,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.rag_engine.config",
       "target_module": "",
       "target_symbol": ""
     },
