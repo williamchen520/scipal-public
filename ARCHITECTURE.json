@@ -499,7 +499,12 @@
           "/api/bio/cases/<case_id>/sampling-manifests",
           "/api/bio/runs/<run_id>/validation-records",
           "/api/bio/cases/<case_id>/validation-records",
-          "/api/bio/validations/<validation_id>/approve"
+          "/api/bio/validations/<validation_id>/approve",
+          "/api/bio/tool-contracts",
+          "/api/bio/tool-contracts/<contract_id>",
+          "/api/bio/tool-contracts/<contract_id>/submit",
+          "/api/bio/tool-contracts/<contract_id>/approve",
+          "/api/bio/tool-contracts/<contract_id>/deprecate"
         ]
       }
     ],
@@ -4546,6 +4551,68 @@
         "status": "implemented",
         "parameters": [
           "validation_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-contracts",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_contract_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-contracts",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tool_contract_list",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-contracts/<contract_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tool_contract_detail",
+        "status": "implemented",
+        "parameters": [
+          "contract_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-contracts/<contract_id>/submit",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_contract_submit",
+        "status": "implemented",
+        "parameters": [
+          "contract_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-contracts/<contract_id>/approve",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_contract_approve",
+        "status": "implemented",
+        "parameters": [
+          "contract_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-contracts/<contract_id>/deprecate",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_contract_deprecate",
+        "status": "implemented",
+        "parameters": [
+          "contract_id"
         ]
       }
     ]

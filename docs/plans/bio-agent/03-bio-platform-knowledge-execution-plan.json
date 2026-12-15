@@ -1,9 +1,9 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 2,
+  "version": 3,
   "date": "2026-12-15",
-  "status": "planned",
-  "current_phase": "K0",
+  "status": "in_progress",
+  "current_phase": "K2",
   "positioning": "Bio tool knowledge, code, parameters, execution, result and audit loop",
   "two_layers": [
     "knowledge production",
@@ -91,7 +91,7 @@
     {
       "id": "K0",
       "title": "Plan and boundary freeze",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "plan reviewed",
         "no new audit chain"
@@ -100,12 +100,17 @@
     {
       "id": "K1",
       "title": "ToolContract model",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "contract schema/hash/status",
         "ToolRelease binding",
         "approved contract persists"
-      ]
+      ],
+      "verification": {
+        "contract": "ToolContract lifecycle",
+        "tool_release": "contract_id/contract_hash binding",
+        "db_smoke": "tc_3e75e171f66c4195 approved; ToolRelease bound"
+      }
     },
     {
       "id": "K2",
@@ -202,7 +207,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K1 ToolContract model; K2 ToolInspector v0.1",
+  "next": "K2 ToolInspector v0.1",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -265,5 +270,13 @@
       "closure requires rerun or explicit reason"
     ],
     "tool_contract_feedback": "known_issues/failure_modes/recommended_checks require new ToolContract revision when affecting code/params/reference/criticality"
-  }
+  },
+  "k1_outputs": [
+    "deploy/sql/122_bio_tool_contracts.sql",
+    "services/runtime/tool_contracts.py",
+    "services/experiments/tool_registry.py",
+    "services/runtime/tool_releases.py",
+    "routes/bio.py",
+    "tests/test_bio_tool_contracts_routes.py"
+  ]
 }
