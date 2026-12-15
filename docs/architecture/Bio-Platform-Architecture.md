@@ -114,3 +114,4 @@ They are not counted as passed and not counted as local readiness blockers.
 - [Execution and platform plan](../plans/bio-agent/00-execution-plan.md)
 - [Clinical translational data access and audit design (design only)](../plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [Research protocol review and execution audit design (design only)](../plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
+- [Research execution infrastructure and platform audit design (design only)](../plans/bio-agent/06-research-execution-infrastructure-and-platform-audit-design.md)
