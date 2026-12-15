@@ -1,0 +1,42 @@
+{
+  "decision_id": "D-RAG-001",
+  "date": "2026-12-15",
+  "status": "accepted",
+  "issue": "ambiguity of same-system-logic",
+  "decision": "share RagEngine code/build logic; tool_docs and literature are independent RagInstances with independent DB/schema/index/provider/build/retrieval/generation chains",
+  "allowed_shared": [
+    "RagEngine source code",
+    "interfaces/config spec",
+    "tests",
+    "build tooling",
+    "read-only embedding model file",
+    "citation/evidence envelope",
+    "audit event schema"
+  ],
+  "forbidden_shared": [
+    "runtime process",
+    "DSN",
+    "schema/tables",
+    "chunks",
+    "embeddings",
+    "vector index",
+    "query cache",
+    "generation state",
+    "provider/runtime instance"
+  ],
+  "rejected": [
+    "one service two collections",
+    "one DB source_kind filter",
+    "shared vector table",
+    "cross-instance query",
+    "merged scores"
+  ],
+  "current_status": "K2.1/K2.2 docs_rag implementation is prototype and requires rework",
+  "next": [
+    "K2.1R extract shared RagEngine",
+    "K2.2R create independent tool_docs instance",
+    "K2.3R re-ingest Scanpy/CADD",
+    "K2.4 ToolInspector to tool_docs provider",
+    "K3 review/freeze"
+  ]
+}
