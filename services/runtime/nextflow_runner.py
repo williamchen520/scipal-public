@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from services.agents.contracts import ArtifactRef
+from services.runtime.artifact_manifest import collect_manifest_artifacts
 from services.runtime.bio_runner import (
     RUN_STATUSES,
     RunContractError,
@@ -59,6 +60,7 @@ class NextflowConfig:
     nextflow_bin: str = "nextflow"
     work_dir: str = ""
     spawn: Callable[..., Any] = subprocess.Popen
+    artifact_sink: Callable[[str, bytes, str], Any] | None = None
 
 
 class NextflowBioRunner:
@@ -124,16 +126,22 @@ class NextflowBioRunner:
         status = str(job.get("status") or "failed")
         result_path = self._dir(runner_job_id) / "result.json"
         payload = json.loads(result_path.read_text(encoding="utf-8")) if result_path.is_file() else {}
-        refs = tuple(
-            ArtifactRef(
-                artifact_id=str(item.get("artifact_id") or ""),
-                sha256=str(item.get("sha256") or ""),
-                media_type=str(item.get("media_type") or ""),
-                role=str(item.get("role") or "output"),
+        if "artifacts" in payload:
+            sink = self.config.artifact_sink
+            if sink is None:
+                from services.artifacts.store import put as sink
+            refs = collect_manifest_artifacts(self._dir(runner_job_id), payload, sink)
+        else:
+            refs = tuple(
+                ArtifactRef(
+                    artifact_id=str(item.get("artifact_id") or ""),
+                    sha256=str(item.get("sha256") or ""),
+                    media_type=str(item.get("media_type") or ""),
+                    role=str(item.get("role") or "output"),
+                )
+                for item in (payload.get("artifact_refs") or [])
+                if isinstance(item, dict)
             )
-            for item in (payload.get("artifact_refs") or [])
-            if isinstance(item, dict)
-        )
         return RunResult(
             runner_job_id=runner_job_id,
             status=status if status in {"completed", "failed", "cancelled"} else "failed",
