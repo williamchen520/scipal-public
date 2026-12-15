@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.5）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.6）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0 done；K2.1 in progress  
+> 状态：in_progress；K0/K1/K2.0/K2.1/K2.2 done；K2.3 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -855,4 +855,48 @@ docs API 5011 需要重启以加载新的 filters 支持（当前代码已更新
 ```
 
 K2.1 状态：Scanpy 文档入库完成；CADD 文档和 K3 review/reuse 未开始。
+
+
+---
+
+## 18. K2.2 CADD 文档入库（2026-12-15）
+
+```text
+docs_rag 工具文档域：tool_id=CADD, tool_version=1.7.3
+source_kind=tool_doc
+source_url=https://github.com/kircherlab/CADD-scripts
+license=CADD non-commercial
+```
+
+实际入库：
+
+```text
+docs=2 chunks=2
+cadd_running.md
+cadd_versions.md
+```
+
+覆盖的参数/约束：
+
+```text
+-g genome build (GRCh37/GRCh38, default GRCh38)
+-v CADD version (deprecated since v1.6)
+-a fully annotated output
+-o output path
+input VCF/VCF.gz
+ESMbatchsize default 1 (GPU/memory tuning)
+offline install: 100GB-1TB disk, >=12GB RAM
+CADD v1.7 vs v1.6 compatibility
+non-commercial license
+```
+
+实际查询：
+
+```text
+filters: source_kind=tool_doc, tool_id=CADD, tool_version=1.7.3
+返回: cadd_running, cadd_versions
+source_url 和 license 随结果返回
+```
+
+K2.2 状态：done；K2.3 literature provider 配置 / 真实文献证据未完成。
 

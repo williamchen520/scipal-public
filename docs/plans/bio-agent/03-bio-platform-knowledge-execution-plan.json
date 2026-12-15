@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 5,
+  "version": 6,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K2",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K2.2 CADD docs; K3 review/freeze/reuse",
+  "next": "K2.3 literature provider; K3 review/freeze/reuse",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -289,7 +289,7 @@
     "routes/bio.py",
     "tests/test_tool_inspector.py"
   ],
-  "k2_1_status": "partial: Scanpy tool docs ingested; CADD pending",
+  "k2_1_status": "done",
   "k2_1_outputs": [
     "docs_rag/schema.sql",
     "docs_rag/migrations/001_tool_docs.sql",
@@ -310,5 +310,14 @@
     "CADD docs pending",
     "literature provider internal token missing",
     "docs API restart required to load filter code"
-  ]
+  ],
+  "k2_2_status": "done",
+  "k2_2_ingest": {
+    "tool_id": "CADD",
+    "tool_version": "1.7.3",
+    "docs": 2,
+    "chunks": 2,
+    "source_url": "https://github.com/kircherlab/CADD-scripts",
+    "license": "CADD non-commercial"
+  }
 }
