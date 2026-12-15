@@ -1,0 +1,260 @@
+{
+  "plan_id": "BIO-AGENT-EXECUTION",
+  "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
+  "version": 1,
+  "date": "2026-12-15",
+  "status": "planned",
+  "current_phase": "B0",
+  "reasons": [
+    {
+      "id": "R1",
+      "reason": "Bioinformatics analyses are diverse and require location-aware execution across local, server, HPC and instrument computers."
+    },
+    {
+      "id": "R2",
+      "reason": "Laboratory instrument computers (e.g. flow cytometry) must provide data in place or be callable through a SiteRunner."
+    },
+    {
+      "id": "R3",
+      "reason": "Research workflows require plotting, feature engineering and code/algorithm modification; DSH coding capability is required, but production must use reviewed ToolRelease."
+    }
+  ],
+  "principles": [
+    "data locality first",
+    "DSH is not the production runner",
+    "production evidence only from ToolRelease",
+    "raw data does not leave site by default",
+    "human approval for high-impact changes"
+  ],
+  "actors": {
+    "bio_agent": "plan and interpret",
+    "dsh": "code search/edit/test candidate derivations",
+    "scipal": "control plane, registry, scheduling, run, evidence, audit",
+    "site_runner": "execute signed bundle near data",
+    "human": "approve high-impact params, sites, releases and claims"
+  },
+  "objects": [
+    "ExecutionSite",
+    "DataAsset",
+    "SiteRunner",
+    "CodeSnapshot",
+    "CodeWorkspace",
+    "CodeDerivation",
+    "ToolRelease",
+    "Run",
+    "Artifact"
+  ],
+  "phases": [
+    {
+      "id": "B0",
+      "title": "Contracts and boundaries",
+      "status": "planned",
+      "depends_on": [],
+      "tasks": [
+        "define ExecutionSite/DataAsset/SiteRunner contracts",
+        "define CodeSnapshot/CodeWorkspace/CodeDerivation/ToolRelease contracts",
+        "write DSH vs SciPal responsibility ADR"
+      ],
+      "acceptance": [
+        "contract review approved",
+        "no business code in this phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "title": "Sites, data assets and locality scheduling",
+      "status": "planned",
+      "depends_on": [
+        "B0"
+      ],
+      "tasks": [
+        "site registry migration/service",
+        "data asset registration",
+        "capability advertisement",
+        "locality policy scheduling"
+      ],
+      "acceptance": [
+        "local and one server site registered",
+        "raw data is scheduled at its site",
+        "no eligible site returns site_unavailable",
+        "denied site is rejected"
+      ]
+    },
+    {
+      "id": "B2",
+      "title": "SiteRunner local/server",
+      "status": "planned",
+      "depends_on": [
+        "B1"
+      ],
+      "tasks": [
+        "outbound-only runner",
+        "signed bundle",
+        "read-only data mount",
+        "scratch/artifact manifest",
+        "job lease/status/cancel"
+      ],
+      "acceptance": [
+        "fixed ToolRelease completes QC on a server site",
+        "runner cannot read unauthorized site data"
+      ]
+    },
+    {
+      "id": "B3",
+      "title": "HPC site adapter",
+      "status": "planned",
+      "depends_on": [
+        "B2"
+      ],
+      "tasks": [
+        "Slurm adapter",
+        "TES adapter",
+        "job id/lease/log collection",
+        "artifact transfer"
+      ],
+      "acceptance": [
+        "submit/status/cancel/collect on HPC",
+        "manifest and QC returned"
+      ]
+    },
+    {
+      "id": "B4",
+      "title": "Instrument computer integration",
+      "status": "planned",
+      "depends_on": [
+        "B2"
+      ],
+      "tasks": [
+        "instrument SiteRunner",
+        "FCS/CSV/TSV DataAsset",
+        "metadata/panel validation",
+        "read-only data policy",
+        "artifact-only upload"
+      ],
+      "acceptance": [
+        "flow cytometry data stays local",
+        "QC/chart artifacts returned",
+        "no DSH direct SSH"
+      ]
+    },
+    {
+      "id": "B5",
+      "title": "Code library ingestion and search",
+      "status": "planned",
+      "depends_on": [
+        "B0"
+      ],
+      "tasks": [
+        "GitHub/Zenodo/zip/package snapshots",
+        "license/SBOM metadata",
+        "code_rag indexing",
+        "provenance links"
+      ],
+      "acceptance": [
+        "search result maps to repo/commit/license",
+        "search is not executable"
+      ]
+    },
+    {
+      "id": "B6",
+      "title": "DSH CodeWorkspace",
+      "status": "planned",
+      "depends_on": [
+        "B5"
+      ],
+      "tasks": [
+        "checkout/unpack workspace",
+        "DSH patch and algorithm modification",
+        "sandbox tests/small data",
+        "derivation record"
+      ],
+      "acceptance": [
+        "every edit has diff/test/snapshot",
+        "DSH cannot directly promote production code"
+      ]
+    },
+    {
+      "id": "B7",
+      "title": "ToolRelease promotion",
+      "status": "planned",
+      "depends_on": [
+        "B6"
+      ],
+      "tasks": [
+        "build immutable image",
+        "image digest and entrypoint",
+        "parameter/QC contract",
+        "test/SBOM/license report",
+        "human approval"
+      ],
+      "acceptance": [
+        "production run references only approved ToolRelease",
+        "run records source/derivation/image"
+      ]
+    },
+    {
+      "id": "B8",
+      "title": "Run and evidence integration",
+      "status": "planned",
+      "depends_on": [
+        "B7",
+        "B3",
+        "B4"
+      ],
+      "tasks": [
+        "run binding site/data/tool/derivation",
+        "artifact manifest",
+        "computed evidence",
+        "arbitration/human review"
+      ],
+      "acceptance": [
+        "QC metric reaches computed evidence",
+        "run/evidence chain is traceable"
+      ]
+    },
+    {
+      "id": "B9",
+      "title": "Evaluation and acceptance",
+      "status": "planned",
+      "depends_on": [
+        "B8"
+      ],
+      "tasks": [
+        "site scheduling tests",
+        "instrument data tests",
+        "code derivation tests",
+        "reproducibility regression"
+      ],
+      "acceptance": [
+        "no raw data leakage across sites",
+        "failures map to stable error codes",
+        "human review acceptance measured"
+      ]
+    }
+  ],
+  "mvp": {
+    "first_sites": [
+      "local",
+      "one server"
+    ],
+    "next_site": "instrument computer (flow cytometry FCS)",
+    "first_tool": "QC ToolRelease",
+    "code_policy": "DSH may edit only in CodeWorkspace; production only ToolRelease",
+    "data_policy": "raw data does not leave site by default"
+  },
+  "open_questions": [
+    "Which site first: local, server, HPC, instrument?",
+    "Is flow cytometry FCS the first instrument data type?",
+    "Which assay first: bulk RNA-seq, scRNA-seq or flow cytometry?",
+    "Which DSH code edits are allowed before promotion?",
+    "Is offline data import required?"
+  ],
+  "out_of_scope": [
+    "C-001 CodeRAG zero-cross-db",
+    "automatic cloud VM launch",
+    "arbitrary shell execution",
+    "auto-approved production code changes",
+    "automatic raw-data transfer between sites",
+    "clinical automatic conclusions"
+  ]
+}
