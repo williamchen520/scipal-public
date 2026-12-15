@@ -21,7 +21,7 @@ MODES = {"vector", "lexical", "hybrid"}
 
 _VECTOR_SQL = """
 SELECT c.chunk_id, c.doc_id, c.heading, c.text,
-       d.path, d.title, d.category,
+       d.path, d.title, d.category, d.source_kind, d.tool_id, d.tool_version, d.doc_version, d.source_url,
        1 - (e.embedding <=> %s::vector) AS score
 FROM docs_rag.embeddings e
 JOIN docs_rag.chunks c ON c.chunk_id = e.chunk_id
@@ -33,7 +33,7 @@ LIMIT %s
 _LEXICAL_SQL = """
 WITH q AS (SELECT %s::text AS text)
 SELECT c.chunk_id, c.doc_id, c.heading, c.text,
-       d.path, d.title, d.category,
+       d.path, d.title, d.category, d.source_kind, d.tool_id, d.tool_version, d.doc_version, d.source_url,
        GREATEST(
          similarity(c.text, q.text),
          word_similarity(q.text, c.text),
@@ -96,14 +96,25 @@ fused AS (
   SELECT chunk_id, 1.0 / (60 + rnk) AS score FROM lex
 )
 SELECT c.chunk_id, c.doc_id, c.heading, c.text,
-       d.path, d.title, d.category, SUM(f.score) AS score
+       d.path, d.title, d.category, d.source_kind, d.tool_id, d.tool_version, d.doc_version, d.source_url,
+       SUM(f.score) AS score
 FROM fused f
 JOIN docs_rag.chunks c ON c.chunk_id = f.chunk_id
 JOIN docs_rag.documents d ON d.doc_id = c.doc_id
-GROUP BY c.chunk_id, c.doc_id, c.heading, c.text, d.path, d.title, d.category
+GROUP BY c.chunk_id, c.doc_id, c.heading, c.text, d.path, d.title, d.category,
+         d.source_kind, d.tool_id, d.tool_version, d.doc_version, d.source_url
 ORDER BY score DESC
 LIMIT %s
 """
+
+
+def matches_filters(hit: dict, filters: dict | None) -> bool:
+    if not filters:
+        return True
+    return all(
+        not filters.get(key) or str(hit.get(key) or "") == str(filters.get(key))
+        for key in ("source_kind", "tool_id", "tool_version", "doc_version")
+    )
 
 
 def _dsn() -> str:
@@ -120,6 +131,7 @@ def search(
     dsn: str | None = None,
     model: SentenceTransformer | None = None,
     mode: str = "hybrid",
+    filters: dict | None = None,
 ) -> list[dict]:
     if mode not in MODES:
         raise ValueError(f"unknown mode: {mode}")
@@ -131,32 +143,33 @@ def search(
             model.encode([QUERY_PREFIX + query], normalize_embeddings=True)[0].tolist()
         )
 
+    fetch_k = top_k if not filters else min(50, max(top_k * 4, top_k))
     with psycopg.connect(dsn) as conn:
         if mode in {"vector", "hybrid"}:
             conn.execute("SET LOCAL hnsw.ef_search = 80")
         if mode == "vector":
-            rows = conn.execute(_VECTOR_SQL, (vector, vector, top_k)).fetchall()
+            rows = conn.execute(_VECTOR_SQL, (vector, vector, fetch_k)).fetchall()
         elif mode == "lexical":
-            rows = conn.execute(_LEXICAL_SQL, (query, top_k)).fetchall()
+            rows = conn.execute(_LEXICAL_SQL, (query, fetch_k)).fetchall()
         else:
             rows = conn.execute(
                 _HYBRID_SQL,
-                (query, vector, vector, max(top_k * 8, 40), max(top_k * 8, 40), top_k),
+                (query, vector, vector, max(fetch_k * 8, 40), max(fetch_k * 8, 40), fetch_k),
             ).fetchall()
 
-    return [
+    hits = [
         {
-            "chunk_id": row[0],
-            "doc_id": row[1],
-            "heading": row[2],
-            "text": row[3],
-            "path": row[4],
-            "title": row[5],
-            "category": row[6],
-            "score": float(row[7]),
+            "chunk_id": row[0], "doc_id": row[1], "heading": row[2], "text": row[3],
+            "path": row[4], "title": row[5], "category": row[6],
+            "source_kind": row[7], "tool_id": row[8], "tool_version": row[9],
+            "doc_version": row[10], "source_url": row[11], "score": float(row[12]),
         }
         for row in rows
     ]
+    if filters:
+        selected = [hit for hit in hits if matches_filters(hit, filters)]
+        return selected[:top_k]
+    return hits
 
 
 def main(argv: list[str] | None = None) -> int:
