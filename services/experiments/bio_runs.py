@@ -144,6 +144,7 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
                 sampling_manifest_id=sampling_manifest_id,
                 contract_id=str(contract.get("contract_id") or "") if contract else "",
                 contract_hash=str(contract.get("contract_hash") or "") if contract else "",
+                tool_id=tool_id, tool_version=tool_version,
             )
         except ValidationPolicyError as exc:
             raise BioRunError(str(exc)) from exc

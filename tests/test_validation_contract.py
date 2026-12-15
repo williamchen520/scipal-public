@@ -37,6 +37,15 @@ class ValidationContractTest(unittest.TestCase):
         self.assertEqual(run_contract_identity(run), ("tc_1", "sha256:abc"))
         self.assertEqual(run_contract_identity({"planned_json": "{}"}), ("", ""))
 
+    def test_l3_promotion_checks_tool_identity(self):
+        record = dict(RECORD, tool_id="scanpy", tool_version="1.12.6")
+        check_l3_promotion(record, code_digest="code_1", plan_hash="plan_1", sampling_manifest_id="sm_1",
+                           contract_id="tc_1", contract_hash="sha256:abc", tool_id="scanpy", tool_version="1.12.6")
+        with self.assertRaises(ValidationPolicyError) as ctx:
+            check_l3_promotion(record, code_digest="code_1", plan_hash="plan_1", sampling_manifest_id="sm_1",
+                               contract_id="tc_1", contract_hash="sha256:abc", tool_id="scanpy", tool_version="1.0.0")
+        self.assertEqual(ctx.exception.code, "validation_tool_mismatch")
+
 
 if __name__ == "__main__":
     unittest.main()

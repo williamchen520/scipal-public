@@ -621,6 +621,11 @@
       "version": "123_bio_validation_contract",
       "file": "deploy/sql/123_bio_validation_contract.sql",
       "sha256": "751d663422d578214179b6ddc48b883bf965a5478463b2267d53ccbbf7004af5"
+    },
+    {
+      "version": "124_bio_validation_tool_sensitivity",
+      "file": "deploy/sql/124_bio_validation_tool_sensitivity.sql",
+      "sha256": "6b76d8bd9d5e68379e8b187f96f3a97c51c0a7c772005482bae8518acf9871da"
     }
   ]
 }
