@@ -1,6 +1,6 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 17,
+  "version": 18,
   "date": "2026-12-15",
   "status": "in_progress",
   "current_phase": "K6",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K6.2 literature/guideline evidence association; K6.5 incident/repair audit; K7",
+  "next": "K6.2 literature/guideline evidence; K6.5 automatic failure capture; K7",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -402,5 +402,12 @@
   "k6_1_outputs": [
     "services/runtime/bio_evidence.py",
     "tests/test_bio_evidence.py"
+  ],
+  "k6_5_status": "partial: manual incident/repair lifecycle and APIs; automatic run failure capture/retry/checkpoint wiring pending",
+  "k6_5_outputs": [
+    "deploy/sql/125_bio_incidents_repairs.sql",
+    "services/runtime/bio_incidents.py",
+    "routes/bio.py",
+    "tests/test_bio_incidents.py"
   ]
 }

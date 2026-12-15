@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 430,
+  "endpoint_count": 435,
   "endpoints": [
     {
       "methods": [
@@ -3037,6 +3037,41 @@
         "POST"
       ],
       "rule": "/api/bio/tool-contracts/inspect",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/incidents",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "rule": "/api/bio/incidents/<incident_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/incidents/<incident_id>/repairs",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/repairs/<repair_id>/approve",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/incidents/<incident_id>/close",
       "status": "implemented"
     }
   ]

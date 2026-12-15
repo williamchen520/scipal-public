@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.17）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.18）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4 done；K5.1/K5.2 done；K6 in progress（K6.1 done）  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4/K5.1/K5.2/K6.1 done；K6.5 partial；K6.2 next  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1365,4 +1365,53 @@ claim 审查时能区分 computed source 与 literature source
 ```
 
 K6.1 状态：done；K6.2 文献/综述证据关联与 K6.5 incident/repair audit 未完成。
+
+
+---
+
+## 30. K6.5 ExecutionIncident / RepairRecord（2026-12-15）
+
+```text
+deploy/sql/125_bio_incidents_repairs.sql
+services/runtime/bio_incidents.py
+routes/bio.py
+tests/test_bio_incidents.py
+```
+
+能力：
+
+```text
+ExecutionIncident:
+  error_code -> error_class / retryable
+  run/step/run refs, code/plan/contract/site/attempt
+  status: open / triage / repair_proposed / repair_approved / closed
+
+RepairRecord:
+  diagnosis / root_cause / repair_type
+  tests_run / test_results
+  proposed_by / reviewed_by / approved_by
+  approved -> incident closure
+```
+
+API：
+
+```text
+POST /api/bio/incidents
+GET  /api/bio/incidents/<incident_id>
+POST /api/bio/incidents/<incident_id>/repairs
+POST /api/bio/repairs/<repair_id>/approve   (human action)
+POST /api/bio/incidents/<incident_id>/close (human action)
+```
+
+真实 DB smoke：
+
+```text
+incident inc_1fff3ed960f14396
+  error_class=transient_infrastructure retryable=true
+repair rep_b36260e98f5b413d
+  approved
+incident closed
+```
+
+K6.5 状态：partial；手工 incident/repair/approval/closure 已通；自动捕获 run failure、worker retry 与 checkpoint 恢复联动尚未接入。
 
