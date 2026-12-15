@@ -586,6 +586,11 @@
       "version": "116_bio_code_workspaces",
       "file": "deploy/sql/116_bio_code_workspaces.sql",
       "sha256": "3cccc284d051c02451ce716a6430fcf0735fc81da9f95f34ec66e2d92b31dbd5"
+    },
+    {
+      "version": "117_bio_tool_releases",
+      "file": "deploy/sql/117_bio_tool_releases.sql",
+      "sha256": "c15451c1abe6ccd6c752886888b1f5b37d8d700b48ee149f02dc2cee918f97a8"
     }
   ]
 }

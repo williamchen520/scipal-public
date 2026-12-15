@@ -1,0 +1,60 @@
+"""B7: ToolRelease route tests."""
+
+from __future__ import annotations
+
+import unittest
+from unittest import mock
+
+from flask import Flask
+
+from routes.bio import build_bio_blueprint
+from services.runtime.tool_releases import ToolReleaseError
+from werkzeug.exceptions import Forbidden
+
+
+class ToolReleaseRouteTest(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__)
+        self.app.secret_key = "test"
+        self.app.register_blueprint(build_bio_blueprint(db_path="test.db"))
+        self.client = self.app.test_client()
+
+    def _session(self):
+        with self.client.session_transaction() as sess:
+            sess["user_id"] = "u1"
+
+    def test_create_release(self):
+        self._session()
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolReleaseRegistry") as registry:
+            registry.return_value.create_from_derivation.return_value = {"tool_id": "t1"}
+            response = self.client.post("/api/bio/tool-releases", json={"derivation_id": "deriv_1"})
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json["tool_id"], "t1")
+
+    def test_approve_requires_human_action(self):
+        with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
+            response = self.client.post("/api/bio/tool-releases/t1/1.0.0/approve")
+        self.assertEqual(response.status_code, 403)
+
+    def test_approve_success(self):
+        self._session()
+        with mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolReleaseRegistry") as registry:
+            registry.return_value.approve.return_value = {"tool_id": "t1", "release_status": "approved"}
+            response = self.client.post("/api/bio/tool-releases/t1/1.0.0/approve")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["release_status"], "approved")
+
+    def test_release_not_found(self):
+        self._session()
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolReleaseRegistry") as registry:
+            registry.return_value.get.return_value = None
+            response = self.client.get("/api/bio/tool-releases/t1/1.0.0")
+        self.assertEqual(response.status_code, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()
