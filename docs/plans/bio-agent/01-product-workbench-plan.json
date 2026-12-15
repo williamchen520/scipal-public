@@ -1,9 +1,9 @@
 {
   "plan_id": "BIO-WORKBENCH",
   "title": "Bio Case Workbench Product Plan",
-  "version": 10,
+  "version": 11,
   "date": "2026-12-15",
-  "status": "in_progress",
+  "status": "completed",
   "current_phase": "W8",
   "decisions": [
     {
@@ -268,7 +268,7 @@
     {
       "id": "W8",
       "title": "Demo and acceptance",
-      "status": "planned",
+      "status": "done",
       "tasks": [
         "synthetic RNA-seq QC vertical slice",
         "code derivation demo",
@@ -276,7 +276,14 @@
       ],
       "acceptance": [
         "Case to Report chain passes"
-      ]
+      ],
+      "verification": {
+        "api_tests": "43 tests OK",
+        "web_tests": "6 tests OK",
+        "build": "npm run build OK",
+        "static": "files/routes OK",
+        "b4": "pre_research"
+      }
     }
   ],
   "mvp": {
@@ -391,5 +398,15 @@
     "web/src/api/bio.ts",
     "web/src/router/index.ts",
     "web/src/App.vue"
+  ],
+  "w8_outputs": [
+    "scripts/bio_workbench_acceptance.py",
+    "tests/test_bio_workbench_acceptance.py",
+    "web/src/api/bio.test.ts",
+    "docs/plans/bio-agent/W8-demo-script.md",
+    "docs/plans/bio-agent/W8-acceptance.md"
+  ],
+  "open_items": [
+    "B4 instrument computer/data pre-research"
   ]
 }
