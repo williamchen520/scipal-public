@@ -1,0 +1,101 @@
+"""K2: ToolInspector extractors and separate docs/literature evidence."""
+
+from __future__ import annotations
+
+import unittest
+from unittest import mock
+
+from flask import Flask
+
+from routes.bio import build_bio_blueprint
+from services.runtime.tool_inspector import (
+    RagEvidenceResolver,
+    ToolInspector,
+    extract_argparse,
+    extract_cli_help,
+    extract_json_schema,
+    extract_nextflow_params,
+)
+
+
+ARGPARSE_SOURCE = """
+import argparse
+parser = argparse.ArgumentParser()
+parser.add_argument("--min-genes", dest="min_genes", type=int, default=200, help="min genes")
+parser.add_argument("--max_genes", default=2500, help="max genes")
+parser.add_argument("--resolution", type=float, default=1.0, help="leiden resolution")
+"""
+
+
+class FakeResolver:
+    def resolve(self, tool_id, tool_version, parameter):
+        return {
+            "docs": [{"source_kind": "tool_doc", "text": "doc text", "ref": "docs/qc", "evidence_id": "e1"}] if parameter == "max_genes" else [],
+            "literature": [{"source_kind": "literature", "text": "paper text", "ref": "paper/1", "evidence_id": "e2"}] if parameter == "resolution" else [],
+            "errors": [],
+        }
+
+
+class ToolInspectorTest(unittest.TestCase):
+    def test_argparse_extraction(self):
+        items = extract_argparse(ARGPARSE_SOURCE)
+        names = [item["name"] for item in items]
+        self.assertEqual(names, ["min_genes", "max_genes", "resolution"])
+        self.assertEqual(items[0]["default"], 200)
+
+    def test_other_extractors(self):
+        help_items = extract_cli_help("  --genome-build TEXT   reference build\n")
+        self.assertEqual(help_items[0]["name"], "genome_build")
+        schema_items = extract_json_schema({"properties": {"min_genes": {"type": "integer", "default": 200}}, "required": ["min_genes"]})
+        self.assertEqual(schema_items[0]["name"], "min_genes")
+        nf_items = extract_nextflow_params("params.max_cpus = 8\nparams.enable_qc = true\n")
+        self.assertEqual([item["name"] for item in nf_items], ["max_cpus", "enable_qc"])
+        self.assertEqual(nf_items[0]["default"], 8)
+
+    def test_inspection_keeps_evidence_sources_separate(self):
+        draft = ToolInspector(FakeResolver()).inspect({
+            "tool_id": "scanpy", "tool_version": "1.0.0", "code_digest": "sha256:abc",
+            "sources": [{"kind": "python_argparse", "text": ARGPARSE_SOURCE}],
+        })
+        self.assertTrue(draft["inspection"]["requires_human_review"])
+        self.assertEqual(draft["param_meta"]["max_genes"]["docs_evidence"][0]["source_kind"], "tool_doc")
+        self.assertEqual(draft["param_meta"]["resolution"]["literature_evidence"][0]["source_kind"], "literature")
+        self.assertEqual(draft["param_meta"]["max_genes"]["docs_evidence"], [
+            {"source_kind": "tool_doc", "text": "doc text", "ref": "docs/qc", "evidence_id": "e1"}
+        ])
+        self.assertIn("max_genes", draft["critical_parameters"])
+        self.assertEqual(draft["gate_policy"]["max_genes"], "review_required")
+
+    def test_rag_resolver_queries_two_capabilities(self):
+        calls = []
+        def query(**kwargs):
+            calls.append(kwargs["capability"])
+            if kwargs["capability"] == "doc_search":
+                return {"results": [{"text": "docs", "path": "p", "evidence_id": "e1"}]}
+            return {"results": [{"paragraph": "paper", "paper_id": "pm1", "para_id": "p1", "evidence_id": "e2"}]}
+        result = RagEvidenceResolver(query_fn=query).resolve("scanpy", "1.0.0", "max_genes")
+        self.assertEqual(calls, ["doc_search", "evidence_search"])
+        self.assertEqual(result["docs"][0]["source_kind"], "tool_doc")
+        self.assertEqual(result["literature"][0]["source_kind"], "literature")
+
+
+class ToolInspectorRouteTest(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__)
+        self.app.secret_key = "test"
+        self.app.register_blueprint(build_bio_blueprint(db_path="test.db"))
+        self.client = self.app.test_client()
+        with self.client.session_transaction() as sess:
+            sess["user_id"] = "u1"
+
+    def test_inspect_route(self):
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolInspector") as inspector:
+            inspector.return_value.inspect.return_value = {"tool_id": "scanpy", "params_schema": {}}
+            response = self.client.post("/api/bio/tool-contracts/inspect", json={"tool_id": "scanpy"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["status"], "inspection_draft_requires_human_review")
+
+
+if __name__ == "__main__":
+    unittest.main()

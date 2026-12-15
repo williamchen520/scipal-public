@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 429,
+  "endpoint_count": 430,
   "endpoints": [
     {
       "methods": [
@@ -3030,6 +3030,13 @@
         "POST"
       ],
       "rule": "/api/bio/tool-contracts/<contract_id>/deprecate",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/tool-contracts/inspect",
       "status": "implemented"
     }
   ]

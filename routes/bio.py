@@ -25,6 +25,7 @@ from services.runtime.bio_steps import BioStepError, BioStepRegistry
 from services.runtime.bio_sampling import SamplingError, SamplingRegistry
 from services.runtime.bio_validation import ValidationError, ValidationRegistry
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry
+from services.runtime.tool_inspector import ToolInspector, ToolInspectorError
 from services.security.human_action import require_human_action
 
 
@@ -997,6 +998,20 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except ToolContractError as exc:
             return tool_contract_error(exc)
         return jsonify(row)
+
+
+    @bp.post("/api/bio/tool-contracts/inspect")
+    def tool_contract_inspect():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            draft = ToolInspector().inspect(request.get_json(silent=True) or {})
+        except ToolInspectorError as exc:
+            return jsonify({"error": str(exc), "code": exc.code}), 400
+        return jsonify({"draft": draft, "status": "inspection_draft_requires_human_review"}), 200
 
 
     return bp
