@@ -1,9 +1,9 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 19,
+  "version": 20,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "K6",
+  "current_phase": "K7",
   "positioning": "Bio tool knowledge, code, parameters, execution, result and audit loop",
   "two_layers": [
     "knowledge production",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K6.2 literature/guideline association; K6.5 checkpoint auto-resume; K7",
+  "next": "K6.5 checkpoint auto-resume; K7 acceptance; multi-tool real validation",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -410,5 +410,6 @@
     "routes/bio.py",
     "tests/test_bio_incidents.py"
   ],
-  "k6_5_auto_capture_status": "done"
+  "k6_5_auto_capture_status": "done",
+  "k6_2_status": "done"
 }
