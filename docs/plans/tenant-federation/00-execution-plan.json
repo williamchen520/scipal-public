@@ -2,9 +2,9 @@
   "plan_id": "TENANT-FEDERATION",
   "title": "Tenant Federation Execution Plan",
   "version": 1,
-  "updated_at": "2026-11-14",
-  "status": "frozen_phase2",
-  "current_phase": "DELIVERY",
+  "updated_at": "2026-12-15",
+  "status": "active_phase2",
+  "current_phase": "E3",
   "principles": [
     "permission model before data plane before federation",
     "every phase has Markdown and JSON plan files",
@@ -129,14 +129,14 @@
     {
       "id": "E3",
       "title": "Tenant Connector",
-      "status": "frozen",
+      "status": "done",
       "depends_on": [
         "E2"
       ],
       "plan_files": {
         "md": "docs/plans/tenant-federation/E3-tenant-connector.md",
         "json": "docs/plans/tenant-federation/E3-tenant-connector.json",
-        "exists": false
+        "exists": true
       },
       "acceptance": [
         "connector only targets main",
@@ -144,12 +144,16 @@
         "no shared DSN",
         "no shared database account"
       ],
-      "deferred_reason": "Phase 2 Roadmap frozen; resume when >3 tenants or self-service is required"
+      "verification": {
+        "tests": "tests/test_tenant_connector.py",
+        "passed": 7,
+        "failed": 0
+      }
     },
     {
       "id": "E4",
       "title": "Gateway Scope Resolution",
-      "status": "frozen",
+      "status": "planned",
       "depends_on": [
         "E3"
       ],
@@ -163,13 +167,12 @@
         "scope=main works only when subscribed",
         "scope=both works only when subscribed",
         "tenant:<other> is rejected"
-      ],
-      "deferred_reason": "Phase 2 Roadmap frozen; resume when >3 tenants or self-service is required"
+      ]
     },
     {
       "id": "E5",
       "title": "Peer Tenant Deny Tests",
-      "status": "frozen",
+      "status": "planned",
       "depends_on": [
         "E4"
       ],
@@ -182,13 +185,12 @@
         "tenant A cannot query tenant B",
         "tenant B cannot query tenant C",
         "denial is structural, not UI-only"
-      ],
-      "deferred_reason": "Phase 2 Roadmap frozen; resume when >3 tenants or self-service is required"
+      ]
     },
     {
       "id": "E6",
       "title": "Support Access and Audit",
-      "status": "frozen",
+      "status": "planned",
       "depends_on": [
         "E5"
       ],
@@ -202,13 +204,12 @@
         "dual approval",
         "time limited",
         "audit trail"
-      ],
-      "deferred_reason": "Phase 2 Roadmap frozen; resume when >3 tenants or self-service is required"
+      ]
     },
     {
       "id": "E7",
       "title": "ImportSession for Tenants",
-      "status": "frozen",
+      "status": "planned",
       "depends_on": [
         "E6"
       ],
@@ -222,13 +223,12 @@
         "repo/zip route to code lane",
         "review and publish gates",
         "per-tenant indexes"
-      ],
-      "deferred_reason": "Phase 2 Roadmap frozen; resume when >3 tenants or self-service is required"
+      ]
     },
     {
       "id": "E8",
       "title": "Quota, Deletion, Migration",
-      "status": "frozen",
+      "status": "planned",
       "depends_on": [
         "E7"
       ],
@@ -243,8 +243,7 @@
         "tenant indexes removed",
         "audit retained",
         "migration/backup runbook exists"
-      ],
-      "deferred_reason": "Phase 2 Roadmap frozen; resume when >3 tenants or self-service is required"
+      ]
     }
   ],
   "decision_log": [

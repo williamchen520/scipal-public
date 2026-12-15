@@ -10,8 +10,8 @@
 
 | ID | 名称 | 范围 | 状态 |
 |---|---|---|---|
-| T-001 | 租户联邦 Phase 2 | 平台级 E3–E8 | frozen |
-| C-001 | CodeRAG 多租户/绝对零跨库 | codeRAG 服务 | frozen |
+| T-001 | 租户联邦 Phase 2 | 平台级 E3–E8 | unfrozen (2026-12-15) |
+| C-001 | CodeRAG 多租户/绝对零跨库 | codeRAG 服务 | re-review required |
 
 不是重复：
 
@@ -40,15 +40,12 @@ E2 tenant provisioning（demo）
 S0 TenantContext 单租户优先
 ```
 
-冻结：
+解冻：
 
 ```text
-E3 tenant connector
-E4 gateway scope
-E5 tenant→tenant 拒绝测试
-E6 support access/audit
-E7 ImportSession 接租户
-E8 配额/删除/迁移
+2026-12-15 人工决策：T-001 Phase 2 解冻
+E3 tenant connector 进行中
+E4-E8 重新开放，按阶段执行
 ```
 
 当前交付：

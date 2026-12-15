@@ -3,9 +3,9 @@
 > 日期：2026-11-14  
 > 版本：v1  
 > 状态：执行中  
-> 当前阶段：单租户交付  
-> 交付模式：tenant-ready 单租户  
-> Phase 2：frozen  
+> 当前阶段：E3 tenant connector  
+> 交付模式：Phase 2 启动（2026-12-15 解冻）  
+> Phase 2：active  
 > 机器可读：`00-execution-plan.json`
 
 ---
@@ -63,12 +63,12 @@ tenant -> tenant
 | E1 | federation_catalog + 星形约束 | E0 | done | `E1-federation-catalog.md/.json` | catalog 只登记 main；拒绝 peer |
 | E2 | tenant provisioning | E1 | done | `E2-tenant-provisioning.md/.json` | DB/storage/index namespace |
 | S0 | TenantContext 单租户优先 | E0/E1 | done | `S0-tenant-context.md/.json` | 单租户 + main |
-| E3 | tenant connector | E2 | frozen | `E3-tenant-connector.md/.json` | 只允许 main；短时 token |
-| E4 | gateway scope | E3 | frozen | `E4-gateway-scope.md/.json` | own/main/both |
-| E5 | tenant→tenant 拒绝测试 | E4 | frozen | `E5-peer-deny-tests.md/.json` | 结构性拒绝 |
-| E6 | support access + audit | E5 | frozen | `E6-support-access-audit.md/.json` | break-glass + 双人审批 |
-| E7 | ImportSession 接租户 | E6 | frozen | `E7-import-session.md/.json` | XML/PDF/HTML/code 分流 |
-| E8 | 配额、删除、迁移 | E7 | frozen | `E8-quota-delete-migration.md/.json` | 生命周期闭环 |
+| E3 | tenant connector | E2 | done | `E3-tenant-connector.md/.json` | 只允许 main；短时 token |
+| E4 | gateway scope | E3 | planned | `E4-gateway-scope.md/.json` | own/main/both |
+| E5 | tenant→tenant 拒绝测试 | E4 | planned | `E5-peer-deny-tests.md/.json` | 结构性拒绝 |
+| E6 | support access + audit | E5 | planned | `E6-support-access-audit.md/.json` | break-glass + 双人审批 |
+| E7 | ImportSession 接租户 | E6 | planned | `E7-import-session.md/.json` | XML/PDF/HTML/code 分流 |
+| E8 | 配额、删除、迁移 | E7 | planned | `E8-quota-delete-migration.md/.json` | 生命周期闭环 |
 
 ---
 
@@ -237,7 +237,7 @@ E0  done
 E1  done
 E2  done
 S0  done
-E3-E8  frozen（Phase 2 Roadmap）；恢复条件见决策记录
+E3  in_progress；E4-E8 planned；2026-12-15 人工解冻
 ```
 
 ---
@@ -245,10 +245,10 @@ E3-E8  frozen（Phase 2 Roadmap）；恢复条件见决策记录
 ## 8. 当前下一步
 
 ```text
-单租户交付
-  -> 业务功能接入 TenantContext
-  -> E3-E8 保持 deferred
-  -> 满足恢复条件再启动
+E3 tenant connector
+  -> E4 gateway scope
+  -> E5 peer deny tests
+  -> E6-E8 按顺序
 ```
 
 ## 冻结登记
