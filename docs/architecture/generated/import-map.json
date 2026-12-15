@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "c4c9d597d45e1e86288715aad7ff6ba406c425434ebb14fe8af7a40a6a0dbcba"
+    "source_sha256": "cdd5badb7a1c416321ca4e573b7080bc13dce6c28ed1144ca78bd65672b62995"
   },
   "cycles": [
     [
@@ -585,6 +585,10 @@
     {
       "from": "routes.bio",
       "to": "services.experiments.bio_runs"
+    },
+    {
+      "from": "routes.bio",
+      "to": "services.runtime.execution_sites"
     },
     {
       "from": "routes.bio",
@@ -3363,6 +3367,14 @@
       "to": "services.runtime.bio_runner"
     },
     {
+      "from": "services.runtime.execution_sites",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.execution_sites",
+      "to": "services.db.tenant_pilot"
+    },
+    {
       "from": "services.runtime.nextflow_runner",
       "to": "services.agents.contracts"
     },
@@ -4850,6 +4862,7 @@
     "services.runtime.async_tasks",
     "services.runtime.bio_runner",
     "services.runtime.data_policy",
+    "services.runtime.execution_sites",
     "services.runtime.llm_gate",
     "services.runtime.nextflow_runner",
     "services.runtime.process_job",
@@ -5061,8 +5074,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 1082,
-    "modules": 626,
+    "internal_imports": 1085,
+    "modules": 627,
     "parse_errors": 11
   }
 }

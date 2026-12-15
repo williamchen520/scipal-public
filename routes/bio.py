@@ -15,6 +15,7 @@ from services.experiments.bio_runs import (
 )
 from services.security.principal import current
 from services.tenancy.web import resolve_workspace
+from services.runtime.execution_sites import SiteRegistry, SiteRegistryError
 
 
 def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
@@ -83,5 +84,93 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         if row is None:
             return error("run not found", 404)
         return jsonify(row)
+
+    def site_error(exc: SiteRegistryError):
+        return jsonify({"error": str(exc), "code": exc.code}), 400
+
+    @bp.post("/api/bio/sites")
+    def sites_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = SiteRegistry().register_site(workspace_id, user_id, payload)
+        except (SiteRegistryError, ValueError) as exc:
+            return site_error(exc) if isinstance(exc, SiteRegistryError) else error(str(exc))
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/sites")
+    def sites_list():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            rows = SiteRegistry().list_sites(workspace_id, str(request.args.get("kind") or ""))
+        except ValueError as exc:
+            return error(str(exc))
+        return jsonify({"sites": rows})
+
+    @bp.get("/api/bio/sites/<site_id>")
+    def sites_detail(site_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        row = SiteRegistry().get_site(workspace_id, site_id)
+        if row is None:
+            return error("site not found", 404)
+        return jsonify(row)
+
+    @bp.post("/api/bio/data-assets")
+    def data_assets_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            row = SiteRegistry().register_data_asset(workspace_id, user_id, payload)
+        except (SiteRegistryError, ValueError) as exc:
+            return site_error(exc) if isinstance(exc, SiteRegistryError) else error(str(exc))
+        return jsonify(row), 201
+
+    @bp.get("/api/bio/data-assets")
+    def data_assets_list():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            rows = SiteRegistry().list_data_assets(
+                workspace_id, str(request.args.get("site_id") or "")
+            )
+        except ValueError as exc:
+            return error(str(exc))
+        return jsonify({"data_assets": rows})
+
+    @bp.post("/api/bio/schedule")
+    def schedule():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            result = SiteRegistry().schedule(workspace_id, payload)
+        except SiteRegistryError as exc:
+            return site_error(exc)
+        except ValueError as exc:
+            return error(str(exc))
+        return jsonify({"ok": True, **result})
+
 
     return bp
