@@ -4,7 +4,7 @@
   "version": 1,
   "updated_at": "2026-12-15",
   "status": "active_phase2",
-  "current_phase": "E7",
+  "current_phase": "E8",
   "principles": [
     "permission model before data plane before federation",
     "every phase has Markdown and JSON plan files",
@@ -248,7 +248,7 @@
     {
       "id": "E8",
       "title": "Quota, Deletion, Migration",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "E7"
       ],
@@ -263,7 +263,12 @@
         "tenant indexes removed",
         "audit retained",
         "migration/backup runbook exists"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_tenant_lifecycle.py",
+        "passed": 5,
+        "failed": 0
+      }
     }
   ],
   "decision_log": [

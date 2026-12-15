@@ -90,6 +90,7 @@ def build_artifacts_blueprint() -> Blueprint:
         if not isinstance(claims, list):
             return _error("source_claim_ids must be a list")
         try:
+            workspace_id = _principal().workspace_id if _principal() is not None else request.args.get("workspace_id", "ws_default")
             manifest = create_manifest(
                 artifact_class=artifact_class,
                 content_hash=content_hash(content),
@@ -98,9 +99,9 @@ def build_artifacts_blueprint() -> Blueprint:
                 scope=scope,
                 source_claim_ids=[str(item) for item in claims],
                 owner_id=_actor(),
-                workspace_id=_principal().workspace_id if _principal() is not None else request.args.get("workspace_id", "ws_default"),
+                workspace_id=workspace_id,
             )
-            put_payload(manifest["artifact_id"], content, media_type)
+            put_payload(manifest["artifact_id"], content, media_type, workspace_id)
             manifest = set_storage_ref(
                 manifest["artifact_id"], f"artifact://{manifest['artifact_id']}"
             )
@@ -211,7 +212,11 @@ def build_artifacts_blueprint() -> Blueprint:
             return _error("revision payload not found", 404)
         actor = _actor()
         try:
-            result = replace_payload(artifact_id, payload["content"], "application/octet-stream")
+            manifest = get_manifest(artifact_id) or {}
+            result = replace_payload(
+                artifact_id, payload["content"], "application/octet-stream",
+                str(manifest.get("workspace_id") or ""),
+            )
             manifest = set_content_hash(artifact_id, result["sha256"])
             append_event(artifact_id, f"restore:r{revision}", actor, "revision restored to current payload")
         except Exception as exc:  # noqa: BLE001
