@@ -1,7 +1,7 @@
 # Scanpy + HPC 执行验证与分层抽样计划（v0.1）
 
 > 日期：2026-12-15  
-> 状态：executing；S0–S3 done；S4 next  
+> 状态：executing；S0–S3 done；S4 in progress（S4.0 done）  
 > 机器可读：`02-scanpy-workflow-validation-plan.json`  
 > 前置：`00-execution-plan`（B0–B9 done）；`01-product-workbench-plan`（W0–W8 done）  
 > 目标：让代码、参数、结果可仲裁；支持 straight-through、stepwise、staged validation；支持本地与 HPC 同一执行契约。
@@ -488,4 +488,39 @@ L3 创建前通过 approved L2 promotion
 ```
 
 S3.2 状态：done；S4 HPC adapter 未开始。
+
+
+---
+
+## 17. S4.0 完成（2026-12-15）
+
+```text
+services/runtime/scanpy_hpc_runner.py
+tests/test_scanpy_hpc_runner.py
+```
+
+能力：
+
+```text
+ScanpyHpcStepRunner
+一个 Scanpy node -> 一个 HpcScheduler job
+复用 SlurmScheduler / TesScheduler 接口
+run.sh + job dir + output h5ad + metrics
+poll status / timeout / cancel
+```
+
+测试：
+
+```text
+S4.0 fake scheduler tests: 2 tests OK
+未连接真实 Slurm/TES 集群
+```
+
+S4 仍为 in progress；S4.1 需要：
+
+```text
+site job / signed bundle 桥接
+把 HPC step runner 接到 outbound SiteRunnerClient
+真实集群配置 / quota / bind mounts
+```
 

@@ -161,7 +161,7 @@
     "tests/test_bio_workflow.py",
     "tests/test_bio_steps_routes.py"
   ],
-  "next": "S4 HPC adapter",
+  "next": "S4.1 site job signed bundle bridge",
   "s1_contract_status": "done",
   "s1_contract_outputs": [
     "services/runtime/bio_workflow.py",
@@ -203,5 +203,10 @@
     "l2_run": "bio_d6e7269ef2014b9d",
     "validation": "val_796e406540854c3f",
     "l3_run": "bio_36b46a304829427d"
-  }
+  },
+  "s4_0_status": "done",
+  "s4_0_outputs": [
+    "services/runtime/scanpy_hpc_runner.py",
+    "tests/test_scanpy_hpc_runner.py"
+  ]
 }
