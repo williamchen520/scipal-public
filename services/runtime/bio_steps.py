@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 import uuid
 from typing import Any
 
@@ -60,7 +61,52 @@ def _step_id(run_id: str, node_id: str) -> str:
     return f"step_{node_id}_{digest}"
 
 
+def run_status_from_steps(statuses: list[str]) -> str | None:
+    """Return completed only when every persisted step is complete."""
+    if not statuses:
+        return None
+    if all(str(status) == "completed" for status in statuses):
+        return "completed"
+    return None
+
+
+def _finalize_run_if_complete(pg, workspace_id: str, run_id: str) -> bool:
+    rows = pg.execute(
+        "SELECT status FROM bio_run_steps WHERE workspace_id=%s AND run_id=%s",
+        (workspace_id, run_id),
+    ).fetchall()
+    target = run_status_from_steps([str(row["status"] or "") for row in rows])
+    if target != "completed":
+        return False
+    current = pg.execute(
+        "SELECT status FROM experiment_runs WHERE workspace_id=%s AND run_id=%s",
+        (workspace_id, run_id),
+    ).fetchone()
+    if current is None or str(current["status"] or "") in {"completed", "failed", "cancelled"}:
+        return False
+    pg.execute(
+        "UPDATE experiment_runs SET status='completed', "
+        "ended_at=COALESCE(ended_at,%s), updated_at=now() "
+        "WHERE workspace_id=%s AND run_id=%s",
+        (time.strftime("%Y-%m-%dT%H:%M:%S"), workspace_id, run_id),
+    )
+    pg.execute(
+        "INSERT INTO experiment_run_events (run_id, kind, payload_json, idempotency_key) "
+        "VALUES (%s,%s,%s::jsonb,%s) ON CONFLICT (run_id, idempotency_key) DO NOTHING",
+        (run_id, "completed", json.dumps({"status": "completed", "source": "steps"}, ensure_ascii=False),
+         "steps:completed"),
+    )
+    return True
+
+
 class BioStepRegistry:
+    def reconcile_run_status(self, workspace_id: str, run_id: str) -> dict[str, Any]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            changed = _finalize_run_if_complete(pg, workspace_id, run_id)
+            pg.commit()
+        return {"run_id": run_id, "changed": changed, "run": _run(workspace_id, run_id)}
+
     def list_steps(self, workspace_id: str, run_id: str) -> list[dict[str, Any]]:
         with core_connection() as pg:
             set_search_path(pg, "public")
@@ -145,6 +191,7 @@ class BioStepRegistry:
                 "WHERE workspace_id=%s AND run_id=%s AND step_id=%s",
                 (new_status, workspace_id, run_id, step_id),
             )
+            _finalize_run_if_complete(pg, workspace_id, run_id)
             pg.commit()
         review_payload = {
             "subject_type": "run_step",
@@ -213,6 +260,7 @@ class BioStepRegistry:
                  json.dumps(payload.get("outputs") or {}, ensure_ascii=False),
                  json.dumps(payload.get("metrics") or {}, ensure_ascii=False), workspace_id, run_id, step_id),
             ).fetchone()
+            _finalize_run_if_complete(pg, workspace_id, run_id)
             pg.commit()
         return _row(row) or {}
 
