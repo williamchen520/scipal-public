@@ -1,0 +1,258 @@
+"""B6: DSH code workspace and candidate derivation registry."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Protocol
+
+from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
+
+WORKSPACE_ID_RE = re.compile(r"^codews_[a-z0-9]{6,40}$")
+DERIVATION_ID_RE = re.compile(r"^deriv_[a-z0-9]{6,40}$")
+PATCH_HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+STATUSES = {"open", "sealed", "rejected"}
+TEST_STATUSES = {"passed", "failed", "not_run"}
+DERIVATION_STATUSES = {"candidate", "approved", "rejected"}
+
+
+class CodeWorkspaceError(ValueError):
+    def __init__(self, message: str, code: str = "code_workspace_error") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def workspace_root() -> Path:
+    return Path(os.environ.get("SCIPAL_CODE_WORKSPACE_ROOT") or (Path.home() / ".scipal" / "code-workspaces")).expanduser().resolve()
+
+
+@dataclass(frozen=True)
+class CodeWorkspace:
+    workspace_id: str
+    code_workspace_id: str
+    base_snapshot_id: str
+    workspace_path: str
+    base_tool_release: str = ""
+    status: str = "open"
+    created_by: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "workspace_id": self.workspace_id,
+            "code_workspace_id": self.code_workspace_id,
+            "base_snapshot_id": self.base_snapshot_id,
+            "base_tool_release": self.base_tool_release,
+            "workspace_path": self.workspace_path,
+            "status": self.status,
+            "created_by": self.created_by,
+        }
+
+
+@dataclass(frozen=True)
+class CodeDerivation:
+    workspace_id: str
+    derivation_id: str
+    code_workspace_id: str
+    base_snapshot_id: str
+    patch_hash: str
+    patch_text: str
+    test_status: str
+    tests: list[Any] = field(default_factory=list)
+    sbom: dict[str, Any] = field(default_factory=dict)
+    notes: str = ""
+    base_tool_release: str = ""
+    status: str = "candidate"
+    created_by: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "workspace_id": self.workspace_id,
+            "derivation_id": self.derivation_id,
+            "code_workspace_id": self.code_workspace_id,
+            "base_snapshot_id": self.base_snapshot_id,
+            "base_tool_release": self.base_tool_release,
+            "patch_hash": self.patch_hash,
+            "patch": self.patch_text,
+            "tests": self.tests,
+            "test_status": self.test_status,
+            "sbom": self.sbom,
+            "notes": self.notes,
+            "status": self.status,
+            "created_by": self.created_by,
+        }
+
+
+class CodeWorkspaceStore(Protocol):
+    def save_workspace(self, workspace: CodeWorkspace, actor: str) -> dict[str, Any]: ...
+    def get_workspace(self, workspace_id: str, code_workspace_id: str) -> dict[str, Any] | None: ...
+    def list_workspaces(self, workspace_id: str) -> list[dict[str, Any]]: ...
+    def save_derivation(self, derivation: CodeDerivation, actor: str) -> dict[str, Any]: ...
+    def get_derivation(self, workspace_id: str, derivation_id: str) -> dict[str, Any] | None: ...
+
+
+class PostgresCodeWorkspaceStore:
+    @staticmethod
+    def _row(row) -> dict[str, Any] | None:
+        if row is None:
+            return None
+        value = dict(row)
+        for key in ("created_at", "updated_at"):
+            if value.get(key) is not None and hasattr(value[key], "isoformat"):
+                value[key] = value[key].isoformat()
+        if "tests_json" in value:
+            value["tests"] = value.pop("tests_json") or []
+        if "sbom_json" in value:
+            value["sbom"] = value.pop("sbom_json") or {}
+        if "patch_text" in value:
+            value["patch"] = value.pop("patch_text")
+        return value
+
+    def save_workspace(self, workspace: CodeWorkspace, actor: str) -> dict[str, Any]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "INSERT INTO code_workspaces "
+                "(workspace_id,code_workspace_id,base_snapshot_id,base_tool_release,workspace_path,status,created_by) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s) "
+                "ON CONFLICT (workspace_id,code_workspace_id) DO UPDATE SET "
+                "base_tool_release=EXCLUDED.base_tool_release, status=EXCLUDED.status, updated_at=now() "
+                "RETURNING *",
+                (workspace.workspace_id, workspace.code_workspace_id, workspace.base_snapshot_id,
+                 workspace.base_tool_release, workspace.workspace_path, workspace.status, actor),
+            ).fetchone()
+            pg.commit()
+        return self._row(row) or {}
+
+    def get_workspace(self, workspace_id: str, code_workspace_id: str) -> dict[str, Any] | None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM code_workspaces WHERE workspace_id=%s AND code_workspace_id=%s",
+                (workspace_id, code_workspace_id),
+            ).fetchone()
+        return self._row(row)
+
+    def list_workspaces(self, workspace_id: str) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM code_workspaces WHERE workspace_id=%s ORDER BY created_at DESC",
+                (workspace_id,),
+            ).fetchall()
+        return [self._row(row) for row in rows if row]
+
+    def save_derivation(self, derivation: CodeDerivation, actor: str) -> dict[str, Any]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "INSERT INTO code_derivations "
+                "(workspace_id,derivation_id,code_workspace_id,base_snapshot_id,base_tool_release,"
+                "patch_hash,patch_text,tests_json,test_status,sbom_json,notes,status,created_by) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s::jsonb,%s,%s,%s) "
+                "ON CONFLICT (workspace_id,derivation_id) DO NOTHING RETURNING *",
+                (derivation.workspace_id, derivation.derivation_id, derivation.code_workspace_id,
+                 derivation.base_snapshot_id, derivation.base_tool_release, derivation.patch_hash,
+                 derivation.patch_text, json.dumps(derivation.tests, ensure_ascii=False),
+                 derivation.test_status, json.dumps(derivation.sbom, ensure_ascii=False),
+                 derivation.notes, derivation.status, actor),
+            ).fetchone()
+            pg.commit()
+        return self._row(row) or {}
+
+    def get_derivation(self, workspace_id: str, derivation_id: str) -> dict[str, Any] | None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM code_derivations WHERE workspace_id=%s AND derivation_id=%s",
+                (workspace_id, derivation_id),
+            ).fetchone()
+        return self._row(row)
+
+
+class CodeWorkspaceRegistry:
+    def __init__(self, store: CodeWorkspaceStore | None = None, root: str | Path | None = None) -> None:
+        self.store = store or PostgresCodeWorkspaceStore()
+        self.root = Path(root).expanduser().resolve() if root else workspace_root()
+
+    def create_workspace(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        if not str(workspace_id or "").strip():
+            raise CodeWorkspaceError("workspace_id is required", "invalid_request")
+        snapshot = str(payload.get("base_snapshot_id") or "").strip()
+        if not snapshot:
+            raise CodeWorkspaceError("base_snapshot_id is required", "invalid_request")
+        code_workspace_id = str(payload.get("code_workspace_id") or ("codews_" + uuid.uuid4().hex[:16]))
+        if not WORKSPACE_ID_RE.match(code_workspace_id):
+            raise CodeWorkspaceError("invalid code_workspace_id", "invalid_request")
+        path = self.root / code_workspace_id
+        path.mkdir(parents=True, exist_ok=False)
+        workspace = CodeWorkspace(
+            workspace_id=workspace_id,
+            code_workspace_id=code_workspace_id,
+            base_snapshot_id=snapshot,
+            base_tool_release=str(payload.get("base_tool_release") or ""),
+            workspace_path=str(path),
+            status="open",
+            created_by=actor,
+        )
+        try:
+            row = self.store.save_workspace(workspace, actor)
+        except Exception:
+            shutil.rmtree(path, ignore_errors=True)
+            raise
+        (path / ".workspace.json").write_text(
+            json.dumps(workspace.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        return row or workspace.to_dict()
+
+    def get_workspace(self, workspace_id: str, code_workspace_id: str) -> dict[str, Any] | None:
+        return self.store.get_workspace(workspace_id, code_workspace_id)
+
+    def list_workspaces(self, workspace_id: str) -> list[dict[str, Any]]:
+        return self.store.list_workspaces(workspace_id)
+
+    def create_derivation(
+        self, workspace_id: str, actor: str, code_workspace_id: str, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        workspace = self.store.get_workspace(workspace_id, code_workspace_id)
+        if workspace is None:
+            raise CodeWorkspaceError("code workspace not found", "workspace_not_found")
+        if workspace.get("status") != "open":
+            raise CodeWorkspaceError("code workspace is not open", "workspace_closed")
+        patch = str(payload.get("patch") or "")
+        if not patch.strip():
+            raise CodeWorkspaceError("patch is required", "patch_required")
+        test_status = str(payload.get("test_status") or "not_run")
+        if test_status not in TEST_STATUSES:
+            raise CodeWorkspaceError("invalid test_status", "invalid_test_status")
+        tests = payload.get("tests") if isinstance(payload.get("tests"), list) else []
+        sbom = payload.get("sbom") if isinstance(payload.get("sbom"), dict) else {}
+        derivation = CodeDerivation(
+            workspace_id=workspace_id,
+            derivation_id=str(payload.get("derivation_id") or ("deriv_" + uuid.uuid4().hex[:16])),
+            code_workspace_id=code_workspace_id,
+            base_snapshot_id=str(workspace.get("base_snapshot_id") or ""),
+            base_tool_release=str(workspace.get("base_tool_release") or ""),
+            patch_hash="sha256:" + hashlib.sha256(patch.encode("utf-8")).hexdigest(),
+            patch_text=patch,
+            test_status=test_status,
+            tests=tests,
+            sbom=sbom,
+            notes=str(payload.get("notes") or ""),
+            status="candidate",
+            created_by=actor,
+        )
+        return self.store.save_derivation(derivation, actor) or derivation.to_dict()
+
+    def get_derivation(self, workspace_id: str, derivation_id: str) -> dict[str, Any] | None:
+        return self.store.get_derivation(workspace_id, derivation_id)

@@ -1,10 +1,10 @@
 {
   "plan_id": "BIO-AGENT-EXECUTION",
   "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
-  "version": 5,
+  "version": 6,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "B6",
+  "current_phase": "B7",
   "reasons": [
     {
       "id": "R1",
@@ -204,7 +204,7 @@
     {
       "id": "B6",
       "title": "DSH CodeWorkspace",
-      "status": "planned",
+      "status": "done",
       "depends_on": [
         "B5"
       ],
@@ -218,7 +218,13 @@
       "acceptance": [
         "every edit has diff/test/snapshot",
         "DSH cannot directly promote production code"
-      ]
+      ],
+      "verification": {
+        "tests": "tests/test_code_workspaces.py + tests/test_bio_code_workspaces_routes.py",
+        "passed": 11,
+        "failed": 0,
+        "note": "workspace/derivation API and local root; no ToolRelease promotion yet"
+      }
     },
     {
       "id": "B7",
@@ -481,5 +487,12 @@
     "code_rag/schema.sql",
     "scripts/ingest_code_source.py",
     "tests/test_code_source_ingest.py"
+  ],
+  "b6_outputs": [
+    "deploy/sql/116_bio_code_workspaces.sql",
+    "services/runtime/code_workspaces.py",
+    "routes/bio.py",
+    "tests/test_code_workspaces.py",
+    "tests/test_bio_code_workspaces_routes.py"
   ]
 }

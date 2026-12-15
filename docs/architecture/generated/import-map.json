@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "a9b56470c68af1715a368e4fc3ca71e0bdd7bc4de24e76dd4c807ec103936b97"
+    "source_sha256": "a8298f0547ddf5a40cd4ec000d05f63d8719e149354b07a384ae2e7b808e636c"
   },
   "cycles": [
     [
@@ -475,6 +475,10 @@
       "to": "code_rag.db"
     },
     {
+      "from": "code_rag.source_ingest",
+      "to": "code_rag.source_meta"
+    },
+    {
       "from": "code_rag.trace",
       "to": "code_rag.db"
     },
@@ -585,6 +589,10 @@
     {
       "from": "routes.bio",
       "to": "services.experiments.bio_runs"
+    },
+    {
+      "from": "routes.bio",
+      "to": "services.runtime.code_workspaces"
     },
     {
       "from": "routes.bio",
@@ -3367,6 +3375,14 @@
       "to": "services.agents.contracts"
     },
     {
+      "from": "services.runtime.code_workspaces",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.code_workspaces",
+      "to": "services.db.tenant_pilot"
+    },
+    {
       "from": "services.runtime.data_policy",
       "to": "services.runtime.bio_runner"
     },
@@ -4536,6 +4552,7 @@
     "code_rag.resolve",
     "code_rag.search",
     "code_rag.service",
+    "code_rag.source_ingest",
     "code_rag.source_link",
     "code_rag.source_meta",
     "code_rag.symbols",
@@ -4909,6 +4926,7 @@
     "services.runtime.artifact_manifest",
     "services.runtime.async_tasks",
     "services.runtime.bio_runner",
+    "services.runtime.code_workspaces",
     "services.runtime.data_policy",
     "services.runtime.execution_sites",
     "services.runtime.hpc_runner",
@@ -5127,8 +5145,8 @@
   ],
   "stats": {
     "cycles": 5,
-    "internal_imports": 1097,
-    "modules": 632,
+    "internal_imports": 1101,
+    "modules": 634,
     "parse_errors": 11
   }
 }
