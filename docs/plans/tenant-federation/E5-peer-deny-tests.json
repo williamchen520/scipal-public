@@ -1,0 +1,68 @@
+{
+  "plan_id": "E5",
+  "title": "Tenant Peer Deny Tests",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "E4"
+  ],
+  "unfrozen_at": "2026-12-15",
+  "objective": "Structurally reject tenant-to-tenant attempts across catalog, connector and gateway.",
+  "tasks": [
+    {
+      "id": "E5.1",
+      "title": "Peer target tests",
+      "file": "tests/test_tenant_peer_deny.py",
+      "status": "done"
+    },
+    {
+      "id": "E5.2",
+      "title": "Token tenant mismatch tests",
+      "file": "tests/test_tenant_peer_deny.py",
+      "status": "done"
+    },
+    {
+      "id": "E5.3",
+      "title": "Non-member tenant tests",
+      "file": "tests/test_tenant_peer_deny.py",
+      "status": "done"
+    },
+    {
+      "id": "E5.4",
+      "title": "Reader not called",
+      "file": "tests/test_tenant_peer_deny.py",
+      "status": "done"
+    },
+    {
+      "id": "E5.5",
+      "title": "Align plans",
+      "file": "docs/plans/tenant-federation/E5-peer-deny-tests.md",
+      "status": "done"
+    }
+  ],
+  "acceptance": [
+    "A->B gateway target rejected",
+    "A->C gateway target rejected",
+    "catalog peer target rejected",
+    "token tenant mismatch rejected",
+    "non-member tenant cannot get link/token",
+    "peer request does not call reader",
+    "unit tests pass"
+  ],
+  "out_of_scope": [
+    "E6 support access",
+    "E7 ImportSession",
+    "E8 quota/delete/migration",
+    "C-001 CodeRAG"
+  ],
+  "risks": [
+    "tests only cover policy layer, not a future network gateway",
+    "token replay",
+    "reader port configuration mistake"
+  ],
+  "verification": {
+    "tests": "tests/test_tenant_peer_deny.py",
+    "passed": 6,
+    "failed": 0
+  }
+}

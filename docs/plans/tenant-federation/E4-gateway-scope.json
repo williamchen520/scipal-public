@@ -1,0 +1,81 @@
+{
+  "plan_id": "E4",
+  "title": "Gateway Scope Resolution",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "E3"
+  ],
+  "unfrozen_at": "2026-12-15",
+  "objective": "Resolve own/main/both scope and dispatch only own/main targets; require connector token for main.",
+  "decisions": [
+    "D4-1 scope own/main/both only",
+    "D4-2 target own/main only; peer target rejected",
+    "D4-3 main requires valid connector token",
+    "D4-4 gateway uses reader ports, no DSN"
+  ],
+  "tasks": [
+    {
+      "id": "E4.1",
+      "title": "Scope resolver",
+      "file": "services/federation/gateway.py",
+      "status": "done"
+    },
+    {
+      "id": "E4.2",
+      "title": "Peer target rejection",
+      "file": "services/federation/gateway.py",
+      "status": "done"
+    },
+    {
+      "id": "E4.3",
+      "title": "Main token binding",
+      "file": "services/federation/gateway.py",
+      "status": "done"
+    },
+    {
+      "id": "E4.4",
+      "title": "Reader port dispatch",
+      "file": "services/federation/gateway.py",
+      "status": "done"
+    },
+    {
+      "id": "E4.5",
+      "title": "Tests",
+      "file": "tests/test_federation_gateway.py",
+      "status": "done"
+    },
+    {
+      "id": "E4.6",
+      "title": "Align plans",
+      "file": "docs/plans/tenant-federation/E4-gateway-scope.md",
+      "status": "done"
+    }
+  ],
+  "acceptance": [
+    "peer target rejected",
+    "main requires main/both",
+    "own requires own/both",
+    "main requires connector token",
+    "token tenant mismatch rejected",
+    "reader port has no DSN",
+    "unit tests pass"
+  ],
+  "out_of_scope": [
+    "E5 full peer deny suite",
+    "E6 support access",
+    "E7 ImportSession",
+    "E8 quota/delete/migration",
+    "C-001 CodeRAG"
+  ],
+  "risks": [
+    "token replay",
+    "cross-tenant target confusion",
+    "gateway accidentally holding a DSN"
+  ],
+  "verification": {
+    "tests": "tests/test_federation_gateway.py",
+    "passed": 5,
+    "failed": 0
+  }
+}
