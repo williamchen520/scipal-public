@@ -1,9 +1,9 @@
 {
   "plan_id": "BIO-PLATFORM-KNOWLEDGE-EXECUTION",
-  "version": 10,
+  "version": 11,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "K3",
+  "current_phase": "K4",
   "positioning": "Bio tool knowledge, code, parameters, execution, result and audit loop",
   "two_layers": [
     "knowledge production",
@@ -211,7 +211,7 @@
     "W": "W0-W8 done",
     "S": "S0-S3 done; S4.0 done; S4.1 pending"
   },
-  "next": "K3 human review / approved ToolContract; literature provider token still pending",
+  "next": "K4 adapters / S4.1 site job bridge / HPC; K3 review complete",
   "failure_repair": {
     "error_classes": [
       "input_contract",
@@ -351,5 +351,17 @@
     "services/rag_control/gateway.py",
     "services/runtime/tool_inspector.py",
     "tests/test_tool_docs_provider.py"
-  ]
+  ],
+  "k3_status": "done",
+  "k3_outputs": [
+    "services/runtime/tool_contracts.py",
+    "services/runtime/tool_releases.py",
+    "services/experiments/bio_runs.py",
+    "tests/test_tool_contract_reuse.py"
+  ],
+  "k3_smoke": {
+    "contract_id": "tc_fdcd4d89273a43d3",
+    "run_id": "bio_417641f4165843d5",
+    "invalid_parameter": "parameter_range"
+  }
 }

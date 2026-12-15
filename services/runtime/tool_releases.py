@@ -6,6 +6,7 @@ from typing import Any
 
 from services.experiments.tool_registry import ToolRegistry, ToolSpec
 from services.runtime.code_workspaces import CodeWorkspaceRegistry
+from services.runtime.tool_contracts import ToolContractRegistry
 
 
 class ToolReleaseError(ValueError):
@@ -56,9 +57,24 @@ def _spec_from_row(row: dict[str, Any]) -> ToolSpec:
 
 
 class ToolReleaseRegistry:
-    def __init__(self, tools: ToolRegistry | None = None, derivations: CodeWorkspaceRegistry | None = None) -> None:
+    def __init__(self, tools: ToolRegistry | None = None, derivations: CodeWorkspaceRegistry | None = None,
+                 contracts: ToolContractRegistry | None = None) -> None:
         self.tools = tools or ToolRegistry()
         self.derivations = derivations or CodeWorkspaceRegistry()
+        self.contracts = contracts or ToolContractRegistry()
+
+    def _require_bound_contract(self, workspace_id: str, contract_id: str, contract_hash: str) -> None:
+        if not contract_id and not contract_hash:
+            return
+        if not contract_id or not contract_hash:
+            raise ToolReleaseError("contract_id and contract_hash must be bound together", "contract_binding_incomplete")
+        contract = self.contracts.get(workspace_id, contract_id)
+        if contract is None:
+            raise ToolReleaseError("tool contract not found", "contract_not_found")
+        if contract.get("status") != "approved":
+            raise ToolReleaseError("tool contract is not approved", "contract_not_approved")
+        if str(contract.get("contract_hash") or "") != contract_hash:
+            raise ToolReleaseError("tool contract_hash mismatch", "contract_hash_mismatch")
 
     def create_from_derivation(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
         derivation_id = str(payload.get("derivation_id") or "").strip()
@@ -75,6 +91,9 @@ class ToolReleaseRegistry:
         license_id = str(payload.get("license") or derivation.get("license") or "").strip()
         if not license_id:
             raise ToolReleaseError("license is required for release", "license_required")
+        self._require_bound_contract(
+            workspace_id, str(payload.get("contract_id") or ""), str(payload.get("contract_hash") or ""),
+        )
         tool_id = str(payload.get("tool_id") or "").strip()
         version = str(payload.get("version") or "").strip()
         if not tool_id or not version:
@@ -116,6 +135,9 @@ class ToolReleaseRegistry:
             raise ToolReleaseError("license is required", "license_required")
         if not (row.get("sbom") or row.get("sbom_json")):
             raise ToolReleaseError("SBOM is required", "sbom_required")
+        self._require_bound_contract(
+            workspace_id, str(row.get("contract_id") or ""), str(row.get("contract_hash") or ""),
+        )
         spec = _spec_from_row(row)
         approved = ToolSpec(
             **{**spec.__dict__, "status": "active", "release_status": "approved",

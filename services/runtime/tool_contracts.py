@@ -21,6 +21,11 @@ CONTRACT_FIELDS = {
 }
 
 
+def contract_body(contract: dict[str, Any]) -> dict[str, Any]:
+    body = contract.get("contract") if isinstance(contract, dict) else None
+    return body if isinstance(body, dict) else (contract if isinstance(contract, dict) else {})
+
+
 class ToolContractError(ValueError):
     def __init__(self, message: str, code: str = "tool_contract_error") -> None:
         super().__init__(message)
@@ -118,6 +123,73 @@ class ToolContractRegistry:
                 (workspace_id, tool_id, tool_version),
             ).fetchone()
         return _row(row)
+
+    @staticmethod
+    def validate_parameters(contract: dict[str, Any], parameters: dict[str, Any]) -> list[str]:
+        """Validate run params against an approved contract; no inspector call."""
+        if not isinstance(parameters, dict):
+            raise ToolContractError("parameters must be an object", "invalid_parameters")
+        body = contract_body(contract)
+        schema = body.get("params_schema") or {}
+        if not isinstance(schema, dict):
+            raise ToolContractError("contract params_schema must be an object", "invalid_contract")
+        unknown = sorted(set(parameters) - set(schema))
+        if unknown:
+            raise ToolContractError("unknown parameters: " + ", ".join(unknown), "unknown_parameter")
+        expected_types = {
+            "str": "string", "string": "string",
+            "int": "integer", "integer": "integer",
+            "float": "number", "number": "number",
+            "bool": "boolean", "boolean": "boolean",
+            "dict": "object", "object": "object",
+            "list": "array", "array": "array",
+        }
+        for name, value in parameters.items():
+            spec = schema.get(name) or {}
+            if not isinstance(spec, dict):
+                raise ToolContractError(f"invalid schema for parameter: {name}", "invalid_contract")
+            raw_type = str(spec.get("type") or "string").strip().lower()
+            expected = expected_types.get(raw_type, raw_type)
+            checks = {
+                "string": isinstance(value, str),
+                "integer": isinstance(value, int) and not isinstance(value, bool),
+                "number": isinstance(value, (int, float)) and not isinstance(value, bool),
+                "boolean": isinstance(value, bool),
+                "object": isinstance(value, dict),
+                "array": isinstance(value, list),
+            }
+            if expected in checks and not checks[expected]:
+                raise ToolContractError(f"parameter {name} must be {expected}", "invalid_parameter_type")
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                for key, op in (("minimum", "min"), ("min", "min"), ("maximum", "max"), ("max", "max")):
+                    limit = spec.get(key)
+                    if isinstance(limit, (int, float)):
+                        if op == "min" and value < limit:
+                            raise ToolContractError(f"parameter {name} below {key}", "parameter_range")
+                        if op == "max" and value > limit:
+                            raise ToolContractError(f"parameter {name} above {key}", "parameter_range")
+            enum = spec.get("enum")
+            if isinstance(enum, list) and enum and value not in enum:
+                raise ToolContractError(f"parameter {name} is not in allowed enum", "parameter_enum")
+        return list(body.get("critical_parameters") or [])
+
+    def resolve_for_run(self, workspace_id: str, tool: dict[str, Any], parameters: dict[str, Any]) -> dict[str, Any] | None:
+        """Resolve an approved frozen contract for a run and validate params."""
+        contract_id = str(tool.get("contract_id") or "").strip()
+        contract_hash = str(tool.get("contract_hash") or "").strip()
+        if not contract_id and not contract_hash:
+            return None  # legacy tool without formal contract binding
+        if not contract_id or not contract_hash:
+            raise ToolContractError("tool must bind both contract_id and contract_hash", "contract_binding_incomplete")
+        contract = self.get(workspace_id, contract_id)
+        if contract is None:
+            raise ToolContractError("tool contract not found", "contract_not_found")
+        if contract.get("status") != "approved":
+            raise ToolContractError("tool contract is not approved", "contract_not_approved")
+        if str(contract.get("contract_hash") or "") != contract_hash:
+            raise ToolContractError("tool contract_hash mismatch", "contract_hash_mismatch")
+        self.validate_parameters(contract, parameters)
+        return contract
 
     def create(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
         value = validate_contract(payload)
