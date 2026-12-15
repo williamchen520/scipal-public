@@ -3,7 +3,7 @@
   "title": "Bio Agent Execution, Instrument Data and Code Adaptation",
   "version": 3,
   "date": "2026-12-15",
-  "status": "planned",
+  "status": "in_progress",
   "current_phase": "B0",
   "reasons": [
     {
@@ -57,7 +57,7 @@
     {
       "id": "B0",
       "title": "Contracts and boundaries",
-      "status": "planned",
+      "status": "awaiting_review",
       "depends_on": [],
       "tasks": [
         "define ExecutionSite/DataAsset/BioCase/TaskGraph/SiteRunner contracts",
@@ -68,7 +68,16 @@
       "acceptance": [
         "contract review approved",
         "no business code in this phase"
-      ]
+      ],
+      "verification": {
+        "documents": [
+          "docs/adr/ADR-007-bio-execution-topology.md",
+          "docs/contracts/bio-execution-site-contract.md",
+          "docs/contracts/bio-case-taskgraph-code-contract.md",
+          "docs/contracts/bio-dsh-adapter-contract.md"
+        ],
+        "note": "contract drafts written; human review pending"
+      }
     },
     {
       "id": "B1",
@@ -383,5 +392,11 @@
     "RunVersion",
     "ExecutionObservation",
     "ReviewRecord"
+  ],
+  "b0_outputs": [
+    "docs/adr/ADR-007-bio-execution-topology.md",
+    "docs/contracts/bio-execution-site-contract.md",
+    "docs/contracts/bio-case-taskgraph-code-contract.md",
+    "docs/contracts/bio-dsh-adapter-contract.md"
   ]
 }
