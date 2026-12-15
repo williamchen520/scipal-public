@@ -1,0 +1,87 @@
+{
+  "plan_id": "E6",
+  "title": "Support Access and Audit",
+  "version": 1,
+  "status": "done",
+  "depends_on": [
+    "E5"
+  ],
+  "unfrozen_at": "2026-12-15",
+  "objective": "Time-limited platform support access with dual approval, expiry and audit events.",
+  "decisions": [
+    "D6-1 platform.tenant.manage required",
+    "D6-2 two distinct approvers; requester cannot approve",
+    "D6-3 default 30 min, max 60 min",
+    "D6-4 read-only scope in v1",
+    "D6-5 request/approve/deny/active/expired write audit_events"
+  ],
+  "tasks": [
+    {
+      "id": "E6.1",
+      "title": "Grant and approval tables",
+      "file": "deploy/sql/111_support_access.sql",
+      "status": "done"
+    },
+    {
+      "id": "E6.2",
+      "title": "Request service",
+      "file": "services/tenancy/support_access.py",
+      "status": "done"
+    },
+    {
+      "id": "E6.3",
+      "title": "Dual approval",
+      "file": "services/tenancy/support_access.py",
+      "status": "done"
+    },
+    {
+      "id": "E6.4",
+      "title": "Expiry and deny",
+      "file": "services/tenancy/support_access.py",
+      "status": "done"
+    },
+    {
+      "id": "E6.5",
+      "title": "Audit events",
+      "file": "services/tenancy/support_access.py",
+      "status": "done"
+    },
+    {
+      "id": "E6.6",
+      "title": "Tests",
+      "file": "tests/test_support_access.py",
+      "status": "done"
+    },
+    {
+      "id": "E6.7",
+      "title": "Align plans",
+      "file": "docs/plans/tenant-federation/E6-support-access-audit.md",
+      "status": "done"
+    }
+  ],
+  "acceptance": [
+    "non-platform denied",
+    "requester cannot approve own grant",
+    "two distinct approvers activate",
+    "deny sets denied",
+    "expired grant cannot be approved",
+    "audit events recorded",
+    "unit tests pass"
+  ],
+  "out_of_scope": [
+    "E7 ImportSession",
+    "E8 quota/delete/migration",
+    "C-001 CodeRAG",
+    "production support UI/routes"
+  ],
+  "risks": [
+    "single platform owner cannot complete dual approval",
+    "audit key availability",
+    "support grant not revoked automatically after incident"
+  ],
+  "verification": {
+    "tests": "tests/test_support_access.py",
+    "passed": 7,
+    "failed": 0
+  }
+}
