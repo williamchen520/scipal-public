@@ -1,7 +1,7 @@
-# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.16）
+# Bio 工具契约、知识巡查、执行与审计平台计划书（v0.17）
 
 > 日期：2026-12-15  
-> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4 done；K5 in progress（K5.1/K5.2 done）  
+> 状态：in_progress；K0/K1/K2.0/K2.1R–K2.4/K3/K4 done；K5.1/K5.2 done；K6 in progress（K6.1 done）  
 > 机器可读：`03-bio-platform-knowledge-execution-plan.json`  
 > 关联计划：  
 > - `00-execution-plan`：B0–B9  
@@ -1333,4 +1333,36 @@ sensitivity:
 ```
 
 K5.2 状态：done；多工具族真实 workflow 验证仍未执行。
+
+
+---
+
+## 29. K6.1 Computed evidence provenance（2026-12-15）
+
+```text
+services/runtime/bio_evidence.py
+tests/test_bio_evidence.py
+```
+
+computed evidence 现在包含：
+
+```text
+run_id / artifact_id / artifact_sha256 / metric / value
+tool_id / tool_version
+code_digest / plan_hash
+validation_id / validation_tier / sampling_manifest_id
+contract_id / contract_hash
+site_id / code_derivation_id / workflow_contract_hash
+literature_refs / guideline_refs（调用方传入时）
+```
+
+用途：
+
+```text
+computed evidence 可回溯到 approved ToolContract 和 validation/promotion
+claim 审查时能区分 computed source 与 literature source
+不新建第二套 evidence / claim
+```
+
+K6.1 状态：done；K6.2 文献/综述证据关联与 K6.5 incident/repair audit 未完成。
 
