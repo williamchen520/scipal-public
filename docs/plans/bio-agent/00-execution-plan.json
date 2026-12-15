@@ -4,7 +4,7 @@
   "version": 3,
   "date": "2026-12-15",
   "status": "in_progress",
-  "current_phase": "B2",
+  "current_phase": "B3",
   "reasons": [
     {
       "id": "R1",
@@ -108,7 +108,7 @@
     {
       "id": "B2",
       "title": "SiteRunner workstation/local/server",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "B1"
       ],
@@ -124,10 +124,10 @@
         "runner cannot read unauthorized site data"
       ],
       "verification": {
-        "tests": "tests/test_site_runner.py",
-        "passed": 12,
+        "tests": "tests/test_site_runner.py + tests/test_site_jobs.py + route tests",
+        "passed": 25,
         "failed": 0,
-        "note": "signed bundle security kernel; outbound queue and fixed QC E2E still pending"
+        "note": "B2a security kernel + B2b queue/outbound; QC uses fixture runner; production tool E2E remains B7"
       }
     },
     {
@@ -420,17 +420,28 @@
   ],
   "b2_progress": {
     "done": [
-      "signed bundle Ed25519",
+      "Ed25519 signed bundle",
       "site/workspace/plan_hash checks",
       "read-only data mount checks",
       "scratch audit",
       "BioRunnerPort delegation",
-      "CLI verify/submit/status/collect/cancel"
+      "site job queue/lease",
+      "runner token",
+      "outbound claim client",
+      "complete callback",
+      "fixed QC fixture E2E"
     ],
     "pending": [
-      "outbound claim loop",
-      "site job queue/lease API",
-      "fixed ToolRelease QC E2E"
+      "production ToolRelease Nextflow QC E2E",
+      "production artifact upload/evidence binding"
     ]
-  }
+  },
+  "b2_outputs": [
+    "deploy/sql/115_bio_site_jobs.sql",
+    "services/runtime/site_jobs.py",
+    "services/runtime/site_runner_client.py",
+    "scripts/site_runner_poll.py",
+    "tests/test_site_jobs.py",
+    "tests/test_bio_site_jobs_routes.py"
+  ]
 }
