@@ -21,6 +21,8 @@ class ReadinessReportTest(unittest.TestCase):
         self.assertIn("approved_tool_release", report["blockers"])
         self.assertIn("literature_provider", report["blockers"])
         self.assertTrue(any(item["id"] == "b4_instrument" for item in report["known_limits"]))
+        self.assertNotIn("multi_tool_validation", report["blockers"])
+        self.assertTrue(any(item["id"] == "multi_tool_validation" for item in report["external_requirements"]))
 
     def test_ready_requires_all_core_checks(self):
         report = build_readiness("ws_1", {"contract_approved": 1, "release_approved": 1, "validation_l2_approved": 1,
@@ -30,6 +32,7 @@ class ReadinessReportTest(unittest.TestCase):
                                  env={"SCIPAL_INTERNAL_TOKEN": "secret"})
         self.assertEqual(report["status"], "ready")
         self.assertEqual(report["blockers"], [])
+        self.assertIn("external_requirements", report)
 
 
 class ReadinessRouteTest(unittest.TestCase):
