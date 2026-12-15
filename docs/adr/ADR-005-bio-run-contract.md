@@ -2,7 +2,7 @@
 
 - Date: 2026-12-14
 - Status: proposed
-- Related: `docs/architecture/Bio-Agent-Integration-Proposal-v0.1.md`,
+- Related: `docs/adr/ADR-007-bio-execution-topology.md`, `docs/architecture/Bio-Agent-Integration-Proposal-v0.1.md`,
   `docs/architecture/HITL-Architecture-v1.md`,
   `docs/architecture/Data-Ownership-Contract.md`
 - Scope: contract only; no runtime implementation in this ADR
@@ -61,7 +61,7 @@ parent_run_id           optional rerun/parameter branch parent
 status                  queued | running | paused | waiting_human |
                         completed | failed | cancelled
 phase                   parameter | execution | result
-runner_kind             nextflow | tes | slurm | local | dsh
+runner_kind             nextflow | tes | slurm | local
 runner_job_id           external runner identifier
 code_version            tool@version or manifest version
 image_digest            immutable container/image digest
