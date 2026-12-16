@@ -30,4 +30,4 @@ The HNSW index rebuild emitted a notice that the graph did not fit into 256 MB `
 
 ## Remaining
 
-System/legacy/test/staging databases still at 2.41 (`postgres`, `scipal_core_stream`, `scipal_dualwrite_soak`, staging, tenant demo, `scipal_v2`). Active databases are all 2.36, except `scipal_tool_docs` which was already 2.36.
+The system/legacy/test/staging databases were subsequently processed in a follow-up cleanup; see [remaining-db worklog](2026-12-16-remaining-db-collation-fix.md). No non-template database remains at 2.41.
