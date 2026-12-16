@@ -2,7 +2,7 @@
 
 > 日期：2026-12-16
 > 分支：`fix/dsh-scipal-boundary-hardening`
-> 状态：P0 IMPLEMENTED（待人类评审）；P1 PENDING
+> 状态：P0 IMPLEMENTED；P1 PARTIAL（API env 白名单、data artifact gate、文档校准、DSH 版本门禁已完成；凭证隔离/其余写工具/拒绝审计仍待办）
 > 依据：[Subsystem Boundaries](../architecture/SUBSYSTEM-BOUNDARIES.md)、[Harness 边界与 MCP 契约](../architecture/Harness-Boundary-and-MCP-Contract.md)、[HITL Architecture v1](../architecture/HITL-Architecture-v1.md)
 
 ## 1. 审计结论
@@ -25,13 +25,13 @@
 | P0-4 MCP surface allowlist | DONE | 新增 `packages/dsh-scipal/mcp-boundary.json`；bridge-contract 与实际 `list_tools()` 对齐；测试禁止未审批的新工具 |
 | P0-5 CI 接线 | DONE | `executable-contract.yml` 的 invariant behavior tests 增加 `test_check_invariants` 与 `test_dsh_boundary_governance` |
 
-## 3. P1 待办（本轮未做）
+## 3. P1 状态
 
-1. **凭证隔离**：确保 DSH 进程不持有 DB DSN；MCP server 只拿 API token；验证 `.env` 不可被 DSH 直接读取；必要时独立系统用户/容器。
-2. **MCP 工具分级**：对 `scipal-data`（`artifact_update`、`cloud_send` 等）与其他写工具做 human-gate 审核并补策略。
-3. **文档一致性**：统一 `Harness-Boundary` 的状态标注、`SUBSYSTEM-BOUNDARIES` 的 machine-check 状态、bundle README 的 server 数量与工具数。
-4. **DSH 版本门禁**：让 `dsh_bridge_smoke.py` 校验实际安装版本并接入 CI/发布流程。
-5. **运行时审计**：确认 DSH/MCP 调用的 actor、workspace、source 在审计链中可区分；对拒绝调用记录审计事件。
+1. **凭证隔离 — PARTIAL**：`mcp_server/_env.py` 只为 API-only MCP server 读取 `SCIPAL_API_BASE/TOKEN` 等白名单变量，不再把部署 `.env` 的 `SCIPAL_CORE_DSN`/`SCIPAL_CODE_DSN` 复制进 artifact/hypothesis/paper/scheduler 进程。`code_server` 仍需要 code/core DSN 做 code RAG 与 authz（否则需新增 HTTP code API），OS/容器级隔离仍需部署侧执行。
+2. **MCP 工具分级 — PARTIAL**：`scipal-data` 的 `artifact_update` 已加 human gate；`cloud_send` 保留为 `cloud_gate` 之后的编排写操作并记录审计。`search_server` 的系统综述写工具仍按现有策略开放，需继续逐个审查。
+3. **文档一致性 — PARTIAL**：已更新 `SUBSYSTEM-BOUNDARIES.md`、`Harness-Boundary-and-MCP-Contract.md` 状态头、bundle README 的 server/tool 数量，并让 bridge-contract 与实际工具面对齐。
+4. **DSH 版本门禁 — DONE**：`dsh_bridge_smoke.py` 读取安装的 DSH 版本，版本不一致默认失败；本机 `24.22.3` 验证通过后将 `bridge-contract.json`/`DSH-version-lock.md` 更新到 `24.22.3`（stable）。
+5. **运行时审计 — PENDING**：DSH/MCP 拒绝调用尚未统一写审计事件；actor/workspace/source 区分需继续验证。
 
 ## 4. 验证命令与证据
 

@@ -12,7 +12,6 @@ Hard rules:
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 from urllib.parse import urlencode
@@ -21,22 +20,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
+from _env import load_api_env_file  # noqa: E402
 from _forward import _call, _path_segment, _upload  # noqa: E402
 
 
-def _load_env_file() -> None:
-    for name in ("SCIPAL_API_ENV_FILE", "SCIPAL_CODE_ENV_FILE"):
-        path = os.environ.get(name, "")
-        if not path or not Path(path).exists():
-            continue
-        for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            key, value = line.split("=", 1)
-            os.environ.setdefault(key.strip(), value.strip())
-
-
-_load_env_file()
+load_api_env_file()
 
 SERVER_NAME = "scipal-paper"
 SERVER_VERSION = "0.1.0"

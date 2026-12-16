@@ -26,3 +26,17 @@ def require_human_action() -> None:
     supplied = request.headers.get(HEADER, "")
     if not supplied or not hmac.compare_digest(supplied, expected):
         abort(403, description="human confirmation required")
+
+
+def install_human_action_gate(app, *, path_prefix: str, methods: tuple[str, ...] = ("PUT",)) -> None:
+    """Install a narrow route-level human gate in the core app.
+
+    Plugins must not import core internals; the core app layer owns this
+    policy hook and applies it to plugin routes by path prefix.
+    """
+    blocked = {method.upper() for method in methods}
+
+    @app.before_request
+    def _human_action_gate():
+        if request.method in blocked and request.path.startswith(path_prefix):
+            require_human_action()

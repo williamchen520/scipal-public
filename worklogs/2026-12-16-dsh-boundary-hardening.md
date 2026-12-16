@@ -67,4 +67,34 @@ scripts/check_invariants.py:
 - 需要人类明确“批准合并”后才能合并到 `github/dev`。
 
 
-全量 unittest（无环境变量）：2410 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
+全量 unittest（无环境变量）：2414 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
+
+
+## 6. P1 追加
+
+### 凭证隔离（API-only MCP）
+- 新增 `mcp_server/_env.py`：`load_api_env_file()` 只从 `SCIPAL_API_ENV_FILE` 读取 API base/token 等工作变量白名单，不读取 `SCIPAL_CORE_DSN`/`SCIPAL_CODE_DSN`。
+- `artifact_server`、`hypothesis_server`、`paper_server`、`scheduler_server` 改用安全 loader。
+- `code_server` 仍需 code/core DSN 做 code RAG 与 authz，暂保留为明确例外；OS/容器级隔离需部署侧后续执行。
+
+### data artifact gate
+- `plugins/data_sandbox/routes.py` 的 PUT artifact 更新增加 `require_human_action()`；
+- `mcp-boundary.json` 的 human-gated 清单增加 `scipal-data/artifact_update`；
+- `cloud_send` 保留为 `cloud_gate` 之后的编排写操作，并在审计中记录。
+
+### DSH 版本门禁
+- `dsh_bridge_smoke.py` 检测安装的 DSH 版本，版本不匹配默认失败（`--skip-version-check` 提供显式例外）；
+- 本机安装版本 `24.22.3`，strict smoke PASS；
+- `bridge-contract.json` 与 `docs/ops/DSH-version-lock.md` 更新为 `24.22.3` / `stable`。
+
+### 文档校准
+- 更新 `SUBSYSTEM-BOUNDARIES.md`、`Harness-Boundary-and-MCP-Contract.md` 状态头；
+- 更新 bundle README 的 10 server / 102 tools 说明，并指向 `mcp-boundary.json`；
+- 补 `tests.test_dsh_boundary_governance` 的环境隔离、data gate、版本解析测试。
+
+### 验证
+```text
+相关测试：39 tests OK
+dsh_bridge_smoke（strict）：PASS
+全量 unittest：2414 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
+```

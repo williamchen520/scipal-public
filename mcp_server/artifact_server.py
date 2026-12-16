@@ -5,7 +5,6 @@ HTTP API and the DSH bundle policy.
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -13,21 +12,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
+from _env import load_api_env_file  # noqa: E402
 from _forward import _call, _path_segment  # noqa: E402
 
 
-def _load_env_file() -> None:
-    path = os.environ.get("SCIPAL_API_ENV_FILE", "")
-    if not path or not Path(path).exists():
-        return
-    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
-
-
-_load_env_file()
+load_api_env_file()
 
 mcp = MCPServer(
     "scipal-artifact",
