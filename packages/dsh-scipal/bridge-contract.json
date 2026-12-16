@@ -1,7 +1,7 @@
 {
   "contract_version": 1,
-  "tested_dsh_version": "24.21.0",
-  "tested_channel": "nightly",
+  "tested_dsh_version": "24.22.3",
+  "tested_channel": "stable",
   "note": "Update tested_dsh_version only after the bridge smoke passes on the new install.",
   "servers": [
     {

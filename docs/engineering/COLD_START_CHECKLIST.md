@@ -86,7 +86,7 @@ tests.test_tool_inspector + tests.test_tool_inspection_memory: 15 tests OK
 validate_arch: json_routes=463 app_routes=463 OK
 migration_status --check: migrations=128 errors=0 OK
 generate_all --check: OK（6 artifacts，含 routes）
-全量 unittest: 2410 tests；0 failure + 8 errors（环境/预存），68 skipped
+全量 unittest: 2414 tests；0 failure + 8 errors（环境/预存），68 skipped
   - 8 errors: SCIPAL_CORE_DSN is not configured
 - test_rag_control manifest 数量已更新为 4（工具文档 manifest 已加入）
 ```

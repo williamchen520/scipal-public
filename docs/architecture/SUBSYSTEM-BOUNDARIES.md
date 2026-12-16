@@ -1,6 +1,6 @@
 # Subsystem Boundaries
 
-> Status: DECISIONS RECORDED (B1–B7); machine checks pending.
+> Status: DECISIONS RECORDED (B1–B7); machine checks partial — P0 human gates + I9 scan + MCP surface policy landed 2026-12-16; credential isolation and remaining P1 checks pending.
 > Date: 2026-11-22.
 > Purpose: fix ownership, write authority, failure boundaries and forbidden
 > dependencies before the DSH-SciPal scheduler work starts.

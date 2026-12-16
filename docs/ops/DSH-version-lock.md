@@ -3,8 +3,8 @@
 ## Current tested combination
 
 ```text
-DSH:            24.21.0
-channel:        nightly
+DSH:            24.22.3
+channel:        stable
 plugin:         @local/dsh-scipal 1.0.0
 bridge:         packages/dsh-scipal/bridge-contract.json (contract_version 1)
 ```
@@ -49,7 +49,7 @@ python scripts/dsh_bridge_smoke.py
 It starts each MCP server over stdio, verifies the contract tools, and calls
 one safe tool per server.
 
-Current result (2026-11-23):
+Current result (2026-12-16, smoke with version match):
 
 ```text
 PASS scipalhello

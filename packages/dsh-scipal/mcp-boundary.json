@@ -163,6 +163,11 @@
         "promote"
       ],
       "reason": "human assessment/review/promotion"
+    },
+    {
+      "server": "scipal-data",
+      "tool": "artifact_update",
+      "reason": "human correction of a data artifact"
     }
   ]
 }

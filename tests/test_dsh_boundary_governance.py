@@ -8,16 +8,20 @@ import json
 import os
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from flask import Flask
+from flask import Flask, g
 
+from mcp_server._env import load_api_env_file
+from plugins.data_sandbox.routes import build_data_blueprint
 from routes.agent_tasks import build_agent_tasks_blueprint
 from routes.hypotheses import build_hypotheses_blueprint
 from scripts.check_invariants import run as run_invariants
-from services.security.human_action import HEADER, TOKEN_ENV
+from scripts.dsh_bridge_smoke import parse_dsh_version
+from services.security.human_action import HEADER, TOKEN_ENV, install_human_action_gate
 from services.security.principal import Principal, set_current
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -115,6 +119,61 @@ class InvariantCoverageTest(unittest.TestCase):
         result = run_invariants(ROOT)
         by_id = {item["id"]: item for item in result["results"]}
         self.assertEqual(by_id["I9"]["status"], "pass")
+
+
+class DataArtifactHumanGateTest(unittest.TestCase):
+    def test_agent_cannot_update_data_artifact(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+             mock.patch.dict(os.environ, {TOKEN_ENV: "secret", "SCIPAL_DATA_ROOT": tmp}):
+            app = Flask(__name__)
+            app.register_blueprint(build_data_blueprint(db_path=Path(tmp) / "x.db", log=app.logger))
+
+            @app.before_request
+            def _set_context():
+                g.owner = "alice"
+                set_current(_principal_for("agent"))
+
+            install_human_action_gate(app, path_prefix="/api/data/artifacts/", methods=("PUT",))
+            response = app.test_client().put(
+                "/api/data/artifacts/a1", json={"project_id": "p1", "content": "x"}
+            )
+        self.assertEqual(response.status_code, 403)
+
+
+class DshVersionTest(unittest.TestCase):
+    def test_parse_version_output(self):
+        self.assertEqual(parse_dsh_version("v24.22.3"), "24.22.3")
+        self.assertEqual(parse_dsh_version("DeepSeek Harness 24.21.0"), "24.21.0")
+        self.assertEqual(parse_dsh_version("no version here"), "")
+
+
+class McpEnvIsolationTest(unittest.TestCase):
+    def test_api_env_file_does_not_copy_database_dsns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / "api.env"
+            env_file.write_text(
+                "\n".join([
+                    "SCIPAL_API_BASE=http://127.0.0.1:5000",
+                    "SCIPAL_API_TOKEN=api-token",
+                    "SCIPAL_CORE_DSN=postgresql://secret@example/core",
+                    "SCIPAL_CODE_DSN=postgresql://secret@example/code",
+                ]) + "\n",
+                encoding="utf-8",
+            )
+            with mock.patch.dict(os.environ, {"SCIPAL_API_ENV_FILE": str(env_file)}, clear=True):
+                loaded = load_api_env_file()
+                self.assertIn("SCIPAL_API_BASE", loaded)
+                self.assertIn("SCIPAL_API_TOKEN", loaded)
+                self.assertEqual(os.environ["SCIPAL_API_TOKEN"], "api-token")
+                self.assertNotIn("SCIPAL_CORE_DSN", os.environ)
+                self.assertNotIn("SCIPAL_CODE_DSN", os.environ)
+
+    def test_api_only_servers_use_safe_env_loader(self):
+        for name in ("artifact_server.py", "hypothesis_server.py", "paper_server.py", "scheduler_server.py"):
+            text = (ROOT / "mcp_server" / name).read_text(encoding="utf-8")
+            self.assertIn("load_api_env_file", text, name)
+            self.assertNotIn("SCIPAL_CORE_DSN", text, name)
+            self.assertNotIn("SCIPAL_CODE_DSN", text, name)
 
 
 class McpBoundarySurfaceTest(unittest.TestCase):
