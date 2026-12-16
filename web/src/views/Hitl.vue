@@ -41,7 +41,7 @@ async function loadList() {
   loading.value = true;
   error.value = '';
   try {
-    tickets.value = (await arbitrationApi.list()).tickets;
+    tickets.value = (await arbitrationApi.list()).tickets || [];
     if (!claimId.value && tickets.value.length) claimId.value = tickets.value[0].claim_id || '';
     if (claimId.value) await loadDetail();
   } catch (e) {

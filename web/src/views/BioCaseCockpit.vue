@@ -85,7 +85,10 @@ async function switchMode(mode: string) {
   }
 }
 
-function short(value: string, n = 18) { return value.length > n ? `${value.slice(0, n)}…` : value; }
+function short(value: string | null | undefined, n = 18) {
+  const text = value == null || value === '' ? '—' : String(value);
+  return text.length > n ? `${text.slice(0, n)}…` : text;
+}
 onMounted(load);
 </script>
 

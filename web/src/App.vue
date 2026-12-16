@@ -39,16 +39,18 @@ onBeforeUnmount(() => window.removeEventListener('scipal:unauthorized', onUnauth
 <template>
   <header class="topbar">
     <RouterLink class="brand" to="/papers">SciPal</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/papers">文献</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/bio/cases">Bio</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/bio/code">Code</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/bio/sites">Sites</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/bio/platform">平台</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/search">检索</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/qa">问答</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/reviews">综述</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/hitl">仲裁</RouterLink>
-    <RouterLink v-if="session.user" class="nav" to="/audit">审计</RouterLink>
+    <nav v-if="session.user" class="nav-links" aria-label="主导航">
+      <RouterLink class="nav" to="/papers">文献</RouterLink>
+      <RouterLink class="nav" to="/bio/cases">Bio</RouterLink>
+      <RouterLink class="nav" to="/bio/code">Code</RouterLink>
+      <RouterLink class="nav" to="/bio/sites">Sites</RouterLink>
+      <RouterLink class="nav" to="/bio/platform">平台</RouterLink>
+      <RouterLink class="nav" to="/search">检索</RouterLink>
+      <RouterLink class="nav" to="/qa">问答</RouterLink>
+      <RouterLink class="nav" to="/reviews">综述</RouterLink>
+      <RouterLink class="nav" to="/hitl">仲裁</RouterLink>
+      <RouterLink class="nav" to="/audit">审计</RouterLink>
+    </nav>
     <span v-if="session.user" class="who">
       {{ session.user.display_name || session.user.username || session.user.user_id }}
       <select
