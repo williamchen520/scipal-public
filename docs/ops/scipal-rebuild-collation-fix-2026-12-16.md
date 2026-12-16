@@ -84,17 +84,4 @@ GET /api/health | HTTP 200
 
 ## 5. Remaining 2.41 databases
 
-Active databases are now 2.36 except `scipal_tool_docs`, which was already 2.36. Remaining 2.41 entries are system/legacy/test/staging databases:
-
-```text
-postgres
-scipal_core_stream
-scipal_dualwrite_soak
-scipal_staging_code
-scipal_staging_core
-scipal_staging_rebuild
-scipal_tenant_tenant-e2-demo
-scipal_v2
-```
-
-These were intentionally left untouched.
+Active databases are now 2.36 except `scipal_tool_docs`, which was already 2.36. The system/legacy/test/staging databases were subsequently processed in the follow-up cleanup; see [remaining database collation cleanup](scipal-remaining-db-collation-fix-2026-12-16.md). No non-template database remains at 2.41.
