@@ -46,15 +46,28 @@ class PrecedentTest(unittest.TestCase):
 
     def test_service_delegates_to_store(self):
         class FakeStore:
+            def __init__(self):
+                self.audit_calls = []
+
             def list_cases(self, subject_type="", subject_id=""):
                 return [_case("c1", "claim_1", "purity"), _case("c2", "claim_2", "purity")]
 
             def state(self, case_id):
                 return {"c1": "accepted_main", "c2": "accepted_main"}[case_id]
 
+            def append_precedent_audit(self, **kwargs):
+                self.audit_calls.append(kwargs)
+
         service = ArbitrationService(store=FakeStore())
-        results = service.find_precedents("claim", "claim_1", query="purity")
+        results = service.find_precedents("claim", "claim_1", query="purity", actor="human")
         self.assertEqual([item["case_id"] for item in results], ["c2"])
+        self.assertEqual(service.store.audit_calls, [{
+            "subject_type": "claim",
+            "subject_id": "claim_1",
+            "query": "purity",
+            "case_ids": ["c2"],
+            "actor": "human",
+        }])
 
 
 if __name__ == "__main__":
