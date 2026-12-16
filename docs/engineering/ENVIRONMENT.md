@@ -83,7 +83,7 @@ with psycopg.connect(os.environ["SCIPAL_PG_DEV_OWNER_DSN"]) as pg:
   - `test_import_lanes.LaneTests`（3 个）
   - `test_md_parser.MarkdownParserTests`（1 个）
   - `test_papers_downloads_routes.PapersDownloadTests`（1 个）
-- `tests.test_rag_control.RagRegistryTests.test_manifests_are_hashable` 当前基线为 `4 != 3`（预存差异）；不要为了过测试改断言，需单独排查 manifest 来源。
+- `tests.test_rag_control.RagRegistryTests.test_manifests_are_hashable` 已随 `tool_docs.json` 加入更新为 4 个 manifest（不再是失败项）。
 - 本地 `dev` 分支可能落后/分叉；新工作从 `github/dev` 切分支：
 
 ```powershell
