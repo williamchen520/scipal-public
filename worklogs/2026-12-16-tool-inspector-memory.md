@@ -68,7 +68,7 @@ full unittest: 2395 tests; 1 failure + 8 errors（SCIPAL_CORE_DSN 未配置的 i
 
 ## 4. 风险与边界
 
-- 127 migration 已执行到本地测试库 `scipal_dev` 并验证（2 表 / 5 索引 / 授权）；**未**在 `scipal_core` 执行（当前可用角色无 CREATE 权限）。
+- 127 migration 已执行到本地测试库 `scipal_dev` 与本地应用库 `scipal_core` 并验证（2 表 / 5 索引 / 授权）；`scipal_core` 通过容器超级用户 `scipal` 执行。
 - `record_feedback` / `propose_skill` / `review_skill` 已通过 6 个 HTTP 端点暴露；写操作强制 `require_human_action()`。
 - 记忆不会自动改 ToolContract / ToolRelease / 仲裁状态；skill 生效需人工审批且走新 ToolContract revision。
 - 未引入 FluxMem / PEMS 依赖；docs / literature 仍分开检索。
@@ -78,6 +78,6 @@ full unittest: 2395 tests; 1 failure + 8 errors（SCIPAL_CORE_DSN 未配置的 i
 
 ```text
 M3（P2）：离线巩固候选 playbook、领域回放指标、仲裁先例只读检索、ArbitrationFeedback cause 分类
-scipal_core migration：需要提供有 DDL 权限的 owner/superuser DSN
+scipal_core migration：已执行并验证（2026-12-16）
 独立模型/人类冷启动演练：待执行（fresh worktree 机械验证已记录）
 ```

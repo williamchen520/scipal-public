@@ -73,7 +73,7 @@ with psycopg.connect(os.environ["SCIPAL_PG_DEV_OWNER_DSN"]) as pg:
 注意：
 
 - 2026-12-16 已把 127 migration 执行到 `scipal_dev`（2 表 / 5 索引 / 授权验证通过）。
-- `scipal_core` 未执行：当前应用 DSN 无 CREATE 权限；需 owner/superuser DSN，且不要擅自提权。
+- `scipal_core` 已于 2026-12-16 通过 PostgreSQL 容器的超级用户角色 `scipal` 执行 127 migration 并验证（2 表 / 5 索引 / 授权通过）；应用 DSN 仍无 CREATE 权限，不要把应用角色用于 DDL。
 - 不执行 `DROP` / `TRUNCATE` / 无 WHERE `DELETE`；回滚需人工确认。
 
 ## 5. 常见测试环境缺口

@@ -151,7 +151,6 @@
   ],
   "open_questions": [
     "M3（P2）是否开始？",
-    "是否提供有 DDL 权限的 owner/superuser DSN 以在 scipal_core 执行 127 migration？",
     "独立模型/人类完整冷启动任务演练仍待执行"
   ],
   "branch": "feat/fluxmem-inspector-memory",
