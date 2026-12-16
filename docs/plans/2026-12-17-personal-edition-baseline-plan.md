@@ -548,6 +548,32 @@ INV-R6 Personal 副作用边界
 3. worker retry 分类（transient / permanent / unknown_outcome）
 ```
 
+### 0.8 实现前进度门禁（G1–G3）
+
+以下不是继续发散的架构议题，而是进入 P0.21–P0.23 前必须关闭的进度边界。每个门禁都必须有明确产出，而不是“继续讨论”。
+
+| Gate | 待确认问题 | 必须产出 | 阻塞任务 | 关闭条件 | 状态 |
+|---|---|---|---|---|---|
+| G1 | 现有 runtime action 的 effect_class 清单 | 当前 action 清单 + 每个 action 的 effect_class / 幂等 / cancel / compensation 初判 | P0.21、P0.23 | 每个 action 有分类；未接入的 ELN/湿实验明确标记 | OPEN |
+| G2 | HPC scheduler 是否支持幂等提交 / job 查询 | Slurm/PBS 等 scheduler 的能力结论；支持幂等则给 key/job 查询方式；不支持则给出 unknown_outcome 与对账方案 | P0.22、P0.23 | 有可验证的提交/查询/对账结论 | OPEN |
+| G3 | Operation 表放在哪个 migration / service 边界 | 表归属、migration 位置、service 层、worker/runner 调用边界 | P0.22 | 产出最小 schema 和 owner，不需要再讨论表位置 | OPEN |
+
+门禁关闭节奏：
+
+```text
+G1 -> 关闭后进入 P0.21（effect_class 声明）
+G3 -> 关闭后进入 P0.22（Operation / 幂等存储）
+G2 -> 关闭后进入 HPC 集成与 P0.23 的 unknown_outcome 分支
+```
+
+三项门禁都只要求“可执行的结论”，不要求先实现完成：
+
+```text
+G1 输出 action inventory
+G2 输出 scheduler 能力与 fallback 结论
+G3 输出 migration / service 边界
+```
+
 ---
 
 ## 1. Personal 版本目标
@@ -589,9 +615,9 @@ Personal 版本服务：
 | P0.18 | P0 | Pseudonymization / 映射保险库 | per-study keyed pseudonym；真实 ID 映射受控；模型输入 allowlist 和脱敏 | 模型/日志/审计/前端无真实 sample ID 或映射表 | PENDING |
 | P0.19 | P0 | Human adjudication | execution / validation / review / human_decision / approval 分离；human decision 记录 | AI 不能成为最终裁决；Personal self-approval 显式标记 | PENDING |
 | P0.20 | P0 | 模型边界测试 | 外发拦截、脱敏、pseudonym、无本地模型 fail closed、审计最小化 | 所有硬约束测试通过；无原始 prompt / key | PENDING |
-| P0.21 | P0 | effect_class 声明 | ToolContract / PluginManifest 增加 effect_class、幂等、receipt、cancel、compensation 字段 | 每个 action 可判定副作用类型和重试策略 | PENDING |
-| P0.22 | P0 | Operation / 幂等存储 | 持久化 runtime_operations / attempts / receipts；idempotency_key 唯一约束 | worker 重启后可找到旧 Operation；不重复副作用 | PENDING |
-| P0.23 | P0 | worker retry 分类 | 按 transient / permanent / unknown_outcome / conflict 分类；unknown 不自动 retry | 不再所有异常统一重试；unknown 先对账 | PENDING |
+| P0.21 | P0 | effect_class 声明 | ToolContract / PluginManifest 增加 effect_class、幂等、receipt、cancel、compensation 字段 | 每个 action 可判定副作用类型和重试策略 | PENDING (G1) |
+| P0.22 | P0 | Operation / 幂等存储 | 持久化 runtime_operations / attempts / receipts；idempotency_key 唯一约束 | worker 重启后可找到旧 Operation；不重复副作用 | PENDING (G2, G3) |
+| P0.23 | P0 | worker retry 分类 | 按 transient / permanent / unknown_outcome / conflict 分类；unknown 不自动 retry | 不再所有异常统一重试；unknown 先对账 | PENDING (G1, G2) |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | PENDING |
 | P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | PENDING |
 | P1.3 | P1 | 数据与备份 | Personal 数据库/工作区备份、恢复和配置备份流程 | 可恢复；恢复后证据/审计不变 | PENDING |
