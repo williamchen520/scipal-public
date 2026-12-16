@@ -1,7 +1,7 @@
 # FluxMem 借鉴落地计划表（2026-12-16）
 
 > 地点：SciPal 巡检器（ToolInspector）与仲裁系统（Arbitration）
-> 状态：M0 DONE；M1/M2 IMPLEMENTED（待人类评审）；M3 PENDING
+> 状态：M0/M1/M2 DONE（已合并 github/dev，2026-12-16）；M3 PENDING
 > 分支：`feat/fluxmem-inspector-memory`
 > 变更分级：M0 Tier 0；M1 Tier 1；M2 预计 Tier 2（涉及持久化/schema）；M3 Tier 2 / LARGE（涉及离线巩固与先例检索）
 > 主题：只借 FluxMem 的「三层记忆 + 三阶段演化」骨架；不引入 FluxMem 依赖，不改变人审与裁决权分离。
@@ -43,8 +43,8 @@
 | ID | 里程碑 | 主题 | 状态 | 变更分级 | 门禁 / 验收 |
 |---|---|---|---|---|---|
 | M0 | 计划冻结 | 本计划 + JSON；确认边界与优先级 | DONE | Tier 0 | plan md+json 存在；用户确认后进入 M1 |
-| M1 | P0：巡检输出与记忆骨架（无 schema） | 四个空字段接上来源；draft 增加 `inspection.memory`（semantic/episodic/procedural 骨架）；不落库 | DONE（待人类评审） | Tier 1 | 受影响单测通过；`test_tool_inspector.py` 全过；路由仍返回 `inspection_draft_requires_human_review`；无 schema/contract 改动 |
-| M2 | P1：失败归因 + 候选 skill + stale 触发 | 持久化巡检 episode；人工拒绝/validation/incident 归因；候选 skill 审批；依赖 hash 失效 | IMPLEMENTED（待人类评审） | Tier 2（schema/持久化） | 人类评审 + 影响面报告 + 全量测试；不自动改 approved contract |
+| M1 | P0：巡检输出与记忆骨架（无 schema） | 四个空字段接上来源；draft 增加 `inspection.memory`（semantic/episodic/procedural 骨架）；不落库 | DONE（已合并） | Tier 1 | 受影响单测通过；`test_tool_inspector.py` 全过；路由仍返回 `inspection_draft_requires_human_review`；无 schema/contract 改动 |
+| M2 | P1：失败归因 + 候选 skill + stale 触发 | 持久化巡检 episode；人工拒绝/validation/incident 归因；候选 skill 审批；依赖 hash 失效 | DONE（已合并） | Tier 2（schema/持久化） | 人类评审 + 影响面报告 + 全量测试；不自动改 approved contract |
 | M3 | P2：离线巩固 + 仲裁先例 + feedback cause | 离线聚类蒸馏候选 playbook；仲裁先例只读检索；ArbitrationFeedback 增加 cause 分类 | PENDING | Tier 2 / LARGE | 回放评估；人工评审；>300 行按 LARGE 流程 |
 
 ## 3. M1 / P0 详细任务表（待第一个执行）
@@ -61,7 +61,7 @@
 
 | ID | 任务 | 说明 | 状态 | 验收 |
 |---|---|---|---|---|
-| M2.1 | 巡检 episode 持久化设计 | 新增/复用 store 保存 inspection episode 与 evidence 引用；先出 schema 影响面报告，人类评审后再迁移 | DONE（待人类评审） | Tier 2 影响报告 + 人类评审；不破坏现有 ToolContract/Arbitration 表 |
+| M2.1 | 巡检 episode 持久化设计 | 新增/复用 store 保存 inspection episode 与 evidence 引用；先出 schema 影响面报告，人类评审后再迁移 | DONE（已合并） | Tier 2 影响报告 + 人类评审；不破坏现有 ToolContract/Arbitration 表 |
 | M2.2 | 失败归因分类 | 人工拒绝 draft / validation 失败 / incident 触发：`extraction_miss`、`doc_conflict`、`criticality_misjudged`、`version_drift`、`evidence_missing`、`validation_failure`、`incident_recurrence` | DONE | 归因可追溯；每类有 evidence_refs；LLM 只能提议，人审通过才落候选 skill |
 | M2.3 | 候选 skill 版本化 | `candidate → approved/rejected`；字段：skill_id、scope、rule、source_episodes、evidence_refs、version | DONE | 未经 human approve 不生效；生效必须走新 ToolContract revision（设计稿 §10.5.8） |
 | M2.4 | 依赖 hash 与 stale 触发 | draft/contract 显式依赖 code_digest、tool_version、doc_version；任一变化标 stale，触发重新巡查 | DONE | 对齐设计稿 §7.3 触发条件；stale 只标记，不自动改内容 |
@@ -119,18 +119,17 @@ tests:
   tests.test_tool_inspector + tests.test_tool_inspection_memory: 11 tests OK
   test_bio*.py discover: 131 tests OK
   test_arbitration*.py discover: 15 tests OK (2 skipped)
-  validate_arch: json_routes=457 app_routes=457 OK
+  validate_arch: json_routes=463 app_routes=463 OK
   migration_status --check: migrations=128 errors=0 OK
   sql_guard 127_bio_tool_inspection_memory.sql: OK
-  full unittest: 2393 tests; 1 failure + 8 errors（SCIPAL_CORE_DSN 未配置 + rag manifest 预存差异），68 skipped
+  full unittest: 2395 tests; 1 failure + 8 errors（SCIPAL_CORE_DSN 未配置 + rag manifest 预存差异），68 skipped
   check_insert_idempotency: OK; codemap regenerated; VERSION=V33.97
   local PG migration applied: scipal_dev（127_bio_tool_inspection_memory.sql；2 tables / 5 indexes / grants OK）
 ```
 
-注意：为遵守 `.dsh_rules` 0.1（`ARCHITECTURE.json` 只读），本轮**未新增 HTTP 路由**；
-`record_feedback` / `propose_skill` / `review_skill` 目前在 `services/runtime/tool_inspection_memory.py`
-服务层可用，若要暴露端点需先提交 `ARCHITECTURE.json` 修改方案并获“批准修改”。
-本轮也**未对任何数据库执行 migration**，只生成 SQL + 锁 + 单测。
+注意：M1 起初按“不新增路由”推进；随后按人类“批准修改”更新 `ARCHITECTURE.json`（`api.groups` + `api.endpoints`），
+已在 `routes/bio.py` 暴露 6 个端点（episodes 列表/详情、feedback、skills 列表/提议/审批，写操作强制 `require_human_action()`）。
+127 migration 已在本地测试库 `scipal_dev` 执行并验证，**未**在 `scipal_core` 执行（当前可用 DSN 无 CREATE 权限）。
 
 | 风险 | 缓解 |
 |---|---|
@@ -141,8 +140,14 @@ tests:
 | 引入研究型依赖增加复杂度 | 不引入 FluxMem 包；在 SciPal 现有 store 上轻量实现 |
 | 先例检索造成仲裁偏见 | 只读、仅人工参考、不进入证据立场 |
 
-**未决问题（需要人类回复）**
+**当前已解决（2026-12-16）**
 
-1. 是否批准本轮 M1+M2 的 Tier 2 schema 设计并进入合并流程（需人类“批准合并”）？
-2. 是否在本地/测试 PostgreSQL 执行 `127_bio_tool_inspection_memory.sql`？
-3. 是否为 feedback / skill review 增加 HTTP 端点（需先批准修改 `ARCHITECTURE.json`）？
+1. Tier 2 schema 设计已获人类批准，M1+M2 已合并到 `github/dev`。
+2. `127_bio_tool_inspection_memory.sql` 已在本地测试库 `scipal_dev` 执行并验证。
+3. HTTP 端点已按“批准修改”加入 `ARCHITECTURE.json` 并实现。
+
+**仍待处理**
+
+- M3（P2）尚未开始。
+- 如需在 `scipal_core` 执行 127 migration，需要具备 DDL 权限的 owner/superuser DSN。
+- 本地旧 `dev` 分支与 `github/dev` 分叉（`f35a2791`），后续从 `github/dev` 切分支。

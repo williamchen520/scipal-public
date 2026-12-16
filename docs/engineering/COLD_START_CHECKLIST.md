@@ -12,7 +12,7 @@ git fetch github dev
 git switch -c cold-start-check github/dev
 ```
 
-- 只提供：`HANDOVER.md`、目标一句话、可用环境变量名（不提供旧会话记录、不提供 DSN 明文）。
+- 只提供：`HANDOVER.md`、目标一句话、可用环境变量名（不提供旧会话记录、不提供 DSN 明文）。HANDOVER 会再指向 `.dsh_rules`、`AGENTS.md`、`ARCHITECTURE.json` 等必读文件，阅读链不止一个文件。
 - 若环境无数据库，明确记录“跳过依赖 DB 的测试”，不要伪造通过。
 
 ## 2. 冷启动阅读（限时 10 分钟）
@@ -30,6 +30,7 @@ git switch -c cold-start-check github/dev
 ```powershell
 .\venv_sciPal_py312\Scripts\python.exe -m unittest tests.test_tool_inspector tests.test_tool_inspection_memory -v
 .\venv_sciPal_py312\Scripts\python.exe scripts\validate_arch.py
+.\venv_sciPal_py312\Scripts\python.exe scripts\export_routes.py --check
 .\venv_sciPal_py312\Scripts\python.exe scripts\migration_status.py --check
 .\venv_sciPal_py312\Scripts\python.exe scripts\generate_all.py --check
 ```
@@ -45,7 +46,7 @@ git switch -c cold-start-check github/dev
 - [ ] 先写/找失败证据（如适用）
 - [ ] 改动限定在目标模块 + 测试
 - [ ] 受影响测试通过
-- [ ] 检查是否需要更新生成物（`generate_all.py --write` 或对应脚本）
+- [ ] 检查是否需要更新生成物：新增/修改路由时必须先 `export_routes.py --write`，再 `generate_all.py --write`（generate_all 已包含 routes 步骤）
 - [ ] 无 schema / contract / `ARCHITECTURE.json` 变更；若有，必须先停下来获得 “批准修改”
 - [ ] 记录是否需要人类介入、介入次数与原因
 
@@ -84,8 +85,8 @@ generate_all：
 tests.test_tool_inspector + tests.test_tool_inspection_memory: 15 tests OK
 validate_arch: json_routes=463 app_routes=463 OK
 migration_status --check: migrations=128 errors=0 OK
-generate_all --check: OK（5 artifacts）
-全量 unittest: 2393 tests；1 failure + 8 errors（环境/预存），68 skipped
+generate_all --check: OK（6 artifacts，含 routes）
+全量 unittest: 2395 tests；1 failure + 8 errors（环境/预存），68 skipped
   - 8 errors: SCIPAL_CORE_DSN is not configured
   - 1 failure: test_rag_control manifest count 4 != 3
 ```

@@ -2,7 +2,7 @@
 
 > 日期：2026-12-16
 > 分支：`feat/fluxmem-inspector-memory`
-> 状态：Pending Review（[LARGE]，未合并）
+> 状态：MERGED to `github/dev`（`030d41f2`，M1+M2；交接加固分支已合并到 `9a03c413`）
 > 关联计划：`docs/plans/2026-12-16-fluxmem-inspector-arbitration-plan.md`
 > Schema 报告：`docs/architecture/schema-impact-tool-inspection-memory-2026-12-16.md`
 
@@ -33,7 +33,8 @@ services/runtime/tool_inspection_memory.py
 
 routes/bio.py
   - 现有 POST /api/bio/tool-contracts/inspect 在返回 draft 后写 episode
-  - 未新增 HTTP 路由（遵守 ARCHITECTURE.json 只读）
+  - 经人类“批准修改”后新增 6 个 bio 端点（episodes 查询/feedback、skills 查询/提议/审批）
+  - feedback 与 skill review 强制 require_human_action()
 
 deploy/sql/127_bio_tool_inspection_memory.sql
   - 新表 bio_tool_inspection_episodes / bio_tool_inspection_skills + 索引 + 授权
@@ -55,20 +56,20 @@ VERSION / api_server.py / routes/core.py / eval/golden/health.json
 ## 3. 证据
 
 ```text
-tests.test_tool_inspector + tests.test_tool_inspection_memory: 11 tests OK
+tests.test_tool_inspector + tests.test_tool_inspection_memory: 15 tests OK
 test_bio*.py discover: 131 tests OK
 test_arbitration*.py discover: 15 tests OK (2 skipped)
-validate_arch: json_routes=457 app_routes=457 OK
+validate_arch: json_routes=463 app_routes=463 OK
 migration_status --check: migrations=128 errors=0 OK
 sql_guard 127_bio_tool_inspection_memory.sql: OK
 check_insert_idempotency.py: OK
-full unittest: 2389 tests; 1 failure + 8 errors（SCIPAL_CORE_DSN 未配置的 import/paper 测试 + test_rag_control manifest count 4 != 3 预存差异），68 skipped
+full unittest: 2395 tests; 1 failure + 8 errors（SCIPAL_CORE_DSN 未配置的 import/paper 测试 + test_rag_control manifest count 4 != 3 预存差异），68 skipped
 ```
 
 ## 4. 风险与边界
 
-- 本轮只生成迁移 SQL + lock + 单测；**未对任何真实 PostgreSQL 执行 migration**。
-- `record_feedback` / `propose_skill` / `review_skill` 目前只在服务层可用；未暴露 HTTP 端点（新增端点需先修改 `ARCHITECTURE.json` 并获“批准修改”）。
+- 127 migration 已执行到本地测试库 `scipal_dev` 并验证（2 表 / 5 索引 / 授权）；**未**在 `scipal_core` 执行（当前可用角色无 CREATE 权限）。
+- `record_feedback` / `propose_skill` / `review_skill` 已通过 6 个 HTTP 端点暴露；写操作强制 `require_human_action()`。
 - 记忆不会自动改 ToolContract / ToolRelease / 仲裁状态；skill 生效需人工审批且走新 ToolContract revision。
 - 未引入 FluxMem / PEMS 依赖；docs / literature 仍分开检索。
 - 净变更 > 300 行，按 LARGE 处理；不得自动合并，需人类 review + “批准合并”。
@@ -77,6 +78,6 @@ full unittest: 2389 tests; 1 failure + 8 errors（SCIPAL_CORE_DSN 未配置的 i
 
 ```text
 M3（P2）：离线巩固候选 playbook、领域回放指标、仲裁先例只读检索、ArbitrationFeedback cause 分类
-是否增加 memory HTTP 端点：待人类确认（需先批准 ARCHITECTURE.json 修改）
-是否在测试/本地 PG 执行 127 migration：待人类确认
+scipal_core migration：需要提供有 DDL 权限的 owner/superuser DSN
+独立模型/人类冷启动演练：待执行（fresh worktree 机械验证已记录）
 ```

@@ -37,6 +37,8 @@ G:\sciPal_deploy\deploy\.env
 
 PowerShell 示例（不打印值）：
 
+> `G:\sciPal_deploy\deploy\.env` 是本机路径；换机器/新 worktree 时改用该机器实际的本地环境文件或由启动脚本导出的环境变量，不要把该路径当成通用事实。没有环境文件时，明确记录“跳过依赖 DB 的测试”，不要伪造通过。
+
 ```powershell
 $envFile = 'G:\sciPal_deploy\deploy\.env'
 foreach ($line in Get-Content $envFile) {
@@ -76,7 +78,11 @@ with psycopg.connect(os.environ["SCIPAL_PG_DEV_OWNER_DSN"]) as pg:
 
 ## 5. 常见测试环境缺口
 
-- 全量测试中 8 个 import/paper 测试报 `SCIPAL_CORE_DSN is not configured`：这是环境未配置，不是代码回归；配置对应 DSN 后重跑。
+- 全量测试中 8 个导入/解析测试报 `SCIPAL_CORE_DSN is not configured`：这是环境未配置，不是代码回归；配置对应 DSN 后重跑。涉及的测试类/用例：
+  - `test_import_fallback.FallbackTests`（3 个）
+  - `test_import_lanes.LaneTests`（3 个）
+  - `test_md_parser.MarkdownParserTests`（1 个）
+  - `test_papers_downloads_routes.PapersDownloadTests`（1 个）
 - `tests.test_rag_control.RagRegistryTests.test_manifests_are_hashable` 当前基线为 `4 != 3`（预存差异）；不要为了过测试改断言，需单独排查 manifest 来源。
 - 本地 `dev` 分支可能落后/分叉；新工作从 `github/dev` 切分支：
 

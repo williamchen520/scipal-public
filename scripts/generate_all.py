@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STEPS = [
+    ("routes", "scripts/export_routes.py"),
     ("codemap", "scripts/export_codemap.py"),
     ("code-map", "scripts/export_code_map.py"),
     ("code-graph", "scripts/export_code_graph.py"),

@@ -66,6 +66,17 @@ def app_keys(rows: list[dict]) -> set[tuple[str, str]]:
     return {(row["rule"], row["method"]) for row in rows}
 
 
+def manifest_matches(out: Path, rows: list[dict]) -> bool:
+    """Return True when the on-disk generated route manifest matches Flask."""
+    if not out.is_file():
+        return False
+    try:
+        data = json.loads(out.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    return data.get("count") == len(rows) and data.get("routes") == rows
+
+
 def write_manifest(rows: list[dict], out: Path) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
@@ -102,8 +113,9 @@ def main() -> int:
     import api_server  # noqa: E402
 
     rows = collect(api_server.app)
+    out = Path(args.out)
     if args.write:
-        write_manifest(rows, Path(args.out))
+        write_manifest(rows, out)
         print(f"wrote {args.out} ({len(rows)} route+method)")
     arch = json.loads(Path(args.arch).read_text(encoding="utf-8"))
     expected = json_keys(arch)
@@ -118,8 +130,11 @@ def main() -> int:
         print("NOT_IN_ARCHITECTURE")
         for rule, method in wild:
             print(f"  {method} {rule}")
+    manifest_ok = manifest_matches(out, rows)
+    if not manifest_ok:
+        print("STALE_MANIFEST: run scripts/export_routes.py --write")
     print(f"json_routes={len(expected)} app_routes={len(actual)}")
-    ok = not missing and not wild
+    ok = not missing and not wild and manifest_ok
     if args.check and not ok:
         return 1
     print("OK" if ok else "DRIFT")
