@@ -74,9 +74,10 @@ listing only; their smoke calls would write task/artifact state.
 2. Export/snapshot the DSH profile and cordis.patch.yml
 3. Update DSH
 4. Start Docker Desktop and confirm deploy-app-1 is healthy
-5. Run: python scripts/dsh_bridge_smoke.py
-6. In DSH, confirm the scipal-* servers and tools are visible
-7. Update tested_dsh_version only after steps 5-6 pass
+5. Run: python scripts/precheck_dsh_bundle.py (now verifies installed DSH version against bridge-contract)
+6. Run: python scripts/dsh_bridge_smoke.py
+7. In DSH, confirm the scipal-* servers and tools are visible
+8. Update tested_dsh_version only after steps 5-7 pass
 ```
 
 If step 5 fails, restore the previous DSH installer and profile before doing

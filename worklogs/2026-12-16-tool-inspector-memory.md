@@ -63,7 +63,7 @@ validate_arch: json_routes=463 app_routes=463 OK
 migration_status --check: migrations=128 errors=0 OK
 sql_guard 127_bio_tool_inspection_memory.sql: OK
 check_insert_idempotency.py: OK
-full unittest: 2422 tests; 0 failure + 8 errors（SCIPAL_CORE_DSN 未配置的 import/paper 测试），68 skipped
+full unittest: 2424 tests; 0 failure + 8 errors（SCIPAL_CORE_DSN 未配置的 import/paper 测试），68 skipped
 ```
 
 ## 4. 风险与边界
