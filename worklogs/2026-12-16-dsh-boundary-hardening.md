@@ -67,7 +67,7 @@ scripts/check_invariants.py:
 - 需要人类明确“批准合并”后才能合并到 `github/dev`。
 
 
-全量 unittest（无环境变量）：2422 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
+全量 unittest（无环境变量）：2424 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
 
 
 ## 6. P1 追加
@@ -96,7 +96,7 @@ scripts/check_invariants.py:
 ```text
 相关测试：39 tests OK
 dsh_bridge_smoke（strict）：PASS
-全量 unittest：2422 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
+全量 unittest：2424 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
 ```
 
 
@@ -132,3 +132,17 @@ tests.test_mcp_rag_tools + tests.test_dsh_boundary_governance: 19 tests OK
 - `scipal-search` MCP 工具描述标记 human-gated；
 - 新增测试：agent 无 human header 时不能 screen/adjudicate；用户 principal 可以 screen；
 - 保留的开放写工具：`cloud_send`（cloud_gate 后的编排写）、`review_evidence` / `review_import_records` / `review_extract_pico` 等自动化提取/导入动作（后续继续审查）。
+
+
+## 10. P1 收尾：写工具清单与安装版本门禁
+
+- `mcp-boundary.json` 新增 `allowed_write_tools`：显式列出允许 DSH 执行的编排写工具（下载/任务/导入/证据提取/PICO/cloud_send/rag_plan 等）；
+- 测试保证 allowed_write_tools 均在 allowed_tools 中，且不与 human_gated 工具重叠；
+- `scripts/precheck_dsh_bundle.py` 新增 `check_dsh_version()`：bundle 安装前检查实际 DSH 版本与 bridge-contract 一致，不一致视为校验失败；
+- `docs/ops/DSH-version-lock.md` 升级流程加入 precheck 步骤；
+- 新增测试：precheck 正确版本通过、错误版本失败。
+
+验证：
+```text
+tests.test_dsh_boundary_governance + tests.test_check_plugins: 19 tests OK
+```

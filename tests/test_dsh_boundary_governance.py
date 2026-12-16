@@ -22,6 +22,7 @@ from routes.hypotheses import build_hypotheses_blueprint
 from routes.systematic_review import build_systematic_review_blueprint
 from scripts.check_invariants import run as run_invariants
 from scripts.dsh_bridge_smoke import parse_dsh_version
+from scripts.precheck_dsh_bundle import Checks, check_dsh_version
 from services.security.human_action import HEADER, TOKEN_ENV, install_human_action_gate
 from services.security.principal import Principal, set_current
 
@@ -193,6 +194,20 @@ class DshVersionTest(unittest.TestCase):
         self.assertEqual(parse_dsh_version("DeepSeek Harness 24.21.0"), "24.21.0")
         self.assertEqual(parse_dsh_version("no version here"), "")
 
+    def test_precheck_requires_matching_dsh_version(self):
+        with mock.patch(
+            "scripts.precheck_dsh_bundle.installed_dsh_version", return_value="24.22.3"
+        ):
+            ok = Checks()
+            check_dsh_version(ok)
+        self.assertTrue(ok.ok)
+        with mock.patch(
+            "scripts.precheck_dsh_bundle.installed_dsh_version", return_value="24.21.0"
+        ):
+            bad = Checks()
+            check_dsh_version(bad)
+        self.assertFalse(bad.ok)
+
 
 class McpEnvIsolationTest(unittest.TestCase):
     def test_api_env_file_does_not_copy_database_dsns(self):
@@ -261,6 +276,21 @@ class McpBoundarySurfaceTest(unittest.TestCase):
         self.assertNotIn("psycopg", source)
         self.assertNotIn("code_rag", source)
         self.assertNotIn("SCIPAL_CODE_DSN", source)
+
+    def test_allowed_write_tools_are_declared_and_not_human_gated(self):
+        policy = json.loads(POLICY.read_text(encoding="utf-8"))
+        allowed = policy["allowed_tools"]
+        for server, tools in policy.get("allowed_write_tools", {}).items():
+            self.assertIn(server, allowed, server)
+            for tool in tools:
+                self.assertIn(tool, allowed[server], f"{server}/{tool}")
+        human_tools = {(item["server"], item["tool"]) for item in policy["human_gated"]}
+        write_tools = {
+            (server, tool)
+            for server, tools in policy.get("allowed_write_tools", {}).items()
+            for tool in tools
+        }
+        self.assertFalse(human_tools & write_tools)
 
     def test_version_lock_doc_matches_contract(self):
         contract = json.loads(CONTRACT.read_text(encoding="utf-8"))

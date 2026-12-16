@@ -137,6 +137,49 @@
       "artifact_set_scope"
     ]
   },
+  "allowed_write_tools": {
+    "scipal-search": [
+      "agentic_search",
+      "ask_question",
+      "download_and_index",
+      "download_online_papers",
+      "parse_paper",
+      "review_evidence",
+      "review_extract_pico",
+      "review_import_records",
+      "review_import_watch",
+      "review_project_create",
+      "review_risk_of_bias",
+      "watch_run"
+    ],
+    "scipal-generate": [
+      "cancel_review_task",
+      "generate_outline",
+      "generate_review"
+    ],
+    "scipal-data": [
+      "artifact_validate",
+      "cloud_send",
+      "data_aggregate",
+      "data_profile",
+      "data_sample",
+      "open_session"
+    ],
+    "scipal-code": [
+      "rag_dispatch",
+      "rag_plan"
+    ],
+    "scipal-paper": [
+      "paper_import_local"
+    ],
+    "scipal-scheduler": [
+      "task_cancel",
+      "task_create"
+    ],
+    "scipal-hypothesis": [
+      "hypothesis_create"
+    ]
+  },
   "human_gated": [
     {
       "server": "scipal-artifact",

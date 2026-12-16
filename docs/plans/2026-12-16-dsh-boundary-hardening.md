@@ -2,7 +2,7 @@
 
 > 日期：2026-12-16
 > 分支：`fix/dsh-scipal-boundary-hardening`
-> 状态：P0 IMPLEMENTED；P1 PARTIAL（API env 白名单、data artifact gate、文档校准、DSH 版本门禁、拒绝调用审计已完成；凭证隔离/其余写工具仍待办）
+> 状态：P0 IMPLEMENTED；P1 PARTIAL（code-level：env 白名单、data/systematic review gates、写工具清单、版本门禁、拒绝审计、文档已完成；OS/容器级隔离与 CI 全量 smoke 仍待部署侧处理）
 > 依据：[Subsystem Boundaries](../architecture/SUBSYSTEM-BOUNDARIES.md)、[Harness 边界与 MCP 契约](../architecture/Harness-Boundary-and-MCP-Contract.md)、[HITL Architecture v1](../architecture/HITL-Architecture-v1.md)
 
 ## 1. 审计结论
@@ -28,9 +28,9 @@
 ## 3. P1 状态
 
 1. **凭证隔离 — PARTIAL**：`mcp_server/_env.py` 只为 API-only MCP server 读取 `SCIPAL_API_BASE/TOKEN` 等白名单变量，不再把部署 `.env` 的 `SCIPAL_CORE_DSN`/`SCIPAL_CODE_DSN` 复制进 artifact/hypothesis/paper/scheduler/code 进程。`code_server` 已改为通过 `SCIPAL_CODE_API_URL`（默认 5010）调用 code-rag HTTP API，不再 import `code_rag`/`psycopg`；`mcp-boundary.json` 的 `dsn_exceptions` 已清空。code_rag 服务自身与 OS/容器级隔离仍需部署侧处理。
-2. **MCP 工具分级 — PARTIAL**：`scipal-data` 的 `artifact_update`、`scipal-search` 的 `review_screen` / `review_adjudicate` 已加 human gate；`cloud_send` 保留为 `cloud_gate` 之后的编排写操作并记录审计。`review_evidence` / import 等其他综述写工具仍按现有策略开放，需继续逐个审查。
+2. **MCP 工具分级 — DONE（policy inventory）**：`artifact_promote` / `artifact_set_scope` / `task_decide` / `hypothesis_action` 的评估、评审、重开、提升、data `artifact_update`、systematic review `review_screen` / `review_adjudicate` 均 human-gated；`cloud_send`、自动证据提取、PICO 抽取、导入、任务创建等作为 AI 编排写工具显式列入 `allowed_write_tools`。
 3. **文档一致性 — PARTIAL**：已更新 `SUBSYSTEM-BOUNDARIES.md`、`Harness-Boundary-and-MCP-Contract.md` 状态头、bundle README 的 server/tool 数量，并让 bridge-contract 与实际工具面对齐。
-4. **DSH 版本门禁 — DONE**：`dsh_bridge_smoke.py` 读取安装的 DSH 版本，版本不一致默认失败；本机 `24.22.3` 验证通过后将 `bridge-contract.json`/`DSH-version-lock.md` 更新到 `24.22.3`（stable）。
+4. **DSH 版本门禁 — DONE（安装/烟测路径）**：`dsh_bridge_smoke.py` 与 `precheck_dsh_bundle.py` 均校验安装版本；本机 `24.22.3` 验证通过后 contract/lock 更新为 `24.22.3`（stable）。CI 目前运行的是版本解析/契约单测，不在 GitHub Ubuntu runner 上启动 DSH GUI。
 5. **运行时审计 — DONE（best-effort）**：`require_human_action()` 对被拒绝的调用写 `security/human_action_denied` 审计事件（含 actor/workspace/path/reason；写审计失败不改变拒绝结果，只记录 warning）。MCP 传输层拒绝事件的统一审计仍需后续验证。
 
 ## 4. 验证命令与证据
