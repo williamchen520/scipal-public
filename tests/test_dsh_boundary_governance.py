@@ -19,6 +19,7 @@ from mcp_server._env import load_api_env_file
 from plugins.data_sandbox.routes import build_data_blueprint
 from routes.agent_tasks import build_agent_tasks_blueprint
 from routes.hypotheses import build_hypotheses_blueprint
+from routes.systematic_review import build_systematic_review_blueprint
 from scripts.check_invariants import run as run_invariants
 from scripts.dsh_bridge_smoke import parse_dsh_version
 from services.security.human_action import HEADER, TOKEN_ENV, install_human_action_gate
@@ -141,6 +142,49 @@ class DataArtifactHumanGateTest(unittest.TestCase):
                 "/api/data/artifacts/a1", json={"project_id": "p1", "content": "x"}
             )
         self.assertEqual(response.status_code, 403)
+
+
+class SystematicReviewHumanGateTest(unittest.TestCase):
+    def _client(self, kind: str):
+        app = Flask(__name__)
+        app.register_blueprint(build_systematic_review_blueprint(db_path="unused", log=app.logger))
+
+        @app.before_request
+        def _set_context():
+            g.owner = "alice"
+            set_current(_principal_for(kind))
+
+        return app.test_client()
+
+    def test_agent_cannot_screen_or_adjudicate(self):
+        with mock.patch.dict(os.environ, {TOKEN_ENV: "secret"}), \
+             mock.patch("services.security.human_action._audit_denial"), \
+             mock.patch("routes.systematic_review.pg_systematic.can_access", return_value=True), \
+             mock.patch("routes.systematic_review.pg_systematic.screen") as screen, \
+             mock.patch("routes.systematic_review.pg_systematic.adjudicate") as adjudicate:
+            client = self._client("agent")
+            self.assertEqual(client.post(
+                "/api/review-projects/p1/screen",
+                json={"paper_id": "paper_1", "decision": "include"},
+            ).status_code, 403)
+            self.assertEqual(client.post(
+                "/api/review-projects/p1/adjudicate",
+                json={"paper_id": "paper_1", "decision": "include"},
+            ).status_code, 403)
+            screen.assert_not_called()
+            adjudicate.assert_not_called()
+
+    def test_user_can_screen(self):
+        with mock.patch("routes.systematic_review.pg_systematic.can_access", return_value=True), \
+             mock.patch("routes.systematic_review.pg_systematic.screen"), \
+             mock.patch("routes.systematic_review.pg_systematic.prisma", return_value={}), \
+             mock.patch("routes.systematic_review.pg_systematic.log_event"), \
+             mock.patch("routes.systematic_review.notifications.notify"):
+            response = self._client("user").post(
+                "/api/review-projects/p1/screen",
+                json={"paper_id": "paper_1", "decision": "include"},
+            )
+        self.assertEqual(response.status_code, 200)
 
 
 class DshVersionTest(unittest.TestCase):

@@ -168,6 +168,16 @@
       "server": "scipal-data",
       "tool": "artifact_update",
       "reason": "human correction of a data artifact"
+    },
+    {
+      "server": "scipal-search",
+      "tool": "review_screen",
+      "reason": "human include/exclude screening decision"
+    },
+    {
+      "server": "scipal-search",
+      "tool": "review_adjudicate",
+      "reason": "human conflict adjudication decision"
     }
   ]
 }

@@ -14,6 +14,7 @@ from services.review import prisma_svg
 from services.review import report as report_mod
 from services.review import risk_of_bias
 from services.review import evidence_rules, pico, pg_pdf, pg_report, pg_systematic
+from services.security.human_action import require_human_action
 
 def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
     bp = Blueprint('review_projects', __name__, url_prefix='/api/review-projects')
@@ -88,6 +89,7 @@ def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
 
     @bp.route('/<project_id>/screen', methods=['POST'])
     def screen(project_id: str):
+        require_human_action()
         conn = _conn()
         try:
             data = request.get_json(silent=True) or {}
@@ -264,6 +266,7 @@ def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
 
     @bp.route('/<project_id>/adjudicate', methods=['POST'])
     def adjudicate(project_id: str):
+        require_human_action()
         conn = _conn()
         try:
             data = request.get_json(silent=True) or {}

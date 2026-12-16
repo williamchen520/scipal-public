@@ -67,7 +67,7 @@ scripts/check_invariants.py:
 - 需要人类明确“批准合并”后才能合并到 `github/dev`。
 
 
-全量 unittest（无环境变量）：2420 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
+全量 unittest（无环境变量）：2422 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
 
 
 ## 6. P1 追加
@@ -96,7 +96,7 @@ scripts/check_invariants.py:
 ```text
 相关测试：39 tests OK
 dsh_bridge_smoke（strict）：PASS
-全量 unittest：2420 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
+全量 unittest：2422 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
 ```
 
 
@@ -123,3 +123,12 @@ dsh_bridge_smoke（strict）：PASS
 ```text
 tests.test_mcp_rag_tools + tests.test_dsh_boundary_governance: 19 tests OK
 ```
+
+
+## 9. P1 追加：系统综述人工决策 gate
+
+- `routes/systematic_review.py` 的 `POST /<project>/screen` 与 `POST /<project>/adjudicate` 增加 `require_human_action()`；
+- `mcp-boundary.json` 的 human-gated 清单增加 `scipal-search/review_screen` 与 `scipal-search/review_adjudicate`；
+- `scipal-search` MCP 工具描述标记 human-gated；
+- 新增测试：agent 无 human header 时不能 screen/adjudicate；用户 principal 可以 screen；
+- 保留的开放写工具：`cloud_send`（cloud_gate 后的编排写）、`review_evidence` / `review_import_records` / `review_extract_pico` 等自动化提取/导入动作（后续继续审查）。

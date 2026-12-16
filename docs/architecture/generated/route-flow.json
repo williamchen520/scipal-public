@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "cb8ab871e24e685bd6a7bf9bb00fd7e78f9814f4c2edb6460843d1774b930f6b"
+    "source_sha256": "7f837425a2f6198320ae948a1fed55336c005ef5ba49822227af6560ff244923"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -8269,7 +8269,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8307,7 +8308,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8345,7 +8347,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8383,7 +8386,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8421,7 +8425,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8459,7 +8464,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8497,7 +8503,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8535,7 +8542,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8573,7 +8581,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8611,7 +8620,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8649,7 +8659,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8687,7 +8698,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8725,7 +8737,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8763,7 +8776,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8801,7 +8815,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8839,7 +8854,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8877,7 +8893,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8915,7 +8932,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8953,7 +8971,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -8991,7 +9010,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9029,7 +9049,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9067,7 +9088,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9105,7 +9127,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9143,7 +9166,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9181,7 +9205,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9219,7 +9244,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9257,7 +9283,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9295,7 +9322,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9333,7 +9361,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9371,7 +9400,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9409,7 +9439,8 @@
         "services.review.pico",
         "services.review.prisma_svg",
         "services.review.report",
-        "services.review.risk_of_bias"
+        "services.review.risk_of_bias",
+        "services.security.human_action"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
