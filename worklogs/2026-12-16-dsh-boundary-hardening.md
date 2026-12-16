@@ -67,7 +67,7 @@ scripts/check_invariants.py:
 - 需要人类明确“批准合并”后才能合并到 `github/dev`。
 
 
-全量 unittest（无环境变量）：2424 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
+全量 unittest（无环境变量）：2425 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
 
 
 ## 6. P1 追加
@@ -96,7 +96,7 @@ scripts/check_invariants.py:
 ```text
 相关测试：39 tests OK
 dsh_bridge_smoke（strict）：PASS
-全量 unittest：2424 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
+全量 unittest：2425 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
 ```
 
 
@@ -145,4 +145,20 @@ tests.test_mcp_rag_tools + tests.test_dsh_boundary_governance: 19 tests OK
 验证：
 ```text
 tests.test_dsh_boundary_governance + tests.test_check_plugins: 19 tests OK
+```
+
+
+## 11. P1 追加：DSH 凭证暴露静态门禁
+
+- 新增 `scripts/check_dsh_secret_exposure.py`：
+  - 扫描 `cordis.patch.yml` 的直接 secret-like env key（DSN/PASSWORD/SECRET/HUMAN_ACTION/API_TOKEN/INTERNAL_TOKEN）；
+  - 扫描 bridge contract 中所有已挂载 MCP 脚本，禁止 `psycopg`、`code_rag` import、`SCIPAL_CORE_DSN`、`SCIPAL_CODE_DSN`、`SCIPAL_PG_DSN`；
+- 接入 `.github/workflows/pr.yml` 的 DSH secret exposure guard（code change 时运行）；
+- 新增 `docs/ops/DSH-Credential-Isolation.md`，说明仓库级已实现控制与仍需部署侧执行的 OS/容器隔离；
+- 新增测试 `test_mounted_mcp_surface_has_no_direct_secret_exposure`。
+
+验证：
+```text
+scripts/check_dsh_secret_exposure.py: OK
+相关测试通过
 ```
