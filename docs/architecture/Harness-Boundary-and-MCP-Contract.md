@@ -1,6 +1,6 @@
 # Harness 边界与 MCP 契约
 
-> 状态：设计稿，未授权实施。
+> 状态：边界与 MCP 契约基线；H1–H4 实现/验证记录见 §10；默认 DSH profile 尚未挂载 harness gateway，P1 凭证隔离待办。
 > 基线：`dev@49b8823`
 > 前置：仲裁独立化 A–D 已完成
 > 目的：让项目和 Agent 更智能、更方便；不为 Harness 而 Harness。

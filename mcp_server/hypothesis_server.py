@@ -11,7 +11,6 @@ Hard rules:
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -19,21 +18,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
+from _env import load_api_env_file  # noqa: E402
 from _forward import _call, _path_segment  # noqa: E402
 
 
-def _load_env_file() -> None:
-    path = os.environ.get("SCIPAL_API_ENV_FILE", "")
-    if not path or not Path(path).exists():
-        return
-    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
-
-
-_load_env_file()
+load_api_env_file()
 
 mcp = MCPServer(
     "scipal-hypothesis",
@@ -69,7 +58,7 @@ def hypothesis_get(hypothesis_id: str) -> str:
     return _call("GET", f"/api/hypotheses/{_path_segment(hypothesis_id)}")
 
 
-@mcp.tool(description="Run a hypothesis action (POST /api/hypotheses/<id>/actions).")
+@mcp.tool(description="Run a hypothesis action (POST /api/hypotheses/<id>/actions). assess/review/reopen/promote require human action; DSH agent calls are rejected.")
 def hypothesis_action(hypothesis_id: str, action: str, payload_json: str = "{}") -> str:
     try:
         payload = json.loads(payload_json) if payload_json.strip() else {}

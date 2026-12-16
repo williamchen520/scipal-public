@@ -33,7 +33,7 @@
 - 在线搜索 NCBI PubMed/PMC 并下载入库
 - 实时搜索 Protocols.io 实验方法（不下载，API 对接）
 
-**技术栈**：Python 3.12 + Flask + ChromaDB + Ollama（本地 LLM）+ scispacy + 原生 JS（无框架）
+**技术栈**：Python 3.12 + Flask + PostgreSQL 16 / pgvector + Vue 3 + TypeScript + Vite + scispacy；LLM 可按部署配置使用本地 Ollama 或云端 API
 
 ## 项目结构
 
@@ -41,7 +41,7 @@
 
 - `codemap.md`：模块、文件、生产行数
 - `docs/architecture/generated/`：绑定图、导入图、路由流
-- `routes.json`：路由清单
+- `docs/architecture/generated/routes.json`：路由清单
 
 生成命令：
 
@@ -54,10 +54,9 @@ python scripts/export_code_graph.py --write
 ## 核心架构原则（必须遵守）
 
 ### 1. 检索层与数据层解耦
-- **SQLite 管内部关系**（论文元数据、章节结构、证据卡片）
-- **ChromaDB 管语义检索**（段落向量、摘要向量）
-- 两者通过 paper_id 挂钩
-- **新增数据只更新数据库和向量库，检索层代码一行都不用改**
+- **PostgreSQL 16 + pgvector** 是当前运行时主存储：承载内部关系、论文元数据/章节/证据、段落向量与全文检索（GIN tsvector，可选 ParadeDB）
+- SQLite / ChromaDB 属于归档或历史兼容路径（见 `ARCHITECTURE.json` 的 `archived SQLite/Chroma`），不要把它们当作新功能的默认存储
+- 数据通过 paper_id 等稳定标识挂钩；**新增数据只更新数据库和索引，不应要求修改检索接口**
 
 ### 2. 三层数据架构
 | 层级 | 方式 | 数据源 |
@@ -102,14 +101,14 @@ NCBI_EMAIL=your_email@example.com
 OLLAMA_BASE_URL=http://localhost:11434
 ```
 
-## 数据库路径
+## 数据库路径（历史/归档参考）
 
 ```
-data/research.db              # 主数据库（论文元数据、证据卡片）
-data/abstracts.db             # 摘要数据库
-data/chroma/                  # 全文向量库（collection: sci_pal_paragraphs）
-data/chroma_abstracts/        # 摘要向量库
-data/protocols_io_cache/       # Protocols.io API 缓存
+当前运行时：PostgreSQL（deploy/sql/，以 SCIPAL_* DSN 连接；核心库 schema 见 deploy/sql/scipal_core_schema.sql）
+以下为历史 SQLite/Chroma 路径，仅作归档参考：
+data/research.db              # 历史 SQLite 主库
+data/chroma/                  # 历史全文向量库
+data/protocols_io_cache/      # Protocols.io API 缓存
 ```
 
 ## 代码规范

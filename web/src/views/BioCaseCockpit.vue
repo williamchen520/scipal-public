@@ -85,7 +85,10 @@ async function switchMode(mode: string) {
   }
 }
 
-function short(value: string, n = 18) { return value.length > n ? `${value.slice(0, n)}…` : value; }
+function short(value: string | null | undefined, n = 18) {
+  const text = value == null || value === '' ? '—' : String(value);
+  return text.length > n ? `${text.slice(0, n)}…` : text;
+}
 onMounted(load);
 </script>
 
@@ -156,7 +159,8 @@ onMounted(load);
         <section class="bio-card">
           <h2>Runs</h2>
           <p v-if="!runs.length" class="muted">暂无 run。计划批准后才能启动。</p>
-          <table v-else class="bio-table">
+          <div v-else class="table-wrap">
+          <table class="bio-table">
             <thead><tr><th>Run</th><th>状态</th><th>Site</th><th>Tool</th></tr></thead>
             <tbody>
               <tr v-for="run in runs" :key="run.run_id">
@@ -167,6 +171,7 @@ onMounted(load);
               </tr>
             </tbody>
           </table>
+          </div>
         </section>
 
         <section class="bio-card">
@@ -184,7 +189,7 @@ onMounted(load);
         <section class="bio-card">
           <h2>Reviews</h2>
           <p v-if="!reviews.length" class="muted">暂无 review。</p>
-          <ul v-else class="event-list">
+          <ul v-else class="event-list timeline">
             <li v-for="review in reviews" :key="review.review_id">
               <span class="badge">{{ review.verdict }}</span>
               <span>{{ review.subject_type }} / {{ short(review.subject_id) }}</span>
@@ -196,7 +201,7 @@ onMounted(load);
         <section class="bio-card">
           <h2>Audit / Decision Trace</h2>
           <p v-if="!traces.length" class="muted">暂无 decision trace。</p>
-          <ul v-else class="event-list">
+          <ul v-else class="event-list timeline">
             <li v-for="trace in traces" :key="trace.trace_id">
               <strong>{{ trace.decision_type || 'decision' }}</strong>
               <span class="muted"> · {{ trace.actor || '—' }} · {{ trace.created_at || '' }}</span>
@@ -232,5 +237,9 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .bio-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .bio-table th, .bio-table td { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--line); }
 .event-list { font-size: 12px; }
+.timeline { position: relative; padding-left: 14px; }
+.timeline::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px; width: 1px; background: var(--line); }
+.timeline li { position: relative; padding-left: 6px; }
+.timeline li::before { content: ""; position: absolute; left: -13px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #fff; }
 @media (max-width: 800px) { .cockpit-grid { grid-template-columns: 1fr; } }
 </style>

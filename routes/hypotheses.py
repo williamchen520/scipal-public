@@ -6,10 +6,14 @@ only path that creates a claim and requires explicit human text.
 from __future__ import annotations
 
 from flask import Blueprint, jsonify, request
+from werkzeug.exceptions import HTTPException
 
 from services.hypothesis import candidates, registry
+from services.security.human_action import require_human_action
 from services.security.principal import current
 from services.hypothesis.evidence import hypothesis_evidence
+
+HUMAN_GATED_ACTIONS = {"assess", "review", "reopen", "promote"}
 
 
 def _body() -> dict:
@@ -83,6 +87,8 @@ def build_hypotheses_blueprint() -> Blueprint:
         try:
             data = _body()
             name = str(data.get("action") or "")
+            if name in HUMAN_GATED_ACTIONS:
+                require_human_action()
             if name == "add_version":
                 result = registry.add_version(
                     hypothesis_id,
@@ -135,6 +141,8 @@ def build_hypotheses_blueprint() -> Blueprint:
             else:
                 raise ValueError("unsupported action")
             return jsonify({"ok": True, "result": result})
+        except HTTPException:
+            raise
         except Exception as exc:  # noqa: BLE001
             return _error(exc)
 

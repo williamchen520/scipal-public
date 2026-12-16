@@ -1,6 +1,6 @@
 # Codebase Module Map
 
-> 日期：2026-11-16  
+> 日期：2026-12-16（补充 web / MCP / plugins / DSH bundle）  
 > 目的：先写边界，不写实现细节  
 > 执行检查：`python scripts/check_import_boundaries.py --strict`
 
@@ -14,6 +14,10 @@
 | `services/` | 领域逻辑、检索、综述、入库服务 | `build_db/`, `code_rag/` | `routes/`, `api_server` | unassigned |
 | `code_rag/` | 独立代码检索/上下文/回答 | 标准库、自身配置 | `routes/`, `services/`, `build_db/`, `api_server` | unassigned |
 | `build_db/` | 语料/代码入库管线 | `services/` | `routes/`, `api_server` | unassigned |
+| `web/` | Human UI（Vue 3 + TypeScript + Vite） | SciPal HTTP API | DB、services | unassigned |
+| `mcp_server/` | DSH-facing MCP adapters | SciPal HTTP API、局部 helper | 直接 DB、core 内部实现 | unassigned |
+| `plugins/` | Flask 运行时插件 / adapter | 插件 SDK、配置 | core 内部实现（按 `check_plugins.py`） | unassigned |
+| `packages/dsh-scipal/` | DSH bundle / bridge / boundary policy | 无 | SciPal core、DB | unassigned |
 | `scripts/` | 运维/评测/生成器 | 任意 | — | unassigned |
 | `tests/` | 测试 | 任意 | — | unassigned |
 

@@ -61,30 +61,32 @@ onMounted(load);
             <span class="muted">workspace {{ readiness.workspace_id }}</span>
           </div>
         </div>
-        <p v-if="readiness.blockers.length" class="blockers">
-          Blockers: <code>{{ readiness.blockers.join(', ') }}</code>
+        <p v-if="(readiness.blockers || []).length" class="blockers">
+          Blockers: <code>{{ (readiness.blockers || []).join(', ') }}</code>
         </p>
         <p v-else class="muted">没有本地 blocker。</p>
+        <div class="table-wrap">
         <table class="bio-table">
           <thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
           <tbody>
-            <tr v-for="check in readiness.checks" :key="check.id">
+            <tr v-for="check in (readiness.checks || [])" :key="check.id">
               <td>{{ check.id }}</td>
               <td><span class="badge" :class="check.ok ? 'ok' : 'bad'">{{ check.ok ? 'ok' : 'blocked' }}</span></td>
               <td><code>{{ detail(check.detail) }}</code></td>
             </tr>
           </tbody>
         </table>
+        </div>
         <h3>Counts</h3>
         <div class="counts">
-          <span v-for="(value, key) in readiness.counts" :key="key"><strong>{{ value }}</strong> {{ key }}</span>
+          <span v-for="(value, key) in (readiness.counts || {})" :key="key"><strong>{{ value }}</strong> {{ key }}</span>
         </div>
       </section>
 
       <section class="bio-card">
         <h2>External / deferred</h2>
         <div class="deferred">
-          <span v-for="item in readiness.external_requirements" :key="String(item.id)" class="badge">
+          <span v-for="item in (readiness.external_requirements || [])" :key="String(item.id)" class="badge">
             {{ item.id }} · {{ item.status }}
           </span>
         </div>
@@ -94,7 +96,8 @@ onMounted(load);
       <section class="bio-card">
         <h2>Incidents</h2>
         <p v-if="!incidents.length" class="muted">没有 incident。</p>
-        <table v-else class="bio-table">
+        <div v-else class="table-wrap">
+        <table class="bio-table">
           <thead><tr><th>Incident</th><th>Run</th><th>Status</th><th>Error</th><th>Simulation</th></tr></thead>
           <tbody>
             <tr v-for="incident in incidents" :key="incident.incident_id">
@@ -106,18 +109,20 @@ onMounted(load);
             </tr>
           </tbody>
         </table>
+        </div>
       </section>
 
       <section class="bio-card">
         <h2>Audit report</h2>
         <div class="counts">
-          <span v-for="(value, key) in report.counts" :key="key"><strong>{{ value }}</strong> {{ key }}</span>
+          <span v-for="(value, key) in (report.counts || {})" :key="key"><strong>{{ value }}</strong> {{ key }}</span>
         </div>
         <h3>Recent runs</h3>
-        <table v-if="(report.recent.runs || []).length" class="bio-table">
+        <div v-if="(report.recent?.runs || []).length" class="table-wrap">
+        <table class="bio-table">
           <thead><tr><th>Run</th><th>Status</th><th>Tool</th><th>Tier</th></tr></thead>
           <tbody>
-            <tr v-for="run in report.recent.runs" :key="String(run.run_id)">
+            <tr v-for="run in (report.recent?.runs || [])" :key="String(run.run_id)">
               <td><RouterLink :to="`/bio/runs/${encodeURIComponent(String(run.run_id))}`">{{ run.run_id }}</RouterLink></td>
               <td>{{ run.status }}</td>
               <td>{{ run.tool_id }}@{{ run.tool_version }}</td>
@@ -125,6 +130,7 @@ onMounted(load);
             </tr>
           </tbody>
         </table>
+        </div>
         <p v-else class="muted">没有 run。</p>
         <p class="muted">audit-report 只读汇总；不自动批准、关闭或修改任何对象。</p>
       </section>

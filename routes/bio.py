@@ -27,6 +27,7 @@ from services.runtime.bio_validation import ValidationError, ValidationRegistry
 from services.runtime.bio_incidents import IncidentError, IncidentRegistry
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry
 from services.runtime.tool_inspector import ToolInspector, ToolInspectorError
+from services.runtime.tool_inspection_memory import InspectionMemoryError, ToolInspectionMemoryStore
 from services.runtime.platform_readiness import platform_readiness
 from services.runtime.platform_audit_report import platform_audit_report
 from services.runtime.provider_health import refresh_provider_health
@@ -1015,7 +1016,146 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             draft = ToolInspector().inspect(request.get_json(silent=True) or {})
         except ToolInspectorError as exc:
             return jsonify({"error": str(exc), "code": exc.code}), 400
-        return jsonify({"draft": draft, "status": "inspection_draft_requires_human_review"}), 200
+        episode = None
+        persistence = {"status": "recorded"}
+        try:
+            episode = ToolInspectionMemoryStore().record_episode(workspace_id, user_id, draft)
+        except InspectionMemoryError as exc:
+            if exc.code != "invalid_episode":
+                return jsonify({"error": str(exc), "code": exc.code}), 400
+            persistence = {"status": "skipped", "reason": str(exc)}
+        return jsonify({
+            "draft": draft,
+            "episode": episode,
+            "memory_persistence": persistence,
+            "status": "inspection_draft_requires_human_review",
+        }), 200
+
+    def tool_inspection_error(exc: InspectionMemoryError):
+        if exc.code in {"episode_not_found", "skill_not_found"}:
+            return jsonify({"error": str(exc), "code": exc.code}), 404
+        if exc.code in {"invalid_skill_status", "invalid_episode_status"}:
+            return jsonify({"error": str(exc), "code": exc.code}), 409
+        return jsonify({"error": str(exc), "code": exc.code}), 400
+
+    @bp.get("/api/bio/tool-inspections/episodes")
+    def tool_inspection_episodes():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            episodes = ToolInspectionMemoryStore().list_episodes(
+                workspace_id,
+                tool_id=str(request.args.get("tool_id") or "").strip(),
+                status=str(request.args.get("status") or "").strip(),
+            )
+        except InspectionMemoryError as exc:
+            return tool_inspection_error(exc)
+        return jsonify({"episodes": episodes})
+
+    @bp.get("/api/bio/tool-inspections/episodes/<episode_id>")
+    def tool_inspection_episode_detail(episode_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            episode = ToolInspectionMemoryStore().get_episode(workspace_id, episode_id)
+        except InspectionMemoryError as exc:
+            return tool_inspection_error(exc)
+        if episode is None:
+            return jsonify({"error": "episode not found", "code": "episode_not_found"}), 404
+        return jsonify({"episode": episode})
+
+    @bp.post("/api/bio/tool-inspections/episodes/<episode_id>/feedback")
+    def tool_inspection_episode_feedback(episode_id: str):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            episode = ToolInspectionMemoryStore().record_feedback(
+                workspace_id, user_id, episode_id,
+                outcome=str(payload.get("outcome") or ""),
+                cause=str(payload.get("cause") or ""),
+                detail=str(payload.get("detail") or ""),
+                evidence_refs=payload.get("evidence_refs") or [],
+            )
+        except InspectionMemoryError as exc:
+            return tool_inspection_error(exc)
+        verdict = "supported" if episode.get("status") == "reviewed" else "refuted"
+        review = BioCaseRegistry().add_review(workspace_id, user_id, {
+            "subject_type": "tool_inspection_episode",
+            "subject_id": episode_id,
+            "verdict": verdict,
+            "evidence_refs": payload.get("evidence_refs") or [],
+            "next_action": str(payload.get("detail") or payload.get("cause") or ""),
+        })
+        return jsonify({"episode": episode, "review": review})
+
+    @bp.get("/api/bio/tool-inspections/skills")
+    def tool_inspection_skills():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            skills = ToolInspectionMemoryStore().list_skills(
+                workspace_id,
+                tool_id=str(request.args.get("tool_id") or "").strip(),
+                status=str(request.args.get("status") or "").strip(),
+            )
+        except InspectionMemoryError as exc:
+            return tool_inspection_error(exc)
+        return jsonify({"skills": skills})
+
+    @bp.post("/api/bio/tool-inspections/skills")
+    def tool_inspection_skill_propose():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            skill = ToolInspectionMemoryStore().propose_skill(
+                workspace_id, user_id, request.get_json(silent=True) or {},
+            )
+        except InspectionMemoryError as exc:
+            return tool_inspection_error(exc)
+        return jsonify({"skill": skill}), 201
+
+    @bp.post("/api/bio/tool-inspections/skills/<skill_id>/<int:version>/review")
+    def tool_inspection_skill_review(skill_id: str, version: int):
+        require_human_action()
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        try:
+            skill = ToolInspectionMemoryStore().review_skill(
+                workspace_id, user_id, skill_id, version,
+                decision=str(payload.get("decision") or ""),
+                reason=str(payload.get("reason") or ""),
+            )
+        except InspectionMemoryError as exc:
+            return tool_inspection_error(exc)
+        verdict = "supported" if skill.get("status") == "approved" else "refuted"
+        review = BioCaseRegistry().add_review(workspace_id, user_id, {
+            "subject_type": "tool_inspection_skill",
+            "subject_id": f"{skill_id}@{version}",
+            "verdict": verdict,
+            "next_action": str(payload.get("reason") or ""),
+        })
+        return jsonify({"skill": skill, "review": review})
 
 
     def incident_error(exc: IncidentError):

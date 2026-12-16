@@ -76,12 +76,42 @@ def create_app() -> Flask:
                 return jsonify({"error": "library access denied"}), 403
         return None
 
-    def _dsn() -> str:
+    def _read_dsn() -> str:
         return os.environ.get("SCIPAL_CODE_READ_DSN") or os.environ.get("SCIPAL_CODE_DSN", "")
+
+    def _write_dsn() -> str:
+        explicit = (
+            os.environ.get("SCIPAL_CODE_WRITE_DSN")
+            or os.environ.get("SCIPAL_CODE_DSN")
+        )
+        if explicit:
+            return explicit
+        if os.environ.get("SCIPAL_CODE_ALLOW_READER_WRITE", "").strip().lower() in {
+            "1", "true", "yes", "on",
+        }:
+            return _read_dsn()
+        return ""
+
+    def _write_dsn_source() -> str:
+        if os.environ.get("SCIPAL_CODE_WRITE_DSN"):
+            return "write"
+        if os.environ.get("SCIPAL_CODE_DSN"):
+            return "code"
+        if os.environ.get("SCIPAL_CODE_ALLOW_READER_WRITE", "").strip().lower() in {
+            "1", "true", "yes", "on",
+        } and _read_dsn():
+            return "read_fallback"
+        return "missing"
+
+    def _dsn() -> str:
+        return _read_dsn()
 
     @app.get("/health")
     def health_route():
-        return jsonify(health())
+        result = health()
+        result["write_dsn_configured"] = bool(_write_dsn())
+        result["write_dsn_source"] = _write_dsn_source()
+        return jsonify(result)
 
     @app.get("/libraries/<library_id>/status")
     def status(library_id: str):
@@ -275,6 +305,11 @@ def create_app() -> Flask:
         raw_query = str(body.get("query") or "").strip()
         if not raw_query:
             return jsonify({"error": "query is required"}), 400
+        if not _write_dsn():
+            return jsonify({
+                "error": "SCIPAL_CODE_WRITE_DSN is not configured",
+                "code": "code_write_dsn_not_configured",
+            }), 503
         parsed = parse_query(raw_query)
         query = parsed.query
         if not query:
@@ -297,7 +332,7 @@ def create_app() -> Flask:
             hits = _filter_hits(hits, language=language, path_filter=path_filter)
             hits = _enrich_sources(hits, library_id)
             event_id = record_event(
-                dsn=_dsn(),
+                dsn=_write_dsn(),
                 library_id=library_id,
                 query=query,
                 mode=mode,
@@ -314,8 +349,13 @@ def create_app() -> Flask:
     @app.post("/libraries/<library_id>/feedback")
     def feedback_route(library_id: str):
         body = request.get_json(silent=True) or {}
+        if not _write_dsn():
+            return jsonify({
+                "error": "SCIPAL_CODE_WRITE_DSN is not configured",
+                "code": "code_write_dsn_not_configured",
+            }), 503
         ok, error = record_feedback(
-            dsn=_dsn(),
+            dsn=_write_dsn(),
             library_id=library_id,
             event_id=str(body.get("event_id") or ""),
             verdict=str(body.get("verdict") or ""),
@@ -329,9 +369,14 @@ def create_app() -> Flask:
     @app.post("/libraries/<library_id>/executions")
     def execution_create(library_id: str):
         body = request.get_json(silent=True) or {}
+        if not _write_dsn():
+            return jsonify({
+                "error": "SCIPAL_CODE_WRITE_DSN is not configured",
+                "code": "code_write_dsn_not_configured",
+            }), 503
         try:
             execution_id = record_execution(
-                dsn=_dsn(),
+                dsn=_write_dsn(),
                 library_id=library_id,
                 proposal_id=str(body.get("proposal_id") or ""),
                 status=str(body.get("status") or ""),

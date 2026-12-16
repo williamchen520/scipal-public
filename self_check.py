@@ -979,6 +979,33 @@ def check_version_pointers():
     else:
         check_pass(f"版本指针 2/2 与 VERSION ({expected}) 一致")
 
+
+# =============================================================================
+# 检查 6.7: ToolInspector 巡检记忆（FluxMem 借鉴）
+# =============================================================================
+
+def check_tool_inspection_memory():
+    print_header("检查 6.7: ToolInspector 巡检记忆（FluxMem 借鉴）")
+
+    root = get_project_root()
+    targets = [
+        "services/runtime/tool_inspector.py",
+        "services/runtime/tool_inspection_memory.py",
+        "deploy/sql/127_bio_tool_inspection_memory.sql",
+    ]
+    for rel in targets:
+        path = root / rel
+        if path.is_file():
+            check_pass(f"{rel} 存在")
+        else:
+            check_fail(f"{rel} 不存在")
+
+    inspector = root / "services/runtime/tool_inspector.py"
+    if inspector.is_file() and "tool_inspector_memory_v1" in inspector.read_text(encoding="utf-8"):
+        check_pass("ToolInspector 输出 memory 骨架")
+    else:
+        check_fail("ToolInspector 缺少 memory 骨架")
+
 # =============================================================================
 # 主函数
 # =============================================================================
@@ -1004,6 +1031,7 @@ def main():
     check_v338_bioinformatics_methods()
     check_v339_llm_quantization()
     check_v3310_protocols_io()
+    check_tool_inspection_memory()
     check_config()
     check_version_pointers()
 

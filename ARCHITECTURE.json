@@ -1,7 +1,7 @@
 {
   "schema_version": "4.1",
   "generated_for": "SciPal",
-  "generated_at": "2026-12-10",
+  "generated_at": "2026-12-16",
   "project": {
     "name": "SciPal",
     "description": "Local-first retrieval-augmented research workbench for literature search, structured evidence, systematic review and traceable writing.",
@@ -36,7 +36,7 @@
     "reranker": "BAAI/bge-reranker-base",
     "parsing": "PyMuPDF, Docling, GROBID, MinerU, JATS XML",
     "generation": "OpenAI-compatible cloud API, Ollama local fallback, DSH optional",
-    "frontend": "vanilla HTML/CSS/JS, PDF.js",
+    "frontend": "Vue 3 + TypeScript + Vite (web/), PDF.js",
     "deployment": "Docker Compose: app + watch-cron + Caddy + PostgreSQL"
   },
   "models": [
@@ -233,16 +233,23 @@
     "paper_links": 6798
   },
   "frontend_pages": [
-    "index.html",
-    "papers.html",
-    "search.html",
-    "projects.html",
-    "experiments.html",
-    "reviews.html",
-    "review_projects.html",
-    "watch.html",
-    "packs.html",
-    "claims.html"
+    "/login",
+    "/papers",
+    "/papers/:id",
+    "/search",
+    "/qa",
+    "/reviews",
+    "/hitl",
+    "/audit",
+    "/bio/cases",
+    "/bio/cases/:case_id",
+    "/bio/cases/:case_id/plan",
+    "/bio/cases/:case_id/report",
+    "/bio/runs/:run_id",
+    "/bio/code",
+    "/bio/sites",
+    "/bio/platform",
+    "/bio/incidents/:incident_id"
   ],
   "api": {
     "blueprints": 31,
@@ -506,6 +513,11 @@
           "/api/bio/tool-contracts/<contract_id>/approve",
           "/api/bio/tool-contracts/<contract_id>/deprecate",
           "/api/bio/tool-contracts/inspect",
+          "/api/bio/tool-inspections/episodes",
+          "/api/bio/tool-inspections/episodes/<episode_id>",
+          "/api/bio/tool-inspections/episodes/<episode_id>/feedback",
+          "/api/bio/tool-inspections/skills",
+          "/api/bio/tool-inspections/skills/<skill_id>/<int:version>/review",
           "/api/bio/incidents",
           "/api/bio/incidents/<incident_id>",
           "/api/bio/incidents/<incident_id>/repairs",
@@ -4637,6 +4649,67 @@
         "parameters": []
       },
       {
+        "rule": "/api/bio/tool-inspections/episodes",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tool_inspection_episodes",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-inspections/episodes/<episode_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tool_inspection_episode_detail",
+        "status": "implemented",
+        "parameters": [
+          "episode_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-inspections/episodes/<episode_id>/feedback",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_inspection_episode_feedback",
+        "status": "implemented",
+        "parameters": [
+          "episode_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-inspections/skills",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tool_inspection_skills",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-inspections/skills",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_inspection_skill_propose",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-inspections/skills/<skill_id>/<int:version>/review",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_inspection_skill_review",
+        "status": "implemented",
+        "parameters": [
+          "skill_id",
+          "version"
+        ]
+      },
+      {
         "rule": "/api/bio/incidents",
         "methods": [
           "POST"
@@ -4775,14 +4848,20 @@
   "deployment": {
     "compose": [
       "app",
-      "watch-cron",
       "caddy",
-      "postgres"
+      "code-api",
+      "lifecycle-cron",
+      "minio",
+      "paradedb",
+      "pg-backup",
+      "watch-cron",
+      "zoekt"
     ],
     "volumes": [
-      "data",
-      "documents",
-      "caddy_data"
+      "caddy_config",
+      "caddy_data",
+      "minio_data",
+      "paradedb_g0"
     ],
     "healthcheck": "/api/health",
     "backup": "PostgreSQL dump plus documents volume",

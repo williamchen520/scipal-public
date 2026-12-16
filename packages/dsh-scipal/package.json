@@ -12,7 +12,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "bridge-contract.json"
+    "bridge-contract.json",
+    "mcp-boundary.json"
   ],
   "dsh": {
     "bundle": {

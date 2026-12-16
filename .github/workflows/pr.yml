@@ -36,6 +36,9 @@ jobs:
       - name: Direct PG guard
         if: steps.changes.outputs.code == 'true'
         run: python scripts/check_direct_pg.py
+      - name: DSH secret exposure guard
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/check_dsh_secret_exposure.py
       - name: Insert idempotency guard
         if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
         run: python scripts/check_insert_idempotency.py
@@ -82,4 +85,3 @@ jobs:
             artifacts/test-duration.json
             artifacts/test-results.json
           if-no-files-found: warn
-

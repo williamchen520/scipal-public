@@ -18,6 +18,13 @@ class Phase0MigrationTests(unittest.TestCase):
         self.assertIn("COMMIT", parts[0].upper())
         self.assertEqual(parts[0], sql.strip())
 
+    def test_statements_strip_sql_guard_marker(self):
+        sql = "# sql_guard: allow-file\n-- body\nCREATE TABLE example (id integer);\n"
+        self.assertEqual(
+            statements(sql),
+            ["-- body\nCREATE TABLE example (id integer);"],
+        )
+
     def test_migration_covers_phase0_tables(self):
         sql = MIGRATION.read_text(encoding="utf-8")
         for table in TABLES:

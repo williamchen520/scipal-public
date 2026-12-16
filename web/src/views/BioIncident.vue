@@ -58,7 +58,8 @@ onMounted(load);
       <section class="bio-card">
         <h2>Repairs</h2>
         <p v-if="!repairs.length" class="muted">没有 repair record。</p>
-        <table v-else class="bio-table">
+        <div v-else class="table-wrap">
+        <table class="bio-table">
           <thead><tr><th>Repair</th><th>Type</th><th>Status</th><th>Diagnosis</th><th>Created</th></tr></thead>
           <tbody>
             <tr v-for="repair in repairs" :key="repair.repair_id">
@@ -70,6 +71,7 @@ onMounted(load);
             </tr>
           </tbody>
         </table>
+        </div>
       </section>
     </template>
   </section>
@@ -81,4 +83,8 @@ onMounted(load);
 .bio-card h2 { margin: 0 0 10px; font-size: 16px; }
 .bio-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .bio-table th, .bio-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+dl { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 6px 10px; margin: 0; font-size: 13px; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.bio-card { min-width: 0; }
 </style>

@@ -158,11 +158,20 @@ onMounted(load);
           </div>
 
           <h3>Evidence</h3>
-          <pre class="json">{{ JSON.stringify(selected.evidence_refs || [], null, 2) }}</pre>
+          <details class="json-block" open>
+            <summary>Evidence refs ({{ (selected.evidence_refs || []).length }})</summary>
+            <pre class="json">{{ JSON.stringify(selected.evidence_refs || [], null, 2) }}</pre>
+          </details>
           <h3>Artifacts</h3>
-          <pre class="json">{{ JSON.stringify(selected.artifact_refs || [], null, 2) }}</pre>
+          <details class="json-block" open>
+            <summary>Artifacts ({{ (selected.artifact_refs || []).length }})</summary>
+            <pre class="json">{{ JSON.stringify(selected.artifact_refs || [], null, 2) }}</pre>
+          </details>
           <h3>Runs</h3>
-          <pre class="json">{{ JSON.stringify(selected.run_ids || [], null, 2) }}</pre>
+          <details class="json-block" open>
+            <summary>Runs ({{ (selected.run_ids || []).length }})</summary>
+            <pre class="json">{{ JSON.stringify(selected.run_ids || [], null, 2) }}</pre>
+          </details>
 
           <h3>Review</h3>
           <textarea v-model="reason" rows="2" placeholder="review note / next action"></textarea>
@@ -184,20 +193,23 @@ onMounted(load);
 </template>
 
 <style scoped>
-.report-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.report-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
 .report-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px; align-items: start; }
 .bio-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
 .bio-card h2 { margin: 0 0 10px; font-size: 15px; }
 .version-row { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 8px; margin-bottom: 6px; cursor: pointer; }
 .version-row.active { border-color: var(--accent); background: #eff6ff; }
 .version-row code { grid-column: 1 / -1; font-size: 11px; overflow-wrap: anywhere; }
-.report-title { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.report-title { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
 .hint { padding: 8px 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; font-size: 13px; }
 .hint.ok { background: #ecfdf5; border-color: #a7f3d0; }
 .sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .section { border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
-.section p { margin: 5px 0 0; white-space: pre-wrap; }
-.json { background: #f9fafb; border: 1px solid var(--line); border-radius: 6px; padding: 8px; max-height: 160px; overflow: auto; font-size: 11px; }
+.section p { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.json { background: #f9fafb; border: 1px solid var(--line); border-radius: 6px; padding: 8px; max-height: 200px; overflow: auto; font-size: 11px; margin: 0; }
+.json-block { border: 1px solid var(--line); border-radius: 6px; margin: 6px 0; background: #fff; }
+.json-block summary { cursor: pointer; padding: 7px 9px; font-size: 12px; color: var(--muted); }
+.json-block .json { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; }
 h3 { margin: 14px 0 6px; font-size: 13px; }
 textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; }
 .action-row { display: flex; gap: 6px; margin: 8px 0; }

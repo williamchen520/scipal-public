@@ -8,6 +8,7 @@ for human review, never an approved contract.
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
 from typing import Any, Callable
@@ -42,6 +43,131 @@ def _candidate(name: str, default: Any, param_type: str, help_text: str, source:
         "name": name, "default": default, "type": param_type, "help": help_text,
         "sources": [{"kind": source, "ref": ref}],
     }
+
+
+def _canonical_digest(value: Any) -> str:
+    raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _source_digest(source: dict[str, Any]) -> dict[str, Any]:
+    kind = str(source.get("kind") or "")
+    if "text" in source:
+        content = str(source.get("text") or "")
+        return {
+            "kind": kind,
+            "sha256": _canonical_digest({"kind": kind, "text": content}),
+            "size": len(content.encode("utf-8")),
+        }
+    if "schema" in source:
+        schema = source.get("schema")
+        raw = json.dumps(schema, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+        return {
+            "kind": kind,
+            "sha256": _canonical_digest({"kind": kind, "schema": schema}),
+            "size": len(raw.encode("utf-8")),
+        }
+    extra = {key: value for key, value in source.items() if key not in {"text", "schema"}}
+    return {"kind": kind, "sha256": _canonical_digest({"kind": kind, "payload": extra}), "size": 0}
+
+
+def _episode_id(tool_id: str, tool_version: str, code_digest: str, source_digests: list[dict[str, Any]]) -> str:
+    raw = {
+        "tool_id": tool_id,
+        "tool_version": tool_version,
+        "code_digest": code_digest,
+        "sources": source_digests,
+    }
+    return "insp_" + _canonical_digest(raw)[:20]
+
+
+def _semantic_digest(items: list[dict[str, Any]]) -> str:
+    """Digest evidence identity/version without treating retrieval scores as inputs."""
+    normalized = [
+        {
+            "parameter": str(item.get("parameter") or ""),
+            "source_kind": str(item.get("source_kind") or ""),
+            "ref": str(item.get("ref") or ""),
+            "evidence_id": str(item.get("evidence_id") or ""),
+            "doc_version": str(item.get("doc_version") or ""),
+        }
+        for item in items or []
+        if isinstance(item, dict)
+    ]
+    return _canonical_digest(normalized)
+
+
+def _param_provenance(candidate: dict[str, Any]) -> list[dict[str, Any]]:
+    provenance = []
+    for source in candidate.get("sources") or []:
+        if not isinstance(source, dict):
+            continue
+        kind = str(source.get("kind") or "")
+        ref = str(source.get("ref") or "")
+        provenance.append({
+            "source_kind": "tool_source",
+            "kind": kind,
+            "ref": f"{kind}:{ref}" if kind else ref,
+        })
+    return provenance
+
+
+def _evidence_provenance(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    provenance = []
+    for item in evidence or []:
+        if not isinstance(item, dict):
+            continue
+        provenance.append({
+            "source_kind": str(item.get("source_kind") or ""),
+            "ref": str(item.get("ref") or ""),
+            "evidence_id": str(item.get("evidence_id") or ""),
+        })
+    return provenance
+
+
+def _payload_items(payload: dict[str, Any], field: str) -> list[dict[str, Any]]:
+    raw = payload.get(field)
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise ToolInspectorError(f"{field} must be a list", "invalid_inspection")
+    items = []
+    for item in raw:
+        if isinstance(item, dict):
+            entry = dict(item)
+            entry.setdefault("status", "candidate")
+            provenance = list(entry.get("provenance") or [])
+            provenance.append({"source_kind": "payload", "ref": f"payload:{field}"})
+            entry["provenance"] = provenance
+            items.append(entry)
+        else:
+            items.append({
+                "kind": field,
+                "value": item,
+                "status": "candidate",
+                "provenance": [{"source_kind": "payload", "ref": f"payload:{field}"}],
+            })
+    return items
+
+
+def _payload_validation_refs(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    raw = payload.get("validation_refs")
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise ToolInspectorError("validation_refs must be a list", "invalid_inspection")
+    refs = []
+    for item in raw:
+        if isinstance(item, dict):
+            entry = dict(item)
+            entry.setdefault("source_kind", "payload")
+            entry.setdefault("ref", "payload:validation_refs")
+            refs.append(entry)
+        elif isinstance(item, str):
+            refs.append({"source_kind": "payload", "ref": item})
+        else:
+            refs.append({"source_kind": "payload", "ref": "payload:validation_refs", "value": item})
+    return refs
 
 
 def extract_argparse(source: str) -> list[dict[str, Any]]:
@@ -200,6 +326,10 @@ class ToolInspector:
         sources = payload.get("sources") or []
         if not isinstance(sources, list):
             raise ToolInspectorError("sources must be a list", "invalid_inspection")
+        payload_known_issues = _payload_items(payload, "known_issues")
+        payload_failure_modes = _payload_items(payload, "failure_modes")
+        payload_recommended_checks = _payload_items(payload, "recommended_checks")
+        validation_refs = _payload_validation_refs(payload)
         for source in sources:
             if not isinstance(source, dict):
                 continue
@@ -231,6 +361,73 @@ class ToolInspector:
                 candidate["confidence"] = "low"
             else:
                 candidate["confidence"] = "unknown"
+        known_issues: list[dict[str, Any]] = []
+        failure_modes: list[dict[str, Any]] = []
+        recommended_checks: list[dict[str, Any]] = []
+        semantic_evidence: list[dict[str, Any]] = []
+        for name, candidate in found.items():
+            provenance = _param_provenance(candidate)
+            for conflict in candidate.get("conflicts") or []:
+                conflict_sources = conflict.get("source") or []
+                known_issues.append({
+                    "kind": "conflicting_default",
+                    "parameter": name,
+                    "field": str(conflict.get("field") or "default"),
+                    "values": list(conflict.get("values") or []),
+                    "status": "candidate",
+                    "provenance": provenance + _param_provenance({"sources": conflict_sources}),
+                })
+            if candidate.get("conflicts"):
+                recommended_checks.append({
+                    "kind": "resolve_conflicting_default",
+                    "parameter": name,
+                    "status": "candidate",
+                    "provenance": provenance,
+                })
+            docs_evidence = candidate.get("docs_evidence") or []
+            literature_evidence = candidate.get("literature_evidence") or []
+            for target in (docs_evidence, literature_evidence):
+                for item in target:
+                    if not isinstance(item, dict):
+                        continue
+                    semantic_evidence.append({
+                        "parameter": name,
+                        "source_kind": str(item.get("source_kind") or ""),
+                        "ref": str(item.get("ref") or ""),
+                        "evidence_id": str(item.get("evidence_id") or ""),
+                        "doc_version": str(item.get("doc_version") or ""),
+                        "score": item.get("score"),
+                    })
+            has_docs = bool(docs_evidence)
+            has_literature = bool(literature_evidence)
+            if candidate.get("criticality") == "candidate" and not has_docs and not has_literature:
+                rule_provenance = {
+                    "source_kind": "inspection_rule",
+                    "ref": "critical_parameter_without_evidence",
+                }
+                failure_modes.append({
+                    "kind": "unsupported_critical_parameter",
+                    "parameter": name,
+                    "reason": "critical parameter has no docs or literature evidence",
+                    "status": "candidate",
+                    "provenance": provenance + [rule_provenance],
+                })
+                recommended_checks.append({
+                    "kind": "collect_official_doc_evidence",
+                    "parameter": name,
+                    "status": "candidate",
+                    "provenance": provenance + [rule_provenance],
+                })
+            elif candidate.get("criticality") == "candidate" and has_literature and not has_docs:
+                recommended_checks.append({
+                    "kind": "verify_critical_parameter_with_official_docs",
+                    "parameter": name,
+                    "status": "candidate",
+                    "provenance": _evidence_provenance(literature_evidence) + provenance,
+                })
+        known_issues.extend(payload_known_issues)
+        failure_modes.extend(payload_failure_modes)
+        recommended_checks.extend(payload_recommended_checks)
         param_meta = {name: {
             "type": c.get("type"), "default": c.get("default"), "description": c.get("help") or "",
             "sources": c.get("sources") or [], "docs_evidence": c.get("docs_evidence") or [],
@@ -238,13 +435,39 @@ class ToolInspector:
             "criticality": c.get("criticality"), "gate_policy": c.get("gate_policy"),
             "confidence": c.get("confidence"), "conflicts": c.get("conflicts") or [],
         } for name, c in found.items()}
+        source_digests = [_source_digest(source) for source in sources if isinstance(source, dict)]
+        memory = {
+            "scheme": "tool_inspector_memory_v1",
+            "semantic": semantic_evidence,
+            "episodic": {
+                "episode_id": _episode_id(tool_id, tool_version, code_digest, source_digests),
+                "status": "draft_pending_review",
+                "tool_id": tool_id,
+                "tool_version": tool_version,
+                "code_digest": code_digest,
+                "source_digests": source_digests,
+                "conflict_count": len(conflicts),
+                "evidence_error_count": len(evidence_errors),
+            },
+            "procedural": [],
+        }
+        docs_snapshot = {
+            "tool_id": tool_id,
+            "tool_version": tool_version,
+            "source": "rag_docs_literature",
+            "evidence_digest": _semantic_digest(semantic_evidence),
+        }
         return {
             "tool_id": tool_id, "tool_version": tool_version, "code_digest": code_digest,
             "params_schema": {name: {"type": c.get("type"), "default": c.get("default")} for name, c in found.items()},
             "param_meta": param_meta,
             "critical_parameters": [name for name, c in found.items() if c.get("criticality") == "candidate"],
             "gate_policy": {name: c.get("gate_policy") for name, c in found.items()},
-            "docs_snapshot": {"tool_id": tool_id, "tool_version": tool_version, "source": "rag_docs_literature"},
-            "known_issues": [], "failure_modes": [], "recommended_checks": [], "validation_refs": [],
-            "inspection": {"sources": sources, "conflicts": conflicts, "evidence_errors": evidence_errors, "requires_human_review": True},
+            "docs_snapshot": docs_snapshot,
+            "known_issues": known_issues, "failure_modes": failure_modes,
+            "recommended_checks": recommended_checks, "validation_refs": validation_refs,
+            "inspection": {
+                "sources": sources, "conflicts": conflicts, "evidence_errors": evidence_errors,
+                "memory": memory, "requires_human_review": True,
+            },
         }

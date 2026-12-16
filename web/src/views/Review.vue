@@ -134,5 +134,5 @@ onBeforeUnmount(stopPolling);
 .actions { display: flex; gap: 8px; }
 .result-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
 .result-head h2 { margin: 0; font-size: 20px; }
-.markdown { margin-top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; white-space: pre-wrap; line-height: 1.6; font-family: inherit; }
+.markdown { margin-top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-family: inherit; }
 </style>
