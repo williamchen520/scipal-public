@@ -280,11 +280,12 @@ class PostgresArbitrationStore:
                 "INSERT INTO arbitration.feedbacks "
                 "(feedback_id, case_id, target_agent_id, target_step, parameter, "
                 "current_value, suggested_value, bounds, reason, evidence_refs, "
-                "confidence, requires_human, status) "
-                "VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s::jsonb,%s,%s,%s) "
+                "confidence, requires_human, status, cause) "
+                "VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s::jsonb,%s,%s,%s,%s) "
                 "ON CONFLICT (feedback_id) DO UPDATE SET "
                 "status=EXCLUDED.status, reason=EXCLUDED.reason, "
-                "suggested_value=EXCLUDED.suggested_value, bounds=EXCLUDED.bounds",
+                "suggested_value=EXCLUDED.suggested_value, bounds=EXCLUDED.bounds, "
+                "cause=EXCLUDED.cause",
                 (
                     feedback.feedback_id,
                     feedback.case_id,
@@ -299,6 +300,7 @@ class PostgresArbitrationStore:
                     feedback.confidence,
                     bool(feedback.requires_human),
                     feedback.status,
+                    feedback.cause,
                 ),
             )
             if conn is None:

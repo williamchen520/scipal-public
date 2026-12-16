@@ -215,6 +215,27 @@ class ToolInspectionMemoryStore:
             ).fetchall()
         return [_row(row) for row in rows if row]
 
+    def consolidate_candidates(
+        self, workspace_id: str, actor: str, *, tool_id: str = "", min_support: int = 1,
+    ) -> list[dict[str, Any]]:
+        """Distill candidate checks from rejected episodes without approving them."""
+        from services.runtime.inspection_memory_consolidation import distill_candidate_skills
+
+        episodes = self.list_episodes(workspace_id, tool_id=tool_id)
+        candidates = distill_candidate_skills(episodes, min_support=min_support)
+        existing = {
+            (str(row.get("skill_id") or ""), json.dumps(row.get("rule") or {}, ensure_ascii=False, sort_keys=True))
+            for row in self.list_skills(workspace_id, tool_id=tool_id)
+            if row.get("status") in {"candidate", "approved"}
+        }
+        proposed: list[dict[str, Any]] = []
+        for candidate in candidates:
+            key = (candidate["skill_id"], json.dumps(candidate["rule"], ensure_ascii=False, sort_keys=True))
+            if key in existing:
+                continue
+            proposed.append(self.propose_skill(workspace_id, actor, candidate))
+        return proposed
+
     def propose_skill(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
             raise InspectionMemoryError("skill payload must be an object", "invalid_skill")

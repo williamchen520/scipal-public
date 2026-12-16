@@ -60,7 +60,7 @@ cd D:\sciPal
 validate_arch：json_routes=463 app_routes=463 OK
 migration_status --check：migrations=128 errors=0 OK
 generate_all --check：OK（6 artifacts，含 routes）
-全量 unittest：2395 tests；0 failure + 8 errors（均为环境/预存问题），68 skipped
+全量 unittest：2403 tests；0 failure + 8 errors（均为环境/预存问题），68 skipped
   - 8 errors：SCIPAL_CORE_DSN is not configured（import/paper 测试）
 - test_rag_control manifest 数量已更新为 4（工具文档 manifest 已加入）
 ```
