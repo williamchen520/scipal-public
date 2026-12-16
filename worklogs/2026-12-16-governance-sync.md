@@ -34,3 +34,17 @@ boundary-map: 0 errors, 0 warnings
 tests.test_check_boundaries: 3 tests OK
 全量 unittest: 2426 tests; 0 failure + 8 errors (SCIPAL_CORE_DSN 未配置基线), 68 skipped
 ```
+
+
+## 人类批准后的 ARCHITECTURE.json 修改
+
+人类回复“批准修改”后，已同步：
+
+- `generated_at`: 2026-12-10 -> 2026-12-16
+- `tech_stack.frontend`: 旧 HTML/CSS/JS -> Vue 3 + TypeScript + Vite (web/), PDF.js
+- `frontend_pages`: 旧 HTML 页面列表 -> 当前 Vue 路由列表
+- `deployment.compose`: 实际 compose services 列表
+- `deployment.volumes`: 实际 compose volumes 列表
+
+随后重新运行 `generate_all --write`，`code-map` 生成物同步更新。
+验证：`validate_arch` 463/463 OK；`generate_all --check` OK。

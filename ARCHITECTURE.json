@@ -1,7 +1,7 @@
 {
   "schema_version": "4.1",
   "generated_for": "SciPal",
-  "generated_at": "2026-12-10",
+  "generated_at": "2026-12-16",
   "project": {
     "name": "SciPal",
     "description": "Local-first retrieval-augmented research workbench for literature search, structured evidence, systematic review and traceable writing.",
@@ -36,7 +36,7 @@
     "reranker": "BAAI/bge-reranker-base",
     "parsing": "PyMuPDF, Docling, GROBID, MinerU, JATS XML",
     "generation": "OpenAI-compatible cloud API, Ollama local fallback, DSH optional",
-    "frontend": "vanilla HTML/CSS/JS, PDF.js",
+    "frontend": "Vue 3 + TypeScript + Vite (web/), PDF.js",
     "deployment": "Docker Compose: app + watch-cron + Caddy + PostgreSQL"
   },
   "models": [
@@ -233,16 +233,23 @@
     "paper_links": 6798
   },
   "frontend_pages": [
-    "index.html",
-    "papers.html",
-    "search.html",
-    "projects.html",
-    "experiments.html",
-    "reviews.html",
-    "review_projects.html",
-    "watch.html",
-    "packs.html",
-    "claims.html"
+    "/login",
+    "/papers",
+    "/papers/:id",
+    "/search",
+    "/qa",
+    "/reviews",
+    "/hitl",
+    "/audit",
+    "/bio/cases",
+    "/bio/cases/:case_id",
+    "/bio/cases/:case_id/plan",
+    "/bio/cases/:case_id/report",
+    "/bio/runs/:run_id",
+    "/bio/code",
+    "/bio/sites",
+    "/bio/platform",
+    "/bio/incidents/:incident_id"
   ],
   "api": {
     "blueprints": 31,
@@ -4841,14 +4848,20 @@
   "deployment": {
     "compose": [
       "app",
-      "watch-cron",
       "caddy",
-      "postgres"
+      "code-api",
+      "lifecycle-cron",
+      "minio",
+      "paradedb",
+      "pg-backup",
+      "watch-cron",
+      "zoekt"
     ],
     "volumes": [
-      "data",
-      "documents",
-      "caddy_data"
+      "caddy_config",
+      "caddy_data",
+      "minio_data",
+      "paradedb_g0"
     ],
     "healthcheck": "/api/health",
     "backup": "PostgreSQL dump plus documents volume",
