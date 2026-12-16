@@ -53,6 +53,8 @@ Audit Chain
   不持有模型 API key
 ```
 
+这里“独立模型 API”默认指不同的本地/受控模型 endpoint；外部模型 API 只允许用于明确批准的非敏感场景。
+
 ### 0.2 运行时编排和插件调用
 
 DSH 不负责运行时协作。SciPal 自己负责：
@@ -462,6 +464,45 @@ Personal 阶段不引入重型 orchestration 框架，优先复用现有 Postgre
 不要从零再造一个 DSH，也不要再造一套与现有系统平行的基础设施。
 ```
 
+### 0.6 模型输入与人类裁决硬约束
+
+以下约束适用于 Personal / Solo；详细来源见 04 / 06 / 08：
+
+```text
+INV-P1 本地/受控模型优先
+  默认模型 provider 是本地超算或受控 endpoint；
+  原始敏感数据不得发往外部云模型；
+  本地模型不可用时 fail closed，不自动 fallback 到外部 API。
+
+INV-P2 原始敏感数据不进入模型
+  模型前只接收受控 study view、聚合特征或去标识化特征；
+  原始 PHI、原始基因组数据、受控影像留在数据持有方/受控环境。
+
+INV-P3 标识符 pseudonymization
+  样品名、分组名等替换为 per-study keyed pseudonym / surrogate ID；
+  禁止只用无密钥普通 hash；
+  真实 ID <-> pseudonym 映射只存在受控数据保险库；
+  映射不进入模型、日志、审计和普通前端。
+
+INV-P4 统一 Model Gateway
+  所有插件/Agent 模型调用必须经 Model Gateway；
+  调用前检查 data classification / egress policy；
+  插件不能绕过 Gateway 或自行 fallback 外部 API。
+
+INV-P5 AI 辅助、人类裁决
+  AI 提供辅助分析、候选结论和资料，不自动成为最终结论；
+  Agent 不能自批、自签、不能宣布科学有效性；
+  Personal owner 可以 self-approval，但必须显式标记；
+  execution / validation / review / human decision / approval 状态分离。
+
+INV-P6 模型调用审计最小化
+  记录 provider / model / version / plugin / run / data classification /
+  pseudonym map version / status / token-cost metadata；
+  不记录原始 prompt / PHI / 真实 sample ID / API key。
+```
+
+注意：hash 掉名字不等于匿名化；genomic / clinical data 仍可能再识别。高风险数据只做本地计算，模型只接触聚合结果或受控特征。
+
 ---
 
 ## 1. Personal 版本目标
@@ -499,6 +540,10 @@ Personal 版本服务：
 | P0.14 | P0 | 任务类型与 worker 对齐 | 修复 accepted task types 与 worker 执行分支不一致；明确实现或移除未支持类型 | 每个 accepted type 都有实际执行路径或明确拒绝 | PENDING |
 | P0.15 | P0 | 审计 correlation 统一 | task_trace / audit_events / evidence ledger 统一 task_id / run_id / plugin_id / correlation_id | 插件 A -> B 调用能在同一链中定位全部事件 | PENDING |
 | P0.16 | P0 | 术语修正 | scheduler design / client 注释从 DSH orchestration 改为 SciPal Orchestrator | 文档和代码注释不再把 DSH 写成运行时依赖 | PENDING |
+| P0.17 | P0 | Model Gateway | 本地模型 endpoint；所有模型调用经 Gateway；data classification / egress policy；失败 fail closed | 敏感数据无外部出口；插件不能绕过 Gateway | PENDING |
+| P0.18 | P0 | Pseudonymization / 映射保险库 | per-study keyed pseudonym；真实 ID 映射受控；模型输入 allowlist 和脱敏 | 模型/日志/审计/前端无真实 sample ID 或映射表 | PENDING |
+| P0.19 | P0 | Human adjudication | execution / validation / review / human_decision / approval 分离；human decision 记录 | AI 不能成为最终裁决；Personal self-approval 显式标记 | PENDING |
+| P0.20 | P0 | 模型边界测试 | 外发拦截、脱敏、pseudonym、无本地模型 fail closed、审计最小化 | 所有硬约束测试通过；无原始 prompt / key | PENDING |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | PENDING |
 | P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | PENDING |
 | P1.3 | P1 | 数据与备份 | Personal 数据库/工作区备份、恢复和配置备份流程 | 可恢复；恢复后证据/审计不变 | PENDING |
@@ -529,6 +574,10 @@ Personal 版本服务：
     -> P0.14 任务类型与 worker 对齐
     -> P0.15 审计 correlation 统一
     -> P0.16 术语修正
+    -> P0.17 Model Gateway
+    -> P0.18 Pseudonymization / 映射保险库
+    -> P0.19 Human adjudication
+    -> P0.20 模型边界测试
 
 第二阶段：P1
   P1.1 Personal self-approval
@@ -563,6 +612,12 @@ Personal 版本服务：
   rag_control / agent_tasks / scheduler / HITL / BioRun / audit 已复用，无重复基础设施；
   accepted task types 与 worker 执行路径一致；
   task_trace / audit / evidence 使用统一 correlation；
+  默认模型在本地/受控环境，敏感数据不进入外部模型；
+  模型输入无真实标识符；样品/分组名为 keyed pseudonym；
+  映射表不进入模型、日志、审计和普通前端；
+  所有模型调用经 Model Gateway，无插件绕过；
+  AI 只提供辅助分析，human 记录最终裁决；
+  execution / validation / review / human_decision / approval 状态分离；
   DSH 不在时运行时仍可工作；
   DSH 可用时能完成一次工具/规则修改；
   报告、证据、审批、备份均可追溯；
@@ -591,6 +646,9 @@ Personal 版本服务：
 不要求 Literature RAG 和 Bio Agent 共用一个模型 API
 不假设插件只有 Literature RAG / Bio Agent 两个
 不让任何插件绕过审计链
+不把原始敏感数据发给外部模型或大模型
+不把普通 hash 当成匿名化
+不让 Agent 自批、自签或宣布科学有效性
 ```
 
 ---
