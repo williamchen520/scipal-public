@@ -600,6 +600,9 @@ DSH 产出是 patch / derivation，不是生产事实
 
 ### 16.1 结论：运行时和构建时分开，两个产品形态并行
 
+Personal 版的可搬迁、插件模型配置、审计链和 baseline 打磨计划见：
+[Personal Edition 打磨计划表](../2026-12-17-personal-edition-baseline-plan.md)。
+
 SciPal 的运行时核心不依赖 DSH。DSH 是维护者侧的编码能力，用来让平台可以持续修改、接入新工具和修巡检器；它不是医生、领导、生信执行、实验室、平台运营或运行时 Agent 的使用入口。
 
 因此保留两条产品线，并明确按两个仓库独立开发：
