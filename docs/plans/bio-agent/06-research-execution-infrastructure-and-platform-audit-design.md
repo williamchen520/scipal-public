@@ -526,6 +526,99 @@ input/contract
 governance/security
 ```
 
+### 8.1 运行时 Operation / 幂等 / 副作用（硬约束）
+
+Task 级 retry 只负责调度；真正的副作用安全以 Operation 为幂等单元：
+
+```text
+Task -> Attempt -> Operation -> Receipt
+```
+
+以下为已确认约束：
+
+```text
+HARD-06-R1 Operation 级幂等
+  幂等单元不是 Task，也不是 Attempt，而是 Operation。
+  Task 可以有多个 Operation；
+  同一 Operation 跨多次 Task/attempt 保持同一个 idempotency_key。
+
+HARD-06-R2 ToolContract / PluginManifest 声明 effect
+  每个 action 必须声明：
+    effect_class: read_only | idempotent_write | external_side_effect | irreversible
+    idempotency_support
+    idempotency_key_required
+    receipt_schema
+    cancel_semantics
+    compensation_supported
+    external_operation_id_field
+
+HARD-06-R3 幂等记录持久化
+  调用副作用前必须持久化 submission intent 和 idempotency_key；
+  不得只依赖内存 dict / Redis / worker 局部变量；
+  Operation / attempt / receipt 可重启后恢复和对账。
+
+HARD-06-R4 retry 分类
+  transient -> 按策略重试；
+  permanent / input / contract / auth -> failed，不重试；
+  unknown_outcome -> 禁止自动重试，先查询/对账；
+  side_effect_conflict -> 拒绝并告警；
+  worker 不能把所有异常统一 retry。
+
+HARD-06-R5 cancel 语义
+  cancel_requested 不等于已取消；
+  已 committed 的 Operation 不能显示为 cancelled；
+  只能标记 committed / cancel_not_possible / compensation_required /
+  manual_intervention，并保留 receipt。
+
+HARD-06-R6 compensation
+  是否可补偿由 ToolContract 声明；
+  不等于自动回滚；
+  不可逆动作（湿实验、样本、临床动作等）禁止自动补偿；
+  补偿本身也要记录 request/result/receipt。
+
+HARD-06-R7 模型调用重试
+  模型调用重试属于新的 attempt；
+  不覆盖旧输出/evidence；
+  受 token / cost / timeout budget 限制。
+
+HARD-06-R8 Personal 副作用边界
+  Personal 默认只允许本地/公开/沙箱动作；
+  真实 HPC / ELN / 湿实验等高风险副作用默认留在 Enterprise/受控环境；
+  若未来开放，必须经过同样的 Operation 幂等和 human gate。
+```
+
+建议的最小持久化对象：
+
+```text
+runtime_operations
+  operation_id
+  workspace_id
+  task_id
+  attempt_id
+  tool_release_id
+  effect_class
+  idempotency_key
+  status
+  external_operation_id
+  receipt_json
+
+runtime_operation_attempts
+  operation_id
+  attempt
+  started_at
+  finished_at
+  error_class
+  status
+
+runtime_receipts
+  operation_id
+  receipt
+  receipt_hash
+  external_operation_id
+```
+
+HPC 提交如果超时，先按 `idempotency_key` / job 标识查询；无法确认时进入 `unknown_outcome` / 对账，不能盲目重复 submit。
+
 ---
 
 ## 9. 与 04 / 05 的接口
@@ -691,6 +784,12 @@ Model Gateway 强制 data classification / egress policy，插件不能绕过
 模型输入无直接标识符；样品/分组名为 keyed pseudonym
 模型调用审计不记录原始 prompt / PHI / API key
 执行完成状态与人工接受状态分离
+Task / Attempt / Operation / Receipt 分离，Operation 级幂等
+ToolContract / PluginManifest 声明 effect_class 和幂等/取消/补偿语义
+Operation / attempt / receipt 持久化，不依赖内存幂等
+worker 按 transient / permanent / unknown_outcome 分类重试
+unknown outcome 先对账，不自动重试；committed 不显示 cancelled
+模型调用重试为新 attempt，不覆盖旧 evidence
 ```
 
 ---
