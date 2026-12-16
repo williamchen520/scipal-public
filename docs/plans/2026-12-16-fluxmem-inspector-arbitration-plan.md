@@ -129,7 +129,7 @@ tests:
 
 注意：M1 起初按“不新增路由”推进；随后按人类“批准修改”更新 `ARCHITECTURE.json`（`api.groups` + `api.endpoints`），
 已在 `routes/bio.py` 暴露 6 个端点（episodes 列表/详情、feedback、skills 列表/提议/审批，写操作强制 `require_human_action()`）。
-127 migration 已在本地测试库 `scipal_dev` 执行并验证，**未**在 `scipal_core` 执行（当前可用 DSN 无 CREATE 权限）。
+127 migration 已在本地测试库 `scipal_dev` 与本地应用库 `scipal_core` 执行并验证（`scipal_core` 通过容器超级用户 `scipal`；应用 DSN 无 CREATE 权限）。
 
 | 风险 | 缓解 |
 |---|---|
@@ -149,5 +149,5 @@ tests:
 **仍待处理**
 
 - M3（P2）尚未开始。
-- 如需在 `scipal_core` 执行 127 migration，需要具备 DDL 权限的 owner/superuser DSN。
+- 127 migration 已在 `scipal_core` 执行并验证（2026-12-16）；无需再执行。
 - 本地旧 `dev` 分支与 `github/dev` 分叉（`f35a2791`），后续从 `github/dev` 切分支。

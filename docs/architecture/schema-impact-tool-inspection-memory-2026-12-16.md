@@ -196,7 +196,7 @@ grants: scipal_core_app INSERT/SELECT = true
 
 说明：
 
-- 未对 `scipal_core` 执行：当前可用 DSN 角色无 `scipal_core.public` 的 CREATE 权限；如需在 `scipal_core` 执行，需要提供有 DDL 权限的 owner/superuser DSN。
+- `scipal_core` 已通过 PostgreSQL 容器超级用户 `scipal` 执行同一 migration，验证 2 表 / 5 索引 / `scipal_core_app` INSERT/SELECT 授权均通过；应用 DSN 本身仍无 CREATE 权限。
 - 已修复 `scripts/apply_pg_migration.py`：`statements()` 会剥离 `# sql_guard:` 工具注释行（并加单测 `test_statements_strip_sql_guard_marker`）；随后用原始 `deploy/sql/127_bio_tool_inspection_memory.sql` 通过固定 runner 重新执行成功（幂等）。
 - 回滚未执行（按红线，需人工确认）。
 
@@ -217,5 +217,5 @@ grants: scipal_core_app INSERT/SELECT = true
 ## 9. 待人类决定
 
 1. ~~是否批准本 Tier 2 schema 设计~~ → 已按用户确认批准，进入后续合并流程（仍需人类“批准合并”才能 merge）。
-2. ~~是否需要在本地/测试 PostgreSQL 实际执行~~ → 已按用户确认在本地测试库 `scipal_dev` 执行并校验通过；`scipal_core` 待有 DDL 权限的 DSN 再执行。
+2. ~~是否需要在本地/测试 PostgreSQL 实际执行~~ → 已在 `scipal_dev` 与 `scipal_core` 执行并校验通过（`scipal_core` 通过容器超级用户 `scipal`）。
 3. 6 个 HTTP 端点已按人类“批准修改”实现并写入 `ARCHITECTURE.json`；待最终 `validate_arch` 与全量测试记录。

@@ -33,12 +33,12 @@ ToolInspector 已从“一次性 draft”扩展为 **语义 / 情景 / 程序**�
   - `POST /api/bio/tool-inspections/skills`
   - `POST /api/bio/tool-inspections/skills/<skill_id>/<int:version>/review`
 - `ARCHITECTURE.json` 已按人类“批准修改”更新；合并提交 `[APPROVED_BY_HUMAN]`。
-- 本地测试库 `scipal_dev` 已实际执行 127 migration；`scipal_core` 尚未执行（缺 DDL 权限 DSN）。
+- 本地测试库 `scipal_dev` 与本地应用库 `scipal_core` 均已实际执行 127 migration；`scipal_core` 通过容器超级用户执行（应用 DSN 无 CREATE 权限）。
 
 ### 未完成 / 待决策
 
 - M3（P2）：离线巩固候选 playbook、领域回放指标替代 PEMS、仲裁先例只读检索、`ArbitrationFeedback` cause 分类。
-- 是否在 `scipal_core` 执行 127 migration：需要 owner/superuser DSN（当前可用角色无 CREATE 权限）。
+- 127 migration 已在 `scipal_core` 执行并验证（2026-12-16，容器超级用户 `scipal`；应用 DSN 仍无 CREATE 权限）。
 - 本机旧 `dev` 分支曾与 `github/dev` 分叉（`f35a2791`），不要盲 reset；新工作从 `github/dev` 切分支。
 
 ## 3. 最短验证路径
@@ -69,7 +69,7 @@ generate_all --check：OK（6 artifacts，含 routes）
 
 - 本地环境文件（**不入库、不粘贴密钥**）：`G:\sciPal_deploy\deploy\.env`。
 - 本地测试库：`scipal_dev`，可用 `SCIPAL_PG_DEV_OWNER_DSN`（有 CREATE 权限）。
-- 应用库：`scipal_core`，当前可用 `scipal_core_app` 角色无 `public` 的 CREATE 权限。
+- 应用库：`scipal_core`，当前可用 `scipal_core_app` 角色无 `public` 的 CREATE 权限（DDL 需用容器超级用户/owner DSN）。
 - 详细 DSN 角色、迁移命令、注意事项见：[`docs/engineering/ENVIRONMENT.md`](docs/engineering/ENVIRONMENT.md)。
 
 ## 5. 协作红线（不要跳过）
