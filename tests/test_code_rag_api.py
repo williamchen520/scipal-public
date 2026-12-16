@@ -44,6 +44,50 @@ class CodeRagApiTests(unittest.TestCase):
         response = self.client.get("/libraries/lib_1/trace")
         self.assertEqual(response.status_code, 400)
 
+    def test_feedback_uses_write_dsn(self) -> None:
+        with mock.patch.dict(
+            os.environ,
+            {
+                "SCIPAL_CODE_READ_DSN": "read-dsn",
+                "SCIPAL_CODE_WRITE_DSN": "write-dsn",
+                "SCIPAL_INTERNAL_TOKEN": "",
+            },
+        ):
+            with mock.patch(
+                "code_rag.api.record_feedback", return_value=(True, "")
+            ) as record:
+                response = self.client.post(
+                    "/libraries/lib_1/feedback",
+                    json={"event_id": "e1", "verdict": "good"},
+                )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(record.call_args.kwargs["dsn"], "write-dsn")
+
+    def test_search_records_event_with_write_dsn(self) -> None:
+        with mock.patch.dict(
+            os.environ,
+            {
+                "SCIPAL_CODE_READ_DSN": "read-dsn",
+                "SCIPAL_CODE_WRITE_DSN": "write-dsn",
+                "SCIPAL_INTERNAL_TOKEN": "",
+            },
+        ):
+            with mock.patch("code_rag.api._search", return_value=[]):
+                connection = mock.MagicMock()
+                connection.__enter__.return_value = connection
+                connection.__exit__.return_value = False
+                connection.execute.return_value.fetchone.return_value = None
+                with mock.patch("code_rag.api.connection", return_value=connection):
+                    with mock.patch(
+                        "code_rag.api.record_event", return_value="evt"
+                    ) as record:
+                        response = self.client.post(
+                            "/libraries/lib_1/search",
+                            json={"query": "normalize"},
+                        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(record.call_args.kwargs["dsn"], "write-dsn")
+
 
 if __name__ == "__main__":
     unittest.main()
