@@ -67,7 +67,7 @@ scripts/check_invariants.py:
 - 需要人类明确“批准合并”后才能合并到 `github/dev`。
 
 
-全量 unittest（无环境变量）：2414 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
+全量 unittest（无环境变量）：2417 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
 
 
 ## 6. P1 追加
@@ -96,5 +96,14 @@ scripts/check_invariants.py:
 ```text
 相关测试：39 tests OK
 dsh_bridge_smoke（strict）：PASS
-全量 unittest：2414 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
+全量 unittest：2417 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
 ```
+
+
+## 7. P1 追加：拒绝调用审计与版本一致性
+
+- `require_human_action()` 增加 best-effort 审计：`_audit_denial()` 写 `public.audit_events`，`aggregate_type=security`、`action=human_action_denied`、`result=denied`，记录 actor/workspace/path/reason；审计写失败不改变拒绝结果。
+- `HumanActionTests` 增加拒绝审计测试。
+- `mcp-boundary.json` 增加 `dsn_exceptions`，显式记录 `scipal-code` 的 code/core DSN 例外。
+- 增加 `test_version_lock_doc_matches_contract`，防止 `DSH-version-lock.md` 与 `bridge-contract.json` 版本漂移。
+- 相关测试增加 3 个（拒绝审计 1、策略/版本文档 2）。

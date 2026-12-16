@@ -2,7 +2,7 @@
 
 > 日期：2026-12-16
 > 分支：`fix/dsh-scipal-boundary-hardening`
-> 状态：P0 IMPLEMENTED；P1 PARTIAL（API env 白名单、data artifact gate、文档校准、DSH 版本门禁已完成；凭证隔离/其余写工具/拒绝审计仍待办）
+> 状态：P0 IMPLEMENTED；P1 PARTIAL（API env 白名单、data artifact gate、文档校准、DSH 版本门禁、拒绝调用审计已完成；凭证隔离/其余写工具仍待办）
 > 依据：[Subsystem Boundaries](../architecture/SUBSYSTEM-BOUNDARIES.md)、[Harness 边界与 MCP 契约](../architecture/Harness-Boundary-and-MCP-Contract.md)、[HITL Architecture v1](../architecture/HITL-Architecture-v1.md)
 
 ## 1. 审计结论
@@ -27,11 +27,11 @@
 
 ## 3. P1 状态
 
-1. **凭证隔离 — PARTIAL**：`mcp_server/_env.py` 只为 API-only MCP server 读取 `SCIPAL_API_BASE/TOKEN` 等白名单变量，不再把部署 `.env` 的 `SCIPAL_CORE_DSN`/`SCIPAL_CODE_DSN` 复制进 artifact/hypothesis/paper/scheduler 进程。`code_server` 仍需要 code/core DSN 做 code RAG 与 authz（否则需新增 HTTP code API），OS/容器级隔离仍需部署侧执行。
+1. **凭证隔离 — PARTIAL**：`mcp_server/_env.py` 只为 API-only MCP server 读取 `SCIPAL_API_BASE/TOKEN` 等白名单变量，不再把部署 `.env` 的 `SCIPAL_CORE_DSN`/`SCIPAL_CODE_DSN` 复制进 artifact/hypothesis/paper/scheduler 进程。`code_server` 仍需要 code/core DSN 做 code RAG 与 authz，已在 `mcp-boundary.json` 的 `dsn_exceptions` 中显式登记；OS/容器级隔离仍需部署侧执行。
 2. **MCP 工具分级 — PARTIAL**：`scipal-data` 的 `artifact_update` 已加 human gate；`cloud_send` 保留为 `cloud_gate` 之后的编排写操作并记录审计。`search_server` 的系统综述写工具仍按现有策略开放，需继续逐个审查。
 3. **文档一致性 — PARTIAL**：已更新 `SUBSYSTEM-BOUNDARIES.md`、`Harness-Boundary-and-MCP-Contract.md` 状态头、bundle README 的 server/tool 数量，并让 bridge-contract 与实际工具面对齐。
 4. **DSH 版本门禁 — DONE**：`dsh_bridge_smoke.py` 读取安装的 DSH 版本，版本不一致默认失败；本机 `24.22.3` 验证通过后将 `bridge-contract.json`/`DSH-version-lock.md` 更新到 `24.22.3`（stable）。
-5. **运行时审计 — PENDING**：DSH/MCP 拒绝调用尚未统一写审计事件；actor/workspace/source 区分需继续验证。
+5. **运行时审计 — DONE（best-effort）**：`require_human_action()` 对被拒绝的调用写 `security/human_action_denied` 审计事件（含 actor/workspace/path/reason；写审计失败不改变拒绝结果，只记录 warning）。MCP 传输层拒绝事件的统一审计仍需后续验证。
 
 ## 4. 验证命令与证据
 

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "2afd8d3541fda7b8302847aad32fa1f1c0745b8ed95ae6dd4c325d72750cd4b0"
+    "source_sha256": "cb8ab871e24e685bd6a7bf9bb00fd7e78f9814f4c2edb6460843d1774b930f6b"
   },
   "cycles": [
     [
@@ -4336,6 +4336,14 @@
     },
     {
       "from": "services.security.human_action",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.security.human_action",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.security.human_action",
       "to": "services.security.principal"
     },
     {
@@ -5577,7 +5585,7 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1200,
+    "internal_imports": 1202,
     "modules": 666,
     "parse_errors": 11
   }
