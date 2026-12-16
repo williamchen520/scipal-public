@@ -4,6 +4,7 @@
 > 状态：planning / 未实现  
 > 范围：Personal / Solo 版本；Enterprise 版本暂不开发  
 > 前置约定：Personal 仓库继续使用当前 `sci-pal`；`scipal-enterprise` 保持空仓库，待 Personal baseline 稳定后再导入。
+> 前端架构与前端计划见：[2026-12-17 前端架构设计与计划表](2026-12-17-frontend-architecture-plan.md)
 
 ---
 
