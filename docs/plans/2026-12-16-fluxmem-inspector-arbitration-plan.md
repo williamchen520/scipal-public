@@ -148,6 +148,7 @@ tests:
 
 **仍待处理**
 
-- M3（P2）尚未开始。
+- M3.1–M3.4 已实现（分支 `feat/fluxmem-m3`）；M3.5 待真实历史 sample（当前还没有 sample）。
+- 108 → 128 migration 已按人类批准应用到本地 `scipal_core` 并验证。
 - 127 migration 已在 `scipal_core` 执行并验证（2026-12-16）；无需再执行。
 - 本地旧 `dev` 分支与 `github/dev` 分叉（`f35a2791`），后续从 `github/dev` 切分支。

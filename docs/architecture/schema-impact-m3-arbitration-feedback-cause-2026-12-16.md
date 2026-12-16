@@ -2,7 +2,7 @@
 
 > 关联计划：[FluxMem 借鉴落地计划表](../plans/2026-12-16-fluxmem-inspector-arbitration-plan.md)（M3）
 > 变更分级：Tier 2（schema / contract 变更）
-> 状态：IMPLEMENTED on branch, **migration 128 尚未执行到任何数据库**，待人类评审
+> 状态：IMPLEMENTED on branch；`108_arbitration_feedback.sql` → `128_arbitration_feedback_cause.sql` 已按人类批准应用到本地 `scipal_core` 并验证
 > 迁移：`deploy/sql/128_arbitration_feedback_cause.sql`
 > 迁移锁：已登记，`migration_status.py --check` = `migrations=129 errors=0`
 
@@ -79,6 +79,8 @@ tests.test_arbitration_contracts + test_arbitration_precedents + test_inspection
 migration_status --check: migrations=129 errors=0 OK
 ```
 
-未执行：`128_arbitration_feedback_cause.sql` 尚未应用到 `scipal_dev` 或 `scipal_core`；需要人类确认后在测试库/应用库执行。
+执行记录（2026-12-16）：
 
-当前本地库状态检查发现：`scipal_core` 存在 `arbitration.cases/events/positions`，但**没有** `arbitration.feedbacks` 表；`scipal_dev` 也没有 `arbitration` schema。因此 128 的前置依赖是既有迁移 `108_arbitration_feedback.sql` 先被执行；本轮没有擅自应用 108 或 128，避免未评审的 schema 变更。
+- 本地 `scipal_core` 通过 PostgreSQL 容器超级用户 `scipal` 先执行 `108_arbitration_feedback.sql`（创建 `arbitration.feedbacks`、索引与授权），再执行 `128_arbitration_feedback_cause.sql`（新增 `cause` 列）；验证 `arbitration.feedbacks`、`cause` 默认 `''`、`scipal_core_app` INSERT / `scipal_core_reader` SELECT 均通过。
+- `scipal_dev` 没有 `arbitration` schema，因此未对 `scipal_dev` 执行 108/128。
+- 前置依赖关系：128 依赖 108；后续在别的环境执行时应按 `108 → 128` 顺序。

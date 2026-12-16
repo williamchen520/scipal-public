@@ -18,7 +18,7 @@
 
 ToolInspector 已从“一次性 draft”扩展为 **语义 / 情景 / 程序**三层巡检记忆，并提供 episode 查询、失败归因 feedback、候选 skill 提议与人工审批端点；裁决与 ToolContract 审批权仍由现有状态机和人类持有。
 
-### 已完成（M1 / M2，已合并 github/dev）
+### 已完成（M1 / M2 已合并；M3.1–M3.4 已实现）
 
 - M1：`ToolInspector.inspect` 输出 `inspection.memory`，四个此前为空的字段接上 provenance。
 - M2：新增 `services/runtime/tool_inspection_memory.py` 与 `127_bio_tool_inspection_memory.sql`：
@@ -34,11 +34,13 @@ ToolInspector 已从“一次性 draft”扩展为 **语义 / 情景 / 程序**�
   - `POST /api/bio/tool-inspections/skills/<skill_id>/<int:version>/review`
 - `ARCHITECTURE.json` 已按人类“批准修改”更新；合并提交 `[APPROVED_BY_HUMAN]`。
 - 本地测试库 `scipal_dev` 与本地应用库 `scipal_core` 均已实际执行 127 migration；`scipal_core` 通过容器超级用户执行（应用 DSN 无 CREATE 权限）。
+- M3.1–M3.4：`inspection_memory_consolidation.py`（离线候选 skill + 回放指标）、`arbitration/precedents.py`（只读先例）、`ArbitrationFeedback.cause` + 迁移 128；迁移 108 → 128 已应用到本地 `scipal_core`。
 
 ### 未完成 / 待决策
 
-- M3（P2）：离线巩固候选 playbook、领域回放指标替代 PEMS、仲裁先例只读检索、`ArbitrationFeedback` cause 分类。
-- 127 migration 已在 `scipal_core` 执行并验证（2026-12-16，容器超级用户 `scipal`；应用 DSN 仍无 CREATE 权限）。
+- M3.5（P2）：真实历史 sample 的回放评估与人类评审；当前还没有 sample。
+- M3.3 先例查询审计事件尚未接入（当前只读 advisory 返回）。
+- 127/108/128 migration 均在 `scipal_core` 通过容器超级用户 `scipal` 执行并验证（应用 DSN 仍无 CREATE 权限）。
 - 本机旧 `dev` 分支曾与 `github/dev` 分叉（`f35a2791`），不要盲 reset；新工作从 `github/dev` 切分支。
 
 ## 3. 最短验证路径
