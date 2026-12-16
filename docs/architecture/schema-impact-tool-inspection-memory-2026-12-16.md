@@ -174,6 +174,24 @@ DROP TABLE IF EXISTS public.bio_tool_inspection_skills;
 DROP TABLE IF EXISTS public.bio_tool_inspection_episodes;
 ```
 
+### 7.1 本地测试库实际执行记录（2026-12-16）
+
+已在本地测试数据库 `scipal_dev`（`127.0.0.1:5433`，经 `SCIPAL_PG_DEV_OWNER_DSN`）实际执行：
+
+```text
+apply_pg_migration.py -> applied
+db: scipal_dev
+tables: bio_tool_inspection_episodes, bio_tool_inspection_skills
+indexes: 5
+grants: scipal_core_app INSERT/SELECT = true
+```
+
+说明：
+
+- 未对 `scipal_core` 执行：当前可用 DSN 角色无 `scipal_core.public` 的 CREATE 权限；如需在 `scipal_core` 执行，需要提供有 DDL 权限的 owner/superuser DSN。
+- `apply_pg_migration.py` 当前不会剥离迁移文件首行 `# sql_guard: allow-file`，直接运行会报语法错误；本轮用清理掉该注释行的临时 SQL 执行了同一份内容。建议后续单独修 runner，避免手改迁移文件。
+- 回滚未执行（按红线，需人工确认）。
+
 ## 8. 验收证据（本地）
 
 | 检查 | 结果 |
@@ -190,6 +208,6 @@ DROP TABLE IF EXISTS public.bio_tool_inspection_episodes;
 
 ## 9. 待人类决定
 
-1. 是否批准本 Tier 2 schema 设计（两张新表）并进入合并流程？
-2. 是否需要在本地/测试 PostgreSQL 实际执行 `127_bio_tool_inspection_memory.sql`？（本轮只生成 SQL + 锁文件与单测，未对任何真实数据库执行 migration。）
-3. 是否需要为 `record_feedback` / `propose_skill` / `review_skill` 增加 HTTP 端点？若需要，需先提交 `ARCHITECTURE.json` 修改方案并获得“批准修改”。
+1. ~~是否批准本 Tier 2 schema 设计~~ → 已按用户确认批准，进入后续合并流程（仍需人类“批准合并”才能 merge）。
+2. ~~是否需要在本地/测试 PostgreSQL 实际执行~~ → 已按用户确认在本地测试库 `scipal_dev` 执行并校验通过；`scipal_core` 待有 DDL 权限的 DSN 再执行。
+3. 需要为 `record_feedback` / `propose_skill` / `review_skill` 增加 HTTP 端点；需先提交 `ARCHITECTURE.json` 修改方案并获得“批准修改”。

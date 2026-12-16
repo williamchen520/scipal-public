@@ -124,6 +124,7 @@ tests:
   sql_guard 127_bio_tool_inspection_memory.sql: OK
   full unittest: 2389 tests; 1 failure + 8 errors（SCIPAL_CORE_DSN 未配置 + rag manifest 预存差异），68 skipped
   check_insert_idempotency: OK; codemap regenerated; VERSION=V33.97
+  local PG migration applied: scipal_dev（127_bio_tool_inspection_memory.sql；2 tables / 5 indexes / grants OK）
 ```
 
 注意：为遵守 `.dsh_rules` 0.1（`ARCHITECTURE.json` 只读），本轮**未新增 HTTP 路由**；
