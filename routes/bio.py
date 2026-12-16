@@ -27,6 +27,7 @@ from services.runtime.bio_validation import ValidationError, ValidationRegistry
 from services.runtime.bio_incidents import IncidentError, IncidentRegistry
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry
 from services.runtime.tool_inspector import ToolInspector, ToolInspectorError
+from services.runtime.tool_inspection_memory import InspectionMemoryError, ToolInspectionMemoryStore
 from services.runtime.platform_readiness import platform_readiness
 from services.runtime.platform_audit_report import platform_audit_report
 from services.runtime.provider_health import refresh_provider_health
@@ -1015,7 +1016,20 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             draft = ToolInspector().inspect(request.get_json(silent=True) or {})
         except ToolInspectorError as exc:
             return jsonify({"error": str(exc), "code": exc.code}), 400
-        return jsonify({"draft": draft, "status": "inspection_draft_requires_human_review"}), 200
+        episode = None
+        persistence = {"status": "recorded"}
+        try:
+            episode = ToolInspectionMemoryStore().record_episode(workspace_id, user_id, draft)
+        except InspectionMemoryError as exc:
+            if exc.code != "invalid_episode":
+                return jsonify({"error": str(exc), "code": exc.code}), 400
+            persistence = {"status": "skipped", "reason": str(exc)}
+        return jsonify({
+            "draft": draft,
+            "episode": episode,
+            "memory_persistence": persistence,
+            "status": "inspection_draft_requires_human_review",
+        }), 200
 
 
     def incident_error(exc: IncidentError):
