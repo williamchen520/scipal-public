@@ -1,13 +1,13 @@
 # ARCHITECTURE.json 修改提案：ToolInspector 巡检记忆端点（2026-12-16）
 
-> 状态：PROPOSED — **尚未修改 ARCHITECTURE.json**。需人类明确回复 **“批准修改”** 后才执行。
+> 状态：APPROVED by human “批准修改”（2026-12-16）— 已按提案修改 `ARCHITECTURE.json`（含 `api.groups` 与 `api.endpoints`）并恢复 6 个端点。
 > 依据：`.dsh_rules` 0.1（ARCHITECTURE.json 只读）。
 > 分支：`feat/fluxmem-inspector-memory`
 
 ## 1. 修改位置
 
 `ARCHITECTURE.json` → `api.groups[17]`（name=`bio`）→ `routes` 数组。
-在现有 `/api/bio/tool-contracts/inspect` 之后插入 6 条 route：
+在现有 `/api/bio/tool-contracts/inspect` 之后插入 5 条路径（覆盖 6 个 HTTP 端点）；同时补充 `api.endpoints` 的 6 条 rule 记录：
 
 ```json
 [
@@ -64,10 +64,10 @@ M1/M2 已实现记忆存储与候选技能服务层（`services/runtime/tool_ins
 
 ## 4. 待批准
 
-请回复 **“批准修改”**，我才会：
+已完成：
 
-1. 修改 `ARCHITECTURE.json` 的 `api.groups[17].routes`；
+1. 修改 `ARCHITECTURE.json` 的 `api.groups[17].routes` 与 `api.endpoints`；
 2. 在 `routes/bio.py` 增加上述 6 个端点；
-3. 恢复/补充端点测试；
-4. 运行 `validate_arch.py`、迁移锁检查、受影响测试；
+3. 恢复端点测试（`tests/test_tool_inspection_memory.py`）；
+4. 运行 `validate_arch.py`（json_routes=463 / app_routes=463 OK）与受影响测试；
 5. 提交到 `feat/fluxmem-inspector-memory`（不自行 merge）。

@@ -6,6 +6,7 @@ import unittest
 from unittest import mock
 
 from flask import Flask
+from werkzeug.exceptions import Forbidden
 
 from routes.bio import build_bio_blueprint
 from services.runtime.tool_inspection_memory import (
@@ -78,6 +79,85 @@ class ToolInspectionMemoryRouteTest(unittest.TestCase):
         self.assertEqual(response.json["status"], "inspection_draft_requires_human_review")
         self.assertEqual(response.json["episode"]["episode_id"], "insp_123")
         store.return_value.record_episode.assert_called_once_with("ws_1", "u1", draft)
+
+    def test_list_and_get_episodes(self):
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolInspectionMemoryStore") as store:
+            store.return_value.list_episodes.return_value = [{"episode_id": "insp_123"}]
+            store.return_value.get_episode.return_value = {"episode_id": "insp_123"}
+            listed = self.client.get("/api/bio/tool-inspections/episodes?tool_id=scanpy")
+            detail = self.client.get("/api/bio/tool-inspections/episodes/insp_123")
+        self.assertEqual(listed.status_code, 200)
+        self.assertEqual(listed.json["episodes"][0]["episode_id"], "insp_123")
+        self.assertEqual(detail.status_code, 200)
+        store.return_value.list_episodes.assert_called_once_with(
+            "ws_1", tool_id="scanpy", status="",
+        )
+
+    def test_episode_feedback_requires_human(self):
+        with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
+            response = self.client.post(
+                "/api/bio/tool-inspections/episodes/insp_123/feedback",
+                json={"outcome": "rejected", "cause": "doc_conflict"},
+            )
+        self.assertEqual(response.status_code, 403)
+
+    def test_episode_feedback_records_cause_and_review(self):
+        with mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolInspectionMemoryStore") as store, \
+             mock.patch("routes.bio.BioCaseRegistry") as cases:
+            store.return_value.record_feedback.return_value = {
+                "episode_id": "insp_123", "status": "rejected", "failure_cause": "doc_conflict",
+            }
+            cases.return_value.add_review.return_value = {"review_id": "r1"}
+            response = self.client.post(
+                "/api/bio/tool-inspections/episodes/insp_123/feedback",
+                json={"outcome": "rejected", "cause": "doc_conflict", "detail": "docs disagree"},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["episode"]["failure_cause"], "doc_conflict")
+        self.assertEqual(response.json["review"]["review_id"], "r1")
+        store.return_value.record_feedback.assert_called_once_with(
+            "ws_1", "u1", "insp_123",
+            outcome="rejected", cause="doc_conflict", detail="docs disagree",
+            evidence_refs=[],
+        )
+        self.assertEqual(cases.return_value.add_review.call_args.args[2]["verdict"], "refuted")
+
+    def test_skill_proposal_and_review_requires_human(self):
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolInspectionMemoryStore") as store:
+            store.return_value.propose_skill.return_value = {
+                "skill_id": "skill_1", "version": 1, "status": "candidate",
+            }
+            proposed = self.client.post("/api/bio/tool-inspections/skills", json={
+                "tool_id": "scanpy", "skill_kind": "check",
+                "rule": {"kind": "collect_official_doc_evidence"},
+                "source_episode_ids": ["insp_123"],
+            })
+        self.assertEqual(proposed.status_code, 201)
+        with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
+            rejected = self.client.post(
+                "/api/bio/tool-inspections/skills/skill_1/1/review",
+                json={"decision": "approved"},
+            )
+        self.assertEqual(rejected.status_code, 403)
+        with mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolInspectionMemoryStore") as store, \
+             mock.patch("routes.bio.BioCaseRegistry") as cases:
+            store.return_value.review_skill.return_value = {
+                "skill_id": "skill_1", "version": 1, "status": "approved",
+            }
+            cases.return_value.add_review.return_value = {"review_id": "r2"}
+            approved = self.client.post(
+                "/api/bio/tool-inspections/skills/skill_1/1/review",
+                json={"decision": "approved", "reason": "reviewed"},
+            )
+        self.assertEqual(approved.status_code, 200)
+        self.assertEqual(approved.json["skill"]["status"], "approved")
+        self.assertEqual(cases.return_value.add_review.call_args.args[2]["verdict"], "supported")
 
 
 if __name__ == "__main__":

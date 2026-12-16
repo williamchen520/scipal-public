@@ -117,9 +117,9 @@ other                  -- 其他
 | ToolContract | 兼容 | `CONTRACT_FIELDS` 不变；draft 的 `known_issues` 等仍在原有列表字段内 |
 | Arbitration | 不动 | 不修改 `contracts.py` / engine / store / feedback |
 | 检索 | 不动 | docs / literature 继续分开检索，不合并分数 |
-| `ARCHITECTURE.json` | 不动 | 未修改 |
+| `ARCHITECTURE.json` | 已批准修改 | 按人类“批准修改”更新 `api.groups[17].routes` + `api.endpoints` 的 6 个新端点 |
 | 迁移锁 | 更新 | `deploy/migrations.lock.json` 追加 `127_bio_tool_inspection_memory` |
-| 路由 | **无新增** | 为遵守 `ARCHITECTURE.json` 只读红线，未新增 HTTP 路由；仅现有 `POST /api/bio/tool-contracts/inspect` 写 episode |
+| 路由 | 新增 6 个 bio 端点 | episodes 列表/详情/feedback、skills 列表/提议/审批；feedback 与 skill review 强制 `require_human_action()` |
 | 运行时 | 新增模块 | `services/runtime/tool_inspection_memory.py` |
 | 巡检输出 | 扩展 | `inspection.memory` 新字段 + 四个空列表字段接来源；向后兼容 |
 
@@ -134,7 +134,15 @@ POST /api/bio/tool-contracts/inspect
        -> bio_tool_inspection_episodes (status=draft_pending_review)
        -> 同 tool/version 的旧 dependency_hash episode 标 stale
 
-服务层（本轮未暴露 HTTP 路由；补端点需先申请 ARCHITECTURE.json 修改）：
+服务层端点（已按批准暴露 HTTP 路由）：
+  GET  /api/bio/tool-inspections/episodes
+  GET  /api/bio/tool-inspections/episodes/<episode_id>
+  POST /api/bio/tool-inspections/episodes/<episode_id>/feedback  [human action]
+  GET  /api/bio/tool-inspections/skills
+  POST /api/bio/tool-inspections/skills  (propose candidate)
+  POST /api/bio/tool-inspections/skills/<skill_id>/<int:version>/review  [human action]
+
+  ToolInspectionMemoryStore.record_feedback(
   ToolInspectionMemoryStore.record_feedback(
       outcome=accepted|rejected, cause, detail, evidence_refs)
     -> ep status reviewed|rejected + failure_cause
@@ -196,13 +204,13 @@ grants: scipal_core_app INSERT/SELECT = true
 
 | 检查 | 结果 |
 |---|---|
-| `python -m unittest tests.test_tool_inspector tests.test_tool_inspection_memory -v` | 11 tests OK |
+| `python -m unittest tests.test_tool_inspector tests.test_tool_inspection_memory -v` | 15 tests OK |
 | `python scripts/sql_guard.py deploy/sql/127_bio_tool_inspection_memory.sql` | OK |
 | `python scripts/migration_status.py --check` | `migrations=128 errors=0` OK |
-| `python scripts/validate_arch.py` | json_routes=457 app_routes=457 OK（tenancy bootstrap ERROR 为已有环境告警） |
+| `python scripts/validate_arch.py` | json_routes=463 app_routes=463 OK（tenancy bootstrap ERROR 为已有环境告警） |
 | bio 测试 discover | 131 tests OK |
 | arbitration 测试 discover | 15 tests OK (skipped=2) |
-| 全量 unittest | 2389 tests；1 failure + 8 errors，均为环境/预存问题：`SCIPAL_CORE_DSN is not configured`（8 个 import/paper 测试）与 `test_rag_control` manifest count 4 != 3；68 skipped |
+| 全量 unittest | 2393 tests；1 failure + 8 errors，均为环境/预存问题：`SCIPAL_CORE_DSN is not configured`（8 个 import/paper 测试）与 `test_rag_control` manifest count 4 != 3；68 skipped |
 | 新增静态门禁 | `check_insert_idempotency.py` OK；`export_codemap.py --write` 后 codemap 与迁移数 128 一致 |
 | 版本指针 | `VERSION` / banner / `/api/health` / golden health = V33.97（`self_check.py` 已加巡检记忆检查项） |
 
@@ -210,4 +218,4 @@ grants: scipal_core_app INSERT/SELECT = true
 
 1. ~~是否批准本 Tier 2 schema 设计~~ → 已按用户确认批准，进入后续合并流程（仍需人类“批准合并”才能 merge）。
 2. ~~是否需要在本地/测试 PostgreSQL 实际执行~~ → 已按用户确认在本地测试库 `scipal_dev` 执行并校验通过；`scipal_core` 待有 DDL 权限的 DSN 再执行。
-3. 需要为 `record_feedback` / `propose_skill` / `review_skill` 增加 HTTP 端点；需先提交 `ARCHITECTURE.json` 修改方案并获得“批准修改”。
+3. 6 个 HTTP 端点已按人类“批准修改”实现并写入 `ARCHITECTURE.json`；待最终 `validate_arch` 与全量测试记录。

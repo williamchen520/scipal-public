@@ -506,6 +506,11 @@
           "/api/bio/tool-contracts/<contract_id>/approve",
           "/api/bio/tool-contracts/<contract_id>/deprecate",
           "/api/bio/tool-contracts/inspect",
+          "/api/bio/tool-inspections/episodes",
+          "/api/bio/tool-inspections/episodes/<episode_id>",
+          "/api/bio/tool-inspections/episodes/<episode_id>/feedback",
+          "/api/bio/tool-inspections/skills",
+          "/api/bio/tool-inspections/skills/<skill_id>/<int:version>/review",
           "/api/bio/incidents",
           "/api/bio/incidents/<incident_id>",
           "/api/bio/incidents/<incident_id>/repairs",
@@ -4635,6 +4640,67 @@
         "endpoint": "bio.tool_contract_inspect",
         "status": "implemented",
         "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-inspections/episodes",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tool_inspection_episodes",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-inspections/episodes/<episode_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tool_inspection_episode_detail",
+        "status": "implemented",
+        "parameters": [
+          "episode_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-inspections/episodes/<episode_id>/feedback",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_inspection_episode_feedback",
+        "status": "implemented",
+        "parameters": [
+          "episode_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/tool-inspections/skills",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.tool_inspection_skills",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-inspections/skills",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_inspection_skill_propose",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/tool-inspections/skills/<skill_id>/<int:version>/review",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.tool_inspection_skill_review",
+        "status": "implemented",
+        "parameters": [
+          "skill_id",
+          "version"
+        ]
       },
       {
         "rule": "/api/bio/incidents",
