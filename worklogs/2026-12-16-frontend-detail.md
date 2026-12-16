@@ -54,3 +54,21 @@ npm run test:e2e: 17 tests passed
 
 - 如果提供截图，可继续做具体页面的视觉修复。
 - 证据抽屉可留到有真实 claim/evidence 数据加载需求时再做，避免过度设计。
+
+
+## 5. 追加：其余高频页面的兜底与排版
+
+- `PaperList.vue`: `papers` 为空回退 `[]`，`total` 回退 `0`；卡片 hover/阴影。
+- `Search.vue`: `papers` 为空回退 `[]`，`total` 回退 `0`；摘要/长文本自动换行。
+- `PaperDetail.vue`: 标题与审计记录长文本换行；审计记录使用纵向列表。
+- `Qa.vue`: 回答与引用长文本换行；引用项增加间距与链接强调。
+- `Review.vue`: 综述正文自动换行，避免长 token 溢出。
+- `BioSites.vue`: DataAssets 表格加横向滚动容器；card min-width 兜底。
+
+追加验证：
+
+```text
+npm run build: OK
+npm test: 2 files / 6 tests passed
+npm run test:e2e: 17 tests passed
+```

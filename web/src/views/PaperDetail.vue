@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { papersApi } from '../api/papers';
@@ -87,8 +87,9 @@ async function remove() {
 
 <style scoped>
 .title-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.title-row h1 { margin: 0; font-size: 22px; }
+.title-row h1 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
 .audit { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
 .audit h2 { font-size: 15px; margin: 0 0 6px; }
-.audit ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+.audit ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+.audit li { overflow-wrap: anywhere; }
 </style>

@@ -162,7 +162,8 @@ onMounted(load);
       <section class="bio-card">
         <h2>DataAssets</h2>
         <p v-if="!assets.length" class="muted">还没有 DataAsset。</p>
-        <table v-else class="bio-table">
+        <div v-else class="table-wrap">
+        <table class="bio-table">
           <thead><tr><th>Asset</th><th>Site</th><th>Class</th><th>Assay</th></tr></thead>
           <tbody>
             <tr v-for="asset in assets" :key="asset.data_asset_id">
@@ -173,6 +174,7 @@ onMounted(load);
             </tr>
           </tbody>
         </table>
+        </div>
         <p class="muted locality">Locality: raw/mixed 资产只能在所属 site 执行；跨 site 调度返回 <code>data_locality_denied</code>。</p>
       </section>
     </div>
@@ -184,7 +186,7 @@ onMounted(load);
 .actions { display: flex; gap: 8px; }
 .preresearch { padding: 10px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; font-size: 13px; }
 .notice { padding: 8px 10px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; color: #065f46; }
-.bio-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+.bio-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 12px; min-width: 0; }
 .bio-card h2 { margin: 0 0 10px; font-size: 15px; }
 .site-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }

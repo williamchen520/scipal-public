@@ -107,11 +107,13 @@ onBeforeUnmount(stopPolling);
 .qa-form { display: grid; gap: 12px; max-width: 760px; }
 .qa-form label { display: grid; gap: 4px; font-size: 13px; }
 textarea, .qa-form input { padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
-.answer { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.answer { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-wrap: anywhere; }
 .answer h2 { margin: 0 0 8px; font-size: 18px; }
-.answer-text { white-space: pre-wrap; line-height: 1.6; }
+.answer-text { white-space: pre-wrap; line-height: 1.6; overflow-wrap: anywhere; }
 .citations { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 .citations h3 { font-size: 14px; margin: 0 0 6px; }
 .citations ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.citations li { margin-bottom: 8px; }
+.citations a { font-weight: 600; }
 blockquote { margin: 4px 0 8px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 8px; }
 </style>
