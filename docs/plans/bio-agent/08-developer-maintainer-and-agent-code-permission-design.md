@@ -208,6 +208,8 @@ HARD-08.5
 
 ## 4. DSH / Code Agent 的能力边界
 
+当前运行时没有外部 runtime Agent Orchestrator。DSH 或类似 DSH 只作为构建时的 coding orchestrator，用于平台开发、Bio Agent/插件接入和算法改写；它不进入 runtime task、evidence 或 audit 事实。
+
 ### 4.1 可以做什么
 
 ```text
