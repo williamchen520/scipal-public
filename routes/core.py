@@ -44,7 +44,7 @@ def build_core_blueprint(*, db_path: Path, get_retriever: Callable[[], Any]) -> 
             {
                 "status": "ok",
                 "service": "sci-pal",
-                "version": "V33.96",
+        "version": "V33.97",
                 "db_exists": Path(db_path).exists(),
                 "pg_pool": pool_status(),
                 "pg_fallbacks": fallback_snapshot(),
