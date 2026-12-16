@@ -126,7 +126,7 @@ onMounted(loadList);
           </li>
         </ul>
         <label class="reason">理由
-          <input v-model="reason" placeholder="记录人工判断依据" :disabled="busy" />
+          <textarea v-model="reason" rows="3" placeholder="记录人工判断依据" :disabled="busy" />
         </label>
         <div class="actions">
           <button v-for="item in actions" :key="item.action" class="btn" :disabled="busy" @click="apply(item.action)">
@@ -152,7 +152,7 @@ onMounted(loadList);
 .evidence li { border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
 .evidence p { margin: 4px 0; color: var(--muted); }
 .reason { display: grid; gap: 4px; font-size: 13px; margin-top: 12px; }
-.reason input { padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
+.reason textarea { padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; resize: vertical; width: 100%; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
 </style>

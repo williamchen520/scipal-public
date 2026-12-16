@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const pdf = readFileSync(new URL('./sample.pdf', import.meta.url));
 
@@ -317,7 +317,7 @@ test('generates a review draft', async ({ page }) => {
 test('applies a human arbitration action', async ({ page }) => {
   await page.goto('/hitl?claim=c1');
   await expect(page.locator('.claim')).toContainText('Claim under review');
-  await page.locator('.reason input').fill('evidence is stronger');
+  await page.locator('.reason textarea').fill('evidence is stronger');
   await page.getByRole('button', { name: '采纳主立场' }).click();
   await expect(page.locator('.ticket.active')).toContainText('c1');
 });
