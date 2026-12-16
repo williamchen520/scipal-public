@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import psycopg
+from psycopg.rows import dict_row
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -29,7 +30,9 @@ def graph_internal_coverage(conn, library_id: str) -> tuple[int, int, float | No
         (library_id,),
     ).fetchall()
     resolved = unresolved_internal = 0
-    for dst, path in rows:
+    for row in rows:
+        dst = row["dst_unit_id"]
+        path = row["path"]
         if not str(dst).startswith("unresolved:"):
             resolved += 1
         elif resolve_import_target(source_path=path, target=dst, file_by_module=file_by_module):
@@ -39,26 +42,29 @@ def graph_internal_coverage(conn, library_id: str) -> tuple[int, int, float | No
 
 
 def check_library(code_conn, bm25_conn, row, max_age_days: float, skip_graph: bool) -> dict:
-    library_id, snapshot_id, commit, created_at = row
+    library_id = row["library_id"]
+    snapshot_id = row["snapshot_id"]
+    commit = row["commit_sha"]
+    created_at = row["created_at"]
     now = datetime.now(timezone.utc)
     age_days = round((now - created_at).total_seconds() / 86400, 1) if created_at else None
     units = code_conn.execute(
-        "SELECT count(*) FROM code_rag.code_units WHERE library_id=%s AND snapshot_id=%s "
+        "SELECT count(*) AS n FROM code_rag.code_units WHERE library_id=%s AND snapshot_id=%s "
         "AND unit_type <> 'file'",
         (library_id, snapshot_id),
-    ).fetchone()[0]
+    ).fetchone()["n"]
     files = code_conn.execute(
-        "SELECT count(*) FROM code_rag.code_files WHERE library_id=%s AND snapshot_id=%s",
+        "SELECT count(*) AS n FROM code_rag.code_files WHERE library_id=%s AND snapshot_id=%s",
         (library_id, snapshot_id),
-    ).fetchone()[0]
+    ).fetchone()["n"]
     symbols = code_conn.execute(
-        "SELECT count(*) FROM code_rag.code_symbols WHERE library_id=%s AND snapshot_id=%s",
+        "SELECT count(*) AS n FROM code_rag.code_symbols WHERE library_id=%s AND snapshot_id=%s",
         (library_id, snapshot_id),
-    ).fetchone()[0]
+    ).fetchone()["n"]
     bm25_units = bm25_conn.execute(
-        f"SELECT count(*) FROM {BM25_TABLE} WHERE library_id=%s AND snapshot_id=%s",
+        f"SELECT count(*) AS n FROM {BM25_TABLE} WHERE library_id=%s AND snapshot_id=%s",
         (library_id, snapshot_id),
-    ).fetchone()[0]
+    ).fetchone()["n"]
     resolved = unresolved_internal = 0
     internal_coverage = None
     if not skip_graph:
@@ -103,7 +109,8 @@ def main() -> int:
     args = parser.parse_args()
     if not args.code_dsn or not args.bm25_dsn:
         raise SystemExit("SCIPAL_CODE_READ_DSN and SCIPAL_CODE_BM25_DSN are required")
-    with psycopg.connect(args.code_dsn) as code_conn, psycopg.connect(args.bm25_dsn) as bm25_conn:
+    with psycopg.connect(args.code_dsn, row_factory=dict_row) as code_conn, \
+         psycopg.connect(args.bm25_dsn, row_factory=dict_row) as bm25_conn:
         rows = code_conn.execute(
             "SELECT library_id,snapshot_id,commit_sha,created_at FROM code_rag.code_snapshots "
             "WHERE is_active AND (%s::text[] = '{}' OR library_id = ANY(%s)) "
