@@ -1,0 +1,153 @@
+"""DSH-SciPal boundary governance checks (P0)."""
+
+from __future__ import annotations
+
+import asyncio
+import importlib.util
+import json
+import os
+import re
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from flask import Flask
+
+from routes.agent_tasks import build_agent_tasks_blueprint
+from routes.hypotheses import build_hypotheses_blueprint
+from scripts.check_invariants import run as run_invariants
+from services.security.human_action import HEADER, TOKEN_ENV
+from services.security.principal import Principal, set_current
+
+ROOT = Path(__file__).resolve().parent.parent
+POLICY = ROOT / "packages" / "dsh-scipal" / "mcp-boundary.json"
+CONTRACT = ROOT / "packages" / "dsh-scipal" / "bridge-contract.json"
+CORDIS = ROOT / "packages" / "dsh-scipal" / "cordis.patch.yml"
+
+
+def _principal_for(kind: str) -> Principal:
+    return Principal(user_id="agent_1" if kind == "agent" else "alice", workspace_id="ws_default", kind=kind, owner="alice")
+
+
+class HypothesisHumanGateTest(unittest.TestCase):
+    def _client(self, kind: str, *, human_header: str | None = None):
+        app = Flask(__name__)
+        app.register_blueprint(build_hypotheses_blueprint())
+
+        @app.before_request
+        def _set_principal():
+            set_current(_principal_for(kind))
+
+        return app.test_client(), {"headers": {HEADER: human_header} if human_header else {}}
+
+    def test_agent_cannot_review_reopen_assess_or_promote(self):
+        actions = {
+            "review": {"candidate_id": "cand_1", "status": "accepted"},
+            "reopen": {"candidate_id": "cand_1"},
+            "assess": {"status": "supported"},
+            "promote": {"candidate_id": "cand_1", "claim_text": "claim"},
+        }
+        with mock.patch.dict(os.environ, {TOKEN_ENV: "secret"}), \
+             mock.patch("routes.hypotheses.registry.get_hypothesis", return_value={"workspace_id": "ws_default"}), \
+             mock.patch("routes.hypotheses.registry.assess", return_value={}), \
+             mock.patch("routes.hypotheses.candidates.review", return_value={}), \
+             mock.patch("routes.hypotheses.candidates.reopen", return_value={}), \
+             mock.patch("routes.hypotheses.candidates.promote_candidate", return_value={}):
+            for action, extra in actions.items():
+                client, kwargs = self._client("agent")
+                response = client.post("/api/hypotheses/h1/actions", json={"action": action, **extra}, **kwargs)
+                self.assertEqual(response.status_code, 403, action)
+
+    def test_agent_with_human_header_can_promote(self):
+        with mock.patch.dict(os.environ, {TOKEN_ENV: "secret"}), \
+             mock.patch("routes.hypotheses.registry.get_hypothesis", return_value={"workspace_id": "ws_default"}), \
+             mock.patch("routes.hypotheses.candidates.promote_candidate", return_value={}) as promote:
+            client, kwargs = self._client("agent", human_header="secret")
+            response = client.post(
+                "/api/hypotheses/h1/actions",
+                json={"action": "promote", "candidate_id": "cand_1", "claim_text": "human text"},
+                **kwargs,
+            )
+            self.assertEqual(response.status_code, 200)
+            promote.assert_called_once()
+
+    def test_agent_can_still_add_version(self):
+        with mock.patch.dict(os.environ, {TOKEN_ENV: "secret"}), \
+             mock.patch("routes.hypotheses.registry.get_hypothesis", return_value={"workspace_id": "ws_default"}), \
+             mock.patch("routes.hypotheses.registry.add_version", return_value={}):
+            client, _ = self._client("agent")
+            response = client.post(
+                "/api/hypotheses/h1/actions",
+                json={"action": "add_version", "statement": "new statement"},
+            )
+            self.assertEqual(response.status_code, 200)
+
+
+class AgentTaskHumanGateTest(unittest.TestCase):
+    def _client(self, kind: str, *, human_header: str | None = None):
+        app = Flask(__name__)
+        app.register_blueprint(build_agent_tasks_blueprint())
+
+        @app.before_request
+        def _set_principal():
+            set_current(_principal_for(kind))
+
+        return app.test_client(), {"headers": {HEADER: human_header} if human_header else {}}
+
+    def test_agent_cannot_decide_waiting_task(self):
+        with mock.patch.dict(os.environ, {TOKEN_ENV: "secret"}), \
+             mock.patch("services.scheduler.hitl.decide", return_value={"task": {"task_id": "t1", "status": "queued"}}) as decide:
+            client, kwargs = self._client("agent")
+            response = client.post("/api/agent-tasks/t1/decision", json={"decision": "approve"}, **kwargs)
+            self.assertEqual(response.status_code, 403)
+            decide.assert_not_called()
+
+    def test_user_can_decide_waiting_task(self):
+        with mock.patch("services.scheduler.hitl.decide", return_value={"task": {"task_id": "t1", "status": "queued"}}):
+            client, kwargs = self._client("user")
+            response = client.post("/api/agent-tasks/t1/decision", json={"decision": "approve"}, **kwargs)
+            self.assertEqual(response.status_code, 200)
+
+
+class InvariantCoverageTest(unittest.TestCase):
+    def test_repo_i9_is_not_skipped(self):
+        result = run_invariants(ROOT)
+        by_id = {item["id"]: item for item in result["results"]}
+        self.assertEqual(by_id["I9"]["status"], "pass")
+
+
+class McpBoundarySurfaceTest(unittest.TestCase):
+    def _load_module(self, script: str):
+        path = ROOT / script
+        name = "surface_" + path.stem
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+        return module
+
+    def test_mounted_servers_and_tools_match_policy(self):
+        policy = json.loads(POLICY.read_text(encoding="utf-8"))
+        contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+        mounted = set(re.findall(r"^\s*serverName:\s*([^\s]+)", CORDIS.read_text(encoding="utf-8"), re.M))
+        self.assertEqual(mounted, set(policy["mounted_servers"]))
+        self.assertEqual(mounted, {item["server"] for item in contract["servers"]})
+        self.assertEqual(len(contract["servers"]), 10)
+        for item in contract["servers"]:
+            self.assertEqual(set(item["tools"]), set(policy["allowed_tools"][item["server"]]), item["server"])
+        for item in policy["human_gated"]:
+            self.assertIn(item["tool"], policy["allowed_tools"][item["server"]])
+        by_server = {item["server"]: item["script"] for item in contract["servers"]}
+        for server, script in by_server.items():
+            module = self._load_module(script)
+            tools = asyncio.run(module.mcp.list_tools())
+            self.assertEqual(
+                sorted(tool.name for tool in tools),
+                sorted(policy["allowed_tools"][server]),
+                server,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

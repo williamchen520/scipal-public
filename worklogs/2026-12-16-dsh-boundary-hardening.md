@@ -1,0 +1,70 @@
+# Worklog: DSH–SciPal 边界治理补强（P0）
+
+> 日期：2026-12-16
+> 分支：`fix/dsh-scipal-boundary-hardening`
+> 计划：[计划](D:/sciPal/docs/plans/2026-12-16-dsh-boundary-hardening.md)
+> 状态：P0 implemented，待人类评审；P1 pending
+
+## 1. 背景
+
+用户要求核实 SciPal 是否真正有 DSH/SciPal 边界治理。审计发现：
+
+- 文档和部分门禁存在；
+- `check_invariants.py` 的 I9 因扫描目录不对而 `skipped`；
+- `hypothesis_action` 的人工动作与 `agent_tasks/decision` 缺少 human gate；
+- MCP 工具面没有 allowlist，`bridge-contract.json` 只覆盖 smoke 子集。
+
+## 2. 失败先行的测试（父提交上）
+
+新增 `tests/test_dsh_boundary_governance.py`，在实现前运行：
+
+```text
+FAIL: test_agent_cannot_review_reopen_assess_or_promote (200 != 403)
+FAIL: test_agent_cannot_decide_waiting_task (200 != 403)
+FAIL: test_repo_i9_is_not_skipped ('skipped' != 'pass')
+ERROR: test_mounted_servers_and_tools_match_policy (mcp-boundary.json missing)
+```
+
+## 3. 实现
+
+- `routes/hypotheses.py`
+  - 新增 `HUMAN_GATED_ACTIONS = {"assess","review","reopen","promote"}`
+  - 这些 action 调用 `require_human_action()`
+  - `require_human_action` 的 HTTPException 直接上抛（不被通用 except 吞掉）
+  - agent + 正确 human header 可通过；`add_version` 等 proposal 动作保持可用
+- `routes/agent_tasks.py`
+  - `/decision` 增加 `require_human_action()`
+- `scripts/check_invariants.py`
+  - I9 扫描目录增加 `mcp_server`、`packages/dsh-scipal`
+- `packages/dsh-scipal/mcp-boundary.json`
+  - 10 个已挂载 server × 102 个工具的实际 allowlist
+  - human-gated 清单：artifact_promote / artifact_set_scope / task_decide / hypothesis_action 的 assess/review/reopen/promote
+- `packages/dsh-scipal/bridge-contract.json`
+  - 每个 server 的 tools 与实际 `list_tools()` 完整对齐（此前只有 smoke 子集）
+- `packages/dsh-scipal/package.json`
+  - 将 `mcp-boundary.json` 纳入 bundle files
+- `mcp_server` 工具描述补充 human-gate 说明
+- `.github/workflows/executable-contract.yml`
+  - invariant behavior tests 增加 `test_check_invariants` 与 `test_dsh_boundary_governance`
+
+## 4. 验证
+
+```text
+tests.test_dsh_boundary_governance tests.test_check_invariants tests.test_hitl_invariants
+  tests.test_hypothesis_ownership tests.test_human_action tests.test_scheduler_mcp
+  tests.test_mcp_rag_tools tests.test_mcp_paper_upload: 35 tests OK
+
+scripts/check_invariants.py:
+  invariants: 11 pass=4 fail=0 manual=7 skipped=0
+  I9: pass
+```
+
+## 5. 风险与未完成
+
+- P1 凭证隔离未做：DSH 进程/本地 agent 仍可能读取 `.env`；MCP server 仍使用环境 DSN 启动；这不是操作系统层面的强隔离。
+- `scipal-data` 的 `artifact_update` / `cloud_send` 等工具尚未逐个 human-gate 审核。
+- `Harness-Boundary-and-MCP-Contract.md`、bundle README 等文档仍有状态/数量漂移。
+- 需要人类明确“批准合并”后才能合并到 `github/dev`。
+
+
+全量 unittest（无环境变量）：2410 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。

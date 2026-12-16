@@ -9,7 +9,7 @@
 bindings:          650
 unresolved target: 223
 unresolved dynamic: 16
-source SHA-256:    e4b21c79cbf333b23a9f3d54aa0f371b1079e0dad47410e0de3811dd44e6d757
+source SHA-256:    050f3846a6d9a1b393ff1df91c0cf59439451594d3a1b921a6a4e55bfe5cbbcf
 ```
 
 ## By kind
@@ -26,11 +26,11 @@ registry: 31
 
 | kind | name | source | target | file:line | confidence |
 |---|---|---|---|---|---|
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_list` | `mcp_server\artifact_server.py:39` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_get` | `mcp_server\artifact_server.py:45` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_export` | `mcp_server\artifact_server.py:50` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_set_scope` | `mcp_server\artifact_server.py:55` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_promote` | `mcp_server\artifact_server.py:60` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_list` | `mcp_server\artifact_server.py:44` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_get` | `mcp_server\artifact_server.py:50` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_export` | `mcp_server\artifact_server.py:55` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_set_scope` | `mcp_server\artifact_server.py:60` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_promote` | `mcp_server\artifact_server.py:65` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_search` | `mcp_server\code_server.py:75` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_status` | `mcp_server\code_server.py:95` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_context` | `mcp_server\code_server.py:127` | heuristic |
