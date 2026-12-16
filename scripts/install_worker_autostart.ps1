@@ -3,7 +3,7 @@
 #
 # Registers a Windows Scheduled Task "SciPalWorker":
 #   Trigger : AT LOGON, delayed 30 seconds
-#   Action  : <venv python> -m services.workflow.worker --queue-dir <root>\data\runs\_queue
+#   Action  : <venv pythonw> -m services.workflow.worker --queue-dir <root>\data\runs\_queue
 #             stdout/stderr appended to logs\worker.log
 #   RunLevel: Limited (normal user rights)
 #
@@ -24,7 +24,7 @@ $TaskName = "SciPalWorker"
 
 $ScriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectRoot = Split-Path -Parent $ScriptDir
-$VenvPython  = Join-Path $ProjectRoot "venv_sciPal_py312\Scripts\python.exe"
+$VenvPython  = Join-Path $ProjectRoot "venv_sciPal_py312\Scripts\pythonw.exe"
 $QueueDir    = Join-Path $ProjectRoot "data\runs\_queue"
 $LogDir      = Join-Path $ProjectRoot "logs"
 $LogFile     = Join-Path $LogDir "worker.log"
