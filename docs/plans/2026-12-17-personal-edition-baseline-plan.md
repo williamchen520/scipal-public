@@ -503,6 +503,51 @@ INV-P6 模型调用审计最小化
 
 注意：hash 掉名字不等于匿名化；genomic / clinical data 仍可能再识别。高风险数据只做本地计算，模型只接触聚合结果或受控特征。
 
+### 0.7 运行时 Operation / 幂等 / 副作用硬约束
+
+```text
+INV-R1 幂等单元
+  幂等单元不是 Task / Attempt，而是 Operation；
+  Task -> Attempt -> Operation -> Receipt；
+  同一个 Operation 跨 retry 保持同一个 idempotency_key。
+
+INV-R2 效果声明
+  ToolContract / PluginManifest 每个 action 必须声明：
+    effect_class: read_only | idempotent_write |
+                  external_side_effect | irreversible
+    idempotency_support / idempotency_key_required
+    receipt_schema / cancel_semantics
+    compensation_supported / external_operation_id_field
+
+INV-R3 持久化幂等
+  调用副作用前先持久化 intent / Operation / idempotency_key；
+  不得依赖内存 dict / Redis / worker 局部变量；
+  worker 重启后可以对账和恢复。
+
+INV-R4 retry 分类
+  transient -> 按策略重试
+  permanent / input / contract / auth -> failed，不重试
+  unknown_outcome -> 不自动重试，先查询/对账
+  side_effect_conflict -> 拒绝并告警
+
+INV-R5 cancel / compensation
+  cancel_requested 不等于已取消；
+  committed 不能显示 cancelled；
+  补偿由 ToolContract 声明，不可逆动作禁止自动补偿。
+
+INV-R6 Personal 副作用边界
+  Personal 默认只允许本地/公开/沙箱动作；
+  真实 HPC / ELN / 湿实验等高风险副作用默认留 Enterprise/受控环境。
+```
+
+最先补的三项：
+
+```text
+1. ToolContract / PluginManifest effect_class
+2. 持久化 Operation / idempotency store
+3. worker retry 分类（transient / permanent / unknown_outcome）
+```
+
 ---
 
 ## 1. Personal 版本目标
@@ -544,6 +589,9 @@ Personal 版本服务：
 | P0.18 | P0 | Pseudonymization / 映射保险库 | per-study keyed pseudonym；真实 ID 映射受控；模型输入 allowlist 和脱敏 | 模型/日志/审计/前端无真实 sample ID 或映射表 | PENDING |
 | P0.19 | P0 | Human adjudication | execution / validation / review / human_decision / approval 分离；human decision 记录 | AI 不能成为最终裁决；Personal self-approval 显式标记 | PENDING |
 | P0.20 | P0 | 模型边界测试 | 外发拦截、脱敏、pseudonym、无本地模型 fail closed、审计最小化 | 所有硬约束测试通过；无原始 prompt / key | PENDING |
+| P0.21 | P0 | effect_class 声明 | ToolContract / PluginManifest 增加 effect_class、幂等、receipt、cancel、compensation 字段 | 每个 action 可判定副作用类型和重试策略 | PENDING |
+| P0.22 | P0 | Operation / 幂等存储 | 持久化 runtime_operations / attempts / receipts；idempotency_key 唯一约束 | worker 重启后可找到旧 Operation；不重复副作用 | PENDING |
+| P0.23 | P0 | worker retry 分类 | 按 transient / permanent / unknown_outcome / conflict 分类；unknown 不自动 retry | 不再所有异常统一重试；unknown 先对账 | PENDING |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | PENDING |
 | P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | PENDING |
 | P1.3 | P1 | 数据与备份 | Personal 数据库/工作区备份、恢复和配置备份流程 | 可恢复；恢复后证据/审计不变 | PENDING |
@@ -578,6 +626,9 @@ Personal 版本服务：
     -> P0.18 Pseudonymization / 映射保险库
     -> P0.19 Human adjudication
     -> P0.20 模型边界测试
+    -> P0.21 effect_class 声明
+    -> P0.22 Operation / 幂等存储
+    -> P0.23 worker retry 分类
 
 第二阶段：P1
   P1.1 Personal self-approval
@@ -618,6 +669,9 @@ Personal 版本服务：
   所有模型调用经 Model Gateway，无插件绕过；
   AI 只提供辅助分析，human 记录最终裁决；
   execution / validation / review / human_decision / approval 状态分离；
+  Operation 级幂等；effect_class 已声明；
+  Operation / receipt 持久化，不依赖内存幂等；
+  worker 按错误类型重试；unknown outcome 不自动 retry；
   DSH 不在时运行时仍可工作；
   DSH 可用时能完成一次工具/规则修改；
   报告、证据、审批、备份均可追溯；
@@ -649,6 +703,8 @@ Personal 版本服务：
 不把原始敏感数据发给外部模型或大模型
 不把普通 hash 当成匿名化
 不让 Agent 自批、自签或宣布科学有效性
+不让 worker 把所有异常统一 retry
+不把 Task 当作副作用幂等单元
 ```
 
 ---
