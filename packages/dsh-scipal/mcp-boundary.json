@@ -137,6 +137,18 @@
       "artifact_set_scope"
     ]
   },
+  "dsn_exceptions": [
+    {
+      "server": "scipal-code",
+      "env": [
+        "SCIPAL_CODE_DSN",
+        "SCIPAL_CODE_READ_DSN",
+        "SCIPAL_CORE_DSN",
+        "SCIPAL_PG_DSN"
+      ],
+      "reason": "code RAG search/trace and library authz still need direct read DSNs until an HTTP code API replaces them"
+    }
+  ],
   "human_gated": [
     {
       "server": "scipal-artifact",

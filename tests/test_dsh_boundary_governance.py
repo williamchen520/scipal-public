@@ -57,7 +57,8 @@ class HypothesisHumanGateTest(unittest.TestCase):
              mock.patch("routes.hypotheses.registry.assess", return_value={}), \
              mock.patch("routes.hypotheses.candidates.review", return_value={}), \
              mock.patch("routes.hypotheses.candidates.reopen", return_value={}), \
-             mock.patch("routes.hypotheses.candidates.promote_candidate", return_value={}):
+             mock.patch("routes.hypotheses.candidates.promote_candidate", return_value={}), \
+             mock.patch("services.security.human_action._audit_denial"):
             for action, extra in actions.items():
                 client, kwargs = self._client("agent")
                 response = client.post("/api/hypotheses/h1/actions", json={"action": action, **extra}, **kwargs)
@@ -101,7 +102,8 @@ class AgentTaskHumanGateTest(unittest.TestCase):
 
     def test_agent_cannot_decide_waiting_task(self):
         with mock.patch.dict(os.environ, {TOKEN_ENV: "secret"}), \
-             mock.patch("services.scheduler.hitl.decide", return_value={"task": {"task_id": "t1", "status": "queued"}}) as decide:
+             mock.patch("services.scheduler.hitl.decide", return_value={"task": {"task_id": "t1", "status": "queued"}}) as decide, \
+             mock.patch("services.security.human_action._audit_denial"):
             client, kwargs = self._client("agent")
             response = client.post("/api/agent-tasks/t1/decision", json={"decision": "approve"}, **kwargs)
             self.assertEqual(response.status_code, 403)
@@ -124,7 +126,8 @@ class InvariantCoverageTest(unittest.TestCase):
 class DataArtifactHumanGateTest(unittest.TestCase):
     def test_agent_cannot_update_data_artifact(self):
         with tempfile.TemporaryDirectory() as tmp, \
-             mock.patch.dict(os.environ, {TOKEN_ENV: "secret", "SCIPAL_DATA_ROOT": tmp}):
+             mock.patch.dict(os.environ, {TOKEN_ENV: "secret", "SCIPAL_DATA_ROOT": tmp}), \
+             mock.patch("services.security.human_action._audit_denial"):
             app = Flask(__name__)
             app.register_blueprint(build_data_blueprint(db_path=Path(tmp) / "x.db", log=app.logger))
 
@@ -206,6 +209,19 @@ class McpBoundarySurfaceTest(unittest.TestCase):
                 sorted(policy["allowed_tools"][server]),
                 server,
             )
+
+    def test_dsn_exceptions_are_explicit(self):
+        policy = json.loads(POLICY.read_text(encoding="utf-8"))
+        exceptions = policy.get("dsn_exceptions") or []
+        self.assertEqual([item["server"] for item in exceptions], ["scipal-code"])
+        self.assertIn("SCIPAL_CODE_DSN", exceptions[0]["env"])
+
+    def test_version_lock_doc_matches_contract(self):
+        contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+        lock_text = (ROOT / "docs" / "ops" / "DSH-version-lock.md").read_text(encoding="utf-8")
+        match = re.search(r"DSH:\s+(\d+\.\d+\.\d+)", lock_text)
+        self.assertIsNotNone(match)
+        self.assertEqual(match.group(1), contract["tested_dsh_version"])
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "b08d08d169b81fd5072d76b4d701ea79efff1134a17194e1425f921c03e8261d"
+    "source_sha256": "a9f72ec6dea0775c4b74e8930110f4b8d2cf4302c8b9a2a5068f52083b6025fe"
   },
   "bindings": [
     {
@@ -1828,6 +1828,26 @@
     },
     {
       "confidence": "heuristic",
+      "file": "services\\security\\human_action.py",
+      "kind": "dynamic_getattr",
+      "line": 29,
+      "name": "user_id",
+      "source_module": "services.security.human_action",
+      "target_module": "",
+      "target_symbol": "user_id"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\security\\human_action.py",
+      "kind": "dynamic_getattr",
+      "line": 28,
+      "name": "workspace_id",
+      "source_module": "services.security.human_action",
+      "target_module": "",
+      "target_symbol": "workspace_id"
+    },
+    {
+      "confidence": "heuristic",
       "file": "services\\security\\principal.py",
       "kind": "dynamic_getattr",
       "line": 20,
@@ -2473,6 +2493,16 @@
       "line": 13,
       "name": "SCIPAL_ZOekt_URL",
       "source_module": "code_rag.zoekt",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "mcp_server\\_env.py",
+      "kind": "env",
+      "line": 33,
+      "name": "SCIPAL_API_ENV_FILE",
+      "source_module": "mcp_server._env",
       "target_module": "",
       "target_symbol": ""
     },
@@ -6483,16 +6513,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 647,
+    "bindings": 650,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 68,
+      "dynamic_getattr": 70,
       "dynamic_import": 6,
-      "env": 424,
+      "env": 425,
       "registry": 31
     },
     "unresolved_dynamic": 16,
-    "unresolved_target": 223
+    "unresolved_target": 225
   },
   "unresolved_dynamic": [
     {
