@@ -335,18 +335,24 @@ Timeline 视图
 Agent 事件 + Orchestrator 事件 + Human 事件
 EvidenceRef / Claim / Artifact
 人工决定与审计事件
-外部 Orchestrator run_id 到 SciPal task_id 的映射
+外部构建编排（DSH）run_id 到 CodeDerivation / PR / ToolRelease 的映射（维护者视图）
 ```
 
-如果底层是外部 Agent Orchestrator，前端必须区分：
+当前运行时没有外部 Agent Orchestrator。DSH 或类似 DSH 属于构建时 coding orchestrator，不是 runtime orchestrator，也不进入 runtime task/audit 事实：
 
 ```text
-外部 run / external agent log
-SciPal normalized audit event
-SciPal evidence / decision
+DSH / external coding agent
+  -> CodeWorkspace / patch / tests / CodeDerivation
+  -> human review / CI
+  -> ToolContract / ToolRelease
+  -> 成为运行时可用插件
+
+外部 coding orchestrator trace
+  只能作为候选构建 trace；
+  不能冒充 runtime task / evidence / audit fact。
 ```
 
-外部日志不是审计事实；SciPal audit 是控制面的规范化记录。
+如果未来接入外部 runtime agent orchestrator，再单独定义 external run mapping、idempotency、side-effect 和审计接入；不属于当前 Personal baseline。
 
 ### 4.7 Human Gate / Approval Workbench
 
@@ -532,7 +538,7 @@ GET /api/rag-control/...
 | F2.4 | P0 | Human Gate | 审批上下文、风险、证据、diff、后果、历史 | 审批页不是简单按钮 | PENDING |
 | F3.1 | P0 | Plugin / Model Console | Registry / manifest / capability / binding / health | 能查看插件及模型配置但不显示密钥 | PENDING |
 | F3.2 | P0 | Audit / Evidence Explorer | correlation timeline、evidence / claim / artifact、人工事件 | 能按 correlation_id 追踪完整链 | PENDING |
-| F3.3 | P1 | External Orchestrator 映射 | 外部 run/agent log 与 SciPal task/audit 关联 | 外部日志不冒充审计事实 | PENDING |
+| F3.3 | P2 | 构建编排映射（可选） | DSH / coding orchestrator run 与 CodeDerivation / PR / ToolRelease 关联（维护者视图） | 外部构建 trace 不冒充 runtime audit fact | PENDING |
 | F4.1 | P1 | Research Cockpit | Protocol / review / WorkPackage / Task DAG / Report | 研究流程可端到端查看 | PENDING |
 | F4.2 | P1 | Operations | readiness / sites / incidents / backup / migration | 运营状态可见且可定位 | PENDING |
 | F5.1 | P1 | 实时事件 | SSE / polling、断线恢复、状态刷新 | 长任务状态不靠手动刷新 | PENDING |
@@ -563,7 +569,7 @@ GET /api/rag-control/...
   F3.2 Audit / Evidence Explorer
 
 第三阶段：补完研究/运营/维护与迁移
-  F3.3 External Orchestrator 映射
+  F3.3 构建编排映射（可选）
   F4.1 Research Cockpit
   F4.2 Operations
   F1.3 现有页面迁移
