@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "description": "MCP surface allowlist for the mounted DSH-SciPal bridge. New tools must be reviewed and added here and in bridge-contract.json.",
+  "mounted_servers": [
+    "scipalhello",
+    "scipal-search",
+    "scipal-generate",
+    "scipal-guard",
+    "scipal-data",
+    "scipal-code",
+    "scipal-paper",
+    "scipal-scheduler",
+    "scipal-hypothesis",
+    "scipal-artifact"
+  ],
+  "allowed_tools": {
+    "scipalhello": [
+      "ping"
+    ],
+    "scipal-search": [
+      "agentic_search",
+      "ask_question",
+      "check_ingest_status",
+      "download_and_index",
+      "download_online_papers",
+      "download_status",
+      "get_context",
+      "get_paper",
+      "health",
+      "list_local_papers",
+      "parse_paper",
+      "review_adjudicate",
+      "review_brief",
+      "review_conflicts",
+      "review_events",
+      "review_evidence",
+      "review_evidence_csv",
+      "review_export",
+      "review_extract_pico",
+      "review_import_records",
+      "review_import_watch",
+      "review_kappa",
+      "review_prisma",
+      "review_project_create",
+      "review_report_html",
+      "review_risk_of_bias",
+      "review_screen",
+      "search_evidence",
+      "search_federated",
+      "search_hybrid",
+      "search_online",
+      "verify_answer",
+      "watch_latest",
+      "watch_profiles",
+      "watch_run"
+    ],
+    "scipal-generate": [
+      "cancel_review_task",
+      "generate_outline",
+      "generate_review",
+      "get_review",
+      "get_saved_outline",
+      "health",
+      "list_saved_outlines",
+      "paper_citation_graph",
+      "review_task_status"
+    ],
+    "scipal-guard": [
+      "guard_check",
+      "guard_stats",
+      "guard_term"
+    ],
+    "scipal-paper": [
+      "paper_analysis",
+      "paper_code_libraries",
+      "paper_code_links",
+      "paper_data_flow",
+      "paper_evidence",
+      "paper_federated",
+      "paper_first_paragraph",
+      "paper_health",
+      "paper_html",
+      "paper_import_local",
+      "paper_jats",
+      "paper_modules",
+      "paper_outline",
+      "paper_pdf",
+      "paper_replication_plan",
+      "paper_section",
+      "paper_sources"
+    ],
+    "scipal-scheduler": [
+      "task_cancel",
+      "task_create",
+      "task_decide",
+      "task_get"
+    ],
+    "scipal-hypothesis": [
+      "hypothesis_action",
+      "hypothesis_candidates",
+      "hypothesis_coverage",
+      "hypothesis_create",
+      "hypothesis_evidence",
+      "hypothesis_get",
+      "hypothesis_list"
+    ],
+    "scipal-code": [
+      "code_context",
+      "code_search",
+      "code_status",
+      "code_trace",
+      "rag_dispatch",
+      "rag_job_status",
+      "rag_plan",
+      "rag_plan_status",
+      "rag_query"
+    ],
+    "scipal-data": [
+      "artifact_audit",
+      "artifact_list",
+      "artifact_read",
+      "artifact_update",
+      "artifact_validate",
+      "cloud_gate",
+      "cloud_send",
+      "data_aggregate",
+      "data_classify",
+      "data_profile",
+      "data_sample",
+      "open_session"
+    ],
+    "scipal-artifact": [
+      "artifact_export",
+      "artifact_get",
+      "artifact_list",
+      "artifact_promote",
+      "artifact_set_scope"
+    ]
+  },
+  "allowed_write_tools": {
+    "scipal-search": [
+      "agentic_search",
+      "ask_question",
+      "download_and_index",
+      "download_online_papers",
+      "parse_paper",
+      "review_evidence",
+      "review_extract_pico",
+      "review_import_records",
+      "review_import_watch",
+      "review_project_create",
+      "review_risk_of_bias",
+      "watch_run"
+    ],
+    "scipal-generate": [
+      "cancel_review_task",
+      "generate_outline",
+      "generate_review"
+    ],
+    "scipal-data": [
+      "artifact_validate",
+      "cloud_send",
+      "data_aggregate",
+      "data_profile",
+      "data_sample",
+      "open_session"
+    ],
+    "scipal-code": [
+      "rag_dispatch",
+      "rag_plan"
+    ],
+    "scipal-paper": [
+      "paper_import_local"
+    ],
+    "scipal-scheduler": [
+      "task_cancel",
+      "task_create"
+    ],
+    "scipal-hypothesis": [
+      "hypothesis_create"
+    ]
+  },
+  "human_gated": [
+    {
+      "server": "scipal-artifact",
+      "tool": "artifact_promote",
+      "reason": "formal artifact promotion"
+    },
+    {
+      "server": "scipal-artifact",
+      "tool": "artifact_set_scope",
+      "reason": "formal artifact scope change"
+    },
+    {
+      "server": "scipal-scheduler",
+      "tool": "task_decide",
+      "reason": "human decision on waiting task"
+    },
+    {
+      "server": "scipal-hypothesis",
+      "tool": "hypothesis_action",
+      "actions": [
+        "assess",
+        "review",
+        "reopen",
+        "promote"
+      ],
+      "reason": "human assessment/review/promotion"
+    },
+    {
+      "server": "scipal-data",
+      "tool": "artifact_update",
+      "reason": "human correction of a data artifact"
+    },
+    {
+      "server": "scipal-search",
+      "tool": "review_screen",
+      "reason": "human include/exclude screening decision"
+    },
+    {
+      "server": "scipal-search",
+      "tool": "review_adjudicate",
+      "reason": "human conflict adjudication decision"
+    }
+  ]
+}

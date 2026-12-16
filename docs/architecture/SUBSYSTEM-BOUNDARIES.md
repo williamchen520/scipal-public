@@ -1,6 +1,6 @@
 # Subsystem Boundaries
 
-> Status: DECISIONS RECORDED (B1–B7); machine checks pending.
+> Status: DECISIONS RECORDED (B1–B7); machine checks partial — P0 human gates + I9 scan + MCP surface policy landed 2026-12-16; credential isolation and remaining P1 checks pending.
 > Date: 2026-11-22.
 > Purpose: fix ownership, write authority, failure boundaries and forbidden
 > dependencies before the DSH-SciPal scheduler work starts.
@@ -234,10 +234,11 @@ Current result:
 
 ```text
 0 errors
-1 warning: mcp_server/code_server.py direct read-only code_rag DB access
+0 warnings
 ```
 
-The warning is an explicit exception in `boundary-map.json`, not a silent pass.
+`mcp_server/code_server.py` now forwards to the independent code-rag HTTP service;
+it no longer carries a direct DB exception in `boundary-map.json`.
 Each new check still needs a test and a CI step before becoming blocking.
 
 ## 12. Review checklist

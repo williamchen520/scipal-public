@@ -1,15 +1,22 @@
 # dsh-scipal — SciPal MCP 配置型 bundle
 
 把 SciPal 的 MCP server 条目从「手写 profile patch」升级成**可单独安装/卸载的插件**。
-零代码：只有 `package.json` / `cordis.patch.yml` / `locale/*.json` / `icon.svg`。
+零代码：`package.json` / `cordis.patch.yml` / `locale/*.json` / `icon.svg` / `bridge-contract.json` / `mcp-boundary.json`。
 
-包含 **3 个 server 条目**（阶段五-B 按科研业务流拆分，见 `cordis.patch.yml` 注释）：
+包含 **10 个 server 条目**（工具面以 `bridge-contract.json` / `mcp-boundary.json` 为准，当前 102 个工具）：
 
 | id | serverName | 工具数 | 作用 |
 |---|---|---|---|
 | `mcp-scipalhello` | `scipalhello` | 1 | 零依赖哨兵（`ping`），用于区分故障在哪一侧 |
-| `mcp-scipal-search` | `scipal-search` | 6 | 检索与下载：混合/在线检索、论文详情、启动下载、轮询进度 |
-| `mcp-scipal-generate` | `scipal-generate` | 6 | 综述/大纲**只读 + 轮询**（不触发任何生成） |
+| `mcp-scipal-search` | `scipal-search` | 35 | 检索、下载、问答、系统综述项目工具 |
+| `mcp-scipal-generate` | `scipal-generate` | 9 | 综述/大纲任务与只读查询 |
+| `mcp-scipal-guard` | `scipal-guard` | 3 | 实体词表校验 |
+| `mcp-scipal-data` | `scipal-data` | 12 | 本地数据沙箱（原始行不出本地） |
+| `mcp-scipal-code` | `scipal-code` | 9 | 独立 code RAG（只读代码检索） |
+| `mcp-scipal-paper` | `scipal-paper` | 17 | 单篇论文分析（只读/薄转发） |
+| `mcp-scipal-scheduler` | `scipal-scheduler` | 4 | durable agent task；`task_decide` 受 human gate |
+| `mcp-scipal-hypothesis` | `scipal-hypothesis` | 7 | 假说/候选；`hypothesis_action` 的 human 动作受 gate |
+| `mcp-scipal-artifact` | `scipal-artifact` | 5 | artifact manifest；scope/promote 受 human gate |
 
 > 旧的单进程条目 `mcp-scipal`（serverName `scipal`）已在阶段五-B 移除 —— 它的 5 个工具
 > 与两个新 server 重复，白占模型上下文。`mcp_server/scipal_server.py` 仍保留作为**回退入口**。
@@ -98,35 +105,16 @@ D:\sciPal\packages\dsh-scipal
 
 或走 DSH Desktop 的插件安装 UI（若提供该入口）。
 
-安装成功后重启 DSH，工具列表应出现 **35 个**（哨兵 1 + search 10 + generate 9 + guard 3 + data 12）：
+安装成功后重启 DSH，工具列表应与 `mcp-boundary.json` 完全一致（10 个 server / 102 个工具）：
 
 ```text
-# 哨兵（1）
-mcp__scipalhello__ping
-
-# scipal-search（10）
-mcp__scipal-search__health
-mcp__scipal-search__search_hybrid
-mcp__scipal-search__search_online
-mcp__scipal-search__get_paper
-mcp__scipal-search__download_online_papers
-mcp__scipal-search__download_status
-mcp__scipal-search__ask_question          ← 异步问答（>120s，轮询 review_task_status）
-mcp__scipal-search__agentic_search        ← 异步多跳检索（轮询 review_task_status）
-mcp__scipal-search__list_local_papers     ← 本地 PDF 与入库状态（精简视图）
-mcp__scipal-search__parse_paper           ← 异步解析入库（立即返 task_id）
-
-# scipal-generate（9：只读 + 轮询 + 两个异步 submit）
-mcp__scipal-generate__health
-mcp__scipal-generate__list_saved_outlines
-mcp__scipal-generate__get_saved_outline
-mcp__scipal-generate__get_review
-mcp__scipal-generate__paper_citation_graph
-mcp__scipal-generate__review_task_status
-mcp__scipal-generate__generate_outline        ← 立即返 task_id，用 review_task_status 轮询
-mcp__scipal-generate__cancel_review_task
-mcp__scipal-generate__generate_review         ← 综述正文（分钟级，立即返 task_id）
+# 校验实际工具面与策略（不会启动 DSH GUI）：
+python scripts/dsh_bridge_smoke.py
 ```
+
+- 工具 allowlist 与 human-gated 清单：`mcp-boundary.json`
+- 版本/桥接契约：`bridge-contract.json`
+- 任何新增 MCP 工具都必须同步更新 `bridge-contract.json` 与 `mcp-boundary.json`，否则 `tests.test_dsh_boundary_governance` 会失败。
 
 ## 变更 bundle 后的生效方式
 
@@ -140,9 +128,9 @@ mcp__scipal-generate__generate_review         ← 综述正文（分钟级，立
 | 改 `locale/*.json` / `icon.svg` | ❌ 不需要 | ✅ 重启后界面才更新 |
 
 > 本机构型**没有 HMR**，profile 只在 DSH 启动时应用。改完文件不重启 = 没变。
-> 重启后按上面的 **35 个**工具核对（旧的单进程 `scipal` server 已不再挂载，
+> 重启后按上面的 **102 个**工具核对（旧的单进程 `scipal` server 已不再挂载，
 > `selftest.py` 会额外跑它 5 个工具做回退覆盖，那是自检数不是挂载数）；少了哪个，先看该 server 的 `health` 工具，
-> 再看 `python.exe` 进程数（3 条 server 命令 × 2 层进程 = 6 个）。
+> 再看 `python.exe` 进程数（10 条 server 命令 × 2 层进程 = 6 个）。
 
 ## 卸载
 

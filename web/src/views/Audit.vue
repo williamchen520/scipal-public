@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { auditApi, type AuditEvent, type AuditStats } from '../api/audit';
 import AuditTrend from '../components/AuditTrend.vue';
@@ -48,7 +48,7 @@ async function load() {
       limit: Number(limit.value) || 50,
       cursor: cursor.value,
     });
-    events.value = page.events;
+    events.value = page.events || [];
     nextCursor.value = page.next_cursor || '';
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
@@ -75,13 +75,14 @@ onMounted(load);
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <div v-if="stats" class="stats">
       <span>总数 {{ stats.total }}</span>
-      <span v-for="item in stats.by_action" :key="`a-${item.action}`">{{ item.action }}: {{ item.n }}</span>
-      <span v-for="item in stats.by_actor" :key="`u-${item.actor_id}`">{{ item.actor_id }}: {{ item.n }}</span>
+      <span v-for="item in stats.by_action || []" :key="`a-${item.action}`">{{ item.action }}: {{ item.n }}</span>
+      <span v-for="item in stats.by_actor || []" :key="`u-${item.actor_id}`">{{ item.actor_id }}: {{ item.n }}</span>
     </div>
     <AuditTrend v-if="stats?.by_day?.length" :days="stats.by_day" />
     <p v-if="loading" class="muted" aria-live="polite">加载中…</p>
     <p v-else-if="events.length === 0" class="muted">没有匹配的审计事件。</p>
-    <table v-else class="audit-table">
+    <div v-else class="table-wrap">
+    <table class="audit-table">
       <caption class="sr-only">审计事件列表</caption>
       <thead>
         <tr><th scope="col">时间</th><th scope="col">动作</th><th scope="col">操作者</th><th scope="col">对象</th><th scope="col">结果</th></tr>
@@ -106,6 +107,7 @@ onMounted(load);
         </template>
       </tbody>
     </table>
+    </div>
     <div class="pager">
       <button class="btn" :disabled="!history.length || loading" @click="prevPage">上一页</button>
       <button class="btn" :disabled="!nextCursor || loading" @click="nextPage">下一页</button>

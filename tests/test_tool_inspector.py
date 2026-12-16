@@ -11,6 +11,7 @@ from routes.bio import build_bio_blueprint
 from services.runtime.tool_inspector import (
     RagEvidenceResolver,
     ToolInspector,
+    ToolInspectorError,
     extract_argparse,
     extract_cli_help,
     extract_json_schema,
@@ -34,6 +35,15 @@ class FakeResolver:
             "literature": [{"source_kind": "literature", "text": "paper text", "ref": "paper/1", "evidence_id": "e2"}] if parameter == "resolution" else [],
             "errors": [],
         }
+
+
+class ChangedDocResolver(FakeResolver):
+    def resolve(self, tool_id, tool_version, parameter):
+        result = super().resolve(tool_id, tool_version, parameter)
+        for item in result["docs"]:
+            item["text"] = "changed doc text"
+            item["doc_version"] = "2.0"
+        return result
 
 
 class ToolInspectorTest(unittest.TestCase):
@@ -79,6 +89,77 @@ class ToolInspectorTest(unittest.TestCase):
         self.assertEqual(calls[1][0], "evidence_search")
         self.assertEqual(result["docs"][0]["source_kind"], "tool_doc")
         self.assertEqual(result["literature"][0]["source_kind"], "literature")
+
+    def test_inspection_builds_memory_skeleton_and_derived_findings(self):
+        payload = {
+            "tool_id": "scanpy", "tool_version": "1.0.0", "code_digest": "sha256:abc",
+            "sources": [{"kind": "python_argparse", "text": ARGPARSE_SOURCE}],
+        }
+        draft = ToolInspector(FakeResolver()).inspect(payload)
+        memory = draft["inspection"]["memory"]
+        self.assertEqual(memory["scheme"], "tool_inspector_memory_v1")
+        self.assertTrue(memory["episodic"]["episode_id"].startswith("insp_"))
+        self.assertEqual(memory["episodic"]["status"], "draft_pending_review")
+        self.assertEqual(memory["procedural"], [])
+        self.assertTrue(draft["docs_snapshot"]["evidence_digest"])
+        changed = ToolInspector(ChangedDocResolver()).inspect(payload)
+        self.assertNotEqual(
+            draft["docs_snapshot"]["evidence_digest"],
+            changed["docs_snapshot"]["evidence_digest"],
+        )
+        semantic_pairs = {(item["parameter"], item["source_kind"]) for item in memory["semantic"]}
+        self.assertIn(("max_genes", "tool_doc"), semantic_pairs)
+        self.assertIn(("resolution", "literature"), semantic_pairs)
+        failures = [item for item in draft["failure_modes"] if item["parameter"] == "min_genes"]
+        self.assertEqual(failures[0]["kind"], "unsupported_critical_parameter")
+        self.assertEqual(failures[0]["status"], "candidate")
+        self.assertTrue(failures[0]["provenance"])
+        check_kinds = {item["kind"] for item in draft["recommended_checks"]}
+        self.assertIn("collect_official_doc_evidence", check_kinds)
+        self.assertIn("verify_critical_parameter_with_official_docs", check_kinds)
+        second = ToolInspector(FakeResolver()).inspect(payload)
+        self.assertEqual(
+            memory["episodic"]["episode_id"],
+            second["inspection"]["memory"]["episodic"]["episode_id"],
+        )
+
+    def test_conflict_and_payload_memory_are_sourced(self):
+        source_a = 'parser.add_argument("--resolution", dest="resolution", type=float, default=1.0)'
+        source_b = 'parser.add_argument("--resolution", dest="resolution", type=float, default=2.0)'
+        draft = ToolInspector(FakeResolver()).inspect({
+            "tool_id": "scanpy", "tool_version": "1.0.0", "code_digest": "sha256:abc",
+            "sources": [
+                {"kind": "python_argparse", "text": source_a},
+                {"kind": "python_argparse", "text": source_b},
+            ],
+            "known_issues": [{"kind": "manual_issue", "parameter": "resolution"}],
+            "failure_modes": ["manual failure"],
+            "recommended_checks": [{"kind": "manual_check", "parameter": "resolution"}],
+            "validation_refs": ["L1:run1"],
+        })
+        issue_kinds = [item["kind"] for item in draft["known_issues"]]
+        self.assertIn("conflicting_default", issue_kinds)
+        self.assertIn("manual_issue", issue_kinds)
+        manual = next(item for item in draft["known_issues"] if item["kind"] == "manual_issue")
+        self.assertEqual(manual["status"], "candidate")
+        self.assertIn(
+            {"source_kind": "payload", "ref": "payload:known_issues"},
+            manual["provenance"],
+        )
+        self.assertIn(
+            "resolve_conflicting_default",
+            {item["kind"] for item in draft["recommended_checks"]},
+        )
+        wrapped = next(item for item in draft["failure_modes"] if item["kind"] == "failure_modes")
+        self.assertEqual(wrapped["value"], "manual failure")
+        self.assertEqual(draft["validation_refs"], [
+            {"source_kind": "payload", "ref": "L1:run1"},
+        ])
+        with self.assertRaises(ToolInspectorError):
+            ToolInspector(FakeResolver()).inspect({
+                "tool_id": "scanpy", "tool_version": "1.0.0", "code_digest": "sha256:abc",
+                "sources": [], "known_issues": "bad",
+            })
 
 
 class ToolInspectorRouteTest(unittest.TestCase):

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from scripts.check_boundaries import check_map
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 class BoundaryCheckTests(unittest.TestCase):
@@ -47,6 +50,12 @@ class BoundaryCheckTests(unittest.TestCase):
                 }
             )
         self.assertTrue(any(item["severity"] == "warning" for item in findings))
+
+    def test_repo_boundary_map_has_no_stale_findings(self) -> None:
+        data = json.loads(
+            (ROOT / "docs" / "architecture" / "boundary-map.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(check_map(data), [])
 
 
 if __name__ == "__main__":

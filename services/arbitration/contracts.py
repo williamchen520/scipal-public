@@ -21,6 +21,13 @@ CASE_STATES = {
 }
 STANCES = {"supports", "opposes", "neutral"}
 ACTIONS = {"open", "reviewing", "accept_main", "accept_side", "reject_rerun", "disputed"}
+FEEDBACK_CAUSES = {
+    "evidence_missing",
+    "independence_violation",
+    "stale_evidence",
+    "policy_mismatch",
+    "other",
+}
 
 
 class ArbitrationError(ValueError):
@@ -111,6 +118,7 @@ class ArbitrationFeedback:
     confidence: float | None = None
     requires_human: bool = True
     status: str = "pending"
+    cause: str = ""
 
     def __post_init__(self) -> None:
         if not self.feedback_id or not self.case_id:
@@ -121,6 +129,8 @@ class ArbitrationFeedback:
             raise ArbitrationError("bounds must contain two values")
         if self.status not in {"pending", "applied", "rejected", "superseded"}:
             raise ArbitrationError(f"invalid feedback status: {self.status!r}")
+        if self.cause and self.cause not in FEEDBACK_CAUSES:
+            raise ArbitrationError(f"invalid feedback cause: {self.cause!r}")
 
 
 @dataclass(frozen=True)

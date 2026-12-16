@@ -53,6 +53,11 @@ ALLOWED_PACKAGES = {"@deepseek-ai/dsh-mcp-client"}
 SERVER_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 ICON_MAX_BYTES = 256 * 1024
 
+try:
+    from scripts.dsh_bridge_smoke import installed_dsh_version
+except ImportError:  # direct script execution: scripts/ is sys.path[0]
+    from dsh_bridge_smoke import installed_dsh_version
+
 
 class Checks:
     """PASS/FAIL 收集器：每条检查都必须有结论，不允许静默跳过。"""
@@ -68,6 +73,18 @@ class Checks:
     @property
     def ok(self) -> bool:
         return all(passed for passed, _, _ in self.results)
+
+
+def check_dsh_version(checks: Checks) -> None:
+    contract = json.loads((BUNDLE_DIR / "bridge-contract.json").read_text(encoding="utf-8"))
+    expected = str(contract.get("tested_dsh_version") or "")
+    actual = installed_dsh_version()
+    checks.add(bool(actual), "DSH installed version detected", actual or "unknown")
+    checks.add(
+        actual == expected,
+        "DSH version matches bridge contract",
+        f"installed={actual or 'unknown'} tested={expected}",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -412,6 +429,7 @@ def main() -> int:
     entries = check_patch_yaml(checks)
     check_icon(checks)
     check_locale(checks)
+    check_dsh_version(checks)
     print()
 
     print("--- serverName 冲突扫描 ---")

@@ -107,7 +107,7 @@ def artifact_read(artifact_id: str, project_id: str) -> str:
 @mcp.tool(
     description=(
         "人工修正产物（PUT /api/data/artifacts/<id>）：生成新版本，"
-        "旧版本保留；修正后必须 validate。"
+        "旧版本保留；修正后必须 validate。Human-gated；DSH agent calls are rejected."
     )
 )
 def artifact_update(artifact_id: str, project_id: str, content: str) -> str:

@@ -18,7 +18,8 @@ SKIP = {"BEGIN", "COMMIT"}
 
 def statements(sql: str) -> list[str]:
     """Return the migration as one script; never split on semicolons."""
-    text = sql.strip()
+    # sql_guard markers are tooling comments, not valid PostgreSQL comments.
+    text = re.sub(r"^\s*#\s*sql_guard[^\n]*\n?", "", sql, flags=re.MULTILINE).strip()
     return [text] if text else []
 
 

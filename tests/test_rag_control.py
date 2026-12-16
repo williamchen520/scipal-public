@@ -16,9 +16,9 @@ from services.rag_control.registry import _check_postgres, load_manifests, manif
 class RagRegistryTests(unittest.TestCase):
     def test_manifests_are_hashable(self) -> None:
         manifests = load_manifests()
-        self.assertEqual(len(manifests), 3)
+        self.assertEqual(len(manifests), 4)
         hashes = {manifest_hash(manifest) for manifest in manifests}
-        self.assertEqual(len(hashes), 3)
+        self.assertEqual(len(hashes), 4)
 
     def test_missing_dsn_is_unknown_not_healthy(self) -> None:
         with mock.patch.dict(os.environ, {}, clear=True):

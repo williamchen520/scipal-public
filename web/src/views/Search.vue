@@ -19,8 +19,8 @@ async function search() {
   error.value = '';
   try {
     const result = await searchApi.hybrid(query, 20, useOnline.value);
-    results.value = result.papers;
-    total.value = result.total;
+    results.value = result.papers || [];
+    total.value = result.total ?? 0;
     await router.replace({
       path: '/search',
       query: { q: query, ...(useOnline.value ? { online: '1' } : {}) },
@@ -75,8 +75,8 @@ onMounted(() => {
 .online { font-size: 13px; color: var(--muted); display: flex; gap: 4px; align-items: center; }
 .hint { font-size: 13px; }
 .results { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
-.result { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.result { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
 .meta { margin-top: 6px; font-size: 13px; }
-.abstract { margin: 8px 0 0; font-size: 13px; color: #374151; }
+.abstract { margin: 8px 0 0; font-size: 13px; color: #374151; white-space: pre-wrap; overflow-wrap: anywhere; }
 .score { background: #ecfdf5; color: #047857; }
 </style>

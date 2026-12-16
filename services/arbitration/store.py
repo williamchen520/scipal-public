@@ -141,6 +141,33 @@ class PostgresArbitrationStore:
                 ))
         return event_id
 
+    def append_precedent_audit(
+        self,
+        *,
+        workspace_id: str,
+        subject_type: str,
+        subject_id: str,
+        query: str = "",
+        case_ids: list[str] | None = None,
+        actor: str = "system",
+    ) -> None:
+        """Audit a read-only precedent lookup in the unified audit chain."""
+        workspace_id = str(workspace_id or "").strip()
+        if not workspace_id:
+            raise ValueError("workspace_id is required for precedent audit")
+        with core_connection() as pg:
+            set_search_path(pg, "arbitration")
+            append_audit(pg, new_event(
+                workspace_id=workspace_id,
+                aggregate_type="arbitration_precedent_query",
+                aggregate_id=f"{subject_type}:{subject_id}",
+                action="precedent_query",
+                result="succeeded",
+                actor_id=str(actor or "system"),
+                after={"query": query, "case_ids": list(case_ids or [])},
+            ))
+            pg.commit()
+
     def update_state(self, case_id: str, state: str, *, conn=None) -> None:
         with self._ctx(conn) as pg:
             set_search_path(pg, "arbitration")
@@ -198,9 +225,18 @@ class PostgresArbitrationStore:
             opened_at=str(row["created_at"]),
         )
 
-    def list_cases(self, subject_type: str = "", subject_id: str = "") -> list[ArbitrationCase]:
+    def list_cases(
+        self,
+        subject_type: str = "",
+        subject_id: str = "",
+        *,
+        workspace_id: str = "",
+    ) -> list[ArbitrationCase]:
         clauses = []
         params: list[Any] = []
+        if workspace_id:
+            clauses.append("workspace_id=%s")
+            params.append(workspace_id)
         if subject_type:
             clauses.append("subject_type=%s")
             params.append(subject_type)
@@ -280,11 +316,12 @@ class PostgresArbitrationStore:
                 "INSERT INTO arbitration.feedbacks "
                 "(feedback_id, case_id, target_agent_id, target_step, parameter, "
                 "current_value, suggested_value, bounds, reason, evidence_refs, "
-                "confidence, requires_human, status) "
-                "VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s::jsonb,%s,%s,%s) "
+                "confidence, requires_human, status, cause) "
+                "VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s::jsonb,%s,%s,%s,%s) "
                 "ON CONFLICT (feedback_id) DO UPDATE SET "
                 "status=EXCLUDED.status, reason=EXCLUDED.reason, "
-                "suggested_value=EXCLUDED.suggested_value, bounds=EXCLUDED.bounds",
+                "suggested_value=EXCLUDED.suggested_value, bounds=EXCLUDED.bounds, "
+                "cause=EXCLUDED.cause",
                 (
                     feedback.feedback_id,
                     feedback.case_id,
@@ -299,6 +336,7 @@ class PostgresArbitrationStore:
                     feedback.confidence,
                     bool(feedback.requires_human),
                     feedback.status,
+                    feedback.cause,
                 ),
             )
             if conn is None:

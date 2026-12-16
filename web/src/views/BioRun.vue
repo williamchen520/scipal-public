@@ -136,12 +136,14 @@ onMounted(load);
         <section class="bio-card">
           <h2>QC Metrics</h2>
           <p v-if="!metricNames.length" class="muted">run 尚未产生 metrics。</p>
-          <table v-else class="bio-table">
+          <div v-else class="table-wrap">
+          <table class="bio-table">
             <thead><tr><th>Metric</th><th>Value</th></tr></thead>
             <tbody>
               <tr v-for="name in metricNames" :key="name"><td>{{ name }}</td><td>{{ String(metrics[name]) }}</td></tr>
             </tbody>
           </table>
+          </div>
 
           <h3>QC Review</h3>
           <textarea v-model="qcReason" rows="2" placeholder="review note / next action"></textarea>
@@ -161,7 +163,8 @@ onMounted(load);
         <section class="bio-card">
           <h2>Artifacts</h2>
           <p v-if="!artifacts.length" class="muted">暂无 artifacts。</p>
-          <table v-else class="bio-table">
+          <div v-else class="table-wrap">
+          <table class="bio-table">
             <thead><tr><th>Artifact</th><th>Role</th><th>SHA256</th></tr></thead>
             <tbody>
               <tr v-for="artifact in artifacts" :key="artifact.artifact_id || artifact.sha256">
@@ -171,6 +174,7 @@ onMounted(load);
               </tr>
             </tbody>
           </table>
+          </div>
         </section>
 
         <section class="bio-card">

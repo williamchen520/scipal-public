@@ -3,8 +3,8 @@
 ## Current tested combination
 
 ```text
-DSH:            24.21.0
-channel:        nightly
+DSH:            24.22.3
+channel:        stable
 plugin:         @local/dsh-scipal 1.0.0
 bridge:         packages/dsh-scipal/bridge-contract.json (contract_version 1)
 ```
@@ -49,7 +49,7 @@ python scripts/dsh_bridge_smoke.py
 It starts each MCP server over stdio, verifies the contract tools, and calls
 one safe tool per server.
 
-Current result (2026-11-23):
+Current result (2026-12-16, smoke with version match):
 
 ```text
 PASS scipalhello
@@ -64,6 +64,10 @@ PASS scipal-code
 PASS scipal-data
 ```
 
+The scheduled/dispatch `eval.yml` workflow on the self-hosted Windows runner
+runs the same strict `dsh_bridge_smoke.py` step. Ubuntu CI runs the
+contract/version unit tests only (no DSH GUI/runtime available there).
+
 `scipal-scheduler`, `scipal-code`, and `scipal-data` are checked for tool
 listing only; their smoke calls would write task/artifact state.
 
@@ -74,9 +78,10 @@ listing only; their smoke calls would write task/artifact state.
 2. Export/snapshot the DSH profile and cordis.patch.yml
 3. Update DSH
 4. Start Docker Desktop and confirm deploy-app-1 is healthy
-5. Run: python scripts/dsh_bridge_smoke.py
-6. In DSH, confirm the scipal-* servers and tools are visible
-7. Update tested_dsh_version only after steps 5-6 pass
+5. Run: python scripts/precheck_dsh_bundle.py (now verifies installed DSH version against bridge-contract)
+6. Run: python scripts/dsh_bridge_smoke.py
+7. In DSH, confirm the scipal-* servers and tools are visible
+8. Update tested_dsh_version only after steps 5-7 pass
 ```
 
 If step 5 fails, restore the previous DSH installer and profile before doing

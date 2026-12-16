@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "2ee0cfc1f9d0ebca22d79c309bf53767b9c3188c36f4556e5f8b2bc651db8135"
+    "source_sha256": "3faa2030c4aca10f54224e8a05014fbaeece19f15123a6ad8765283746a51a1e"
   },
   "cycles": [
     [
@@ -504,6 +504,10 @@
     },
     {
       "from": "routes.agent_tasks",
+      "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.agent_tasks",
       "to": "services.security.principal"
     },
     {
@@ -645,6 +649,10 @@
     {
       "from": "routes.bio",
       "to": "services.runtime.tool_contracts"
+    },
+    {
+      "from": "routes.bio",
+      "to": "services.runtime.tool_inspection_memory"
     },
     {
       "from": "routes.bio",
@@ -797,6 +805,10 @@
     {
       "from": "routes.hypotheses",
       "to": "services.hypothesis.registry"
+    },
+    {
+      "from": "routes.hypotheses",
+      "to": "services.security.human_action"
     },
     {
       "from": "routes.hypotheses",
@@ -1375,6 +1387,10 @@
       "to": "services.review.risk_of_bias"
     },
     {
+      "from": "routes.systematic_review",
+      "to": "services.security.human_action"
+    },
+    {
       "from": "routes.tasks",
       "to": "services.security.principal"
     },
@@ -1523,12 +1539,20 @@
       "to": "services.arbitration.transitions"
     },
     {
+      "from": "services.arbitration.precedents",
+      "to": "services.arbitration.contracts"
+    },
+    {
       "from": "services.arbitration.service",
       "to": "services.arbitration.contracts"
     },
     {
       "from": "services.arbitration.service",
       "to": "services.arbitration.engine"
+    },
+    {
+      "from": "services.arbitration.service",
+      "to": "services.arbitration.precedents"
     },
     {
       "from": "services.arbitration.service",
@@ -3823,6 +3847,18 @@
       "to": "services.runtime.bio_cases"
     },
     {
+      "from": "services.runtime.tool_inspection_memory",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.tool_inspection_memory",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.runtime.tool_inspection_memory",
+      "to": "services.runtime.inspection_memory_consolidation"
+    },
+    {
       "from": "services.runtime.tool_inspector",
       "to": "services.rag_control.gateway"
     },
@@ -4301,6 +4337,14 @@
     {
       "from": "services.search.unified_retriever",
       "to": "services.trust.retraction"
+    },
+    {
+      "from": "services.security.human_action",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.security.human_action",
+      "to": "services.governance.audit"
     },
     {
       "from": "services.security.human_action",
@@ -4991,6 +5035,7 @@
     "services.arbitration.adapters.claims",
     "services.arbitration.contracts",
     "services.arbitration.engine",
+    "services.arbitration.precedents",
     "services.arbitration.service",
     "services.arbitration.store",
     "services.arbitration.transitions",
@@ -5313,6 +5358,7 @@
     "services.runtime.execution_sites",
     "services.runtime.hpc_runner",
     "services.runtime.incident_worker",
+    "services.runtime.inspection_memory_consolidation",
     "services.runtime.llm_gate",
     "services.runtime.nextflow_runner",
     "services.runtime.platform_audit_report",
@@ -5332,6 +5378,7 @@
     "services.runtime.site_runner_client",
     "services.runtime.tool_adapters",
     "services.runtime.tool_contracts",
+    "services.runtime.tool_inspection_memory",
     "services.runtime.tool_inspector",
     "services.runtime.tool_releases",
     "services.runtime.validation_policy",
@@ -5542,8 +5589,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1192,
-    "modules": 663,
+    "internal_imports": 1203,
+    "modules": 666,
     "parse_errors": 11
   }
 }

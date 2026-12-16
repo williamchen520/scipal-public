@@ -42,4 +42,4 @@ jobs:
 
       - name: Invariant behavior tests
         if: steps.changes.outputs.docs_only != 'true'
-        run: python -m unittest tests.test_hitl_invariants tests.test_hitl_transitions
+        run: python -m unittest tests.test_hitl_invariants tests.test_hitl_transitions tests.test_check_invariants tests.test_dsh_boundary_governance
