@@ -119,6 +119,199 @@ capability 路由，不按插件名称硬编码
 
 Personal 现在不实现企业级配额/组织管理，但不要把插件模型设计成“两个固定插件”。
 
+### 0.4 两层闭环：Agent 任务内环 + Orchestrator 全局环
+
+不是二选一：Agent 负责“这个任务做完”，SciPal Orchestrator 负责“接下来做什么”，Human 负责批准，Audit 负责把动作连起来。
+
+```text
+Orchestrator 全局环
+  Protocol -> Planner 建议 -> WorkPackage / Task DAG
+  -> dispatch -> Agent TaskResult
+  -> validate / join / review / retry / replan
+  -> Human Gate / Arbitration
+  -> Report / Audit
+
+Agent 任务内环
+  prepare -> act -> observe -> bounded retry -> TaskResult
+```
+
+#### 0.4.1 Agent 任务内环
+
+Agent 可以在单个 Task 内做：
+
+```text
+读取任务上下文
+局部规划
+调用工具 / RAG / 模型
+读取 observation
+局部重试
+写 checkpoint
+提交 TaskResult
+```
+
+但必须有边界：
+
+```text
+max_steps
+max_tool_calls
+max_model_calls
+timeout
+token / cost budget
+allowed_tools
+allowed_data_scope
+```
+
+Agent 不能：
+
+```text
+擅自修改全局 DAG
+擅自新增跨任务依赖
+擅自关闭全局 incident
+擅自批准 ToolContract / ToolRelease
+擅自签报告
+无限重试或无限创建子 Agent
+```
+
+#### 0.4.2 Orchestrator 全局环
+
+Orchestrator 拥有：
+
+```text
+全局 Task DAG
+Task / attempt 状态机
+依赖关系
+任务派发
+超时 / retry / failure policy
+join / replan
+人工 gate 路由
+全局 correlation_id
+最终 Report 组装
+```
+
+Orchestrator 决定：
+
+```text
+继续下一个任务
+retry 当前任务
+重新规划
+创建 incident
+进入 human gate
+进入 arbitration
+结束流程
+```
+
+Planner Agent 可以提出拆分建议，但不能替代确定性状态机，不能批准，不能绕过人工 gate。
+
+#### 0.4.3 权限和状态归属
+
+| 对象 | 拥有者 | 不拥有 |
+|---|---|---|
+| 全局 Task / DAG | Orchestrator | Agent |
+| 单任务局部计划 | Agent | Orchestrator 不替代每步推理 |
+| Agent 内部工具调用 | Agent / Plugin Invoker | 不能绕过审计 |
+| TaskResult | Agent 提交 | 不能自行当成全局结论 |
+| 全局 retry / replan | Orchestrator | Agent 不能无限自我循环 |
+| Human Gate | Human + Orchestrator 路由 | Agent 不能批准 |
+| Evidence / Audit | 共享审计链 | 任一插件不能独占 |
+| 最终 Report | Orchestrator / Integration Task | 单个 Agent 不能直接签 |
+
+#### 0.4.4 TaskResult 契约
+
+Agent 每次 attempt 必须返回结构化结果：
+
+```text
+TaskResult
+  task_id
+  attempt_id
+  run_id
+  status: succeeded | failed | needs_human | blocked
+  outputs
+  evidence_refs
+  artifacts
+  incident_refs
+  model_metadata
+  budget_used
+  next_action_proposal（可选，仅建议）
+```
+
+Agent 不能“沉默成功”；失败也必须形成 TaskResult / incident，由 Orchestrator 决定 retry / repair / human gate。
+
+#### 0.4.5 跨 Agent 和长任务
+
+任务内工具型调用可以由 Plugin Invoker 完成，但必须记录 caller / plugin_id / task_id / run_id / evidence_refs / audit_event_id。
+
+跨 Agent / 跨任务委派必须回到 Orchestrator：
+
+```text
+Agent A
+  -> 提出 child task / delegation proposal
+  -> Orchestrator 创建 Task B
+  -> Agent B 独立执行
+  -> Task B 结果回到 Orchestrator
+```
+
+长任务采用异步 job：
+
+```text
+Agent 提交 Task / BioRun
+  -> 返回 job_id / run_id / checkpoint
+  -> Orchestrator 跟踪
+  -> worker / site runner 异步执行
+  -> 完成后事件回到 Orchestrator
+```
+
+Agent 不需要持有长任务的执行线程；Orchestrator 持有流程状态，worker 持有计算执行状态。
+
+#### 0.4.6 审计链跨层
+
+统一审计链记录：
+
+```text
+Agent 内部事件：
+  step / tool_call / model_call / checkpoint / evidence / failure
+
+Orchestrator 事件：
+  task_created / task_dispatched / task_result_received
+  join / retry / replan / human_gate / arbitration_route
+
+人工事件：
+  approve / reject / signoff / arbitration decision
+```
+
+共同字段：
+
+```text
+task_id
+attempt_id
+run_id
+parent_task_id
+correlation_id
+plugin_id
+evidence_refs
+model_metadata
+```
+
+插件和 Agent 不能关闭审计，不能“成功但不记录”。
+
+#### 0.4.7 DSH 与 SciPal Orchestrator 的区别
+
+```text
+DSH:
+  面向代码
+  coding agent loop
+  edit / test / patch
+  构建时使用
+
+SciPal Orchestrator:
+  面向研究任务
+  WorkPackage / Task DAG
+  Protocol / BioRun / ELN / RAG / Agent
+  Human Gate / Audit
+  运行时使用
+```
+
+SciPal 可以借鉴 DSH 的 agent loop / tool invocation / bounded retry 模式，但不能把 DSH 当运行时编排器。DSH 只用于开发 SciPal Orchestrator 和插件本身。
+
 ---
 
 ## 1. Personal 版本目标
@@ -151,6 +344,7 @@ Personal 版本服务：
 | P0.9 | P0 | Runtime Orchestrator / Invoker | 确定性 DAG/状态机、capability 路由、PluginInvocation/Result、超时和失败隔离 | DSH 关闭时编排和插件调用仍可运行 | PENDING |
 | P0.10 | P0 | 跨插件 Evidence / Audit | 插件调用、模型元数据、证据引用、人工 gate 统一进入 Evidence / Audit | 插件 A -> B 调用有 correlation_id 和完整审计链 | PENDING |
 | P0.11 | P0 | 多模型插件 smoke | Literature RAG 与 Bio Agent 使用不同的 model provider/API；第三个测试插件也独立绑定 | 两个/多个插件分别使用不同模型 API；不共享 key 和上下文 | PENDING |
+| P0.12 | P0 | 双层闭环协议 | TaskResult / attempt / Orchestrator 决策状态机；Agent bounded loop；跨 Agent delegation；异步 job 结果回传 | Agent 内环与 Orchestrator 全局环可分别测试；无隐藏 mesh | PENDING |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | PENDING |
 | P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | PENDING |
 | P1.3 | P1 | 数据与备份 | Personal 数据库/工作区备份、恢复和配置备份流程 | 可恢复；恢复后证据/审计不变 | PENDING |
@@ -176,6 +370,7 @@ Personal 版本服务：
     -> P0.9 Runtime Orchestrator / Invoker
     -> P0.10 跨插件 Evidence / Audit
     -> P0.11 多模型插件 smoke
+    -> P0.12 双层闭环协议
 
 第二阶段：P1
   P1.1 Personal self-approval
@@ -204,6 +399,9 @@ Personal 版本服务：
   可以再注册/调用第三个最小测试插件，证明插件数量不是写死的；
   两个/多个插件可以使用不同的模型 API；
   所有插件动作都进入同一条审计链；
+  Agent 在单任务内闭环并返回 TaskResult；
+  Orchestrator 拥有全局 Task DAG、retry、join、human gate；
+  跨 Agent 委派和长任务回传有明确状态；
   DSH 不在时运行时仍可工作；
   DSH 可用时能完成一次工具/规则修改；
   报告、证据、审批、备份均可追溯；
