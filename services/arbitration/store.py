@@ -144,6 +144,7 @@ class PostgresArbitrationStore:
     def append_precedent_audit(
         self,
         *,
+        workspace_id: str,
         subject_type: str,
         subject_id: str,
         query: str = "",
@@ -151,15 +152,11 @@ class PostgresArbitrationStore:
         actor: str = "system",
     ) -> None:
         """Audit a read-only precedent lookup in the unified audit chain."""
+        workspace_id = str(workspace_id or "").strip()
+        if not workspace_id:
+            raise ValueError("workspace_id is required for precedent audit")
         with core_connection() as pg:
             set_search_path(pg, "arbitration")
-            row = pg.execute(
-                "SELECT workspace_id FROM arbitration.cases "
-                "WHERE subject_type=%s AND subject_id=%s "
-                "ORDER BY created_at DESC LIMIT 1",
-                (subject_type, subject_id),
-            ).fetchone()
-            workspace_id = str(row["workspace_id"] or "ws_default") if row else "ws_default"
             append_audit(pg, new_event(
                 workspace_id=workspace_id,
                 aggregate_type="arbitration_precedent_query",
@@ -228,9 +225,18 @@ class PostgresArbitrationStore:
             opened_at=str(row["created_at"]),
         )
 
-    def list_cases(self, subject_type: str = "", subject_id: str = "") -> list[ArbitrationCase]:
+    def list_cases(
+        self,
+        subject_type: str = "",
+        subject_id: str = "",
+        *,
+        workspace_id: str = "",
+    ) -> list[ArbitrationCase]:
         clauses = []
         params: list[Any] = []
+        if workspace_id:
+            clauses.append("workspace_id=%s")
+            params.append(workspace_id)
         if subject_type:
             clauses.append("subject_type=%s")
             params.append(subject_type)

@@ -35,6 +35,10 @@ def distill_candidate_skills(episodes: list[dict[str, Any]], *, min_support: int
     for episode in episodes or []:
         if not isinstance(episode, dict):
             continue
+        # Only rejected episodes are failure evidence. Reviewed/stale/draft
+        # episodes must not be distilled into candidate skills.
+        if str(episode.get("status") or "").strip() != "rejected":
+            continue
         cause = str(episode.get("failure_cause") or "").strip()
         if not cause:
             continue

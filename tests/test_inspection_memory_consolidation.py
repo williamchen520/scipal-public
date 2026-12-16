@@ -12,11 +12,12 @@ from services.runtime.inspection_memory_consolidation import (
 from services.runtime.tool_inspection_memory import ToolInspectionMemoryStore
 
 
-def _episode(episode_id, cause="doc_conflict", tool_id="scanpy"):
+def _episode(episode_id, cause="doc_conflict", tool_id="scanpy", status="rejected"):
     return {
         "episode_id": episode_id,
         "tool_id": tool_id,
         "tool_version": "1.0.0",
+        "status": status,
         "failure_cause": cause,
         "feedback_evidence_refs": [{"source_kind": "tool_doc", "ref": "docs/qc"}],
     }
@@ -57,6 +58,17 @@ class ConsolidationTest(unittest.TestCase):
             second = store.consolidate_candidates("ws_1", "u1", tool_id="scanpy")
         self.assertEqual(second, [])
         propose2.assert_not_called()
+
+    def test_only_rejected_episodes_become_candidates(self):
+        episodes = [
+            _episode("e1", status="rejected"),
+            _episode("e2", status="reviewed"),
+            _episode("e3", status="stale"),
+            _episode("e4", status="draft_pending_review"),
+        ]
+        candidates = distill_candidate_skills(episodes, min_support=1)
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["source_episode_ids"], ["e1"])
 
 
 class ReplayMetricsTest(unittest.TestCase):

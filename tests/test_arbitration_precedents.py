@@ -14,10 +14,12 @@ from services.arbitration.service import ArbitrationService
 from services.arbitration.precedents import find_precedents
 
 
-def _case(case_id, subject_id, rationale, policy_id="default"):
+def _case(case_id, subject_id, rationale, policy_id="default", workspace_id="ws_a"):
     return ArbitrationCase(
         case_id=case_id,
-        subject=ArbitrationSubject(subject_type="claim", subject_id=subject_id),
+        subject=ArbitrationSubject(
+            subject_type="claim", subject_id=subject_id, workspace_id=workspace_id,
+        ),
         policy=ArbitrationPolicy(policy_id=policy_id),
         positions=(EvidencePosition("p1", "literature_rag", "supports", rationale=rationale),),
     )
@@ -44,12 +46,25 @@ class PrecedentTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             find_precedents([], subject_type="claim", subject_id="x", limit=0)
 
+    def test_other_workspace_is_not_a_precedent(self):
+        cases = [
+            _case("c1", "claim_1", "purity threshold", workspace_id="ws_a"),
+            _case("c2", "claim_2", "purity threshold", workspace_id="ws_b"),
+        ]
+        results = find_precedents(
+            cases,
+            subject_type="claim", subject_id="claim_1",
+            query="purity", states={"c1": "accepted_main", "c2": "accepted_main"},
+            workspace_id="ws_a",
+        )
+        self.assertEqual(results, [])
+
     def test_service_delegates_to_store(self):
         class FakeStore:
             def __init__(self):
                 self.audit_calls = []
 
-            def list_cases(self, subject_type="", subject_id=""):
+            def list_cases(self, subject_type="", subject_id="", *, workspace_id=""):
                 return [_case("c1", "claim_1", "purity"), _case("c2", "claim_2", "purity")]
 
             def state(self, case_id):
@@ -59,9 +74,12 @@ class PrecedentTest(unittest.TestCase):
                 self.audit_calls.append(kwargs)
 
         service = ArbitrationService(store=FakeStore())
-        results = service.find_precedents("claim", "claim_1", query="purity", actor="human")
+        results = service.find_precedents(
+            "claim", "claim_1", query="purity", actor="human", workspace_id="ws_a",
+        )
         self.assertEqual([item["case_id"] for item in results], ["c2"])
         self.assertEqual(service.store.audit_calls, [{
+            "workspace_id": "ws_a",
             "subject_type": "claim",
             "subject_id": "claim_1",
             "query": "purity",

@@ -20,6 +20,11 @@ Write routes use `_write_dsn()`:
 
 Read routes keep using the read DSN.
 
+Write routes fail closed with HTTP 503 when no write DSN is configured.
+For an intentional temporary legacy setup, `SCIPAL_CODE_ALLOW_READER_WRITE=1`
+opts into falling back to the read DSN. `/health` exposes
+`write_dsn_configured` and `write_dsn_source` (without credential values).
+
 `deploy/docker-compose.yml` now forwards the optional `SCIPAL_CODE_WRITE_DSN` variable to the production `code-api` service.
 
 ## 2. Local database credentials
@@ -66,6 +71,6 @@ ok: true, degraded: false, embedding_coverage: 1.0, missing_embeddings: 0
 
 ## 4. Deployment note
 
-Production/staging must provide `SCIPAL_CODE_WRITE_DSN` (or `SCIPAL_CODE_DSN`) for write routes to use a writable role. Without it, `_write_dsn()` falls back to the read DSN, preserving the previous behavior.
+Production/staging must provide `SCIPAL_CODE_WRITE_DSN` (or `SCIPAL_CODE_DSN`) for write routes to use a writable role. Without it, write routes fail closed with 503; the read-DSN fallback is only enabled explicitly with `SCIPAL_CODE_ALLOW_READER_WRITE=1`.
 
 The earlier exposed external credentials still require human rotation.

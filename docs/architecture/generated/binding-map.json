@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "67c00e012715f4a8a6914779b6feacbf20f4967fb4b99aba79971fa2a16f6508"
+    "source_sha256": "aa04e3fc342262ea665f71dd79bae416b1a602a9020d212afa11f1d2e1a8cb05"
   },
   "bindings": [
     {
@@ -1740,7 +1740,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\tool_inspector.py",
       "kind": "dynamic_getattr",
-      "line": 187,
+      "line": 203,
       "name": "lineno",
       "source_module": "services.runtime.tool_inspector",
       "target_module": "",
@@ -2180,7 +2180,47 @@
       "confidence": "exact",
       "file": "code_rag\\api.py",
       "kind": "env",
+      "line": 89,
+      "name": "SCIPAL_CODE_ALLOW_READER_WRITE",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 100,
+      "name": "SCIPAL_CODE_ALLOW_READER_WRITE",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
       "line": 80,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 85,
+      "name": "SCIPAL_CODE_DSN",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 98,
       "name": "SCIPAL_CODE_DSN",
       "source_module": "code_rag.api",
       "target_module": "",
@@ -2210,7 +2250,7 @@
       "confidence": "exact",
       "file": "code_rag\\api.py",
       "kind": "env",
-      "line": 304,
+      "line": 339,
       "name": "SCIPAL_CODE_SEARCH_BACKEND",
       "source_module": "code_rag.api",
       "target_module": "",
@@ -2222,6 +2262,26 @@
       "kind": "env",
       "line": 70,
       "name": "SCIPAL_CODE_WORKSPACE_REQUIRED",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 84,
+      "name": "SCIPAL_CODE_WRITE_DSN",
+      "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\api.py",
+      "kind": "env",
+      "line": 96,
+      "name": "SCIPAL_CODE_WRITE_DSN",
       "source_module": "code_rag.api",
       "target_module": "",
       "target_symbol": ""
@@ -6513,12 +6573,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 650,
+    "bindings": 656,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 70,
       "dynamic_import": 6,
-      "env": 425,
+      "env": 431,
       "registry": 31
     },
     "unresolved_dynamic": 16,

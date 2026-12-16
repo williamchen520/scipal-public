@@ -1034,7 +1034,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
     def tool_inspection_error(exc: InspectionMemoryError):
         if exc.code in {"episode_not_found", "skill_not_found"}:
             return jsonify({"error": str(exc), "code": exc.code}), 404
-        if exc.code == "invalid_skill_status":
+        if exc.code in {"invalid_skill_status", "invalid_episode_status"}:
             return jsonify({"error": str(exc), "code": exc.code}), 409
         return jsonify({"error": str(exc), "code": exc.code}), 400
 

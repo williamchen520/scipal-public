@@ -37,6 +37,15 @@ class FakeResolver:
         }
 
 
+class ChangedDocResolver(FakeResolver):
+    def resolve(self, tool_id, tool_version, parameter):
+        result = super().resolve(tool_id, tool_version, parameter)
+        for item in result["docs"]:
+            item["text"] = "changed doc text"
+            item["doc_version"] = "2.0"
+        return result
+
+
 class ToolInspectorTest(unittest.TestCase):
     def test_argparse_extraction(self):
         items = extract_argparse(ARGPARSE_SOURCE)
@@ -92,6 +101,12 @@ class ToolInspectorTest(unittest.TestCase):
         self.assertTrue(memory["episodic"]["episode_id"].startswith("insp_"))
         self.assertEqual(memory["episodic"]["status"], "draft_pending_review")
         self.assertEqual(memory["procedural"], [])
+        self.assertTrue(draft["docs_snapshot"]["evidence_digest"])
+        changed = ToolInspector(ChangedDocResolver()).inspect(payload)
+        self.assertNotEqual(
+            draft["docs_snapshot"]["evidence_digest"],
+            changed["docs_snapshot"]["evidence_digest"],
+        )
         semantic_pairs = {(item["parameter"], item["source_kind"]) for item in memory["semantic"]}
         self.assertIn(("max_genes", "tool_doc"), semantic_pairs)
         self.assertIn(("resolution", "literature"), semantic_pairs)

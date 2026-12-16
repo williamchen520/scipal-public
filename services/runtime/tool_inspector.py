@@ -81,6 +81,22 @@ def _episode_id(tool_id: str, tool_version: str, code_digest: str, source_digest
     return "insp_" + _canonical_digest(raw)[:20]
 
 
+def _semantic_digest(items: list[dict[str, Any]]) -> str:
+    """Digest evidence identity/version without treating retrieval scores as inputs."""
+    normalized = [
+        {
+            "parameter": str(item.get("parameter") or ""),
+            "source_kind": str(item.get("source_kind") or ""),
+            "ref": str(item.get("ref") or ""),
+            "evidence_id": str(item.get("evidence_id") or ""),
+            "doc_version": str(item.get("doc_version") or ""),
+        }
+        for item in items or []
+        if isinstance(item, dict)
+    ]
+    return _canonical_digest(normalized)
+
+
 def _param_provenance(candidate: dict[str, Any]) -> list[dict[str, Any]]:
     provenance = []
     for source in candidate.get("sources") or []:
@@ -379,6 +395,7 @@ class ToolInspector:
                         "source_kind": str(item.get("source_kind") or ""),
                         "ref": str(item.get("ref") or ""),
                         "evidence_id": str(item.get("evidence_id") or ""),
+                        "doc_version": str(item.get("doc_version") or ""),
                         "score": item.get("score"),
                     })
             has_docs = bool(docs_evidence)
@@ -434,13 +451,19 @@ class ToolInspector:
             },
             "procedural": [],
         }
+        docs_snapshot = {
+            "tool_id": tool_id,
+            "tool_version": tool_version,
+            "source": "rag_docs_literature",
+            "evidence_digest": _semantic_digest(semantic_evidence),
+        }
         return {
             "tool_id": tool_id, "tool_version": tool_version, "code_digest": code_digest,
             "params_schema": {name: {"type": c.get("type"), "default": c.get("default")} for name, c in found.items()},
             "param_meta": param_meta,
             "critical_parameters": [name for name, c in found.items() if c.get("criticality") == "candidate"],
             "gate_policy": {name: c.get("gate_policy") for name, c in found.items()},
-            "docs_snapshot": {"tool_id": tool_id, "tool_version": tool_version, "source": "rag_docs_literature"},
+            "docs_snapshot": docs_snapshot,
             "known_issues": known_issues, "failure_modes": failure_modes,
             "recommended_checks": recommended_checks, "validation_refs": validation_refs,
             "inspection": {
