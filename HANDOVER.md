@@ -85,3 +85,5 @@ generate_all --check：OK（5 artifacts）
 ## 6. 冷启动/交接验证
 
 按 [`docs/engineering/COLD_START_CHECKLIST.md`](docs/engineering/COLD_START_CHECKLIST.md) 执行：新 checkout + 新上下文只拿本状态卡和目标，完成一个最小变更并记录时间、误改和人工介入。只有通过这一步，才算把“可交接性”从设计目标变成可复现证据。
+
+本次 fresh worktree 机械验证记录见 [`docs/engineering/COLD_START_RECORD-2026-12-16.md`](docs/engineering/COLD_START_RECORD-2026-12-16.md)（独立模型/人类演练仍待执行）。
