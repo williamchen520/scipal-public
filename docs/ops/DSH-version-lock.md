@@ -64,6 +64,10 @@ PASS scipal-code
 PASS scipal-data
 ```
 
+The scheduled/dispatch `eval.yml` workflow on the self-hosted Windows runner
+runs the same strict `dsh_bridge_smoke.py` step. Ubuntu CI runs the
+contract/version unit tests only (no DSH GUI/runtime available there).
+
 `scipal-scheduler`, `scipal-code`, and `scipal-data` are checked for tool
 listing only; their smoke calls would write task/artifact state.
 

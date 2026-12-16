@@ -162,3 +162,11 @@ tests.test_dsh_boundary_governance + tests.test_check_plugins: 19 tests OK
 scripts/check_dsh_secret_exposure.py: OK
 相关测试通过
 ```
+
+
+## 12. P1 追加：完整 DSH smoke 接入 self-hosted CI
+
+- `.github/workflows/eval.yml` 新增 `DSH bridge smoke (strict version gate)` 步骤；
+- 该 workflow 在 self-hosted Windows runner 上运行（与 Flask :5000 同环境），覆盖完整 10-server bridge smoke；
+- Ubuntu CI 仍只运行版本解析/契约单测，不启动 DSH GUI；
+- 更新 `docs/ops/DSH-version-lock.md` 说明。

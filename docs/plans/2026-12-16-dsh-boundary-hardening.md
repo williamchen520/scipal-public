@@ -30,7 +30,7 @@
 1. **凭证隔离 — PARTIAL（代码/仓库级完成）**：`mcp_server/_env.py` 只为 API-only MCP server 读取白名单变量；`code_server` 已通过 code-rag HTTP API 转发，不再 import `code_rag`/`psycopg`；新增 `scripts/check_dsh_secret_exposure.py` 扫描 bundle 配置和已挂载 MCP 脚本并接入 PR CI；OS/容器级隔离仍需部署侧按 `docs/ops/DSH-Credential-Isolation.md` 执行。
 2. **MCP 工具分级 — DONE（policy inventory）**：`artifact_promote` / `artifact_set_scope` / `task_decide` / `hypothesis_action` 的评估、评审、重开、提升、data `artifact_update`、systematic review `review_screen` / `review_adjudicate` 均 human-gated；`cloud_send`、自动证据提取、PICO 抽取、导入、任务创建等作为 AI 编排写工具显式列入 `allowed_write_tools`。
 3. **文档一致性 — PARTIAL**：已更新 `SUBSYSTEM-BOUNDARIES.md`、`Harness-Boundary-and-MCP-Contract.md` 状态头、bundle README 的 server/tool 数量，并让 bridge-contract 与实际工具面对齐。
-4. **DSH 版本门禁 — DONE（安装/烟测路径）**：`dsh_bridge_smoke.py` 与 `precheck_dsh_bundle.py` 均校验安装版本；本机 `24.22.3` 验证通过后 contract/lock 更新为 `24.22.3`（stable）。CI 目前运行的是版本解析/契约单测，不在 GitHub Ubuntu runner 上启动 DSH GUI。
+4. **DSH 版本门禁 — DONE（安装/烟测/CI 路径）**：`dsh_bridge_smoke.py` 与 `precheck_dsh_bundle.py` 均校验安装版本；本机 `24.22.3` 验证通过后 contract/lock 更新为 `24.22.3`（stable）。`.github/workflows/eval.yml` 在 self-hosted Windows runner 上执行完整 strict smoke；GitHub Ubuntu CI 仍只运行版本解析/契约单测。
 5. **运行时审计 — DONE（best-effort）**：`require_human_action()` 对被拒绝的调用写 `security/human_action_denied` 审计事件（含 actor/workspace/path/reason；写审计失败不改变拒绝结果，只记录 warning）。MCP 传输层拒绝事件的统一审计仍需后续验证。
 
 ## 4. 验证命令与证据
