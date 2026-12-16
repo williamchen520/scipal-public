@@ -424,7 +424,7 @@ def review_project_create(name: str, field_text: str = "", pico: dict | None = N
     )
 
 
-@mcp.tool(description="纳入/排除筛选（POST /api/review-projects/<id>/screen）。")
+@mcp.tool(description="纳入/排除筛选（POST /api/review-projects/<id>/screen）。Human-gated；DSH agent calls are rejected.")
 def review_screen(project_id: str, paper_id: str, decision: str, reason: str = "") -> str:
     return _call(
         "POST",
@@ -491,7 +491,7 @@ def review_conflicts(project_id: str) -> str:
     return _call("GET", f"/api/review-projects/{_path_segment(project_id)}/conflicts")
 
 
-@mcp.tool(description="冲突裁决（POST /api/review-projects/<id>/adjudicate）。")
+@mcp.tool(description="冲突裁决（POST /api/review-projects/<id>/adjudicate）。Human-gated；DSH agent calls are rejected.")
 def review_adjudicate(project_id: str, paper_id: str, decision: str, reason: str = "") -> str:
     return _call(
         "POST",

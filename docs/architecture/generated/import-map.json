@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "cb8ab871e24e685bd6a7bf9bb00fd7e78f9814f4c2edb6460843d1774b930f6b"
+    "source_sha256": "7f837425a2f6198320ae948a1fed55336c005ef5ba49822227af6560ff244923"
   },
   "cycles": [
     [
@@ -1385,6 +1385,10 @@
     {
       "from": "routes.systematic_review",
       "to": "services.review.risk_of_bias"
+    },
+    {
+      "from": "routes.systematic_review",
+      "to": "services.security.human_action"
     },
     {
       "from": "routes.tasks",
@@ -5585,7 +5589,7 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1202,
+    "internal_imports": 1203,
     "modules": 666,
     "parse_errors": 11
   }

@@ -28,7 +28,7 @@
 ## 3. P1 状态
 
 1. **凭证隔离 — PARTIAL**：`mcp_server/_env.py` 只为 API-only MCP server 读取 `SCIPAL_API_BASE/TOKEN` 等白名单变量，不再把部署 `.env` 的 `SCIPAL_CORE_DSN`/`SCIPAL_CODE_DSN` 复制进 artifact/hypothesis/paper/scheduler/code 进程。`code_server` 已改为通过 `SCIPAL_CODE_API_URL`（默认 5010）调用 code-rag HTTP API，不再 import `code_rag`/`psycopg`；`mcp-boundary.json` 的 `dsn_exceptions` 已清空。code_rag 服务自身与 OS/容器级隔离仍需部署侧处理。
-2. **MCP 工具分级 — PARTIAL**：`scipal-data` 的 `artifact_update` 已加 human gate；`cloud_send` 保留为 `cloud_gate` 之后的编排写操作并记录审计。`search_server` 的系统综述写工具仍按现有策略开放，需继续逐个审查。
+2. **MCP 工具分级 — PARTIAL**：`scipal-data` 的 `artifact_update`、`scipal-search` 的 `review_screen` / `review_adjudicate` 已加 human gate；`cloud_send` 保留为 `cloud_gate` 之后的编排写操作并记录审计。`review_evidence` / import 等其他综述写工具仍按现有策略开放，需继续逐个审查。
 3. **文档一致性 — PARTIAL**：已更新 `SUBSYSTEM-BOUNDARIES.md`、`Harness-Boundary-and-MCP-Contract.md` 状态头、bundle README 的 server/tool 数量，并让 bridge-contract 与实际工具面对齐。
 4. **DSH 版本门禁 — DONE**：`dsh_bridge_smoke.py` 读取安装的 DSH 版本，版本不一致默认失败；本机 `24.22.3` 验证通过后将 `bridge-contract.json`/`DSH-version-lock.md` 更新到 `24.22.3`（stable）。
 5. **运行时审计 — DONE（best-effort）**：`require_human_action()` 对被拒绝的调用写 `security/human_action_denied` 审计事件（含 actor/workspace/path/reason；写审计失败不改变拒绝结果，只记录 warning）。MCP 传输层拒绝事件的统一审计仍需后续验证。

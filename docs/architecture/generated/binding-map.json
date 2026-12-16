@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "7660a721937b3a157a523911cbfb72fad2ccb60827943d726e41e81367fdfc75"
+    "source_sha256": "67c00e012715f4a8a6914779b6feacbf20f4967fb4b99aba79971fa2a16f6508"
   },
   "bindings": [
     {
@@ -1400,7 +1400,7 @@
       "confidence": "heuristic",
       "file": "routes\\systematic_review.py",
       "kind": "dynamic_getattr",
-      "line": 22,
+      "line": 23,
       "name": "owner",
       "source_module": "routes.systematic_review",
       "target_module": "",

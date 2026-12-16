@@ -210,7 +210,7 @@ grants: scipal_core_app INSERT/SELECT = true
 | `python scripts/validate_arch.py` | json_routes=463 app_routes=463 OK（tenancy bootstrap ERROR 为已有环境告警） |
 | bio 测试 discover | 131 tests OK |
 | arbitration 测试 discover | 15 tests OK (skipped=2) |
-| 全量 unittest | 2420 tests；0 failure + 8 errors，均为环境/预存问题：`SCIPAL_CORE_DSN is not configured`（8 个 import/paper 测试）；68 skipped |
+| 全量 unittest | 2422 tests；0 failure + 8 errors，均为环境/预存问题：`SCIPAL_CORE_DSN is not configured`（8 个 import/paper 测试）；68 skipped |
 | 新增静态门禁 | `check_insert_idempotency.py` OK；`export_codemap.py --write` 后 codemap 与迁移数 128 一致 |
 | 版本指针 | `VERSION` / banner / `/api/health` / golden health = V33.97（`self_check.py` 已加巡检记忆检查项） |
 
