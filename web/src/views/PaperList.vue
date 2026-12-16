@@ -51,8 +51,8 @@ async function load() {
       limit,
       offset: offset.value,
     });
-    papers.value = page.papers;
-    total.value = page.total ?? page.count;
+    papers.value = page.papers || [];
+    total.value = page.total ?? page.count ?? 0;
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
   } finally {
@@ -194,7 +194,8 @@ onMounted(load);
 .filters input { width: 260px; }
 .count { font-size: 13px; }
 .paper-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.paper-row { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.paper-row { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; box-shadow: var(--shadow); }
+.paper-row:hover { border-color: #c6d0dc; }
 .meta { margin-top: 6px; font-size: 13px; }
 .pager { display: flex; gap: 8px; margin-top: 14px; }
 </style>
