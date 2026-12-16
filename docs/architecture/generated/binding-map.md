@@ -9,7 +9,7 @@
 bindings:          650
 unresolved target: 225
 unresolved dynamic: 16
-source SHA-256:    a9f72ec6dea0775c4b74e8930110f4b8d2cf4302c8b9a2a5068f52083b6025fe
+source SHA-256:    7660a721937b3a157a523911cbfb72fad2ccb60827943d726e41e81367fdfc75
 ```
 
 ## By kind
@@ -31,15 +31,15 @@ registry: 31
 | decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_export` | `mcp_server\artifact_server.py:44` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_set_scope` | `mcp_server\artifact_server.py:49` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_promote` | `mcp_server\artifact_server.py:54` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `code_search` | `mcp_server\code_server.py:75` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `code_status` | `mcp_server\code_server.py:95` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `code_context` | `mcp_server\code_server.py:127` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `code_search` | `mcp_server\code_server.py:78` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `code_status` | `mcp_server\code_server.py:107` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `code_context` | `mcp_server\code_server.py:126` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.code_server` | `code_trace` | `mcp_server\code_server.py:146` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_plan` | `mcp_server\code_server.py:195` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_plan_status` | `mcp_server\code_server.py:209` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_dispatch` | `mcp_server\code_server.py:223` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_job_status` | `mcp_server\code_server.py:235` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_query` | `mcp_server\code_server.py:251` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_plan` | `mcp_server\code_server.py:196` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_plan_status` | `mcp_server\code_server.py:210` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_dispatch` | `mcp_server\code_server.py:224` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_job_status` | `mcp_server\code_server.py:236` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_query` | `mcp_server\code_server.py:252` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.data_server` | `open_session` | `mcp_server\data_server.py:38` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.data_server` | `data_classify` | `mcp_server\data_server.py:43` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.data_server` | `data_profile` | `mcp_server\data_server.py:53` | heuristic |
