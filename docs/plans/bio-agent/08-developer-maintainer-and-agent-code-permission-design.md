@@ -602,7 +602,7 @@ DSH 产出是 patch / derivation，不是生产事实
 
 SciPal 的运行时核心不依赖 DSH。DSH 是维护者侧的编码能力，用来让平台可以持续修改、接入新工具和修巡检器；它不是医生、领导、生信执行、实验室、平台运营或运行时 Agent 的使用入口。
 
-因此保留两条产品线：
+因此保留两条产品线，并明确按两个仓库独立开发：
 
 ```text
 Personal / Solo
@@ -616,7 +616,7 @@ Enterprise / Institution
   角色分离、服务端授权、maker-checker、DSH 仅维护者使用
 ```
 
-这不是把个人版阉割成企业版，也不是把企业版权限强塞进个人版。两个形态共享核心运行时代码，但采用不同的身份、角色和治理策略。
+这不是把个人版阉割成企业版，也不是把企业版权限强塞进个人版。两条产品线从同一 baseline 出发，但不追求“同一个仓库/同一套代码同时支持两个模式”；企业版独立改造，个人版继续保持简单。
 
 ### 16.2 两种形态的边界
 
@@ -662,7 +662,7 @@ Enterprise / Institution
 
 ### 16.4 仓库拆分策略
 
-先 fork / 保留 Git 历史创建企业版仓库，不要手工复制文件：
+先 fork / 保留 Git 历史创建企业版仓库，不要手工复制文件；创建后两条产品线独立开发：
 
 ```text
 当前仓库：
@@ -678,21 +678,27 @@ Enterprise / Institution
     -> 不把 DSH 作为运行时依赖
 ```
 
-仓库关系：
+以下是两条独立仓库的产品关系，不是自动同步的 monorepo 关系：
 
 ```text
-personal/dev  <---- upstream sync PR ----  enterprise/dev
-personal/dev  ---- backport generic fix ---> enterprise/dev
+Personal / Solo       Enterprise / Institution
+  当前 sci-pal 仓库      fork 后的 scipal-enterprise 仓库
+  独立开发               独立开发
+  独立发布               独立发布
+  单人多角色 / DSH 本地   角色分离 / DSH 仅维护者
 ```
 
 原则：
 
 ```text
-1. 通用 bugfix / 核心安全修复：先进入 Personal，再通过 PR 回移到 Enterprise。
-2. 企业专属模块：留在 Enterprise，不反向强加给 Personal。
-3. 企业仓库以 Personal 为 upstream，定期同步；禁止长期手工漂移。
-4. 不复制 untracked artifacts、数据、密钥、.env 和数据库。
-5. 初期不强行抽公共 core 包；当重复代码超过约定阈值后，再抽 scipal-core。
+1. 不做 personal_mode / enterprise_mode 双模式开关，不在一个仓库里维护两套权限分支。
+2. 企业专属模块：SSO、服务端 RBAC、发布审批、租户/审计、运维包装只留在 Enterprise。
+3. Personal 只保留超级个体需要的简单路径；不引入企业角色分支来“兼容”企业版。
+4. 两个仓库独立发布和独立测试；不自动 upstream merge，也不要求同 commit 同步。
+5. 只有安全修复 / 关键 bugfix，经过评估后通过 PR 按需 cherry-pick / backport 到另一仓库。
+6. 共享的是设计原则、安全边界和接口协议，不是强制共享同一套运行时代码。
+7. 不复制 untracked artifacts、数据、密钥、.env 和数据库。
+8. 初期不强行抽公共 core 包；后续只有重复成本明确时才考虑，不作为双模式前提。
 ```
 
 ### 16.5 计划表
@@ -700,8 +706,8 @@ personal/dev  ---- backport generic fix ---> enterprise/dev
 | ID | 阶段 | 交付物 | 所在仓库 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
 | E0.1 | 仓库基线 | 在 Personal 打 baseline tag，确认 dev 可构建 | Personal | tag 可复现；不复制未跟踪产物 | PENDING |
-| E0.2 | 企业版仓库 | fork 当前仓库，保留 Git 历史，配置 upstream | Enterprise | 可从 baseline 构建；历史可追溯 | PENDING |
-| E0.3 | 仓库同步规则 | upstream 同步 PR / backport 流程、分支约定、CODEOWNERS | Enterprise | 通用修复可回移；无长期手工漂移 | PENDING |
+| E0.2 | 企业版仓库 | fork 当前仓库，保留 Git 历史，配置 upstream 作为回移参考 | Enterprise | 可从 baseline 构建；历史可追溯 | PENDING |
+| E0.3 | 独立开发规则 | 两个仓库独立分支/发布、安全修复 cherry-pick/backport 流程、CODEOWNERS | 双仓库 | 无自动 upstream 同步；无双模式分支；安全修复可追踪回移 | PENDING |
 | E0.4 | 双版本文档 | README、部署、差异、DSH/运行时边界说明 | 双仓库 | 新读者能区分 Solo 与 Institution | PENDING |
 | E1.1 | 角色/能力模型 | persona、role、capability、scope 矩阵 | Enterprise | 企业角色和权限有服务端定义 | PENDING |
 | E1.2 | Personal 策略 | 显式多角色、solo 自批边界、DSH 使用说明 | Personal | 个人版默认体验不变；自批有标记和审计 | PENDING |
@@ -753,15 +759,17 @@ solo_self_approval（如果用于本地研究/非临床）
 4. 代码作者不能默认批准自己的 Contract / Release。
 5. Agent 不能自批，也不能成为维护者。
 6. 生产凭据、医院数据、审计密钥不进入 DSH/Code Workspace。
-7. 企业仓库从 Personal upstream 同步，企业专属改动留在 Enterprise。
-8. 个人版和企业版可以使用同一运行时核心，但不能共用同一套默认权限假设。
+7. 企业仓库从 Personal baseline fork 后独立开发；企业专属改动留在 Enterprise。
+8. 不做一个仓库同时承载 personal_mode / enterprise_mode 的权限分支；两条产品线独立演进。
 ```
 
 ### 16.8 非目标
 
 ```text
 不是删除个人版；
-不是把个人版和企业版做成两套互不相关的代码；
+不是把个人版和企业版做成两套毫无关系的产品（共享设计/协议，代码按仓库独立开发）；
+不是在一个仓库里同时维护 personal_mode / enterprise_mode 两套权限分支；
+不是让 Personal 和企业版保持自动 upstream 同步；
 不是让企业用户使用 DSH；
 不是让 DSH 成为运行时依赖；
 不是现在就把所有模块拆成微服务；
