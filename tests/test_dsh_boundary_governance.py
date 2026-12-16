@@ -21,6 +21,7 @@ from routes.agent_tasks import build_agent_tasks_blueprint
 from routes.hypotheses import build_hypotheses_blueprint
 from routes.systematic_review import build_systematic_review_blueprint
 from scripts.check_invariants import run as run_invariants
+from scripts.check_dsh_secret_exposure import check as check_dsh_secret_exposure
 from scripts.dsh_bridge_smoke import parse_dsh_version
 from scripts.precheck_dsh_bundle import Checks, check_dsh_version
 from services.security.human_action import HEADER, TOKEN_ENV, install_human_action_gate
@@ -123,6 +124,9 @@ class InvariantCoverageTest(unittest.TestCase):
         result = run_invariants(ROOT)
         by_id = {item["id"]: item for item in result["results"]}
         self.assertEqual(by_id["I9"]["status"], "pass")
+
+    def test_mounted_mcp_surface_has_no_direct_secret_exposure(self):
+        self.assertEqual(check_dsh_secret_exposure(), [])
 
 
 class DataArtifactHumanGateTest(unittest.TestCase):
