@@ -1,7 +1,7 @@
 # FluxMem 借鉴落地计划表（2026-12-16）
 
 > 地点：SciPal 巡检器（ToolInspector）与仲裁系统（Arbitration）
-> 状态：M0/M1/M2 DONE（已合并 github/dev，2026-12-16）；M3 PENDING
+> 状态：M0/M1/M2 DONE（已合并 github/dev，2026-12-16）；M3 IN PROGRESS（M3.1–M3.4 已在分支实现，M3.5 待评审）
 > 分支：`feat/fluxmem-inspector-memory`
 > 变更分级：M0 Tier 0；M1 Tier 1；M2 预计 Tier 2（涉及持久化/schema）；M3 Tier 2 / LARGE（涉及离线巩固与先例检索）
 > 主题：只借 FluxMem 的「三层记忆 + 三阶段演化」骨架；不引入 FluxMem 依赖，不改变人审与裁决权分离。
@@ -45,7 +45,7 @@
 | M0 | 计划冻结 | 本计划 + JSON；确认边界与优先级 | DONE | Tier 0 | plan md+json 存在；用户确认后进入 M1 |
 | M1 | P0：巡检输出与记忆骨架（无 schema） | 四个空字段接上来源；draft 增加 `inspection.memory`（semantic/episodic/procedural 骨架）；不落库 | DONE（已合并） | Tier 1 | 受影响单测通过；`test_tool_inspector.py` 全过；路由仍返回 `inspection_draft_requires_human_review`；无 schema/contract 改动 |
 | M2 | P1：失败归因 + 候选 skill + stale 触发 | 持久化巡检 episode；人工拒绝/validation/incident 归因；候选 skill 审批；依赖 hash 失效 | DONE（已合并） | Tier 2（schema/持久化） | 人类评审 + 影响面报告 + 全量测试；不自动改 approved contract |
-| M3 | P2：离线巩固 + 仲裁先例 + feedback cause | 离线聚类蒸馏候选 playbook；仲裁先例只读检索；ArbitrationFeedback 增加 cause 分类 | PENDING | Tier 2 / LARGE | 回放评估；人工评审；>300 行按 LARGE 流程 |
+| M3 | P2：离线巩固 + 仲裁先例 + feedback cause | 离线聚类蒸馏候选 playbook；仲裁先例只读检索；ArbitrationFeedback 增加 cause 分类 | IN PROGRESS | Tier 2 / LARGE | 回放评估；人工评审；>300 行按 LARGE 流程 |
 
 ## 3. M1 / P0 详细任务表（待第一个执行）
 
@@ -71,10 +71,10 @@
 
 | ID | 任务 | 说明 | 状态 | 验收 |
 |---|---|---|---|---|
-| M3.1 | 离线巩固候选 playbook | 聚类相似巡检 episode，蒸馏候选检查项/规则；人工审批后生效 | PENDING | 候选均带 source_episodes 与 evidence_refs；可回滚 |
-| M3.2 | 领域回放指标替代 PEMS | 历史 sample 上评估：critical-param recall、误判率、人工采纳率、回归稳定性 | PENDING | 指标可复算、可对比；不以 PEMS 作为门禁 |
-| M3.3 | 仲裁先例检索（只读） | 已结案 case → 相似 case 检索；只给人工仲裁者参考，输出审计事件 | PENDING | 先例不进入 supports/opposes 证据；`distinct_agents` / `distinct_sources` / `human_required` 不变 |
-| M3.4 | ArbitrationFeedback 增加 cause 分类 | 可选字段 `cause`（证据缺失/独立性违反/证据过期/policy 不匹配），向后兼容 | PENDING | 旧数据可反序列化；不自动裁决；human gate 保留 |
+| M3.1 | 离线巩固候选 playbook | 聚类相似巡检 episode，蒸馏候选检查项/规则；人工审批后生效 | DONE（待评审） | 候选均带 source_episodes 与 evidence_refs；可回滚 |
+| M3.2 | 领域回放指标替代 PEMS | 历史 sample 上评估：critical-param recall、误判率、人工采纳率、回归稳定性 | DONE（纯函数 + 测试） | 指标可复算、可对比；不以 PEMS 作为门禁 |
+| M3.3 | 仲裁先例检索（只读） | 已结案 case → 相似 case 检索；只给人工仲裁者参考，输出审计事件 | DONE（只读纯函数 + service；审计事件待接） | 先例不进入 supports/opposes 证据；`distinct_agents` / `distinct_sources` / `human_required` 不变 |
+| M3.4 | ArbitrationFeedback 增加 cause 分类 | 可选字段 `cause`（证据缺失/独立性违反/证据过期/policy 不匹配），向后兼容 | DONE（迁移 128 未应用） | 旧数据可反序列化；不自动裁决；human gate 保留 |
 | M3.5 | 回放评估与人类评审 | 先例检索/playbook 质量回放；必要时 LARGE 流程 + Worklog | PENDING | 人类评审通过；证据与风险写入 PR |
 
 ## 6. 治理与红线（每个里程碑都要检查）
@@ -122,7 +122,7 @@ tests:
   validate_arch: json_routes=463 app_routes=463 OK
   migration_status --check: migrations=128 errors=0 OK
   sql_guard 127_bio_tool_inspection_memory.sql: OK
-  full unittest: 2395 tests; 0 failure + 8 errors（SCIPAL_CORE_DSN 未配置），68 skipped
+  full unittest: 2403 tests; 0 failure + 8 errors（SCIPAL_CORE_DSN 未配置），68 skipped
   check_insert_idempotency: OK; codemap regenerated; VERSION=V33.97
   local PG migration applied: scipal_dev（127_bio_tool_inspection_memory.sql；2 tables / 5 indexes / grants OK）
 ```

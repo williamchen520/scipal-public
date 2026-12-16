@@ -6,6 +6,7 @@ from pathlib import Path
 
 from services.arbitration import (
     ArbitrationCase,
+    ArbitrationFeedback,
     ArbitrationPolicy,
     ArbitrationSubject,
     EvidencePosition,
@@ -94,6 +95,22 @@ class ArbitrationContractTest(unittest.TestCase):
             self.assertNotIn("services.claims", text)
             self.assertNotIn("services.review", text)
             self.assertNotIn("services.watch", text)
+
+
+class ArbitrationFeedbackCauseTest(unittest.TestCase):
+    def test_feedback_cause_is_optional_and_validated(self):
+        feedback = ArbitrationFeedback(
+            feedback_id="f1", case_id="c1", target_agent_id="agent_1",
+            target_step="step_1", parameter="resolution", cause="evidence_missing",
+        )
+        self.assertEqual(feedback.cause, "evidence_missing")
+        self.assertEqual(ArbitrationFeedback(
+            "f2", "c1", "agent_1", "step_1", "region",
+        ).cause, "")
+        with self.assertRaises(ValueError):
+            ArbitrationFeedback(
+                "f3", "c1", "agent_1", "step_1", "region", cause="not_a_cause",
+            )
 
 
 if __name__ == "__main__":

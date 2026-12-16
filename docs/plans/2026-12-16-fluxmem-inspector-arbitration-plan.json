@@ -3,7 +3,7 @@
   "plan_id": "2026-12-16-fluxmem-inspector-arbitration",
   "generated_at": "2026-12-16T17:45:00+08:00",
   "title": "FluxMem 借鉴落地计划表：ToolInspector 与 Arbitration",
-  "status": "M0/M1/M2 done (merged github/dev); M3 pending",
+  "status": "M0/M1/M2 done (merged github/dev); M3 in progress (M3.1-M3.4 implemented, M3.5 pending)",
   "goal": "在不改变人审与裁决权分离的前提下，把 FluxMem 的三层记忆与三阶段演化映射到 ToolInspector 与 Arbitration，先完成可审计、无 schema 的巡检输出层。",
   "non_goals": [
     "不引入 FluxMem 或 PEMS 运行时依赖",
@@ -108,29 +108,29 @@
     {
       "id": "M3",
       "title": "P2 离线巩固、仲裁先例与 feedback cause",
-      "status": "pending",
+      "status": "in_progress",
       "tier": "tier2_or_large",
       "acceptance": "回放评估 + 人类评审；先例不进入 supports/opposes；human_required 保留",
       "tasks": [
         {
           "id": "M3.1",
           "title": "离线聚类蒸馏候选 playbook",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "M3.2",
           "title": "领域回放指标替代 PEMS",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "M3.3",
           "title": "仲裁先例只读检索与审计",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "M3.4",
           "title": "ArbitrationFeedback 增加可选 cause 分类",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "M3.5",
@@ -154,5 +154,6 @@
     "独立模型/人类完整冷启动任务演练仍待执行"
   ],
   "branch": "feat/fluxmem-inspector-memory",
-  "schema_impact_report": "docs/architecture/schema-impact-tool-inspection-memory-2026-12-16.md"
+  "schema_impact_report": "docs/architecture/schema-impact-tool-inspection-memory-2026-12-16.md",
+  "m3_schema_report": "docs/architecture/schema-impact-m3-arbitration-feedback-cause-2026-12-16.md"
 }

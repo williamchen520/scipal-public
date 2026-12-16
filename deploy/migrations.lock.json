@@ -641,6 +641,11 @@
       "version": "127_bio_tool_inspection_memory",
       "file": "deploy/sql/127_bio_tool_inspection_memory.sql",
       "sha256": "bdb65fbf90502cdfa48ada75583b3aa76a2253e8440c6163679d403ec4cde558"
+    },
+    {
+      "version": "128_arbitration_feedback_cause",
+      "file": "deploy/sql/128_arbitration_feedback_cause.sql",
+      "sha256": "84e98d9cfaf40e0714f5011b290bd78f7894ba53d54a916656eb09335f961304"
     }
   ]
 }
