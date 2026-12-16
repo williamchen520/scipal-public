@@ -67,7 +67,7 @@ scripts/check_invariants.py:
 - 需要人类明确“批准合并”后才能合并到 `github/dev`。
 
 
-全量 unittest（无环境变量）：2417 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
+全量 unittest（无环境变量）：2420 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped。
 
 
 ## 6. P1 追加
@@ -96,7 +96,7 @@ scripts/check_invariants.py:
 ```text
 相关测试：39 tests OK
 dsh_bridge_smoke（strict）：PASS
-全量 unittest：2417 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
+全量 unittest：2420 tests；0 failure + 8 errors（SCIPAL_CORE_DSN 未配置基线），68 skipped
 ```
 
 
@@ -107,3 +107,19 @@ dsh_bridge_smoke（strict）：PASS
 - `mcp-boundary.json` 增加 `dsn_exceptions`，显式记录 `scipal-code` 的 code/core DSN 例外。
 - 增加 `test_version_lock_doc_matches_contract`，防止 `DSH-version-lock.md` 与 `bridge-contract.json` 版本漂移。
 - 相关测试增加 3 个（拒绝审计 1、策略/版本文档 2）。
+
+
+## 8. P1 追加：code_server 改为 HTTP code API
+
+- `mcp_server/code_server.py` 不再 import `code_rag`/`psycopg`，不读取 code/core DSN；
+- `code_search` / `code_status` / `code_context` / `code_trace` 通过 `SCIPAL_CODE_API_URL`（默认 `http://127.0.0.1:5010`）转发到独立 code-rag HTTP 服务；
+- 发送 `X-SCIPAL-Internal-Token` 与 `X-SCIPAL-Workspace-Id`；缺少内部 token 明确报错；
+- `SCIPAL_API_ENV_FILE` 安全 loader 增加 `SCIPAL_CODE_API_URL`；
+- `packages/dsh-scipal/cordis.patch.yml` 移除 code/paper 的 `SCIPAL_CODE_ENV_FILE`；
+- `mcp-boundary.json` 的 `dsn_exceptions` 清空；
+- 新增测试：code search/status 走 HTTP、缺少 token 失败、code_server 无 DB/`code_rag` import。
+
+验证（本批）：
+```text
+tests.test_mcp_rag_tools + tests.test_dsh_boundary_governance: 19 tests OK
+```

@@ -172,7 +172,7 @@ class McpEnvIsolationTest(unittest.TestCase):
                 self.assertNotIn("SCIPAL_CODE_DSN", os.environ)
 
     def test_api_only_servers_use_safe_env_loader(self):
-        for name in ("artifact_server.py", "hypothesis_server.py", "paper_server.py", "scheduler_server.py"):
+        for name in ("artifact_server.py", "code_server.py", "hypothesis_server.py", "paper_server.py", "scheduler_server.py"):
             text = (ROOT / "mcp_server" / name).read_text(encoding="utf-8")
             self.assertIn("load_api_env_file", text, name)
             self.assertNotIn("SCIPAL_CORE_DSN", text, name)
@@ -210,11 +210,13 @@ class McpBoundarySurfaceTest(unittest.TestCase):
                 server,
             )
 
-    def test_dsn_exceptions_are_explicit(self):
+    def test_no_code_server_dsn_exception_remains(self):
         policy = json.loads(POLICY.read_text(encoding="utf-8"))
-        exceptions = policy.get("dsn_exceptions") or []
-        self.assertEqual([item["server"] for item in exceptions], ["scipal-code"])
-        self.assertIn("SCIPAL_CODE_DSN", exceptions[0]["env"])
+        self.assertEqual(policy.get("dsn_exceptions") or [], [])
+        source = (ROOT / "mcp_server" / "code_server.py").read_text(encoding="utf-8")
+        self.assertNotIn("psycopg", source)
+        self.assertNotIn("code_rag", source)
+        self.assertNotIn("SCIPAL_CODE_DSN", source)
 
     def test_version_lock_doc_matches_contract(self):
         contract = json.loads(CONTRACT.read_text(encoding="utf-8"))

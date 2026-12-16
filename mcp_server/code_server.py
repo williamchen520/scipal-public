@@ -11,34 +11,19 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT))
 
 import urllib.error  # noqa: E402
+import urllib.parse  # noqa: E402
 import urllib.request  # noqa: E402
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
 
-from code_rag.authz import authorize_library  # noqa: E402
-from code_rag.context import build_context as rag_context  # noqa: E402
-from code_rag.search import search as rag_search  # noqa: E402
-from code_rag.service import health as rag_health  # noqa: E402
-from code_rag.trace import trace as rag_trace  # noqa: E402
+from _env import load_api_env_file  # noqa: E402
 
-
-def _load_env_file() -> None:
-    for name in ("SCIPAL_CODE_ENV_FILE", "SCIPAL_API_ENV_FILE"):
-        path = os.environ.get(name, "")
-        if not path or not Path(path).exists():
-            continue
-        for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            key, value = line.split("=", 1)
-            os.environ.setdefault(key.strip(), value.strip())
-
-
-_load_env_file()
+load_api_env_file()
 
 def _workspace_id() -> str:
     return (
@@ -47,10 +32,28 @@ def _workspace_id() -> str:
     )
 
 
-def _check_library(library_id: str) -> None:
+def _code_api(path: str, method: str = "GET", payload: dict | None = None) -> dict:
+    """Thin HTTP forwarding to the independent code-rag service."""
+    base = (os.environ.get("SCIPAL_CODE_API_URL") or "http://127.0.0.1:5010").rstrip("/")
+    token = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+    if not token:
+        raise ToolError("SCIPAL_INTERNAL_TOKEN is not configured")
+    headers = {"Accept": "application/json", "X-SCIPAL-Internal-Token": token}
     workspace = _workspace_id()
-    if workspace and not authorize_library(library_id, workspace):
-        raise ToolError("library access denied")
+    if workspace:
+        headers["X-SCIPAL-Workspace-Id"] = workspace
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(base + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise ToolError(f"code API rejected request: {detail[:500]}") from None
+    except Exception as exc:  # noqa: BLE001
+        raise ToolError(f"code API unavailable: {exc}") from None
 
 
 SERVER_NAME = "scipal-code"
@@ -74,14 +77,23 @@ mcp = MCPServer(
 )
 def code_search(query: str, library_id: str, top_k: int = 10, snapshot_id: str = "") -> str:
     try:
-        _check_library(library_id)
-        hits = rag_search(
-            query,
-            library_id=library_id,
-            top_k=max(1, min(int(top_k), 50)),
-            snapshot_id=snapshot_id,
+        result = _code_api(
+            f"/libraries/{urllib.parse.quote(library_id)}/search",
+            "POST",
+            {
+                "query": query,
+                "top_k": max(1, min(int(top_k), 50)),
+                "snapshot_id": snapshot_id,
+            },
         )
-        return json.dumps({"query": query, "library_id": library_id, "hits": hits}, ensure_ascii=False)
+        return json.dumps(
+            {
+                "query": result.get("query", query),
+                "library_id": result.get("library_id", library_id),
+                "hits": result.get("hits", []),
+            },
+            ensure_ascii=False,
+        )
     except Exception as exc:  # noqa: BLE001
         raise ToolError(f"code_search failed: {exc}") from None
 
@@ -94,25 +106,12 @@ def code_search(query: str, library_id: str, top_k: int = 10, snapshot_id: str =
 )
 def code_status(library_id: str = "") -> str:
     try:
-        if library_id:
-            _check_library(library_id)
-        result = rag_health()
-        if library_id:
-            import psycopg
-
-            dsn = os.environ.get("SCIPAL_CODE_READ_DSN") or os.environ.get("SCIPAL_CODE_DSN", "")
-            with psycopg.connect(dsn) as conn:
-                result["library"] = {
-                    "library_id": library_id,
-                    "snapshots": conn.execute(
-                        "SELECT count(*) FROM code_rag.code_snapshots WHERE library_id=%s",
-                        (library_id,),
-                    ).fetchone()[0],
-                    "units": conn.execute(
-                        "SELECT count(*) FROM code_rag.code_units WHERE library_id=%s",
-                        (library_id,),
-                    ).fetchone()[0],
-                }
+        path = (
+            f"/libraries/{urllib.parse.quote(library_id)}/status"
+            if library_id
+            else "/health"
+        )
+        result = _code_api(path)
         return json.dumps(result, ensure_ascii=False)
     except Exception as exc:  # noqa: BLE001
         raise ToolError(f"code_status failed: {exc}") from None
@@ -126,12 +125,13 @@ def code_status(library_id: str = "") -> str:
 )
 def code_context(unit_id: str, library_id: str, max_neighbors: int = 10, direction: str = "out") -> str:
     try:
-        _check_library(library_id)
-        result = rag_context(
-            unit_id=unit_id,
-            library_id=library_id,
-            max_neighbors=max(1, min(int(max_neighbors), 30)),
-            direction=direction,
+        params = urllib.parse.urlencode({
+            "unit_id": unit_id,
+            "max_neighbors": max(1, min(int(max_neighbors), 30)),
+            "direction": direction,
+        })
+        result = _code_api(
+            f"/libraries/{urllib.parse.quote(library_id)}/context?{params}"
         )
         return json.dumps(result, ensure_ascii=False)
     except Exception as exc:  # noqa: BLE001
@@ -151,13 +151,14 @@ def code_trace(
     max_nodes: int = 30,
 ) -> str:
     try:
-        _check_library(library_id)
-        result = rag_trace(
-            unit_id=unit_id,
-            library_id=library_id,
-            direction=direction,
-            max_hops=max_hops,
-            max_nodes=max_nodes,
+        params = urllib.parse.urlencode({
+            "unit_id": unit_id,
+            "direction": direction,
+            "max_hops": max_hops,
+            "max_nodes": max_nodes,
+        })
+        result = _code_api(
+            f"/libraries/{urllib.parse.quote(library_id)}/trace?{params}"
         )
         return json.dumps(result, ensure_ascii=False)
     except Exception as exc:  # noqa: BLE001
