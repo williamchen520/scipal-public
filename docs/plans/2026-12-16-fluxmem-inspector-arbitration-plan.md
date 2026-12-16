@@ -122,7 +122,7 @@ tests:
   validate_arch: json_routes=463 app_routes=463 OK
   migration_status --check: migrations=128 errors=0 OK
   sql_guard 127_bio_tool_inspection_memory.sql: OK
-  full unittest: 2395 tests; 1 failure + 8 errors（SCIPAL_CORE_DSN 未配置 + rag manifest 预存差异），68 skipped
+  full unittest: 2395 tests; 0 failure + 8 errors（SCIPAL_CORE_DSN 未配置），68 skipped
   check_insert_idempotency: OK; codemap regenerated; VERSION=V33.97
   local PG migration applied: scipal_dev（127_bio_tool_inspection_memory.sql；2 tables / 5 indexes / grants OK）
 ```

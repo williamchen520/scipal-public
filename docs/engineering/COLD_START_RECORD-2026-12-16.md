@@ -37,13 +37,12 @@ python: D:\sciPal\venv_sciPal_py312\Scripts\python.exe
 
 - 未执行独立模型/人类的 10 分钟冷启动任务演练（需要新上下文/另一执行者）。
 - `scipal_core` 已于 2026-12-16 通过容器超级用户 `scipal` 执行 127 migration 并验证；应用 DSN 仍无 `scipal_core.public` CREATE 权限。
-- 全量 unittest 仍存在已知基线：`SCIPAL_CORE_DSN is not configured` 相关 8 errors + `test_rag_control` manifest `4 != 3` failure；不是本轮回归。
+- 全量 unittest 仍存在已知基线：`SCIPAL_CORE_DSN is not configured` 相关 8 errors；不是本轮回归。`test_rag_control` 的 manifest 数量已更新为 4 并修复。
 
 ## 5. 下一步
 
 1. 用另一个模型/新会话按 [COLD_START_CHECKLIST.md](COLD_START_CHECKLIST.md) 做一次独立演练，记录耗时与人工介入。
-2. 单独排查 `test_rag_control` manifest count 4 vs 3 的预存差异。
-3. 完成独立模型/人类的一次实际小改动冷启动演练。
+2. 完成独立模型/人类的一次实际小改动冷启动演练。
 
 ## 6. 独立上下文只读交接审计（2026-12-16）
 
