@@ -266,6 +266,47 @@ secrets/
 
 这些路径不应由普通工具接入者或 DSH 直接写；如有必要，必须走平台开发者 + 独立审阅 + 发布流程。
 
+### 4.4 DSH 构建平面已确认约束
+
+以下 5 条作为 DSH / 类似 coding orchestrator 的已确认边界：
+
+```text
+HARD-08-DSH.1 审计范围
+  SciPal 记录：
+    code task / workspace / base snapshot
+    patch hash
+    test / CI 结果
+    human review / approval
+    CodeDerivation / ToolRelease
+  DSH 内部对话、模型调用和工具事件只作为可选补充 trace；
+  不进入 runtime task / evidence / audit 事实。
+
+HARD-08-DSH.2 分支与 PR
+  DSH 可以在 sandbox 中创建候选 branch / PR；
+  不能合并、部署、修改生产配置、调用生产系统；
+  merge、deploy、ToolRelease 必须由 human 和构建链批准。
+
+HARD-08-DSH.3 沙箱与网络
+  只运行 allowlist 测试；
+  只能在 sandbox 中访问 allowlist 依赖；
+  不得访问医院数据、生产数据库、生产密钥或未批准网络；
+  不得发布到外部包仓库、镜像仓库或运行环境。
+
+HARD-08-DSH.4 幂等
+  CodeDerivation / release candidate 以
+    base snapshot + patch hash + test/CI 结果（及环境）
+  作为候选身份和去重依据；
+  同一候选重复提交不得产生重复的 CodeDerivation / ToolRelease；
+  release 仍使用不可变 release id 和 human approval。
+
+HARD-08-DSH.5 代码 / IP 的模型边界
+  不向 DSH 或其模型发送患者数据或原始医院数据；
+  代码、内部算法和 IP 按构建环境策略管理；
+  Enterprise 默认使用本地/受控模型；
+  外部模型只允许用于明确批准的非敏感代码/IP 场景；
+  DSH 不持有生产密钥或生产数据。
+```
+
 ---
 
 ## 5. Agent 身份与委派
@@ -620,6 +661,12 @@ DSH 产出是 patch / derivation，不是生产事实
 审计员只读
 外部工具开发者不能接触生产数据
 所有代码、命令、patch、审批、部署有审计
+DSH 审计只记录 code task / patch / tests / CI / approval / release；
+DSH 内部 trace 不是 runtime audit fact
+DSH 可创建候选 branch / PR，但不能 merge / deploy
+DSH 测试和网络受 sandbox allowlist 限制，不能访问医院数据
+CodeDerivation / release candidate 按 base snapshot + patch hash + test/CI 去重
+DSH 不接触患者数据；Enterprise 默认本地/受控模型
 AI 只提供辅助分析，最终结论由 human 裁决
 execution / validation / review / human decision / approval 状态分离
 Agent 不能自批、自签、不能宣布科学有效性
