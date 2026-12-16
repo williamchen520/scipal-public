@@ -197,7 +197,7 @@ grants: scipal_core_app INSERT/SELECT = true
 说明：
 
 - 未对 `scipal_core` 执行：当前可用 DSN 角色无 `scipal_core.public` 的 CREATE 权限；如需在 `scipal_core` 执行，需要提供有 DDL 权限的 owner/superuser DSN。
-- `apply_pg_migration.py` 当前不会剥离迁移文件首行 `# sql_guard: allow-file`，直接运行会报语法错误；本轮用清理掉该注释行的临时 SQL 执行了同一份内容。建议后续单独修 runner，避免手改迁移文件。
+- 已修复 `scripts/apply_pg_migration.py`：`statements()` 会剥离 `# sql_guard:` 工具注释行（并加单测 `test_statements_strip_sql_guard_marker`）；随后用原始 `deploy/sql/127_bio_tool_inspection_memory.sql` 通过固定 runner 重新执行成功（幂等）。
 - 回滚未执行（按红线，需人工确认）。
 
 ## 8. 验收证据（本地）
