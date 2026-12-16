@@ -76,8 +76,18 @@ def create_app() -> Flask:
                 return jsonify({"error": "library access denied"}), 403
         return None
 
-    def _dsn() -> str:
+    def _read_dsn() -> str:
         return os.environ.get("SCIPAL_CODE_READ_DSN") or os.environ.get("SCIPAL_CODE_DSN", "")
+
+    def _write_dsn() -> str:
+        return (
+            os.environ.get("SCIPAL_CODE_WRITE_DSN")
+            or os.environ.get("SCIPAL_CODE_DSN")
+            or _read_dsn()
+        )
+
+    def _dsn() -> str:
+        return _read_dsn()
 
     @app.get("/health")
     def health_route():
@@ -297,7 +307,7 @@ def create_app() -> Flask:
             hits = _filter_hits(hits, language=language, path_filter=path_filter)
             hits = _enrich_sources(hits, library_id)
             event_id = record_event(
-                dsn=_dsn(),
+                dsn=_write_dsn(),
                 library_id=library_id,
                 query=query,
                 mode=mode,
@@ -315,7 +325,7 @@ def create_app() -> Flask:
     def feedback_route(library_id: str):
         body = request.get_json(silent=True) or {}
         ok, error = record_feedback(
-            dsn=_dsn(),
+            dsn=_write_dsn(),
             library_id=library_id,
             event_id=str(body.get("event_id") or ""),
             verdict=str(body.get("verdict") or ""),
@@ -331,7 +341,7 @@ def create_app() -> Flask:
         body = request.get_json(silent=True) or {}
         try:
             execution_id = record_execution(
-                dsn=_dsn(),
+                dsn=_write_dsn(),
                 library_id=library_id,
                 proposal_id=str(body.get("proposal_id") or ""),
                 status=str(body.get("status") or ""),
