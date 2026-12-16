@@ -87,7 +87,7 @@ def task_cancel(task_id: str) -> str:
     return _call("POST", f"/api/agent-tasks/{_path_segment(task_id)}/cancel", {})
 
 
-@mcp.tool(description="Human decision on a waiting task (POST /api/agent-tasks/<id>/decision).")
+@mcp.tool(description="Human decision on a waiting task (POST /api/agent-tasks/<id>/decision). Requires human action; DSH agent calls are rejected without the human-action header.")
 def task_decide(
     task_id: str,
     decision: str,

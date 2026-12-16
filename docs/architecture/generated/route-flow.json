@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "c68a694ddd4817977ba68f475b225b0b435b4f1b1d3079f34a83ce913d2fa265"
+    "source_sha256": "c19ed84551e7bb71938eab21fd9ec55182d1cfd6de0dfdf58858ee9d5b294a1c"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -65,6 +65,7 @@
         "services.db.pg_pool",
         "services.scheduler.hitl",
         "services.scheduler.task_trace",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.agent_tasks",
@@ -80,6 +81,7 @@
         "services.db.pg_pool",
         "services.scheduler.hitl",
         "services.scheduler.task_trace",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.agent_tasks",
@@ -95,6 +97,7 @@
         "services.db.pg_pool",
         "services.scheduler.hitl",
         "services.scheduler.task_trace",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.agent_tasks",
@@ -110,6 +113,7 @@
         "services.db.pg_pool",
         "services.scheduler.hitl",
         "services.scheduler.task_trace",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.agent_tasks",
@@ -5340,6 +5344,7 @@
         "services.hypothesis.candidates",
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5358,6 +5363,7 @@
         "services.hypothesis.candidates",
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5376,6 +5382,7 @@
         "services.hypothesis.candidates",
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5394,6 +5401,7 @@
         "services.hypothesis.candidates",
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5412,6 +5420,7 @@
         "services.hypothesis.candidates",
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5430,6 +5439,7 @@
         "services.hypothesis.candidates",
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5448,6 +5458,7 @@
         "services.hypothesis.candidates",
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
+        "services.security.human_action",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",

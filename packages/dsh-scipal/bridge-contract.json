@@ -19,7 +19,41 @@
       "server": "scipal-search",
       "script": "mcp_server/search_server.py",
       "tools": [
-        "health"
+        "agentic_search",
+        "ask_question",
+        "check_ingest_status",
+        "download_and_index",
+        "download_online_papers",
+        "download_status",
+        "get_context",
+        "get_paper",
+        "health",
+        "list_local_papers",
+        "parse_paper",
+        "review_adjudicate",
+        "review_brief",
+        "review_conflicts",
+        "review_events",
+        "review_evidence",
+        "review_evidence_csv",
+        "review_export",
+        "review_extract_pico",
+        "review_import_records",
+        "review_import_watch",
+        "review_kappa",
+        "review_prisma",
+        "review_project_create",
+        "review_report_html",
+        "review_risk_of_bias",
+        "review_screen",
+        "search_evidence",
+        "search_federated",
+        "search_hybrid",
+        "search_online",
+        "verify_answer",
+        "watch_latest",
+        "watch_profiles",
+        "watch_run"
       ],
       "smoke": {
         "tool": "health",
@@ -30,7 +64,15 @@
       "server": "scipal-generate",
       "script": "mcp_server/generate_server.py",
       "tools": [
-        "health"
+        "cancel_review_task",
+        "generate_outline",
+        "generate_review",
+        "get_review",
+        "get_saved_outline",
+        "health",
+        "list_saved_outlines",
+        "paper_citation_graph",
+        "review_task_status"
       ],
       "smoke": {
         "tool": "health",
@@ -41,7 +83,9 @@
       "server": "scipal-guard",
       "script": "mcp_server/guard_server.py",
       "tools": [
-        "guard_stats"
+        "guard_check",
+        "guard_stats",
+        "guard_term"
       ],
       "smoke": {
         "tool": "guard_stats",
@@ -52,7 +96,23 @@
       "server": "scipal-paper",
       "script": "mcp_server/paper_server.py",
       "tools": [
-        "paper_health"
+        "paper_analysis",
+        "paper_code_libraries",
+        "paper_code_links",
+        "paper_data_flow",
+        "paper_evidence",
+        "paper_federated",
+        "paper_first_paragraph",
+        "paper_health",
+        "paper_html",
+        "paper_import_local",
+        "paper_jats",
+        "paper_modules",
+        "paper_outline",
+        "paper_pdf",
+        "paper_replication_plan",
+        "paper_section",
+        "paper_sources"
       ],
       "smoke": {
         "tool": "paper_health",
@@ -63,10 +123,10 @@
       "server": "scipal-scheduler",
       "script": "mcp_server/scheduler_server.py",
       "tools": [
-        "task_create",
-        "task_get",
         "task_cancel",
-        "task_decide"
+        "task_create",
+        "task_decide",
+        "task_get"
       ],
       "smoke": null
     },
@@ -74,10 +134,13 @@
       "server": "scipal-hypothesis",
       "script": "mcp_server/hypothesis_server.py",
       "tools": [
-        "hypothesis_list",
-        "hypothesis_get",
+        "hypothesis_action",
+        "hypothesis_candidates",
         "hypothesis_coverage",
-        "hypothesis_evidence"
+        "hypothesis_create",
+        "hypothesis_evidence",
+        "hypothesis_get",
+        "hypothesis_list"
       ],
       "smoke": {
         "tool": "hypothesis_list",
@@ -90,7 +153,15 @@
       "server": "scipal-code",
       "script": "mcp_server/code_server.py",
       "tools": [
-        "code_status"
+        "code_context",
+        "code_search",
+        "code_status",
+        "code_trace",
+        "rag_dispatch",
+        "rag_job_status",
+        "rag_plan",
+        "rag_plan_status",
+        "rag_query"
       ],
       "smoke": null
     },
@@ -98,9 +169,18 @@
       "server": "scipal-data",
       "script": "mcp_server/data_server.py",
       "tools": [
-        "open_session",
+        "artifact_audit",
+        "artifact_list",
+        "artifact_read",
+        "artifact_update",
+        "artifact_validate",
+        "cloud_gate",
+        "cloud_send",
+        "data_aggregate",
+        "data_classify",
         "data_profile",
-        "data_aggregate"
+        "data_sample",
+        "open_session"
       ],
       "smoke": null
     },
@@ -108,11 +188,11 @@
       "server": "scipal-artifact",
       "script": "mcp_server/artifact_server.py",
       "tools": [
-        "artifact_list",
-        "artifact_get",
         "artifact_export",
-        "artifact_set_scope",
-        "artifact_promote"
+        "artifact_get",
+        "artifact_list",
+        "artifact_promote",
+        "artifact_set_scope"
       ],
       "smoke": {
         "tool": "artifact_list",

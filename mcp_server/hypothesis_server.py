@@ -69,7 +69,7 @@ def hypothesis_get(hypothesis_id: str) -> str:
     return _call("GET", f"/api/hypotheses/{_path_segment(hypothesis_id)}")
 
 
-@mcp.tool(description="Run a hypothesis action (POST /api/hypotheses/<id>/actions).")
+@mcp.tool(description="Run a hypothesis action (POST /api/hypotheses/<id>/actions). assess/review/reopen/promote require human action; DSH agent calls are rejected.")
 def hypothesis_action(hypothesis_id: str, action: str, payload_json: str = "{}") -> str:
     try:
         payload = json.loads(payload_json) if payload_json.strip() else {}

@@ -10,6 +10,7 @@ from flask import Blueprint, jsonify, request
 
 from services.db.pg_pool import core_connection
 from services.scheduler.task_trace import trace_event
+from services.security.human_action import require_human_action
 from services.security.principal import current
 
 MODES = {"research", "engineering"}
@@ -133,6 +134,7 @@ def build_agent_tasks_blueprint() -> Blueprint:
 
     @bp.post("/<task_id>/decision")
     def decision(task_id: str):
+        require_human_action()
         data = request.get_json(silent=True) or {}
         value = str(data.get("decision") or "").strip()
         principal = current()

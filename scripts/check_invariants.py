@@ -95,7 +95,13 @@ def check_i3(root: Path) -> list[str]:
 def check_i9(root: Path) -> list[str] | None:
     hits = []
     seen = False
-    for folder in ("dsh", "orchestration", "services/orchestration"):
+    for folder in (
+        "dsh",
+        "orchestration",
+        "services/orchestration",
+        "mcp_server",
+        "packages/dsh-scipal",
+    ):
         base = root / folder
         if not base.exists():
             continue
