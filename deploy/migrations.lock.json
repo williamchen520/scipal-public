@@ -636,6 +636,11 @@
       "version": "126_bio_incident_simulation",
       "file": "deploy/sql/126_bio_incident_simulation.sql",
       "sha256": "18ff63f85397c90076a3df032fbbbd5295a0ecea5250ea088d40acb5d41781d8"
+    },
+    {
+      "version": "127_bio_tool_inspection_memory",
+      "file": "deploy/sql/127_bio_tool_inspection_memory.sql",
+      "sha256": "bdb65fbf90502cdfa48ada75583b3aa76a2253e8440c6163679d403ec4cde558"
     }
   ]
 }

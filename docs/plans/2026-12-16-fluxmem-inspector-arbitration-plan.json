@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "plan_id": "2026-12-16-fluxmem-inspector-arbitration",
+  "generated_at": "2026-12-16T17:45:00+08:00",
+  "title": "FluxMem 借鉴落地计划表：ToolInspector 与 Arbitration",
+  "status": "M0 done; M1/M2 implemented (pending human review); M3 pending",
+  "goal": "在不改变人审与裁决权分离的前提下，把 FluxMem 的三层记忆与三阶段演化映射到 ToolInspector 与 Arbitration，先完成可审计、无 schema 的巡检输出层。",
+  "non_goals": [
+    "不引入 FluxMem 或 PEMS 运行时依赖",
+    "不让记忆自动修改 approved ToolContract、claim 状态或仲裁结论",
+    "不合并 docs 与 literature 检索分数",
+    "不修改 ARCHITECTURE.json",
+    "不处理 ShareLab CVPR 视频 FluxMem"
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "计划冻结",
+      "status": "done",
+      "tier": "tier0",
+      "acceptance": "plan md+json 存在，边界与优先级经人类确认",
+      "tasks": [
+        {
+          "id": "M0.1",
+          "title": "写计划表 md+json",
+          "status": "done"
+        },
+        {
+          "id": "M0.2",
+          "title": "确认 P0 范围、分支与执行顺序",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "M1",
+      "title": "P0 巡检输出与记忆骨架（无 schema）",
+      "status": "done",
+      "tier": "tier1",
+      "acceptance": "受影响单测通过；路由仍返回 inspection_draft_requires_human_review；无 schema/contract 改动",
+      "tasks": [
+        {
+          "id": "M1.1",
+          "title": "定义 inspection.memory 输出骨架",
+          "file": "services/runtime/tool_inspector.py",
+          "status": "done"
+        },
+        {
+          "id": "M1.2",
+          "title": "known_issues 接冲突来源与 provenance",
+          "file": "services/runtime/tool_inspector.py",
+          "status": "done"
+        },
+        {
+          "id": "M1.3",
+          "title": "failure_modes / recommended_checks 接确定性发现",
+          "file": "services/runtime/tool_inspector.py",
+          "status": "done"
+        },
+        {
+          "id": "M1.4",
+          "title": "支持 payload 可选传入四个字段并标记来源",
+          "file": "services/runtime/tool_inspector.py",
+          "status": "done"
+        },
+        {
+          "id": "M1.5",
+          "title": "补充单测并回归",
+          "file": "tests/test_tool_inspector.py",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "P1 失败归因、候选 skill 与 stale 触发",
+      "status": "implemented_pending_review",
+      "tier": "tier2",
+      "acceptance": "人类评审 + 影响面报告 + 全量测试；不自动改 approved contract",
+      "tasks": [
+        {
+          "id": "M2.1",
+          "title": "巡检 episode 持久化设计与 schema 影响面",
+          "status": "done"
+        },
+        {
+          "id": "M2.2",
+          "title": "失败归因分类与 evidence_refs",
+          "status": "done"
+        },
+        {
+          "id": "M2.3",
+          "title": "候选 skill 版本化与人工审批",
+          "status": "done"
+        },
+        {
+          "id": "M2.4",
+          "title": "依赖 hash 与 stale 触发",
+          "status": "done"
+        },
+        {
+          "id": "M2.5",
+          "title": "测试与回归",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "P2 离线巩固、仲裁先例与 feedback cause",
+      "status": "pending",
+      "tier": "tier2_or_large",
+      "acceptance": "回放评估 + 人类评审；先例不进入 supports/opposes；human_required 保留",
+      "tasks": [
+        {
+          "id": "M3.1",
+          "title": "离线聚类蒸馏候选 playbook",
+          "status": "pending"
+        },
+        {
+          "id": "M3.2",
+          "title": "领域回放指标替代 PEMS",
+          "status": "pending"
+        },
+        {
+          "id": "M3.3",
+          "title": "仲裁先例只读检索与审计",
+          "status": "pending"
+        },
+        {
+          "id": "M3.4",
+          "title": "ArbitrationFeedback 增加可选 cause 分类",
+          "status": "pending"
+        },
+        {
+          "id": "M3.5",
+          "title": "回放评估与人类评审",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "governance": [
+    "一个 PR 一个主题；M1/M2/M3 分开",
+    "记忆条目必须带 source_kind/ref/evidence_id/tool_id/tool_version/code_digest",
+    "记忆只能候选或建议，不可自动生效",
+    "所有 memory 使用记录审计事件",
+    "不合并 docs/literature 分数；不存原始患者数据",
+    "M1 无 schema；M2/M3 动 schema/contract 前先影响面报告与人类评审",
+    "不修改 ARCHITECTURE.json；不自行 merge"
+  ],
+  "open_questions": [
+    "是否批准本轮 M1+M2 的 Tier 2 schema 设计并进入合并流程？",
+    "是否在本地/测试 PostgreSQL 执行 127_bio_tool_inspection_memory.sql？",
+    "是否为 feedback / skill review 增加 HTTP 端点（需先批准修改 ARCHITECTURE.json）？"
+  ],
+  "branch": "feat/fluxmem-inspector-memory",
+  "schema_impact_report": "docs/architecture/schema-impact-tool-inspection-memory-2026-12-16.md"
+}

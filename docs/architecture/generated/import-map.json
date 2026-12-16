@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "71293831d363fc23872eb6edf01f3ef91b05da5671ebe2e06f5e9f10935a5607"
+    "source_sha256": "0f974e916e769b4d45ffa1f8d8e687aa1fd37839d99dbd282632148ddd47d15f"
   },
   "cycles": [
     [
@@ -645,6 +645,10 @@
     {
       "from": "routes.bio",
       "to": "services.runtime.tool_contracts"
+    },
+    {
+      "from": "routes.bio",
+      "to": "services.runtime.tool_inspection_memory"
     },
     {
       "from": "routes.bio",
@@ -3823,6 +3827,14 @@
       "to": "services.runtime.bio_cases"
     },
     {
+      "from": "services.runtime.tool_inspection_memory",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.tool_inspection_memory",
+      "to": "services.db.tenant_pilot"
+    },
+    {
       "from": "services.runtime.tool_inspector",
       "to": "services.rag_control.gateway"
     },
@@ -5332,6 +5344,7 @@
     "services.runtime.site_runner_client",
     "services.runtime.tool_adapters",
     "services.runtime.tool_contracts",
+    "services.runtime.tool_inspection_memory",
     "services.runtime.tool_inspector",
     "services.runtime.tool_releases",
     "services.runtime.validation_policy",
@@ -5542,8 +5555,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1192,
-    "modules": 663,
+    "internal_imports": 1195,
+    "modules": 664,
     "parse_errors": 11
   }
 }
