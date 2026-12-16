@@ -17,7 +17,7 @@ Start condition:
 
 ```text
 #1159 merged
-boundary-map: 0 errors, 1 explicit warning
+boundary-map: 0 errors, 0 warnings
 ```
 
 ## 2. Classification

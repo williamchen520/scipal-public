@@ -36,9 +36,7 @@
       "id": "mcp-direct-db-readonly",
       "severity": "warning",
       "paths": ["mcp_server"],
-      "forbidden_imports": ["psycopg", "sqlite3"],
-      "allowed": ["mcp_server/code_server.py"],
-      "reason": "code_server reads code_rag status directly; boundary exception pending router migration"
+      "forbidden_imports": ["psycopg", "sqlite3"]
     }
   ],
   "notes": [
