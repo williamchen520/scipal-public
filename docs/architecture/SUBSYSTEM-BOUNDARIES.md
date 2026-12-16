@@ -234,10 +234,11 @@ Current result:
 
 ```text
 0 errors
-1 warning: mcp_server/code_server.py direct read-only code_rag DB access
+0 warnings
 ```
 
-The warning is an explicit exception in `boundary-map.json`, not a silent pass.
+`mcp_server/code_server.py` now forwards to the independent code-rag HTTP service;
+it no longer carries a direct DB exception in `boundary-map.json`.
 Each new check still needs a test and a CI step before becoming blocking.
 
 ## 12. Review checklist
