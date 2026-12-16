@@ -23,11 +23,17 @@
 6. DSH 是维护者的构建工具，不是运行时插件，也不是运行时依赖。
 7. Personal 模式允许一个 human owner 持有多个角色；
    Agent 永远不能自批。
+8. 插件数量不是固定为两个；
+   Literature RAG 和 Bio Agent 只是首批验证插件，
+   后续可以有更多 Agent / RAG / 工具插件；
+   SciPal 的插件接口和运行时必须按 N 个插件设计。
 ```
 
 ### 0.1 插件模型 API 边界
 
 ```text
+首批验证插件（不是插件数量上限）：
+
 Literature RAG 插件
   model_provider: 独立配置
   model_id: 独立配置
@@ -45,6 +51,73 @@ Audit Chain
   记录插件身份、模型调用摘要、证据引用、人工决定
   不持有模型 API key
 ```
+
+### 0.2 运行时编排和插件调用
+
+DSH 不负责运行时协作。SciPal 自己负责：
+
+```text
+Plugin Registry
+  -> Workflow Orchestrator
+  -> Task Scheduler / Queue
+  -> Plugin Invoker
+  -> Model Gateway
+  -> Evidence / Context Bus
+  -> Human Gate
+  -> Audit Chain
+```
+
+插件之间通过有类型的调用协作，不共享隐式聊天上下文：
+
+```text
+PluginInvocation
+  plugin_id / capability / caller / task_id / run_id
+  input / provenance / policy
+
+PluginResult
+  status / outputs / evidence_refs / citations
+  model_metadata / audit_event_id
+```
+
+插件 manifest 至少声明：
+
+```text
+plugin_id
+kind: rag | agent | tool | service
+version
+capabilities
+input_schema / output_schema
+model_binding（provider / model / key ref）
+data_scopes
+health / timeout / quota
+audit 要求
+```
+
+运行时编排器是确定性的 Task/DAG/状态机；可选的 Planner Agent 只能提出拆分建议，不能批准、不能绕过人工 gate、不能替代编排器。
+
+### 0.3 企业后续的插件规模约束
+
+Personal 先用 Literature RAG 和 Bio Agent 验证，但接口不能写死为两个插件。将来 Enterprise 会有更多：
+
+```text
+更多 RAG（文献、工具文档、代码、内部指南）
+更多 Agent（生信、医学、质控、实验设计、监测）
+更多工具/服务插件（ELN、protocols.io、LIMS、HPC、文件/样本系统）
+```
+
+因此 Personal 阶段就要保持：
+
+```text
+插件可发现、可注册、可启停
+capability 路由，不按插件名称硬编码
+插件独立 model_binding 和 secret 引用
+插件独立 data scope / 权限边界
+插件失败隔离、超时、降级；不拖垮其他插件
+所有插件调用统一进入 Evidence / Audit
+插件版本和 manifest 可追溯
+```
+
+Personal 现在不实现企业级配额/组织管理，但不要把插件模型设计成“两个固定插件”。
 
 ---
 
@@ -74,6 +147,10 @@ Personal 版本服务：
 | P0.5 | P0 | 插件模型配置 | 插件 manifest 支持独立 provider/model/api_key_ref；Literature RAG 与 Bio Agent 分开配置 | 两个插件可分别指向不同模型 API | PENDING |
 | P0.6 | P0 | 插件审计验证 | 审计事件包含 plugin_id / run_id / model 摘要 / evidence_refs；插件不能绕过 | 两个插件运行均留下审计；不记录密钥 | PENDING |
 | P0.7 | P0 | 干净机器 smoke | 从代码 clone 到启动并跑通一个 public case | 新机器不需要当前机器的本地文件 | PENDING |
+| P0.8 | P0 | Plugin Manifest / Registry | plugin_id、version、kind、capabilities、model_binding、data_scopes、health、audit 声明；支持 N 个插件注册/发现 | 至少注册两个真实插件 + 一个最小测试插件；不写死插件清单 | PENDING |
+| P0.9 | P0 | Runtime Orchestrator / Invoker | 确定性 DAG/状态机、capability 路由、PluginInvocation/Result、超时和失败隔离 | DSH 关闭时编排和插件调用仍可运行 | PENDING |
+| P0.10 | P0 | 跨插件 Evidence / Audit | 插件调用、模型元数据、证据引用、人工 gate 统一进入 Evidence / Audit | 插件 A -> B 调用有 correlation_id 和完整审计链 | PENDING |
+| P0.11 | P0 | 多模型插件 smoke | Literature RAG 与 Bio Agent 使用不同的 model provider/API；第三个测试插件也独立绑定 | 两个/多个插件分别使用不同模型 API；不共享 key 和上下文 | PENDING |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | PENDING |
 | P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | PENDING |
 | P1.3 | P1 | 数据与备份 | Personal 数据库/工作区备份、恢复和配置备份流程 | 可恢复；恢复后证据/审计不变 | PENDING |
@@ -95,6 +172,10 @@ Personal 版本服务：
     -> P0.5 插件模型配置
     -> P0.6 插件审计验证
     -> P0.7 干净机器 smoke
+    -> P0.8 Plugin Manifest / Registry
+    -> P0.9 Runtime Orchestrator / Invoker
+    -> P0.10 跨插件 Evidence / Audit
+    -> P0.11 多模型插件 smoke
 
 第二阶段：P1
   P1.1 Personal self-approval
@@ -119,8 +200,9 @@ Personal 版本服务：
   clone 后可以启动；
   不依赖当前机器的 G:\ 路径、密钥和未跟踪文件；
   可以运行一个公开数据 demo；
-  可以读取 literature RAG 和 bio agent 两个插件；
-  两个插件可以使用不同的模型 API；
+  可以读取 literature RAG 和 bio agent 两个首批插件；
+  可以再注册/调用第三个最小测试插件，证明插件数量不是写死的；
+  两个/多个插件可以使用不同的模型 API；
   所有插件动作都进入同一条审计链；
   DSH 不在时运行时仍可工作；
   DSH 可用时能完成一次工具/规则修改；
@@ -146,6 +228,7 @@ Personal 版本服务：
 不创建或导入 Enterprise 代码，直到 Personal baseline 稳定
 不把 DSH 放进运行时
 不要求 Literature RAG 和 Bio Agent 共用一个模型 API
+不假设插件只有 Literature RAG / Bio Agent 两个
 不让任何插件绕过审计链
 ```
 
