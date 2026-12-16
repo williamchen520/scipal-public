@@ -6,17 +6,17 @@
 ## Snapshot
 
 ```text
-routes:            367
-mapped to module:  352
-with services:     350
-with tables:       196
+routes:            463
+mapped to module:  448
+with services:     446
+with tables:       292
 ```
 
 ## Confidence
 
 ```text
 direct-import: 154
-direct-import+sql-literal: 196
+direct-import+sql-literal: 292
 route-only: 17
 ```
 
@@ -35,6 +35,11 @@ route-only: 17
 | GET | `/api/agentic/search` | `routes.qa` | `services.runtime.async_tasks`<br>`services.runtime.llm_gate`<br>`services.search.agentic_search` | `papers` | direct-import+sql-literal |
 | POST | `/api/agentic/search` | `routes.qa` | `services.runtime.async_tasks`<br>`services.runtime.llm_gate`<br>`services.search.agentic_search` | `papers` | direct-import+sql-literal |
 | POST | `/api/agentic/search_async` | `routes.qa` | `services.runtime.async_tasks`<br>`services.runtime.llm_gate`<br>`services.search.agentic_search` | `papers` | direct-import+sql-literal |
+| GET | `/api/arbitration/cases` | `routes.arbitration` | `services.arbitration.contracts`<br>`services.arbitration.service`<br>`services.claims.pg_read` | `claim_card_events`<br>`claim_card_evidence`<br>`claim_cards` | direct-import+sql-literal |
+| GET | `/api/arbitration/cases/<case_id>` | `routes.arbitration` | `services.arbitration.contracts`<br>`services.arbitration.service`<br>`services.claims.pg_read` | `claim_card_events`<br>`claim_card_evidence`<br>`claim_cards` | direct-import+sql-literal |
+| POST | `/api/arbitration/cases/<case_id>/action` | `routes.arbitration` | `services.arbitration.contracts`<br>`services.arbitration.service`<br>`services.claims.pg_read` | `claim_card_events`<br>`claim_card_evidence`<br>`claim_cards` | direct-import+sql-literal |
+| GET | `/api/arbitration/cases/<case_id>/feedback` | `routes.arbitration` | `services.arbitration.contracts`<br>`services.arbitration.service`<br>`services.claims.pg_read` | `claim_card_events`<br>`claim_card_evidence`<br>`claim_cards` | direct-import+sql-literal |
+| POST | `/api/arbitration/cases/<case_id>/feedback` | `routes.arbitration` | `services.arbitration.contracts`<br>`services.arbitration.service`<br>`services.claims.pg_read` | `claim_card_events`<br>`claim_card_evidence`<br>`claim_cards` | direct-import+sql-literal |
 | GET | `/api/arbitration/tickets` | `routes.arbitration` | `services.arbitration.contracts`<br>`services.arbitration.service`<br>`services.claims.pg_read` | `claim_card_events`<br>`claim_card_evidence`<br>`claim_cards` | direct-import+sql-literal |
 | GET | `/api/arbitration/tickets/<claim_id>` | `routes.arbitration` | `services.arbitration.contracts`<br>`services.arbitration.service`<br>`services.claims.pg_read` | `claim_card_events`<br>`claim_card_evidence`<br>`claim_cards` | direct-import+sql-literal |
 | POST | `/api/arbitration/tickets/<claim_id>/action` | `routes.arbitration` | `services.arbitration.contracts`<br>`services.arbitration.service`<br>`services.claims.pg_read` | `claim_card_events`<br>`claim_card_evidence`<br>`claim_cards` | direct-import+sql-literal |
@@ -57,13 +62,8 @@ route-only: 17
 | GET | `/api/artifacts/<artifact_id>/revisions/<int:revision>/payload` | `routes.artifacts` | `services.artifacts.kb_bundle`<br>`services.artifacts.manifest`<br>`services.artifacts.pdf` |  | direct-import |
 | POST | `/api/artifacts/<artifact_id>/revisions/<int:revision>/restore` | `routes.artifacts` | `services.artifacts.kb_bundle`<br>`services.artifacts.manifest`<br>`services.artifacts.pdf` |  | direct-import |
 | POST | `/api/artifacts/<artifact_id>/scope` | `routes.artifacts` | `services.artifacts.kb_bundle`<br>`services.artifacts.manifest`<br>`services.artifacts.pdf` |  | direct-import |
+| GET | `/api/audit` | `routes.audit` | `services.papers.paper_store`<br>`services.tenancy.web` | `paper_links`<br>`papers`<br>`supplementary_files` | direct-import+sql-literal |
 | GET | `/api/audit/errors` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
-| POST | `/api/audit/errors` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
-| POST | `/api/audit/errors/<error_id>/transition` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
-| GET | `/api/audit/ledgers` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
-| GET | `/api/audit/ledgers/<answer_id>` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
-| GET | `/api/audit/ledgers/<answer_id>/actions` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
-| POST | `/api/audit/ledgers/<answer_id>/actions` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
 
 Full data: `route-flow.json`.
 

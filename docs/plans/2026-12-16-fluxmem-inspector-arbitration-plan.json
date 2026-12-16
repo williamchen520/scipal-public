@@ -3,7 +3,7 @@
   "plan_id": "2026-12-16-fluxmem-inspector-arbitration",
   "generated_at": "2026-12-16T17:45:00+08:00",
   "title": "FluxMem 借鉴落地计划表：ToolInspector 与 Arbitration",
-  "status": "M0 done; M1/M2 implemented (pending human review); M3 pending",
+  "status": "M0/M1/M2 done (merged github/dev); M3 pending",
   "goal": "在不改变人审与裁决权分离的前提下，把 FluxMem 的三层记忆与三阶段演化映射到 ToolInspector 与 Arbitration，先完成可审计、无 schema 的巡检输出层。",
   "non_goals": [
     "不引入 FluxMem 或 PEMS 运行时依赖",
@@ -74,7 +74,7 @@
     {
       "id": "M2",
       "title": "P1 失败归因、候选 skill 与 stale 触发",
-      "status": "implemented_pending_review",
+      "status": "done",
       "tier": "tier2",
       "acceptance": "人类评审 + 影响面报告 + 全量测试；不自动改 approved contract",
       "tasks": [
@@ -150,9 +150,9 @@
     "不修改 ARCHITECTURE.json；不自行 merge"
   ],
   "open_questions": [
-    "是否批准本轮 M1+M2 的 Tier 2 schema 设计并进入合并流程？",
-    "是否在本地/测试 PostgreSQL 执行 127_bio_tool_inspection_memory.sql？",
-    "是否为 feedback / skill review 增加 HTTP 端点（需先批准修改 ARCHITECTURE.json）？"
+    "M3（P2）是否开始？",
+    "是否提供有 DDL 权限的 owner/superuser DSN 以在 scipal_core 执行 127 migration？",
+    "独立模型/人类完整冷启动任务演练仍待执行"
   ],
   "branch": "feat/fluxmem-inspector-memory",
   "schema_impact_report": "docs/architecture/schema-impact-tool-inspection-memory-2026-12-16.md"

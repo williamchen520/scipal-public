@@ -2,7 +2,7 @@
 
 > 更新日期：2026-12-16  
 > 当前版本：V33.97  
-> 远端主开发分支：`github/dev`（`030d41f2`）  
+> 远端主开发分支：`github/dev`（本卡上次更新时 `9a03c413`；后续提交以 `git log` 为准）  
 > 用途：新上下文 / 新模型 / 新同学在不通读全仓的前提下，10 分钟内恢复开发，不依赖旧会话记忆。
 
 ## 1. 先读这些（按顺序）
@@ -18,7 +18,7 @@
 
 ToolInspector 已从“一次性 draft”扩展为 **语义 / 情景 / 程序**三层巡检记忆，并提供 episode 查询、失败归因 feedback、候选 skill 提议与人工审批端点；裁决与 ToolContract 审批权仍由现有状态机和人类持有。
 
-### 已完成（M1 / M2）
+### 已完成（M1 / M2，已合并 github/dev）
 
 - M1：`ToolInspector.inspect` 输出 `inspection.memory`，四个此前为空的字段接上 provenance。
 - M2：新增 `services/runtime/tool_inspection_memory.py` 与 `127_bio_tool_inspection_memory.sql`：
@@ -47,6 +47,7 @@ ToolInspector 已从“一次性 draft”扩展为 **语义 / 情景 / 程序**�
 cd D:\sciPal
 .\venv_sciPal_py312\Scripts\python.exe -m unittest tests.test_tool_inspector tests.test_tool_inspection_memory -v
 .\venv_sciPal_py312\Scripts\python.exe scripts\validate_arch.py
+.\venv_sciPal_py312\Scripts\python.exe scripts\export_routes.py --check
 .\venv_sciPal_py312\Scripts\python.exe scripts\migration_status.py --check
 .\venv_sciPal_py312\Scripts\python.exe scripts\check_insert_idempotency.py
 .\venv_sciPal_py312\Scripts\python.exe scripts\generate_all.py --check
@@ -58,8 +59,8 @@ cd D:\sciPal
 受影响测试（tool inspector + inspection memory）：15 tests OK
 validate_arch：json_routes=463 app_routes=463 OK
 migration_status --check：migrations=128 errors=0 OK
-generate_all --check：OK（5 artifacts）
-全量 unittest：2393 tests；1 failure + 8 errors（均为环境/预存问题），68 skipped
+generate_all --check：OK（6 artifacts，含 routes）
+全量 unittest：2395 tests；1 failure + 8 errors（均为环境/预存问题），68 skipped
   - 8 errors：SCIPAL_CORE_DSN is not configured（import/paper 测试）
   - 1 failure：test_rag_control manifest count 4 != 3
 ```
@@ -86,4 +87,6 @@ generate_all --check：OK（5 artifacts）
 
 按 [`docs/engineering/COLD_START_CHECKLIST.md`](docs/engineering/COLD_START_CHECKLIST.md) 执行：新 checkout + 新上下文只拿本状态卡和目标，完成一个最小变更并记录时间、误改和人工介入。只有通过这一步，才算把“可交接性”从设计目标变成可复现证据。
 
-本次 fresh worktree 机械验证记录见 [`docs/engineering/COLD_START_RECORD-2026-12-16.md`](docs/engineering/COLD_START_RECORD-2026-12-16.md)（独立模型/人类演练仍待执行）。
+本次 fresh worktree 机械验证记录见 [`docs/engineering/COLD_START_RECORD-2026-12-16.md`](docs/engineering/COLD_START_RECORD-2026-12-16.md)（独立模型/人类完整变更演练仍待执行）。
+
+独立上下文的只读交接审计（subagent `handover-auditor`，2026-12-16）已执行；发现与修复记录见同一文件。

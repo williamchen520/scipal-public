@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 367,
+  "count": 463,
   "routes": [
     {
       "rule": "/",
@@ -67,6 +67,36 @@
       "method": "POST",
       "endpoint": "qa.agentic_search_async",
       "blueprint": "qa"
+    },
+    {
+      "rule": "/api/arbitration/cases",
+      "method": "GET",
+      "endpoint": "arbitration.cases",
+      "blueprint": "arbitration"
+    },
+    {
+      "rule": "/api/arbitration/cases/<case_id>",
+      "method": "GET",
+      "endpoint": "arbitration.case",
+      "blueprint": "arbitration"
+    },
+    {
+      "rule": "/api/arbitration/cases/<case_id>/action",
+      "method": "POST",
+      "endpoint": "arbitration.case_action",
+      "blueprint": "arbitration"
+    },
+    {
+      "rule": "/api/arbitration/cases/<case_id>/feedback",
+      "method": "GET",
+      "endpoint": "arbitration.feedback_list",
+      "blueprint": "arbitration"
+    },
+    {
+      "rule": "/api/arbitration/cases/<case_id>/feedback",
+      "method": "POST",
+      "endpoint": "arbitration.feedback_create",
+      "blueprint": "arbitration"
     },
     {
       "rule": "/api/arbitration/tickets",
@@ -201,6 +231,12 @@
       "blueprint": "artifacts"
     },
     {
+      "rule": "/api/audit",
+      "method": "GET",
+      "endpoint": "audit.list_audit",
+      "blueprint": "audit"
+    },
+    {
       "rule": "/api/audit/errors",
       "method": "GET",
       "endpoint": "ledger.error_list",
@@ -295,6 +331,540 @@
       "method": "POST",
       "endpoint": "tenancy.switch_workspace",
       "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/bio/cases",
+      "method": "GET",
+      "endpoint": "bio.bio_cases_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases",
+      "method": "POST",
+      "endpoint": "bio.bio_cases_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>",
+      "method": "GET",
+      "endpoint": "bio.bio_cases_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/decision-traces",
+      "method": "GET",
+      "endpoint": "bio.bio_case_decision_traces",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/mode",
+      "method": "GET",
+      "endpoint": "bio.bio_case_mode",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/mode",
+      "method": "POST",
+      "endpoint": "bio.bio_case_mode_set",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/reports",
+      "method": "GET",
+      "endpoint": "bio.bio_case_reports",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/reviews",
+      "method": "GET",
+      "endpoint": "bio.bio_case_reviews",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/runs",
+      "method": "GET",
+      "endpoint": "bio.bio_case_runs",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/sampling-manifests",
+      "method": "GET",
+      "endpoint": "bio.bio_sampling_manifests_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/sampling-manifests",
+      "method": "POST",
+      "endpoint": "bio.bio_sampling_manifest_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/sampling-plans",
+      "method": "GET",
+      "endpoint": "bio.bio_sampling_plans_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/sampling-plans",
+      "method": "POST",
+      "endpoint": "bio.bio_sampling_plan_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/task-graphs",
+      "method": "GET",
+      "endpoint": "bio.bio_case_task_graphs",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/task-graphs",
+      "method": "POST",
+      "endpoint": "bio.bio_task_graphs_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/cases/<case_id>/validation-records",
+      "method": "GET",
+      "endpoint": "bio.bio_validation_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-derivations/<derivation_id>",
+      "method": "GET",
+      "endpoint": "bio.code_derivations_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-workspaces",
+      "method": "GET",
+      "endpoint": "bio.code_workspaces_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-workspaces",
+      "method": "POST",
+      "endpoint": "bio.code_workspaces_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-workspaces/<code_workspace_id>",
+      "method": "GET",
+      "endpoint": "bio.code_workspaces_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-workspaces/<code_workspace_id>/derivations",
+      "method": "GET",
+      "endpoint": "bio.code_workspace_derivations",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-workspaces/<code_workspace_id>/derivations",
+      "method": "POST",
+      "endpoint": "bio.code_derivations_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/data-assets",
+      "method": "GET",
+      "endpoint": "bio.data_assets_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/data-assets",
+      "method": "POST",
+      "endpoint": "bio.data_assets_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/decision-traces",
+      "method": "POST",
+      "endpoint": "bio.bio_decision_traces_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/incidents",
+      "method": "GET",
+      "endpoint": "bio.bio_incident_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/incidents",
+      "method": "POST",
+      "endpoint": "bio.bio_incident_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/incidents/<incident_id>",
+      "method": "GET",
+      "endpoint": "bio.bio_incident_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/incidents/<incident_id>/close",
+      "method": "POST",
+      "endpoint": "bio.bio_incident_close",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/incidents/<incident_id>/repairs",
+      "method": "GET",
+      "endpoint": "bio.bio_incident_repairs",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/incidents/<incident_id>/repairs",
+      "method": "POST",
+      "endpoint": "bio.bio_repair_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/incidents/<incident_id>/resume",
+      "method": "POST",
+      "endpoint": "bio.bio_incident_resume",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/observations",
+      "method": "POST",
+      "endpoint": "bio.bio_observations_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/platform/audit-report",
+      "method": "GET",
+      "endpoint": "bio.bio_platform_audit_report",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/platform/readiness",
+      "method": "GET",
+      "endpoint": "bio.bio_platform_readiness",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/platform/refresh-providers",
+      "method": "POST",
+      "endpoint": "bio.bio_platform_refresh_providers",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/repairs/<repair_id>/approve",
+      "method": "POST",
+      "endpoint": "bio.bio_repair_approve",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/reports",
+      "method": "POST",
+      "endpoint": "bio.bio_reports_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/reports/<report_id>",
+      "method": "GET",
+      "endpoint": "bio.bio_report_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/reports/<report_id>/review",
+      "method": "POST",
+      "endpoint": "bio.bio_report_review",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/reports/<report_id>/reviews",
+      "method": "GET",
+      "endpoint": "bio.bio_report_reviews",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/reports/<report_id>/signoff",
+      "method": "POST",
+      "endpoint": "bio.bio_report_signoff",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/reviews",
+      "method": "POST",
+      "endpoint": "bio.bio_reviews_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs",
+      "method": "POST",
+      "endpoint": "bio.runs_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>",
+      "method": "GET",
+      "endpoint": "bio.runs_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/artifacts",
+      "method": "GET",
+      "endpoint": "bio.bio_run_artifacts",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/branches",
+      "method": "POST",
+      "endpoint": "bio.bio_run_branch_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/checkpoints",
+      "method": "GET",
+      "endpoint": "bio.bio_run_checkpoints_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/computed-evidence",
+      "method": "POST",
+      "endpoint": "bio.bio_computed_evidence",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/observations",
+      "method": "GET",
+      "endpoint": "bio.bio_run_observations",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/reviews",
+      "method": "GET",
+      "endpoint": "bio.bio_run_reviews",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/reviews",
+      "method": "POST",
+      "endpoint": "bio.bio_run_review_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/steps",
+      "method": "GET",
+      "endpoint": "bio.bio_run_steps_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/steps",
+      "method": "POST",
+      "endpoint": "bio.bio_run_steps_initialize",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/steps/<step_id>/approve",
+      "method": "POST",
+      "endpoint": "bio.bio_run_step_approve",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/runs/<run_id>/validation-records",
+      "method": "POST",
+      "endpoint": "bio.bio_validation_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/schedule",
+      "method": "POST",
+      "endpoint": "bio.schedule",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/site-jobs",
+      "method": "POST",
+      "endpoint": "bio.site_jobs_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/site-jobs/<job_id>",
+      "method": "GET",
+      "endpoint": "bio.site_jobs_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/site-jobs/<job_id>/complete",
+      "method": "POST",
+      "endpoint": "bio.site_jobs_complete",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/site-jobs/claim",
+      "method": "POST",
+      "endpoint": "bio.site_jobs_claim",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/sites",
+      "method": "GET",
+      "endpoint": "bio.sites_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/sites",
+      "method": "POST",
+      "endpoint": "bio.sites_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/sites/<site_id>",
+      "method": "GET",
+      "endpoint": "bio.sites_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/sites/<site_id>/runner-token",
+      "method": "POST",
+      "endpoint": "bio.site_runner_token",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/task-graphs/<task_graph_id>",
+      "method": "GET",
+      "endpoint": "bio.bio_task_graphs_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/task-graphs/<task_graph_id>/approve",
+      "method": "POST",
+      "endpoint": "bio.bio_task_graphs_approve",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-contracts",
+      "method": "GET",
+      "endpoint": "bio.tool_contract_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-contracts",
+      "method": "POST",
+      "endpoint": "bio.tool_contract_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-contracts/<contract_id>",
+      "method": "GET",
+      "endpoint": "bio.tool_contract_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-contracts/<contract_id>/approve",
+      "method": "POST",
+      "endpoint": "bio.tool_contract_approve",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-contracts/<contract_id>/deprecate",
+      "method": "POST",
+      "endpoint": "bio.tool_contract_deprecate",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-contracts/<contract_id>/retire",
+      "method": "POST",
+      "endpoint": "bio.tool_contract_retire",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-contracts/<contract_id>/submit",
+      "method": "POST",
+      "endpoint": "bio.tool_contract_submit",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-contracts/inspect",
+      "method": "POST",
+      "endpoint": "bio.tool_contract_inspect",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-inspections/episodes",
+      "method": "GET",
+      "endpoint": "bio.tool_inspection_episodes",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-inspections/episodes/<episode_id>",
+      "method": "GET",
+      "endpoint": "bio.tool_inspection_episode_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-inspections/episodes/<episode_id>/feedback",
+      "method": "POST",
+      "endpoint": "bio.tool_inspection_episode_feedback",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-inspections/skills",
+      "method": "GET",
+      "endpoint": "bio.tool_inspection_skills",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-inspections/skills",
+      "method": "POST",
+      "endpoint": "bio.tool_inspection_skill_propose",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-inspections/skills/<skill_id>/<int:version>/review",
+      "method": "POST",
+      "endpoint": "bio.tool_inspection_skill_review",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-releases",
+      "method": "GET",
+      "endpoint": "bio.bio_tool_releases_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-releases",
+      "method": "POST",
+      "endpoint": "bio.tool_releases_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-releases/<tool_id>/<version>",
+      "method": "GET",
+      "endpoint": "bio.tool_releases_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-releases/<tool_id>/<version>/approve",
+      "method": "POST",
+      "endpoint": "bio.tool_releases_approve",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tool-releases/<tool_id>/<version>/retire",
+      "method": "POST",
+      "endpoint": "bio.tool_releases_retire",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tools",
+      "method": "GET",
+      "endpoint": "bio.tools_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/tools",
+      "method": "POST",
+      "endpoint": "bio.tools_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/validations/<validation_id>/approve",
+      "method": "POST",
+      "endpoint": "bio.bio_validation_approve",
+      "blueprint": "bio"
     },
     {
       "rule": "/api/claim-proposals",
@@ -949,6 +1519,12 @@
       "method": "GET",
       "endpoint": "papers.list_papers",
       "blueprint": "papers"
+    },
+    {
+      "rule": "/api/papers/<paper_id>",
+      "method": "DELETE",
+      "endpoint": "papers_actions.delete_paper",
+      "blueprint": "papers_actions"
     },
     {
       "rule": "/api/papers/<paper_id>",
