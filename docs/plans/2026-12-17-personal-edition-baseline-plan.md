@@ -312,6 +312,155 @@ SciPal Orchestrator:
 
 SciPal 可以借鉴 DSH 的 agent loop / tool invocation / bounded retry 模式，但不能把 DSH 当运行时编排器。DSH 只用于开发 SciPal Orchestrator 和插件本身。
 
+### 0.5 复用现有 RAG 控制面、任务队列和 Bio 执行底座
+
+SciPal 已经有可复用的控制面和执行基础，不重新造一套：
+
+#### 0.5.1 现有资产
+
+| 现有组件 | 现有能力 | 新 Orchestrator 复用什么 |
+|---|---|---|
+| `services/rag_control` | gateway / plans / assignments / models / ledger / adjudication / finalization / signing | RAG provider、model binding、RAG plan、evidence ledger、RAG 评审和签封 |
+| `services/scheduler` | `agent_tasks` 队列、worker lease、heartbeat、retry、HITL、task trace | durable task queue、claim/lease、重试、human waiting、任务 trace |
+| `routes/agent_tasks.py` | create/detail/cancel/decision API | 任务创建、取消、人工 decision、idempotency |
+| `services/runtime` | BioCase / TaskGraph / BioRun / step / checkpoint / incident / repair | 生信执行和执行证据；不要把 BioRun 再包成另一套任务表 |
+| `services/rag_control/ledger.py` | evidence / artifact ledger | 跨插件 EvidenceRef / artifact 关联 |
+| `scheduler/hitl.py` | waiting_human / approve / reject / rerun | 人工 gate 的基础状态机 |
+| `audit_events` / `task_trace` | 平台审计和任务 trace | 统一 correlation，后续不再产生割裂的日志孤岛 |
+
+现有 RAG 控制面：
+
+```text
+provider / model binding
+  -> RAG gateway
+  -> rag_plans (proposed / approved / dispatched)
+  -> worker lease / heartbeat
+  -> evidence ledger / adjudication / finalization / signing
+```
+
+它不是“通用 agent workflow engine”，但已经提供了：
+
+```text
+plan hash
+human approval
+dispatch
+lease
+evidence
+finalization
+audit
+```
+
+这些模式应被 Orchestrator 复用，而不是重新实现。
+
+#### 0.5.2 复用边界
+
+```text
+复用：
+  agent_tasks / worker / lease / retry
+  scheduler/hitl
+  rag_control gateway / model binding / plans / ledger
+  BioRun / checkpoint / incident
+  audit / evidence / human action
+
+新增：
+  StudyExecutionGraph / WorkPackage / TaskDependency
+  Plugin Registry / Plugin Invoker
+  TaskResult / attempt / correlation
+  Orchestrator adapter
+  multi-plugin capability routing
+
+不重写：
+  第二个任务队列
+  第二个 worker 系统
+  第二个 RAG gateway
+  第二个 model binding registry
+  第二个 evidence ledger
+  第二个 audit chain
+```
+
+#### 0.5.3 设计矛盾必须先修正
+
+现有 scheduler 设计文档和 client 注释里仍有：
+
+```text
+DSH = orchestration and interaction
+HTTP client for DSH orchestration
+```
+
+在新的架构里应统一为：
+
+```text
+DSH = 构建时 coding tool
+SciPal Orchestrator = runtime orchestration
+SciPal API = task control plane
+Worker = execution
+```
+
+不能继续把 DSH 写成运行时编排器。现有 `agent_tasks` / worker / HITL / task trace 可以保留，但上层调用者要从 DSH 改为 SciPal Orchestrator。
+
+#### 0.5.4 已发现的复现缺口
+
+```text
+1. routes/agent_tasks.py 接受的 task type：
+     literature_review / paper_analysis / code_rag / evidence_check / hypothesis_collect
+   当前 worker 只处理：
+     paper_analysis / hypothesis_collect / code_rag
+   literature_review 和 evidence_check 需要补齐执行分支，或从 API 类型中明确移除。
+
+2. task_trace 是任务级 JSONL；平台 audit 是 audit_events / HMAC。
+   需要统一 task_id / run_id / plugin_id / attempt_id / correlation_id / evidence_refs。
+
+3. rag_control.plans 是 RAG 专属 plan，不应直接扩张为所有研究任务的 WorkPackage DAG。
+   RAG plan 留在 RAG 控制面；StudyExecutionGraph 是 Orchestrator 上层对象。
+```
+
+#### 0.5.5 DSH / 开源参考
+
+```text
+参考 DSH：
+  plan -> act -> observe -> result
+  tool invocation
+  bounded retry
+  task trace / HITL
+  不作为运行时依赖
+
+参考开源：
+  LangGraph：Agent 内部状态图 / tool loop / HITL 模式
+  Temporal：Enterprise 阶段的长任务 durable workflow 参考
+  Prefect / Dagster：数据 pipeline 参考，不是 Agent 审批链替代
+  Ray：并行计算参考，不作为全局任务/审计状态中心
+  AutoGen / CrewAI：多 Agent 协作模式参考，不把自由对话当权威状态
+```
+
+Personal 阶段不引入重型 orchestration 框架，优先复用现有 PostgreSQL task queue / worker；Enterprise 再评估 Temporal / LangGraph 的局部增强。
+
+#### 0.5.6 目标结构
+
+```text
+                SciPal Orchestrator
+        ┌──────────────────────────────┐
+        │ StudyExecutionGraph / Task DAG│
+        │ Task / Attempt / retry / join │
+        │ Plugin Invoker / HITL          │
+        └──────────────────────────────┘
+                       │
+        ┌──────────────┼──────────────┐
+        ▼              ▼              ▼
+  RAG Control      Agent Task     Bio Runtime
+  Gateway/Plans    Worker/HITL    TaskGraph/BioRun
+        │              │              │
+        └──────────────┴──────────────┘
+                       ▼
+             Evidence / Audit Chain
+```
+
+核心原则：
+
+```text
+把现有 RAG 控制面、agent task queue、BioRun、HITL 和审计链接成运行时编排层；
+不要从零再造一个 DSH，也不要再造一套与现有系统平行的基础设施。
+```
+
 ---
 
 ## 1. Personal 版本目标
@@ -345,6 +494,10 @@ Personal 版本服务：
 | P0.10 | P0 | 跨插件 Evidence / Audit | 插件调用、模型元数据、证据引用、人工 gate 统一进入 Evidence / Audit | 插件 A -> B 调用有 correlation_id 和完整审计链 | PENDING |
 | P0.11 | P0 | 多模型插件 smoke | Literature RAG 与 Bio Agent 使用不同的 model provider/API；第三个测试插件也独立绑定 | 两个/多个插件分别使用不同模型 API；不共享 key 和上下文 | PENDING |
 | P0.12 | P0 | 双层闭环协议 | TaskResult / attempt / Orchestrator 决策状态机；Agent bounded loop；跨 Agent delegation；异步 job 结果回传 | Agent 内环与 Orchestrator 全局环可分别测试；无隐藏 mesh | PENDING |
+| P0.13 | P0 | 现有控制面复用 | rag_control / agent_tasks / scheduler / HITL / BioRun / audit 的复用清单和边界 | 不新增第二套 queue / gateway / ledger / audit | PENDING |
+| P0.14 | P0 | 任务类型与 worker 对齐 | 修复 accepted task types 与 worker 执行分支不一致；明确实现或移除未支持类型 | 每个 accepted type 都有实际执行路径或明确拒绝 | PENDING |
+| P0.15 | P0 | 审计 correlation 统一 | task_trace / audit_events / evidence ledger 统一 task_id / run_id / plugin_id / correlation_id | 插件 A -> B 调用能在同一链中定位全部事件 | PENDING |
+| P0.16 | P0 | 术语修正 | scheduler design / client 注释从 DSH orchestration 改为 SciPal Orchestrator | 文档和代码注释不再把 DSH 写成运行时依赖 | PENDING |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | PENDING |
 | P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | PENDING |
 | P1.3 | P1 | 数据与备份 | Personal 数据库/工作区备份、恢复和配置备份流程 | 可恢复；恢复后证据/审计不变 | PENDING |
@@ -371,6 +524,10 @@ Personal 版本服务：
     -> P0.10 跨插件 Evidence / Audit
     -> P0.11 多模型插件 smoke
     -> P0.12 双层闭环协议
+    -> P0.13 现有控制面复用
+    -> P0.14 任务类型与 worker 对齐
+    -> P0.15 审计 correlation 统一
+    -> P0.16 术语修正
 
 第二阶段：P1
   P1.1 Personal self-approval
@@ -402,6 +559,9 @@ Personal 版本服务：
   Agent 在单任务内闭环并返回 TaskResult；
   Orchestrator 拥有全局 Task DAG、retry、join、human gate；
   跨 Agent 委派和长任务回传有明确状态；
+  rag_control / agent_tasks / scheduler / HITL / BioRun / audit 已复用，无重复基础设施；
+  accepted task types 与 worker 执行路径一致；
+  task_trace / audit / evidence 使用统一 correlation；
   DSH 不在时运行时仍可工作；
   DSH 可用时能完成一次工具/规则修改；
   报告、证据、审批、备份均可追溯；
@@ -425,6 +585,8 @@ Personal 版本服务：
 不实现 maker-checker / 企业发布委员会
 不创建或导入 Enterprise 代码，直到 Personal baseline 稳定
 不把 DSH 放进运行时
+不把 DSH 写成 runtime orchestrator
+不新建第二套 task queue / RAG gateway / evidence ledger / audit chain
 不要求 Literature RAG 和 Bio Agent 共用一个模型 API
 不假设插件只有 Literature RAG / Bio Agent 两个
 不让任何插件绕过审计链
