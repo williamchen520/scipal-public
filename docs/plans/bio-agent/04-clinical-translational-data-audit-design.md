@@ -568,6 +568,57 @@ site job 只读挂载，不允许任意 shell
 
 允许的例外必须单独审批，不应通过改配置或临时参数绕过。
 
+### 9.1 模型输入与伪匿名化（硬约束）
+
+以下约束不允许用插件配置、临时参数或“默认关闭”绕过：
+
+```text
+HARD-04.1
+  默认模型位于本地超算或数据持有方的受控服务；
+  原始敏感数据不得发送给外部云模型。
+  没有本地/受控模型时必须 fail closed，不能自动 fallback 到外部 API。
+
+HARD-04.2
+  原始敏感数据不得进入大模型。
+  模型前必须是受控 study view、聚合特征或去标识化特征；
+  原始 PHI、基因组原始数据、受控影像等仍留存在数据持有方或受控环境。
+
+HARD-04.3
+  进入模型前，样品名、分组名等标识必须替换为 per-study keyed pseudonym
+  或随机 surrogate ID。
+  禁止只使用普通无密钥 hash；普通 hash 可能被反查。
+  真实 ID <-> pseudonym 映射只存放在受控数据保险库。
+
+HARD-04.4
+  映射表、真实患者/样本 ID、API key 不得进入：
+    模型 prompt / context
+    模型日志
+    审计事件
+    普通前端页面
+  查看映射本身也必须审计。
+
+HARD-04.5
+  模型输入必须经过 allowlist / 脱敏检查，至少去除：
+    姓名、MRN/就诊号、证件号、电话、邮箱、地址、真实日期、
+    原始文件名/路径、自由文本中的标识符、真实医院/医生信息。
+
+HARD-04.6
+  hash 掉名字不等于匿名化。
+  genomic / clinical data 仍可能被再识别；
+  高风险数据只做本地计算，模型只接收聚合结果或受控特征。
+```
+
+模型输入边界必须由统一的 Model Gateway / Data Egress Policy 强制执行，不能依赖每个插件自行遵守。模型调用审计只记录：
+
+```text
+provider / model / model version
+plugin / run / task / data classification
+pseudonym map version
+call status / token / cost metadata
+```
+
+不得记录原始 prompt、真实 sample ID 或患者信息。
+
 ---
 
 ## 10. 与现有 ToolContract / Validation 的衔接
@@ -699,6 +750,11 @@ incident / CAPA / 变更控制
 人类审批链完整
 Research use 与 clinical use 明确分离
 审计员能从输出回溯到数据 manifest / 代码 / contract / approval
+默认模型在本地/受控环境，敏感数据不进入外部模型
+模型输入无直接标识符；样品/分组名为 keyed pseudonym
+映射表不进入模型、日志、审计和普通前端
+Model Gateway 强制执行 data classification / egress policy
+模型调用审计不包含原始 prompt / PHI / API key
 ```
 
 本方案不是运行手册，也不是合规声明；它是入职后开展医院、重通院联合设计时的权责和技术边界基线。

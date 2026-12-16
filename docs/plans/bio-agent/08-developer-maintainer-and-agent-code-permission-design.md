@@ -166,6 +166,44 @@ tool:contract:approve
 tool:release:approve
 ```
 
+### 3.5 AI 辅助与人类裁决（硬约束）
+
+AI / Agent 的结果是辅助分析、候选解释和资料，不是最终裁决：
+
+```text
+HARD-08.1
+  AI / Agent 只能提供辅助分析、候选结论和证据；
+  最终结论、批准和签字由有资格的 human 作出。
+  Agent 不能自批、不能自签、不能自己宣布科学有效性。
+
+HARD-08.2
+  状态必须分开：
+    execution_status
+    validation_status
+    review_status
+    human_decision
+    approval_status
+  completed / succeeded 不等于 accepted。
+
+HARD-08.3
+  ToolContract / ToolRelease / Report / arbitration / incident 的关键动作
+  必须由 human 通过 human gate；
+  Agent 只能提议，不能批准或关闭。
+
+HARD-08.4
+  每次人类裁决必须记录：
+    human actor / role
+    decision: accepted | rejected | needs_more_evidence | rerun | escalate
+    reason
+    evidence_refs
+    timestamp
+    conflict / condition（如有）
+
+HARD-08.5
+  Personal 模式允许 owner 自批，但必须显式标记为 personal_self_approval；
+  Enterprise 关键变更必须按 maker-checker / 角色分离执行。
+```
+
 ---
 
 ## 4. DSH / Code Agent 的能力边界
@@ -580,6 +618,11 @@ DSH 产出是 patch / derivation，不是生产事实
 审计员只读
 外部工具开发者不能接触生产数据
 所有代码、命令、patch、审批、部署有审计
+AI 只提供辅助分析，最终结论由 human 裁决
+execution / validation / review / human decision / approval 状态分离
+Agent 不能自批、自签、不能宣布科学有效性
+Personal self-approval 有明确标记；Enterprise 有 maker-checker
+人类裁决记录 actor / role / decision / reason / evidence / time
 ```
 
 ---
@@ -764,6 +807,8 @@ solo_self_approval（如果用于本地研究/非临床）
 6. 生产凭据、医院数据、审计密钥不进入 DSH/Code Workspace。
 7. 企业仓库从 Personal baseline fork 后独立开发；企业专属改动留在 Enterprise。
 8. 不做一个仓库同时承载 personal_mode / enterprise_mode 的权限分支；两条产品线独立演进。
+9. AI 只提供辅助分析，最终结论由 human 裁决；execution / validation / review / human decision / approval 分离。
+10. 原始敏感数据不进入模型；样品/分组名为 keyed pseudonym；模型调用经 Model Gateway。
 ```
 
 ### 16.8 非目标

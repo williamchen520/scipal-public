@@ -194,6 +194,53 @@ checkpoint 和失败分类
 
 B4 仪器电脑仍在 pre-research，不声称已接入。
 
+### 3.6 本地模型推理与 Model Gateway（硬约束）
+
+默认模型推理位于本地超算 / 医院或数据持有方的受控服务：
+
+```text
+Plugin / Agent
+  -> SciPal Model Gateway
+  -> 本地 HPC / 受控模型 endpoint
+```
+
+硬约束：
+
+```text
+HARD-06.1
+  默认模型 provider 是 local HPC / on-prem / controlled endpoint；
+  原始敏感数据不得发往外部云模型。
+  本地模型不可用时 fail closed，不自动 fallback 到外部 API。
+
+HARD-06.2
+  所有插件/Agent 的模型调用必须经过 Model Gateway；
+  插件不得自行绕过 Gateway 直连外部模型。
+
+HARD-06.3
+  Model Gateway 在调用前检查 data classification / egress policy；
+  无法判定分类或不在 allowlist 的请求必须拒绝。
+
+HARD-06.4
+  模型前执行脱敏和 pseudonymization：
+    真实样品/分组 ID -> keyed pseudonym / surrogate ID；
+    映射表位于受控数据保险库；
+    模型输入不得含直接标识符或真实世界信息。
+
+HARD-06.5
+  模型调用审计记录：
+    provider / model / model version
+    plugin / run / task / correlation_id
+    data classification / pseudonym map version
+    status / token / cost metadata
+  不记录原始 prompt / PHI / API key。
+
+HARD-06.6
+  “模型调用完成 / BioRun completed”只代表执行状态；
+  不等于结果被验证、被人类接受或具有临床有效性。
+```
+
+不同插件可以绑定不同模型 endpoint / provider，但默认仍必须是本地或受控模型。外部模型 API 只允许用于明确批准的非敏感场景，并必须有独立 egress policy。
+
 ---
 
 ## 4. 三种接入深度
@@ -342,6 +389,9 @@ error_class / error_code
 后台任务
   worker、retry、lease、quota、失败
 
+模型调用
+  provider / model / version / data classification / egress 拒绝 / 失败
+
 审计链
   写入、校验、导出、失败、锚定
 
@@ -367,6 +417,8 @@ platform.rollback.completed
 platform.audit_chain.verified
 platform.provider.health_changed
 platform.policy.changed
+platform.model_call.requested / completed / rejected
+platform.model_egress.blocked
 ```
 
 每条事件至少包含：
@@ -634,6 +686,11 @@ checkpoint / artifact / log 有 hash
 审计链可校验、可导出、可独立验证
 平台运营方不能独自完成所有审批和审计
 真实未验证项被明确标注
+默认模型在本地/受控环境，敏感数据不进入外部模型
+Model Gateway 强制 data classification / egress policy，插件不能绕过
+模型输入无直接标识符；样品/分组名为 keyed pseudonym
+模型调用审计不记录原始 prompt / PHI / API key
+执行完成状态与人工接受状态分离
 ```
 
 ---
