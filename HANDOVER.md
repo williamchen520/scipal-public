@@ -39,7 +39,7 @@ ToolInspector 已从“一次性 draft”扩展为 **语义 / 情景 / 程序**�
 ### 未完成 / 待决策
 
 - M3.5（P2）：真实历史 sample 的回放评估与人类评审；当前还没有 sample。
-- M3.3 先例查询审计事件尚未接入（当前只读 advisory 返回）。
+- M3.3 先例查询审计事件已接入：`PostgresArbitrationStore.append_precedent_audit` 写 `public.audit_events`（aggregate_type=`arbitration_precedent_query`，仅 advisory 查询记录，不写证据立场）。
 - 127/108/128 migration 均在 `scipal_core` 通过容器超级用户 `scipal` 执行并验证（应用 DSN 仍无 CREATE 权限）。
 - 本机旧 `dev` 分支曾与 `github/dev` 分叉（`f35a2791`），不要盲 reset；新工作从 `github/dev` 切分支。
 

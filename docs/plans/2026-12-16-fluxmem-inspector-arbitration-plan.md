@@ -73,7 +73,7 @@
 |---|---|---|---|---|
 | M3.1 | 离线巩固候选 playbook | 聚类相似巡检 episode，蒸馏候选检查项/规则；人工审批后生效 | DONE（待评审） | 候选均带 source_episodes 与 evidence_refs；可回滚 |
 | M3.2 | 领域回放指标替代 PEMS | 历史 sample 上评估：critical-param recall、误判率、人工采纳率、回归稳定性 | DONE（纯函数 + 测试） | 指标可复算、可对比；不以 PEMS 作为门禁 |
-| M3.3 | 仲裁先例检索（只读） | 已结案 case → 相似 case 检索；只给人工仲裁者参考，输出审计事件 | DONE（只读纯函数 + service；审计事件待接） | 先例不进入 supports/opposes 证据；`distinct_agents` / `distinct_sources` / `human_required` 不变 |
+| M3.3 | 仲裁先例检索（只读） | 已结案 case → 相似 case 检索；只给人工仲裁者参考，输出审计事件 | DONE（只读纯函数 + service + audit event） | 先例不进入 supports/opposes 证据；`distinct_agents` / `distinct_sources` / `human_required` 不变 |
 | M3.4 | ArbitrationFeedback 增加 cause 分类 | 可选字段 `cause`（证据缺失/独立性违反/证据过期/policy 不匹配），向后兼容 | DONE（迁移 128 未应用） | 旧数据可反序列化；不自动裁决；human gate 保留 |
 | M3.5 | 回放评估与人类评审 | 先例检索/playbook 质量回放；必要时 LARGE 流程 + Worklog | PENDING | 人类评审通过；证据与风险写入 PR |
 
