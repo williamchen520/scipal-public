@@ -318,6 +318,8 @@ Model Binding
   provider / model / context window
   API key ref（只显示配置状态，不显示值）
   provider health
+  model_location: local / controlled / external（external 仅限批准的非敏感场景）
+  data_classification / egress policy
 ```
 
 该页面在 Personal 对 owner 可见；Enterprise 只对维护者可见。
@@ -364,6 +366,18 @@ SciPal evidence / decision
 ```
 
 动作必须走后端 human gate；前端只是入口。
+
+必须区分：
+
+```text
+execution_status
+validation_status
+review_status
+human_decision
+approval_status
+```
+
+AI 输出是候选分析/资料，不是最终裁决；页面必须显示“human decision”入口、理由和证据。Personal owner 的 self-approval 要显式标记；Enterprise 显示 maker-checker 角色要求。
 
 ### 4.8 Operations
 
@@ -492,6 +506,9 @@ GET /api/rag-control/...
 服务端仍必须做角色/capability/scope 校验
 不展示 API key / token / 敏感数据
 显示脱敏后的 provider / model / key 配置状态
+显示 data classification 和 model location（local/controlled/external）
+不展示原始 prompt / PHI / 真实 sample ID / mapping table
+不把 AI 候选结论显示成已批准结论
 审批、关闭、发布等动作走后端 human gate
 ```
 
@@ -505,6 +522,7 @@ GET /api/rag-control/...
 | F0.2 | P0 | 信息架构 | Personal 顶层导航：Research / Runtime / Evidence / Audit / Plugins / Maintainer | 导航按对象而不是 API 模块组织 | PENDING |
 | F0.3 | P0 | 读模型契约 | Runtime overview / task detail / attempts / timeline / plugins / correlation API | 前端不拼 N 个原始 API 计算全局状态 | PENDING |
 | F0.4 | P0 | 共享 UI 基础 | StatusBadge / TaskGraph / Timeline / EvidenceCard / ApprovalPanel / TraceViewer | 页面不重复拼同一套展示 | PENDING |
+| F0.5 | P0 | 模型/裁决语义 UI | 显示 data classification / model location / egress policy；分离 execution / validation / review / human decision | 无原始 prompt / PHI；AI 不显示成已批准 | PENDING |
 | F1.1 | P0 | App Shell | Personal shell、workspace、导航、错误/空态、加载态 | 一个 owner 可以按工具链导航 | PENDING |
 | F1.2 | P0 | API 客户端 | typed read model、错误处理、CSRF、SSE/polling 策略 | 页面不再散落 fetch/解析 | PENDING |
 | F1.3 | P0 | 现有页面迁移 | 保留 Paper/Search/Qa/Review/Audit/Bio 等页面；补新入口 | 原有功能不回归 | PENDING |
@@ -532,6 +550,7 @@ GET /api/rag-control/...
   F0.2 信息架构
   F0.3 读模型契约
   F0.4 共享 UI 基础
+  F0.5 模型/裁决语义 UI
   F1.1 App Shell
   F1.2 API/读模型/client
 
@@ -565,6 +584,8 @@ GET /api/rag-control/...
 不在 Personal 前端加入 enterprise_mode 分支
 不在 Personal 阶段引入重型企业级 UI 平台
 不继续用纯 JSON dump 作为主要页面
+不展示原始 prompt / PHI / 真实 sample ID
+不把 AI 候选分析显示成最终批准结论
 ```
 
 ---
