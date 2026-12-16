@@ -31,6 +31,12 @@ degraded: true
 
 ## Remaining
 
-- Code embedding backfill: 7115 missing embeddings are a separate data task.
+- Code embedding backfill was completed: 7115 vectors added for `lib_scipal_self`; health is now `ok: true`, `degraded: false`, `embedding_coverage: 1.0`, `missing_embeddings: 0`.
 - A correct owner DSN may be required for code API write endpoints; the current service uses reader credentials for the verified read/health path.
 - The earlier secret exposure still requires human rotation of the exposed credentials.
+
+## Embedding backfill
+
+- Backup: `G:\sciPal_deploy\backups\scipal_code_pre_embedding_20261216-223021.dump` (48,639,125 bytes, sha256 `04781b6a0ebfa6c981afceb429c9108b8d493cbcf32acd23cfcf18df1bb440db`).
+- Generated embeddings on CUDA with model `G:/models/bge-small-zh-v1.5`; loaded 7115 rows via a temporary table and container superuser psql.
+- Final health: HTTP 200, `ok: true`, `degraded: false`, coverage 1.0.
