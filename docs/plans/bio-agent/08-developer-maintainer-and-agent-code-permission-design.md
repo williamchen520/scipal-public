@@ -6,6 +6,8 @@
 > 定位：平台开发、工具接入、DSH/Code Agent 代码能力、维护运维和审批权的边界。  
 > 依赖：入职后与重通院、医院信息中心、平台运维、安全、法务和工具维护方共同确认；当前阶段只做设计。
 
+> 2026-12-16 补充：个人版 / 企业版双形态与仓库拆分计划见第 16 节。
+
 ---
 
 ## 0. 一句话
@@ -594,7 +596,180 @@ DSH 产出是 patch / derivation，不是生产事实
 
 ---
 
-## 16. 相关设计
+## 16. 个人版 / 企业版双形态与仓库拆分计划
 
+### 16.1 结论：运行时和构建时分开，两个产品形态并行
+
+SciPal 的运行时核心不依赖 DSH。DSH 是维护者侧的编码能力，用来让平台可以持续修改、接入新工具和修巡检器；它不是医生、领导、生信执行、实验室、平台运营或运行时 Agent 的使用入口。
+
+因此保留两条产品线：
+
+```text
+Personal / Solo
+  当前 sci-pal 仓库
+  面向超级个体、独立研究者、生信/算法开发者
+  一个人可以拥有多个角色，DSH 作为本地/个人开发工具
+
+Enterprise / Institution
+  新仓库 scipal-enterprise（名称待确认）
+  面向医院、研究单位、平台团队
+  角色分离、服务端授权、maker-checker、DSH 仅维护者使用
+```
+
+这不是把个人版阉割成企业版，也不是把企业版权限强塞进个人版。两个形态共享核心运行时代码，但采用不同的身份、角色和治理策略。
+
+### 16.2 两种形态的边界
+
+| 维度 | Personal / Solo | Enterprise / Institution |
+|---|---|---|
+| 目标用户 | 超级个体、生信/算法开发者、独立研究者 | 医院、PI/领导、生信执行、实验室、平台运营、维护者、审计 |
+| 身份 | 本地账号 / 单用户 | 组织身份、SSO/OIDC、团队、workspace、租户 |
+| 角色 | 一个人可显式持有多个角色 | 角色必须分离并服务端授权 |
+| 代码演进 | 可使用 DSH 作为本地开发工具 | DSH 只给维护者，属于独立构建平面 |
+| 运行时 DSH | 不需要；DSH 不可用不影响业务 | 明确禁止运行时依赖 DSH |
+| 审批 | 本地研究/开发允许单人多角色，必须记录为 solo/self-approval | 作者、审阅者、批准者、发布者分离；关键变更 maker-checker |
+| 数据 | 公开数据/非临床研究数据优先 | 按数据授权、租户、审计和医院边界管理 |
+| 运行环境 | 本机/单机/小团队 | 高可用、备份、监控、值班、升级和回退 |
+| 发布 | 个人发布可简化，但不能由 Agent 自批 | 独立发布审批、变更记录、回滚和审计 |
+
+### 16.3 角色与权限原则
+
+```text
+平台维护者/开发者使用 DSH；
+生信执行人员不使用 DSH；
+生信领域能力不等于工程维护权限；
+医生、领导、实验室、平台运营不需要 DSH；
+运行时 Agent 不是维护者，也不是 DSH。
+```
+
+个人模式允许一个人拥有多种角色，但应显式标记；企业模式不允许默认超级用户。
+
+建议企业版至少区分：
+
+```text
+医生 / 临床用户
+研究方案作者 / PI
+研究方案审阅/批准者
+生信执行人员
+实验室人员
+平台运营
+生信工具维护者
+平台开发者/维护者
+发布审批人
+审计员
+运行时 Agent / 服务身份
+```
+
+### 16.4 仓库拆分策略
+
+先 fork / 保留 Git 历史创建企业版仓库，不要手工复制文件：
+
+```text
+当前仓库：
+  sci-pal / dev
+    -> Personal / Solo 主线
+    -> 保留 DSH 个人编码体验
+    -> 保留单人多角色能力
+
+新仓库：
+  scipal-enterprise / dev
+    -> 企业版主线
+    -> 增加 SSO、服务端 RBAC、发布审批、租户/审计、运维包装
+    -> 不把 DSH 作为运行时依赖
+```
+
+仓库关系：
+
+```text
+personal/dev  <---- upstream sync PR ----  enterprise/dev
+personal/dev  ---- backport generic fix ---> enterprise/dev
+```
+
+原则：
+
+```text
+1. 通用 bugfix / 核心安全修复：先进入 Personal，再通过 PR 回移到 Enterprise。
+2. 企业专属模块：留在 Enterprise，不反向强加给 Personal。
+3. 企业仓库以 Personal 为 upstream，定期同步；禁止长期手工漂移。
+4. 不复制 untracked artifacts、数据、密钥、.env 和数据库。
+5. 初期不强行抽公共 core 包；当重复代码超过约定阈值后，再抽 scipal-core。
+```
+
+### 16.5 计划表
+
+| ID | 阶段 | 交付物 | 所在仓库 | 验收标准 | 状态 |
+|---|---|---|---|---|---|
+| E0.1 | 仓库基线 | 在 Personal 打 baseline tag，确认 dev 可构建 | Personal | tag 可复现；不复制未跟踪产物 | PENDING |
+| E0.2 | 企业版仓库 | fork 当前仓库，保留 Git 历史，配置 upstream | Enterprise | 可从 baseline 构建；历史可追溯 | PENDING |
+| E0.3 | 仓库同步规则 | upstream 同步 PR / backport 流程、分支约定、CODEOWNERS | Enterprise | 通用修复可回移；无长期手工漂移 | PENDING |
+| E0.4 | 双版本文档 | README、部署、差异、DSH/运行时边界说明 | 双仓库 | 新读者能区分 Solo 与 Institution | PENDING |
+| E1.1 | 角色/能力模型 | persona、role、capability、scope 矩阵 | Enterprise | 企业角色和权限有服务端定义 | PENDING |
+| E1.2 | Personal 策略 | 显式多角色、solo 自批边界、DSH 使用说明 | Personal | 个人版默认体验不变；自批有标记和审计 | PENDING |
+| E1.3 | Enterprise 策略 | 角色分离、SSO、团队/租户、break-glass | Enterprise | 无默认超级用户；权限可回收 | PENDING |
+| E2.1 | 运行时隔离 | runtime no-DSH 依赖检查和启动/运行验证 | 双仓库 | DSH 不在时，登录、运行、审批、报告仍可用 | PENDING |
+| E2.2 | DSH 构建平面 | 维护者独立控制台/入口；Code Workspace 隔离 | Enterprise | 非维护者看不到/调不到 Code Workbench | PENDING |
+| E2.3 | 运行时代码入口门禁 | /bio/code、contract/release 写路由的角色门禁 | Enterprise | 医生/PI/生信执行/运营无维护者权限 | PENDING |
+| E3.1 | 审批分离 | 作者、审阅者、批准者、发布者 maker-checker | Enterprise | 关键变更作者不能自批；Agent 永远不能自批 | PENDING |
+| E3.2 | 数据与密钥边界 | DSH 不持有生产数据/密钥；最小权限构建环境 | Enterprise | DSH 仅拿代码/测试环境/脱敏数据 | PENDING |
+| E4.1 | 平台运营 | 部署、监控、备份、回滚、值班、审计导出 | Enterprise | 运维与业务审批职责分离 | PENDING |
+| E4.2 | 测试矩阵 | Personal 回归 + Enterprise 权限 + 无 DSH 运行 | 双仓库 | 两套测试均通过；权限用例覆盖 | PENDING |
+| E5.1 | 试点 | 一个医院/单位的角色分离试点 | Enterprise | 通过角色/审批/审计验收，不靠演示账号 | PENDING |
+| E5.2 | 版本管理 | 双版本发布节奏、兼容矩阵、升级和回退 | 双仓库 | Personal 不被企业化拖慢；Enterprise 可独立发布 | PENDING |
+
+### 16.6 Personal 模式不能丢失的东西
+
+```text
+个人版仍然保留：
+  一个人类 owner 使用完整工作流
+  本地 DSH 编码体验
+  CodeWorkspace / patch / tests
+  快速接入新工具
+  本地研究、公开数据和单机运行
+```
+
+个人版的“多角色”应显式授权，并记录为：
+
+```text
+solo_owner / multi_role
+local_research_use
+solo_self_approval（如果用于本地研究/非临床）
+```
+
+个人版不能用于：
+
+```text
+跳过 Agent 不能自批的红线
+把 raw hospital data 交给 DSH
+把未审阅的候选代码直接当作生产 release
+声称临床或生产验收
+```
+
+### 16.7 Enterprise 模式的硬约束
+
+```text
+1. 运行时不需要 DSH；DSH 不可用，业务继续运行。
+2. DSH 只在维护者构建平面；不是医生/领导/生信执行/运营入口。
+3. 服务端校验角色 + capability + workspace scope，不靠隐藏导航。
+4. 代码作者不能默认批准自己的 Contract / Release。
+5. Agent 不能自批，也不能成为维护者。
+6. 生产凭据、医院数据、审计密钥不进入 DSH/Code Workspace。
+7. 企业仓库从 Personal upstream 同步，企业专属改动留在 Enterprise。
+8. 个人版和企业版可以使用同一运行时核心，但不能共用同一套默认权限假设。
+```
+
+### 16.8 非目标
+
+```text
+不是删除个人版；
+不是把个人版和企业版做成两套互不相关的代码；
+不是让企业用户使用 DSH；
+不是让 DSH 成为运行时依赖；
+不是现在就把所有模块拆成微服务；
+不是用一套“超级管理员”绕过权限设计。
+```
+
+---
+
+## 17. 相关设计
 - [06 研究执行基础设施与平台自审计设计](06-research-execution-infrastructure-and-platform-audit-design.md)
 - [07 平台多租户、信任边界与第三方审计设计](07-platform-tenancy-trust-and-third-party-audit-design.md)
