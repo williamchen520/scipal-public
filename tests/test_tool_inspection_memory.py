@@ -14,6 +14,7 @@ from services.runtime.tool_inspection_memory import (
     dependency_hash,
     is_episode_stale,
     validate_failure_cause,
+    validate_skill_source_episodes,
 )
 
 
@@ -45,6 +46,11 @@ class InspectionMemoryPureTest(unittest.TestCase):
         docs_changed = draft_payload()
         docs_changed["docs_snapshot"]["doc_version"] = "2.0"
         self.assertNotEqual(first, dependency_hash(docs_changed))
+        sources_changed = draft_payload()
+        sources_changed["inspection"]["memory"]["episodic"]["source_digests"] = [
+            {"kind": "python_argparse", "sha256": "source-b", "size": 1},
+        ]
+        self.assertNotEqual(first, dependency_hash(sources_changed))
 
     def test_failure_cause_validation(self):
         self.assertEqual(validate_failure_cause("doc_conflict"), "doc_conflict")
@@ -56,6 +62,29 @@ class InspectionMemoryPureTest(unittest.TestCase):
         episode = {"dependency_hash": "h1"}
         self.assertFalse(is_episode_stale(episode, "h1"))
         self.assertTrue(is_episode_stale(episode, "h2"))
+
+    def test_skill_sources_must_be_real_rejected_same_tool_episodes(self):
+        rows = [{
+            "workspace_id": "ws_1", "episode_id": "e1",
+            "tool_id": "scanpy", "tool_version": "1.0.0", "status": "rejected",
+        }]
+        validate_skill_source_episodes(
+            ["e1"], rows, workspace_id="ws_1",
+            tool_id="scanpy", tool_version="1.0.0",
+        )
+        with self.assertRaises(InspectionMemoryError) as missing:
+            validate_skill_source_episodes(
+                ["missing"], rows, workspace_id="ws_1",
+                tool_id="scanpy", tool_version="1.0.0",
+            )
+        self.assertEqual(missing.exception.code, "source_episode_not_found")
+        reviewed = [{**rows[0], "status": "reviewed"}]
+        with self.assertRaises(InspectionMemoryError) as not_rejected:
+            validate_skill_source_episodes(
+                ["e1"], reviewed, workspace_id="ws_1",
+                tool_id="scanpy", tool_version="1.0.0",
+            )
+        self.assertEqual(not_rejected.exception.code, "source_episode_not_rejected")
 
 
 class ToolInspectionMemoryRouteTest(unittest.TestCase):
@@ -101,6 +130,21 @@ class ToolInspectionMemoryRouteTest(unittest.TestCase):
                 json={"outcome": "rejected", "cause": "doc_conflict"},
             )
         self.assertEqual(response.status_code, 403)
+
+    def test_episode_feedback_rejects_non_draft_status(self):
+        with mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolInspectionMemoryStore") as store:
+            store.return_value.record_feedback.side_effect = InspectionMemoryError(
+                "feedback is only allowed for draft_pending_review episode: insp_123",
+                "invalid_episode_status",
+            )
+            response = self.client.post(
+                "/api/bio/tool-inspections/episodes/insp_123/feedback",
+                json={"outcome": "rejected", "cause": "doc_conflict"},
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json["code"], "invalid_episode_status")
 
     def test_episode_feedback_records_cause_and_review(self):
         with mock.patch("routes.bio.require_human_action"), \

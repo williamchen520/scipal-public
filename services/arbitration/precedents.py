@@ -25,6 +25,7 @@ def find_precedents(
     query: str = "",
     limit: int = 5,
     states: dict[str, str] | None = None,
+    workspace_id: str = "",
 ) -> list[dict[str, Any]]:
     """Return similar resolved cases, excluding the current subject."""
     if limit < 1:
@@ -33,6 +34,8 @@ def find_precedents(
     results = []
     for case in cases or []:
         if not isinstance(case, ArbitrationCase):
+            continue
+        if workspace_id and case.subject.workspace_id != workspace_id:
             continue
         if case.subject.subject_type != subject_type or case.subject.subject_id == subject_id:
             continue

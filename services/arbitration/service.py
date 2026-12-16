@@ -213,12 +213,18 @@ class ArbitrationService:
 
     def find_precedents(
         self, subject_type: str, subject_id: str, *, query: str = "", limit: int = 5,
-        actor: str = "system",
+        actor: str = "system", workspace_id: str = "",
     ) -> list[dict[str, Any]]:
         """Read-only advisory precedents; never evidence positions or state changes."""
         from services.arbitration.precedents import find_precedents
 
-        cases = self.store.list_cases(subject_type=subject_type)
+        workspace_id = str(workspace_id or "").strip()
+        if not workspace_id:
+            raise ValueError("workspace_id is required for precedent lookup")
+        cases = self.store.list_cases(
+            subject_type=subject_type,
+            workspace_id=workspace_id,
+        )
         states = {case.case_id: self.store.state(case.case_id) or "none" for case in cases}
         results = find_precedents(
             cases,
@@ -227,9 +233,11 @@ class ArbitrationService:
             query=query,
             limit=limit,
             states=states,
+            workspace_id=workspace_id,
         )
         if hasattr(self.store, "append_precedent_audit"):
             self.store.append_precedent_audit(
+                workspace_id=workspace_id,
                 subject_type=subject_type,
                 subject_id=subject_id,
                 query=query,

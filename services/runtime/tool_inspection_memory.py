@@ -60,11 +60,15 @@ def _row(row) -> dict[str, Any] | None:
 
 def dependency_hash(draft: dict[str, Any]) -> str:
     """Hash the dependencies an inspection output was derived from."""
+    inspection = (draft or {}).get("inspection") or {}
+    memory = inspection.get("memory") or {}
+    episodic = memory.get("episodic") or {}
     raw = {
         "tool_id": str((draft or {}).get("tool_id") or ""),
         "tool_version": str((draft or {}).get("tool_version") or ""),
         "code_digest": str((draft or {}).get("code_digest") or ""),
         "docs_snapshot": (draft or {}).get("docs_snapshot") or {},
+        "source_digests": episodic.get("source_digests") or [],
     }
     encoded = json.dumps(raw, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
@@ -79,6 +83,50 @@ def validate_failure_cause(cause: str) -> str:
 
 def is_episode_stale(episode: dict[str, Any], current_dependency_hash: str) -> bool:
     return str(episode.get("dependency_hash") or "") != str(current_dependency_hash or "")
+
+
+def validate_skill_source_episodes(
+    source_episode_ids: list[str],
+    rows: list[dict[str, Any]],
+    *,
+    workspace_id: str,
+    tool_id: str,
+    tool_version: str,
+) -> None:
+    """Require real, rejected, same-tool episodes as skill provenance."""
+    found = {
+        str(row.get("episode_id") or ""): row
+        for row in rows or []
+        if isinstance(row, dict)
+    }
+    missing = [episode_id for episode_id in source_episode_ids if episode_id not in found]
+    if missing:
+        raise InspectionMemoryError(
+            f"source episodes not found: {', '.join(missing)}",
+            "source_episode_not_found",
+        )
+    for episode_id in source_episode_ids:
+        row = found[episode_id]
+        if str(row.get("workspace_id") or workspace_id) != workspace_id:
+            raise InspectionMemoryError(
+                f"source episode workspace mismatch: {episode_id}",
+                "source_episode_workspace_mismatch",
+            )
+        if str(row.get("tool_id") or "") != tool_id:
+            raise InspectionMemoryError(
+                f"source episode tool mismatch: {episode_id}",
+                "source_episode_tool_mismatch",
+            )
+        if tool_version and str(row.get("tool_version") or "") != tool_version:
+            raise InspectionMemoryError(
+                f"source episode version mismatch: {episode_id}",
+                "source_episode_version_mismatch",
+            )
+        if str(row.get("status") or "") != "rejected":
+            raise InspectionMemoryError(
+                f"source episode is not rejected: {episode_id}",
+                "source_episode_not_rejected",
+            )
 
 
 class ToolInspectionMemoryStore:
@@ -180,6 +228,11 @@ class ToolInspectionMemoryStore:
             ).fetchone()
             if current is None:
                 raise InspectionMemoryError(f"episode not found: {episode_id}", "episode_not_found")
+            if str(dict(current).get("status") or "") != "draft_pending_review":
+                raise InspectionMemoryError(
+                    f"feedback is only allowed for draft_pending_review episode: {episode_id}",
+                    "invalid_episode_status",
+                )
             row = pg.execute(
                 "UPDATE bio_tool_inspection_episodes SET status=%s, failure_cause=%s, "
                 "failure_detail=%s, feedback_evidence_refs_json=%s::jsonb, reviewed_by=%s, "
@@ -242,19 +295,36 @@ class ToolInspectionMemoryStore:
         tool_id = str(payload.get("tool_id") or "").strip()
         skill_kind = str(payload.get("skill_kind") or "").strip()
         rule = payload.get("rule")
-        source_episode_ids = payload.get("source_episode_ids") or []
+        raw_source_episode_ids = payload.get("source_episode_ids") or []
         evidence_refs = payload.get("evidence_refs") or []
         if not tool_id or not skill_kind:
             raise InspectionMemoryError("tool_id and skill_kind are required", "invalid_skill")
         if not isinstance(rule, dict) or not rule:
             raise InspectionMemoryError("rule must be a non-empty object", "invalid_skill")
-        if not isinstance(source_episode_ids, list) or not source_episode_ids:
+        if not isinstance(raw_source_episode_ids, list) or not raw_source_episode_ids:
             raise InspectionMemoryError("source_episode_ids must be a non-empty list", "invalid_skill")
+        source_episode_ids = [str(item).strip() for item in raw_source_episode_ids if str(item).strip()]
+        if not source_episode_ids or len(set(source_episode_ids)) != len(source_episode_ids):
+            raise InspectionMemoryError("source_episode_ids must be unique non-empty ids", "invalid_skill")
         if not isinstance(evidence_refs, list):
             raise InspectionMemoryError("evidence_refs must be a list", "invalid_skill")
+        tool_version = str(payload.get("tool_version") or "").strip()
         skill_id = str(payload.get("skill_id") or ("skill_" + uuid.uuid4().hex[:16]))
         with core_connection() as pg:
             set_search_path(pg, "public")
+            source_rows = pg.execute(
+                "SELECT workspace_id, episode_id, tool_id, tool_version, status "
+                "FROM bio_tool_inspection_episodes "
+                "WHERE workspace_id=%s AND episode_id = ANY(%s)",
+                (workspace_id, source_episode_ids),
+            ).fetchall()
+            validate_skill_source_episodes(
+                source_episode_ids,
+                [dict(row) for row in source_rows],
+                workspace_id=workspace_id,
+                tool_id=tool_id,
+                tool_version=tool_version,
+            )
             current = pg.execute(
                 "SELECT COALESCE(MAX(version), 0) AS max_version "
                 "FROM bio_tool_inspection_skills WHERE workspace_id=%s AND skill_id=%s",
@@ -269,7 +339,7 @@ class ToolInspectionMemoryStore:
                 "ON CONFLICT (workspace_id, skill_id, version) DO NOTHING RETURNING *",
                 (
                     workspace_id, skill_id, next_version, tool_id,
-                    str(payload.get("tool_version") or ""), skill_kind,
+                    tool_version, skill_kind,
                     json.dumps(rule, ensure_ascii=False, default=str),
                     json.dumps(source_episode_ids, ensure_ascii=False, default=str),
                     json.dumps(evidence_refs, ensure_ascii=False, default=str),
