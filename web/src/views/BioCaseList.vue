@@ -20,7 +20,7 @@ async function load() {
   loading.value = true;
   error.value = '';
   try {
-    cases.value = (await bioApi.listCases()).cases;
+    cases.value = (await bioApi.listCases()).cases || [];
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
   } finally {
