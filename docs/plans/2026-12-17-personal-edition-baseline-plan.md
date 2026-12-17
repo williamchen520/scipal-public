@@ -730,7 +730,7 @@ Personal 版本服务：
 | P1.3 | P1 | 数据与备份 | Personal 数据库/工作区备份、恢复和配置备份流程 | 可恢复；恢复后证据/审计不变 | DONE (PostgreSQL pg_dump/encrypted backup + pg_restore drill + config backup + audit/evidence digest check) |
 | P2.1 | P2 | 索引新鲜度 | code index 的 revalidation / forced reindex 策略 | 不改 created_at 也能明确“已验证/过期” | DONE (code_revalidations + code_freshness.py; explicit fresh/stale/unverified) |
 | P2.2 | P2 | Personal UI 文案 | `Personal Owner / Maintainer` 身份与 Code Workbench 说明 | Personal 用户看得懂自己是 owner，不误认企业角色 | DONE (index/login/code Personal Owner / Maintainer copy) |
-| P2.3 | P2 | 运行手册 | 启动、升级、回退、模型/插件配置、常见故障 | 一个超级个体可以自助维护 | PENDING |
+| P2.3 | P2 | 运行手册 | 启动、升级、回退、模型/插件配置、常见故障 | 一个超级个体可以自助维护 | DONE (docs/ops/Personal-Runbook.md) |
 | P2.4 | P2 | baseline tag | 达到条件后打 Personal baseline tag | tag 可复现、可迁移、可后续 fork Enterprise | PENDING |
 
 ---
