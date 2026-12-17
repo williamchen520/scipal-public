@@ -292,6 +292,40 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("operation not found", 404)
         return jsonify(detail)
 
+    @bp.post("/api/bio/operations/<operation_id>/retry")
+    def operation_retry(operation_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        require_human_action()
+        try:
+            row = OperationRegistry().retry(workspace_id, operation_id)
+        except OperationError as exc:
+            status = 404 if exc.code == "operation_not_found" else 409 if exc.code == "retry_not_allowed" else 400
+            return error(str(exc), status)
+        if row is None:
+            return error("operation not found", 404)
+        return jsonify({"operation": row})
+
+    @bp.post("/api/bio/operations/<operation_id>/cancel")
+    def operation_cancel(operation_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        require_human_action()
+        try:
+            row = OperationRegistry().cancel(workspace_id, operation_id)
+        except OperationError as exc:
+            status = 404 if exc.code == "operation_not_found" else 409 if exc.code == "cancel_not_possible" else 400
+            return error(str(exc), status)
+        if row is None:
+            return error("operation not found", 404)
+        return jsonify({"operation": row})
+
 
     def workspace_error(exc: CodeWorkspaceError):
         return jsonify({"error": str(exc), "code": exc.code}), 400
