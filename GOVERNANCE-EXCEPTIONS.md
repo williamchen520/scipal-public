@@ -1072,3 +1072,26 @@ Follow-up:
 ```text
 P2.4 Personal baseline tag
 ```
+
+## 2026-12-18 — PR #1766 Personal baseline release note
+
+```text
+PR: #1766
+base: dev
+approved_by: human (session user "批准合并。不着急fork")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  2 baseline release-note tests OK
+  full suite: 2600 tests, 1 failure + 8 errors due missing DB/code API env
+  validate_arch / spec / generate_all OK
+  baseline tag personal-baseline-2026-12-18 -> 7fcb834e already pushed to GitHub/Gitee/public
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Personal baseline complete; scipal-enterprise fork deferred by human
+```
