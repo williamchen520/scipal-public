@@ -27,10 +27,17 @@ from services.runtime.bio_runner import (
     RunnerStatus,
 )
 from services.runtime.nextflow_runner import build_command
+from services.runtime.operations import OperationRegistry
 
 
 class HpcError(ValueError):
     pass
+
+
+class HpcUnknownOutcomeError(RunContractError):
+    """Scheduler submission may have reached the external queue; do not retry blindly."""
+
+    code = "unknown_outcome"
 
 
 def _status(value: str) -> str:
@@ -60,6 +67,10 @@ class HpcScheduler:
     def cancel(self, scheduler_job_id: str) -> None:
         raise NotImplementedError
 
+    def find(self, job_name: str) -> str | None:
+        """Return an existing external job id for a deterministic job name."""
+        return None
+
 
 @dataclass
 class SlurmScheduler(HpcScheduler):
@@ -87,6 +98,17 @@ class SlurmScheduler(HpcScheduler):
         if not scheduler_id:
             raise HpcError("sbatch returned no job id")
         return scheduler_id[0].split(";")[0].strip()
+
+    def find(self, job_name: str) -> str | None:
+        code, out, _ = self._run([self.squeue_bin, "-h", "-n", job_name, "-o", "%i"])
+        if code == 0 and str(out or "").strip():
+            return str(out).strip().splitlines()[0].split()[0].strip()
+        code, out, _ = self._run(
+            [self.sacct_bin, "-n", "-X", "-o", "JobID", "--name", job_name]
+        )
+        if code == 0 and str(out or "").strip():
+            return str(out).strip().splitlines()[0].split(".")[0].strip()
+        return None
 
     def status(self, scheduler_job_id: str) -> str:
         code, out, _ = self._run([self.squeue_bin, "-h", "-j", str(scheduler_job_id), "-o", "%T"])
@@ -160,6 +182,8 @@ class HpcConfig:
     nextflow_bin: str = "nextflow"
     work_dir: str = ""
     artifact_sink: Callable[[str, bytes, str], Any] | None = None
+    operations: OperationRegistry | None = None
+    actor: str = "hpc-runner"
 
 
 class HpcBioRunner:
@@ -188,16 +212,151 @@ class HpcBioRunner:
     def _job_id(self, request: RunRequest) -> str:
         return "hpc_" + hashlib.sha256(f"{request.workspace_id}:{request.idempotency_key}".encode()).hexdigest()[:16]
 
+    def _operation_payload(self, request: RunRequest) -> dict[str, Any]:
+        raw = json.dumps(
+            request.to_dict(), ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        return {
+            "task_id": request.run_id,
+            "attempt_id": request.correlation_id or "",
+            "tool_release_id": f"{request.tool_id}@{request.tool_version}",
+            "effect_class": "external_side_effect",
+            "idempotency_key": request.idempotency_key,
+            "input_digest": "sha256:" + hashlib.sha256(raw).hexdigest(),
+        }
+
+    @staticmethod
+    def _operation_receipt(operation: dict[str, Any]) -> RunnerReceipt | None:
+        receipt = operation.get("receipt_json") or {}
+        if isinstance(receipt, str):
+            try:
+                receipt = json.loads(receipt)
+            except ValueError:
+                receipt = {}
+        if not isinstance(receipt, dict):
+            return None
+        runner_job_id = str(receipt.get("runner_job_id") or "")
+        if not runner_job_id:
+            return None
+        status = str(receipt.get("status") or "queued")
+        if status not in RUN_STATUSES:
+            status = "queued"
+        return RunnerReceipt(runner_job_id=runner_job_id, status=status)
+
+    def _find_scheduler_job(self, job_id: str) -> str:
+        finder = getattr(self.config.scheduler, "find", None)
+        if not callable(finder):
+            return ""
+        try:
+            return str(finder(job_id) or "")
+        except Exception:  # noqa: BLE001 - lookup failure must become unknown outcome
+            return ""
+
+    def _commit_operation(
+        self,
+        request: RunRequest,
+        operation: dict[str, Any] | None,
+        job_id: str,
+        scheduler_job_id: str,
+    ) -> None:
+        if not self.config.operations or not operation:
+            return
+        operation_id = str(operation.get("operation_id") or "")
+        status = str(operation.get("status") or "")
+        if status == "committed" or not operation_id:
+            return
+        if status == "requested":
+            self.config.operations.mark(request.workspace_id, operation_id, "dispatched")
+        receipt = {
+            "runner_job_id": job_id,
+            "scheduler_job_id": scheduler_job_id,
+            "status": "queued",
+        }
+        self.config.operations.mark(
+            request.workspace_id,
+            operation_id,
+            "committed",
+            receipt=receipt,
+            external_operation_id=scheduler_job_id,
+        )
+
+    def _recover_job(
+        self,
+        request: RunRequest,
+        job_id: str,
+        operation: dict[str, Any] | None = None,
+    ) -> RunnerReceipt | None:
+        scheduler_job_id = self._find_scheduler_job(job_id)
+        if not scheduler_job_id:
+            return None
+        directory = self._dir(job_id)
+        directory.mkdir(parents=True, exist_ok=True)
+        job = {
+            "job_id": job_id,
+            "run_id": request.run_id,
+            "scheduler": self.config.scheduler.kind,
+            "scheduler_job_id": scheduler_job_id,
+            "status": "queued",
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        }
+        self._write_job(job_id, job)
+        self._commit_operation(request, operation, job_id, scheduler_job_id)
+        return RunnerReceipt(runner_job_id=job_id, status="queued")
+
     def submit(self, request: RunRequest) -> RunnerReceipt:
         job_id = self._job_id(request)
         directory = self._dir(job_id)
+        operations = self.config.operations
+        operation: dict[str, Any] | None = None
+        if operations is not None:
+            reserved = operations.create_or_get(
+                request.workspace_id, self.config.actor, self._operation_payload(request)
+            )
+            operation = reserved.get("operation") or {}
+            existing_receipt = self._operation_receipt(operation)
+            if existing_receipt is not None:
+                return existing_receipt
+            status = str(operation.get("status") or "")
+            if status in {"failed", "cancelled", "compensated"}:
+                raise HpcError(f"scheduler operation is {status}")
+            if status == "committed":
+                recovered = self._recover_job(request, job_id, operation)
+                if recovered is not None:
+                    return recovered
+                raise HpcError("committed scheduler operation has no receipt")
+            if status in {"dispatched", "acknowledged", "unknown_outcome", "needs_reconcile"}:
+                recovered = self._recover_job(request, job_id, operation)
+                if recovered is not None:
+                    return recovered
+                if status in {"dispatched", "acknowledged"}:
+                    operations.mark(
+                        request.workspace_id, str(operation.get("operation_id") or ""),
+                        "unknown_outcome",
+                    )
+                raise HpcUnknownOutcomeError("scheduler submission outcome is unknown")
+            if status == "requested":
+                operations.mark(
+                    request.workspace_id, str(operation.get("operation_id") or ""),
+                    "dispatched",
+                )
         try:
             directory.mkdir(parents=False, exist_ok=False)
         except FileExistsError:
             if (directory / "job.json").is_file():
                 job = json.loads((directory / "job.json").read_text(encoding="utf-8"))
+                self._commit_operation(
+                    request, operation, job_id, str(job.get("scheduler_job_id") or "")
+                )
                 return RunnerReceipt(runner_job_id=job_id, status=str(job.get("status") or "queued"))
-            raise RunContractError("incomplete runner job directory")
+            recovered = self._recover_job(request, job_id, operation)
+            if recovered is not None:
+                return recovered
+            if operations is not None and operation is not None:
+                operations.mark(
+                    request.workspace_id, str(operation.get("operation_id") or ""),
+                    "unknown_outcome",
+                )
+            raise HpcUnknownOutcomeError("incomplete runner job directory")
         if not request.container_image:
             raise RunContractError("container_image is required for HPC")
         (directory / "request.json").write_text(json.dumps(request.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
@@ -216,16 +375,28 @@ class HpcBioRunner:
             "set -euo pipefail\n" + shlex.join(command) + "\n",
             encoding="utf-8",
         )
-        scheduler_job_id = self.config.scheduler.submit({
-            "job_id": job_id, "job_dir": str(directory), "script_path": str(script),
-            "command": command, "image": request.container_image,
-        })
+        try:
+            scheduler_job_id = self.config.scheduler.submit({
+                "job_id": job_id, "job_dir": str(directory), "script_path": str(script),
+                "command": command, "image": request.container_image,
+            })
+        except Exception as exc:
+            recovered = self._recover_job(request, job_id, operation)
+            if recovered is not None:
+                return recovered
+            if operations is not None and operation is not None:
+                operations.mark(
+                    request.workspace_id, str(operation.get("operation_id") or ""),
+                    "unknown_outcome",
+                )
+            raise HpcUnknownOutcomeError("scheduler submission outcome is unknown") from exc
         job = {
             "job_id": job_id, "run_id": request.run_id, "scheduler": self.config.scheduler.kind,
             "scheduler_job_id": scheduler_job_id, "status": "queued", "command": command,
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         }
         self._write_job(job_id, job)
+        self._commit_operation(request, operation, job_id, scheduler_job_id)
         return RunnerReceipt(runner_job_id=job_id, status="queued")
 
     def status(self, runner_job_id: str) -> RunnerStatus:

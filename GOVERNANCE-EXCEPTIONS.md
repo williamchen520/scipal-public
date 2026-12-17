@@ -24,3 +24,28 @@ restore GitHub Actions billing/quota
 update or fix the pre-existing print baseline in a separate PR
 wire HpcBioRunner/SiteRunner to OperationRegistry
 ```
+
+## 2026-12-17 — PR #1720 HPC operation bridge
+
+```text
+PR: #1720
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  51 affected tests OK
+  validate_arch / spec / schema / duplicate guards OK
+  codemap / code-graph / routes up to date
+  full suite: 2460 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+expose HPC runner through configured_runner()
+wire SiteRunner to OperationRegistry
+TES name-based query remains unsupported
+```

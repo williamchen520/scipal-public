@@ -598,6 +598,19 @@ Slurm sbatch 没有原生幂等提交；TES 使用 name，但当前没有按名�
   HPC runner 与 Operation 的完整接线列为后续工作。
 ```
 
+G2 后续实现：
+
+```text
+SlurmScheduler.find(job_name) 已补：squeue/sacct 按 job name 查询。
+HpcBioRunner 已接 OperationRegistry：
+  提交前预留并标记 dispatched；
+  成功提交后写 committed receipt；
+  submit 异常时先 find，查到则恢复，查不到才标记 unknown_outcome；
+  TES 仍无按名查询实现，保持 fallback。
+run_worker 已按 transient / permanent / unknown_outcome 分类决定 retry。
+SiteRunner 的 Operation 接线仍未完成。
+```
+
 G3 结论：
 
 ```text
@@ -649,7 +662,7 @@ Personal 版本服务：
 | P0.19 | P0 | Human adjudication | execution / validation / review / human_decision / approval 分离；human decision 记录 | AI 不能成为最终裁决；Personal self-approval 显式标记 | PENDING |
 | P0.20 | P0 | 模型边界测试 | 外发拦截、脱敏、pseudonym、无本地模型 fail closed、审计最小化 | 所有硬约束测试通过；无原始 prompt / key | PENDING |
 | P0.21 | P0 | effect_class 声明 | ToolContract / PluginManifest 增加 effect_class、幂等、receipt、cancel、compensation 字段 | 每个 action 可判定副作用类型和重试策略 | IN REVIEW |
-| P0.22 | P0 | Operation / 幂等存储 | 持久化 runtime_operations / attempts / receipts；idempotency_key 唯一约束 | worker 重启后可找到旧 Operation；不重复副作用 | PARTIAL (HPC integration pending) |
+| P0.22 | P0 | Operation / 幂等存储 | 持久化 runtime_operations / attempts / receipts；idempotency_key 唯一约束 | worker 重启后可找到旧 Operation；不重复副作用 | IN REVIEW (HPC bridge added; SiteRunner pending) |
 | P0.23 | P0 | worker retry 分类 | 按 transient / permanent / unknown_outcome / conflict 分类；unknown 不自动 retry | 不再所有异常统一重试；unknown 先对账 | IN REVIEW |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | PENDING |
 | P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | PENDING |
