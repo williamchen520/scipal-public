@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "7900c514d6b7828fd91ccaa51faabacaa2e394ea42cf3435d3ced48175be9270"
+    "source_sha256": "54f4a303f1fb03a88c47fc0ce0d4720bfab61a1d5c33f51fdd0f82c6117a6d57"
   },
   "bindings": [
     {
@@ -5158,6 +5158,16 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\scheduler\\hitl.py",
+      "kind": "env",
+      "line": 123,
+      "name": "SCIPAL_DEFAULT_WORKSPACE_ID",
+      "source_module": "services.scheduler.hitl",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\search\\agentic_search.py",
       "kind": "env",
       "line": 49,
@@ -6823,12 +6833,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 681,
+    "bindings": 682,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 80,
       "dynamic_import": 6,
-      "env": 446,
+      "env": 447,
       "registry": 31
     },
     "unresolved_dynamic": 17,

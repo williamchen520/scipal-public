@@ -48,14 +48,13 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
 Wired and verified in the baseline:
   config/bootstrap/doctor, plugin manifest registry, ModelGateway call sites,
   plugin model_binding -> actual claim-verifier-nli adapter,
-  task/correlation/effect/operation/retry controls, HITL marker,
+  task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
   Orchestrator, BoundedAgentLoop/AsyncResultInbox, plugin audit_sink,
-  Pseudonymizer/chat_record call sites, self_approval_event -> append_audit,
-  code_revalidations ->
+  Pseudonymizer/chat_record call sites, code_revalidations ->
   code_health, PG backup/restore real drill, and production worker wiring.
 ```
 

@@ -1161,3 +1161,25 @@ Follow-up:
 ```text
 self_approval_event -> hitl.decide / append_audit wiring
 ```
+
+## 2026-12-18 — PR #1770 HITL audit wiring
+
+```text
+PR: #1770
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  30 HITL/self-approval tests OK
+  full suite: 2609 tests, OK (skipped=68), PYTHON_EXIT=0
+  validate_arch / spec / generate_all OK
+  wiring: hitl.decide same-transaction AuditEvent + agent actor rejection
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+ModelGateway raw identifier guard / pseudonymized input wiring
+```

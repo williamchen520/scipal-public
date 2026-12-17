@@ -43,7 +43,7 @@ P2.4       baseline tag + release note
 | P0.10 跨插件 Evidence/Audit | orchestrator 共享 correlation、evidence_refs、human_gate 元数据 | evidence_refs 仍是调用方传入的 metadata；没有和 Evidence 表/账本写入统一 |
 | P0.12 Bounded loop | `BoundedAgentLoop`、`AsyncResultInbox`、决策状态机 | 未接入真实 agent worker；delegation 仅一次显式 delegate |
 | P0.18 Pseudonymization | keyed pseudonym、MappingVault、allowlist、`ModelGateway.chat_record` | 生产模型调用点尚未全部改走 `chat_record`；没有端到端“真实 sample ID 不进入模型/日志/审计”集成测试 |
-| P0.19 / P1.1 self-approval 审计 | decision 表有 `personal_self_approval`，有 `self_approval_event` helper | `hitl.decide` 尚未自动 append 该审计事件；allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
+| P0.19 / P1.1 self-approval 审计 | `hitl.decide` 在同一事务 append AuditEvent；self-approval 用 `self_approval_event`，普通 decision 用 human_decision event；agent actor 在服务层拒绝 | allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
 | P1.2 DSH plugin loop | 巡检器规则 patch + tests + candidate JSON | candidate 仍是仓库 JSON 记录，不是运行时 ToolRelease |
 | P1.3 备份恢复 | PG-only 脚本、加密、config、摘要校验 | 本地无 `pg_dump/pg_restore/openssl`，测试为 mock；没有真实 PostgreSQL restore drill |
 | P2.1 code freshness | `code_revalidations` 表、`code_freshness.py`、fresh/stale/unverified | `code_health.py` 尚未读取 revalidation；需要人工/worker 显式调用 |
