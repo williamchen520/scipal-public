@@ -36,12 +36,18 @@ class RuntimeActionInventoryTest(unittest.TestCase):
                 self.assertIsInstance(action["compensation_supported"], bool)
 
     def test_task_types_are_inventoried(self):
-        task_types = {
-            "literature_review", "paper_analysis", "code_rag",
-            "evidence_check", "hypothesis_collect",
-        }
+        task_types = {"paper_analysis", "code_rag", "hypothesis_collect"}
         for task_type in task_types:
             self.assertIn(f"agent.{task_type}", self.actions)
+
+    def test_rejected_task_types_are_not_inventory_actions(self):
+        inventory = json.loads(INVENTORY.read_text(encoding="utf-8"))
+        self.assertEqual(
+            set(inventory["rejected_task_types"]),
+            {"literature_review", "evidence_check"},
+        )
+        for task_type in inventory["rejected_task_types"]:
+            self.assertNotIn(f"agent.{task_type}", self.actions)
 
     def test_unknown_and_irreversible_never_auto_retry(self):
         for action_id, action in self.actions.items():
