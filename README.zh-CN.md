@@ -58,13 +58,14 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   通用 agent producer registry、
   `bio_fixture` 非 reference Agent adapter（synthetic FixtureBioRunner）、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
+  100k 行/表 PostgreSQL restore 规模演练、
   定时 code revalidation 桥、
   task/correlation/effect/operation/retry 控制、HITL 标记 + decision 审计、
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
   生产级生信 Agent、正则/启发式自由文本 identifier 识别、
-  生产规模 restore 验证、BoundedAgentLoop 生产 worker 接线。
+  完整生产数据集 restore 耗时、BoundedAgentLoop 生产 worker 接线。
 ```
 
 这个 tag 是可复现的 **协议/模块 baseline**，不是“所有运行时路径都已端到端接线”的声明。

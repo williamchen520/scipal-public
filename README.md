@@ -59,6 +59,7 @@ Wired and verified in the baseline:
   generic agent producer registry,
   bio_fixture non-reference Agent adapter (synthetic FixtureBioRunner),
   PostgreSQL 16 restore drill (Docker, digest verified),
+  100k rows/table PostgreSQL restore scale drill,
   scheduled code revalidation bridge,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
@@ -66,8 +67,8 @@ Wired and verified in the baseline:
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
   production bioinformatics Agent,
-  regex-based free-text identifier detection (configurable), production-scale restore
-  validation, and production worker wiring.
+  regex-based free-text identifier detection (configurable), full-dataset
+  production restore timing, and production worker wiring.
 ```
 
 The tag is a reproducible **protocol/module baseline**, not a claim that every

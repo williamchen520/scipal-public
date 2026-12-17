@@ -61,6 +61,28 @@ public.rag_evidence   92f081ddd519f303455b4325a1e93f720e86ecb0ee88ccf6da776d7813
 public.evidence_rows  f769cb6722cd8de0b11f145e5104c4b1a1c44667a5a31bfa779d503dd12592f1
 ```
 
+## Larger-scale drill
+
+```text
+rows per table: 100,000
+total rows:     300,000
+backup time:    3.95 s
+restore time:   3.82 s
+encrypted dump: 1,437,136 bytes
+backup sha256:  5c007bcd878915f006abf800bac6e7cf7d910fa88b17cc2299d0ca1876952f25
+restore exit:   0
+verify.ok:      true
+```
+
+The timings exclude container startup and package installation. All three
+table digests matched after restore:
+
+```text
+public.audit_events   3dde1f8ba288d98ceb8986c0525c3e4e2291af9585c4ff0fd7d87cbed1ec7bc2
+public.rag_evidence   d60954668476becfafcd2734c465084b06263d5cc2d89aa64f16bc916a425383
+public.evidence_rows  f1c51688222a6e2db1a488c1e815532ac58be67d951c031ce38230f9e9f83ef1
+```
+
 ## Failure found and fixed
 
 The first attempt used a PostgreSQL 17 client against the PostgreSQL 16 server.
@@ -76,9 +98,11 @@ keep `pg_dump`/`pg_restore` major version aligned with the server.
 ## Boundary
 
 ```text
-This drill used synthetic tables, not the full production database.
+This drill used synthetic tables (100,000 rows per table in the larger run),
+not the full production database.
 It validates the Personal backup/restore script, encryption, manifest hashes,
-config archive and evidence/audit digest check, not production-scale timing.
+config archive and evidence/audit digest check, not full-dataset or concurrent
+production workload timing.
 ```
 
 ## Reproduce (outline)
