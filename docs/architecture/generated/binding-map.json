@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "09c8d3aa41a265d7dc48f383e9ad547d894c905ca359533eb4650cfe881ec504"
+    "source_sha256": "7da13e787fc9d29cad34b24b62bb96b630572f8d8713317deff2ac61afa6ecb6"
   },
   "bindings": [
     {
@@ -1740,7 +1740,17 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\run_worker.py",
       "kind": "dynamic_getattr",
-      "line": 265,
+      "line": 250,
+      "name": "kind",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": "kind"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "dynamic_getattr",
+      "line": 268,
       "name": "kind",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -4900,68 +4910,8 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 310,
+      "line": 313,
       "name": "SCIPAL_BIO_NEXTFLOW_BIN",
-      "source_module": "services.runtime.run_worker",
-      "target_module": "",
-      "target_symbol": ""
-    },
-    {
-      "confidence": "exact",
-      "file": "services\\runtime\\run_worker.py",
-      "kind": "env",
-      "line": 345,
-      "name": "SCIPAL_BIO_NEXTFLOW_BIN",
-      "source_module": "services.runtime.run_worker",
-      "target_module": "",
-      "target_symbol": ""
-    },
-    {
-      "confidence": "exact",
-      "file": "services\\runtime\\run_worker.py",
-      "kind": "env",
-      "line": 303,
-      "name": "SCIPAL_BIO_RUNNER",
-      "source_module": "services.runtime.run_worker",
-      "target_module": "",
-      "target_symbol": ""
-    },
-    {
-      "confidence": "exact",
-      "file": "services\\runtime\\run_worker.py",
-      "kind": "env",
-      "line": 309,
-      "name": "SCIPAL_BIO_RUNNER_ROOT",
-      "source_module": "services.runtime.run_worker",
-      "target_module": "",
-      "target_symbol": ""
-    },
-    {
-      "confidence": "exact",
-      "file": "services\\runtime\\run_worker.py",
-      "kind": "env",
-      "line": 342,
-      "name": "SCIPAL_BIO_RUNNER_ROOT",
-      "source_module": "services.runtime.run_worker",
-      "target_module": "",
-      "target_symbol": ""
-    },
-    {
-      "confidence": "exact",
-      "file": "services\\runtime\\run_worker.py",
-      "kind": "env",
-      "line": 311,
-      "name": "SCIPAL_BIO_WORK_DIR",
-      "source_module": "services.runtime.run_worker",
-      "target_module": "",
-      "target_symbol": ""
-    },
-    {
-      "confidence": "exact",
-      "file": "services\\runtime\\run_worker.py",
-      "kind": "env",
-      "line": 346,
-      "name": "SCIPAL_BIO_WORK_DIR",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
       "target_symbol": ""
@@ -4971,6 +4921,66 @@
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
       "line": 348,
+      "name": "SCIPAL_BIO_NEXTFLOW_BIN",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 306,
+      "name": "SCIPAL_BIO_RUNNER",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 312,
+      "name": "SCIPAL_BIO_RUNNER_ROOT",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 345,
+      "name": "SCIPAL_BIO_RUNNER_ROOT",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 314,
+      "name": "SCIPAL_BIO_WORK_DIR",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 349,
+      "name": "SCIPAL_BIO_WORK_DIR",
+      "source_module": "services.runtime.run_worker",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\run_worker.py",
+      "kind": "env",
+      "line": 351,
       "name": "SCIPAL_HPC_ACTOR",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -4980,7 +4990,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 341,
+      "line": 344,
       "name": "SCIPAL_HPC_JOB_ROOT",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -4990,7 +5000,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 327,
+      "line": 330,
       "name": "SCIPAL_HPC_SACCT_BIN",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -5000,7 +5010,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 325,
+      "line": 328,
       "name": "SCIPAL_HPC_SBATCH_BIN",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -5010,7 +5020,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 328,
+      "line": 331,
       "name": "SCIPAL_HPC_SCANCEL_BIN",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -5020,7 +5030,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 322,
+      "line": 325,
       "name": "SCIPAL_HPC_SCHEDULER",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -5030,7 +5040,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 326,
+      "line": 329,
       "name": "SCIPAL_HPC_SQUEUE_BIN",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -5040,7 +5050,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 335,
+      "line": 338,
       "name": "SCIPAL_HPC_TES_TOKEN",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -5050,7 +5060,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\run_worker.py",
       "kind": "env",
-      "line": 331,
+      "line": 334,
       "name": "SCIPAL_HPC_TES_URL",
       "source_module": "services.runtime.run_worker",
       "target_module": "",
@@ -6723,16 +6733,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 671,
+    "bindings": 672,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 73,
+      "dynamic_getattr": 74,
       "dynamic_import": 6,
       "env": 443,
       "registry": 31
     },
     "unresolved_dynamic": 16,
-    "unresolved_target": 228
+    "unresolved_target": 229
   },
   "unresolved_dynamic": [
     {
