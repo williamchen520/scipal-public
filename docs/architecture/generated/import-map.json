@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "42254826bb27fd3d7fb12891c360be17df69ba4053a875d3deb40761335c7368"
+    "source_sha256": "010c68a2ac20ccae21c17417df69d0f8d3ca659d057c375eb4685d76c35e3493"
   },
   "cycles": [
     [
@@ -3711,6 +3711,10 @@
       "to": "services.runtime.bio_runner"
     },
     {
+      "from": "services.runtime.operation_worker",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.runtime.operations",
       "to": "services.db.pg_pool"
     },
@@ -3777,6 +3781,10 @@
     {
       "from": "services.runtime.run_worker",
       "to": "services.runtime.nextflow_runner"
+    },
+    {
+      "from": "services.runtime.run_worker",
+      "to": "services.runtime.operation_worker"
     },
     {
       "from": "services.runtime.run_worker",
@@ -5397,6 +5405,7 @@
     "services.runtime.inspection_memory_consolidation",
     "services.runtime.llm_gate",
     "services.runtime.nextflow_runner",
+    "services.runtime.operation_worker",
     "services.runtime.operations",
     "services.runtime.platform_audit_report",
     "services.runtime.platform_readiness",
@@ -5627,8 +5636,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1212,
-    "modules": 668,
+    "internal_imports": 1214,
+    "modules": 669,
     "parse_errors": 11
   }
 }
