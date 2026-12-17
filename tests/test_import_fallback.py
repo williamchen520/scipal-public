@@ -15,6 +15,7 @@ def _item(html: Path, pdf: Path | None = None) -> dict:
     return {
         "import_id": "imp_1",
         "item_id": "item_0001",
+        "created_by": "test",
         "source_kind": "html",
         "staged_path": str(html),
         "source_uri": "https://example/bad",

@@ -64,6 +64,7 @@ class MarkdownParserTests(unittest.TestCase):
                     {
                         "import_id": "imp_md",
                         "item_id": "item_1",
+                        "created_by": "test",
                         "source_kind": "md",
                         "staged_path": str(path),
                     }

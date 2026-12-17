@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 import zipfile
@@ -89,7 +90,8 @@ class CodeSourceIngestTest(unittest.TestCase):
                 return False
 
         client = create_app().test_client()
-        with mock.patch("code_rag.api._search", return_value=[{"path": "pkg/x.py", "symbol_name": "qc"}]), \
+        with mock.patch.dict(os.environ, {"SCIPAL_CODE_WRITE_DSN": "postgresql://write"}), \
+             mock.patch("code_rag.api._search", return_value=[{"path": "pkg/x.py", "symbol_name": "qc"}]), \
              mock.patch("code_rag.api.connection", return_value=Conn()), \
              mock.patch("code_rag.api.record_event", return_value="evt_1"):
             response = client.post("/libraries/lib_1/search", json={"query": "qc"})

@@ -16,6 +16,7 @@ class LaneTests(unittest.TestCase):
         return {
             "import_id": "imp_1",
             "item_id": "i1",
+            "created_by": "test",
             "source_kind": kind,
             "staged_path": str(path),
             "source_uri": str(path),
