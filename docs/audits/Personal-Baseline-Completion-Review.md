@@ -37,7 +37,7 @@ P2.4       baseline tag + release note
 
 | 项 | 已完成 | 尚未接线 / 边界 |
 |---|---|---|
-| P0.5 / P0.11 插件模型绑定 | manifest `model_binding`、`create_plugin_gateway`、三插件隔离 smoke | 真实 `claim-verifier-nli` 等插件仍通过 `create_llm_client()` 全局 env；`plugin_binding` 尚未成为所有插件 adapter 的实际 client 工厂 |
+| P0.5 / P0.11 插件模型绑定 | manifest `model_binding`、`create_plugin_gateway`、三插件隔离 smoke；`claim-verifier-nli` 已通过 `PluginRegistry.bind_manifest` 使用 per-plugin gateway | 无 binding 时仍保留 `create_llm_client()` fallback；未来新增 LLM adapter 需实现同一 `bind_manifest` hook |
 | P0.6 插件审计 | `PluginRunner` 可选 `audit_sink`、`plugin_audit_event` | `audit_sink` 目前只有 smoke/test 调用；默认 Runner 仍只写 JSONL，生产 worker 未统一落 `audit_events` |
 | P0.9 Orchestrator | 确定性 DAG、capability 路由、超时、失败隔离 | `services/runtime/orchestrator.py` 只有测试调用，未接 scheduler / agent worker 主循环 |
 | P0.10 跨插件 Evidence/Audit | orchestrator 共享 correlation、evidence_refs、human_gate 元数据 | evidence_refs 仍是调用方传入的 metadata；没有和 Evidence 表/账本写入统一 |

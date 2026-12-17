@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "1582e825d12fefccb85afdfe4b824c5d4791994bbae5f6e1924c22fef8f95cb9"
+    "source_sha256": "7900c514d6b7828fd91ccaa51faabacaa2e394ea42cf3435d3ced48175be9270"
   },
   "bindings": [
     {
@@ -1330,11 +1330,21 @@
       "confidence": "heuristic",
       "file": "plugins\\adapters\\claim_verifier_nli.py",
       "kind": "dynamic_getattr",
-      "line": 37,
+      "line": 51,
       "name": "model",
       "source_module": "plugins.adapters.claim_verifier_nli",
       "target_module": "",
       "target_symbol": "model"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "plugins\\adapters\\claim_verifier_nli.py",
+      "kind": "dynamic_getattr",
+      "line": 28,
+      "name": "model_binding",
+      "source_module": "plugins.adapters.claim_verifier_nli",
+      "target_module": "",
+      "target_symbol": "model_binding"
     },
     {
       "confidence": "heuristic",
@@ -1585,6 +1595,16 @@
       "source_module": "services.observability.tracing",
       "target_module": "",
       "target_symbol": "codegraph_trace_id"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\plugins\\registry.py",
+      "kind": "dynamic_getattr",
+      "line": 141,
+      "name": "bind_manifest",
+      "source_module": "services.plugins.registry",
+      "target_module": "",
+      "target_symbol": "bind_manifest"
     },
     {
       "confidence": "heuristic",
@@ -6803,16 +6823,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 679,
+    "bindings": 681,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 78,
+      "dynamic_getattr": 80,
       "dynamic_import": 6,
       "env": 446,
       "registry": 31
     },
     "unresolved_dynamic": 17,
-    "unresolved_target": 233
+    "unresolved_target": 235
   },
   "unresolved_dynamic": [
     {
