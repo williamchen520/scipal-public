@@ -29,6 +29,7 @@ from __future__ import annotations
 from services.observability.logging_setup import get_logger
 from services.runtime.llm_gate import llm_slot
 from services.llm.export_policy import is_cloud, require_exportable
+from services.llm.model_gateway import ModelGateway
 
 logger = get_logger(__name__)
 
@@ -341,7 +342,8 @@ def create_llm_client(
     light: bool = False,
     timeout: Optional[int] = None,
     max_retries: Optional[int] = None,
-) -> LLMClient:
+    data_class: str = "",
+) -> ModelGateway:
     """
     工厂函数：从环境变量读取配置，创建 LLMClient。
 
@@ -352,7 +354,7 @@ def create_llm_client(
         max_retries: 覆盖重试次数
 
     Returns:
-        配置好的 LLMClient 实例
+        经 ModelGateway 策略包装的 client
     """
     provider = os.environ.get("SCIPAL_LLM_PROVIDER", "ollama").lower()
 
@@ -375,7 +377,7 @@ def create_llm_client(
         host = os.environ.get("SCIPAL_LLM_HOST", "http://localhost:11434")
         api_key = None
 
-    return LLMClient(
+    client = LLMClient(
         provider=provider,
         model=model_name,
         host=host,
@@ -384,6 +386,10 @@ def create_llm_client(
         timeout=timeout if timeout is not None else int(os.environ.get("SCIPAL_LLM_TIMEOUT", "1800")),
         max_retries=max_retries if max_retries is not None else int(os.environ.get("SCIPAL_LLM_MAX_RETRIES", "1")),
         temperature=float(os.environ.get("SCIPAL_LLM_TEMPERATURE", "0.3")),
+    )
+    return ModelGateway(
+        client,
+        data_class=data_class or os.environ.get("SCIPAL_MODEL_DATA_CLASS", "unknown"),
     )
 
 
