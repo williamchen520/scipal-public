@@ -201,6 +201,8 @@ class PluginRun:
     latency_ms: float
     error: Optional[str] = None
     started_at: str = field(default_factory=now_utc)
+    task_id: str = ""
+    correlation_id: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -211,6 +213,8 @@ class PluginRun:
             "dataset_hash": self.dataset_hash,
             "seed": self.seed,
             "config": self.config,
+            "task_id": self.task_id,
+            "correlation_id": self.correlation_id,
             "input": self.input,
             "output": self.output,
             "latency_ms": self.latency_ms,
