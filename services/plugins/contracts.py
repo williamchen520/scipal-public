@@ -17,6 +17,8 @@ from typing import Any, Dict, Optional
 PLUGIN_ID_RE = re.compile(r"^[a-z][a-z0-9._-]{1,80}$")
 ENTRYPOINT_RE = re.compile(r"^[A-Za-z_][\w.]*:[A-Za-z_][\w.]*$")
 RUN_ID_PREFIX = "run_"
+MODEL_BINDING_KEYS = {"provider", "model", "api_key_ref"}
+API_KEY_REF_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 EFFECT_CLASSES = {"read_only", "idempotent_write", "external_side_effect", "irreversible", "unknown"}
 IDEMPOTENCY_SUPPORT = {"none", "keyed", "provider", "unknown"}
 CANCEL_SEMANTICS = {"unsupported", "best_effort", "supported", "unknown"}
@@ -107,6 +109,7 @@ class PluginManifest:
     cancel_semantics: str = "unknown"
     compensation_supported: bool = False
     external_operation_id_field: str = ""
+    model_binding: Dict[str, Any] = field(default_factory=dict)
     path: Optional[str] = None
 
     @classmethod
@@ -140,6 +143,18 @@ class PluginManifest:
             raise ManifestError(f"invalid cancel_semantics: {cancel_semantics!r}")
         if not isinstance(receipt_schema, dict):
             raise ManifestError("receipt_schema must be an object")
+        model_binding = data.get("model_binding") or {}
+        if not isinstance(model_binding, dict):
+            raise ManifestError("model_binding must be an object")
+        unknown_binding = set(model_binding) - MODEL_BINDING_KEYS
+        if unknown_binding:
+            raise ManifestError(f"unknown model_binding keys: {sorted(unknown_binding)}")
+        for key, value in model_binding.items():
+            if not isinstance(value, str):
+                raise ManifestError(f"model_binding.{key} must be a string")
+        api_key_ref = str(model_binding.get("api_key_ref") or "")
+        if api_key_ref and not API_KEY_REF_RE.match(api_key_ref):
+            raise ManifestError("model_binding.api_key_ref must be an env var name")
         return cls(
             id=str(data["id"]),
             port=str(data["port"]),
@@ -156,6 +171,7 @@ class PluginManifest:
             cancel_semantics=cancel_semantics,
             compensation_supported=bool(data.get("compensation_supported", False)),
             external_operation_id_field=str(data.get("external_operation_id_field") or ""),
+            model_binding=dict(model_binding),
             path=str(source) if source else None,
         )
 
@@ -182,6 +198,7 @@ class PluginManifest:
             "cancel_semantics": self.cancel_semantics,
             "compensation_supported": self.compensation_supported,
             "external_operation_id_field": self.external_operation_id_field,
+            "model_binding": self.model_binding,
         }
 
 
