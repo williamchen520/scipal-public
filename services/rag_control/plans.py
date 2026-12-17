@@ -345,8 +345,9 @@ def complete_job(
                 """
                 INSERT INTO rag_evidence
                   (evidence_id,run_id,plan_id,step_id,rag_id,library_id,snapshot,
-                   source_path,start_line,end_line,content_hash,model_version,score,metadata)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb)
+                   source_path,start_line,end_line,content_hash,model_version,score,metadata,
+                   task_id,plugin_id,correlation_id)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s)
                 """,
                 (
                     "ev_" + uuid.uuid4().hex[:12],
@@ -363,6 +364,9 @@ def complete_job(
                     str(item.get("model_version") or payload.get("model_version") or ""),
                     item.get("score"),
                     json.dumps(item.get("metadata") or {}, ensure_ascii=False),
+                    str(item.get("task_id") or payload.get("task_id") or ""),
+                    str(item.get("plugin_id") or payload.get("plugin_id") or job["rag_id"]),
+                    str(item.get("correlation_id") or payload.get("correlation_id") or run_id),
                 ),
             )
         pg.execute(

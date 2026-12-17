@@ -661,6 +661,11 @@
       "version": "131_runtime_operation_retry",
       "file": "deploy/sql/131_runtime_operation_retry.sql",
       "sha256": "3b85c3fcec7f3a43e6bae61cdd2d3f4b563208eda767246ee6597c39da63ef9f"
+    },
+    {
+      "version": "132_audit_correlation",
+      "file": "deploy/sql/132_audit_correlation.sql",
+      "sha256": "eca0ad569edf84b6de10b0026ddcc4e913561a0d284ebaa4a1bec80fbb1a697d"
     }
   ]
 }
