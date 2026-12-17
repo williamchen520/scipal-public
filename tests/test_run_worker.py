@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import unittest
+from unittest import mock
 
+from services.runtime.hpc_runner import HpcBioRunner, SlurmScheduler, TesScheduler
+from services.runtime.operations import OperationRegistry
 from services.runtime.run_worker import backoff_seconds, build_request
+from services.runtime.run_worker import configured_runner
 
 
 def row(**overrides):
@@ -54,6 +60,47 @@ class RunWorkerTest(unittest.TestCase):
         text = Path("deploy/sql/110_durable_run_worker.sql").read_text(encoding="utf-8")
         for field in ("lease_until", "claimed_by", "experiment_run_events", "idempotency_key"):
             self.assertIn(field, text)
+
+    def test_configured_hpc_slurm(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ,
+            {
+                "SCIPAL_BIO_RUNNER": "hpc",
+                "SCIPAL_HPC_SCHEDULER": "slurm",
+                "SCIPAL_BIO_RUNNER_ROOT": tmp,
+            },
+        ):
+            runner = configured_runner()
+        self.assertIsInstance(runner, HpcBioRunner)
+        self.assertIsInstance(runner.config.scheduler, SlurmScheduler)
+        self.assertIsInstance(runner.config.operations, OperationRegistry)
+        self.assertEqual(runner.config.actor, "hpc-runner")
+
+    def test_configured_hpc_tes(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ,
+            {
+                "SCIPAL_BIO_RUNNER": "hpc",
+                "SCIPAL_HPC_SCHEDULER": "tes",
+                "SCIPAL_HPC_TES_URL": "http://tes.example",
+                "SCIPAL_BIO_RUNNER_ROOT": tmp,
+            },
+        ):
+            runner = configured_runner()
+        self.assertIsInstance(runner.config.scheduler, TesScheduler)
+
+    def test_configured_hpc_requires_tes_url(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ,
+            {
+                "SCIPAL_BIO_RUNNER": "hpc",
+                "SCIPAL_HPC_SCHEDULER": "tes",
+                "SCIPAL_HPC_TES_URL": "",
+                "SCIPAL_BIO_RUNNER_ROOT": tmp,
+            },
+        ):
+            with self.assertRaises(RuntimeError):
+                configured_runner()
 
 
 if __name__ == "__main__":

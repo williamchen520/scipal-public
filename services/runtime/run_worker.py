@@ -310,7 +310,44 @@ def configured_runner() -> BioRunnerPort:
             nextflow_bin=os.environ.get("SCIPAL_BIO_NEXTFLOW_BIN", "nextflow"),
             work_dir=os.environ.get("SCIPAL_BIO_WORK_DIR", ""),
         ))
-    raise RuntimeError("SCIPAL_BIO_RUNNER must be 'fixture' or 'nextflow'")
+    if name == "hpc":
+        from services.runtime.hpc_runner import (
+            HpcBioRunner,
+            HpcConfig,
+            SlurmScheduler,
+            TesScheduler,
+        )
+        from services.runtime.operations import OperationRegistry
+
+        scheduler_name = os.environ.get("SCIPAL_HPC_SCHEDULER", "slurm").strip().lower()
+        if scheduler_name == "slurm":
+            scheduler = SlurmScheduler(
+                sbatch_bin=os.environ.get("SCIPAL_HPC_SBATCH_BIN", "sbatch"),
+                squeue_bin=os.environ.get("SCIPAL_HPC_SQUEUE_BIN", "squeue"),
+                sacct_bin=os.environ.get("SCIPAL_HPC_SACCT_BIN", "sacct"),
+                scancel_bin=os.environ.get("SCIPAL_HPC_SCANCEL_BIN", "scancel"),
+            )
+        elif scheduler_name == "tes":
+            tes_url = os.environ.get("SCIPAL_HPC_TES_URL", "").strip()
+            if not tes_url:
+                raise RuntimeError("SCIPAL_HPC_TES_URL is required for SCIPAL_HPC_SCHEDULER=tes")
+            scheduler = TesScheduler(
+                tes_url, token=os.environ.get("SCIPAL_HPC_TES_TOKEN", "")
+            )
+        else:
+            raise RuntimeError("SCIPAL_HPC_SCHEDULER must be 'slurm' or 'tes'")
+        return HpcBioRunner(HpcConfig(
+            job_root=(
+                os.environ.get("SCIPAL_HPC_JOB_ROOT")
+                or os.environ.get("SCIPAL_BIO_RUNNER_ROOT", "data/bio-jobs")
+            ),
+            scheduler=scheduler,
+            nextflow_bin=os.environ.get("SCIPAL_BIO_NEXTFLOW_BIN", "nextflow"),
+            work_dir=os.environ.get("SCIPAL_BIO_WORK_DIR", ""),
+            operations=OperationRegistry(),
+            actor=os.environ.get("SCIPAL_HPC_ACTOR", "hpc-runner"),
+        ))
+    raise RuntimeError("SCIPAL_BIO_RUNNER must be 'fixture', 'nextflow', or 'hpc'")
 
 
 def main(*, once: bool = False, worker: str = "", poll: float = POLL_SECONDS) -> int:
