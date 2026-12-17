@@ -1,0 +1,26 @@
+# Governance Exceptions
+
+## 2026-12-17 — PR #1719 runtime operation semantics
+
+```text
+PR: #1719
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit and checkout network reset;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  77 affected tests OK
+  migration 130/130 OK
+  validate_arch / spec / schema / duplicate / capability guards OK
+  full suite: 2455 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+restore GitHub Actions billing/quota
+update or fix the pre-existing print baseline in a separate PR
+wire HpcBioRunner/SiteRunner to OperationRegistry
+```
