@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""S9 Phase 5 CLI for DSH -> SciPal tasks."""
+"""S9 Phase 5 CLI for SciPal Orchestrator tasks.
+
+DSH may invoke this CLI as a build-time tool; it is not a runtime dependency.
+"""
 from __future__ import annotations
 
 import argparse
