@@ -711,7 +711,7 @@ Personal 版本服务：
 | P0.11 | P0 | 多模型插件 smoke | Literature RAG 与 Bio Agent 使用不同的 model provider/API；第三个测试插件也独立绑定 | 两个/多个插件分别使用不同模型 API；不共享 key 和上下文 | PENDING |
 | P0.12 | P0 | 双层闭环协议 | TaskResult / attempt / Orchestrator 决策状态机；Agent bounded loop；跨 Agent delegation；异步 job 结果回传 | Agent 内环与 Orchestrator 全局环可分别测试；无隐藏 mesh | PENDING |
 | P0.13 | P0 | 现有控制面复用 | rag_control / agent_tasks / scheduler / HITL / BioRun / audit 的复用清单和边界 | 不新增第二套 queue / gateway / ledger / audit | PENDING |
-| P0.14 | P0 | 任务类型与 worker 对齐 | 修复 accepted task types 与 worker 执行分支不一致；明确实现或移除未支持类型 | 每个 accepted type 都有实际执行路径或明确拒绝 | PENDING |
+| P0.14 | P0 | 任务类型与 worker 对齐 | 修复 accepted task types 与 worker 执行分支不一致；明确实现或移除未支持类型 | 每个 accepted type 都有实际执行路径或明确拒绝 | DONE (accepted: paper_analysis/code_rag/hypothesis_collect; literature_review/evidence_check rejected) |
 | P0.15 | P0 | 审计 correlation 统一 | task_trace / audit_events / evidence ledger 统一 task_id / run_id / plugin_id / correlation_id | 插件 A -> B 调用能在同一链中定位全部事件 | PENDING |
 | P0.16 | P0 | 术语修正 | scheduler design / client 注释从 DSH orchestration 改为 SciPal Orchestrator | 文档和代码注释不再把 DSH 写成运行时依赖 | PENDING |
 | P0.17 | P0 | Model Gateway | 本地模型 endpoint；所有模型调用经 Gateway；data classification / egress policy；失败 fail closed | 敏感数据无外部出口；插件不能绕过 Gateway | PENDING |

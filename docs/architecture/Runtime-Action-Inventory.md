@@ -25,10 +25,8 @@ unknown              尚未声明/尚未接入；不自动重试
 
 | Action | Kind | Status | Effect | Idempotency | Retry |
 |---|---|---|---|---|---|
-| `agent.literature_review` | agent_task | accepted_not_implemented | unknown | unknown | no_auto_retry_unknown |
 | `agent.paper_analysis` | agent_task | implemented | read_only | none | auto_by_error_class |
 | `agent.code_rag` | agent_task | implemented | idempotent_write | keyed | auto_by_error_class |
-| `agent.evidence_check` | agent_task | accepted_not_implemented | unknown | unknown | no_auto_retry_unknown |
 | `agent.hypothesis_collect` | agent_task | implemented | idempotent_write | keyed | auto_by_error_class |
 | `agent.reference_clustering` | agent | reference | read_only | none | auto_by_error_class |
 | `bio.fixture` | runner | implemented | read_only | keyed | auto_by_error_class |
@@ -59,8 +57,8 @@ unknown              尚未声明/尚未接入；不自动重试
 PluginManifest 已补 effect_class / idempotency / cancel / compensation 字段；
 YAML 与 TOML 现有插件清单均已显式声明。
 
-agent.literature_review 与 agent.evidence_check 已被 agent_tasks API 接受，
-但 scheduler worker 尚无执行分支；保持 accepted_not_implemented。
+agent.literature_review 与 agent.evidence_check 已从 API accepted 集合移除，
+当前会明确返回 unsupported task type；等实现 worker 分支后再重新接收。
 
 ELN / LIMS / wet_lab 未接入，标记 irreversible + never retry。
 ```
