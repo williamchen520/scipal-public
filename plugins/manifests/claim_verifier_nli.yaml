@@ -17,3 +17,7 @@ receipt_schema: {}
 cancel_semantics: unsupported
 compensation_supported: false
 external_operation_id_field: ""
+model_binding:
+  provider: ollama
+  model: qwen2.5:3b
+  api_key_ref: SCIPAL_LLM_API_KEY

@@ -130,6 +130,7 @@ class AgentManifest:
     cancel_semantics: str = "unsupported"
     compensation_supported: bool = False
     external_operation_id_field: str = ""
+    model_binding: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "AgentManifest":
@@ -164,6 +165,18 @@ class AgentManifest:
         receipt_schema = data.get("receipt_schema") or {}
         if not isinstance(receipt_schema, dict):
             raise AgentContractError("receipt_schema must be an object")
+        model_binding = data.get("model_binding") or {}
+        if not isinstance(model_binding, dict):
+            raise AgentContractError("model_binding must be an object")
+        unknown_binding = set(model_binding) - {"provider", "model", "api_key_ref"}
+        if unknown_binding:
+            raise AgentContractError(f"unknown model_binding keys: {sorted(unknown_binding)}")
+        for key, value in model_binding.items():
+            if not isinstance(value, str):
+                raise AgentContractError(f"model_binding.{key} must be a string")
+        api_key_ref = str(model_binding.get("api_key_ref") or "")
+        if api_key_ref and not re.match(r"^[A-Z][A-Z0-9_]*$", api_key_ref):
+            raise AgentContractError("model_binding.api_key_ref must be an env var name")
         return cls(
             agent_id=agent_id,
             version=version,
@@ -184,6 +197,7 @@ class AgentManifest:
             cancel_semantics=cancel_semantics,
             compensation_supported=bool(data.get("compensation_supported", False)),
             external_operation_id_field=str(data.get("external_operation_id_field") or ""),
+            model_binding=dict(model_binding),
         )
 
 

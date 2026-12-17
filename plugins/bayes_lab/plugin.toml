@@ -11,3 +11,8 @@ receipt_schema = {}
 cancel_semantics = "unsupported"
 compensation_supported = false
 external_operation_id_field = ""
+
+[model_binding]
+provider = "openai"
+model = "deepseek-chat"
+api_key_ref = "SCIPAL_BIO_MODEL_API_KEY"

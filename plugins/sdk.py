@@ -14,6 +14,8 @@ CORE_API = "1"
 EFFECT_CLASSES = {"read_only", "idempotent_write", "external_side_effect", "irreversible", "unknown"}
 IDEMPOTENCY_SUPPORT = {"none", "keyed", "provider", "unknown"}
 CANCEL_SEMANTICS = {"unsupported", "best_effort", "supported", "unknown"}
+MODEL_BINDING_KEYS = {"provider", "model", "api_key_ref"}
+API_KEY_REF_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
 
 class PluginError(RuntimeError):
@@ -35,6 +37,7 @@ class PluginManifest:
     cancel_semantics: str = "unknown"
     compensation_supported: bool = False
     external_operation_id_field: str = ""
+    model_binding: dict[str, Any] = field(default_factory=dict)
     directory: Path | None = None
 
 
@@ -71,6 +74,18 @@ def load_manifest(path: Path) -> PluginManifest:
         raise PluginError(f"{plugin_id}: invalid cancel_semantics: {cancel_semantics!r}")
     if not isinstance(receipt_schema, dict):
         raise PluginError(f"{plugin_id}: receipt_schema must be an object")
+    model_binding = data.get("model_binding") or {}
+    if not isinstance(model_binding, dict):
+        raise PluginError(f"{plugin_id}: model_binding must be an object")
+    unknown_binding = set(model_binding) - MODEL_BINDING_KEYS
+    if unknown_binding:
+        raise PluginError(f"{plugin_id}: unknown model_binding keys: {sorted(unknown_binding)}")
+    for key, value in model_binding.items():
+        if not isinstance(value, str):
+            raise PluginError(f"{plugin_id}: model_binding.{key} must be a string")
+    api_key_ref = str(model_binding.get("api_key_ref") or "")
+    if api_key_ref and not API_KEY_REF_RE.match(api_key_ref):
+        raise PluginError(f"{plugin_id}: model_binding.api_key_ref must be an env var name")
     return PluginManifest(
         plugin_id=plugin_id,
         version=version,
@@ -85,6 +100,7 @@ def load_manifest(path: Path) -> PluginManifest:
         cancel_semantics=cancel_semantics,
         compensation_supported=bool(data.get("compensation_supported", False)),
         external_operation_id_field=str(data.get("external_operation_id_field") or ""),
+        model_binding=dict(model_binding),
         directory=path.parent,
     )
 
