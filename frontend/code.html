@@ -26,11 +26,22 @@
     .tree summary { cursor: pointer; color: #374151; }
     .tree button { background: transparent; color: #1a5fb4; padding: 0 4px; text-align: left; border-radius: 4px; }
     .tree button:hover { background: #eef2f8; }
+    .identity {
+      margin: 0 0 14px; padding: 10px 12px; border-radius: 9px;
+      background: #eef2f8; border: 1px solid #d7e0ee;
+      color: #374151; font-size: 13px; line-height: 1.6;
+    }
+    .identity strong { color: #1a5fb4; }
   </style>
 </head>
 <body>
-<header><a href="/index.html">← SciPal</a> <strong>代码检索</strong></header>
+<header><a href="/index.html">← SciPal</a> <strong>Code Workbench · 代码检索</strong></header>
 <main>
+  <div class="identity" id="personal-identity">
+    <strong>Personal Owner / Maintainer</strong> ·
+    这是你的本地代码工作台（Code Workbench），用于维护与巡检你的代码库；
+    它不是 Enterprise 团队审批后台，也不要求企业 reviewer 角色。
+  </div>
   <section class="card">
     <div class="row">
       <select id="library" style="min-width:260px"><option value="">加载库…</option></select>
