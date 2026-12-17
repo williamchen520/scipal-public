@@ -705,7 +705,7 @@ Personal 版本服务：
 | P0.1 | P0 | 可搬迁审计 | 列出所有硬编码路径、外部目录、env、数据、模型和本地服务依赖 | 每一项有替代配置或明确说明 | DONE (scripts/portability_audit.py + docs/audits/Personal-Portability-Audit.md) |
 | P0.2 | P0 | 配置模板 | `.env.example`、路径配置、模型/插件配置说明 | 不把密钥写进仓库；新机器可生成配置 | DONE (.env.example + check/write script) |
 | P0.3 | P0 | Bootstrap / 启动 | 一键安装检查、启动、doctor、最小 smoke 脚本 | 新机器按文档可启动 Personal | DONE (bootstrap_personal.py --init/--doctor/--smoke + docs/ops/Personal-Bootstrap.md) |
-| P0.4 | P0 | 公开数据初始化 | PBMC3K/public demo、可选 BM25/ParadeDB、最小数据集 | 不依赖私有数据也能跑通 demo | PENDING |
+| P0.4 | P0 | 公开数据初始化 | PBMC3K/public demo、可选 BM25/ParadeDB、最小数据集 | 不依赖私有数据也能跑通 demo | DONE (scripts/public_demo.py + public demo cases + PBMC3K workflow contract) |
 | P0.5 | P0 | 插件模型配置 | 插件 manifest 支持独立 provider/model/api_key_ref；Literature RAG 与 Bio Agent 分开配置 | 两个插件可分别指向不同模型 API | PENDING |
 | P0.6 | P0 | 插件审计验证 | 审计事件包含 plugin_id / run_id / model 摘要 / evidence_refs；插件不能绕过 | 两个插件运行均留下审计；不记录密钥 | PENDING |
 | P0.7 | P0 | 干净机器 smoke | 从代码 clone 到启动并跑通一个 public case | 新机器不需要当前机器的本地文件 | PENDING |
