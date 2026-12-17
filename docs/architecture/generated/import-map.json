@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "962ea86817d3cb59a4c4d3b3678bf4e96f511ccd32a3df8561ae59af871fda39"
+    "source_sha256": "a18c84663ad272d733bd66ecaf2a288387371cdf6891cda30cca402c0b5e44f3"
   },
   "cycles": [
     [
@@ -2071,6 +2071,10 @@
       "to": "services.tenancy.capabilities"
     },
     {
+      "from": "services.governance.personal_approval",
+      "to": "services.governance.audit"
+    },
+    {
       "from": "services.harness",
       "to": "services.harness.contracts"
     },
@@ -3967,6 +3971,10 @@
       "to": "services.db.pg_pool"
     },
     {
+      "from": "services.scheduler.hitl",
+      "to": "services.governance.personal_approval"
+    },
+    {
       "from": "services.scheduler.worker",
       "to": "services.db.pg_pool"
     },
@@ -5224,6 +5232,7 @@
     "services.federation.gateway",
     "services.governance",
     "services.governance.audit",
+    "services.governance.personal_approval",
     "services.h5_webhook",
     "services.harness",
     "services.harness.adapters",
@@ -5702,8 +5711,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1229,
-    "modules": 675,
+    "internal_imports": 1231,
+    "modules": 676,
     "parse_errors": 11
   }
 }

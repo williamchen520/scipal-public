@@ -726,7 +726,7 @@ Personal 版本服务：
 | P0.22 | P0 | Operation / 幂等存储 | 持久化 runtime_operations / attempts / receipts；idempotency_key 唯一约束 | worker 重启后可找到旧 Operation；不重复副作用 | DONE (HPC + site bridge/retry/API + attempt/receipt persistence + retry smoke) |
 | P0.23 | P0 | worker retry 分类 | 按 transient / permanent / unknown_outcome / conflict 分类；unknown 不自动 retry | 不再所有异常统一重试；unknown 先对账 | DONE (classification + HPC/site retry consumer; unknown no auto retry) |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | DONE (allowlist + marker/audit event + agent rejection) |
-| P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | PENDING |
+| P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | DONE (check_plugins manifest declaration rule + candidate record) |
 | P1.3 | P1 | 数据与备份 | Personal 数据库/工作区备份、恢复和配置备份流程 | 可恢复；恢复后证据/审计不变 | PENDING |
 | P2.1 | P2 | 索引新鲜度 | code index 的 revalidation / forced reindex 策略 | 不改 created_at 也能明确“已验证/过期” | PENDING |
 | P2.2 | P2 | Personal UI 文案 | `Personal Owner / Maintainer` 身份与 Code Workbench 说明 | Personal 用户看得懂自己是 owner，不误认企业角色 | PENDING |
