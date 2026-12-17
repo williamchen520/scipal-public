@@ -26,6 +26,7 @@ from services.runtime.bio_runner import (
     RunResult,
 )
 from services.runtime.bio_incidents import IncidentRegistry, incident_id_for
+from services.runtime.operation_worker import requeue_retried_runs
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
 
 MAX_ATTEMPTS = 3
@@ -246,6 +247,8 @@ def retry_or_fail(run_id: str, attempts: int, error: Exception) -> str:
 
 
 def run_once(worker: str, runner: BioRunnerPort) -> WorkerResult | None:
+    if str(getattr(runner, "kind", "")) == "hpc":
+        requeue_retried_runs()
     row = claim(worker)
     if not row:
         return None

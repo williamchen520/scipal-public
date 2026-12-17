@@ -636,6 +636,12 @@ Operation 写语义服务层已补，HTTP 写路由已获批准并添加：
   cancel: requested -> cancelled；dispatched/committed/unknown 不允许
   POST /api/bio/operations/<operation_id>/retry
   POST /api/bio/operations/<operation_id>/cancel
+worker 消费 retried requested Operation：
+  requeue_retried_runs():
+    扫描 requested + external_side_effect + 非 site 前缀
+    关联 failed experiment_runs
+    清理 runner_job_id / lease / error 并重新 queued
+  run_worker 仅对 HPC runner 调用
 ```
 
 G3 结论：
