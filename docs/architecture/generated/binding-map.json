@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "b4e2223159a019df6680ea13364d565052d3ce2f5c348937e66969db03d32c3e"
+    "source_sha256": "1e2fa8b60e5f1f0422ee8c81e2388c3c3beec420f158c7b691fdda0fea4eb396"
   },
   "bindings": [
     {
@@ -5170,7 +5170,7 @@
       "confidence": "exact",
       "file": "services\\scheduler\\worker.py",
       "kind": "env",
-      "line": 128,
+      "line": 116,
       "name": "SCIPAL_DEFAULT_WORKSPACE_ID",
       "source_module": "services.scheduler.worker",
       "target_module": "",

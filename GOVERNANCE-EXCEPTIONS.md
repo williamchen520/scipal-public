@@ -1249,3 +1249,25 @@ Follow-up:
 ```text
 plugin_dag agent task -> Orchestrator wiring
 ```
+
+## 2026-12-18 — PR #1774 plugin_dag worker
+
+```text
+PR: #1774
+base: dev
+approved_by: human (session user "批准合并。继续补 BoundedAgentLoop 接入")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  18 plugin_dag/plugin_run/worker/inventory tests OK
+  full suite: 2617 tests, OK (skipped=68), PYTHON_EXIT=0
+  validate_arch / spec / generate_all OK
+  wiring: plugin_dag agent task -> Orchestrator.run_dag -> audit_events
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+agent_loop agent task -> BoundedAgentLoop wiring
+```

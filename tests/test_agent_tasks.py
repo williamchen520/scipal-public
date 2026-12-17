@@ -14,7 +14,13 @@ class AgentTaskHelpersTests(unittest.TestCase):
         self.assertIn("paper_analysis", TYPES)
         self.assertEqual(
             TYPES,
-            {"paper_analysis", "code_rag", "hypothesis_collect", "plugin_run"},
+            {
+                "paper_analysis",
+                "code_rag",
+                "hypothesis_collect",
+                "plugin_run",
+                "plugin_dag",
+            },
         )
         self.assertNotIn("literature_review", TYPES)
         self.assertNotIn("evidence_check", TYPES)
