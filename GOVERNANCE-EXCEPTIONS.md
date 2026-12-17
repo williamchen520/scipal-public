@@ -1409,3 +1409,25 @@ Follow-up:
 ```text
 real PostgreSQL restore drill using Docker pg tools
 ```
+
+## 2026-12-18 — PR #1781 PostgreSQL restore drill docs
+
+```text
+PR: #1781
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  real PostgreSQL 16 restore drill via Docker passed
+  backup sha256 verified; three table digests equal
+  4 baseline docs tests OK
+  full suite baseline: 2637 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+bio_fixture non-reference Agent adapter
+```

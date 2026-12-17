@@ -56,13 +56,14 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   DurableAsyncResultInbox + agent_async/agent_async_result 路径、
   reference_clustering async producer 桥、
   通用 agent producer registry、
+  PostgreSQL 16 restore drill（Docker，摘要校验通过）、
   定时 code revalidation 桥、
   task/correlation/effect/operation/retry 控制、HITL 标记 + decision 审计、
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
   非 reference Agent adapter 注册、启发式自由文本 identifier 识别、
-  PG 备份恢复真实演练、BoundedAgentLoop 生产 worker 接线。
+  生产规模 restore 验证、BoundedAgentLoop 生产 worker 接线。
 ```
 
 这个 tag 是可复现的 **协议/模块 baseline**，不是“所有运行时路径都已端到端接线”的声明。
@@ -331,7 +332,7 @@ code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
   启发式自由文本 identifier 识别 / 非 reference Agent adapter
-真实 PostgreSQL restore drill（live pg_dump/pg_restore）
+生产规模 PostgreSQL restore drill
 ```
 
 非目标：
@@ -356,6 +357,7 @@ Harness MCP 的 GUI profile 挂载
 - [Personal Baseline Completion Review](docs/audits/Personal-Baseline-Completion-Review.md)
 - [Personal Baseline Release Note](docs/releases/Personal-Baseline-2026-12-18.md)
 - [Personal Runbook](docs/ops/Personal-Runbook.md)
+- [PostgreSQL Restore Drill 2026-12-18](docs/ops/PostgreSQL-Restore-Drill-2026-12-18.md)
 - [Personal Baseline Architecture SVG](docs/architecture/assets/personal-baseline-architecture.svg)
 - [转化医学临床数据访问与审计设计（仅设计）](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [研究方案治理、审阅与执行编排设计（仅设计）](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
