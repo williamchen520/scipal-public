@@ -253,7 +253,7 @@
   ],
   "api": {
     "blueprints": 31,
-    "routes": 241,
+    "routes": 243,
     "get_routes": 142,
     "groups": [
       {
@@ -471,6 +471,8 @@
           "/api/bio/site-jobs/<job_id>",
           "/api/bio/operations",
           "/api/bio/operations/<operation_id>",
+          "/api/bio/operations/<operation_id>/retry",
+          "/api/bio/operations/<operation_id>/cancel",
           "/api/bio/code-workspaces",
           "/api/bio/code-workspaces/<code_workspace_id>",
           "/api/bio/code-workspaces/<code_workspace_id>/derivations",
@@ -4083,6 +4085,28 @@
           "GET"
         ],
         "endpoint": "bio.operation_detail",
+        "status": "implemented",
+        "parameters": [
+          "operation_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/operations/<operation_id>/retry",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.operation_retry",
+        "status": "implemented",
+        "parameters": [
+          "operation_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/operations/<operation_id>/cancel",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.operation_cancel",
         "status": "implemented",
         "parameters": [
           "operation_id"

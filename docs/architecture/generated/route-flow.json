@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "fa12f4a154b3b2a1fc2d3129ae3ef1397e9f2482d33c72403fe63a4142d68c9a"
+    "source_sha256": "5ab127a53ef9ee5544486b9a8748b380adc2ffa13768781dcef553425c7a64dd"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -2216,6 +2216,74 @@
       "endpoint": "bio.operation_detail",
       "method": "GET",
       "rule": "/api/bio/operations/<operation_id>",
+      "service_modules": [
+        "services.experiments.bio_runs",
+        "services.runtime.bio_cases",
+        "services.runtime.bio_evidence",
+        "services.runtime.bio_incidents",
+        "services.runtime.bio_sampling",
+        "services.runtime.bio_steps",
+        "services.runtime.bio_validation",
+        "services.runtime.code_workspaces",
+        "services.runtime.execution_sites",
+        "services.runtime.operations",
+        "services.runtime.platform_audit_report",
+        "services.runtime.platform_readiness",
+        "services.runtime.provider_health",
+        "services.runtime.site_jobs",
+        "services.runtime.tool_contracts",
+        "services.runtime.tool_inspection_memory",
+        "services.runtime.tool_inspector",
+        "services.runtime.tool_releases",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.bio",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "bio",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "bio.operation_cancel",
+      "method": "POST",
+      "rule": "/api/bio/operations/<operation_id>/cancel",
+      "service_modules": [
+        "services.experiments.bio_runs",
+        "services.runtime.bio_cases",
+        "services.runtime.bio_evidence",
+        "services.runtime.bio_incidents",
+        "services.runtime.bio_sampling",
+        "services.runtime.bio_steps",
+        "services.runtime.bio_validation",
+        "services.runtime.code_workspaces",
+        "services.runtime.execution_sites",
+        "services.runtime.operations",
+        "services.runtime.platform_audit_report",
+        "services.runtime.platform_readiness",
+        "services.runtime.provider_health",
+        "services.runtime.site_jobs",
+        "services.runtime.tool_contracts",
+        "services.runtime.tool_inspection_memory",
+        "services.runtime.tool_inspector",
+        "services.runtime.tool_releases",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.bio",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "bio",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "bio.operation_retry",
+      "method": "POST",
+      "rule": "/api/bio/operations/<operation_id>/retry",
       "service_modules": [
         "services.experiments.bio_runs",
         "services.runtime.bio_cases",
@@ -10791,12 +10859,12 @@
   "stats": {
     "by_confidence": {
       "direct-import": 154,
-      "direct-import+sql-literal": 294,
+      "direct-import+sql-literal": 296,
       "route-only": 17
     },
-    "mapped_to_module": 450,
-    "routes": 465,
-    "with_service": 448,
-    "with_table": 294
+    "mapped_to_module": 452,
+    "routes": 467,
+    "with_service": 450,
+    "with_table": 296
   }
 }

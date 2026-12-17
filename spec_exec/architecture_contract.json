@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 451,
+  "endpoint_count": 453,
   "endpoints": [
     {
       "methods": [
@@ -2666,6 +2666,20 @@
         "GET"
       ],
       "rule": "/api/bio/operations/<operation_id>",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/operations/<operation_id>/retry",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/operations/<operation_id>/cancel",
       "status": "implemented"
     },
     {
