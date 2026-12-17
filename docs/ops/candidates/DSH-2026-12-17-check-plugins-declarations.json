@@ -1,0 +1,21 @@
+{
+  "candidate_id": "dsh-check-plugins-declarations-2026-12-17",
+  "tool": "scripts/check_plugins.py",
+  "kind": "inspector_rule",
+  "base_commit": "f1066794",
+  "patch": {
+    "files": ["scripts/check_plugins.py"],
+    "summary": "require TOML plugin manifests to declare kind, data_scopes, health, audit.required and capabilities"
+  },
+  "tests": {
+    "commands": [
+      "python -m unittest tests.test_check_plugins -q",
+      "python scripts/check_plugins.py"
+    ],
+    "status": "passed"
+  },
+  "status": "candidate",
+  "requires_human_approval": true,
+  "promoted": false,
+  "notes": "DSH maintainer-side candidate; not automatically promoted to a runtime ToolRelease."
+}
