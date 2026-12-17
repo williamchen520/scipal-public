@@ -1477,3 +1477,25 @@ Follow-up:
 ```text
 larger-scale PostgreSQL restore drill
 ```
+
+## 2026-12-18 — PR #1784 PostgreSQL scale drill docs
+
+```text
+PR: #1784
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  100k rows/table restore drill passed
+  backup 3.95s / restore 3.82s
+  three table digests equal
+  4 baseline docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+scanpy_step Agent adapter
+```
