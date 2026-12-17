@@ -190,6 +190,61 @@ class OperationRegistry:
             "receipts": self.list_receipts(workspace_id, operation_id),
         }
 
+    def retry(self, workspace_id: str, operation_id: str) -> dict[str, Any] | None:
+        """Allow an explicit retry only for a failed operation.
+
+        unknown_outcome and cancelled are intentionally excluded: they require
+        reconciliation or a new decision, not a blind retry.
+        """
+        current = self.get(workspace_id, operation_id)
+        if current is None:
+            raise OperationError("operation not found", "operation_not_found")
+        status = str(current.get("status") or "")
+        if status == "requested":
+            return current
+        if status != "failed":
+            raise OperationError(
+                f"operation in status {status!r} cannot be retried",
+                "retry_not_allowed",
+            )
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE runtime_operations SET status='requested', "
+                "external_operation_id='', receipt_json='{}'::jsonb, updated_at=now() "
+                "WHERE workspace_id=%s AND operation_id=%s RETURNING *",
+                (workspace_id, operation_id),
+            ).fetchone()
+            pg.commit()
+        return _row(row)
+
+    def cancel(self, workspace_id: str, operation_id: str) -> dict[str, Any] | None:
+        """Cancel only a reserved requested operation.
+
+        Dispatched/committed/unknown outcomes are not silently relabeled as
+        cancelled; external cancellation and reconciliation are separate.
+        """
+        current = self.get(workspace_id, operation_id)
+        if current is None:
+            raise OperationError("operation not found", "operation_not_found")
+        status = str(current.get("status") or "")
+        if status == "cancelled":
+            return current
+        if status != "requested":
+            raise OperationError(
+                f"operation in status {status!r} cannot be cancelled",
+                "cancel_not_possible",
+            )
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE runtime_operations SET status='cancelled', updated_at=now() "
+                "WHERE workspace_id=%s AND operation_id=%s RETURNING *",
+                (workspace_id, operation_id),
+            ).fetchone()
+            pg.commit()
+        return _row(row)
+
     def create_or_get(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
         """Return the existing Operation for a key, or reserve a new one."""
         if not workspace_id:

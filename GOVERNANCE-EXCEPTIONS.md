@@ -214,3 +214,25 @@ Follow-up:
 ```text
 Operation retry / cancel write semantics
 ```
+
+## 2026-12-17 — PR #1728 operation retry/cancel semantics
+
+```text
+PR: #1728
+base: dev
+approved_by: human (session user "批准合并。下一步，批准修改架构")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  17 runtime operation tests OK
+  validate_arch / spec / schema / duplicate guards OK
+  full suite: 2484 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Operation retry/cancel HTTP write routes (ARCHITECTURE.json modification approved)
+```
