@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 463,
+  "count": 465,
   "routes": [
     {
       "rule": "/",
@@ -528,6 +528,18 @@
       "rule": "/api/bio/observations",
       "method": "POST",
       "endpoint": "bio.bio_observations_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/operations",
+      "method": "GET",
+      "endpoint": "bio.operations_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/operations/<operation_id>",
+      "method": "GET",
+      "endpoint": "bio.operation_detail",
       "blueprint": "bio"
     },
     {
