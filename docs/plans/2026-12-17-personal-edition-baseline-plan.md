@@ -718,7 +718,7 @@ Personal 版本服务：
 | P0.14 | P0 | 任务类型与 worker 对齐 | 修复 accepted task types 与 worker 执行分支不一致；明确实现或移除未支持类型 | 每个 accepted type 都有实际执行路径或明确拒绝 | DONE (accepted: paper_analysis/code_rag/hypothesis_collect; literature_review/evidence_check rejected) |
 | P0.15 | P0 | 审计 correlation 统一 | task_trace / audit_events / evidence ledger 统一 task_id / run_id / plugin_id / correlation_id | 插件 A -> B 调用能在同一链中定位全部事件 | DONE (fields added + plugin A->B offline smoke) |
 | P0.16 | P0 | 术语修正 | scheduler design / client 注释从 DSH orchestration 改为 SciPal Orchestrator | 文档和代码注释不再把 DSH 写成运行时依赖 | DONE |
-| P0.17 | P0 | Model Gateway | 本地模型 endpoint；所有模型调用经 Gateway；data classification / egress policy；失败 fail closed | 敏感数据无外部出口；插件不能绕过 Gateway | IN REVIEW (factory/QAService/ReviewGenerator migrated; summary_llm direct Ollama + structural bypass guard pending) |
+| P0.17 | P0 | Model Gateway | 本地模型 endpoint；所有模型调用经 Gateway；data classification / egress policy；失败 fail closed | 敏感数据无外部出口；插件不能绕过 Gateway | DONE (ModelGateway + production call sites + summary_llm refactor + plugin bypass guard) |
 | P0.18 | P0 | Pseudonymization / 映射保险库 | per-study keyed pseudonym；真实 ID 映射受控；模型输入 allowlist 和脱敏 | 模型/日志/审计/前端无真实 sample ID 或映射表 | PENDING |
 | P0.19 | P0 | Human adjudication | execution / validation / review / human_decision / approval 分离；human decision 记录 | AI 不能成为最终裁决；Personal self-approval 显式标记 | PENDING |
 | P0.20 | P0 | 模型边界测试 | 外发拦截、脱敏、pseudonym、无本地模型 fail closed、审计最小化 | 所有硬约束测试通过；无原始 prompt / key | PENDING |

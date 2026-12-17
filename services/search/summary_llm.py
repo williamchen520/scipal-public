@@ -1,30 +1,20 @@
-"""LLM-enriched section summaries (optional, local Ollama)."""
+"""LLM-enriched section summaries (optional, local Ollama via ModelGateway)."""
 
 from __future__ import annotations
 
-import json
-import urllib.request
 from typing import Callable, Optional
+
+from services.llm.model_gateway import ModelGateway
+from services.review.llm_client import LLMClient
 
 
 def _call_ollama(model: str, prompt: str, host: str = "http://127.0.0.1:11434") -> str:
-    payload = json.dumps(
-        {
-            "model": model,
-            "stream": False,
-            "options": {"temperature": 0.1},
-            "messages": [{"role": "user", "content": prompt}],
-        }
-    ).encode()
-    request = urllib.request.Request(
-        f"{host.rstrip('/')}/api/chat",
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
+    gateway = ModelGateway(
+        LLMClient(provider="ollama", model=model, host=host),
+        data_class="internal",
+        local_only=True,
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        data = json.loads(response.read())
-    return (data.get("message") or {}).get("content", "")
+    return gateway.chat("", prompt, data_class="internal", temperature=0.1)
 
 
 def summarize(
