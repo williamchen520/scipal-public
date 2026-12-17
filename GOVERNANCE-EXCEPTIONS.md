@@ -168,3 +168,26 @@ Follow-up:
 ```text
 Operation read API / UI
 ```
+
+## 2026-12-17 — PR #1726 operation read models
+
+```text
+PR: #1726
+base: dev
+approved_by: human (session user "1批准合并，2批准修改 ARCHITECTURE.json")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  13 runtime operation tests OK
+  validate_arch / spec / schema / duplicate guards OK
+  codemap / code-graph / routes up to date
+  HTTP route not added; ARCHITECTURE.json change approved separately
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Operation read-only HTTP API (ARCHITECTURE.json modification approved)
+```

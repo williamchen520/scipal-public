@@ -626,6 +626,9 @@ TES 已支持 find(job_name)：
     找不到才继续保持 unknown_outcome / 抛出错误
   site_jobs idempotency 查找已补表达式索引：
     deploy/sql/130_site_jobs_idempotency_index.sql
+Operation read model 服务层已补：
+  OperationRegistry.list / list_attempts / list_receipts / get_detail
+  HTTP route 尚未添加（需要单独批准修改 ARCHITECTURE.json）
 ```
 
 G3 结论：
