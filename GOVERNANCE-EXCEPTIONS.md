@@ -1293,3 +1293,27 @@ Follow-up:
 ```text
 AsyncResultInbox durable production path
 ```
+
+## 2026-12-18 — PR #1776 durable async inbox
+
+```text
+PR: #1776
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  17 async inbox/worker/inventory tests OK
+  migrations=136 errors=0
+  full suite: 2625 tests, OK (skipped=68), PYTHON_EXIT=0
+  validate_arch / spec / generate_all OK
+  wiring: agent_async + DurableAsyncResultInbox + agent_async_result callback task
+  note: no new route; existing agent task API used to avoid ARCHITECTURE.json change
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+external async job producer for reference_clustering
+```

@@ -31,6 +31,8 @@ unknown              尚未声明/尚未接入；不自动重试
 | `agent.plugin_run` | agent_task | implemented | unknown | none | no_auto_retry_unknown |
 | `agent.plugin_dag` | agent_task | implemented | unknown | none | no_auto_retry_unknown |
 | `agent.agent_loop` | agent_task | implemented | unknown | none | no_auto_retry_unknown |
+| `agent.agent_async` | agent_task | implemented | unknown | none | no_auto_retry_unknown |
+| `agent.agent_async_result` | agent_task | implemented | unknown | none | no_auto_retry_unknown |
 | `agent.reference_clustering` | agent | reference | read_only | none | auto_by_error_class |
 | `bio.fixture` | runner | implemented | read_only | keyed | auto_by_error_class |
 | `bio.nextflow` | runner | implemented | idempotent_write | keyed | auto_by_error_class |

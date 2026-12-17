@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "52afe9a14ce3dea573c96668260648f57f624050e63a496e9287d369bfe10758"
+    "source_sha256": "3d41e8a19968397a2ee8ad5c0815aae26b85a08c90254c96a9ccdee2a5edb1fa"
   },
   "bindings": [
     {
@@ -5170,7 +5170,7 @@
       "confidence": "exact",
       "file": "services\\scheduler\\worker.py",
       "kind": "env",
-      "line": 119,
+      "line": 121,
       "name": "SCIPAL_DEFAULT_WORKSPACE_ID",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -6840,11 +6840,21 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "registry",
-      "line": 235,
+      "line": 237,
       "name": "register",
       "source_module": "services.scheduler.worker",
       "target_module": "",
       "target_symbol": "ReferenceClusteringAgent"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\scheduler\\worker.py",
+      "kind": "registry",
+      "line": 267,
+      "name": "register",
+      "source_module": "services.scheduler.worker",
+      "target_module": "",
+      "target_symbol": "job_id"
     }
   ],
   "limits": [
@@ -6853,16 +6863,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 684,
+    "bindings": 685,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 80,
       "dynamic_import": 6,
       "env": 448,
-      "registry": 32
+      "registry": 33
     },
     "unresolved_dynamic": 17,
-    "unresolved_target": 236
+    "unresolved_target": 237
   },
   "unresolved_dynamic": [
     {

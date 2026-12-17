@@ -37,3 +37,20 @@ complete(job_id, result=AgentResult)
 ```
 
 没有 async result 时返回 failed；未知 job 抛 KeyError。
+
+## 生产异步路径
+
+```text
+agent_async task
+  -> agent_async_jobs (PostgreSQL, pending)
+  -> 任务状态 awaiting_result
+  -> 通过现有 POST /api/agent-tasks 提交 agent_async_result task
+       input: job_id + target_task_id + result/error
+  -> worker 执行 agent_async_result -> DurableAsyncResultInbox.complete()
+  -> 任务回到 queued
+  -> worker 重新 claim，poll 到结果后完成
+```
+
+内存版 `AsyncResultInbox` 保留给协议测试；生产路径使用
+`DurableAsyncResultInbox`。当前没有内置外部 async job producer：
+提交方需要通过现有 agent task API 提交 `agent_async_result` 任务写入结果。

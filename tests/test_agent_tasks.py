@@ -21,6 +21,8 @@ class AgentTaskHelpersTests(unittest.TestCase):
                 "plugin_run",
                 "plugin_dag",
                 "agent_loop",
+                "agent_async",
+                "agent_async_result",
             },
         )
         self.assertNotIn("literature_review", TYPES)

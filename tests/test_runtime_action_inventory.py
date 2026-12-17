@@ -38,7 +38,8 @@ class RuntimeActionInventoryTest(unittest.TestCase):
     def test_task_types_are_inventoried(self):
         task_types = {
             "paper_analysis", "code_rag", "hypothesis_collect",
-            "plugin_run", "plugin_dag", "agent_loop",
+            "plugin_run", "plugin_dag", "agent_loop", "agent_async",
+            "agent_async_result",
         }
         for task_type in task_types:
             self.assertIn(f"agent.{task_type}", self.actions)

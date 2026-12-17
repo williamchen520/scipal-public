@@ -23,6 +23,8 @@ TYPES = {
     "plugin_run",
     "plugin_dag",
     "agent_loop",
+    "agent_async",
+    "agent_async_result",
 }
 TERMINAL = {"completed", "failed", "cancelled"}
 
