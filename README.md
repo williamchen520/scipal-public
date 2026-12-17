@@ -50,12 +50,13 @@ Wired and verified in the baseline:
   plugin model_binding -> actual claim-verifier-nli adapter,
   ModelGateway raw identifier-field guard + chat_record deidentified path,
   code_health consuming code_revalidations freshness,
+  PluginRunner audit_sink in the plugin_run worker path,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  Orchestrator, BoundedAgentLoop/AsyncResultInbox, plugin audit_sink,
+  Orchestrator, BoundedAgentLoop/AsyncResultInbox,
   Pseudonymizer/chat_record full call-site coverage, PG backup/restore real
   drill, scheduled revalidation, and production worker wiring.
 ```
@@ -328,8 +329,8 @@ real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-end-to-end production wiring of Orchestrator / BoundedAgentLoop / plugin
-audit_sink / Pseudonymizer call sites / code_freshness -> code_health
+end-to-end production wiring of Orchestrator / BoundedAgentLoop /
+Pseudonymizer free-text call sites
 real PostgreSQL restore drill with live pg_dump/pg_restore
 ```
 

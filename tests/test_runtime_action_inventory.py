@@ -36,7 +36,7 @@ class RuntimeActionInventoryTest(unittest.TestCase):
                 self.assertIsInstance(action["compensation_supported"], bool)
 
     def test_task_types_are_inventoried(self):
-        task_types = {"paper_analysis", "code_rag", "hypothesis_collect"}
+        task_types = {"paper_analysis", "code_rag", "hypothesis_collect", "plugin_run"}
         for task_type in task_types:
             self.assertIn(f"agent.{task_type}", self.actions)
 

@@ -51,6 +51,22 @@
       "retry_policy": "auto_by_error_class",
       "notes": "Writes hypothesis candidates; no external side effect."
     },
+    "agent.plugin_run": {
+      "name": "Plugin invocation task",
+      "kind": "agent_task",
+      "status": "implemented",
+      "entrypoint": "services/scheduler/worker.py:execute_plugin_run",
+      "source_files": ["services/scheduler/worker.py", "routes/agent_tasks.py"],
+      "effect_class": "unknown",
+      "idempotency_support": "none",
+      "idempotency_key_required": false,
+      "receipt_schema": {"kind": "string", "run_id": "string", "output": "object"},
+      "cancel_semantics": "unsupported",
+      "compensation_supported": false,
+      "external_operation_id_field": "",
+      "retry_policy": "no_auto_retry_unknown",
+      "notes": "Delegates to PluginRunner; plugin effect is manifest-dependent; audit_sink appends plugin AuditEvent."
+    },
     "agent.reference_clustering": {
       "name": "Reference clustering agent",
       "kind": "agent",
