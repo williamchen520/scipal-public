@@ -73,6 +73,10 @@ class AsyncAgentProducerTest(unittest.TestCase):
         result = producer.build_result(_row("other_agent"), registry=registry)
         self.assertEqual(result["agent_id"], "other_agent")
 
+    def test_builtin_bio_fixture_producer_supported(self):
+        result = producer.build_result(_row("bio_fixture"))
+        self.assertEqual(result["agent_id"], "bio_fixture")
+
 
 if __name__ == "__main__":
     unittest.main()

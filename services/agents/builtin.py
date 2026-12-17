@@ -4,12 +4,14 @@ from __future__ import annotations
 from typing import Any, Iterable
 
 from services.agents.reference.clustering import ReferenceClusteringAgent
+from services.agents.reference.bio_fixture import BioFixtureAgent
 from services.agents.registry import AgentRegistry
 
 
 def build_agent_registry(extra_agents: Iterable[Any] = ()) -> AgentRegistry:
     registry = AgentRegistry()
     registry.register(ReferenceClusteringAgent())
+    registry.register(BioFixtureAgent())
     for adapter in extra_agents:
         registry.register(adapter)
     return registry

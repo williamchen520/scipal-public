@@ -56,13 +56,14 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   DurableAsyncResultInbox + agent_async/agent_async_result 路径、
   reference_clustering async producer 桥、
   通用 agent producer registry、
+  `bio_fixture` 非 reference Agent adapter（synthetic FixtureBioRunner）、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
   定时 code revalidation 桥、
   task/correlation/effect/operation/retry 控制、HITL 标记 + decision 审计、
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
-  非 reference Agent adapter 注册、启发式自由文本 identifier 识别、
+  生产级生信 Agent、启发式自由文本 identifier 识别、
   生产规模 restore 验证、BoundedAgentLoop 生产 worker 接线。
 ```
 
@@ -269,7 +270,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2637 unit/integration tests (68 skipped)
+2640 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -331,7 +332,7 @@ code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 真实 HPC / 集群 / quota / bind mounts 验证
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
-  启发式自由文本 identifier 识别 / 非 reference Agent adapter
+  启发式自由文本 identifier 识别 / 生产级生信 Agent
 生产规模 PostgreSQL restore drill
 ```
 

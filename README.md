@@ -57,6 +57,7 @@ Wired and verified in the baseline:
   DurableAsyncResultInbox + agent_async/agent_async_result paths,
   reference_clustering async producer bridge,
   generic agent producer registry,
+  bio_fixture non-reference Agent adapter (synthetic FixtureBioRunner),
   PostgreSQL 16 restore drill (Docker, digest verified),
   scheduled code revalidation bridge,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
@@ -64,7 +65,7 @@ Wired and verified in the baseline:
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  non-reference agent adapter registration,
+  production bioinformatics Agent,
   heuristic free-text identifier detection, production-scale restore
   validation, and production worker wiring.
 ```
@@ -275,7 +276,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2637 unit/integration tests (68 skipped)
+2640 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -337,7 +338,7 @@ real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-heuristic free-text identifier detection / non-reference agent adapters
+heuristic free-text identifier detection / production bioinformatics Agent
 production-scale PostgreSQL restore drill
 ```
 
