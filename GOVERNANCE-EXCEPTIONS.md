@@ -869,3 +869,26 @@ Follow-up:
 ```text
 P0.11 multi-model plugin smoke
 ```
+
+## 2026-12-17 — PR #1757 multi-model plugin smoke
+
+```text
+PR: #1757
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  5 multi-model plugin tests OK
+  multi_model_plugin_smoke.py: ok=true
+  validate_arch / spec / generate_all OK
+  full suite: 2574 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P0.12 double loop protocol
+```
