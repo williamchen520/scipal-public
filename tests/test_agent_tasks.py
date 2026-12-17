@@ -12,6 +12,9 @@ class AgentTaskHelpersTests(unittest.TestCase):
         self.assertIn("research", MODES)
         self.assertIn("engineering", MODES)
         self.assertIn("paper_analysis", TYPES)
+        self.assertEqual(TYPES, {"paper_analysis", "code_rag", "hypothesis_collect"})
+        self.assertNotIn("literature_review", TYPES)
+        self.assertNotIn("evidence_check", TYPES)
 
     def test_row_decodes_json(self) -> None:
         row = _row({"task_id": "t1", "input_json": '{"paper_id":"p1"}', "result_json": None})

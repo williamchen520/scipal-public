@@ -1,23 +1,8 @@
 {
   "schema_version": 1,
   "scope": "SciPal runtime execution actions and control actions. Governance approval endpoints are tracked in docs/capabilities/manifest.yaml.",
+  "rejected_task_types": ["literature_review", "evidence_check"],
   "actions": {
-    "agent.literature_review": {
-      "name": "Literature review task",
-      "kind": "agent_task",
-      "status": "accepted_not_implemented",
-      "entrypoint": "routes/agent_tasks.py",
-      "source_files": ["routes/agent_tasks.py", "services/scheduler/worker.py"],
-      "effect_class": "unknown",
-      "idempotency_support": "unknown",
-      "idempotency_key_required": false,
-      "receipt_schema": {},
-      "cancel_semantics": "unsupported",
-      "compensation_supported": false,
-      "external_operation_id_field": "",
-      "retry_policy": "no_auto_retry_unknown",
-      "notes": "Accepted task type has no worker execution branch yet."
-    },
     "agent.paper_analysis": {
       "name": "Paper analysis task",
       "kind": "agent_task",
@@ -49,22 +34,6 @@
       "external_operation_id_field": "",
       "retry_policy": "auto_by_error_class",
       "notes": "Writes an artifact directory keyed by task_id; task idempotency key is optional."
-    },
-    "agent.evidence_check": {
-      "name": "Evidence check task",
-      "kind": "agent_task",
-      "status": "accepted_not_implemented",
-      "entrypoint": "routes/agent_tasks.py",
-      "source_files": ["routes/agent_tasks.py", "services/scheduler/worker.py"],
-      "effect_class": "unknown",
-      "idempotency_support": "unknown",
-      "idempotency_key_required": false,
-      "receipt_schema": {},
-      "cancel_semantics": "unsupported",
-      "compensation_supported": false,
-      "external_operation_id_field": "",
-      "retry_policy": "no_auto_retry_unknown",
-      "notes": "Accepted task type has no worker execution branch yet."
     },
     "agent.hypothesis_collect": {
       "name": "Hypothesis candidate collection",
