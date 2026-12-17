@@ -21,6 +21,14 @@ class SummaryLlmTests(unittest.TestCase):
     def test_summarize_invalid(self) -> None:
         self.assertEqual(summarize("X", "Y", llm=lambda text: "short"), "")
 
+    def test_default_path_uses_model_gateway(self) -> None:
+        with mock.patch("services.search.summary_llm.ModelGateway") as gateway:
+            gateway.return_value.chat.return_value = "A sufficiently long summary."
+            result = summarize("X", "Y")
+        self.assertEqual(result, "A sufficiently long summary.")
+        self.assertTrue(gateway.call_args.kwargs["local_only"])
+        self.assertEqual(gateway.call_args.kwargs["data_class"], "internal")
+
     def test_build_updates_source(self) -> None:
         tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(tmp.cleanup)

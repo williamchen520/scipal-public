@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_plugins import check_plugin
+from scripts.check_plugins import check_plugin, check_plugin_model_gateway
 
 
 class CheckPluginsTest(unittest.TestCase):
@@ -23,6 +23,27 @@ class CheckPluginsTest(unittest.TestCase):
     def test_data_plugin_passes(self):
         root = Path("plugins/data_sandbox")
         self.assertEqual(check_plugin(root), [])
+
+    def test_model_gateway_guard_rejects_direct_llmclient(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.py"
+            path.write_text(
+                "from services.review.llm_client import LLMClient\nLLMClient()\n",
+                encoding="utf-8",
+            )
+            errors = check_plugin_model_gateway(path)
+        self.assertTrue(any("LLMClient" in error for error in errors))
+
+    def test_model_gateway_guard_rejects_direct_endpoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.py"
+            path.write_text('url = "http://localhost:11434/api/chat"\n', encoding="utf-8")
+            errors = check_plugin_model_gateway(path)
+        self.assertTrue(any("model endpoint" in error for error in errors))
+
+    def test_repository_plugins_use_gateway(self):
+        for path in sorted(Path("plugins").rglob("*.py")):
+            self.assertEqual(check_plugin_model_gateway(path), [], str(path))
 
 
 if __name__ == "__main__":
