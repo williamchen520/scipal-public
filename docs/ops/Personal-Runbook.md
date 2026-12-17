@@ -78,6 +78,8 @@ SCIPAL_LLM_PROVIDER=ollama|openai
 SCIPAL_LLM_MODEL / SCIPAL_LLM_LIGHT_MODEL
 SCIPAL_MODEL_GATEWAY_LOCAL_ONLY=1         默认 local-only
 SCIPAL_MODEL_DATA_CLASS=internal|public
+SCIPAL_PSEUDONYM_KEY=...                 模型输入自动 pseudonymization 的 key
+SCIPAL_PSEUDONYM_STUDY_ID=...            默认 study；未设置时用 default
 ```
 
 插件：
@@ -114,6 +116,7 @@ python scripts/personal_backup.py \
 | 模型调用被拒 | `SCIPAL_MODEL_GATEWAY_LOCAL_ONLY`、data_class | 本地场景保持 local-only；云端需 public 且符合 export policy |
 | 插件加载失败 | `plugin.toml` manifest、`check_plugins.py` | 补齐 kind/data_scopes/health/audit.model_binding |
 | 插件模型绑定错 | manifest `api_key_ref` | 只填写 env 变量名并配置对应 env |
+| 模型输入含 sample 标识 | `SCIPAL_PSEUDONYM_KEY` / `SCIPAL_PSEUDONYM_STUDY_ID` | 配 key 后 gateway 自动替换可识别 token；无前缀 ID 用 allowlist/chat_record |
 | 备份恢复失败 | sha256、pg_restore、passphrase | 校验 manifest；不要覆盖已有数据库；查看 pg_restore stderr |
 | code index 过期 | `code_freshness.py` | fresh/stale/unverified；mark-stale 后执行 code sync/reindex；本地 repo 可用 `schedule_code_revalidation.py --loop` 自动比对 HEAD |
 | migration 不一致 | `migration_status.py --check` | 不要跳过迁移；检查 schema 兼容性 |

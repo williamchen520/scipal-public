@@ -77,6 +77,19 @@ class ModelGatewayTest(unittest.TestCase):
             gateway.chat_json("s", "subject_id=SUBJECT-1")
         self.assertEqual(ctx.exception.code, "raw_identifier_in_model_input")
 
+    def test_gateway_pseudonymizes_text_tokens_in_system_and_user(self):
+        client = FakeClient("ollama")
+        with mock.patch.dict(os.environ, {
+            "SCIPAL_PSEUDONYM_KEY": "unit-test-key",
+            "SCIPAL_PSEUDONYM_STUDY_ID": "study-a",
+        }, clear=False):
+            gateway = ModelGateway(client, data_class="internal", local_only=True)
+        gateway.chat("system SAMPLE-001", "subject_42")
+        self.assertNotIn("SAMPLE-001", client.calls[0][1])
+        self.assertNotIn("subject_42", client.calls[0][2])
+        self.assertIn("psn_", client.calls[0][1])
+        self.assertIn("psn_", client.calls[0][2])
+
     def test_cloud_requires_local_only_opt_out(self):
         client = FakeClient("openai")
         gateway = ModelGateway(client, data_class="public", local_only=True)

@@ -48,6 +48,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   配置/bootstrap/doctor、插件 manifest registry、ModelGateway 调用点、
   插件 model_binding -> claim-verifier-nli 真实 adapter、
   ModelGateway raw identifier 字段 guard + chat_record 脱敏路径、
+  配置 pseudonym key 后 ModelGateway 自动文本 pseudonymization、
   code_health 消费 code_revalidations freshness、
   plugin_run worker 路径中的 PluginRunner audit_sink、
   plugin_dag worker 路径中的 Orchestrator、
@@ -59,7 +60,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
-  非 reference 的外部 async job producer、Pseudonymizer/chat_record 全调用点覆盖、
+  非 reference 的外部 async job producer、启发式自由文本 identifier 识别、
   PG 备份恢复真实演练、BoundedAgentLoop 生产 worker 接线。
 ```
 
@@ -266,7 +267,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2634 unit/integration tests (68 skipped)
+2636 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -328,8 +329,7 @@ code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 真实 HPC / 集群 / quota / bind mounts 验证
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
-  Orchestrator / BoundedAgentLoop / Pseudonymizer 自由文本调用点
-  的端到端生产接线
+  启发式自由文本 identifier 识别 / 非 reference async job producer
 真实 PostgreSQL restore drill（live pg_dump/pg_restore）
 ```
 

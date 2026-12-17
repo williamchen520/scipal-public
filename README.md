@@ -49,6 +49,7 @@ Wired and verified in the baseline:
   config/bootstrap/doctor, plugin manifest registry, ModelGateway call sites,
   plugin model_binding -> actual claim-verifier-nli adapter,
   ModelGateway raw identifier-field guard + chat_record deidentified path,
+  ModelGateway automatic text pseudonymization when pseudonym key is configured,
   code_health consuming code_revalidations freshness,
   PluginRunner audit_sink in the plugin_run worker path,
   Orchestrator in the plugin_dag worker path,
@@ -62,7 +63,7 @@ Wired and verified in the baseline:
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
   non-reference async job producer,
-  Pseudonymizer/chat_record full call-site coverage, PG backup/restore real
+  heuristic free-text identifier detection, PG backup/restore real
   drill, and production worker wiring.
 ```
 
@@ -272,7 +273,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2634 unit/integration tests (68 skipped)
+2636 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -334,8 +335,7 @@ real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-end-to-end production wiring of Orchestrator / BoundedAgentLoop /
-Pseudonymizer free-text call sites
+heuristic free-text identifier detection / non-reference async job producer
 real PostgreSQL restore drill with live pg_dump/pg_restore
 ```
 

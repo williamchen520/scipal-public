@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import re
 from typing import Any, Callable, Iterable, Mapping
 
 from services.db.pg_pool import core_connection
@@ -16,6 +17,10 @@ from services.db.pg_pool import core_connection
 IDENTIFIER_FIELDS = {
     "sample_id", "sample_name", "subject_id", "group_id", "group_name",
 }
+IDENTIFIER_TOKEN_RE = re.compile(
+    r"(?i)\b(?:sample|subject|patient|participant|pat|subj)[-_]"
+    r"(?!(?:id|name|group)\b)[A-Za-z0-9][A-Za-z0-9_-]{0,40}\b"
+)
 
 
 class PseudonymizationError(ValueError):
@@ -75,6 +80,20 @@ class Pseudonymizer:
             else:
                 output[field] = value
         return output
+
+    def pseudonymize_text(
+        self,
+        text: str,
+        *,
+        study_id: str,
+        pattern: re.Pattern[str] | None = None,
+    ) -> str:
+        """Replace identifier-like tokens in free text with keyed pseudonyms."""
+        regex = pattern or IDENTIFIER_TOKEN_RE
+        return regex.sub(
+            lambda match: self.pseudonymize(study_id, match.group(0)),
+            str(text or ""),
+        )
 
 
 class MappingVault:

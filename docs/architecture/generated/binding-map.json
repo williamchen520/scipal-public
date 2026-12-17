@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "3d41e8a19968397a2ee8ad5c0815aae26b85a08c90254c96a9ccdee2a5edb1fa"
+    "source_sha256": "1fb625b5c2954ee14538a262a6f3a52c15455fe20da73268f9d11ba770111571"
   },
   "bindings": [
     {
@@ -1510,7 +1510,7 @@
       "confidence": "heuristic",
       "file": "services\\llm\\model_gateway.py",
       "kind": "dynamic_getattr",
-      "line": 60,
+      "line": 70,
       "name": "host",
       "source_module": "services.llm.model_gateway",
       "target_module": "",
@@ -1520,7 +1520,7 @@
       "confidence": "heuristic",
       "file": "services\\llm\\model_gateway.py",
       "kind": "dynamic_getattr",
-      "line": 56,
+      "line": 66,
       "name": "model",
       "source_module": "services.llm.model_gateway",
       "target_module": "",
@@ -1530,7 +1530,7 @@
       "confidence": "heuristic",
       "file": "services\\llm\\model_gateway.py",
       "kind": "dynamic_getattr",
-      "line": 52,
+      "line": 62,
       "name": "provider",
       "source_module": "services.llm.model_gateway",
       "target_module": "",
@@ -3900,8 +3900,28 @@
       "confidence": "exact",
       "file": "services\\llm\\model_gateway.py",
       "kind": "env",
-      "line": 47,
+      "line": 49,
       "name": "SCIPAL_MODEL_GATEWAY_LOCAL_ONLY",
+      "source_module": "services.llm.model_gateway",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\llm\\model_gateway.py",
+      "kind": "env",
+      "line": 51,
+      "name": "SCIPAL_PSEUDONYM_KEY",
+      "source_module": "services.llm.model_gateway",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\llm\\model_gateway.py",
+      "kind": "env",
+      "line": 56,
+      "name": "SCIPAL_PSEUDONYM_STUDY_ID",
       "source_module": "services.llm.model_gateway",
       "target_module": "",
       "target_symbol": ""
@@ -6230,7 +6250,7 @@
       "confidence": "exact",
       "file": "services\\security\\pseudonymization.py",
       "kind": "env",
-      "line": 29,
+      "line": 34,
       "name": "SCIPAL_PSEUDONYM_KEY",
       "source_module": "services.security.pseudonymization",
       "target_module": "",
@@ -6240,7 +6260,7 @@
       "confidence": "exact",
       "file": "services\\security\\pseudonymization.py",
       "kind": "env",
-      "line": 36,
+      "line": 41,
       "name": "SCIPAL_PSEUDONYM_KEY_VERSION",
       "source_module": "services.security.pseudonymization",
       "target_module": "",
@@ -6863,12 +6883,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 685,
+    "bindings": 687,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 80,
       "dynamic_import": 6,
-      "env": 448,
+      "env": 450,
       "registry": 33
     },
     "unresolved_dynamic": 17,
@@ -6967,7 +6987,7 @@
       "confidence": "unresolved",
       "file": "services\\llm\\model_gateway.py",
       "kind": "unresolved_dynamic",
-      "line": 69,
+      "line": 79,
       "name": "getattr",
       "reason": "non-literal attribute name",
       "source_module": "services.llm.model_gateway",

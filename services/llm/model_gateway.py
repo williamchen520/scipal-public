@@ -13,7 +13,7 @@ import re
 from typing import Any
 
 from services.llm.export_policy import is_cloud, require_exportable
-from services.security.pseudonymization import IDENTIFIER_FIELDS
+from services.security.pseudonymization import IDENTIFIER_FIELDS, Pseudonymizer
 
 DATA_CLASSES = {"public", "internal", "sensitive", "raw", "phi", "unknown"}
 CLOUD_DATA_CLASSES = {"public"}
@@ -38,6 +38,8 @@ class ModelGateway:
         *,
         data_class: str = "unknown",
         local_only: bool | None = None,
+        pseudonymizer: Any = None,
+        study_id: str = "",
     ) -> None:
         if data_class not in DATA_CLASSES:
             raise ModelGatewayError(f"invalid data_class: {data_class!r}", "invalid_data_class")
@@ -46,6 +48,14 @@ class ModelGateway:
         if local_only is None:
             local_only = os.environ.get("SCIPAL_MODEL_GATEWAY_LOCAL_ONLY", "1") != "0"
         self.local_only = bool(local_only)
+        if pseudonymizer is None and os.environ.get("SCIPAL_PSEUDONYM_KEY"):
+            pseudonymizer = Pseudonymizer()
+        self.pseudonymizer = pseudonymizer
+        self.pseudonym_study_id = (
+            study_id
+            or os.environ.get("SCIPAL_PSEUDONYM_STUDY_ID", "")
+            or "default"
+        )
 
     @property
     def provider(self) -> str:
@@ -101,14 +111,37 @@ class ModelGateway:
             raise ModelGatewayError(str(exc), "license_not_exportable") from exc
 
     @staticmethod
-    def _check_model_input(user_prompt: str, *, deidentified: bool) -> None:
+    def _check_model_input(
+        system_prompt: str,
+        user_prompt: str,
+        *,
+        deidentified: bool,
+    ) -> None:
         if deidentified:
             return
-        if IDENTIFIER_FIELD_RE.search(user_prompt or ""):
+        if IDENTIFIER_FIELD_RE.search(system_prompt or "") or IDENTIFIER_FIELD_RE.search(
+            user_prompt or ""
+        ):
             raise ModelGatewayError(
                 "raw identifier field in model input; use chat_record/allowlist",
                 "raw_identifier_in_model_input",
             )
+
+    def _pseudonymize_prompts(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+    ) -> tuple[str, str]:
+        if self.pseudonymizer is None:
+            return system_prompt, user_prompt
+        return (
+            self.pseudonymizer.pseudonymize_text(
+                system_prompt, study_id=self.pseudonym_study_id
+            ),
+            self.pseudonymizer.pseudonymize_text(
+                user_prompt, study_id=self.pseudonym_study_id
+            ),
+        )
 
     def chat(
         self,
@@ -124,7 +157,12 @@ class ModelGateway:
     ) -> str:
         value = data_class or self.data_class
         self._check_egress(value, license_value, source, confirmed)
-        self._check_model_input(user_prompt, deidentified=deidentified)
+        system_prompt, user_prompt = self._pseudonymize_prompts(
+            system_prompt, user_prompt
+        )
+        self._check_model_input(
+            system_prompt, user_prompt, deidentified=deidentified
+        )
         return self.client.chat(
             system_prompt,
             user_prompt,
@@ -147,7 +185,12 @@ class ModelGateway:
     ) -> Any:
         value = data_class or self.data_class
         self._check_egress(value, license_value, source, confirmed)
-        self._check_model_input(user_prompt, deidentified=deidentified)
+        system_prompt, user_prompt = self._pseudonymize_prompts(
+            system_prompt, user_prompt
+        )
+        self._check_model_input(
+            system_prompt, user_prompt, deidentified=deidentified
+        )
         return self.client.chat_json(system_prompt, user_prompt, temperature=temperature)
 
     def chat_record(
