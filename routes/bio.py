@@ -17,7 +17,7 @@ from services.security.principal import current
 from services.tenancy.web import resolve_workspace
 from services.runtime.execution_sites import SiteRegistry, SiteRegistryError
 from services.runtime.site_jobs import SiteJobError, SiteJobRegistry
-from services.runtime.operations import OperationRegistry
+from services.runtime.operations import OperationError, OperationRegistry
 from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
 from services.runtime.tool_releases import ToolReleaseError, ToolReleaseRegistry
 from services.runtime.bio_cases import BioCaseError, BioCaseRegistry
@@ -254,6 +254,43 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except SiteJobError as exc:
             return site_job_error(exc)
         return jsonify({"job": row})
+
+    @bp.get("/api/bio/operations")
+    def operations_list():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            limit = int(request.args.get("limit") or 100)
+        except (TypeError, ValueError):
+            return error("limit must be an integer", 400)
+        try:
+            rows = OperationRegistry().list(
+                workspace_id,
+                status=str(request.args.get("status") or ""),
+                task_id=str(request.args.get("task_id") or ""),
+                limit=limit,
+            )
+        except OperationError as exc:
+            return error(str(exc), 400)
+        return jsonify({"operations": rows})
+
+    @bp.get("/api/bio/operations/<operation_id>")
+    def operation_detail(operation_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        try:
+            detail = OperationRegistry().get_detail(workspace_id, operation_id)
+        except OperationError as exc:
+            return error(str(exc), 400)
+        if detail is None:
+            return error("operation not found", 404)
+        return jsonify(detail)
 
 
     def workspace_error(exc: CodeWorkspaceError):
