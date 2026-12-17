@@ -56,6 +56,9 @@ class ModelGateway:
     def list_models(self) -> list[str]:
         return list(self.client.list_models())
 
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.client, name)
+
     def _check_egress(
         self,
         data_class: str,

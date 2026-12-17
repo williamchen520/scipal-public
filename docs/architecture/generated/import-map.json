@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "9012ea26f49576d5312e7222c78d001b413cb7968ef3c88c93139e360dd5a956"
+    "source_sha256": "ab1a8269fb6e92be437a5ea13fec7b3354c758140b0bb2ac53dd8f58960c004a"
   },
   "cycles": [
     [
@@ -2387,6 +2387,10 @@
       "to": "services.security.path_guard"
     },
     {
+      "from": "services.llm.model_gateway",
+      "to": "services.llm.export_policy"
+    },
+    {
       "from": "services.notes.pg_service",
       "to": "services.db.pg_pool"
     },
@@ -2920,6 +2924,10 @@
     },
     {
       "from": "services.qa.qa_service",
+      "to": "services.llm.model_gateway"
+    },
+    {
+      "from": "services.qa.qa_service",
       "to": "services.qa.budget"
     },
     {
@@ -3189,6 +3197,10 @@
     {
       "from": "services.review.llm_client",
       "to": "services.llm.export_policy"
+    },
+    {
+      "from": "services.review.llm_client",
+      "to": "services.llm.model_gateway"
     },
     {
       "from": "services.review.llm_client",
@@ -5202,6 +5214,7 @@
     "services.l3",
     "services.llm",
     "services.llm.export_policy",
+    "services.llm.model_gateway",
     "services.metadata",
     "services.metadata.normalizer",
     "services.model_serial",
@@ -5636,8 +5649,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1214,
-    "modules": 669,
+    "internal_imports": 1217,
+    "modules": 670,
     "parse_errors": 11
   }
 }
