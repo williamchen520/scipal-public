@@ -28,6 +28,11 @@ class TaskSideEffectConflictError(RuntimeError):
 
 
 def classify_task_error(exc: BaseException) -> str:
+    code = str(getattr(exc, "code", "") or "")
+    if code == "side_effect_conflict":
+        return "side_effect_conflict"
+    if code == "unknown_outcome":
+        return "unknown_outcome"
     if isinstance(exc, TaskSideEffectConflictError):
         return "side_effect_conflict"
     if isinstance(exc, TaskUnknownOutcomeError):
