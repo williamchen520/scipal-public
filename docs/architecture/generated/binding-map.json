@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "2e6a4af55ed9c045eebc3a9342e77a119bb55e32eb286c1dc35a3bc7f4ef0b7c"
+    "source_sha256": "a35f58c5e2d24bc87e0ba1e81e18d63b1e25f6c2a0d6e31b300917087fddd7ec"
   },
   "bindings": [
     {
@@ -3640,7 +3640,7 @@
       "confidence": "exact",
       "file": "services\\governance\\audit.py",
       "kind": "env",
-      "line": 71,
+      "line": 80,
       "name": "SCIPAL_AUDIT_HMAC_KEY",
       "source_module": "services.governance.audit",
       "target_module": "",
@@ -3650,7 +3650,7 @@
       "confidence": "exact",
       "file": "services\\governance\\audit.py",
       "kind": "env",
-      "line": 73,
+      "line": 82,
       "name": "SCIPAL_ENV",
       "source_module": "services.governance.audit",
       "target_module": "",

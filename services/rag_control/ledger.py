@@ -29,6 +29,9 @@ def _evidence(row) -> dict[str, Any]:
         "model_version": row["model_version"],
         "score": row["score"],
         "metadata": row["metadata"] or {},
+        "task_id": row.get("task_id") or "",
+        "plugin_id": row.get("plugin_id") or "",
+        "correlation_id": row.get("correlation_id") or "",
         "created_at": row["created_at"].isoformat() if row["created_at"] else None,
     }
 
@@ -61,8 +64,9 @@ def append_evidence(run_id: str, payload: dict[str, Any]) -> dict[str, Any]:
             """
             INSERT INTO rag_evidence
               (evidence_id,run_id,plan_id,step_id,rag_id,library_id,snapshot,
-               source_path,start_line,end_line,content_hash,model_version,score,metadata)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb)
+               source_path,start_line,end_line,content_hash,model_version,score,metadata,
+               task_id,plugin_id,correlation_id)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s)
             """,
             (
                 evidence_id,
@@ -79,6 +83,9 @@ def append_evidence(run_id: str, payload: dict[str, Any]) -> dict[str, Any]:
                 str(payload.get("model_version") or ""),
                 payload.get("score"),
                 json.dumps(payload.get("metadata") or {}, ensure_ascii=False),
+                str(payload.get("task_id") or ""),
+                str(payload.get("plugin_id") or payload.get("rag_id") or ""),
+                str(payload.get("correlation_id") or run_id),
             ),
         )
         pg.commit()
