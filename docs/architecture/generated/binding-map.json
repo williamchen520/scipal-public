@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "9466830f5f7b3f1728dc9908b924fb4f52addfb7db87ea1036fe58c5c9dc1186"
+    "source_sha256": "32e017214f2bb2b750a60baa56e6de2c0c1205216dafa0e38d5a4a0b63286e42"
   },
   "bindings": [
     {
@@ -1745,6 +1745,16 @@
       "source_module": "services.runtime.run_worker",
       "target_module": "",
       "target_symbol": "kind"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\runtime\\site_jobs.py",
+      "kind": "dynamic_getattr",
+      "line": 176,
+      "name": "find_by_idempotency",
+      "source_module": "services.runtime.site_jobs",
+      "target_module": "",
+      "target_symbol": "find_by_idempotency"
     },
     {
       "confidence": "heuristic",
@@ -6713,16 +6723,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 670,
+    "bindings": 671,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 72,
+      "dynamic_getattr": 73,
       "dynamic_import": 6,
       "env": 443,
       "registry": 31
     },
     "unresolved_dynamic": 16,
-    "unresolved_target": 227
+    "unresolved_target": 228
   },
   "unresolved_dynamic": [
     {
