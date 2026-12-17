@@ -624,6 +624,8 @@ TES 已支持 find(job_name)：
     按 run_request.idempotency_key 查找已有 site_jobs；
     找到则恢复并写 committed receipt；
     找不到才继续保持 unknown_outcome / 抛出错误
+  site_jobs idempotency 查找已补表达式索引：
+    deploy/sql/130_site_jobs_idempotency_index.sql
 ```
 
 G3 结论：
