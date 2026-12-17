@@ -54,6 +54,7 @@ class SiteJobStore(Protocol):
     def claim(self, workspace_id: str, site_id: str, lease_seconds: int) -> dict[str, Any] | None: ...
     def complete(self, job_id: str, result: dict[str, Any]) -> dict[str, Any] | None: ...
     def get(self, workspace_id: str, job_id: str) -> dict[str, Any] | None: ...
+    def find_by_idempotency(self, workspace_id: str, idempotency_key: str) -> dict[str, Any] | None: ...
 
 
 class PostgresSiteJobStore:
@@ -150,6 +151,17 @@ class PostgresSiteJobStore:
             ).fetchone()
         return self._row(row)
 
+    def find_by_idempotency(self, workspace_id: str, idempotency_key: str) -> dict[str, Any] | None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM site_jobs "
+                "WHERE workspace_id=%s AND bundle_json->'run_request'->>'idempotency_key'=%s "
+                "ORDER BY created_at LIMIT 1",
+                (workspace_id, idempotency_key),
+            ).fetchone()
+        return self._row(row)
+
 
 class SiteJobRegistry:
     def __init__(
@@ -159,6 +171,13 @@ class SiteJobRegistry:
     ) -> None:
         self.store = store or PostgresSiteJobStore()
         self.operations = operations
+
+    def _find_site_job(self, workspace_id: str, idempotency_key: str) -> dict[str, Any] | None:
+        finder = getattr(self.store, "find_by_idempotency", None)
+        if not callable(finder):
+            return None
+        row = finder(workspace_id, idempotency_key)
+        return row if isinstance(row, dict) else None
 
     def issue_token(self, workspace_id: str, site_id: str, actor: str) -> dict[str, Any]:
         if not str(workspace_id or "").strip() or not str(site_id or "").strip():
@@ -234,10 +253,26 @@ class SiteJobRegistry:
             status = str(operation.get("status") or "")
             if status in {"failed", "cancelled", "compensated"}:
                 raise SiteJobError(f"site job operation is {status}", "operation_terminal")
-            if status in {"dispatched", "acknowledged", "unknown_outcome", "needs_reconcile"}:
+            if status in {
+                "committed", "dispatched", "acknowledged", "unknown_outcome", "needs_reconcile",
+            }:
+                existing = self._find_site_job(workspace_id, request_key)
+                if existing is not None:
+                    self.operations.mark(
+                        workspace_id,
+                        str(operation.get("operation_id") or ""),
+                        "committed",
+                        receipt={"site_job_id": str(existing.get("job_id") or "")},
+                        external_operation_id=str(existing.get("job_id") or ""),
+                    )
+                    return existing
+                if status == "committed":
+                    raise SiteJobError("committed site job operation has no receipt", "operation_receipt_missing")
+                if status in {"dispatched", "acknowledged"}:
+                    self.operations.mark(
+                        workspace_id, str(operation.get("operation_id") or ""), "unknown_outcome"
+                    )
                 raise SiteJobError("site job operation outcome is unknown", "unknown_outcome")
-            if status == "committed":
-                raise SiteJobError("committed site job operation has no receipt", "operation_receipt_missing")
             if status == "requested":
                 self.operations.mark(
                     workspace_id, str(operation.get("operation_id") or ""), "dispatched"
