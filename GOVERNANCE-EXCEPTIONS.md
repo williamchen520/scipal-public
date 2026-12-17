@@ -1139,3 +1139,25 @@ Follow-up:
 ```text
 Personal baseline documented; production wiring gaps tracked in review
 ```
+
+## 2026-12-18 — PR #1769 plugin model_binding runtime
+
+```text
+PR: #1769
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  10 plugin binding/claim verifier tests OK
+  full suite: 2606 tests, OK (skipped=68), PYTHON_EXIT=0
+  validate_arch / spec / generate_all OK
+  wiring: PluginRegistry.bind_manifest -> create_plugin_gateway -> LLMClaimVerifier
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+self_approval_event -> hitl.decide / append_audit wiring
+```

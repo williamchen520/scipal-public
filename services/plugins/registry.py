@@ -138,6 +138,8 @@ class PluginRegistry:
             raise ManifestError(f"cannot instantiate {manifest.entrypoint}: {exc}") from exc
         if not callable(getattr(adapter, "run", None)):
             raise ManifestError(f"adapter has no run(): {manifest.entrypoint}")
+        if callable(getattr(adapter, "bind_manifest", None)):
+            adapter.bind_manifest(manifest)
         self._adapters[plugin_id] = adapter
         return adapter
 

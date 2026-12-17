@@ -46,13 +46,14 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
 ```text
 已接入并验证：
   配置/bootstrap/doctor、插件 manifest registry、ModelGateway 调用点、
+  插件 model_binding -> claim-verifier-nli 真实 adapter、
   task/correlation/effect/operation/retry 控制、HITL 标记、
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
   Orchestrator、BoundedAgentLoop/AsyncResultInbox、插件 audit_sink、
-  插件 model_binding -> adapter client factory、Pseudonymizer/chat_record
-  调用点、self_approval_event -> append_audit、code_revalidations ->
+  Pseudonymizer/chat_record 调用点、self_approval_event -> append_audit、
+  code_revalidations ->
   code_health、PG 备份恢复真实演练、生产 worker 接线。
 ```
 

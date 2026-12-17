@@ -80,6 +80,10 @@ class ClaimVerifierAdapter:
     name = "claim-verifier"
     version = "0.1.0"
 
+    def bind_manifest(self, manifest: Any) -> None:
+        """Optional manifest binding hook for adapters with runtime config."""
+        self.manifest = manifest
+
     def verify(
         self,
         claim: ClaimInput,
