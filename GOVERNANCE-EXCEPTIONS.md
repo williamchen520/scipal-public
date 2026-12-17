@@ -644,3 +644,49 @@ Follow-up:
 ```text
 P0.1 portability audit
 ```
+
+## 2026-12-17 — PR #1747 portability audit
+
+```text
+PR: #1747
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  2 audit tests OK
+  portability absolute_path_hits=[]
+  validate_arch / spec / generate_all OK
+  full suite: 2546 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P0.2 config template
+```
+
+## 2026-12-17 — PR #1748 config template
+
+```text
+PR: #1748
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  3 config-template tests OK
+  CONFIG_TEMPLATE_OK
+  validate_arch / spec / generate_all OK
+  full suite: 2549 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P0.3 bootstrap / doctor
+```
