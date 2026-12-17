@@ -44,6 +44,8 @@ class PluginRunner:
         dataset_hash: str = "",
         seed: Optional[int] = None,
         config: Optional[Dict[str, Any]] = None,
+        task_id: str = "",
+        correlation_id: str = "",
     ) -> PluginRun:
         manifest: PluginManifest = self.registry.get(plugin_id)
         port = self.registry.get_port(manifest.port)
@@ -75,6 +77,8 @@ class PluginRunner:
             dataset_hash=dataset_hash,
             seed=seed,
             config=config,
+            task_id=task_id,
+            correlation_id=correlation_id,
             input=payload,
             output=output,
             latency_ms=latency_ms,
