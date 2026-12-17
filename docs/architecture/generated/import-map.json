@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "09883439154adaad7e8bed9d9e31f1532ffed5da9440e1fcb172d6df66c1c52f"
+    "source_sha256": "c1d806c3f4190a54858417d147d5c0742bf62160d22ca1e88826b03bdb5625bb"
   },
   "cycles": [
     [
@@ -1452,6 +1452,14 @@
     },
     {
       "from": "services.agents",
+      "to": "services.agents.registry"
+    },
+    {
+      "from": "services.agents.builtin",
+      "to": "services.agents.reference.clustering"
+    },
+    {
+      "from": "services.agents.builtin",
       "to": "services.agents.registry"
     },
     {
@@ -3996,6 +4004,10 @@
     },
     {
       "from": "services.scheduler.worker",
+      "to": "services.agents.builtin"
+    },
+    {
+      "from": "services.scheduler.worker",
       "to": "services.agents.contracts"
     },
     {
@@ -5178,6 +5190,7 @@
     "routes.webhooks",
     "services",
     "services.agents",
+    "services.agents.builtin",
     "services.agents.contracts",
     "services.agents.feedback",
     "services.agents.intake",
@@ -5757,8 +5770,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1242,
-    "modules": 678,
+    "internal_imports": 1245,
+    "modules": 679,
     "parse_errors": 11
   }
 }
