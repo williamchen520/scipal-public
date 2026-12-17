@@ -115,7 +115,7 @@ python scripts/personal_backup.py \
 | 插件加载失败 | `plugin.toml` manifest、`check_plugins.py` | 补齐 kind/data_scopes/health/audit.model_binding |
 | 插件模型绑定错 | manifest `api_key_ref` | 只填写 env 变量名并配置对应 env |
 | 备份恢复失败 | sha256、pg_restore、passphrase | 校验 manifest；不要覆盖已有数据库；查看 pg_restore stderr |
-| code index 过期 | `code_freshness.py` | fresh/stale/unverified；mark-stale 后执行 code sync/reindex |
+| code index 过期 | `code_freshness.py` | fresh/stale/unverified；mark-stale 后执行 code sync/reindex；本地 repo 可用 `schedule_code_revalidation.py --loop` 自动比对 HEAD |
 | migration 不一致 | `migration_status.py --check` | 不要跳过迁移；检查 schema 兼容性 |
 | DSH 不可用 | 应用是否仍可 `/api/health` | 运行时编排/插件调用不依赖 DSH |
 
@@ -127,5 +127,6 @@ python scripts/bootstrap_personal.py --smoke
 python scripts/public_demo.py
 python scripts/check_plugins.py
 python scripts/code_freshness.py --max-age-days 30
+python scripts/schedule_code_revalidation.py --once --dry-run
 python scripts/control_plane_reuse_check.py
 ```

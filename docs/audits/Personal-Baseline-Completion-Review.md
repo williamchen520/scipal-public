@@ -42,6 +42,7 @@ Post-baseline wiring completed:
   agent_loop agent task -> BoundedAgentLoop (reference_clustering)
   agent_async task -> DurableAsyncResultInbox -> callback resume
   reference_clustering async producer script -> agent_async_result task
+  schedule_code_revalidation.py -> local HEAD check -> fresh/stale
 ```
 
 ## 已实现但尚未完全接入生产路径的部分
@@ -57,7 +58,7 @@ Post-baseline wiring completed:
 | P0.19 / P1.1 self-approval 审计 | `hitl.decide` 在同一事务 append AuditEvent；self-approval 用 `self_approval_event`，普通 decision 用 human_decision event；agent actor 在服务层拒绝 | allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
 | P1.2 DSH plugin loop | 巡检器规则 patch + tests + candidate JSON | candidate 仍是仓库 JSON 记录，不是运行时 ToolRelease |
 | P1.3 备份恢复 | PG-only 脚本、加密、config、摘要校验 | 本地无 `pg_dump/pg_restore/openssl`，测试为 mock；没有真实 PostgreSQL restore drill |
-| P2.1 code freshness | `code_revalidations` 表、`code_freshness.py`、`code_health.py` 读取 latest revalidation；fresh 覆盖 created_at 过期，stale 报 freshness:stale | revalidation 仍需人工/worker 显式触发，尚无定时自动 revalidation |
+| P2.1 code freshness | `code_revalidations` 表、`code_freshness.py`、`code_health.py` 读取 latest revalidation；fresh 覆盖 created_at 过期，stale 报 freshness:stale；`schedule_code_revalidation.py --loop` 对本地 git HEAD 自动标记 fresh/stale | 远程/非 git source 会跳过，需要云侧重新拉取或人工确认；没有自动 reindex |
 | P0.4 public demo | 离线 echo demo + PBMC3K contract | 未实际运行 Scanpy PBMC3K |
 
 ## 设计一致性判断
@@ -84,8 +85,7 @@ Post-baseline wiring completed:
 1. 把 chat_record / Pseudonymizer 接入所有模型输入路径，补端到端测试
 2. 扩展 self-approval allowlist 到 Bio gates
 3. 用真实 PostgreSQL 做一次 pg_restore 演练
-4. 增加定时自动 revalidation
-5. 接入非 reference 的外部 async producer
+4. 接入非 reference 的外部 async producer
 ```
 
 ## 基线证据
