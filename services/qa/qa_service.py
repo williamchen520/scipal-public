@@ -16,7 +16,8 @@ import re
 from typing import Dict, List, Any, Optional
 
 from services.search.unified_retriever import UnifiedRetriever
-from services.review.llm_client import LLMClient, LLMError
+from services.review.llm_client import LLMError, create_llm_client
+from services.llm.model_gateway import ModelGateway
 from services.ai.rag_validator import RAGValidator
 from services.qa.verify import verify_answer
 from services.qa.budget import choose_top_k
@@ -93,46 +94,21 @@ class QAService:
         self.top_paragraphs = top_paragraphs
         self.top_figures = top_figures
         self.temperature = temperature
-        self._llm: Optional[LLMClient] = None
+        self._llm: Optional[ModelGateway] = None
         # V33.14: RAG 防幻觉校验（引用覆盖率，QA 场景不要求每个证据都被引用）
         self.validator = RAGValidator(coverage_threshold=0.8)
 
     @property
-    def llm(self) -> LLMClient:
+    def llm(self) -> ModelGateway:
         """懒加载 LLM 客户端（从环境变量读取配置）。"""
         if self._llm is None:
             self._llm = self._create_llm_from_env()
         return self._llm
 
     @staticmethod
-    def _create_llm_from_env() -> LLMClient:
-        """从环境变量创建 LLM 客户端。"""
-        provider = os.environ.get("SCIPAL_LLM_PROVIDER", "ollama").lower()
-
-        if provider == "openai":
-            # OpenAI 兼容模式（DeepSeek / DashScope / OpenAI 官方等）
-            base_url = os.environ.get(
-                "SCIPAL_LLM_BASE_URL",
-                "https://dashscope.aliyuncs.com/compatible-mode/v1"
-            )
-            api_key = os.environ.get("SCIPAL_LLM_API_KEY", "")
-            model = os.environ.get("SCIPAL_LLM_MODEL", "qwen-plus")
-            return LLMClient(
-                provider="openai",
-                model=model,
-                host=base_url,
-                api_key=api_key,
-            )
-        else:
-            # Ollama 本地模式
-            # V33.9: 改用 7b Q4_K_M 量化版（8GB显存可跑）
-            host = os.environ.get("SCIPAL_LLM_HOST", "http://localhost:11434")
-            model = os.environ.get("SCIPAL_LLM_MODEL", "qwen2.5:7b-instruct-q4_K_M")
-            return LLMClient(
-                provider="ollama",
-                model=model,
-                host=host,
-            )
+    def _create_llm_from_env() -> ModelGateway:
+        """从统一工厂创建经 ModelGateway 包装的客户端。"""
+        return create_llm_client()
 
     def is_llm_available(self) -> bool:
         """检查 LLM 服务是否可用。"""
