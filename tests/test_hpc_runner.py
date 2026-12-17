@@ -76,6 +76,15 @@ class FakeOperationRegistry:
             operation["external_operation_id"] = external_operation_id
         return operation
 
+    def retry(self, workspace_id, operation_id):
+        operation = next(item for item in self.operations.values()
+                         if item["operation_id"] == operation_id)
+        operation["status"] = "requested"
+        operation["receipt_json"] = {}
+        operation["external_operation_id"] = ""
+        operation["retry_count"] = int(operation.get("retry_count") or 0) + 1
+        return operation
+
 
 class SlurmSchedulerTest(unittest.TestCase):
     def test_submit_status_cancel(self):
@@ -203,6 +212,42 @@ class HpcBioRunnerTest(unittest.TestCase):
             with self.assertRaises(HpcUnknownOutcomeError):
                 runner.submit(request())
             self.assertEqual(operations.operations["idem_1"]["status"], "unknown_outcome")
+
+    def test_retry_archives_old_attempt_and_resubmits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scheduler = FakeScheduler()
+            operations = FakeOperationRegistry()
+            runner = HpcBioRunner(HpcConfig(
+                job_root=tmp, scheduler=scheduler, operations=operations,
+            ))
+            job_id = runner._job_id(request())
+            old_directory = Path(tmp) / job_id
+            old_directory.mkdir()
+            (old_directory / "job.json").write_text(
+                json.dumps({"job_id": job_id, "scheduler_job_id": "sched_old"}),
+                encoding="utf-8",
+            )
+            operations.operations["idem_1"] = {
+                "operation_id": "op_1", "status": "failed", "receipt_json": {},
+                "effect_class": "external_side_effect", "idempotency_key": "idem_1",
+                "retry_count": 0,
+            }
+            operations.retry("ws_1", "op_1")
+            receipt = runner.submit(request())
+            self.assertEqual(receipt.runner_job_id, job_id)
+            self.assertEqual(
+                operations.operations["idem_1"]["status"], "committed",
+            )
+            self.assertTrue((Path(tmp) / f"{job_id}.attempt1" / "job.json").is_file())
+            new_job = json.loads((old_directory / "job.json").read_text(encoding="utf-8"))
+            self.assertEqual(new_job["scheduler_job_id"], "sched_1")
+            self.assertEqual(len(scheduler.jobs), 1)
+
+    def test_retry_smoke_script(self):
+        from scripts.hpc_retry_smoke import run_smoke
+
+        report = run_smoke()
+        self.assertTrue(report["ok"], report)
 
     def test_submit_failure_recovers_found_scheduler_job(self):
         with tempfile.TemporaryDirectory() as tmp:
