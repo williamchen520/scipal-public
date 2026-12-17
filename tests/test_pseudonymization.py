@@ -85,6 +85,20 @@ class PseudonymizationTest(unittest.TestCase):
         self.assertIn("sample_id", text)
         self.assertIn("REVOKE", text)
 
+    def test_vault_not_exposed_in_routes_or_frontend(self):
+        hits = []
+        for root in (Path("routes"), Path("frontend")):
+            if not root.exists():
+                continue
+            for path in root.rglob("*"):
+                if path.is_file() and path.suffix in {".py", ".js", ".ts", ".tsx", ".html"}:
+                    try:
+                        if "sample_pseudonym_vault" in path.read_text(encoding="utf-8", errors="ignore"):
+                            hits.append(str(path))
+                    except OSError:
+                        continue
+        self.assertEqual(hits, [])
+
 
 if __name__ == "__main__":
     unittest.main()

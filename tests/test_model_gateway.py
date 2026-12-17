@@ -9,6 +9,7 @@ from unittest import mock
 from services.llm.model_gateway import ModelGateway, ModelGatewayError
 from services.qa.qa_service import QAService
 from services.review.llm_client import create_llm_client
+from services.security.pseudonymization import Pseudonymizer
 
 
 class FakeClient:
@@ -34,11 +35,35 @@ class FakeClient:
 
 
 class ModelGatewayTest(unittest.TestCase):
-    def test_local_provider_allows_data(self):
+    def test_local_provider_allows_internal_data(self):
         client = FakeClient("ollama")
-        gateway = ModelGateway(client, data_class="raw", local_only=True)
+        gateway = ModelGateway(client, data_class="internal", local_only=True)
         self.assertEqual(gateway.chat("s", "u"), "ok")
         self.assertEqual(client.calls[0][0], "chat")
+
+    def test_raw_sensitive_phi_are_denied_even_locally(self):
+        for value in ("raw", "sensitive", "phi"):
+            gateway = ModelGateway(FakeClient("ollama"), data_class=value, local_only=True)
+            with self.assertRaises(ModelGatewayError) as ctx:
+                gateway.chat("s", "u")
+            self.assertEqual(ctx.exception.code, "data_class_denied")
+
+    def test_chat_record_pseudonymizes_and_drops_unlisted_fields(self):
+        client = FakeClient("ollama")
+        gateway = ModelGateway(client, data_class="internal", local_only=True)
+        pseudonymizer = Pseudonymizer(master_key="unit-test-key")
+        result = gateway.chat_record(
+            "s",
+            {"sample_id": "SAMPLE-001", "count": 3, "real_name": "Alice"},
+            study_id="study-a",
+            allowed_fields=["sample_id", "count"],
+            pseudonymizer=pseudonymizer,
+        )
+        self.assertEqual(result, "ok")
+        user_prompt = client.calls[0][2]
+        self.assertNotIn("SAMPLE-001", user_prompt)
+        self.assertNotIn("real_name", user_prompt)
+        self.assertIn("psn_", user_prompt)
 
     def test_cloud_requires_local_only_opt_out(self):
         client = FakeClient("openai")
