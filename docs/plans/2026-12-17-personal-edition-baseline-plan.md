@@ -631,9 +631,11 @@ Operation read model 服务层已补：
   HTTP route 已获批准并添加：
     GET /api/bio/operations
     GET /api/bio/operations/<operation_id>
-Operation 写语义服务层已补（HTTP 写路由待架构批准）：
+Operation 写语义服务层已补，HTTP 写路由已获批准并添加：
   retry: failed -> requested；unknown/committed 不允许
   cancel: requested -> cancelled；dispatched/committed/unknown 不允许
+  POST /api/bio/operations/<operation_id>/retry
+  POST /api/bio/operations/<operation_id>/cancel
 ```
 
 G3 结论：
