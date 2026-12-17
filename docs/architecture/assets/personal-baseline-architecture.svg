@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-label="SciPal Personal Edition baseline architecture">
+  <defs>
+    <style>
+      .title { font: 700 30px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .subtitle { font: 14px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .section { font: 700 18px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #1e3a8a; }
+      .box { font: 700 15px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .note { font: 13px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #334155; }
+      .small { font: 12px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .wired { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+      .protocol { fill: #fff7ed; stroke: #f97316; stroke-width: 2; stroke-dasharray: 8 5; }
+      .domain { fill: #f0fdf4; stroke: #16a34a; stroke-width: 2; }
+      .data { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 2; }
+      .human { fill: #fefce8; stroke: #ca8a04; stroke-width: 2; }
+      .boundary { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1600" height="1160" fill="#f8fafc"/>
+  <text x="70" y="50" class="title">SciPal Personal Edition Baseline — 2026-12-18</text>
+  <text x="70" y="78" class="subtitle">Tag personal-baseline-2026-12-18 · target 7fcb834e · PostgreSQL-only runtime · DSH is maintainer tooling, not runtime</text>
+
+  <rect x="560" y="105" width="480" height="66" rx="12" class="human"/>
+  <text x="800" y="132" class="box" text-anchor="middle">Human — Personal Owner / Maintainer</text>
+  <text x="800" y="154" class="small" text-anchor="middle">final decision · signoff · approval · accountable owner</text>
+
+  <rect x="250" y="205" width="480" height="64" rx="12" class="wired"/>
+  <text x="490" y="232" class="box" text-anchor="middle">Browser Workbench</text>
+  <text x="490" y="253" class="small" text-anchor="middle">Personal Owner / Maintainer UI · Code Workbench</text>
+  <rect x="870" y="205" width="480" height="64" rx="12" class="protocol"/>
+  <text x="1110" y="232" class="box" text-anchor="middle">DSH — maintainer-side tooling</text>
+  <text x="1110" y="253" class="small" text-anchor="middle">patch / tests / candidate release · not a runtime dependency</text>
+  <path d="M800 171 L800 190 M490 190 L1110 190 M490 190 L490 205 M1110 190 L1110 205" class="arrow"/>
+
+  <rect x="70" y="305" width="1460" height="270" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="95" y="338" class="section">Control plane — reuse existing queue / gateway / ledger / audit</text>
+  <rect x="95" y="355" width="190" height="78" rx="10" class="wired"/>
+  <text x="190" y="382" class="box" text-anchor="middle">API / MCP</text>
+  <text x="190" y="405" class="small" text-anchor="middle">routes · mcp_server</text>
+
+  <rect x="315" y="355" width="230" height="78" rx="10" class="protocol"/>
+  <text x="430" y="382" class="box" text-anchor="middle">Runtime Orchestrator</text>
+  <text x="430" y="405" class="small" text-anchor="middle">DAG · capability routing · timeout</text>
+
+  <rect x="575" y="355" width="230" height="78" rx="10" class="wired"/>
+  <text x="690" y="382" class="box" text-anchor="middle">Plugin Registry / Manifest</text>
+  <text x="690" y="405" class="small" text-anchor="middle">kind · model_binding · data_scopes</text>
+
+  <rect x="835" y="355" width="230" height="78" rx="10" class="wired"/>
+  <text x="950" y="382" class="box" text-anchor="middle">ModelGateway</text>
+  <text x="950" y="405" class="small" text-anchor="middle">local-only · egress · data_class</text>
+
+  <rect x="1095" y="355" width="230" height="78" rx="10" class="wired"/>
+  <text x="1210" y="382" class="box" text-anchor="middle">HITL / self-approval</text>
+  <text x="1210" y="405" class="small" text-anchor="middle">human gate · personal_self_approval</text>
+
+  <rect x="95" y="455" width="430" height="80" rx="10" class="wired"/>
+  <text x="310" y="482" class="box" text-anchor="middle">Audit chain · PostgreSQL</text>
+  <text x="310" y="505" class="small" text-anchor="middle">audit_events · HMAC chain · correlation</text>
+
+  <rect x="555" y="455" width="360" height="80" rx="10" class="wired"/>
+  <text x="735" y="482" class="box" text-anchor="middle">PostgreSQL backup / restore</text>
+  <text x="735" y="505" class="small" text-anchor="middle">pg_dump · encrypted · pg_restore drill · config zip</text>
+
+  <rect x="945" y="455" width="545" height="80" rx="10" class="protocol"/>
+  <text x="1217" y="482" class="box" text-anchor="middle">Pseudonymization / deidentified model input</text>
+  <text x="1217" y="505" class="small" text-anchor="middle">Pseudonymizer · MappingVault · chat_record (pending full call-site wiring)</text>
+
+  <rect x="70" y="610" width="1460" height="230" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="95" y="642" class="section">Domain / execution planes</text>
+  <rect x="95" y="660" width="260" height="72" rx="10" class="domain"/>
+  <text x="225" y="687" class="box" text-anchor="middle">Literature / Code RAG</text>
+  <text x="225" y="709" class="small" text-anchor="middle">separate instances · evidence refs</text>
+
+  <rect x="385" y="660" width="260" height="72" rx="10" class="domain"/>
+  <text x="515" y="687" class="box" text-anchor="middle">Bio Platform</text>
+  <text x="515" y="709" class="small" text-anchor="middle">ToolContract · validation · execution · incident</text>
+
+  <rect x="675" y="660" width="260" height="72" rx="10" class="domain"/>
+  <text x="805" y="687" class="box" text-anchor="middle">Claims / Evidence</text>
+  <text x="805" y="709" class="small" text-anchor="middle">evidence ledger · human gate</text>
+
+  <rect x="965" y="660" width="260" height="72" rx="10" class="domain"/>
+  <text x="1095" y="687" class="box" text-anchor="middle">Review / Artifacts</text>
+  <text x="1095" y="709" class="small" text-anchor="middle">review status · report signoff</text>
+
+  <rect x="1255" y="660" width="245" height="72" rx="10" class="domain"/>
+  <text x="1377" y="687" class="box" text-anchor="middle">Harness</text>
+  <text x="1377" y="709" class="small" text-anchor="middle">trial · trace · assertion</text>
+
+  <rect x="95" y="750" width="520" height="70" rx="10" class="wired"/>
+  <text x="355" y="777" class="box" text-anchor="middle">Scheduler / workers / operations</text>
+  <text x="355" y="799" class="small" text-anchor="middle">agent_tasks · operation attempts · receipts · retry classification</text>
+
+  <rect x="645" y="750" width="410" height="70" rx="10" class="protocol"/>
+  <text x="850" y="777" class="box" text-anchor="middle">Agent bounded loop / async inbox</text>
+  <text x="850" y="799" class="small" text-anchor="middle">TaskResult · self-approved? no · delegation explicit</text>
+
+  <rect x="1085" y="750" width="415" height="70" rx="10" class="protocol"/>
+  <text x="1292" y="777" class="box" text-anchor="middle">PluginRunner audit / evidence correlation</text>
+  <text x="1292" y="799" class="small" text-anchor="middle">audit_sink optional · production wiring pending</text>
+
+  <rect x="70" y="875" width="1460" height="165" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="95" y="907" class="section">Data / boundary</text>
+  <rect x="95" y="925" width="590" height="72" rx="10" class="data"/>
+  <text x="390" y="952" class="box" text-anchor="middle">PostgreSQL 16 + pgvector</text>
+  <text x="390" y="975" class="small" text-anchor="middle">public · claims · publication · arbitration · harness · code_rag</text>
+
+  <rect x="715" y="925" width="360" height="72" rx="10" class="data"/>
+  <text x="895" y="952" class="box" text-anchor="middle">Config / backup archive</text>
+  <text x="895" y="975" class="small" text-anchor="middle">.env.example · config files · encrypted pg_dump</text>
+
+  <rect x="1105" y="925" width="395" height="72" rx="10" class="boundary"/>
+  <text x="1302" y="952" class="box" text-anchor="middle">No SQLite in Personal backup</text>
+  <text x="1302" y="975" class="small" text-anchor="middle">source of truth is PostgreSQL</text>
+
+  <rect x="70" y="1060" width="1460" height="75" rx="12" class="boundary"/>
+  <text x="95" y="1088" class="note">Hard boundaries: human owns final decisions · Agent cannot self-approve · ModelGateway gates egress · raw sensitive data is not sent to models · no second queue/gateway/ledger/audit.</text>
+  <text x="95" y="1112" class="note">Legend: solid blue = wired / documented baseline path; dashed orange = module/protocol implemented and tested, but full production call-site wiring remains a post-baseline gap.</text>
+</svg>

@@ -1,6 +1,6 @@
 # SciPal — 人在回路的科研智能体工作台
 
-> **状态：架构已稳定，后续主要通过 Agent 插件增加功能。**
+> **状态：架构已稳定；Personal Edition baseline 已于 2026-12-18 打 tag；后续主要通过 Agent 插件增加功能。**
 > SciPal 是可本地部署的科研工作台：文献/代码 RAG、Claims 与证据、综述与 artifact、
 > 独立仲裁回路、Harness 试验台。不是临床或受监管决策系统。
 
@@ -28,6 +28,35 @@
 > 详细视图：ToolContract 生命周期、分域 RAG、签名 site 执行、L3 promotion、incident/repair 与审计溯源。
 
 Bio 平台复用既有 SciPal 控制面、证据协议与审计边界，但不把工具文档与论文混合，也不把外部 CADD/WES/GWAS 或真实 HPC 验证冒充为已完成。详见 [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md)。
+
+## Personal Edition baseline
+
+![SciPal Personal baseline 架构](docs/architecture/assets/personal-baseline-architecture.svg)
+
+> Personal Owner / Maintainer 工作台：PostgreSQL-only 运行时、ModelGateway、插件 manifest/model binding、HITL self-approval、审计、备份恢复、code index freshness 和 Personal Runbook。
+
+```text
+baseline tag: personal-baseline-2026-12-18
+target: 7fcb834e
+release note: docs/releases/Personal-Baseline-2026-12-18.md
+```
+
+**实际交付状态**（详见 [completion review](docs/audits/Personal-Baseline-Completion-Review.md)）：
+
+```text
+已接入并验证：
+  配置/bootstrap/doctor、插件 manifest registry、ModelGateway 调用点、
+  task/correlation/effect/operation/retry 控制、HITL 标记、
+  Personal UI、runbook、可复现 tag。
+
+已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
+  Orchestrator、BoundedAgentLoop/AsyncResultInbox、插件 audit_sink、
+  插件 model_binding -> adapter client factory、Pseudonymizer/chat_record
+  调用点、self_approval_event -> append_audit、code_revalidations ->
+  code_health、PG 备份恢复真实演练、生产 worker 接线。
+```
+
+这个 tag 是可复现的 **协议/模块 baseline**，不是“所有运行时路径都已端到端接线”的声明。
 
 ---
 
@@ -215,21 +244,22 @@ services/                 领域服务
 mcp_server/               MCP servers
 plugins/                  运行时插件与 adapter
 frontend/                 Web UI
-deploy/sql/               migrations 001–126
+deploy/sql/               migrations 001–134 + base schemas
 tests/                    单元/集成测试
 scripts/                  guards、导出、runner
 docs/architecture/        架构决策
 docs/capabilities/        capability manifest
 ```
 
-当前规模（2026-12-15）：
+当前规模（2026-12-18）：
 
 ```text
-443 endpoint paths
-463 route+method
-18 blueprint groups
-127 locked migrations
+393 endpoint paths
+467 route+method
+42 blueprint groups
+135 locked migrations
 18 capability entries
+2600 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -245,6 +275,12 @@ pip install -r requirements.txt
 # PostgreSQL 16 + pgvector
 python scripts/migration_status.py --check
 
+# Personal 配置 / doctor / smoke
+python scripts/config_template.py --check
+python scripts/bootstrap_personal.py --init
+python scripts/bootstrap_personal.py --doctor
+python scripts/bootstrap_personal.py --smoke
+
 # Web
 python api_server_factory.py
 
@@ -252,6 +288,7 @@ python api_server_factory.py
 python mcp_server/harness_server.py
 ```
 
+Personal 运维：[Personal Runbook](docs/ops/Personal-Runbook.md)。
 部署与恢复：[RUNBOOK.md](docs/RUNBOOK.md)。
 
 ---
@@ -270,6 +307,9 @@ AgentManifest / AgentResult / Intake / Feedback
 reference clustering vertical
 DSH MCP 回归
 Bio 平台：ToolContract / ToolRelease、独立 tool_docs RAG、validation/promotion、签名 site 执行、incident/repair/checkpoint recovery、readiness/audit 报表
+Personal baseline：PostgreSQL-only 配置/bootstrap/doctor、插件 manifests、
+ModelGateway 边界、HITL self-approval 标记、PG 备份恢复工具、
+code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 ```
 
 尚未实现：
@@ -281,6 +321,9 @@ Bio 平台：ToolContract / ToolRelease、独立 tool_docs RAG、validation/prom
 真实 HPC / 集群 / quota / bind mounts 验证
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
+Orchestrator / BoundedAgentLoop / plugin audit_sink / Pseudonymizer 调用点 /
+code_freshness -> code_health 的端到端生产接线
+真实 PostgreSQL restore drill（live pg_dump/pg_restore）
 ```
 
 非目标：
@@ -301,6 +344,11 @@ Harness MCP 的 GUI profile 挂载
 - [Harness 边界与 MCP 契约](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent 三契约](docs/architecture/Agent-Contracts-Design.md)
 - [Bio 平台架构](docs/architecture/Bio-Platform-Architecture.md)
+- [Personal Baseline Plan](docs/plans/2026-12-17-personal-edition-baseline-plan.md)
+- [Personal Baseline Completion Review](docs/audits/Personal-Baseline-Completion-Review.md)
+- [Personal Baseline Release Note](docs/releases/Personal-Baseline-2026-12-18.md)
+- [Personal Runbook](docs/ops/Personal-Runbook.md)
+- [Personal Baseline Architecture SVG](docs/architecture/assets/personal-baseline-architecture.svg)
 - [转化医学临床数据访问与审计设计（仅设计）](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [研究方案治理、审阅与执行编排设计（仅设计）](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
 - [研究执行基础设施与平台自审计设计（仅设计）](docs/plans/bio-agent/06-research-execution-infrastructure-and-platform-audit-design.md)

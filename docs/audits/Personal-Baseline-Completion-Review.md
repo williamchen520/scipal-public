@@ -1,0 +1,91 @@
+# Personal Edition Baseline — Completion Review
+
+> 日期：2026-12-18
+> Baseline tag：`personal-baseline-2026-12-18` → `7fcb834e`
+> Review scope：P0.1–P0.23、P1.1–P1.3、P2.1–P2.4
+
+## 结论
+
+```text
+按“Personal baseline = 协议/模块完成 + 离线验证 + 文档 + 可复现 tag”：
+  基本完成。
+
+按“所有能力都接入真实生产调用路径”：
+  没有全部完成。
+```
+
+这次 baseline 的主要价值是把 Personal 版的边界、控制面、插件模型、审计、备份、运行手册和恢复路径固定下来；它**不是**一份“所有运行时都已端到端接线”的声明。
+
+## 已完成且已接入的部分
+
+```text
+P0.1–P0.3  portability / config template / bootstrap doctor / offline smoke
+P0.4       公开 echo demo + PBMC3K workflow contract 检查（未实际跑 PBMC3K）
+P0.7       干净 export smoke（不含 PostgreSQL / 真实模型）
+P0.8       YAML/TOML PluginManifest 字段与注册发现
+P0.14–P0.17 任务类型 / correlation / 术语 / ModelGateway 生产调用点
+P0.19      agent_task_decisions.personal_self_approval 持久化 + human gate
+P0.21–P0.23 effect metadata / operation attempt-receipt / retry 分类
+P1.1       agent_task.approve 的 owner 自批 allowlist 与 agent 拒绝
+P1.3       PostgreSQL-only backup/restore 脚本、manifest、摘要校验
+P2.2       Personal Owner / Maintainer UI 文案
+P2.3       Personal Runbook
+P2.4       baseline tag + release note
+```
+
+## 已实现但尚未完全接入生产路径的部分
+
+| 项 | 已完成 | 尚未接线 / 边界 |
+|---|---|---|
+| P0.5 / P0.11 插件模型绑定 | manifest `model_binding`、`create_plugin_gateway`、三插件隔离 smoke | 真实 `claim-verifier-nli` 等插件仍通过 `create_llm_client()` 全局 env；`plugin_binding` 尚未成为所有插件 adapter 的实际 client 工厂 |
+| P0.6 插件审计 | `PluginRunner` 可选 `audit_sink`、`plugin_audit_event` | `audit_sink` 目前只有 smoke/test 调用；默认 Runner 仍只写 JSONL，生产 worker 未统一落 `audit_events` |
+| P0.9 Orchestrator | 确定性 DAG、capability 路由、超时、失败隔离 | `services/runtime/orchestrator.py` 只有测试调用，未接 scheduler / agent worker 主循环 |
+| P0.10 跨插件 Evidence/Audit | orchestrator 共享 correlation、evidence_refs、human_gate 元数据 | evidence_refs 仍是调用方传入的 metadata；没有和 Evidence 表/账本写入统一 |
+| P0.12 Bounded loop | `BoundedAgentLoop`、`AsyncResultInbox`、决策状态机 | 未接入真实 agent worker；delegation 仅一次显式 delegate |
+| P0.18 Pseudonymization | keyed pseudonym、MappingVault、allowlist、`ModelGateway.chat_record` | 生产模型调用点尚未全部改走 `chat_record`；没有端到端“真实 sample ID 不进入模型/日志/审计”集成测试 |
+| P0.19 / P1.1 self-approval 审计 | decision 表有 `personal_self_approval`，有 `self_approval_event` helper | `hitl.decide` 尚未自动 append 该审计事件；allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
+| P1.2 DSH plugin loop | 巡检器规则 patch + tests + candidate JSON | candidate 仍是仓库 JSON 记录，不是运行时 ToolRelease |
+| P1.3 备份恢复 | PG-only 脚本、加密、config、摘要校验 | 本地无 `pg_dump/pg_restore/openssl`，测试为 mock；没有真实 PostgreSQL restore drill |
+| P2.1 code freshness | `code_revalidations` 表、`code_freshness.py`、fresh/stale/unverified | `code_health.py` 尚未读取 revalidation；需要人工/worker 显式调用 |
+| P0.4 public demo | 离线 echo demo + PBMC3K contract | 未实际运行 Scanpy PBMC3K |
+
+## 设计一致性判断
+
+```text
+架构边界：符合
+  - Personal 只依赖 PostgreSQL，不为备份/启动引入 SQLite fallback
+  - DSH 是维护者工具，不是运行时依赖
+  - Human 拥有最终决定；Agent 不能自批
+  - ModelGateway 是 egress 边界
+
+协议/模块完成度：高
+  - 每个 baseline 项有脚本/模块、测试和文档
+  - tag 可复现，clean smoke 可离线执行
+
+生产接线完成度：中等
+  - Orchestrator / bounded loop / plugin audit / pseudonymization / freshness
+    仍有“模块已写、调用点未全部接”的缺口
+```
+
+## 建议的后续工作（按优先级）
+
+```text
+1. 把 plugin model_binding 接到真实 adapter 的 LLM client 工厂
+2. 把 PluginRunner audit_sink 接到生产 worker，并 append_audit
+3. 把 Orchestrator + BoundedAgentLoop 接入 agent_tasks/scheduler worker
+4. 把 chat_record / Pseudonymizer 接入所有模型输入路径，补端到端测试
+5. 把 self_approval_event 接入 hitl.decide，并扩展 Bio gate allowlist
+6. 用真实 PostgreSQL 做一次 pg_restore 演练，并让 code_health 读取 revalidation
+```
+
+## 基线证据
+
+```text
+tag: personal-baseline-2026-12-18
+target: 7fcb834e
+release note: docs/releases/Personal-Baseline-2026-12-18.md
+test baseline after test-hygiene PR #1767:
+  2600 tests, 0 failures, 0 errors, 68 skipped
+```
+
+test-hygiene PR #1767 在 tag 之后合并，用于把本机测试基线从 `1 failure + 8 errors` 清理为全绿；baseline tag 本身仍指向 `7fcb834e`。

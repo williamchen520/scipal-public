@@ -1,6 +1,6 @@
 # SciPal — Human-in-the-Loop Research Agent Workbench
 
-> **Status: architecture stable; features are added through Agent plugins.**
+> **Status: architecture stable; Personal Edition baseline tagged 2026-12-18; features are added through Agent plugins.**
 > SciPal is a local-first research workbench: literature/code RAG, claims and evidence,
 > review and artifacts, an independent arbitration loop, and a Harness test bench.
 > Not a clinical or regulated decision system.
@@ -29,6 +29,38 @@
 > Detailed view: ToolContract lifecycle, domain-separated RAG, signed site execution, L3 promotion, incident/repair and audit provenance.
 
 The Bio platform shares the existing SciPal control planes, evidence protocol and audit boundaries. It does not merge tool documentation with papers, and does not claim external CADD/WES/GWAS or real HPC validation. See [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md).
+
+## Personal Edition baseline
+
+![SciPal Personal baseline architecture](docs/architecture/assets/personal-baseline-architecture.svg)
+
+> Personal Owner / Maintainer workbench: PostgreSQL-only runtime, ModelGateway, plugin manifest/model bindings, HITL self-approval, audit, backup/restore, code index freshness, and Personal runbook.
+
+```text
+baseline tag: personal-baseline-2026-12-18
+target: 7fcb834e
+release note: docs/releases/Personal-Baseline-2026-12-18.md
+```
+
+**Actual delivery status** (see [completion review](docs/audits/Personal-Baseline-Completion-Review.md)):
+
+```text
+Wired and verified in the baseline:
+  config/bootstrap/doctor, plugin manifest registry, ModelGateway call sites,
+  task/correlation/effect/operation/retry controls, HITL marker,
+  Personal UI copy, runbook, reproducible tag.
+
+Implemented as module/protocol + offline tests, but not fully wired into
+every production path:
+  Orchestrator, BoundedAgentLoop/AsyncResultInbox, plugin audit_sink,
+  plugin model_binding -> adapter client factory, Pseudonymizer/chat_record
+  call sites, self_approval_event -> append_audit, code_revalidations ->
+  code_health, PG backup/restore real drill, and production worker wiring.
+```
+
+The tag is a reproducible **protocol/module baseline**, not a claim that every
+runtime path has end-to-end production wiring. Do not start `scipal-enterprise`
+from it until the wiring gaps above are accepted or closed.
 
 ---
 
@@ -217,21 +249,22 @@ services/                 domain services
 mcp_server/               MCP servers
 plugins/                  runtime plugins and adapters
 frontend/                 web UI
-deploy/sql/               migrations 001–126
+deploy/sql/               migrations 001–134 + base schemas
 tests/                    unit and integration tests
 scripts/                  guards, exports, runners
 docs/architecture/        architecture decisions
 docs/capabilities/        capability manifest
 ```
 
-Current scale (2026-12-15):
+Current scale (2026-12-18):
 
 ```text
-443 endpoint paths
-463 route+method
-18 blueprint groups
-127 locked migrations
+393 endpoint paths
+467 route+method
+42 blueprint groups
+135 locked migrations
 18 capability entries
+2600 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -247,6 +280,12 @@ pip install -r requirements.txt
 # PostgreSQL 16 + pgvector, then:
 python scripts/migration_status.py --check
 
+# Personal configuration / doctor / smoke
+python scripts/config_template.py --check
+python scripts/bootstrap_personal.py --init
+python scripts/bootstrap_personal.py --doctor
+python scripts/bootstrap_personal.py --smoke
+
 # Web
 python api_server_factory.py
 
@@ -254,6 +293,7 @@ python api_server_factory.py
 python mcp_server/harness_server.py
 ```
 
+Personal operations: [Personal Runbook](docs/ops/Personal-Runbook.md).
 Deployment and recovery: [RUNBOOK.md](docs/RUNBOOK.md).
 
 ---
@@ -272,6 +312,9 @@ AgentManifest / AgentResult / Intake / Feedback
 reference clustering vertical
 DSH MCP regression
 Bio platform: ToolContract / ToolRelease, separate tool-docs RAG, validation/promotion, signed site execution, incident/repair/checkpoint recovery, readiness/audit reports
+Personal baseline: PostgreSQL-only config/bootstrap/doctor, plugin manifests,
+ModelGateway boundaries, HITL self-approval marker, PG backup/restore tooling,
+code freshness revalidation, Personal UI/runbook, reproducible baseline tag
 ```
 
 Not implemented yet:
@@ -283,6 +326,9 @@ real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
+end-to-end production wiring of Orchestrator / BoundedAgentLoop / plugin
+audit_sink / Pseudonymizer call sites / code_freshness -> code_health
+real PostgreSQL restore drill with live pg_dump/pg_restore
 ```
 
 Non-goals:
@@ -303,6 +349,11 @@ not for clinical or regulated decisions
 - [Harness Boundary and MCP Contract](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent Contracts](docs/architecture/Agent-Contracts-Design.md)
 - [Bio Platform Architecture](docs/architecture/Bio-Platform-Architecture.md)
+- [Personal Baseline Plan](docs/plans/2026-12-17-personal-edition-baseline-plan.md)
+- [Personal Baseline Completion Review](docs/audits/Personal-Baseline-Completion-Review.md)
+- [Personal Baseline Release Note](docs/releases/Personal-Baseline-2026-12-18.md)
+- [Personal Runbook](docs/ops/Personal-Runbook.md)
+- [Personal Baseline Architecture SVG](docs/architecture/assets/personal-baseline-architecture.svg)
 - [Clinical Translational Data Access and Audit Design (design only)](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [Research Protocol Review and Execution Audit Design (design only)](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
 - [Research Execution Infrastructure and Platform Audit Design (design only)](docs/plans/bio-agent/06-research-execution-infrastructure-and-platform-audit-design.md)
