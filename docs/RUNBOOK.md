@@ -3,6 +3,7 @@
 > Status: operational draft, 2026-11-20.
 > Scope: single-host Docker Compose deployment.
 > This is not a claim of 24/7 production support.
+> Personal single-user operation: [Personal Runbook](ops/Personal-Runbook.md).
 
 ## 1. Start
 
