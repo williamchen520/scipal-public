@@ -35,3 +35,18 @@ capability 匹配 plugin.id / plugin.port / plugin.kind
 ```
 
 DSH 关闭时仍可运行：只使用本地 PluginRegistry / PluginRunner，不读取 DSH session。
+
+## 跨插件 Evidence / Audit（P0.10）
+
+`run_dag(..., task_id=..., correlation_id=...)` 会为未显式指定的 invocation 注入
+共享 task/correlation。每次成功后产生 AuditEvent，包含：
+
+```text
+plugin_id / run_id / correlation_id / task_id
+evidence_refs（invocation + output）
+model.provider / model.model
+human_gate 引用
+```
+
+结果中的 `audit_event_id` 可回查 AuditEvent。`human_gate` 只是引用，不替代
+human decision 表。
