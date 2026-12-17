@@ -1386,3 +1386,26 @@ Follow-up:
 ```text
 generic non-reference async producer registry
 ```
+
+## 2026-12-18 — PR #1780 generic agent producer registry
+
+```text
+PR: #1780
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  9 producer/agent_loop/registry tests OK
+  full suite: 2637 tests, OK (skipped=68), PYTHON_EXIT=0
+  migrations=136 errors=0
+  validate_arch / spec / generate_all OK
+  wiring: shared build_agent_registry for worker/producer; fake non-reference adapter test
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real PostgreSQL restore drill using Docker pg tools
+```

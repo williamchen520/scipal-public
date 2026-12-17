@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from services.agents.reference.clustering import ReferenceClusteringAgent  # noqa: E402
+from services.agents.builtin import build_agent_registry  # noqa: E402
 from services.db.pg_pool import core_connection  # noqa: E402
 
 
@@ -44,10 +44,16 @@ def idempotency_key(job_id: str) -> str:
     return f"async_result:{job_id}"
 
 
-def build_result(row: dict[str, Any]) -> dict[str, Any]:
+def build_result(
+    row: dict[str, Any],
+    *,
+    registry: Any = None,
+) -> dict[str, Any]:
     agent_id = str(row.get("agent_id") or "")
-    if agent_id != "reference_clustering":
-        raise ValueError(f"unsupported async producer agent: {agent_id}")
+    registry = registry or build_agent_registry()
+    agent = registry.get(agent_id)
+    if agent is None:
+        raise ValueError(f"unknown async producer agent: {agent_id}")
     payload = row.get("input_json") or {}
     if isinstance(payload, str):
         payload = json.loads(payload)
@@ -58,7 +64,7 @@ def build_result(row: dict[str, Any]) -> dict[str, Any]:
         task = {}
     task = dict(task)
     task.setdefault("run_id", str(row.get("run_id") or row.get("task_id") or ""))
-    result = ReferenceClusteringAgent().execute(task)
+    result = agent.execute(task)
     return asdict(result)
 
 
@@ -99,13 +105,14 @@ def run_once(
     token: str,
     limit: int,
     dry_run: bool,
+    agent_registry: Any = None,
 ) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     for row in pending_jobs(limit):
         job_id = str(row.get("job_id") or "")
         task_id = str(row.get("task_id") or "")
         try:
-            result = build_result(row)
+            result = build_result(row, registry=agent_registry)
             if dry_run:
                 results.append({
                     "job_id": job_id,

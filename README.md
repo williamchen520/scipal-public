@@ -56,13 +56,14 @@ Wired and verified in the baseline:
   BoundedAgentLoop in the agent_loop worker path,
   DurableAsyncResultInbox + agent_async/agent_async_result paths,
   reference_clustering async producer bridge,
+  generic agent producer registry,
   scheduled code revalidation bridge,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  non-reference async job producer,
+  non-reference agent adapter registration,
   heuristic free-text identifier detection, PG backup/restore real
   drill, and production worker wiring.
 ```
@@ -273,7 +274,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2636 unit/integration tests (68 skipped)
+2637 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -335,7 +336,7 @@ real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-heuristic free-text identifier detection / non-reference async job producer
+heuristic free-text identifier detection / non-reference agent adapters
 real PostgreSQL restore drill with live pg_dump/pg_restore
 ```
 

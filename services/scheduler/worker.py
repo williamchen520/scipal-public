@@ -20,8 +20,7 @@ from services.db.pg_pool import pg_connection
 
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
-from services.agents.reference.clustering import ReferenceClusteringAgent
-from services.agents.registry import AgentRegistry
+from services.agents.builtin import build_agent_registry
 from services.agents.contracts import AgentResult
 from services.governance.audit import append_audit
 from services.hypothesis.candidates import collect as collect_hypothesis_candidates
@@ -233,8 +232,7 @@ def execute_agent_loop(
         raise ValueError("agent task must be an object")
     max_attempts = max(1, min(int(payload.get("max_attempts") or 3), 10))
     delegate_id = str(payload.get("delegate_agent_id") or "").strip()
-    registry = AgentRegistry()
-    registry.register(ReferenceClusteringAgent())
+    registry = build_agent_registry()
     agent = registry.get(agent_id)
     if agent is None:
         raise ValueError(f"unknown agent: {agent_id}")
