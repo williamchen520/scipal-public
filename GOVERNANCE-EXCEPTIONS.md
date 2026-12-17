@@ -282,3 +282,26 @@ Follow-up:
 ```text
 site operation retry consumption
 ```
+
+## 2026-12-17 — PR #1731 site operation retry worker
+
+```text
+PR: #1731
+base: dev
+approved_by: human (session user "批准合并。我们按计划执行到哪个阶段了？")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  39 affected tests OK
+  validate_arch 467/467 OK
+  spec / schema / duplicate guards OK
+  full suite: 2492 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+plan progress review / next planned stage
+```
