@@ -65,6 +65,49 @@ class CodeHealthTest(unittest.TestCase):
         self.assertEqual(unresolved, 0)
         self.assertEqual(coverage, 1.0)
 
+    def test_fresh_revalidation_overrides_old_created_at(self):
+        code_conn = _Conn({"n": 5})
+        bm25_conn = _Conn({"n": 5})
+        result = code_health.check_library(
+            code_conn,
+            bm25_conn,
+            {
+                "library_id": "lib_1",
+                "snapshot_id": "snap_1",
+                "commit_sha": "abc123",
+                "created_at": datetime.now(timezone.utc).replace(year=2024),
+                "revalidation_status": "fresh",
+                "verified_at": datetime.now(timezone.utc),
+                "verified_commit_sha": "abc123",
+            },
+            max_age_days=30,
+            skip_graph=True,
+        )
+        self.assertEqual(result["freshness"], "fresh")
+        self.assertEqual(result["status"], "PASS")
+
+    def test_stale_revalidation_fails_health(self):
+        code_conn = _Conn({"n": 5})
+        bm25_conn = _Conn({"n": 5})
+        result = code_health.check_library(
+            code_conn,
+            bm25_conn,
+            {
+                "library_id": "lib_1",
+                "snapshot_id": "snap_1",
+                "commit_sha": "abc123",
+                "created_at": datetime.now(timezone.utc),
+                "revalidation_status": "stale",
+                "verified_at": datetime.now(timezone.utc),
+                "verified_commit_sha": "abc123",
+            },
+            max_age_days=30,
+            skip_graph=True,
+        )
+        self.assertEqual(result["freshness"], "stale")
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("freshness:stale", result["errors"])
+
 
 if __name__ == "__main__":
     unittest.main()

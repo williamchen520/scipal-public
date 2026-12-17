@@ -15,6 +15,7 @@ from psycopg.rows import dict_row
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from code_rag.resolve import load, module_of, resolve_import_target
+from code_rag.freshness import FRESH, STALE, evaluate_freshness
 
 BM25_TABLE = "public.code_units_bm25"
 
@@ -48,6 +49,21 @@ def check_library(code_conn, bm25_conn, row, max_age_days: float, skip_graph: bo
     created_at = row["created_at"]
     now = datetime.now(timezone.utc)
     age_days = round((now - created_at).total_seconds() / 86400, 1) if created_at else None
+    latest = None
+    if row.get("revalidation_status"):
+        latest = {
+            "snapshot_id": snapshot_id,
+            "commit_sha": row.get("verified_commit_sha") or commit,
+            "status": row.get("revalidation_status"),
+            "verified_at": row.get("verified_at"),
+        }
+    freshness = evaluate_freshness(
+        snapshot_id=snapshot_id,
+        commit_sha=commit,
+        latest=latest,
+        now=now,
+        max_age_days=max_age_days,
+    )
     units = code_conn.execute(
         "SELECT count(*) AS n FROM code_rag.code_units WHERE library_id=%s AND snapshot_id=%s "
         "AND unit_type <> 'file'",
@@ -75,7 +91,9 @@ def check_library(code_conn, bm25_conn, row, max_age_days: float, skip_graph: bo
         errors.append("no_units")
     if bm25_units != units:
         errors.append(f"bm25_mismatch:{bm25_units}!={units}")
-    if age_days is not None and age_days > max_age_days:
+    if freshness == STALE:
+        errors.append("freshness:stale")
+    if freshness != FRESH and age_days is not None and age_days > max_age_days:
         errors.append(f"stale:{age_days}d>{max_age_days}d")
     if internal_coverage is not None and internal_coverage < 0.98:
         warnings.append(f"internal_coverage:{internal_coverage}")
@@ -84,6 +102,8 @@ def check_library(code_conn, bm25_conn, row, max_age_days: float, skip_graph: bo
         "snapshot_id": snapshot_id,
         "commit": commit,
         "age_days": age_days,
+        "freshness": freshness,
+        "verified_at": str(row.get("verified_at") or ""),
         "units": units,
         "files": files,
         "symbols": symbols,
@@ -112,9 +132,17 @@ def main() -> int:
     with psycopg.connect(args.code_dsn, row_factory=dict_row) as code_conn, \
          psycopg.connect(args.bm25_dsn, row_factory=dict_row) as bm25_conn:
         rows = code_conn.execute(
-            "SELECT library_id,snapshot_id,commit_sha,created_at FROM code_rag.code_snapshots "
-            "WHERE is_active AND (%s::text[] = '{}' OR library_id = ANY(%s)) "
-            "ORDER BY library_id",
+            "SELECT s.library_id,s.snapshot_id,s.commit_sha,s.created_at,"
+            "r.status AS revalidation_status,r.verified_at AS verified_at,"
+            "r.commit_sha AS verified_commit_sha "
+            "FROM code_rag.code_snapshots s "
+            "LEFT JOIN LATERAL ("
+            "  SELECT status,verified_at,commit_sha FROM code_rag.code_revalidations "
+            "  WHERE library_id=s.library_id AND snapshot_id=s.snapshot_id "
+            "  ORDER BY verified_at DESC LIMIT 1"
+            ") r ON true "
+            "WHERE s.is_active AND (%s::text[] = '{}' OR s.library_id = ANY(%s)) "
+            "ORDER BY s.library_id",
             (args.library_id, args.library_id),
         ).fetchall()
         results = [

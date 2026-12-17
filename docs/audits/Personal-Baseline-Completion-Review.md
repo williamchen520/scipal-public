@@ -46,7 +46,7 @@ P2.4       baseline tag + release note
 | P0.19 / P1.1 self-approval 审计 | `hitl.decide` 在同一事务 append AuditEvent；self-approval 用 `self_approval_event`，普通 decision 用 human_decision event；agent actor 在服务层拒绝 | allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
 | P1.2 DSH plugin loop | 巡检器规则 patch + tests + candidate JSON | candidate 仍是仓库 JSON 记录，不是运行时 ToolRelease |
 | P1.3 备份恢复 | PG-only 脚本、加密、config、摘要校验 | 本地无 `pg_dump/pg_restore/openssl`，测试为 mock；没有真实 PostgreSQL restore drill |
-| P2.1 code freshness | `code_revalidations` 表、`code_freshness.py`、fresh/stale/unverified | `code_health.py` 尚未读取 revalidation；需要人工/worker 显式调用 |
+| P2.1 code freshness | `code_revalidations` 表、`code_freshness.py`、`code_health.py` 读取 latest revalidation；fresh 覆盖 created_at 过期，stale 报 freshness:stale | revalidation 仍需人工/worker 显式触发，尚无定时自动 revalidation |
 | P0.4 public demo | 离线 echo demo + PBMC3K contract | 未实际运行 Scanpy PBMC3K |
 
 ## 设计一致性判断
