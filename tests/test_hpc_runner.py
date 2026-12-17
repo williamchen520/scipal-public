@@ -12,10 +12,12 @@ from services.runtime.hpc_runner import (
     HpcBioRunner,
     HpcConfig,
     HpcError,
+    HpcUnknownOutcomeError,
     SlurmScheduler,
     TesScheduler,
     _status,
 )
+from services.scheduler.retry import classify_task_error
 
 
 def request():
@@ -34,13 +36,45 @@ class FakeScheduler:
         self.jobs = {}
         self.state = "running"
         self.cancelled = []
+        self.found = None
+        self.fail_submit = False
     def submit(self, job):
+        if self.fail_submit:
+            raise HpcError("submit timed out")
         self.jobs["sched_1"] = job
         return "sched_1"
     def status(self, scheduler_job_id):
         return self.state
     def cancel(self, scheduler_job_id):
         self.cancelled.append(scheduler_job_id)
+    def find(self, job_name):
+        return self.found
+
+
+class FakeOperationRegistry:
+    def __init__(self):
+        self.operations = {}
+
+    def create_or_get(self, workspace_id, actor, payload):
+        key = payload["idempotency_key"]
+        if key not in self.operations:
+            self.operations[key] = {
+                "operation_id": "op_1",
+                "status": "requested",
+                "receipt_json": {},
+                "effect_class": payload["effect_class"],
+                "idempotency_key": key,
+            }
+        return {"operation": self.operations[key], "created": True}
+
+    def mark(self, workspace_id, operation_id, status, *, receipt=None, external_operation_id=""):
+        operation = next(item for item in self.operations.values()
+                         if item["operation_id"] == operation_id)
+        operation["status"] = status
+        if receipt is not None:
+            operation["receipt_json"] = receipt
+            operation["external_operation_id"] = external_operation_id
+        return operation
 
 
 class SlurmSchedulerTest(unittest.TestCase):
@@ -65,6 +99,17 @@ class SlurmSchedulerTest(unittest.TestCase):
         scheduler = SlurmScheduler(run_command=lambda command: (1, "", "boom"))
         with self.assertRaises(HpcError):
             scheduler.submit({"script_path": "run.sh"})
+
+    def test_find_by_name(self):
+        calls = []
+        def run(command):
+            calls.append(command)
+            if command[0] == "squeue":
+                return 0, "123\n", ""
+            return 1, "", ""
+        scheduler = SlurmScheduler(run_command=run)
+        self.assertEqual(scheduler.find("hpc_job"), "123")
+        self.assertIn("-n", calls[0])
 
 
 class TesSchedulerTest(unittest.TestCase):
@@ -128,6 +173,56 @@ class HpcBioRunnerTest(unittest.TestCase):
             result = runner.cancel(receipt.runner_job_id)
             self.assertEqual(result.status, "cancelled")
             self.assertEqual(scheduler.cancelled, ["sched_1"])
+
+    def test_operation_reserved_and_committed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scheduler = FakeScheduler()
+            operations = FakeOperationRegistry()
+            runner = HpcBioRunner(HpcConfig(
+                job_root=tmp, scheduler=scheduler, operations=operations,
+            ))
+            receipt = runner.submit(request())
+            operation = operations.operations["idem_1"]
+            self.assertEqual(receipt.runner_job_id, runner._job_id(request()))
+            self.assertEqual(operation["status"], "committed")
+            self.assertEqual(operation["receipt_json"]["runner_job_id"], receipt.runner_job_id)
+            self.assertEqual(len(scheduler.jobs), 1)
+            # A retry returns the persisted receipt and does not submit again.
+            again = runner.submit(request())
+            self.assertEqual(again.runner_job_id, receipt.runner_job_id)
+            self.assertEqual(len(scheduler.jobs), 1)
+
+    def test_unknown_submit_marks_operation_unknown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scheduler = FakeScheduler()
+            scheduler.fail_submit = True
+            operations = FakeOperationRegistry()
+            runner = HpcBioRunner(HpcConfig(
+                job_root=tmp, scheduler=scheduler, operations=operations,
+            ))
+            with self.assertRaises(HpcUnknownOutcomeError):
+                runner.submit(request())
+            self.assertEqual(operations.operations["idem_1"]["status"], "unknown_outcome")
+
+    def test_submit_failure_recovers_found_scheduler_job(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scheduler = FakeScheduler()
+            scheduler.fail_submit = True
+            scheduler.found = "sched_recovered"
+            operations = FakeOperationRegistry()
+            runner = HpcBioRunner(HpcConfig(
+                job_root=tmp, scheduler=scheduler, operations=operations,
+            ))
+            receipt = runner.submit(request())
+            self.assertEqual(receipt.runner_job_id, runner._job_id(request()))
+            job = json.loads(
+                (Path(tmp) / receipt.runner_job_id / "job.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(job["scheduler_job_id"], "sched_recovered")
+            self.assertEqual(operations.operations["idem_1"]["status"], "committed")
+
+    def test_unknown_outcome_error_is_classified(self):
+        self.assertEqual(classify_task_error(HpcUnknownOutcomeError("unknown")), "unknown_outcome")
 
 
 if __name__ == "__main__":
