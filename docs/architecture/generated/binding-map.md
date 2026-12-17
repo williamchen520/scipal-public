@@ -9,7 +9,7 @@
 bindings:          672
 unresolved target: 229
 unresolved dynamic: 16
-source SHA-256:    382af9fc93fa14763e1aae6ca278060bff6fde52d9376a4ed756c1758820d634
+source SHA-256:    2e6a4af55ed9c045eebc3a9342e77a119bb55e32eb286c1dc35a3bc7f4ef0b7c
 ```
 
 ## By kind
@@ -116,8 +116,8 @@ registry: 31
 | `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:162` | non-literal attribute name |
 | `getattr` | `build_db.test_image_export` | `build_db\test_image_export.py:34` | non-literal attribute name |
 | `getattr` | `code_rag.db` | `code_rag\db.py:41` | non-literal attribute name |
-| `getattr` | `plugins.sdk` | `plugins\sdk.py:67` | non-literal attribute name |
-| `import_module` | `plugins.sdk` | `plugins\sdk.py:66` | non-literal module argument |
+| `getattr` | `plugins.sdk` | `plugins\sdk.py:96` | non-literal attribute name |
+| `import_module` | `plugins.sdk` | `plugins\sdk.py:95` | non-literal module argument |
 | `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
 | `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:74` | non-literal attribute name |
 | `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
