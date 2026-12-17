@@ -48,13 +48,14 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   配置/bootstrap/doctor、插件 manifest registry、ModelGateway 调用点、
   插件 model_binding -> claim-verifier-nli 真实 adapter、
   ModelGateway raw identifier 字段 guard + chat_record 脱敏路径、
+  code_health 消费 code_revalidations freshness、
   task/correlation/effect/operation/retry 控制、HITL 标记 + decision 审计、
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
   Orchestrator、BoundedAgentLoop/AsyncResultInbox、插件 audit_sink、
-  Pseudonymizer/chat_record 全调用点覆盖、code_revalidations ->
-  code_health、PG 备份恢复真实演练、生产 worker 接线。
+  Pseudonymizer/chat_record 全调用点覆盖、PG 备份恢复真实演练、
+  定时自动 revalidation、生产 worker 接线。
 ```
 
 这个 tag 是可复现的 **协议/模块 baseline**，不是“所有运行时路径都已端到端接线”的声明。

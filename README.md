@@ -49,14 +49,15 @@ Wired and verified in the baseline:
   config/bootstrap/doctor, plugin manifest registry, ModelGateway call sites,
   plugin model_binding -> actual claim-verifier-nli adapter,
   ModelGateway raw identifier-field guard + chat_record deidentified path,
+  code_health consuming code_revalidations freshness,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
   Orchestrator, BoundedAgentLoop/AsyncResultInbox, plugin audit_sink,
-  Pseudonymizer/chat_record full call-site coverage, code_revalidations ->
-  code_health, PG backup/restore real drill, and production worker wiring.
+  Pseudonymizer/chat_record full call-site coverage, PG backup/restore real
+  drill, scheduled revalidation, and production worker wiring.
 ```
 
 The tag is a reproducible **protocol/module baseline**, not a claim that every
