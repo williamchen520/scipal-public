@@ -28,6 +28,7 @@ unknown              尚未声明/尚未接入；不自动重试
 | `agent.paper_analysis` | agent_task | implemented | read_only | none | auto_by_error_class |
 | `agent.code_rag` | agent_task | implemented | idempotent_write | keyed | auto_by_error_class |
 | `agent.hypothesis_collect` | agent_task | implemented | idempotent_write | keyed | auto_by_error_class |
+| `agent.plugin_run` | agent_task | implemented | unknown | none | no_auto_retry_unknown |
 | `agent.reference_clustering` | agent | reference | read_only | none | auto_by_error_class |
 | `bio.fixture` | runner | implemented | read_only | keyed | auto_by_error_class |
 | `bio.nextflow` | runner | implemented | idempotent_write | keyed | auto_by_error_class |

@@ -49,6 +49,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   插件 model_binding -> claim-verifier-nli 真实 adapter、
   ModelGateway raw identifier 字段 guard + chat_record 脱敏路径、
   code_health 消费 code_revalidations freshness、
+  plugin_run worker 路径中的 PluginRunner audit_sink、
   task/correlation/effect/operation/retry 控制、HITL 标记 + decision 审计、
   Personal UI、runbook、可复现 tag。
 
@@ -323,8 +324,8 @@ code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 真实 HPC / 集群 / quota / bind mounts 验证
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
-Orchestrator / BoundedAgentLoop / plugin audit_sink / Pseudonymizer 调用点 /
-code_freshness -> code_health 的端到端生产接线
+  Orchestrator / BoundedAgentLoop / Pseudonymizer 自由文本调用点
+  的端到端生产接线
 真实 PostgreSQL restore drill（live pg_dump/pg_restore）
 ```
 

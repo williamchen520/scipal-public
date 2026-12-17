@@ -12,6 +12,7 @@ import threading
 from pathlib import Path
 import time
 import uuid
+from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -19,7 +20,9 @@ from services.db.pg_pool import pg_connection
 
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
+from services.governance.audit import append_audit
 from services.hypothesis.candidates import collect as collect_hypothesis_candidates
+from services.plugins import PluginRegistry, PluginRunner
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
@@ -104,6 +107,44 @@ def execute_hypothesis_collect(payload: dict[str, Any]) -> dict[str, Any]:
         limit=args["limit"],
     )
     return {"kind": "hypothesis_collect", **result}
+
+
+def execute_plugin_run(
+    payload: dict[str, Any],
+    *,
+    task_id: str,
+    run_id: str = "",
+) -> dict[str, Any]:
+    plugin_id = str(payload.get("plugin_id") or "").strip()
+    plugin_input = payload.get("input") or {}
+    if not plugin_id:
+        raise ValueError("plugin_id required")
+    if not isinstance(plugin_input, dict):
+        raise ValueError("plugin input must be an object")
+
+    def audit_sink(event: Any) -> None:
+        event = replace(
+            event,
+            workspace_id=os.environ.get("SCIPAL_DEFAULT_WORKSPACE_ID", "ws_default"),
+        )
+        with core_connection() as pg:
+            append_audit(pg, event)
+            pg.commit()
+
+    registry = PluginRegistry().load()
+    runner = PluginRunner(registry, audit_sink=audit_sink)
+    run = runner.run(
+        plugin_id,
+        plugin_input,
+        task_id=task_id,
+        correlation_id=run_id or task_id,
+    )
+    return {
+        "kind": "plugin_run",
+        "plugin_id": run.plugin_id,
+        "run_id": run.run_id,
+        "output": run.output or {},
+    }
 
 
 def _heartbeat_loop(task_id: str, worker: str, stop: threading.Event) -> None:
@@ -207,6 +248,12 @@ def run_once(worker: str) -> dict[str, Any] | None:
         elif task_type == "code_rag":
             artifact_dir = Path("logs") / "agent_artifacts" / task_id
             result = run_code_rag(payload, artifact_dir=artifact_dir)
+        elif task_type == "plugin_run":
+            result = execute_plugin_run(
+                payload,
+                task_id=task_id,
+                run_id=str(task.get("run_id") or ""),
+            )
         else:
             raise ValueError(f"unsupported task type: {task_type}")
         complete(task_id, worker, result)

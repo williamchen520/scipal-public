@@ -99,9 +99,9 @@
   <text x="850" y="777" class="box" text-anchor="middle">Agent bounded loop / async inbox</text>
   <text x="850" y="799" class="small" text-anchor="middle">TaskResult · self-approved? no · delegation explicit</text>
 
-  <rect x="1085" y="750" width="415" height="70" rx="10" class="protocol"/>
-  <text x="1292" y="777" class="box" text-anchor="middle">PluginRunner audit / evidence correlation</text>
-  <text x="1292" y="799" class="small" text-anchor="middle">audit_sink optional · production wiring pending</text>
+  <rect x="1085" y="750" width="415" height="70" rx="10" class="wired"/>
+  <text x="1292" y="777" class="box" text-anchor="middle">plugin_run worker / audit_sink</text>
+  <text x="1292" y="799" class="small" text-anchor="middle">PluginRunner -> AuditEvent -> audit_events</text>
 
   <rect x="70" y="875" width="1460" height="165" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
   <text x="95" y="907" class="section">Data / boundary</text>

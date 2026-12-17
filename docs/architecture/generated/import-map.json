@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "d6c6818dc3a58a607a9f2ccc1622df083d8201bb2b5a41c2f1bb5cd9a90d043f"
+    "source_sha256": "9e8ea811ac31a8475e86c28556e77a4d46f3a1136f5476e694169524c29a745c"
   },
   "cycles": [
     [
@@ -3992,11 +3992,19 @@
     },
     {
       "from": "services.scheduler.worker",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.scheduler.worker",
       "to": "services.hypothesis.candidates"
     },
     {
       "from": "services.scheduler.worker",
       "to": "services.observability.logging_setup"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.plugins"
     },
     {
       "from": "services.scheduler.worker",
@@ -5720,7 +5728,7 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1233,
+    "internal_imports": 1235,
     "modules": 677,
     "parse_errors": 11
   }

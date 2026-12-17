@@ -31,6 +31,13 @@ P1.3       PostgreSQL-only backup/restore 脚本、manifest、摘要校验
 P2.2       Personal Owner / Maintainer UI 文案
 P2.3       Personal Runbook
 P2.4       baseline tag + release note
+
+Post-baseline wiring completed:
+  plugin model_binding -> claim-verifier-nli adapter
+  HITL decision -> AuditEvent append_audit
+  ModelGateway raw identifier-field guard
+  code_health -> code_revalidations freshness
+  plugin_run agent task -> PluginRunner audit_sink -> audit_events
 ```
 
 ## 已实现但尚未完全接入生产路径的部分
@@ -38,7 +45,7 @@ P2.4       baseline tag + release note
 | 项 | 已完成 | 尚未接线 / 边界 |
 |---|---|---|
 | P0.5 / P0.11 插件模型绑定 | manifest `model_binding`、`create_plugin_gateway`、三插件隔离 smoke；`claim-verifier-nli` 已通过 `PluginRegistry.bind_manifest` 使用 per-plugin gateway | 无 binding 时仍保留 `create_llm_client()` fallback；未来新增 LLM adapter 需实现同一 `bind_manifest` hook |
-| P0.6 插件审计 | `PluginRunner` 可选 `audit_sink`、`plugin_audit_event` | `audit_sink` 目前只有 smoke/test 调用；默认 Runner 仍只写 JSONL，生产 worker 未统一落 `audit_events` |
+| P0.6 插件审计 | `PluginRunner` 可选 `audit_sink`；新增 `plugin_run` 生产 agent task，worker 中 audit_sink 写 `audit_events` | 默认 Runner 仍只写 JSONL；只有 `plugin_run` 任务路径自动 append audit，其他调用方需显式传 sink |
 | P0.9 Orchestrator | 确定性 DAG、capability 路由、超时、失败隔离 | `services/runtime/orchestrator.py` 只有测试调用，未接 scheduler / agent worker 主循环 |
 | P0.10 跨插件 Evidence/Audit | orchestrator 共享 correlation、evidence_refs、human_gate 元数据 | evidence_refs 仍是调用方传入的 metadata；没有和 Evidence 表/账本写入统一 |
 | P0.12 Bounded loop | `BoundedAgentLoop`、`AsyncResultInbox`、决策状态机 | 未接入真实 agent worker；delegation 仅一次显式 delegate |
@@ -63,19 +70,18 @@ P2.4       baseline tag + release note
   - tag 可复现，clean smoke 可离线执行
 
 生产接线完成度：中等
-  - Orchestrator / bounded loop / plugin audit / pseudonymization / freshness
+  - Orchestrator / bounded loop / pseudonymization free-text / real PG restore
     仍有“模块已写、调用点未全部接”的缺口
 ```
 
 ## 建议的后续工作（按优先级）
 
 ```text
-1. 把 plugin model_binding 接到真实 adapter 的 LLM client 工厂
-2. 把 PluginRunner audit_sink 接到生产 worker，并 append_audit
-3. 把 Orchestrator + BoundedAgentLoop 接入 agent_tasks/scheduler worker
-4. 把 chat_record / Pseudonymizer 接入所有模型输入路径，补端到端测试
-5. 把 self_approval_event 接入 hitl.decide，并扩展 Bio gate allowlist
-6. 用真实 PostgreSQL 做一次 pg_restore 演练，并让 code_health 读取 revalidation
+1. 把 Orchestrator + BoundedAgentLoop 接入 agent_tasks/scheduler worker
+2. 把 chat_record / Pseudonymizer 接入所有模型输入路径，补端到端测试
+3. 扩展 self-approval allowlist 到 Bio gates
+4. 用真实 PostgreSQL 做一次 pg_restore 演练
+5. 增加定时自动 revalidation
 ```
 
 ## 基线证据

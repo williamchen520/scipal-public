@@ -16,7 +16,7 @@ from services.security.principal import current
 MODES = {"research", "engineering"}
 # Only types with an actual scheduler worker branch are accepted here.
 # literature_review / evidence_check are intentionally rejected until implemented.
-TYPES = {"paper_analysis", "code_rag", "hypothesis_collect"}
+TYPES = {"paper_analysis", "code_rag", "hypothesis_collect", "plugin_run"}
 TERMINAL = {"completed", "failed", "cancelled"}
 
 
