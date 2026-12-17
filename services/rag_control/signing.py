@@ -11,10 +11,13 @@ import hashlib
 import os
 from pathlib import Path
 
+from config.paths import DATA_DIR
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
-KEY_PATH = Path(os.environ.get("SCIPAL_RAG_SIGNING_KEY", r"G:/runs/rag_signing_key.pem"))
+KEY_PATH = Path(
+    os.environ.get("SCIPAL_RAG_SIGNING_KEY", str(DATA_DIR / "rag_signing_key.pem"))
+)
 
 
 def _load_or_create() -> Ed25519PrivateKey:

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "b77e8bbf33dccb6ae36c1e0065f7045f55c7c978efaebc1ff43b51b51a7c27e1"
+    "source_sha256": "76f6bf86c7921d43a742fc3bb69483501055a893b45046e9b027d377e3a5a867"
   },
   "bindings": [
     {
@@ -4630,7 +4630,7 @@
       "confidence": "exact",
       "file": "services\\rag_control\\signing.py",
       "kind": "env",
-      "line": 17,
+      "line": 19,
       "name": "SCIPAL_RAG_SIGNING_KEY",
       "source_module": "services.rag_control.signing",
       "target_module": "",
