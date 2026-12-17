@@ -32,6 +32,19 @@ def _find_parsed_paper(filename: str, conn=None):
     return find_parsed_paper(filename)
 
 
+def _find_parsed_papers(filenames: list[str]) -> dict[str, Any]:
+    override = globals().get("_lookup_override")
+    if override is not None:
+        return {
+            name: result
+            for name in filenames
+            if (result := override(name)) is not None
+        }
+    from services.papers.lookup import find_parsed_papers
+
+    return find_parsed_papers(filenames)
+
+
 def build_papers_actions_blueprint(
     *,
     db_path: Path,
@@ -84,8 +97,6 @@ def build_papers_actions_blueprint(
     from routes.papers_actions_context import PaperActionsContext
     from routes.papers_actions_local import register as register_paper_local_routes
 
-    from services.papers.lookup import find_parsed_papers as _find_parsed_papers
-
     paper_ctx = PaperActionsContext(
         db_path=db_path,
         project_root=project_root,
@@ -108,4 +119,3 @@ def build_papers_actions_blueprint(
 
 
     return bp
-

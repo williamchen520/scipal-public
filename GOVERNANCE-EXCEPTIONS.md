@@ -1095,3 +1095,25 @@ Follow-up:
 ```text
 Personal baseline complete; scipal-enterprise fork deferred by human
 ```
+
+## 2026-12-18 — PR #1767 PostgreSQL test hygiene
+
+```text
+PR: #1767
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  23 targeted tests OK
+  full suite: 2600 tests, OK (skipped=68), PYTHON_EXIT=0
+  validate_arch / spec / generate_all OK
+  fixes: batch paper lookup override + PG/code-write test isolation
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Personal baseline stable; scipal-enterprise fork deferred by human
+```

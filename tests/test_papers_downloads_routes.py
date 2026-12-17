@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import sqlite3
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from flask import Flask
 
@@ -73,6 +75,9 @@ def make_app(root: Path, db: Path):
 
 class PapersDownloadTests(unittest.TestCase):
     def setUp(self) -> None:
+        self.env_patch = mock.patch.dict(os.environ, {"SCIPAL_AUTH_REQUIRED": "0"})
+        self.env_patch.start()
+        self.addCleanup(self.env_patch.stop)
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
