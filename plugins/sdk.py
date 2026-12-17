@@ -14,6 +14,7 @@ CORE_API = "1"
 EFFECT_CLASSES = {"read_only", "idempotent_write", "external_side_effect", "irreversible", "unknown"}
 IDEMPOTENCY_SUPPORT = {"none", "keyed", "provider", "unknown"}
 CANCEL_SEMANTICS = {"unsupported", "best_effort", "supported", "unknown"}
+PLUGIN_KINDS = {"rag", "agent", "tool", "service"}
 MODEL_BINDING_KEYS = {"provider", "model", "api_key_ref"}
 API_KEY_REF_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
@@ -29,6 +30,11 @@ class PluginManifest:
     core_api: str
     entrypoint: str
     description: str = ""
+    kind: str = "service"
+    capabilities: dict[str, Any] = field(default_factory=dict)
+    data_scopes: list[str] = field(default_factory=list)
+    health: dict[str, Any] = field(default_factory=dict)
+    audit: dict[str, Any] = field(default_factory=dict)
     enabled: bool = False
     effect_class: str = "unknown"
     idempotency_support: str = "unknown"
@@ -74,6 +80,17 @@ def load_manifest(path: Path) -> PluginManifest:
         raise PluginError(f"{plugin_id}: invalid cancel_semantics: {cancel_semantics!r}")
     if not isinstance(receipt_schema, dict):
         raise PluginError(f"{plugin_id}: receipt_schema must be an object")
+    kind = str(data.get("kind") or "service")
+    if kind not in PLUGIN_KINDS:
+        raise PluginError(f"{plugin_id}: invalid kind: {kind!r}")
+    capabilities = data.get("capabilities") or {}
+    data_scopes = data.get("data_scopes") or []
+    health = data.get("health") or {}
+    audit = data.get("audit") or {}
+    if not isinstance(capabilities, dict) or not isinstance(health, dict) or not isinstance(audit, dict):
+        raise PluginError(f"{plugin_id}: capabilities/health/audit must be objects")
+    if not isinstance(data_scopes, list) or any(not isinstance(item, str) or not item for item in data_scopes):
+        raise PluginError(f"{plugin_id}: data_scopes must be a list of strings")
     model_binding = data.get("model_binding") or {}
     if not isinstance(model_binding, dict):
         raise PluginError(f"{plugin_id}: model_binding must be an object")
@@ -92,6 +109,11 @@ def load_manifest(path: Path) -> PluginManifest:
         core_api=core_api,
         entrypoint=entrypoint,
         description=str(data.get("description") or ""),
+        kind=kind,
+        capabilities=dict(capabilities),
+        data_scopes=list(data_scopes),
+        health=dict(health),
+        audit=dict(audit),
         enabled=bool(data.get("enabled", False)),
         effect_class=effect_class,
         idempotency_support=idempotency_support,
