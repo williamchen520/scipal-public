@@ -17,6 +17,7 @@ from services.security.principal import current
 from services.tenancy.web import resolve_workspace
 from services.runtime.execution_sites import SiteRegistry, SiteRegistryError
 from services.runtime.site_jobs import SiteJobError, SiteJobRegistry
+from services.runtime.operations import OperationRegistry
 from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
 from services.runtime.tool_releases import ToolReleaseError, ToolReleaseRegistry
 from services.runtime.bio_cases import BioCaseError, BioCaseRegistry
@@ -220,7 +221,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("workspace access denied", 403)
         payload = request.get_json(silent=True) or {}
         try:
-            row = SiteJobRegistry().enqueue(workspace_id, user_id, payload)
+            row = SiteJobRegistry(operations=OperationRegistry()).enqueue(workspace_id, user_id, payload)
         except SiteJobError as exc:
             return site_job_error(exc)
         return jsonify(row), 201

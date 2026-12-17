@@ -3,6 +3,9 @@
 SiteRunner verifies a signed bundle, checks data locality and read-only mount
 policy, records an audit envelope, then delegates execution to a BioRunnerPort.
 It opens no listening server and does not accept arbitrary shell commands.
+
+SiteRunner runs on the site and stays database-free. The central
+SiteJobRegistry owns the durable Operation for site-job enqueue.
 """
 from __future__ import annotations
 

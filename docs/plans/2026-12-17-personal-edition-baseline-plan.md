@@ -617,7 +617,9 @@ HPC config smoke 脚本：
   只检查 runner/scheduler/job_root/OperationRegistry，不提交作业
 TES 已支持 find(job_name)：
   GET /tasks?name=... 并过滤匹配 name 的 task
-SiteRunner 的 Operation 接线仍未完成。
+中央 SiteJobRegistry.enqueue 已接 OperationRegistry：
+  使用 site:<idempotency_key> 预留 / committed receipt
+  SiteRunner 保持 site 侧数据库隔离，不直接访问 OperationRegistry
 ```
 
 G3 结论：
@@ -671,7 +673,7 @@ Personal 版本服务：
 | P0.19 | P0 | Human adjudication | execution / validation / review / human_decision / approval 分离；human decision 记录 | AI 不能成为最终裁决；Personal self-approval 显式标记 | PENDING |
 | P0.20 | P0 | 模型边界测试 | 外发拦截、脱敏、pseudonym、无本地模型 fail closed、审计最小化 | 所有硬约束测试通过；无原始 prompt / key | PENDING |
 | P0.21 | P0 | effect_class 声明 | ToolContract / PluginManifest 增加 effect_class、幂等、receipt、cancel、compensation 字段 | 每个 action 可判定副作用类型和重试策略 | IN REVIEW |
-| P0.22 | P0 | Operation / 幂等存储 | 持久化 runtime_operations / attempts / receipts；idempotency_key 唯一约束 | worker 重启后可找到旧 Operation；不重复副作用 | IN REVIEW (HPC bridge added; SiteRunner pending) |
+| P0.22 | P0 | Operation / 幂等存储 | 持久化 runtime_operations / attempts / receipts；idempotency_key 唯一约束 | worker 重启后可找到旧 Operation；不重复副作用 | IN REVIEW (HPC + central site-job bridge) |
 | P0.23 | P0 | worker retry 分类 | 按 transient / permanent / unknown_outcome / conflict 分类；unknown 不自动 retry | 不再所有异常统一重试；unknown 先对账 | IN REVIEW |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | PENDING |
 | P1.2 | P1 | DSH 插件闭环 | 用 DSH 改一个真实小工具或巡检器规则：patch / tests / candidate release | 一次真实 Personal 插件闭环可复现 | PENDING |
