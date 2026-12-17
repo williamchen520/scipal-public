@@ -90,6 +90,17 @@ class ModelGatewayTest(unittest.TestCase):
         self.assertIn("psn_", client.calls[0][1])
         self.assertIn("psn_", client.calls[0][2])
 
+    def test_gateway_uses_custom_pseudonym_text_pattern(self):
+        client = FakeClient("ollama")
+        with mock.patch.dict(os.environ, {
+            "SCIPAL_PSEUDONYM_KEY": "unit-test-key",
+            "SCIPAL_PSEUDONYM_TEXT_PATTERN": r"CASE-\d+",
+        }, clear=False):
+            gateway = ModelGateway(client, data_class="internal", local_only=True)
+        gateway.chat("s", "CASE-123 needs review")
+        self.assertNotIn("CASE-123", client.calls[0][2])
+        self.assertIn("psn_", client.calls[0][2])
+
     def test_cloud_requires_local_only_opt_out(self):
         client = FakeClient("openai")
         gateway = ModelGateway(client, data_class="public", local_only=True)

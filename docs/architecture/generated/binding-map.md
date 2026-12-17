@@ -6,10 +6,10 @@
 ## Snapshot
 
 ```text
-bindings:          689
+bindings:          690
 unresolved target: 239
 unresolved dynamic: 17
-source SHA-256:    4121b5b449e29ce55fa77372e7ad3deb9367064fde8f7ce4196040f664c294bc
+source SHA-256:    a21b57a51539cabe94bed3128a493c0bdb7c6e2d0833aecea2fb944787e73a5d
 ```
 
 ## By kind
@@ -18,7 +18,7 @@ source SHA-256:    4121b5b449e29ce55fa77372e7ad3deb9367064fde8f7ce4196040f664c29
 decorator: 118
 dynamic_getattr: 80
 dynamic_import: 6
-env: 450
+env: 451
 registry: 35
 ```
 
@@ -106,7 +106,7 @@ registry: 35
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_decide` | `mcp_server\scheduler_server.py:80` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `health` | `mcp_server\scipal_server.py:163` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `search_papers` | `mcp_server\scipal_server.py:175` | heuristic |
-| … | 609 more | | | | |
+| … | 610 more | | | | |
 
 ## Unresolved dynamic dispatch
 
@@ -120,7 +120,7 @@ registry: 35
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:133` | non-literal module argument |
 | `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
 | `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:74` | non-literal attribute name |
-| `getattr` | `services.llm.model_gateway` | `services\llm\model_gateway.py:79` | non-literal attribute name |
+| `getattr` | `services.llm.model_gateway` | `services\llm\model_gateway.py:89` | non-literal attribute name |
 | `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
 | `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |

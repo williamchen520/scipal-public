@@ -66,7 +66,7 @@ Wired and verified in the baseline:
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
   production bioinformatics Agent,
-  heuristic free-text identifier detection, production-scale restore
+  regex-based free-text identifier detection (configurable), production-scale restore
   validation, and production worker wiring.
 ```
 
@@ -276,7 +276,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2640 unit/integration tests (68 skipped)
+2642 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -338,7 +338,7 @@ real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-heuristic free-text identifier detection / production bioinformatics Agent
+regex-based free-text identifier detection / production bioinformatics Agent
 production-scale PostgreSQL restore drill
 ```
 
