@@ -2,15 +2,23 @@
 from __future__ import annotations
 
 import json
+import os
 import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from services.governance.personal_approval import actor_is_human
+from services.governance.audit import append_audit, new_event
+from services.governance.personal_approval import actor_is_human, self_approval_event
 from services.db.pg_pool import core_connection
 
 DECISIONS = {"approve", "reject", "rerun", "dispute"}
 TERMINAL = {"completed", "failed", "cancelled"}
+DECISION_RESULTS = {
+    "approve": "approved",
+    "reject": "rejected",
+    "rerun": "queued",
+    "dispute": "disputed",
+}
 
 
 def next_status(decision: str) -> str:
@@ -66,10 +74,13 @@ def decide(
 ) -> dict[str, Any]:
     if decision not in DECISIONS:
         raise ValueError(f"unknown decision: {decision}")
+    if not actor_is_human(actor):
+        raise ValueError("agent actor cannot decide")
     target = next_status(decision)
     with core_connection() as pg:
         row = pg.execute(
-            "SELECT task_id,status,created_by FROM agent_tasks WHERE task_id=%s FOR UPDATE",
+            "SELECT task_id,status,created_by,run_id FROM agent_tasks "
+            "WHERE task_id=%s FOR UPDATE",
             (task_id,),
         ).fetchone()
         if not row:
@@ -79,7 +90,9 @@ def decide(
         self_approval = validate_personal_self_approval(
             decision, actor or "", str(row.get("created_by") or ""), bool(personal_self_approval)
         )
+        decision_id = "dec_" + uuid.uuid4().hex[:16]
         decision_record = {
+            "decision_id": decision_id,
             "decision": decision,
             "actor": actor or "unknown",
             "reason": reason,
@@ -91,7 +104,7 @@ def decide(
             "(decision_id,task_id,decision,actor,reason,personal_self_approval) "
             "VALUES (%s,%s,%s,%s,%s,%s)",
             (
-                "dec_" + uuid.uuid4().hex[:16], task_id, decision,
+                decision_id, task_id, decision,
                 decision_record["actor"], reason, self_approval,
             ),
         )
@@ -106,6 +119,39 @@ def decide(
                 task_id,
             ),
         ).fetchone()
+        run_id = str(row.get("run_id") or "")
+        workspace_id = os.environ.get("SCIPAL_DEFAULT_WORKSPACE_ID", "ws_default")
+        if self_approval:
+            event = self_approval_event(
+                actor=str(actor),
+                action="agent_task.approve",
+                target=task_id,
+                workspace_id=workspace_id,
+                task_id=task_id,
+                run_id=run_id,
+                correlation_id=run_id or task_id,
+                decision_id=decision_id,
+            )
+        else:
+            event = new_event(
+                workspace_id=workspace_id,
+                aggregate_type="human_decision",
+                aggregate_id=task_id,
+                action=f"agent_task.{decision}",
+                result=DECISION_RESULTS[decision],
+                actor_id=str(actor),
+                task_id=task_id,
+                run_id=run_id,
+                correlation_id=run_id or task_id,
+                reason=reason,
+                metadata={
+                    "decision": decision,
+                    "decision_id": decision_id,
+                    "personal_self_approval": False,
+                    "human_gate": "agent_task",
+                },
+            )
+        append_audit(pg, event)
         pg.commit()
     return {"task": dict(updated), "decision": decision_record}
 
