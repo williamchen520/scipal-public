@@ -666,6 +666,11 @@
       "version": "132_audit_correlation",
       "file": "deploy/sql/132_audit_correlation.sql",
       "sha256": "eca0ad569edf84b6de10b0026ddcc4e913561a0d284ebaa4a1bec80fbb1a697d"
+    },
+    {
+      "version": "133_sample_pseudonym_vault",
+      "file": "deploy/sql/133_sample_pseudonym_vault.sql",
+      "sha256": "42ae7f3b1983c26919c0da9f2eaf8bb63b32b030607246b8849e2d4ba1c14477"
     }
   ]
 }
