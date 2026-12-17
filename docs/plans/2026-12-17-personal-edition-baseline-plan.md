@@ -608,6 +608,10 @@ HpcBioRunner 已接 OperationRegistry：
   submit 异常时先 find，查到则恢复，查不到才标记 unknown_outcome；
   TES 仍无按名查询实现，保持 fallback。
 run_worker 已按 transient / permanent / unknown_outcome 分类决定 retry。
+configured_runner() 已支持 SCIPAL_BIO_RUNNER=hpc：
+  SCIPAL_HPC_SCHEDULER=slurm|tes
+  SCIPAL_HPC_JOB_ROOT / SCIPAL_BIO_NEXTFLOW_BIN / SCIPAL_BIO_WORK_DIR
+  始终注入 OperationRegistry
 SiteRunner 的 Operation 接线仍未完成。
 ```
 
