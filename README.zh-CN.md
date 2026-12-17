@@ -53,11 +53,12 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   plugin_dag worker 路径中的 Orchestrator、
   agent_loop worker 路径中的 BoundedAgentLoop、
   DurableAsyncResultInbox + agent_async/agent_async_result 路径、
+  reference_clustering async producer 桥、
   task/correlation/effect/operation/retry 控制、HITL 标记 + decision 审计、
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
-  外部 async job producer、Pseudonymizer/chat_record 全调用点覆盖、
+  非 reference 的外部 async job producer、Pseudonymizer/chat_record 全调用点覆盖、
   PG 备份恢复真实演练、定时自动 revalidation、BoundedAgentLoop 生产 worker 接线。
 ```
 
@@ -264,7 +265,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2625 unit/integration tests (68 skipped)
+2629 unit/integration tests (68 skipped)
 ```
 
 ---

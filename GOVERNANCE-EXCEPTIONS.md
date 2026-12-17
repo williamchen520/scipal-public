@@ -1317,3 +1317,26 @@ Follow-up:
 ```text
 external async job producer for reference_clustering
 ```
+
+## 2026-12-18 — PR #1777 reference async producer
+
+```text
+PR: #1777
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  10 async producer/inbox tests OK
+  migrations=136 errors=0
+  full suite: 2629 tests, OK (skipped=68), PYTHON_EXIT=0
+  validate_arch / spec / generate_all OK
+  wiring: reference_clustering producer -> agent_async_result task
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+scheduled code revalidation bridge
+```
