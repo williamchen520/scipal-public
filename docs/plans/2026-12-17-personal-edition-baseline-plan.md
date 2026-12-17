@@ -612,6 +612,11 @@ configured_runner() 已支持 SCIPAL_BIO_RUNNER=hpc：
   SCIPAL_HPC_SCHEDULER=slurm|tes
   SCIPAL_HPC_JOB_ROOT / SCIPAL_BIO_NEXTFLOW_BIN / SCIPAL_BIO_WORK_DIR
   始终注入 OperationRegistry
+HPC config smoke 脚本：
+  scripts/hpc_config_smoke.py
+  只检查 runner/scheduler/job_root/OperationRegistry，不提交作业
+TES 已支持 find(job_name)：
+  GET /tasks?name=... 并过滤匹配 name 的 task
 SiteRunner 的 Operation 接线仍未完成。
 ```
 
