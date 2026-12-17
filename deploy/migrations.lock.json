@@ -651,6 +651,11 @@
       "version": "129_runtime_operations",
       "file": "deploy/sql/129_runtime_operations.sql",
       "sha256": "bb00b229551deb8d9a9b7879cb9af1d1c7a26e119e31c8ae5583279f0b061ddf"
+    },
+    {
+      "version": "130_site_jobs_idempotency_index",
+      "file": "deploy/sql/130_site_jobs_idempotency_index.sql",
+      "sha256": "72863e8dfdef1f205325c7ba3ae8f29f47ada3f4a5b69ca83d687ca05f2d72f4"
     }
   ]
 }

@@ -239,6 +239,12 @@ class SiteJobTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "unknown_outcome")
         self.assertEqual(operations.operations["site:idem_1"]["status"], "unknown_outcome")
 
+    def test_migration_contains_idempotency_index(self):
+        text = Path("deploy/sql/130_site_jobs_idempotency_index.sql").read_text(encoding="utf-8")
+        self.assertIn("idx_site_jobs_idempotency", text)
+        self.assertIn("bundle_json", text)
+        self.assertIn("idempotency_key", text)
+
 
 if __name__ == "__main__":
     unittest.main()
