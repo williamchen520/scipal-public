@@ -7,6 +7,8 @@ import unittest
 from unittest import mock
 
 from services.llm.model_gateway import ModelGateway, ModelGatewayError
+from services.qa.qa_service import QAService
+from services.review.llm_client import create_llm_client
 
 
 class FakeClient:
@@ -77,6 +79,27 @@ class ModelGatewayTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {}, clear=True):
             gateway = ModelGateway(FakeClient("openai"))
         self.assertTrue(gateway.local_only)
+
+    def test_factory_returns_gateway(self):
+        with mock.patch.dict(os.environ, {"SCIPAL_LLM_PROVIDER": "ollama"}, clear=False):
+            gateway = create_llm_client()
+        self.assertIsInstance(gateway, ModelGateway)
+        self.assertEqual(gateway.provider, "ollama")
+
+    def test_factory_cloud_fails_closed_by_default(self):
+        with mock.patch.dict(os.environ, {
+            "SCIPAL_LLM_PROVIDER": "openai",
+            "SCIPAL_MODEL_GATEWAY_LOCAL_ONLY": "1",
+        }, clear=False):
+            gateway = create_llm_client(data_class="public")
+        with self.assertRaises(ModelGatewayError) as ctx:
+            gateway.chat("s", "u", license_value="CC BY")
+        self.assertEqual(ctx.exception.code, "local_only")
+
+    def test_qa_service_uses_gateway_factory(self):
+        with mock.patch.dict(os.environ, {"SCIPAL_LLM_PROVIDER": "ollama"}, clear=False):
+            gateway = QAService._create_llm_from_env()
+        self.assertIsInstance(gateway, ModelGateway)
 
 
 if __name__ == "__main__":

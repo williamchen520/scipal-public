@@ -338,9 +338,9 @@ def _default_draft(
 
     generator = context.services.get("generator")
     if generator is None:
-        from services.review.llm_client import LLMClient
+        from services.review.llm_client import create_llm_client
 
-        generator = ReviewGenerator(LLMClient())
+        generator = ReviewGenerator(create_llm_client())
 
     retrieve = _read_json(context.run_dir / "retrieve.json")
     outline, cards = _draft_inputs(plan, retrieve, evidence, context.spec.topic)

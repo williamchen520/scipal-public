@@ -507,3 +507,25 @@ Follow-up:
 ```text
 P0.17 model call-site migration
 ```
+
+## 2026-12-17 — PR #1741 Model Gateway call-site migration
+
+```text
+PR: #1741
+base: dev
+approved_by: human (session user "批准合并。对 summary_llm 做正式 refactor，补插件绕过 ModelGateway 的结构性防护")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  69 affected tests OK
+  validate_arch / spec / generate_all OK
+  full suite: 2524 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+summary_llm refactor + plugin ModelGateway bypass guard
+```
