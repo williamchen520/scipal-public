@@ -54,7 +54,7 @@ Post-baseline wiring completed:
 | P0.9 Orchestrator | 确定性 DAG、capability 路由、超时、失败隔离；新增 `plugin_dag` 生产 agent task，worker 调用 Orchestrator 并写插件审计 | DAG 节点插件 effect 仍由 manifest 决定；`plugin_dag` 任务自身 effect_class=unknown/no auto retry |
 | P0.10 跨插件 Evidence/Audit | orchestrator 共享 correlation、evidence_refs、human_gate 元数据 | evidence_refs 仍是调用方传入的 metadata；没有和 Evidence 表/账本写入统一 |
 | P0.12 Bounded loop | `BoundedAgentLoop` 已接 `agent_loop`；`agent_async` + `agent_async_jobs` 持久化 inbox + `agent_async_result` 回调 task；reference_clustering 本地 producer 已接 | 非 reference 的外部 async producer 仍需独立接入；delegation 仅一次显式 delegate |
-| P0.18 Pseudonymization | keyed pseudonym、MappingVault、allowlist、`ModelGateway.chat_record`；普通 chat/chat_json 拒绝 identifier 字段名，除非显式 deidentified | 生产模型调用点尚未全部改走 `chat_record`；自由文本中的真实 ID 仍无 DLP；没有端到端“真实 sample ID 不进入模型/日志/审计”集成测试 |
+| P0.18 Pseudonymization | keyed pseudonym、MappingVault、allowlist、`ModelGateway.chat_record`；普通 chat/chat_json 拒绝 identifier 字段名；配置 `SCIPAL_PSEUDONYM_KEY` 后 ModelGateway 自动替换 system/user prompt 中 identifier-like token | 自由文本识别是启发式前缀规则（sample/subject/patient 等），不是完整 DLP；任意无前缀 ID 仍需调用方 `chat_record` 或显式 pseudonymization |
 | P0.19 / P1.1 self-approval 审计 | `hitl.decide` 在同一事务 append AuditEvent；self-approval 用 `self_approval_event`，普通 decision 用 human_decision event；agent actor 在服务层拒绝 | allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
 | P1.2 DSH plugin loop | 巡检器规则 patch + tests + candidate JSON | candidate 仍是仓库 JSON 记录，不是运行时 ToolRelease |
 | P1.3 备份恢复 | PG-only 脚本、加密、config、摘要校验 | 本地无 `pg_dump/pg_restore/openssl`，测试为 mock；没有真实 PostgreSQL restore drill |

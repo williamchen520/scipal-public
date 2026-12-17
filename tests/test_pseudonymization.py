@@ -49,6 +49,18 @@ class PseudonymizationTest(unittest.TestCase):
         self.assertNotIn("real_name", output)
         self.assertEqual(output["count"], 4)
 
+    def test_pseudonymize_text_replaces_identifier_tokens(self):
+        pseudonymizer = Pseudonymizer(master_key="test-key")
+        text = pseudonymizer.pseudonymize_text(
+            "SAMPLE-001 and subject_42; keep sample_id and sample_name as fields",
+            study_id="study-a",
+        )
+        self.assertNotIn("SAMPLE-001", text)
+        self.assertNotIn("subject_42", text)
+        self.assertEqual(text.count("psn_"), 2)
+        self.assertIn("sample_id", text)
+        self.assertIn("sample_name", text)
+
     def test_mapping_vault_record_and_resolve(self):
         class Cursor:
             def __init__(self, row=None):

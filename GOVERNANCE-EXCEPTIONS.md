@@ -1363,3 +1363,26 @@ Follow-up:
 ```text
 ModelGateway automatic text pseudonymization for all chat/chat_json call sites
 ```
+
+## 2026-12-18 — PR #1779 automatic model input pseudonymization
+
+```text
+PR: #1779
+base: dev
+approved_by: human (session user "批准合并，补 非 reference async producer")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  27 pseudonymization/model gateway/boundary tests OK
+  full suite: 2636 tests, OK (skipped=68), PYTHON_EXIT=0
+  migrations=136 errors=0
+  validate_arch / spec / generate_all OK
+  wiring: ModelGateway automatic text pseudonymization for system/user prompts
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+generic non-reference async producer registry
+```
