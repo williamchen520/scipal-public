@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "35d3430b58aede0087244545654a865b0a162d95f2e1567f2141d51fe8913d56"
+    "source_sha256": "85b7318de493c678c838326f9263d1c45c64647c51c697be8a1fee3adccfaa4d"
   },
   "cycles": [
     [
@@ -3747,6 +3747,18 @@
       "to": "services.db.tenant_pilot"
     },
     {
+      "from": "services.runtime.orchestrator",
+      "to": "services.plugins"
+    },
+    {
+      "from": "services.runtime.orchestrator",
+      "to": "services.plugins.audit"
+    },
+    {
+      "from": "services.runtime.orchestrator",
+      "to": "services.plugins.contracts"
+    },
+    {
       "from": "services.runtime.platform_audit_report",
       "to": "services.db.pg_pool"
     },
@@ -5445,6 +5457,7 @@
     "services.runtime.nextflow_runner",
     "services.runtime.operation_worker",
     "services.runtime.operations",
+    "services.runtime.orchestrator",
     "services.runtime.platform_audit_report",
     "services.runtime.platform_readiness",
     "services.runtime.process_job",
@@ -5675,8 +5688,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1223,
-    "modules": 672,
+    "internal_imports": 1226,
+    "modules": 673,
     "parse_errors": 11
   }
 }
