@@ -22,6 +22,13 @@ def payload():
         "critical_parameters": [], "gate_policy": {"min_genes": "none"},
         "docs_snapshot": {"tool_id": "scanpy", "doc_version": "1.12.6"},
         "known_issues": [], "failure_modes": [], "recommended_checks": [],
+        "effect_class": "read_only",
+        "idempotency_support": "none",
+        "idempotency_key_required": False,
+        "receipt_schema": {},
+        "cancel_semantics": "supported",
+        "compensation_supported": False,
+        "external_operation_id_field": "",
     }
 
 
@@ -36,6 +43,29 @@ class ToolContractPureTest(unittest.TestCase):
     def test_required_fields(self):
         with self.assertRaises(ValueError):
             validate_contract({"tool_id": "x"})
+
+    def test_effect_fields_are_hashed_when_declared(self):
+        base = validate_contract(payload())
+        self.assertEqual(base["effect_class"], "read_only")
+        changed = payload()
+        changed["effect_class"] = "external_side_effect"
+        self.assertNotEqual(contract_hash(payload()), contract_hash(changed))
+
+    def test_legacy_contract_hash_remains_compatible(self):
+        legacy = {key: value for key, value in payload().items()
+                  if key not in {"effect_class", "idempotency_support", "idempotency_key_required",
+                                 "receipt_schema", "cancel_semantics", "compensation_supported",
+                                 "external_operation_id_field"}}
+        validated = validate_contract(legacy)
+        self.assertNotIn("effect_class", validated)
+        with self.assertRaises(ValueError):
+            validate_contract(legacy, require_effects=True)
+
+    def test_invalid_effect_class_rejected(self):
+        changed = payload()
+        changed["effect_class"] = "magic"
+        with self.assertRaises(ValueError):
+            validate_contract(changed)
 
 
 class ToolContractRouteTest(unittest.TestCase):

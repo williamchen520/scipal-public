@@ -21,6 +21,9 @@ INTAKE_POLICIES = {"always", "on_conflict", "manual"}
 FEEDBACK_POLICIES = {"none", "advisory", "bounded", "human_required"}
 STATUSES = {"completed", "failed", "cancelled"}
 DATA_CLASSES = {"raw", "public", "mixed"}
+EFFECT_CLASSES = {"read_only", "idempotent_write", "external_side_effect", "irreversible", "unknown"}
+IDEMPOTENCY_SUPPORT = {"none", "keyed", "provider", "unknown"}
+CANCEL_SEMANTICS = {"unsupported", "best_effort", "supported", "unknown"}
 
 
 class AgentContractError(ValueError):
@@ -120,6 +123,13 @@ class AgentManifest:
     adjustable_parameters: tuple[ParameterSpec, ...] = ()
     permissions: Permissions = field(default_factory=Permissions)
     description: str = ""
+    effect_class: str = "unknown"
+    idempotency_support: str = "none"
+    idempotency_key_required: bool = False
+    receipt_schema: dict[str, Any] = field(default_factory=dict)
+    cancel_semantics: str = "unsupported"
+    compensation_supported: bool = False
+    external_operation_id_field: str = ""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "AgentManifest":
@@ -142,6 +152,18 @@ class AgentManifest:
             if not isinstance(data.get(key), dict):
                 raise AgentContractError(f"{key} must be an object")
         params = tuple(ParameterSpec.from_dict(item) for item in (data.get("adjustable_parameters") or ()))
+        effect_class = str(data.get("effect_class") or "unknown")
+        idempotency_support = str(data.get("idempotency_support") or "none")
+        cancel_semantics = str(data.get("cancel_semantics") or "unsupported")
+        if effect_class not in EFFECT_CLASSES:
+            raise AgentContractError(f"invalid effect_class: {effect_class!r}")
+        if idempotency_support not in IDEMPOTENCY_SUPPORT:
+            raise AgentContractError(f"invalid idempotency_support: {idempotency_support!r}")
+        if cancel_semantics not in CANCEL_SEMANTICS:
+            raise AgentContractError(f"invalid cancel_semantics: {cancel_semantics!r}")
+        receipt_schema = data.get("receipt_schema") or {}
+        if not isinstance(receipt_schema, dict):
+            raise AgentContractError("receipt_schema must be an object")
         return cls(
             agent_id=agent_id,
             version=version,
@@ -155,6 +177,13 @@ class AgentManifest:
             adjustable_parameters=params,
             permissions=Permissions.from_dict(data.get("permissions")),
             description=str(data.get("description") or ""),
+            effect_class=effect_class,
+            idempotency_support=idempotency_support,
+            idempotency_key_required=bool(data.get("idempotency_key_required", False)),
+            receipt_schema=dict(receipt_schema),
+            cancel_semantics=cancel_semantics,
+            compensation_supported=bool(data.get("compensation_supported", False)),
+            external_operation_id_field=str(data.get("external_operation_id_field") or ""),
         )
 
 

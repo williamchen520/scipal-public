@@ -646,6 +646,11 @@
       "version": "128_arbitration_feedback_cause",
       "file": "deploy/sql/128_arbitration_feedback_cause.sql",
       "sha256": "84e98d9cfaf40e0714f5011b290bd78f7894ba53d54a916656eb09335f961304"
+    },
+    {
+      "version": "129_runtime_operations",
+      "file": "deploy/sql/129_runtime_operations.sql",
+      "sha256": "bb00b229551deb8d9a9b7879cb9af1d1c7a26e119e31c8ae5583279f0b061ddf"
     }
   ]
 }

@@ -19,6 +19,14 @@ CONTRACT_FIELDS = {
     "critical_parameters", "gate_policy", "notes", "known_issues",
     "failure_modes", "recommended_checks", "validation_refs",
 }
+EFFECT_CLASSES = {"read_only", "idempotent_write", "external_side_effect", "irreversible"}
+IDEMPOTENCY_SUPPORT = {"none", "keyed", "provider"}
+CANCEL_SEMANTICS = {"unsupported", "best_effort", "supported"}
+EFFECT_FIELDS = {
+    "effect_class", "idempotency_support", "idempotency_key_required",
+    "receipt_schema", "cancel_semantics", "compensation_supported",
+    "external_operation_id_field",
+}
 
 
 def contract_body(contract: dict[str, Any]) -> dict[str, Any]:
@@ -58,7 +66,47 @@ def _json_obj(value: Any, name: str, *, allow_list: bool = False) -> Any:
     return value
 
 
-def validate_contract(payload: dict[str, Any]) -> dict[str, Any]:
+def _effect_fields(payload: dict[str, Any], *, required: bool) -> dict[str, Any]:
+    missing = sorted(key for key in EFFECT_FIELDS if key not in payload)
+    if required and missing:
+        raise ToolContractError(
+            "effect fields are required: " + ", ".join(missing),
+            "effect_fields_required",
+        )
+    effect_class = str(payload.get("effect_class") or "").strip()
+    if not effect_class:
+        raise ToolContractError("effect_class is required", "invalid_effect_class")
+    if effect_class not in EFFECT_CLASSES:
+        raise ToolContractError(f"invalid effect_class: {effect_class!r}", "invalid_effect_class")
+    idempotency_support = str(payload.get("idempotency_support") or "none").strip()
+    if idempotency_support not in IDEMPOTENCY_SUPPORT:
+        raise ToolContractError(
+            f"invalid idempotency_support: {idempotency_support!r}",
+            "invalid_idempotency_support",
+        )
+    cancel_semantics = str(payload.get("cancel_semantics") or "unsupported").strip()
+    if cancel_semantics not in CANCEL_SEMANTICS:
+        raise ToolContractError(
+            f"invalid cancel_semantics: {cancel_semantics!r}",
+            "invalid_cancel_semantics",
+        )
+    receipt_schema = payload.get("receipt_schema")
+    if receipt_schema is None:
+        receipt_schema = {}
+    if not isinstance(receipt_schema, dict):
+        raise ToolContractError("receipt_schema must be an object", "invalid_receipt_schema")
+    return {
+        "effect_class": effect_class,
+        "idempotency_support": idempotency_support,
+        "idempotency_key_required": bool(payload.get("idempotency_key_required", False)),
+        "receipt_schema": receipt_schema,
+        "cancel_semantics": cancel_semantics,
+        "compensation_supported": bool(payload.get("compensation_supported", False)),
+        "external_operation_id_field": str(payload.get("external_operation_id_field") or ""),
+    }
+
+
+def validate_contract(payload: dict[str, Any], *, require_effects: bool = False) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise ToolContractError("contract must be an object", "invalid_contract")
     tool_id = str(payload.get("tool_id") or "").strip()
@@ -78,6 +126,9 @@ def validate_contract(payload: dict[str, Any]) -> dict[str, Any]:
         value[key] = _json_obj(payload.get(key), key)
     for key in ("critical_parameters", "known_issues", "failure_modes", "recommended_checks", "validation_refs"):
         value[key] = _json_obj(payload.get(key), key, allow_list=True)
+    # Legacy contracts without effect metadata keep their historical hash.
+    if require_effects or any(key in payload for key in EFFECT_FIELDS):
+        value.update(_effect_fields(payload, required=require_effects))
     return value
 
 
@@ -192,7 +243,7 @@ class ToolContractRegistry:
         return contract
 
     def create(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
-        value = validate_contract(payload)
+        value = validate_contract(payload, require_effects=True)
         digest = contract_hash(value)
         contract_id = str(payload.get("contract_id") or ("tc_" + uuid.uuid4().hex[:16]))
         with core_connection() as pg:
