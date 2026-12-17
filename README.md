@@ -55,6 +55,7 @@ Wired and verified in the baseline:
   BoundedAgentLoop in the agent_loop worker path,
   DurableAsyncResultInbox + agent_async/agent_async_result paths,
   reference_clustering async producer bridge,
+  scheduled code revalidation bridge,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
 
@@ -62,7 +63,7 @@ Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
   non-reference async job producer,
   Pseudonymizer/chat_record full call-site coverage, PG backup/restore real
-  drill, scheduled revalidation, and production worker wiring.
+  drill, and production worker wiring.
 ```
 
 The tag is a reproducible **protocol/module baseline**, not a claim that every
@@ -271,7 +272,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2629 unit/integration tests (68 skipped)
+2634 unit/integration tests (68 skipped)
 ```
 
 ---
