@@ -1117,3 +1117,25 @@ Follow-up:
 ```text
 Personal baseline stable; scipal-enterprise fork deferred by human
 ```
+
+## 2026-12-18 — PR #1768 Personal baseline docs and review
+
+```text
+PR: #1768
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  4 baseline docs tests OK
+  full suite: 2604 tests, OK (skipped=68), PYTHON_EXIT=0
+  validate_arch / spec / generate_all OK
+  documents: README + README.zh-CN + Personal architecture SVG + completion review
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Personal baseline documented; production wiring gaps tracked in review
+```

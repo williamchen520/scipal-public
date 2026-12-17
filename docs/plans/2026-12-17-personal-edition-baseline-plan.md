@@ -733,6 +733,8 @@ Personal 版本服务：
 | P2.3 | P2 | 运行手册 | 启动、升级、回退、模型/插件配置、常见故障 | 一个超级个体可以自助维护 | DONE (docs/ops/Personal-Runbook.md) |
 | P2.4 | P2 | baseline tag | 达到条件后打 Personal baseline tag | tag 可复现、可迁移、可后续 fork Enterprise | DONE (tag `personal-baseline-2026-12-18` -> `7fcb834e`; release note added) |
 
+> `DONE` 表示 baseline 设计范围（模块/协议/离线验证/文档）完成；不代表所有模块都已接入生产调用路径。实际接线差异见 [Personal Baseline Completion Review](../audits/Personal-Baseline-Completion-Review.md)。
+
 ---
 
 ## 3. 实施顺序

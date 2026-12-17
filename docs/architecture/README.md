@@ -2,6 +2,12 @@
 
 > 共 319 篇 · 分类索引，文件原路径不变
 
+Personal baseline 入口：
+
+- [Personal Baseline Architecture](assets/personal-baseline-architecture.svg)
+- [Personal Baseline Completion Review](../audits/Personal-Baseline-Completion-Review.md)
+- [Personal Runbook](../ops/Personal-Runbook.md)
+
 | 标题 | 摘要 | 文档 |
 |---|---|---|
 | SciPal 研发时间轴 / Changelog | --- | [Changelog.md](../Changelog.md) |
