@@ -254,5 +254,34 @@ class OperationWriteSemanticsTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "cancel_not_possible")
 
 
+class OperationAttemptPersistenceTest(unittest.TestCase):
+    def test_mark_persists_attempt_and_receipt(self):
+        existing = {
+            "workspace_id": "ws_1", "operation_id": "op_1",
+            "status": "dispatched", "retry_count": 1,
+        }
+        connection = _FakeOperationConnection(existing=existing, updated_status="committed")
+        with mock.patch("services.runtime.operations.core_connection", return_value=connection), \
+             mock.patch("services.runtime.operations.set_search_path", return_value=None):
+            row = OperationRegistry().mark(
+                "ws_1", "op_1", "committed",
+                receipt={"runner_job_id": "job_1"}, external_operation_id="sched_1",
+            )
+        self.assertEqual(row["status"], "committed")
+        attempt_sql = [
+            (sql, params) for sql, params in connection.calls
+            if "INSERT INTO runtime_operation_attempts" in " ".join(sql.split())
+        ]
+        receipt_sql = [
+            (sql, params) for sql, params in connection.calls
+            if "INSERT INTO runtime_receipts" in " ".join(sql.split())
+        ]
+        self.assertEqual(len(attempt_sql), 1)
+        self.assertEqual(attempt_sql[0][1][2], 2)
+        self.assertEqual(attempt_sql[0][1][3], "committed")
+        self.assertEqual(len(receipt_sql), 1)
+        self.assertEqual(receipt_sql[0][1][2], "op_1")
+
+
 if __name__ == "__main__":
     unittest.main()
