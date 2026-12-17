@@ -577,3 +577,25 @@ Follow-up:
 ```text
 P0.18 model-input pseudonymization integration
 ```
+
+## 2026-12-17 — PR #1744 model input pseudonymization
+
+```text
+PR: #1744
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  18 affected tests OK
+  validate_arch / spec / generate_all OK
+  full suite: 2536 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P0.19 human adjudication / personal self-approval marker
+```
