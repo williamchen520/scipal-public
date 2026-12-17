@@ -18,7 +18,7 @@ def verify_workspace(conn, workspace_id: str) -> dict[str, Any]:
     rows = conn.execute(
         "SELECT event_id,workspace_id,aggregate_type,aggregate_id,action,result,actor_id,"
         "before_json,after_json,reason,evidence_root_id,batch_op_id,task_id,metadata,created_at,"
-        "prev_hash,event_hash "
+        "prev_hash,event_hash,run_id,plugin_id,correlation_id "
         "FROM public.audit_events WHERE workspace_id=%s ORDER BY created_at,event_id",
         (workspace_id,),
     ).fetchall()
@@ -45,6 +45,9 @@ def verify_workspace(conn, workspace_id: str) -> dict[str, Any]:
             batch_op_id=str(row.get("batch_op_id") or ""),
             task_id=str(row.get("task_id") or ""),
             metadata=row.get("metadata") or {},
+            run_id=str(row.get("run_id") or ""),
+            plugin_id=str(row.get("plugin_id") or ""),
+            correlation_id=str(row.get("correlation_id") or ""),
             created_at=_iso(row.get("created_at")),
         )
         actual = event_hash(event, expected)

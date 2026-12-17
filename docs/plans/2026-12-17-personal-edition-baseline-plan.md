@@ -712,7 +712,7 @@ Personal 版本服务：
 | P0.12 | P0 | 双层闭环协议 | TaskResult / attempt / Orchestrator 决策状态机；Agent bounded loop；跨 Agent delegation；异步 job 结果回传 | Agent 内环与 Orchestrator 全局环可分别测试；无隐藏 mesh | PENDING |
 | P0.13 | P0 | 现有控制面复用 | rag_control / agent_tasks / scheduler / HITL / BioRun / audit 的复用清单和边界 | 不新增第二套 queue / gateway / ledger / audit | PENDING |
 | P0.14 | P0 | 任务类型与 worker 对齐 | 修复 accepted task types 与 worker 执行分支不一致；明确实现或移除未支持类型 | 每个 accepted type 都有实际执行路径或明确拒绝 | DONE (accepted: paper_analysis/code_rag/hypothesis_collect; literature_review/evidence_check rejected) |
-| P0.15 | P0 | 审计 correlation 统一 | task_trace / audit_events / evidence ledger 统一 task_id / run_id / plugin_id / correlation_id | 插件 A -> B 调用能在同一链中定位全部事件 | PENDING |
+| P0.15 | P0 | 审计 correlation 统一 | task_trace / audit_events / evidence ledger 统一 task_id / run_id / plugin_id / correlation_id | 插件 A -> B 调用能在同一链中定位全部事件 | IN REVIEW (fields added to trace/audit/evidence; plugin A->B e2e smoke pending) |
 | P0.16 | P0 | 术语修正 | scheduler design / client 注释从 DSH orchestration 改为 SciPal Orchestrator | 文档和代码注释不再把 DSH 写成运行时依赖 | PENDING |
 | P0.17 | P0 | Model Gateway | 本地模型 endpoint；所有模型调用经 Gateway；data classification / egress policy；失败 fail closed | 敏感数据无外部出口；插件不能绕过 Gateway | PENDING |
 | P0.18 | P0 | Pseudonymization / 映射保险库 | per-study keyed pseudonym；真实 ID 映射受控；模型输入 allowlist 和脱敏 | 模型/日志/审计/前端无真实 sample ID 或映射表 | PENDING |

@@ -27,6 +27,9 @@ class AuditEvent:
     batch_op_id: str = ""
     task_id: str = ""
     metadata: dict[str, Any] = field(default_factory=dict)
+    run_id: str = ""
+    plugin_id: str = ""
+    correlation_id: str = ""
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -45,6 +48,9 @@ def new_event(
     batch_op_id: str = "",
     task_id: str = "",
     metadata: dict[str, Any] | None = None,
+    run_id: str = "",
+    plugin_id: str = "",
+    correlation_id: str = "",
 ) -> AuditEvent:
     return AuditEvent(
         event_id=str(uuid.uuid4()),
@@ -61,6 +67,9 @@ def new_event(
         batch_op_id=batch_op_id,
         task_id=task_id,
         metadata=dict(metadata or {}),
+        run_id=run_id,
+        plugin_id=plugin_id,
+        correlation_id=correlation_id or task_id or run_id,
     )
 
 
@@ -95,6 +104,10 @@ def _canonical(event: AuditEvent, prev_hash: str) -> str:
         "created_at": event.created_at,
         "prev_hash": prev_hash,
     }
+    if event.run_id or event.plugin_id or event.correlation_id:
+        body["run_id"] = event.run_id
+        body["plugin_id"] = event.plugin_id
+        body["correlation_id"] = event.correlation_id
     return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
@@ -117,8 +130,8 @@ def append_audit(conn, event: AuditEvent) -> None:
         """INSERT INTO public.audit_events
            (event_id,workspace_id,aggregate_type,aggregate_id,action,result,actor_id,
             before_json,after_json,reason,evidence_root_id,batch_op_id,task_id,metadata,created_at,
-            prev_hash,event_hash)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s::jsonb,%s,%s,%s)""",
+            prev_hash,event_hash,run_id,plugin_id,correlation_id)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s)""",
         (
             event.event_id, event.workspace_id, event.aggregate_type, event.aggregate_id,
             event.action, event.result, event.actor_id,
@@ -127,5 +140,6 @@ def append_audit(conn, event: AuditEvent) -> None:
             event.batch_op_id or None, event.task_id or None,
             json.dumps(event.metadata, ensure_ascii=False), event.created_at,
             prev_hash, digest,
+            event.run_id, event.plugin_id, event.correlation_id,
         ),
     )

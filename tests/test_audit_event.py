@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from services.governance.audit import AuditEvent, append_audit, new_event
+from services.governance.audit import AuditEvent, GENESIS, append_audit, event_hash, new_event
 
 
 class AuditEventTest(unittest.TestCase):
@@ -60,6 +60,29 @@ class AuditEventTest(unittest.TestCase):
         artifact = Path("services/artifacts/manifest.py").read_text(encoding="utf-8")
         self.assertIn("append_audit", proposal)
         self.assertIn("append_audit", artifact)
+
+    def test_correlation_fields(self):
+        event = new_event(
+            workspace_id="ws_default", aggregate_type="task", aggregate_id="t1",
+            action="completed", result="succeeded", actor_id="worker",
+            task_id="t1", run_id="r1", plugin_id="scanpy",
+            correlation_id="corr_1",
+        )
+        self.assertEqual(event.run_id, "r1")
+        self.assertEqual(event.plugin_id, "scanpy")
+        self.assertEqual(event.correlation_id, "corr_1")
+        plain = new_event(
+            workspace_id="ws_default", aggregate_type="task", aggregate_id="t1",
+            action="completed", result="succeeded", actor_id="worker",
+        )
+        self.assertNotEqual(event_hash(event, GENESIS), event_hash(plain, GENESIS))
+
+    def test_correlation_defaults_to_task(self):
+        event = new_event(
+            workspace_id="ws_default", aggregate_type="task", aggregate_id="t1",
+            action="completed", result="succeeded", actor_id="worker", task_id="t1",
+        )
+        self.assertEqual(event.correlation_id, "t1")
 
 
 if __name__ == "__main__":

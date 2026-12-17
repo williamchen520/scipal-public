@@ -21,6 +21,21 @@ class TaskTraceTests(unittest.TestCase):
         self.assertEqual([item["status"] for item in result["transitions"]], ["queued", "running", "completed"])
         self.assertEqual(len(result["events"]), 3)
 
+    def test_trace_includes_correlation_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            row = trace_event(
+                "task_1", "created", run_id="run_1", plugin_id="scanpy",
+                correlation_id="corr_1", root=Path(tmp),
+            )
+        self.assertEqual(row["plugin_id"], "scanpy")
+        self.assertEqual(row["correlation_id"], "corr_1")
+        self.assertEqual(row["run_id"], "run_1")
+
+    def test_trace_correlation_defaults_to_run_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            row = trace_event("task_1", "created", run_id="run_1", root=Path(tmp))
+        self.assertEqual(row["correlation_id"], "run_1")
+
 
 if __name__ == "__main__":
     unittest.main()
