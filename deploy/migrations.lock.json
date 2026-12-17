@@ -671,6 +671,11 @@
       "version": "133_sample_pseudonym_vault",
       "file": "deploy/sql/133_sample_pseudonym_vault.sql",
       "sha256": "42ae7f3b1983c26919c0da9f2eaf8bb63b32b030607246b8849e2d4ba1c14477"
+    },
+    {
+      "version": "134_personal_self_approval",
+      "file": "deploy/sql/134_personal_self_approval.sql",
+      "sha256": "949fae4c8fcdec9aee08820b20a310bd6465ab6b65690a7ad5a271631f074212"
     }
   ]
 }
