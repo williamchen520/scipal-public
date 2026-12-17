@@ -6,6 +6,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
+from services.governance.personal_approval import actor_is_human
 from services.db.pg_pool import core_connection
 
 DECISIONS = {"approve", "reject", "rerun", "dispute"}
@@ -34,6 +35,8 @@ def validate_personal_self_approval(
         return False
     if decision != "approve":
         raise ValueError("personal_self_approval is only valid for approve")
+    if not actor_is_human(actor):
+        raise ValueError("agent actor cannot self-approve")
     if not actor or not created_by or actor != created_by:
         raise ValueError("personal_self_approval requires the task creator as actor")
     return True
