@@ -97,7 +97,39 @@
       "compensation_supported": false,
       "external_operation_id_field": "",
       "retry_policy": "no_auto_retry_unknown",
-      "notes": "Runs one registered agent through BoundedAgentLoop with bounded attempts; AsyncResultInbox remains callback-only."
+      "notes": "Runs one registered agent through BoundedAgentLoop with bounded attempts; async callbacks use agent_async."
+    },
+    "agent.agent_async": {
+      "name": "Async agent result task",
+      "kind": "agent_task",
+      "status": "implemented",
+      "entrypoint": "services/scheduler/worker.py:execute_agent_async",
+      "source_files": ["services/scheduler/worker.py", "services/runtime/async_inbox.py", "routes/agent_tasks.py"],
+      "effect_class": "unknown",
+      "idempotency_support": "none",
+      "idempotency_key_required": false,
+      "receipt_schema": {"kind": "string", "status": "string", "async_job_id": "string"},
+      "cancel_semantics": "unsupported",
+      "compensation_supported": false,
+      "external_operation_id_field": "job_id",
+      "retry_policy": "no_auto_retry_unknown",
+      "notes": "Registers a durable agent_async_jobs row, sets task awaiting_result, and resumes from callback-completed results."
+    },
+    "agent.agent_async_result": {
+      "name": "Async agent result callback task",
+      "kind": "agent_task",
+      "status": "implemented",
+      "entrypoint": "services/scheduler/worker.py:execute_agent_async_result",
+      "source_files": ["services/scheduler/worker.py", "services/runtime/async_inbox.py", "routes/agent_tasks.py"],
+      "effect_class": "unknown",
+      "idempotency_support": "none",
+      "idempotency_key_required": false,
+      "receipt_schema": {"kind": "string", "job_id": "string", "target_task_id": "string", "status": "string"},
+      "cancel_semantics": "unsupported",
+      "compensation_supported": false,
+      "external_operation_id_field": "job_id",
+      "retry_policy": "no_auto_retry_unknown",
+      "notes": "Submitted through the existing agent task API; completes the durable async job and requeues the awaiting task."
     },
     "agent.reference_clustering": {
       "name": "Reference clustering agent",

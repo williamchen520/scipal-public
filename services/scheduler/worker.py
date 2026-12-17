@@ -22,11 +22,13 @@ from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
 from services.agents.reference.clustering import ReferenceClusteringAgent
 from services.agents.registry import AgentRegistry
+from services.agents.contracts import AgentResult
 from services.governance.audit import append_audit
 from services.hypothesis.candidates import collect as collect_hypothesis_candidates
 from services.plugins import PluginRegistry, PluginRunner
 from services.runtime.orchestrator import Orchestrator, PluginInvocation
 from services.runtime.agent_loop import BoundedAgentLoop
+from services.runtime.async_inbox import DurableAsyncResultInbox
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
@@ -253,6 +255,99 @@ def execute_agent_loop(
     return {"kind": "agent_loop", "status": result.status, "result": asdict(result)}
 
 
+def execute_agent_async(
+    payload: dict[str, Any],
+    *,
+    task_id: str,
+    run_id: str = "",
+) -> dict[str, Any]:
+    job_id = str(payload.get("job_id") or f"job_{task_id}").strip()
+    agent_id = str(payload.get("agent_id") or "reference_clustering").strip()
+    inbox = DurableAsyncResultInbox()
+    inbox.register(job_id, task_id, agent_id)
+    result = inbox.poll(job_id)
+    if result is None:
+        return {
+            "kind": "agent_async",
+            "status": "awaiting_result",
+            "job_id": job_id,
+            "agent_id": agent_id,
+        }
+    if result.status not in {"succeeded", "delegated"}:
+        raise RuntimeError(f"async agent {result.status}: {result.error}")
+    return {
+        "kind": "agent_async",
+        "status": result.status,
+        "async_job_id": job_id,
+        "result": asdict(result),
+    }
+
+
+def await_external_result(
+    task_id: str,
+    worker: str,
+    async_info: dict[str, Any],
+) -> dict[str, Any]:
+    with core_connection() as pg:
+        row = pg.execute(
+            "UPDATE agent_tasks SET status='awaiting_result', lease_until=NULL, "
+            "claimed_by=NULL, result_json=coalesce(result_json,'{}'::jsonb) || %s::jsonb, "
+            "updated_at=now() WHERE task_id=%s AND claimed_by=%s AND status='running' "
+            "RETURNING *",
+            (json.dumps({"async_job": async_info}, ensure_ascii=False), task_id, worker),
+        ).fetchone()
+        pg.commit()
+    if not row:
+        raise ValueError("task is not running for this worker")
+    return dict(row)
+
+
+def execute_agent_async_result(
+    payload: dict[str, Any],
+    *,
+    task_id: str,
+    run_id: str = "",
+) -> dict[str, Any]:
+    job_id = str(payload.get("job_id") or "").strip()
+    if not job_id:
+        raise ValueError("job_id required")
+    target_task_id = str(payload.get("target_task_id") or "").strip()
+    result_payload = payload.get("result")
+    error_text = str(payload.get("error") or "")
+    result = None
+    if result_payload is not None:
+        if not isinstance(result_payload, dict):
+            raise ValueError("async result must be an object")
+        result = AgentResult.from_dict(result_payload)
+    if result is None and not error_text:
+        raise ValueError("result or error required")
+    inbox = DurableAsyncResultInbox()
+    job = inbox.get_job(job_id)
+    if not job:
+        raise ValueError("unknown async job")
+    if target_task_id and str(job.get("task_id")) != target_task_id:
+        raise ValueError("async job does not belong to target task")
+    completed = inbox.complete(job_id, result=result, error=error_text)
+    with core_connection() as pg:
+        row = pg.execute(
+            "SELECT task_id,status FROM agent_tasks WHERE task_id=%s FOR UPDATE",
+            (completed.task_id,),
+        ).fetchone()
+        if row and str(row["status"]) == "awaiting_result":
+            pg.execute(
+                "UPDATE agent_tasks SET status='queued', lease_until=NULL, "
+                "updated_at=now() WHERE task_id=%s",
+                (completed.task_id,),
+            )
+            pg.commit()
+    return {
+        "kind": "agent_async_result",
+        "job_id": job_id,
+        "target_task_id": completed.task_id,
+        "status": completed.status,
+    }
+
+
 def _heartbeat_loop(task_id: str, worker: str, stop: threading.Event) -> None:
     while not stop.wait(HEARTBEAT_SECONDS):
         with core_connection() as pg:
@@ -368,6 +463,22 @@ def run_once(worker: str) -> dict[str, Any] | None:
             )
         elif task_type == "agent_loop":
             result = execute_agent_loop(
+                payload,
+                task_id=task_id,
+                run_id=str(task.get("run_id") or ""),
+            )
+        elif task_type == "agent_async":
+            result = execute_agent_async(
+                payload,
+                task_id=task_id,
+                run_id=str(task.get("run_id") or ""),
+            )
+            if result.get("status") == "awaiting_result":
+                await_external_result(task_id, worker, result)
+                _trace(task, "awaiting_result", worker=worker, status="awaiting_result")
+                return {"task_id": task_id, "status": "awaiting_result"}
+        elif task_type == "agent_async_result":
+            result = execute_agent_async_result(
                 payload,
                 task_id=task_id,
                 run_id=str(task.get("run_id") or ""),

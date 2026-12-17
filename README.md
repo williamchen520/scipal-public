@@ -53,12 +53,13 @@ Wired and verified in the baseline:
   PluginRunner audit_sink in the plugin_run worker path,
   Orchestrator in the plugin_dag worker path,
   BoundedAgentLoop in the agent_loop worker path,
+  DurableAsyncResultInbox + agent_async/agent_async_result paths,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  AsyncResultInbox production callback,
+  external async job producer,
   Pseudonymizer/chat_record full call-site coverage, PG backup/restore real
   drill, scheduled revalidation, and production worker wiring.
 ```
@@ -267,9 +268,9 @@ Current scale (2026-12-18):
 393 endpoint paths
 467 route+method
 42 blueprint groups
-135 locked migrations
+136 locked migrations
 18 capability entries
-2600 unit/integration tests (68 skipped)
+2625 unit/integration tests (68 skipped)
 ```
 
 ---

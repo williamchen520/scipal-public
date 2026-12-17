@@ -95,9 +95,9 @@
   <text x="355" y="777" class="box" text-anchor="middle">Scheduler / workers / operations</text>
   <text x="355" y="799" class="small" text-anchor="middle">agent_tasks · operation attempts · receipts · retry classification</text>
 
-  <rect x="645" y="750" width="410" height="70" rx="10" class="protocol"/>
-  <text x="850" y="777" class="box" text-anchor="middle">agent_loop worker / BoundedAgentLoop</text>
-  <text x="850" y="799" class="small" text-anchor="middle">TaskResult · delegation explicit · AsyncResultInbox pending</text>
+  <rect x="645" y="750" width="410" height="70" rx="10" class="wired"/>
+  <text x="850" y="777" class="box" text-anchor="middle">agent_loop / agent_async workers</text>
+  <text x="850" y="799" class="small" text-anchor="middle">BoundedAgentLoop · DurableAsyncResultInbox</text>
 
   <rect x="1085" y="750" width="415" height="70" rx="10" class="wired"/>
   <text x="1292" y="777" class="box" text-anchor="middle">plugin_run worker / audit_sink</text>

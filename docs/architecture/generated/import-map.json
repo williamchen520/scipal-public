@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "ca74f36b05f71ef8eaafb0204e117657fa9bd8d46706a87831ced94da42bd1a3"
+    "source_sha256": "c39004f664548fb8b30e32056920d35578b5259447ac2ff1425b39aedcb13580"
   },
   "cycles": [
     [
@@ -3575,6 +3575,18 @@
       "to": "services.agents.contracts"
     },
     {
+      "from": "services.runtime.async_inbox",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.runtime.async_inbox",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.async_inbox",
+      "to": "services.runtime.agent_loop"
+    },
+    {
       "from": "services.runtime.bio_cases",
       "to": "services.db.pg_pool"
     },
@@ -3984,6 +3996,10 @@
     },
     {
       "from": "services.scheduler.worker",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.scheduler.worker",
       "to": "services.agents.reference.clustering"
     },
     {
@@ -4017,6 +4033,10 @@
     {
       "from": "services.scheduler.worker",
       "to": "services.runtime.agent_loop"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.runtime.async_inbox"
     },
     {
       "from": "services.scheduler.worker",
@@ -5492,6 +5512,7 @@
     "services.runtime",
     "services.runtime.agent_loop",
     "services.runtime.artifact_manifest",
+    "services.runtime.async_inbox",
     "services.runtime.async_tasks",
     "services.runtime.bio_cases",
     "services.runtime.bio_evidence",
@@ -5744,8 +5765,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1239,
-    "modules": 677,
+    "internal_imports": 1244,
+    "modules": 678,
     "parse_errors": 11
   }
 }
