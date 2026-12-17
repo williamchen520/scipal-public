@@ -26,6 +26,7 @@ from services.runtime.bio_runner import (
     RunResult,
 )
 from services.runtime.bio_incidents import IncidentRegistry, incident_id_for
+from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
 
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 60
@@ -187,29 +188,35 @@ def complete(run_id: str, result: RunResult) -> None:
 
 
 def retry_or_fail(run_id: str, attempts: int, error: Exception) -> str:
-    if attempts >= MAX_ATTEMPTS:
+    error_class = classify_task_error(error)
+    if not should_retry(attempts, error_class, MAX_ATTEMPTS):
         status = "failed"
+        error_code = failure_error_code(error_class)
         with core_connection() as pg:
             _update_run(
                 pg,
                 run_id,
                 {
                     "status": "failed",
-                    "error_code": "worker_error",
+                    "error_code": error_code,
                     "error_message": str(error)[:500],
                     "lease_until": None,
                 },
             )
-            _event(pg, run_id, "failed", {"error": str(error)[:500]}, f"worker_fail:{attempts}")
+            _event(
+                pg, run_id, "failed",
+                {"error": str(error)[:500], "error_class": error_class},
+                f"worker_fail:{attempts}",
+            )
             pg.commit()
             try:
                 with core_connection() as pg:
                     row = pg.execute("SELECT workspace_id FROM experiment_runs WHERE run_id=%s", (run_id,)).fetchone()
                 if row:
                     IncidentRegistry().report(str(row["workspace_id"]), "worker", {
-                        "run_id": run_id, "phase": "execution", "error_code": "worker_error",
+                        "run_id": run_id, "phase": "execution", "error_code": error_code,
                         "message": str(error)[:1000], "attempt": attempts,
-                        "incident_id": incident_id_for(run_id, "", "worker_error", attempts),
+                        "incident_id": incident_id_for(run_id, "", error_code, attempts),
                     })
             except Exception:  # noqa: BLE001
                 pass
@@ -229,7 +236,11 @@ def retry_or_fail(run_id: str, attempts: int, error: Exception) -> str:
             "UPDATE experiment_runs SET lease_until=now()+make_interval(secs=>%s) WHERE run_id=%s",
             (backoff_seconds(attempts), run_id),
         )
-        _event(pg, run_id, "retry", {"error": str(error)[:500]}, f"worker_retry:{attempts}")
+        _event(
+            pg, run_id, "retry",
+            {"error": str(error)[:500], "error_class": error_class},
+            f"worker_retry:{attempts}",
+        )
         pg.commit()
     return "queued"
 
