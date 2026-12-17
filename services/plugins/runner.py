@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional
 
 import jsonschema
 
@@ -21,6 +21,7 @@ from .contracts import (
     now_utc,
 )
 from .registry import PluginRegistry
+from .audit import plugin_audit_event
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_RUN_LOG = PROJECT_ROOT / "logs" / "plugin_runs.jsonl"
@@ -32,9 +33,11 @@ class PluginRunner:
         registry: PluginRegistry,
         *,
         run_log: str | Path | None = None,
+        audit_sink: Callable[[Any], None] | None = None,
     ):
         self.registry = registry
         self.run_log = Path(run_log) if run_log is not None else DEFAULT_RUN_LOG
+        self.audit_sink = audit_sink
 
     def run(
         self,
@@ -86,6 +89,8 @@ class PluginRunner:
             started_at=started_at,
         )
         self._append(run)
+        if self.audit_sink is not None:
+            self.audit_sink(plugin_audit_event(run, manifest))
         if error:
             raise PluginExecutionError(f"{plugin_id}: {error}") from None
         return run
