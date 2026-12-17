@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from unittest import mock
 
-from services.runtime.operation_worker import requeue_retried_runs
+from services.runtime.operation_worker import requeue_retried_runs, requeue_retried_site_jobs
 from services.runtime.run_worker import run_once
 
 
@@ -61,12 +61,30 @@ class OperationWorkerTest(unittest.TestCase):
         class Other:
             kind = "nextflow"
 
-        with mock.patch("services.runtime.run_worker.requeue_retried_runs") as requeue, \
+        with mock.patch("services.runtime.run_worker.requeue_retried_site_jobs") as site_requeue, \
+             mock.patch("services.runtime.run_worker.requeue_retried_runs") as requeue, \
              mock.patch("services.runtime.run_worker.claim", return_value=None):
             self.assertIsNone(run_once("worker", Hpc()))
             self.assertEqual(requeue.call_count, 1)
             self.assertIsNone(run_once("worker", Other()))
             self.assertEqual(requeue.call_count, 1)
+            self.assertEqual(site_requeue.call_count, 2)
+
+    def test_requeue_retried_site_jobs(self):
+        connection = _Connection()
+        with mock.patch("services.runtime.operation_worker.core_connection", return_value=connection):
+            count = requeue_retried_site_jobs(limit=7, min_age_seconds=9)
+        self.assertEqual(count, 1)
+        sql, params = connection.calls[0]
+        normalized = " ".join(sql.split())
+        self.assertIn("site_jobs", normalized)
+        self.assertIn("runtime_operations", normalized)
+        self.assertIn("o.status = 'requested'", normalized)
+        self.assertIn("o.idempotency_key LIKE 'site:%'", normalized)
+        self.assertIn("sj.status = 'failed'", normalized)
+        self.assertIn("substring(o.idempotency_key from 6)", normalized)
+        self.assertIn("status = 'queued'", normalized)
+        self.assertEqual(params, (9, 7))
 
 
 if __name__ == "__main__":

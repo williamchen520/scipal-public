@@ -642,6 +642,10 @@ worker 消费 retried requested Operation：
     关联 failed experiment_runs
     清理 runner_job_id / lease / error 并重新 queued
   run_worker 仅对 HPC runner 调用
+  requeue_retried_site_jobs():
+    扫描 requested + site: 前缀 + failed site job
+    重置 site job 为 queued 并写 committed receipt
+  run_worker 每次 run_once 都消费 site retry
 ```
 
 G3 结论：
