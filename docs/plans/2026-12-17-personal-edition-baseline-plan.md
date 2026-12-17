@@ -620,6 +620,10 @@ TES 已支持 find(job_name)：
 中央 SiteJobRegistry.enqueue 已接 OperationRegistry：
   使用 site:<idempotency_key> 预留 / committed receipt
   SiteRunner 保持 site 侧数据库隔离，不直接访问 OperationRegistry
+  unknown_outcome / dispatched / committed 无 receipt 时：
+    按 run_request.idempotency_key 查找已有 site_jobs；
+    找到则恢复并写 committed receipt；
+    找不到才继续保持 unknown_outcome / 抛出错误
 ```
 
 G3 结论：

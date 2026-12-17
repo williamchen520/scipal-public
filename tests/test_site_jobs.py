@@ -50,6 +50,15 @@ class FakeStore:
         row = self.jobs.get(job_id)
         return row if row and row["workspace_id"] == workspace_id else None
 
+    def find_by_idempotency(self, workspace_id, idempotency_key):
+        for row in self.jobs.values():
+            if row["workspace_id"] != workspace_id:
+                continue
+            request = (row.get("bundle") or {}).get("run_request") or {}
+            if request.get("idempotency_key") == idempotency_key:
+                return row
+        return None
+
 
 class FakeOperationRegistry:
     def __init__(self):
@@ -191,6 +200,44 @@ class SiteJobTest(unittest.TestCase):
         operation = operations.operations["site:idem_1"]
         self.assertEqual(operation["status"], "committed")
         self.assertEqual(operation["receipt_json"]["site_job_id"], first["job_id"])
+
+    def test_unknown_operation_reconciles_existing_site_job(self):
+        job = {
+            "job_id": "sitejob_existing",
+            "workspace_id": "ws_1",
+            "site_id": "site_lab",
+            "bundle": self.bundle,
+        }
+        self.store.enqueue(job, "u1")
+        operations = FakeOperationRegistry()
+        operations.operations["site:idem_1"] = {
+            "operation_id": "op_site_1",
+            "status": "unknown_outcome",
+            "receipt_json": {},
+            "idempotency_key": "site:idem_1",
+        }
+        registry = SiteJobRegistry(self.store, operations=operations)
+        row = registry.enqueue("ws_1", "u1", {"site_id": "site_lab", "bundle": self.bundle})
+        self.assertEqual(row["job_id"], "sitejob_existing")
+        self.assertEqual(operations.operations["site:idem_1"]["status"], "committed")
+        self.assertEqual(
+            operations.operations["site:idem_1"]["receipt_json"]["site_job_id"],
+            "sitejob_existing",
+        )
+
+    def test_unknown_operation_without_site_job_stays_unknown(self):
+        operations = FakeOperationRegistry()
+        operations.operations["site:idem_1"] = {
+            "operation_id": "op_site_1",
+            "status": "unknown_outcome",
+            "receipt_json": {},
+            "idempotency_key": "site:idem_1",
+        }
+        registry = SiteJobRegistry(self.store, operations=operations)
+        with self.assertRaises(SiteJobError) as ctx:
+            registry.enqueue("ws_1", "u1", {"site_id": "site_lab", "bundle": self.bundle})
+        self.assertEqual(ctx.exception.code, "unknown_outcome")
+        self.assertEqual(operations.operations["site:idem_1"]["status"], "unknown_outcome")
 
 
 if __name__ == "__main__":
