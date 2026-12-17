@@ -12,6 +12,7 @@ import shlex
 import subprocess
 import time
 import urllib.request
+from urllib.parse import quote
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -173,6 +174,19 @@ class TesScheduler(HpcScheduler):
 
     def cancel(self, scheduler_job_id: str) -> None:
         self._request("POST", f"/tasks/{scheduler_job_id}:cancel", {})
+
+    def find(self, job_name: str) -> str | None:
+        name = str(job_name or "").strip()
+        if not name:
+            return None
+        response = self._request("GET", "/tasks?name=" + quote(name, safe=""))
+        tasks = response.get("tasks") if isinstance(response, dict) else None
+        for task in tasks or []:
+            if isinstance(task, dict) and str(task.get("name") or "") == name:
+                task_id = str(task.get("id") or "").strip()
+                if task_id:
+                    return task_id
+        return None
 
 
 @dataclass
