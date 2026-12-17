@@ -161,3 +161,26 @@ class ModelGateway:
             confirmed=confirmed,
             temperature=temperature,
         )
+
+    def audit_metadata(
+        self,
+        *,
+        run_id: str = "",
+        plugin_id: str = "",
+        data_class: str = "",
+        status: str = "",
+        token_count: int | None = None,
+        pseudonym_key_version: str = "",
+    ) -> dict[str, Any]:
+        """Safe metadata for INV-P6; never includes prompt, key, or raw IDs."""
+        return {
+            "provider": self.provider,
+            "model": self.model,
+            "local_only": self.local_only,
+            "data_class": data_class or self.data_class,
+            "run_id": run_id,
+            "plugin_id": plugin_id,
+            "pseudonym_key_version": pseudonym_key_version,
+            "status": status,
+            "token_count": token_count,
+        }
