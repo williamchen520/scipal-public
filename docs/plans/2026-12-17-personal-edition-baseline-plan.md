@@ -702,7 +702,7 @@ Personal 版本服务：
 
 | ID | 优先级 | 工作流 | 交付物 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| P0.1 | P0 | 可搬迁审计 | 列出所有硬编码路径、外部目录、env、数据、模型和本地服务依赖 | 每一项有替代配置或明确说明 | PENDING |
+| P0.1 | P0 | 可搬迁审计 | 列出所有硬编码路径、外部目录、env、数据、模型和本地服务依赖 | 每一项有替代配置或明确说明 | DONE (scripts/portability_audit.py + docs/audits/Personal-Portability-Audit.md) |
 | P0.2 | P0 | 配置模板 | `.env.example`、路径配置、模型/插件配置说明 | 不把密钥写进仓库；新机器可生成配置 | PENDING |
 | P0.3 | P0 | Bootstrap / 启动 | 一键安装检查、启动、doctor、最小 smoke 脚本 | 新机器按文档可启动 Personal | PENDING |
 | P0.4 | P0 | 公开数据初始化 | PBMC3K/public demo、可选 BM25/ParadeDB、最小数据集 | 不依赖私有数据也能跑通 demo | PENDING |
