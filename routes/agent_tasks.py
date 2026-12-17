@@ -14,7 +14,9 @@ from services.security.human_action import require_human_action
 from services.security.principal import current
 
 MODES = {"research", "engineering"}
-TYPES = {"literature_review", "paper_analysis", "code_rag", "evidence_check", "hypothesis_collect"}
+# Only types with an actual scheduler worker branch are accepted here.
+# literature_review / evidence_check are intentionally rejected until implemented.
+TYPES = {"paper_analysis", "code_rag", "hypothesis_collect"}
 TERMINAL = {"completed", "failed", "cancelled"}
 
 
