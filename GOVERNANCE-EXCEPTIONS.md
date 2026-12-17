@@ -1183,3 +1183,25 @@ Follow-up:
 ```text
 ModelGateway raw identifier guard / pseudonymized input wiring
 ```
+
+## 2026-12-18 — PR #1771 model input guard
+
+```text
+PR: #1771
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  25 model gateway/boundary/pseudonymization tests OK
+  full suite: 2611 tests, OK (skipped=68), PYTHON_EXIT=0
+  validate_arch / spec / generate_all OK
+  wiring: ModelGateway raw identifier-field guard + chat_record deidentified path
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+code_revalidations -> code_health wiring
+```

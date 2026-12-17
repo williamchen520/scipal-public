@@ -65,6 +65,18 @@ class ModelGatewayTest(unittest.TestCase):
         self.assertNotIn("real_name", user_prompt)
         self.assertIn("psn_", user_prompt)
 
+    def test_raw_identifier_field_is_blocked(self):
+        gateway = ModelGateway(FakeClient("ollama"), data_class="internal", local_only=True)
+        with self.assertRaises(ModelGatewayError) as ctx:
+            gateway.chat("s", '{"sample_id": "SAMPLE-001"}')
+        self.assertEqual(ctx.exception.code, "raw_identifier_in_model_input")
+
+    def test_chat_json_raw_identifier_field_is_blocked(self):
+        gateway = ModelGateway(FakeClient("ollama"), data_class="internal", local_only=True)
+        with self.assertRaises(ModelGatewayError) as ctx:
+            gateway.chat_json("s", "subject_id=SUBJECT-1")
+        self.assertEqual(ctx.exception.code, "raw_identifier_in_model_input")
+
     def test_cloud_requires_local_only_opt_out(self):
         client = FakeClient("openai")
         gateway = ModelGateway(client, data_class="public", local_only=True)

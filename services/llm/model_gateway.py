@@ -9,13 +9,20 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Any
 
 from services.llm.export_policy import is_cloud, require_exportable
+from services.security.pseudonymization import IDENTIFIER_FIELDS
 
 DATA_CLASSES = {"public", "internal", "sensitive", "raw", "phi", "unknown"}
 CLOUD_DATA_CLASSES = {"public"}
 FORBIDDEN_MODEL_DATA_CLASSES = {"raw", "sensitive", "phi"}
+IDENTIFIER_FIELD_RE = re.compile(
+    r"(?i)[\"']?(?:"
+    + "|".join(sorted(IDENTIFIER_FIELDS))
+    + r")[\"']?\s*[:=]"
+)
 
 
 class ModelGatewayError(PermissionError):
@@ -93,6 +100,16 @@ class ModelGateway:
         except PermissionError as exc:
             raise ModelGatewayError(str(exc), "license_not_exportable") from exc
 
+    @staticmethod
+    def _check_model_input(user_prompt: str, *, deidentified: bool) -> None:
+        if deidentified:
+            return
+        if IDENTIFIER_FIELD_RE.search(user_prompt or ""):
+            raise ModelGatewayError(
+                "raw identifier field in model input; use chat_record/allowlist",
+                "raw_identifier_in_model_input",
+            )
+
     def chat(
         self,
         system_prompt: str,
@@ -102,10 +119,12 @@ class ModelGateway:
         license_value: str = "",
         source: str = "",
         confirmed: bool = False,
+        deidentified: bool = False,
         temperature: float | None = None,
     ) -> str:
         value = data_class or self.data_class
         self._check_egress(value, license_value, source, confirmed)
+        self._check_model_input(user_prompt, deidentified=deidentified)
         return self.client.chat(
             system_prompt,
             user_prompt,
@@ -123,10 +142,12 @@ class ModelGateway:
         license_value: str = "",
         source: str = "",
         confirmed: bool = False,
+        deidentified: bool = False,
         temperature: float | None = None,
     ) -> Any:
         value = data_class or self.data_class
         self._check_egress(value, license_value, source, confirmed)
+        self._check_model_input(user_prompt, deidentified=deidentified)
         return self.client.chat_json(system_prompt, user_prompt, temperature=temperature)
 
     def chat_record(
@@ -159,6 +180,7 @@ class ModelGateway:
             license_value=license_value,
             source=source,
             confirmed=confirmed,
+            deidentified=True,
             temperature=temperature,
         )
 

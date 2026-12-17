@@ -42,7 +42,7 @@ P2.4       baseline tag + release note
 | P0.9 Orchestrator | 确定性 DAG、capability 路由、超时、失败隔离 | `services/runtime/orchestrator.py` 只有测试调用，未接 scheduler / agent worker 主循环 |
 | P0.10 跨插件 Evidence/Audit | orchestrator 共享 correlation、evidence_refs、human_gate 元数据 | evidence_refs 仍是调用方传入的 metadata；没有和 Evidence 表/账本写入统一 |
 | P0.12 Bounded loop | `BoundedAgentLoop`、`AsyncResultInbox`、决策状态机 | 未接入真实 agent worker；delegation 仅一次显式 delegate |
-| P0.18 Pseudonymization | keyed pseudonym、MappingVault、allowlist、`ModelGateway.chat_record` | 生产模型调用点尚未全部改走 `chat_record`；没有端到端“真实 sample ID 不进入模型/日志/审计”集成测试 |
+| P0.18 Pseudonymization | keyed pseudonym、MappingVault、allowlist、`ModelGateway.chat_record`；普通 chat/chat_json 拒绝 identifier 字段名，除非显式 deidentified | 生产模型调用点尚未全部改走 `chat_record`；自由文本中的真实 ID 仍无 DLP；没有端到端“真实 sample ID 不进入模型/日志/审计”集成测试 |
 | P0.19 / P1.1 self-approval 审计 | `hitl.decide` 在同一事务 append AuditEvent；self-approval 用 `self_approval_event`，普通 decision 用 human_decision event；agent actor 在服务层拒绝 | allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
 | P1.2 DSH plugin loop | 巡检器规则 patch + tests + candidate JSON | candidate 仍是仓库 JSON 记录，不是运行时 ToolRelease |
 | P1.3 备份恢复 | PG-only 脚本、加密、config、摘要校验 | 本地无 `pg_dump/pg_restore/openssl`，测试为 mock；没有真实 PostgreSQL restore drill |
