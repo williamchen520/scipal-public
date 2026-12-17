@@ -11,6 +11,10 @@ health:
 audit:
   required: true
   model_metadata: false
+model_binding:
+  provider: openai
+  model: echo-test-model
+  api_key_ref: SCIPAL_ECHO_MODEL_API_KEY
 capabilities:
   streaming: false
   network: false
