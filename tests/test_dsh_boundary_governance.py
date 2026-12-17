@@ -118,6 +118,17 @@ class AgentTaskHumanGateTest(unittest.TestCase):
             response = client.post("/api/agent-tasks/t1/decision", json={"decision": "approve"}, **kwargs)
             self.assertEqual(response.status_code, 200)
 
+    def test_personal_self_approval_flag_is_passed_to_decide(self):
+        with mock.patch("services.scheduler.hitl.decide", return_value={"task": {"task_id": "t1", "status": "queued"}}) as decide:
+            client, kwargs = self._client("user")
+            response = client.post(
+                "/api/agent-tasks/t1/decision",
+                json={"decision": "approve", "personal_self_approval": True},
+                **kwargs,
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(decide.call_args.kwargs["personal_self_approval"])
+
 
 class InvariantCoverageTest(unittest.TestCase):
     def test_repo_i9_is_not_skipped(self):

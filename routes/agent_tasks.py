@@ -142,10 +142,14 @@ def build_agent_tasks_blueprint() -> Blueprint:
         principal = current()
         actor = principal.user_id if principal is not None else "anonymous"
         reason = str(data.get("reason") or "")
+        personal_self_approval = bool(data.get("personal_self_approval", False))
         try:
             from services.scheduler.hitl import decide
 
-            result = decide(task_id, value, actor=actor, reason=reason)
+            result = decide(
+                task_id, value, actor=actor, reason=reason,
+                personal_self_approval=personal_self_approval,
+            )
         except ValueError as exc:
             return _error(str(exc), 409)
         _trace(_row(result["task"]), "decision")
