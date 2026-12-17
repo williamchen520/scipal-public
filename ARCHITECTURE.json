@@ -253,8 +253,8 @@
   ],
   "api": {
     "blueprints": 31,
-    "routes": 239,
-    "get_routes": 140,
+    "routes": 241,
+    "get_routes": 142,
     "groups": [
       {
         "name": "core/system",
@@ -469,6 +469,8 @@
           "/api/bio/site-jobs/claim",
           "/api/bio/site-jobs/<job_id>/complete",
           "/api/bio/site-jobs/<job_id>",
+          "/api/bio/operations",
+          "/api/bio/operations/<operation_id>",
           "/api/bio/code-workspaces",
           "/api/bio/code-workspaces/<code_workspace_id>",
           "/api/bio/code-workspaces/<code_workspace_id>/derivations",
@@ -4064,6 +4066,26 @@
         "status": "implemented",
         "parameters": [
           "job_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/operations",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.operations_list",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/operations/<operation_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.operation_detail",
+        "status": "implemented",
+        "parameters": [
+          "operation_id"
         ]
       },
       {
