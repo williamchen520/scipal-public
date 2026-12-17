@@ -7,6 +7,7 @@ require data_class=public plus an exportable license/source decision.
 """
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -14,6 +15,7 @@ from services.llm.export_policy import is_cloud, require_exportable
 
 DATA_CLASSES = {"public", "internal", "sensitive", "raw", "phi", "unknown"}
 CLOUD_DATA_CLASSES = {"public"}
+FORBIDDEN_MODEL_DATA_CLASSES = {"raw", "sensitive", "phi"}
 
 
 class ModelGatewayError(PermissionError):
@@ -68,6 +70,11 @@ class ModelGateway:
     ) -> None:
         if data_class not in DATA_CLASSES:
             raise ModelGatewayError(f"invalid data_class: {data_class!r}", "invalid_data_class")
+        if data_class in FORBIDDEN_MODEL_DATA_CLASSES:
+            raise ModelGatewayError(
+                f"model input denied for data_class={data_class}",
+                "data_class_denied",
+            )
         cloud = is_cloud(self.provider)
         if cloud and self.local_only:
             raise ModelGatewayError(
@@ -121,3 +128,36 @@ class ModelGateway:
         value = data_class or self.data_class
         self._check_egress(value, license_value, source, confirmed)
         return self.client.chat_json(system_prompt, user_prompt, temperature=temperature)
+
+    def chat_record(
+        self,
+        system_prompt: str,
+        record: dict[str, Any],
+        *,
+        study_id: str,
+        allowed_fields: list[str] | tuple[str, ...],
+        pseudonymizer: Any,
+        data_class: str = "internal",
+        license_value: str = "",
+        source: str = "",
+        confirmed: bool = False,
+        temperature: float | None = None,
+    ) -> str:
+        """Deidentify a structured record, then send only the allowlist view."""
+        if pseudonymizer is None:
+            raise ModelGatewayError(
+                "pseudonymizer is required for structured model input",
+                "pseudonymizer_required",
+            )
+        payload = pseudonymizer.deidentify_record(
+            record, study_id=study_id, allowed_fields=allowed_fields,
+        )
+        return self.chat(
+            system_prompt,
+            json.dumps(payload, ensure_ascii=False, sort_keys=True),
+            data_class=data_class,
+            license_value=license_value,
+            source=source,
+            confirmed=confirmed,
+            temperature=temperature,
+        )
