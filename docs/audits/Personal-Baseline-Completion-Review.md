@@ -43,6 +43,7 @@ Post-baseline wiring completed:
   agent_async task -> DurableAsyncResultInbox -> callback resume
   reference_clustering async producer script -> agent_async_result task
   generic build_agent_registry() shared by worker and producer
+  real PostgreSQL 16 restore drill (Docker, encrypted backup, digest verified)
   schedule_code_revalidation.py -> local HEAD check -> fresh/stale
 ```
 
@@ -58,7 +59,7 @@ Post-baseline wiring completed:
 | P0.18 Pseudonymization | keyed pseudonym、MappingVault、allowlist、`ModelGateway.chat_record`；普通 chat/chat_json 拒绝 identifier 字段名；配置 `SCIPAL_PSEUDONYM_KEY` 后 ModelGateway 自动替换 system/user prompt 中 identifier-like token | 自由文本识别是启发式前缀规则（sample/subject/patient 等），不是完整 DLP；任意无前缀 ID 仍需调用方 `chat_record` 或显式 pseudonymization |
 | P0.19 / P1.1 self-approval 审计 | `hitl.decide` 在同一事务 append AuditEvent；self-approval 用 `self_approval_event`，普通 decision 用 human_decision event；agent actor 在服务层拒绝 | allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
 | P1.2 DSH plugin loop | 巡检器规则 patch + tests + candidate JSON | candidate 仍是仓库 JSON 记录，不是运行时 ToolRelease |
-| P1.3 备份恢复 | PG-only 脚本、加密、config、摘要校验 | 本地无 `pg_dump/pg_restore/openssl`，测试为 mock；没有真实 PostgreSQL restore drill |
+| P1.3 备份恢复 | PG-only 脚本、加密、config、摘要校验；真实 PostgreSQL 16 restore drill 已通过（Docker，pg_dump/pg_restore 16，独立目标库，3 张表 digest 相等） | 演练使用 synthetic 表，不是完整生产库；宿主仍无 pg 工具；客户端 major 必须与服务端一致 |
 | P2.1 code freshness | `code_revalidations` 表、`code_freshness.py`、`code_health.py` 读取 latest revalidation；fresh 覆盖 created_at 过期，stale 报 freshness:stale；`schedule_code_revalidation.py --loop` 对本地 git HEAD 自动标记 fresh/stale | 远程/非 git source 会跳过，需要云侧重新拉取或人工确认；没有自动 reindex |
 | P0.4 public demo | 离线 echo demo + PBMC3K contract | 未实际运行 Scanpy PBMC3K |
 

@@ -57,6 +57,7 @@ Wired and verified in the baseline:
   DurableAsyncResultInbox + agent_async/agent_async_result paths,
   reference_clustering async producer bridge,
   generic agent producer registry,
+  PostgreSQL 16 restore drill (Docker, digest verified),
   scheduled code revalidation bridge,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
@@ -64,8 +65,8 @@ Wired and verified in the baseline:
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
   non-reference agent adapter registration,
-  heuristic free-text identifier detection, PG backup/restore real
-  drill, and production worker wiring.
+  heuristic free-text identifier detection, production-scale restore
+  validation, and production worker wiring.
 ```
 
 The tag is a reproducible **protocol/module baseline**, not a claim that every
@@ -337,7 +338,7 @@ real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
 heuristic free-text identifier detection / non-reference agent adapters
-real PostgreSQL restore drill with live pg_dump/pg_restore
+production-scale PostgreSQL restore drill
 ```
 
 Non-goals:
@@ -362,6 +363,7 @@ not for clinical or regulated decisions
 - [Personal Baseline Completion Review](docs/audits/Personal-Baseline-Completion-Review.md)
 - [Personal Baseline Release Note](docs/releases/Personal-Baseline-2026-12-18.md)
 - [Personal Runbook](docs/ops/Personal-Runbook.md)
+- [PostgreSQL Restore Drill 2026-12-18](docs/ops/PostgreSQL-Restore-Drill-2026-12-18.md)
 - [Personal Baseline Architecture SVG](docs/architecture/assets/personal-baseline-architecture.svg)
 - [Clinical Translational Data Access and Audit Design (design only)](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [Research Protocol Review and Execution Audit Design (design only)](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
