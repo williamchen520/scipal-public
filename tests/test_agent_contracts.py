@@ -78,6 +78,34 @@ class AgentManifestTest(unittest.TestCase):
                 )
             )
 
+    def test_effect_fields_default_unknown_for_legacy(self):
+        manifest = AgentManifest.from_dict(manifest_dict())
+        self.assertEqual(manifest.effect_class, "unknown")
+        self.assertEqual(manifest.idempotency_support, "none")
+
+    def test_effect_fields_parse_explicit_values(self):
+        manifest = AgentManifest.from_dict(
+            manifest_dict(
+                effect_class="external_side_effect",
+                idempotency_support="provider",
+                idempotency_key_required=True,
+                receipt_schema={"type": "object"},
+                cancel_semantics="best_effort",
+                compensation_supported=False,
+                external_operation_id_field="task_id",
+            )
+        )
+        self.assertEqual(manifest.effect_class, "external_side_effect")
+        self.assertEqual(manifest.idempotency_support, "provider")
+        self.assertTrue(manifest.idempotency_key_required)
+        self.assertEqual(manifest.cancel_semantics, "best_effort")
+        self.assertEqual(manifest.receipt_schema, {"type": "object"})
+        self.assertEqual(manifest.external_operation_id_field, "task_id")
+
+    def test_invalid_effect_class_rejected(self):
+        with self.assertRaises(AgentContractError):
+            AgentManifest.from_dict(manifest_dict(effect_class="magic"))
+
 
 class AgentResultTest(unittest.TestCase):
     def test_valid_computed_result(self):
