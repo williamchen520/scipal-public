@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "1fb625b5c2954ee14538a262a6f3a52c15455fe20da73268f9d11ba770111571"
+    "source_sha256": "5bed932d8077a01b3ff1e199f8933847c345416c2c2efdb4c688b4996272e2a1"
   },
   "bindings": [
     {
@@ -5190,7 +5190,7 @@
       "confidence": "exact",
       "file": "services\\scheduler\\worker.py",
       "kind": "env",
-      "line": 121,
+      "line": 120,
       "name": "SCIPAL_DEFAULT_WORKSPACE_ID",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -6860,17 +6860,7 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "registry",
-      "line": 237,
-      "name": "register",
-      "source_module": "services.scheduler.worker",
-      "target_module": "",
-      "target_symbol": "ReferenceClusteringAgent"
-    },
-    {
-      "confidence": "heuristic",
-      "file": "services\\scheduler\\worker.py",
-      "kind": "registry",
-      "line": 267,
+      "line": 265,
       "name": "register",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -6883,16 +6873,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 687,
+    "bindings": 686,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 80,
       "dynamic_import": 6,
       "env": 450,
-      "registry": 33
+      "registry": 32
     },
     "unresolved_dynamic": 17,
-    "unresolved_target": 237
+    "unresolved_target": 236
   },
   "unresolved_dynamic": [
     {

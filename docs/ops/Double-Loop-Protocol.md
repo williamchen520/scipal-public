@@ -63,6 +63,10 @@ python scripts/async_agent_producer.py --once
 python scripts/async_agent_producer.py --loop --interval 30
 ```
 
+producer/worker 共用 `services.agents.builtin.build_agent_registry(extra_agents=...)`；
+非 reference adapter 注册后即可走同一 producer 路径，但当前内置 adapter
+仍只有 reference_clustering。
+
 它读取 pending `agent_async_jobs`，运行 `ReferenceClusteringAgent`，
 再通过现有 agent task API 提交 `agent_async_result`。非 reference
 Agent 仍需要各自的外部 producer。
