@@ -15,6 +15,7 @@ from typing import Any, Protocol
 
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
+from services.runtime.operations import OperationError, OperationRegistry
 
 TOKEN_PREFIX = "srt_"
 JOB_ID_PREFIX = "sitejob_"
@@ -151,8 +152,13 @@ class PostgresSiteJobStore:
 
 
 class SiteJobRegistry:
-    def __init__(self, store: SiteJobStore | None = None) -> None:
+    def __init__(
+        self,
+        store: SiteJobStore | None = None,
+        operations: OperationRegistry | None = None,
+    ) -> None:
         self.store = store or PostgresSiteJobStore()
+        self.operations = operations
 
     def issue_token(self, workspace_id: str, site_id: str, actor: str) -> dict[str, Any]:
         if not str(workspace_id or "").strip() or not str(site_id or "").strip():
@@ -182,7 +188,77 @@ class SiteJobRegistry:
             "site_id": site_id,
             "bundle": bundle,
         }
-        return self.store.enqueue(job, actor)
+        operation = None
+        if self.operations is not None:
+            run_request = bundle.get("run_request")
+            if not isinstance(run_request, dict):
+                raise SiteJobError("bundle run_request is required", "invalid_request")
+            request_key = str(run_request.get("idempotency_key") or "").strip()
+            if not request_key:
+                raise SiteJobError("run_request.idempotency_key is required", "invalid_request")
+            run_id = str(run_request.get("run_id") or "").strip()
+            if not run_id:
+                raise SiteJobError("run_request.run_id is required", "invalid_request")
+            tool_key = f"{run_request.get('tool_id') or ''}@{run_request.get('tool_version') or ''}"
+            raw_bundle = json.dumps(
+                bundle, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+            try:
+                reserved = self.operations.create_or_get(
+                    workspace_id,
+                    actor,
+                    {
+                        "task_id": run_id,
+                        "attempt_id": str(run_request.get("correlation_id") or ""),
+                        "tool_release_id": tool_key,
+                        "effect_class": "external_side_effect",
+                        "idempotency_key": "site:" + request_key,
+                        "input_digest": "sha256:" + hashlib.sha256(raw_bundle).hexdigest(),
+                    },
+                )
+            except OperationError as exc:
+                raise SiteJobError(str(exc), exc.code) from exc
+            operation = reserved.get("operation") or {}
+            receipt = operation.get("receipt_json") or {}
+            if isinstance(receipt, str):
+                try:
+                    receipt = json.loads(receipt)
+                except ValueError:
+                    receipt = {}
+            stored_job_id = str((receipt or {}).get("site_job_id") or "") if isinstance(receipt, dict) else ""
+            if stored_job_id:
+                existing = self.store.get(workspace_id, stored_job_id)
+                if existing is not None:
+                    return existing
+                raise SiteJobError("site job receipt is missing its job", "operation_receipt_missing")
+            status = str(operation.get("status") or "")
+            if status in {"failed", "cancelled", "compensated"}:
+                raise SiteJobError(f"site job operation is {status}", "operation_terminal")
+            if status in {"dispatched", "acknowledged", "unknown_outcome", "needs_reconcile"}:
+                raise SiteJobError("site job operation outcome is unknown", "unknown_outcome")
+            if status == "committed":
+                raise SiteJobError("committed site job operation has no receipt", "operation_receipt_missing")
+            if status == "requested":
+                self.operations.mark(
+                    workspace_id, str(operation.get("operation_id") or ""), "dispatched"
+                )
+        try:
+            row = self.store.enqueue(job, actor)
+        except Exception:
+            if self.operations is not None and operation is not None:
+                self.operations.mark(
+                    workspace_id, str(operation.get("operation_id") or ""), "unknown_outcome"
+                )
+            raise
+        if self.operations is not None and operation is not None:
+            self.operations.mark(
+                workspace_id,
+                str(operation.get("operation_id") or ""),
+                "committed",
+                receipt={"site_job_id": str((row or {}).get("job_id") or job["job_id"])},
+                external_operation_id=str((row or {}).get("job_id") or job["job_id"]),
+            )
+        return row
 
     def claim(self, token: str, lease_seconds: int = LEASE_SECONDS) -> dict[str, Any] | None:
         token = str(token or "").strip()
