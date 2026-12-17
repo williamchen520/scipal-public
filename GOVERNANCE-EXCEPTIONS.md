@@ -329,3 +329,25 @@ Follow-up:
 ```text
 P0.21 runtime action inventory
 ```
+
+## 2026-12-17 — PR #1733 runtime action inventory
+
+```text
+PR: #1733
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  7 inventory/docs tests OK
+  JSON valid
+  full suite: 2500 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P0.21 PluginManifest effect fields
+```
