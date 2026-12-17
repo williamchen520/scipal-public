@@ -4,6 +4,8 @@ core_api = "1"
 entrypoint = "plugins.data_sandbox.plugin:register"
 enabled = true
 description = "local data profile/aggregate/sample/cloud gate"
+kind = "tool"
+data_scopes = ["local"]
 effect_class = "idempotent_write"
 idempotency_support = "none"
 idempotency_key_required = false
@@ -11,3 +13,14 @@ receipt_schema = {}
 cancel_semantics = "unsupported"
 compensation_supported = false
 external_operation_id_field = ""
+
+[capabilities]
+streaming = false
+network = false
+
+[health]
+mode = "local"
+
+[audit]
+required = true
+model_metadata = false

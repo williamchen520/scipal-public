@@ -4,6 +4,13 @@ version: 0.1.0
 entrypoint: plugins.adapters.retriever_bm25:BM25Retriever
 license: AGPL-3.0-only
 description: SQLite FTS5/BM25 retrieval baseline.
+kind: rag
+data_scopes: [public, workspace]
+health:
+  mode: local
+audit:
+  required: true
+  evidence_required: true
 capabilities:
   streaming: false
   network: false
