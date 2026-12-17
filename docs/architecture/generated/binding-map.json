@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "2e47b85917314aa9d5fa70c0f6e172d7ce93a1339b799154bad584a0da5a1e91"
+    "source_sha256": "09c8d3aa41a265d7dc48f383e9ad547d894c905ca359533eb4650cfe881ec504"
   },
   "bindings": [
     {
@@ -1350,7 +1350,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "dynamic_getattr",
-      "line": 854,
+      "line": 888,
       "name": "code",
       "source_module": "routes.bio",
       "target_module": "",

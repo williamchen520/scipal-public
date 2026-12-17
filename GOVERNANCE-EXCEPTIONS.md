@@ -236,3 +236,26 @@ Follow-up:
 ```text
 Operation retry/cancel HTTP write routes (ARCHITECTURE.json modification approved)
 ```
+
+## 2026-12-17 — PR #1729 operation retry/cancel API
+
+```text
+PR: #1729
+base: dev
+approved_by: human (session user "批准合并。补 worker 消费 retried requested Operation")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  27 affected tests OK
+  validate_arch 467/467 OK
+  spec / schema / duplicate / generate_all checks OK
+  full suite: 2489 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+worker consumes retried requested Operation
+```
