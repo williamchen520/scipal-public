@@ -1271,3 +1271,25 @@ Follow-up:
 ```text
 agent_loop agent task -> BoundedAgentLoop wiring
 ```
+
+## 2026-12-18 — PR #1775 agent_loop worker
+
+```text
+PR: #1775
+base: dev
+approved_by: human (session user "批准合并，补 AsyncResultInbox")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  17 agent_loop/worker/inventory tests OK
+  full suite: 2619 tests, OK (skipped=68), PYTHON_EXIT=0
+  validate_arch / spec / generate_all OK
+  wiring: agent_loop agent task -> BoundedAgentLoop (reference_clustering)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+AsyncResultInbox durable production path
+```
