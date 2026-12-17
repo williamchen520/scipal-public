@@ -35,6 +35,20 @@ CREATE TABLE IF NOT EXISTS code_rag.code_snapshots (
 ALTER TABLE code_rag.code_snapshots
   ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT false;
 
+CREATE TABLE IF NOT EXISTS code_rag.code_revalidations (
+  revalidation_id bigserial PRIMARY KEY,
+  library_id text NOT NULL,
+  snapshot_id text NOT NULL,
+  commit_sha text NOT NULL DEFAULT '',
+  status text NOT NULL CHECK (status IN ('fresh', 'stale')),
+  verified_by text NOT NULL DEFAULT 'local',
+  reason text NOT NULL DEFAULT '',
+  verified_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS code_revalidations_latest_idx
+  ON code_rag.code_revalidations (library_id, snapshot_id, verified_at DESC);
+
 CREATE TABLE IF NOT EXISTS code_rag.code_files (
   file_id text PRIMARY KEY,
   snapshot_id text NOT NULL REFERENCES code_rag.code_snapshots(snapshot_id) ON DELETE CASCADE,
