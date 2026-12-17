@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "7fab744a84ae126d22afda5d5e20f7cc7b8e23e2c0f2f5cbef9b3b2492462e79"
+    "source_sha256": "5759033499f8103b555ee4c42b8dc707560c682329df3a91c251905bca9ea806"
   },
   "cycles": [
     [
@@ -3559,6 +3559,10 @@
       "to": "services.review.query_builder"
     },
     {
+      "from": "services.runtime.agent_loop",
+      "to": "services.agents.contracts"
+    },
+    {
       "from": "services.runtime.artifact_manifest",
       "to": "services.agents.contracts"
     },
@@ -5444,6 +5448,7 @@
     "services.review.title_recall",
     "services.review.user_feedback",
     "services.runtime",
+    "services.runtime.agent_loop",
     "services.runtime.artifact_manifest",
     "services.runtime.async_tasks",
     "services.runtime.bio_cases",
@@ -5697,8 +5702,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1228,
-    "modules": 674,
+    "internal_imports": 1229,
+    "modules": 675,
     "parse_errors": 11
   }
 }
