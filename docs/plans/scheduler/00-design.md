@@ -1,4 +1,4 @@
-# DSH-SciPal Scheduler Design
+# SciPal Orchestrator — Durable Task Scheduler Design
 
 > Status: APPROVED DESIGN; Q1–Q7 resolved.
 > Scope: single-user first, PostgreSQL task state, one worker.
@@ -6,10 +6,12 @@
 
 ## 1. Goal
 
-Add a durable task execution layer to SciPal without rebuilding DSH.
+Add a durable task execution layer to SciPal. The SciPal Orchestrator owns
+runtime task orchestration; DSH is a build-time coding tool, not a runtime
+dependency.
 
 ```text
-DSH        = orchestration and interaction
+SciPal Orchestrator = runtime orchestration and task submission
 SciPal API = task creation/read/cancel
 Worker     = execution
 PostgreSQL = task state and evidence metadata
@@ -20,7 +22,7 @@ HITL       = SDD approvals + research adjudication
 ## 2. Current state
 
 ```text
-DSH -> SciPal HTTP/MCP
+SciPal Orchestrator -> SciPal HTTP/MCP
 SciPal ingestion/evidence services exist
 No durable task table for agent runs
 No single worker
@@ -34,14 +36,14 @@ Runtime traces are JSONL
 not a multi-tenant control plane
 not a multi-agent market
 not an autonomous research system
-not a replacement for DSH
+not a second runtime orchestrator; SciPal Orchestrator remains the task caller
 not a full function-call execution engine
 ```
 
 ## 4. Components
 
 ```text
-DSH
+SciPal Orchestrator
   -> POST /api/agent-tasks
   -> GET /api/tasks/<id>
   -> POST /api/agent-tasks/<id>/cancel
@@ -231,7 +233,8 @@ the worker.
 
 ```text
 CodeRAG owns the sandbox.
-DSH may review generated code, but has no write/execute authority.
+DSH may review generated code as a build-time tool, but has no runtime
+write/execute authority.
 ```
 
 Sandbox requirements:
@@ -258,7 +261,7 @@ research: adjudication for claims/side-checks
 Rules:
 
 ```text
-DSH may create a side-check
+DSH may create a build-time side-check
 side-check is not claim_evidence
 human or SciPal adjudication must promote it
 ```
@@ -326,10 +329,10 @@ waiting_human
 approval/adjudication
 ```
 
-### Phase 5 — DSH plugin
+### Phase 5 — SciPal Orchestrator client
 
 ```text
-DSH submits/polls tasks
+SciPal Orchestrator submits/polls tasks
 no scheduler clone
 ```
 
@@ -430,8 +433,9 @@ services/scheduler/client.py
 scripts/dsh_task_client.py
 ```
 
-DSH can create/get/wait/cancel/decide through HTTP; it does not clone the
-scheduler or write the task DB directly.
+SciPal Orchestrator can create/get/wait/cancel/decide through HTTP; it does not
+clone the scheduler or write the task DB directly. DSH may reuse the same
+client only as a build-time tool.
 
 ## 25. Review gate
 
