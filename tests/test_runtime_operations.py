@@ -162,5 +162,57 @@ class OperationRegistryPersistenceTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "idempotency_conflict")
 
 
+class _ReadResult:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def fetchall(self):
+        return self.rows
+
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
+
+
+class _FakeReadConnection:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        return False
+
+    def execute(self, sql, params=()):
+        normalized = " ".join(sql.split())
+        if "runtime_operation_attempts" in normalized:
+            return _ReadResult([{"attempt": 1, "status": "committed"}])
+        if "runtime_receipts" in normalized:
+            return _ReadResult([{"receipt_id": "rcpt_1", "receipt_json": {"ok": True}}])
+        return _ReadResult([{
+            "operation_id": "op_1", "idempotency_key": "op-key-1",
+            "status": "committed", "effect_class": "external_side_effect",
+        }])
+
+
+class OperationReadModelTest(unittest.TestCase):
+    def test_list_operations(self):
+        with mock.patch("services.runtime.operations.core_connection", return_value=_FakeReadConnection()), \
+             mock.patch("services.runtime.operations.set_search_path", return_value=None):
+            rows = OperationRegistry().list("ws_1", status="committed", task_id="task_1")
+        self.assertEqual(rows[0]["operation_id"], "op_1")
+
+    def test_invalid_status_rejected(self):
+        with mock.patch("services.runtime.operations.core_connection", return_value=_FakeReadConnection()), \
+             mock.patch("services.runtime.operations.set_search_path", return_value=None):
+            with self.assertRaises(OperationError):
+                OperationRegistry().list("ws_1", status="bogus")
+
+    def test_detail_includes_attempts_and_receipts(self):
+        with mock.patch("services.runtime.operations.core_connection", return_value=_FakeReadConnection()), \
+             mock.patch("services.runtime.operations.set_search_path", return_value=None):
+            detail = OperationRegistry().get_detail("ws_1", "op_1")
+        self.assertEqual(detail["operation"]["operation_id"], "op_1")
+        self.assertEqual(detail["attempts"][0]["attempt"], 1)
+        self.assertEqual(detail["receipts"][0]["receipt_id"], "rcpt_1")
+
+
 if __name__ == "__main__":
     unittest.main()
