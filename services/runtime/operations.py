@@ -364,6 +364,7 @@ class OperationRegistry:
             raise OperationError("operation not found", "operation_not_found")
         require_transition(str(current.get("status") or ""), status)
         receipt_payload = receipt if isinstance(receipt, dict) else None
+        attempt = int(current.get("retry_count") or 0) + 1
         with core_connection() as pg:
             set_search_path(pg, "public")
             row = pg.execute(
@@ -380,5 +381,39 @@ class OperationRegistry:
                  json.dumps(receipt_payload or {}, ensure_ascii=False),
                  workspace_id, operation_id),
             ).fetchone()
+            error_class = status if status in {"failed", "unknown_outcome", "needs_reconcile"} else ""
+            pg.execute(
+                """
+                INSERT INTO runtime_operation_attempts
+                  (workspace_id,operation_id,attempt,status,error_class,error_message,finished_at)
+                VALUES (%s,%s,%s,%s,%s,%s,
+                        CASE WHEN %s IN ('committed','failed','cancelled','compensated')
+                             THEN now() ELSE NULL END)
+                ON CONFLICT (workspace_id, operation_id, attempt)
+                DO UPDATE SET status=EXCLUDED.status,
+                              error_class=EXCLUDED.error_class,
+                              error_message=EXCLUDED.error_message,
+                              finished_at=EXCLUDED.finished_at
+                """,
+                (workspace_id, operation_id, attempt, status, error_class, "", status),
+            )
+            if receipt_payload:
+                digest = receipt_hash(receipt_payload)
+                receipt_id = "rcpt_" + hashlib.sha256(
+                    f"{workspace_id}:{operation_id}:{digest}".encode("utf-8")
+                ).hexdigest()[:32]
+                pg.execute(
+                    """
+                    INSERT INTO runtime_receipts
+                      (workspace_id,receipt_id,operation_id,receipt_json,receipt_hash,external_operation_id)
+                    VALUES (%s,%s,%s,%s::jsonb,%s,%s)
+                    ON CONFLICT (workspace_id, receipt_id) DO NOTHING
+                    """,
+                    (
+                        workspace_id, receipt_id, operation_id,
+                        json.dumps(receipt_payload, ensure_ascii=False),
+                        digest, external_operation_id,
+                    ),
+                )
             pg.commit()
         return _row(row)
