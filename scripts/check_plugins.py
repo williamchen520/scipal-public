@@ -24,6 +24,21 @@ def _module_for(manifest) -> str:
     return manifest.entrypoint.partition(":")[0]
 
 
+def check_manifest_declarations(manifest) -> list[str]:
+    errors = []
+    if manifest.kind not in {"rag", "agent", "tool", "service"}:
+        errors.append(f"{manifest.plugin_id}: invalid/missing kind")
+    if not manifest.data_scopes:
+        errors.append(f"{manifest.plugin_id}: missing data_scopes")
+    if not manifest.health:
+        errors.append(f"{manifest.plugin_id}: missing health")
+    if not manifest.audit.get("required"):
+        errors.append(f"{manifest.plugin_id}: audit.required must be true")
+    if not manifest.capabilities:
+        errors.append(f"{manifest.plugin_id}: missing capabilities")
+    return errors
+
+
 def check_plugin(directory: Path) -> list[str]:
     errors = []
     manifest_path = directory / "plugin.toml"
@@ -33,6 +48,7 @@ def check_plugin(directory: Path) -> list[str]:
         manifest = load_manifest(manifest_path)
     except PluginError as exc:
         return [f"{directory.name}: {exc}"]
+    errors.extend(check_manifest_declarations(manifest))
     module = _module_for(manifest)
     module_path = directory / (module.rsplit(".", 1)[-1] + ".py")
     if not module_path.exists():

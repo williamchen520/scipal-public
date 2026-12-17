@@ -959,3 +959,26 @@ Follow-up:
 ```text
 P1.2 DSH plugin loop
 ```
+
+## 2026-12-17 — PR #1761 DSH plugin loop
+
+```text
+PR: #1761
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  7 check_plugins/P1.2 tests OK
+  scripts/check_plugins.py: plugins=3 errors=0
+  validate_arch / spec / generate_all OK
+  full suite: 2586 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P1.3 data and backup
+```

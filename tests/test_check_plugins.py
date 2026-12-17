@@ -4,7 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_plugins import check_plugin, check_plugin_model_gateway
+from scripts.check_plugins import (
+    check_manifest_declarations,
+    check_plugin,
+    check_plugin_model_gateway,
+)
 
 
 class CheckPluginsTest(unittest.TestCase):
@@ -44,6 +48,23 @@ class CheckPluginsTest(unittest.TestCase):
     def test_repository_plugins_use_gateway(self):
         for path in sorted(Path("plugins").rglob("*.py")):
             self.assertEqual(check_plugin_model_gateway(path), [], str(path))
+
+    def test_rejects_missing_manifest_declarations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "bad"
+            root.mkdir()
+            (root / "plugin.toml").write_text(
+                'id="bad"\nversion="1"\ncore_api="1"\n'
+                'entrypoint="bad.plugin:register"\n',
+                encoding="utf-8",
+            )
+            (root / "plugin.py").write_text("def register(ctx):\n    return None\n", encoding="utf-8")
+            errors = check_plugin(root)
+        joined = "\n".join(errors)
+        self.assertIn("missing data_scopes", joined)
+        self.assertIn("missing health", joined)
+        self.assertIn("audit.required", joined)
+        self.assertIn("missing capabilities", joined)
 
 
 if __name__ == "__main__":
