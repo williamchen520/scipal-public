@@ -93,6 +93,14 @@ permissions:
   data_class: raw
   network: false
   cloud: false
+
+effect_class: read_only            # read_only | idempotent_write | external_side_effect | irreversible | unknown
+idempotency_support: none          # none | keyed | provider | unknown
+idempotency_key_required: false
+receipt_schema: {}
+cancel_semantics: unsupported      # unsupported | best_effort | supported | unknown
+compensation_supported: false
+external_operation_id_field: ""
 ```
 
 ### 3.3 字段说明
@@ -110,6 +118,13 @@ permissions:
 | `arbitration_policy` | 结果是否/何时进仲裁 |
 | `adjustable_parameters` | 可被反馈调整的参数 |
 | `permissions` | 数据分级、网络、云 |
+| `effect_class` | 副作用分类；legacy 默认 `unknown` |
+| `idempotency_support` | 是否支持幂等，以及由 SciPal key 还是 provider 提供 |
+| `idempotency_key_required` | 执行前是否必须提供幂等键 |
+| `receipt_schema` | 外部执行回执的 schema |
+| `cancel_semantics` | 取消是否支持以及支持程度 |
+| `compensation_supported` | 是否声明可补偿动作 |
+| `external_operation_id_field` | 外部系统返回的操作 ID 字段 |
 
 ### 3.4 校验
 

@@ -42,6 +42,12 @@ AGENT = {
         }
     ],
     "permissions": {"data_class": "public", "network": False, "cloud": False},
+    "effect_class": "read_only",
+    "idempotency_support": "none",
+    "idempotency_key_required": False,
+    "cancel_semantics": "supported",
+    "compensation_supported": False,
+    "external_operation_id_field": "",
 }
 
 

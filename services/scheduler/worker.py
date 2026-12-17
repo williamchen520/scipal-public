@@ -22,6 +22,7 @@ from services.evidence.anchors import corpus_dsn
 from services.hypothesis.candidates import collect as collect_hypothesis_candidates
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
+from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
 from services.scheduler.task_trace import trace_event
 
 MAX_ATTEMPTS = 3
@@ -151,15 +152,17 @@ def complete(task_id: str, worker: str, result: dict[str, Any]) -> None:
         pg.commit()
 
 
-def fail(task_id: str, worker: str, attempts: int, error: Exception) -> str:
-    if attempts >= MAX_ATTEMPTS:
+def fail(task_id: str, worker: str, attempts: int, error: Exception, error_class: str = "") -> str:
+    error_class = error_class or classify_task_error(error)
+    if not should_retry(attempts, error_class, MAX_ATTEMPTS):
         status = "failed"
+        error_code = failure_error_code(error_class)
         with core_connection() as pg:
             pg.execute(
-                "UPDATE agent_tasks SET status='failed', error_code='execution_error', "
+                "UPDATE agent_tasks SET status='failed', error_code=%s, "
                 "error_message=%s, updated_at=now() "
                 "WHERE task_id=%s AND claimed_by=%s AND status='running'",
-                (str(error)[:500], task_id, worker),
+                (error_code, str(error)[:500], task_id, worker),
             )
             pg.commit()
         return status
@@ -216,7 +219,8 @@ def run_once(worker: str) -> dict[str, Any] | None:
         )
         return {"task_id": task_id, "status": "completed"}
     except Exception as exc:  # noqa: BLE001
-        status = fail(task_id, worker, attempts, exc)
+        error_class = classify_task_error(exc)
+        status = fail(task_id, worker, attempts, exc, error_class=error_class)
         _trace(
             task,
             "failed" if status == "failed" else "retry",
@@ -224,8 +228,14 @@ def run_once(worker: str) -> dict[str, Any] | None:
             status=status,
             duration_ms=int((time.perf_counter() - started) * 1000),
             error=str(exc),
+            error_class=error_class,
         )
-        return {"task_id": task_id, "status": status, "error": str(exc)}
+        return {
+            "task_id": task_id,
+            "status": status,
+            "error": str(exc),
+            "error_class": error_class,
+        }
     finally:
         stop.set()
         thread.join(timeout=2)

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "3faa2030c4aca10f54224e8a05014fbaeece19f15123a6ad8765283746a51a1e"
+    "source_sha256": "570a2045a0397e716318a4425cd7d34b8cd8adb3af71cdbe8c9d85bf7ed2b4f5"
   },
   "cycles": [
     [
@@ -3703,6 +3703,14 @@
       "to": "services.runtime.bio_runner"
     },
     {
+      "from": "services.runtime.operations",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.operations",
+      "to": "services.db.tenant_pilot"
+    },
+    {
       "from": "services.runtime.platform_audit_report",
       "to": "services.db.pg_pool"
     },
@@ -3897,6 +3905,10 @@
     {
       "from": "services.scheduler.worker",
       "to": "services.scheduler.hitl"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.scheduler.retry"
     },
     {
       "from": "services.scheduler.worker",
@@ -5361,6 +5373,7 @@
     "services.runtime.inspection_memory_consolidation",
     "services.runtime.llm_gate",
     "services.runtime.nextflow_runner",
+    "services.runtime.operations",
     "services.runtime.platform_audit_report",
     "services.runtime.platform_readiness",
     "services.runtime.process_job",
@@ -5387,6 +5400,7 @@
     "services.scheduler.client",
     "services.scheduler.hitl",
     "services.scheduler.hitl_policy",
+    "services.scheduler.retry",
     "services.scheduler.sandbox",
     "services.scheduler.task_trace",
     "services.scheduler.worker",
@@ -5589,8 +5603,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1203,
-    "modules": 666,
+    "internal_imports": 1206,
+    "modules": 668,
     "parse_errors": 11
   }
 }
