@@ -74,3 +74,28 @@ HPC configuration smoke
 TES name-based query
 wire SiteRunner to OperationRegistry
 ```
+
+## 2026-12-17 — PR #1722 HPC config smoke and TES find
+
+```text
+PR: #1722
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  25 affected tests OK
+  HPC config smoke (TES) exit 0
+  validate_arch / spec / schema / duplicate guards OK
+  codemap / code-graph / routes up to date
+  full suite: 2468 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+wire central SiteJobRegistry enqueue to OperationRegistry
+SiteRunner itself remains database-free
+```
