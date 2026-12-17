@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "e5600ec1b1cd1f34ca3543be23b1c988fd476598ccf116985b3de08b5107409d"
+    "source_sha256": "2662858ed421153475e055918a1d94a500c3be2a154cf186e95453f25ee94fbb"
   },
   "cycles": [
     [
@@ -2723,8 +2723,20 @@
       "to": "services.db.pg_pool"
     },
     {
+      "from": "services.plugins.audit",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.plugins.audit",
+      "to": "services.plugins.contracts"
+    },
+    {
       "from": "services.plugins.registry",
       "to": "services.plugins.contracts"
+    },
+    {
+      "from": "services.plugins.runner",
+      "to": "services.plugins.audit"
     },
     {
       "from": "services.plugins.runner",
@@ -5289,6 +5301,7 @@
     "services.platform",
     "services.platform.libraries",
     "services.plugins",
+    "services.plugins.audit",
     "services.plugins.claim_contracts",
     "services.plugins.contracts",
     "services.plugins.registry",
@@ -5662,8 +5675,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1220,
-    "modules": 671,
+    "internal_imports": 1223,
+    "modules": 672,
     "parse_errors": 11
   }
 }

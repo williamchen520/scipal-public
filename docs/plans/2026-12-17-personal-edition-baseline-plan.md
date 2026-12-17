@@ -708,7 +708,7 @@ Personal 版本服务：
 | P0.4 | P0 | 公开数据初始化 | PBMC3K/public demo、可选 BM25/ParadeDB、最小数据集 | 不依赖私有数据也能跑通 demo | DONE (scripts/public_demo.py + public demo cases + PBMC3K workflow contract) |
 | P0.5 | P0 | 插件模型配置 | 插件 manifest 支持独立 provider/model/api_key_ref；Literature RAG 与 Bio Agent 分开配置 | 两个插件可分别指向不同模型 API | DONE (PluginManifest/AgentManifest model_binding + two independent manifest bindings) |
 | P0.6 | P0 | 插件审计验证 | 审计事件包含 plugin_id / run_id / model 摘要 / evidence_refs；插件不能绕过 | 两个插件运行均留下审计；不记录密钥 | DONE (PluginRunner audit_sink + plugin_audit_event; two-plugin test) |
-| P0.7 | P0 | 干净机器 smoke | 从代码 clone 到启动并跑通一个 public case | 新机器不需要当前机器的本地文件 | PENDING |
+| P0.7 | P0 | 干净机器 smoke | 从代码 clone 到启动并跑通一个 public case | 新机器不需要当前机器的本地文件 | DONE (clean_machine_smoke.py: clean export + bootstrap + public demo + Flask health) |
 | P0.8 | P0 | Plugin Manifest / Registry | plugin_id、version、kind、capabilities、model_binding、data_scopes、health、audit 声明；支持 N 个插件注册/发现 | 至少注册两个真实插件 + 一个最小测试插件；不写死插件清单 | PENDING |
 | P0.9 | P0 | Runtime Orchestrator / Invoker | 确定性 DAG/状态机、capability 路由、PluginInvocation/Result、超时和失败隔离 | DSH 关闭时编排和插件调用仍可运行 | PENDING |
 | P0.10 | P0 | 跨插件 Evidence / Audit | 插件调用、模型元数据、证据引用、人工 gate 统一进入 Evidence / Audit | 插件 A -> B 调用有 correlation_id 和完整审计链 | PENDING |
