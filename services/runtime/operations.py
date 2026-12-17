@@ -126,6 +126,70 @@ class OperationRegistry:
             ).fetchone()
         return _row(row)
 
+    def list(
+        self,
+        workspace_id: str,
+        *,
+        status: str = "",
+        task_id: str = "",
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        clauses = ["workspace_id=%s"]
+        params: list[Any] = [workspace_id]
+        if status:
+            if status not in STATUSES:
+                raise OperationError(f"invalid status: {status!r}", "invalid_status")
+            clauses.append("status=%s")
+            params.append(status)
+        if task_id:
+            clauses.append("task_id=%s")
+            params.append(task_id)
+        bounded = max(1, min(int(limit), 500))
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM runtime_operations WHERE " + " AND ".join(clauses)
+                + " ORDER BY created_at DESC, operation_id LIMIT %s",
+                (*params, bounded),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
+    def list_attempts(
+        self, workspace_id: str, operation_id: str, *, limit: int = 200,
+    ) -> list[dict[str, Any]]:
+        bounded = max(1, min(int(limit), 500))
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM runtime_operation_attempts "
+                "WHERE workspace_id=%s AND operation_id=%s ORDER BY attempt LIMIT %s",
+                (workspace_id, operation_id, bounded),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
+    def list_receipts(
+        self, workspace_id: str, operation_id: str, *, limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        bounded = max(1, min(int(limit), 500))
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT * FROM runtime_receipts "
+                "WHERE workspace_id=%s AND operation_id=%s ORDER BY created_at DESC LIMIT %s",
+                (workspace_id, operation_id, bounded),
+            ).fetchall()
+        return [_row(row) for row in rows if row]
+
+    def get_detail(self, workspace_id: str, operation_id: str) -> dict[str, Any] | None:
+        operation = self.get(workspace_id, operation_id)
+        if operation is None:
+            return None
+        return {
+            "operation": operation,
+            "attempts": self.list_attempts(workspace_id, operation_id),
+            "receipts": self.list_receipts(workspace_id, operation_id),
+        }
+
     def create_or_get(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
         """Return the existing Operation for a key, or reserve a new one."""
         if not workspace_id:
