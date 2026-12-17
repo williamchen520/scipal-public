@@ -73,6 +73,10 @@ class RuntimeOperationContractTest(unittest.TestCase):
         with self.assertRaises(OperationError):
             validate_operation(operation_payload(idempotency_key=""))
 
+    def test_retry_migration_tracks_explicit_retry(self):
+        text = Path("deploy/sql/131_runtime_operation_retry.sql").read_text(encoding="utf-8")
+        self.assertIn("retry_count", text)
+
 
 class _Result:
     def __init__(self, row):

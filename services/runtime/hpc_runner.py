@@ -266,6 +266,17 @@ class HpcBioRunner:
         except Exception:  # noqa: BLE001 - lookup failure must become unknown outcome
             return ""
 
+    def _archive_attempt_directory(self, directory: Path, retry_count: int) -> Path | None:
+        if not directory.exists():
+            return None
+        archived = directory.with_name(f"{directory.name}.attempt{retry_count}")
+        if archived.exists():
+            archived = directory.with_name(
+                f"{directory.name}.attempt{retry_count}.{time.time_ns()}"
+            )
+        directory.rename(archived)
+        return archived
+
     def _commit_operation(
         self,
         request: RunRequest,
@@ -349,6 +360,9 @@ class HpcBioRunner:
                     )
                 raise HpcUnknownOutcomeError("scheduler submission outcome is unknown")
             if status == "requested":
+                retry_count = int(operation.get("retry_count") or 0)
+                if retry_count > 0:
+                    self._archive_attempt_directory(directory, retry_count)
                 operations.mark(
                     request.workspace_id, str(operation.get("operation_id") or ""),
                     "dispatched",

@@ -211,7 +211,8 @@ class OperationRegistry:
             set_search_path(pg, "public")
             row = pg.execute(
                 "UPDATE runtime_operations SET status='requested', "
-                "external_operation_id='', receipt_json='{}'::jsonb, updated_at=now() "
+                "external_operation_id='', receipt_json='{}'::jsonb, "
+                "retry_count=retry_count+1, updated_at=now() "
                 "WHERE workspace_id=%s AND operation_id=%s RETURNING *",
                 (workspace_id, operation_id),
             ).fetchone()
