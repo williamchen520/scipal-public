@@ -982,3 +982,48 @@ Follow-up:
 ```text
 P1.3 data and backup
 ```
+
+## 2026-12-17 — PR #1762 PostgreSQL backup/restore
+
+```text
+PR: #1762
+base: dev
+approved_by: human (session user "批准，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  4 PostgreSQL backup/restore tests OK
+  SCRIPTS_BOUNDARY_OK script_sqlite=35
+  full suite: 2590 tests, 1 failure + 8 errors due missing DB/code API env
+  user clarified: Personal uses PostgreSQL only, no SQLite
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P2.1 code index freshness
+```
+
+## 2026-12-17 — PR #1763 code freshness
+
+```text
+PR: #1763
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  6 code freshness/health tests OK
+  validate_arch / spec / generate_all OK
+  full suite: 2594 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P2.2 Personal UI copy
+```
