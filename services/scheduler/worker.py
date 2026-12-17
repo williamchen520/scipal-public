@@ -20,10 +20,13 @@ from services.db.pg_pool import pg_connection
 
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
+from services.agents.reference.clustering import ReferenceClusteringAgent
+from services.agents.registry import AgentRegistry
 from services.governance.audit import append_audit
 from services.hypothesis.candidates import collect as collect_hypothesis_candidates
 from services.plugins import PluginRegistry, PluginRunner
 from services.runtime.orchestrator import Orchestrator, PluginInvocation
+from services.runtime.agent_loop import BoundedAgentLoop
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
@@ -216,6 +219,40 @@ def execute_plugin_dag(
     }
 
 
+def execute_agent_loop(
+    payload: dict[str, Any],
+    *,
+    task_id: str,
+    run_id: str = "",
+) -> dict[str, Any]:
+    agent_id = str(payload.get("agent_id") or "reference_clustering").strip()
+    task_payload = payload.get("task", payload.get("input", {}))
+    if not isinstance(task_payload, dict):
+        raise ValueError("agent task must be an object")
+    max_attempts = max(1, min(int(payload.get("max_attempts") or 3), 10))
+    delegate_id = str(payload.get("delegate_agent_id") or "").strip()
+    registry = AgentRegistry()
+    registry.register(ReferenceClusteringAgent())
+    agent = registry.get(agent_id)
+    if agent is None:
+        raise ValueError(f"unknown agent: {agent_id}")
+    delegate = registry.get(delegate_id) if delegate_id else None
+    if delegate_id and delegate is None:
+        raise ValueError(f"unknown delegate agent: {delegate_id}")
+    task = dict(task_payload)
+    task.setdefault("run_id", run_id or task_id)
+    result = BoundedAgentLoop(max_attempts=max_attempts).run(
+        agent,
+        task,
+        task_id=task_id,
+        delegate_agent=delegate,
+        delegate_agent_id=delegate_id,
+    )
+    if result.status not in {"succeeded", "delegated"}:
+        raise RuntimeError(f"agent loop {result.status}: {result.error}")
+    return {"kind": "agent_loop", "status": result.status, "result": asdict(result)}
+
+
 def _heartbeat_loop(task_id: str, worker: str, stop: threading.Event) -> None:
     while not stop.wait(HEARTBEAT_SECONDS):
         with core_connection() as pg:
@@ -325,6 +362,12 @@ def run_once(worker: str) -> dict[str, Any] | None:
             )
         elif task_type == "plugin_dag":
             result = execute_plugin_dag(
+                payload,
+                task_id=task_id,
+                run_id=str(task.get("run_id") or ""),
+            )
+        elif task_type == "agent_loop":
+            result = execute_agent_loop(
                 payload,
                 task_id=task_id,
                 run_id=str(task.get("run_id") or ""),

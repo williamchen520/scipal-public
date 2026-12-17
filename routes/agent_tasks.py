@@ -22,6 +22,7 @@ TYPES = {
     "hypothesis_collect",
     "plugin_run",
     "plugin_dag",
+    "agent_loop",
 }
 TERMINAL = {"completed", "failed", "cancelled"}
 
