@@ -1454,3 +1454,26 @@ Follow-up:
 ```text
 configurable pseudonym text pattern
 ```
+
+## 2026-12-18 — PR #1783 custom pseudonym pattern
+
+```text
+PR: #1783
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  29 pseudonymization/model gateway/boundary tests OK
+  full suite: 2642 tests, OK (skipped=68), PYTHON_EXIT=0
+  migrations=136 errors=0
+  validate_arch / spec / generate_all OK
+  wiring: SCIPAL_PSEUDONYM_TEXT_PATTERN extra regex in ModelGateway
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+larger-scale PostgreSQL restore drill
+```

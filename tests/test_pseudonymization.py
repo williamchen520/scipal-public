@@ -61,6 +61,15 @@ class PseudonymizationTest(unittest.TestCase):
         self.assertIn("sample_id", text)
         self.assertIn("sample_name", text)
 
+    def test_pseudonymize_text_accepts_custom_pattern(self):
+        pseudonymizer = Pseudonymizer(master_key="test-key")
+        text = pseudonymizer.pseudonymize_text(
+            "CASE-123 needs review", study_id="study-a",
+            extra_pattern=r"CASE-\d+",
+        )
+        self.assertNotIn("CASE-123", text)
+        self.assertIn("psn_", text)
+
     def test_mapping_vault_record_and_resolve(self):
         class Cursor:
             def __init__(self, row=None):

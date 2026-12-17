@@ -56,6 +56,16 @@ class ModelGateway:
             or os.environ.get("SCIPAL_PSEUDONYM_STUDY_ID", "")
             or "default"
         )
+        raw_pattern = os.environ.get("SCIPAL_PSEUDONYM_TEXT_PATTERN", "").strip()
+        try:
+            self.pseudonym_extra_pattern = (
+                re.compile(raw_pattern) if raw_pattern else None
+            )
+        except re.error as exc:
+            raise ModelGatewayError(
+                f"invalid SCIPAL_PSEUDONYM_TEXT_PATTERN: {exc}",
+                "invalid_pseudonym_pattern",
+            ) from exc
 
     @property
     def provider(self) -> str:
@@ -136,10 +146,14 @@ class ModelGateway:
             return system_prompt, user_prompt
         return (
             self.pseudonymizer.pseudonymize_text(
-                system_prompt, study_id=self.pseudonym_study_id
+                system_prompt,
+                study_id=self.pseudonym_study_id,
+                extra_pattern=self.pseudonym_extra_pattern,
             ),
             self.pseudonymizer.pseudonymize_text(
-                user_prompt, study_id=self.pseudonym_study_id
+                user_prompt,
+                study_id=self.pseudonym_study_id,
+                extra_pattern=self.pseudonym_extra_pattern,
             ),
         )
 

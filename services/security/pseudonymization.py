@@ -87,13 +87,23 @@ class Pseudonymizer:
         *,
         study_id: str,
         pattern: re.Pattern[str] | None = None,
+        extra_pattern: re.Pattern[str] | str | None = None,
     ) -> str:
         """Replace identifier-like tokens in free text with keyed pseudonyms."""
-        regex = pattern or IDENTIFIER_TOKEN_RE
-        return regex.sub(
-            lambda match: self.pseudonymize(study_id, match.group(0)),
-            str(text or ""),
-        )
+        patterns = [pattern or IDENTIFIER_TOKEN_RE]
+        if extra_pattern:
+            patterns.append(
+                extra_pattern
+                if isinstance(extra_pattern, re.Pattern)
+                else re.compile(extra_pattern)
+            )
+        value = str(text or "")
+        for regex in patterns:
+            value = regex.sub(
+                lambda match: self.pseudonymize(study_id, match.group(0)),
+                value,
+            )
+        return value
 
 
 class MappingVault:

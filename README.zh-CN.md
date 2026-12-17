@@ -63,7 +63,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
-  生产级生信 Agent、启发式自由文本 identifier 识别、
+  生产级生信 Agent、正则/启发式自由文本 identifier 识别、
   生产规模 restore 验证、BoundedAgentLoop 生产 worker 接线。
 ```
 
@@ -270,7 +270,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2640 unit/integration tests (68 skipped)
+2642 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -332,7 +332,7 @@ code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 真实 HPC / 集群 / quota / bind mounts 验证
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
-  启发式自由文本 identifier 识别 / 生产级生信 Agent
+  正则/启发式自由文本 identifier 识别 / 生产级生信 Agent
 生产规模 PostgreSQL restore drill
 ```
 
