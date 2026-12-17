@@ -39,9 +39,12 @@ unknown              尚未声明/尚未接入；不自动重试
 | `bio.scanpy_site_step` | runner | implemented | external_side_effect | keyed | no_auto_retry_unknown |
 | `bio.hpc_submit` | runner | implemented | external_side_effect | keyed | no_auto_retry_unknown |
 | `bio.site_job` | runner | implemented | external_side_effect | keyed | no_auto_retry_unknown |
-| `plugin.claim_verifier` | plugin_port | manifest_only | unknown | unknown | no_auto_retry_unknown |
-| `plugin.retriever` | plugin_port | manifest_only | unknown | unknown | no_auto_retry_unknown |
-| `plugin.echo` | plugin_port | manifest_only | unknown | unknown | no_auto_retry_unknown |
+| `plugin.claim_verifier` | plugin_port | implemented | read_only | none | auto_by_error_class |
+| `plugin.retriever` | plugin_port | implemented | read_only | none | auto_by_error_class |
+| `plugin.echo` | plugin_port | implemented | read_only | none | auto_by_error_class |
+| `plugin.bayes_lab` | plugin | implemented | idempotent_write | none | auto_by_error_class |
+| `plugin.citation_integrity` | plugin | implemented | read_only | none | auto_by_error_class |
+| `plugin.data_sandbox` | plugin | implemented | idempotent_write | none | auto_by_error_class |
 | `external.eln` | external_system | not_integrated | irreversible | unknown | never |
 | `external.lims` | external_system | not_integrated | irreversible | unknown | never |
 | `external.wet_lab` | external_system | not_integrated | irreversible | unknown | never |
@@ -53,9 +56,8 @@ unknown              尚未声明/尚未接入；不自动重试
 ## 3. 明确未关闭项
 
 ```text
-PluginManifest 仍没有 effect_class / idempotency / cancel / compensation 字段。
-因此 plugin.* 当前统一 unknown，不自动重试；
-P0.21 在 PluginManifest 声明补齐前保持 IN REVIEW。
+PluginManifest 已补 effect_class / idempotency / cancel / compensation 字段；
+YAML 与 TOML 现有插件清单均已显式声明。
 
 agent.literature_review 与 agent.evidence_check 已被 agent_tasks API 接受，
 但 scheduler worker 尚无执行分支；保持 accepted_not_implemented。

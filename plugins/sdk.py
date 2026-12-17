@@ -5,12 +5,15 @@ from __future__ import annotations
 import importlib
 import re
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
 PLUGIN_ID = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 CORE_API = "1"
+EFFECT_CLASSES = {"read_only", "idempotent_write", "external_side_effect", "irreversible", "unknown"}
+IDEMPOTENCY_SUPPORT = {"none", "keyed", "provider", "unknown"}
+CANCEL_SEMANTICS = {"unsupported", "best_effort", "supported", "unknown"}
 
 
 class PluginError(RuntimeError):
@@ -25,6 +28,13 @@ class PluginManifest:
     entrypoint: str
     description: str = ""
     enabled: bool = False
+    effect_class: str = "unknown"
+    idempotency_support: str = "unknown"
+    idempotency_key_required: bool = False
+    receipt_schema: dict[str, Any] = field(default_factory=dict)
+    cancel_semantics: str = "unknown"
+    compensation_supported: bool = False
+    external_operation_id_field: str = ""
     directory: Path | None = None
 
 
@@ -49,6 +59,18 @@ def load_manifest(path: Path) -> PluginManifest:
         raise PluginError(f"{plugin_id}: core_api must be {CORE_API}")
     if ":" not in entrypoint:
         raise PluginError(f"{plugin_id}: entrypoint must be module:callable")
+    effect_class = str(data.get("effect_class") or "unknown")
+    idempotency_support = str(data.get("idempotency_support") or "unknown")
+    cancel_semantics = str(data.get("cancel_semantics") or "unknown")
+    receipt_schema = data.get("receipt_schema") or {}
+    if effect_class not in EFFECT_CLASSES:
+        raise PluginError(f"{plugin_id}: invalid effect_class: {effect_class!r}")
+    if idempotency_support not in IDEMPOTENCY_SUPPORT:
+        raise PluginError(f"{plugin_id}: invalid idempotency_support: {idempotency_support!r}")
+    if cancel_semantics not in CANCEL_SEMANTICS:
+        raise PluginError(f"{plugin_id}: invalid cancel_semantics: {cancel_semantics!r}")
+    if not isinstance(receipt_schema, dict):
+        raise PluginError(f"{plugin_id}: receipt_schema must be an object")
     return PluginManifest(
         plugin_id=plugin_id,
         version=version,
@@ -56,6 +78,13 @@ def load_manifest(path: Path) -> PluginManifest:
         entrypoint=entrypoint,
         description=str(data.get("description") or ""),
         enabled=bool(data.get("enabled", False)),
+        effect_class=effect_class,
+        idempotency_support=idempotency_support,
+        idempotency_key_required=bool(data.get("idempotency_key_required", False)),
+        receipt_schema=receipt_schema,
+        cancel_semantics=cancel_semantics,
+        compensation_supported=bool(data.get("compensation_supported", False)),
+        external_operation_id_field=str(data.get("external_operation_id_field") or ""),
         directory=path.parent,
     )
 

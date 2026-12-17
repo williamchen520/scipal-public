@@ -10,3 +10,10 @@ capabilities:
 runtime:
   timeout_seconds: 30
   memory_mb: 512
+effect_class: read_only
+idempotency_support: none
+idempotency_key_required: false
+receipt_schema: {}
+cancel_semantics: unsupported
+compensation_supported: false
+external_operation_id_field: ""

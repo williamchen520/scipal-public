@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "382af9fc93fa14763e1aae6ca278060bff6fde52d9376a4ed756c1758820d634"
+    "source_sha256": "2e6a4af55ed9c045eebc3a9342e77a119bb55e32eb286c1dc35a3bc7f4ef0b7c"
   },
   "bindings": [
     {
@@ -6430,7 +6430,7 @@
       "confidence": "heuristic",
       "file": "plugins\\sdk.py",
       "kind": "registry",
-      "line": 71,
+      "line": 100,
       "name": "register",
       "source_module": "plugins.sdk",
       "target_module": "",
@@ -6440,7 +6440,7 @@
       "confidence": "heuristic",
       "file": "plugins\\sdk.py",
       "kind": "registry",
-      "line": 73,
+      "line": 102,
       "name": "register_blueprint",
       "source_module": "plugins.sdk",
       "target_module": "",
@@ -6793,7 +6793,7 @@
       "confidence": "unresolved",
       "file": "plugins\\sdk.py",
       "kind": "unresolved_dynamic",
-      "line": 67,
+      "line": 96,
       "name": "getattr",
       "reason": "non-literal attribute name",
       "source_module": "plugins.sdk",
@@ -6804,7 +6804,7 @@
       "confidence": "unresolved",
       "file": "plugins\\sdk.py",
       "kind": "unresolved_dynamic",
-      "line": 66,
+      "line": 95,
       "name": "import_module",
       "reason": "non-literal module argument",
       "source_module": "plugins.sdk",

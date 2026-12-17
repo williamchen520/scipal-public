@@ -60,6 +60,13 @@ class PluginInfraTests(unittest.TestCase):
         self.assertTrue(manifest.entrypoint.endswith(":EchoPlugin"))
         self.assertEqual(manifest.license, "AGPL-3.0-only")
 
+    def test_plugin_manifests_declare_effects(self) -> None:
+        registry = PluginRegistry().load()
+        for summary in registry.list_plugins():
+            self.assertNotEqual(summary["effect_class"], "unknown", summary["id"])
+            self.assertIn("idempotency_support", summary)
+            self.assertIn("cancel_semantics", summary)
+
 
 if __name__ == "__main__":
     unittest.main()

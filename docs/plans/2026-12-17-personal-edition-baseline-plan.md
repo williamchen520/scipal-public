@@ -595,6 +595,15 @@ docs/architecture/runtime-action-inventory.json
 docs/architecture/Runtime-Action-Inventory.md
 ```
 
+PluginManifest effect 字段已补两套：
+
+```text
+services/plugins/contracts.py  YAML 端口插件
+plugins/sdk.py                 TOML 路由插件
+现有 8 个 YAML + 3 个 TOML 清单已显式声明
+缺失字段的 legacy manifest 仍默认 unknown，不自动重试
+```
+
 G2 结论：
 
 ```text
@@ -709,7 +718,7 @@ Personal 版本服务：
 | P0.18 | P0 | Pseudonymization / 映射保险库 | per-study keyed pseudonym；真实 ID 映射受控；模型输入 allowlist 和脱敏 | 模型/日志/审计/前端无真实 sample ID 或映射表 | PENDING |
 | P0.19 | P0 | Human adjudication | execution / validation / review / human_decision / approval 分离；human decision 记录 | AI 不能成为最终裁决；Personal self-approval 显式标记 | PENDING |
 | P0.20 | P0 | 模型边界测试 | 外发拦截、脱敏、pseudonym、无本地模型 fail closed、审计最小化 | 所有硬约束测试通过；无原始 prompt / key | PENDING |
-| P0.21 | P0 | effect_class 声明 | ToolContract / PluginManifest 增加 effect_class、幂等、receipt、cancel、compensation 字段 | 每个 action 可判定副作用类型和重试策略 | IN REVIEW (action inventory added; PluginManifest effect fields still open) |
+| P0.21 | P0 | effect_class 声明 | ToolContract / PluginManifest 增加 effect_class、幂等、receipt、cancel、compensation 字段 | 每个 action 可判定副作用类型和重试策略 | DONE (ToolContract/AgentManifest/PluginManifest + action inventory) |
 | P0.22 | P0 | Operation / 幂等存储 | 持久化 runtime_operations / attempts / receipts；idempotency_key 唯一约束 | worker 重启后可找到旧 Operation；不重复副作用 | IN REVIEW (HPC + site bridge/retry/API + retry smoke) |
 | P0.23 | P0 | worker retry 分类 | 按 transient / permanent / unknown_outcome / conflict 分类；unknown 不自动 retry | 不再所有异常统一重试；unknown 先对账 | IN REVIEW (HPC/site retry consumer; full acceptance pending) |
 | P1.1 | P1 | Personal self-approval | 明确 owner 可自批的动作、标记方式、审计字段；Agent 不可自批 | 本地研究审批有显式 `personal_self_approval` 标记 | PENDING |
