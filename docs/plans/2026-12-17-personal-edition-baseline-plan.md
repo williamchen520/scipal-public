@@ -711,7 +711,7 @@ Personal 版本服务：
 | P0.7 | P0 | 干净机器 smoke | 从代码 clone 到启动并跑通一个 public case | 新机器不需要当前机器的本地文件 | DONE (clean_machine_smoke.py: clean export + bootstrap + public demo + Flask health) |
 | P0.8 | P0 | Plugin Manifest / Registry | plugin_id、version、kind、capabilities、model_binding、data_scopes、health、audit 声明；支持 N 个插件注册/发现 | 至少注册两个真实插件 + 一个最小测试插件；不写死插件清单 | DONE (manifest fields + YAML/TOML declarations + dynamic discovery test) |
 | P0.9 | P0 | Runtime Orchestrator / Invoker | 确定性 DAG/状态机、capability 路由、PluginInvocation/Result、超时和失败隔离 | DSH 关闭时编排和插件调用仍可运行 | DONE (services/runtime/orchestrator.py + deterministic DAG tests) |
-| P0.10 | P0 | 跨插件 Evidence / Audit | 插件调用、模型元数据、证据引用、人工 gate 统一进入 Evidence / Audit | 插件 A -> B 调用有 correlation_id 和完整审计链 | PENDING |
+| P0.10 | P0 | 跨插件 Evidence / Audit | 插件调用、模型元数据、证据引用、人工 gate 统一进入 Evidence / Audit | 插件 A -> B 调用有 correlation_id 和完整审计链 | DONE (orchestrator shared correlation + evidence_refs/model/human_gate audit metadata) |
 | P0.11 | P0 | 多模型插件 smoke | Literature RAG 与 Bio Agent 使用不同的 model provider/API；第三个测试插件也独立绑定 | 两个/多个插件分别使用不同模型 API；不共享 key 和上下文 | PENDING |
 | P0.12 | P0 | 双层闭环协议 | TaskResult / attempt / Orchestrator 决策状态机；Agent bounded loop；跨 Agent delegation；异步 job 结果回传 | Agent 内环与 Orchestrator 全局环可分别测试；无隐藏 mesh | PENDING |
 | P0.13 | P0 | 现有控制面复用 | rag_control / agent_tasks / scheduler / HITL / BioRun / audit 的复用清单和边界 | 不新增第二套 queue / gateway / ledger / audit | PENDING |

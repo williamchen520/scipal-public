@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import heapq
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Iterable
 
 from services.plugins import PluginRegistry, PluginRunner
@@ -26,6 +26,8 @@ class PluginInvocation:
     depends_on: tuple[str, ...] = ()
     timeout_seconds: float = 30.0
     plugin_id: str = ""
+    evidence_refs: tuple[str, ...] = ()
+    human_gate: str = ""
     task_id: str = ""
     run_id: str = ""
     correlation_id: str = ""
@@ -40,6 +42,7 @@ class PluginResult:
     evidence_refs: tuple[str, ...] = ()
     model_metadata: dict[str, Any] = field(default_factory=dict)
     audit_event_id: str = ""
+    correlation_id: str = ""
     error: str = ""
 
 
@@ -102,8 +105,24 @@ class Orchestrator:
             )
         return sorted(matches, key=lambda item: item.id)[0]
 
-    def run_dag(self, invocations: Iterable[PluginInvocation]) -> dict[str, Any]:
-        order = topological_order(invocations)
+    def run_dag(
+        self,
+        invocations: Iterable[PluginInvocation],
+        *,
+        task_id: str = "",
+        correlation_id: str = "",
+    ) -> dict[str, Any]:
+        items = list(invocations)
+        if task_id or correlation_id:
+            items = [
+                replace(
+                    item,
+                    task_id=item.task_id or task_id,
+                    correlation_id=item.correlation_id or correlation_id,
+                )
+                for item in items
+            ]
+        order = topological_order(items)
         results: dict[str, PluginResult] = {}
         for invocation in order:
             blocked = [
@@ -114,6 +133,7 @@ class Orchestrator:
                 results[invocation.invocation_id] = PluginResult(
                     invocation_id=invocation.invocation_id,
                     status="skipped",
+                    correlation_id=invocation.correlation_id,
                     error=f"dependency not succeeded: {blocked}",
                 )
                 continue
@@ -122,6 +142,7 @@ class Orchestrator:
         return {
             "ok": all(result.status == "succeeded" for result in ordered),
             "order": [item.invocation_id for item in order],
+            "correlation_id": correlation_id,
             "results": ordered,
         }
 
@@ -132,6 +153,7 @@ class Orchestrator:
             return PluginResult(
                 invocation_id=invocation.invocation_id,
                 status="failed",
+                correlation_id=invocation.correlation_id,
                 error=f"{type(exc).__name__}: {exc}",
             )
         executor = ThreadPoolExecutor(max_workers=1)
@@ -150,6 +172,7 @@ class Orchestrator:
                 invocation_id=invocation.invocation_id,
                 plugin_id=manifest.id,
                 status="timeout",
+                correlation_id=invocation.correlation_id,
                 error=f"timeout after {invocation.timeout_seconds}s",
             )
         except PluginExecutionError as exc:
@@ -158,6 +181,7 @@ class Orchestrator:
                 invocation_id=invocation.invocation_id,
                 plugin_id=manifest.id,
                 status="failed",
+                correlation_id=invocation.correlation_id,
                 error=str(exc),
             )
         except Exception as exc:  # noqa: BLE001
@@ -166,20 +190,28 @@ class Orchestrator:
                 invocation_id=invocation.invocation_id,
                 plugin_id=manifest.id,
                 status="failed",
+                correlation_id=invocation.correlation_id,
                 error=f"{type(exc).__name__}: {exc}",
             )
         executor.shutdown(wait=True)
-        event = plugin_audit_event(run, manifest)
+        event = plugin_audit_event(
+            run, manifest, evidence_refs=invocation.evidence_refs,
+            human_gate=invocation.human_gate,
+        )
         if self.audit_sink is not None:
             self.audit_sink(event)
         output = run.output or {}
-        refs = output.get("evidence_refs") if isinstance(output, dict) else []
+        output_refs = output.get("evidence_refs") if isinstance(output, dict) else []
+        refs = list(invocation.evidence_refs)
+        if isinstance(output_refs, list):
+            refs.extend(str(item) for item in output_refs)
         return PluginResult(
             invocation_id=invocation.invocation_id,
             plugin_id=manifest.id,
             status="succeeded",
             outputs=dict(output),
-            evidence_refs=tuple(refs) if isinstance(refs, list) else (),
+            evidence_refs=tuple(dict.fromkeys(refs)),
             model_metadata=dict(event.metadata.get("model") or {}),
             audit_event_id=event.event_id,
+            correlation_id=invocation.correlation_id,
         )

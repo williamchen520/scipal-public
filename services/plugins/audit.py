@@ -13,6 +13,7 @@ def plugin_audit_event(
     manifest: PluginManifest,
     *,
     evidence_refs: Iterable[str] = (),
+    human_gate: str = "",
     workspace_id: str = "default",
 ) -> AuditEvent:
     binding = manifest.model_binding or {}
@@ -38,6 +39,7 @@ def plugin_audit_event(
                 "model": str(binding.get("model") or ""),
             },
             "evidence_refs": list(evidence_refs),
+            "human_gate": human_gate,
             "status": result,
         },
     )
