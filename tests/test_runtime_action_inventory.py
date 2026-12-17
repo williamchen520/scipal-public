@@ -60,6 +60,11 @@ class RuntimeActionInventoryTest(unittest.TestCase):
             for path in action["source_files"]:
                 self.assertTrue(Path(path).exists(), f"{action_id}: {path}")
 
+    def test_plugin_actions_are_classified(self):
+        for action_id, action in self.actions.items():
+            if action["kind"] in {"plugin_port", "plugin"}:
+                self.assertNotEqual(action["effect_class"], "unknown", action_id)
+
 
 if __name__ == "__main__":
     unittest.main()
