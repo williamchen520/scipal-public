@@ -1027,3 +1027,26 @@ Follow-up:
 ```text
 P2.2 Personal UI copy
 ```
+
+## 2026-12-18 — PR #1764 Personal UI copy
+
+```text
+PR: #1764
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting;
+        existing Print ratchet baseline drift (480 > 478) is not introduced by this PR.
+local_evidence:
+  4 Personal UI copy/frontend boundary tests OK
+  FRONTEND_BOUNDARY_OK
+  validate_arch / spec / generate_all OK
+  full suite: 2596 tests, 1 failure + 8 errors due missing DB/code API env
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P2.3 Personal runbook
+```
