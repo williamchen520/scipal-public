@@ -15,6 +15,9 @@ from plugins.sdk import PluginError, load_manifest
 
 PLUGIN_DIR = ROOT / "plugins"
 FORBIDDEN = ("services", "routes", "build_db", "code_rag", "mcp_server")
+LLM_MODULE = "services.review.llm_client"
+LLM_MODULE_ALLOWED_IMPORTS = {"create_llm_client", "LLMError"}
+LLM_HTTP_ENDPOINTS = ("/api/chat", "/chat/completions")
 
 
 def _module_for(manifest) -> str:
@@ -55,6 +58,38 @@ def check_plugin(directory: Path) -> list[str]:
     return errors
 
 
+def check_plugin_model_gateway(path: Path) -> list[str]:
+    """Reject plugin code that bypasses ModelGateway."""
+    errors: list[str] = []
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except SyntaxError as exc:
+        return [f"{path}: syntax error: {exc.msg}"]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == LLM_MODULE:
+                    errors.append(f"{path}:{node.lineno}: plugin imports LLMClient module directly")
+        elif isinstance(node, ast.ImportFrom) and node.module == LLM_MODULE:
+            for alias in node.names:
+                if alias.name not in LLM_MODULE_ALLOWED_IMPORTS:
+                    errors.append(
+                        f"{path}:{node.lineno}: plugin imports {alias.name}; use create_llm_client/ModelGateway"
+                    )
+        elif isinstance(node, ast.Call):
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+            if name == "LLMClient":
+                errors.append(f"{path}:{node.lineno}: plugin instantiates LLMClient directly")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            for endpoint in LLM_HTTP_ENDPOINTS:
+                if endpoint in node.value:
+                    errors.append(
+                        f"{path}:{node.lineno}: plugin calls model endpoint {endpoint} directly"
+                    )
+    return errors
+
+
 def main() -> int:
     errors = []
     manifests = sorted(PLUGIN_DIR.glob("*/plugin.toml"))
@@ -62,6 +97,8 @@ def main() -> int:
         errors.append("no plugins found")
     for manifest in manifests:
         errors.extend(check_plugin(manifest.parent))
+    for path in sorted(PLUGIN_DIR.rglob("*.py")):
+        errors.extend(check_plugin_model_gateway(path))
     if errors:
         for error in errors:
             print(f"ERROR {error}")
