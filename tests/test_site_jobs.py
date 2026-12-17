@@ -51,6 +51,31 @@ class FakeStore:
         return row if row and row["workspace_id"] == workspace_id else None
 
 
+class FakeOperationRegistry:
+    def __init__(self):
+        self.operations = {}
+
+    def create_or_get(self, workspace_id, actor, payload):
+        key = payload["idempotency_key"]
+        if key not in self.operations:
+            self.operations[key] = {
+                "operation_id": "op_site_1",
+                "status": "requested",
+                "receipt_json": {},
+                "idempotency_key": key,
+            }
+        return {"operation": self.operations[key], "created": True}
+
+    def mark(self, workspace_id, operation_id, status, *, receipt=None, external_operation_id=""):
+        operation = next(item for item in self.operations.values()
+                         if item["operation_id"] == operation_id)
+        operation["status"] = status
+        if receipt is not None:
+            operation["receipt_json"] = receipt
+            operation["external_operation_id"] = external_operation_id
+        return operation
+
+
 def request():
     from services.runtime.bio_runner import ArtifactRef, RunRequest
     return RunRequest(
@@ -155,6 +180,17 @@ class SiteJobTest(unittest.TestCase):
         text = Path("deploy/sql/115_bio_site_jobs.sql").read_text(encoding="utf-8")
         for field in ("site_jobs", "site_runner_tokens", "lease_until", "bundle_json", "attempt"):
             self.assertIn(field, text)
+
+    def test_enqueue_operation_is_idempotent(self):
+        operations = FakeOperationRegistry()
+        registry = SiteJobRegistry(self.store, operations=operations)
+        first = registry.enqueue("ws_1", "u1", {"site_id": "site_lab", "bundle": self.bundle})
+        second = registry.enqueue("ws_1", "u1", {"site_id": "site_lab", "bundle": self.bundle})
+        self.assertEqual(first["job_id"], second["job_id"])
+        self.assertEqual(len(self.store.jobs), 1)
+        operation = operations.operations["site:idem_1"]
+        self.assertEqual(operation["status"], "committed")
+        self.assertEqual(operation["receipt_json"]["site_job_id"], first["job_id"])
 
 
 if __name__ == "__main__":
