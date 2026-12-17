@@ -41,9 +41,9 @@
   <text x="190" y="382" class="box" text-anchor="middle">API / MCP</text>
   <text x="190" y="405" class="small" text-anchor="middle">routes · mcp_server</text>
 
-  <rect x="315" y="355" width="230" height="78" rx="10" class="protocol"/>
+  <rect x="315" y="355" width="230" height="78" rx="10" class="wired"/>
   <text x="430" y="382" class="box" text-anchor="middle">Runtime Orchestrator</text>
-  <text x="430" y="405" class="small" text-anchor="middle">DAG · capability routing · timeout</text>
+  <text x="430" y="405" class="small" text-anchor="middle">plugin_dag worker · DAG · timeout</text>
 
   <rect x="575" y="355" width="230" height="78" rx="10" class="wired"/>
   <text x="690" y="382" class="box" text-anchor="middle">Plugin Registry / Manifest</text>

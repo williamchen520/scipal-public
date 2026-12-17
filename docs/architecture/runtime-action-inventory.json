@@ -67,6 +67,22 @@
       "retry_policy": "no_auto_retry_unknown",
       "notes": "Delegates to PluginRunner; plugin effect is manifest-dependent; audit_sink appends plugin AuditEvent."
     },
+    "agent.plugin_dag": {
+      "name": "Plugin DAG task",
+      "kind": "agent_task",
+      "status": "implemented",
+      "entrypoint": "services/scheduler/worker.py:execute_plugin_dag",
+      "source_files": ["services/scheduler/worker.py", "services/runtime/orchestrator.py", "routes/agent_tasks.py"],
+      "effect_class": "unknown",
+      "idempotency_support": "none",
+      "idempotency_key_required": false,
+      "receipt_schema": {"kind": "string", "ok": "boolean", "order": "array", "results": "array"},
+      "cancel_semantics": "unsupported",
+      "compensation_supported": false,
+      "external_operation_id_field": "",
+      "retry_policy": "no_auto_retry_unknown",
+      "notes": "Uses Orchestrator deterministic DAG with per-node failure isolation; audit_sink appends plugin AuditEvents."
+    },
     "agent.reference_clustering": {
       "name": "Reference clustering agent",
       "kind": "agent",

@@ -51,12 +51,13 @@ Wired and verified in the baseline:
   ModelGateway raw identifier-field guard + chat_record deidentified path,
   code_health consuming code_revalidations freshness,
   PluginRunner audit_sink in the plugin_run worker path,
+  Orchestrator in the plugin_dag worker path,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  Orchestrator, BoundedAgentLoop/AsyncResultInbox,
+  BoundedAgentLoop/AsyncResultInbox,
   Pseudonymizer/chat_record full call-site coverage, PG backup/restore real
   drill, scheduled revalidation, and production worker wiring.
 ```

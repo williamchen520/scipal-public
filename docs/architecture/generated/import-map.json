@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "9e8ea811ac31a8475e86c28556e77a4d46f3a1136f5476e694169524c29a745c"
+    "source_sha256": "ac00856902cf44f037b6918767a842abe8b409bce4042181309cf24aa0dd3e75"
   },
   "cycles": [
     [
@@ -4008,6 +4008,10 @@
     },
     {
       "from": "services.scheduler.worker",
+      "to": "services.runtime.orchestrator"
+    },
+    {
+      "from": "services.scheduler.worker",
       "to": "services.scheduler.hitl"
     },
     {
@@ -5728,7 +5732,7 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1235,
+    "internal_imports": 1236,
     "modules": 677,
     "parse_errors": 11
   }

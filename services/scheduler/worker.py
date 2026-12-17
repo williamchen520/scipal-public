@@ -12,7 +12,7 @@ import threading
 from pathlib import Path
 import time
 import uuid
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -23,6 +23,7 @@ from services.evidence.anchors import corpus_dsn
 from services.governance.audit import append_audit
 from services.hypothesis.candidates import collect as collect_hypothesis_candidates
 from services.plugins import PluginRegistry, PluginRunner
+from services.runtime.orchestrator import Orchestrator, PluginInvocation
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
@@ -109,6 +110,16 @@ def execute_hypothesis_collect(payload: dict[str, Any]) -> dict[str, Any]:
     return {"kind": "hypothesis_collect", **result}
 
 
+def _plugin_audit_sink(event: Any) -> None:
+    event = replace(
+        event,
+        workspace_id=os.environ.get("SCIPAL_DEFAULT_WORKSPACE_ID", "ws_default"),
+    )
+    with core_connection() as pg:
+        append_audit(pg, event)
+        pg.commit()
+
+
 def execute_plugin_run(
     payload: dict[str, Any],
     *,
@@ -122,17 +133,8 @@ def execute_plugin_run(
     if not isinstance(plugin_input, dict):
         raise ValueError("plugin input must be an object")
 
-    def audit_sink(event: Any) -> None:
-        event = replace(
-            event,
-            workspace_id=os.environ.get("SCIPAL_DEFAULT_WORKSPACE_ID", "ws_default"),
-        )
-        with core_connection() as pg:
-            append_audit(pg, event)
-            pg.commit()
-
     registry = PluginRegistry().load()
-    runner = PluginRunner(registry, audit_sink=audit_sink)
+    runner = PluginRunner(registry, audit_sink=_plugin_audit_sink)
     run = runner.run(
         plugin_id,
         plugin_input,
@@ -144,6 +146,73 @@ def execute_plugin_run(
         "plugin_id": run.plugin_id,
         "run_id": run.run_id,
         "output": run.output or {},
+    }
+
+
+def _plugin_invocations(payload: dict[str, Any]) -> list[PluginInvocation]:
+    nodes = payload.get("nodes")
+    if not isinstance(nodes, list) or not nodes:
+        raise ValueError("nodes must be a non-empty list")
+    invocations: list[PluginInvocation] = []
+    for index, node in enumerate(nodes):
+        if not isinstance(node, dict):
+            raise ValueError(f"node {index} must be an object")
+        invocation_id = str(node.get("invocation_id") or node.get("id") or "").strip()
+        if not invocation_id:
+            raise ValueError(f"node {index} requires invocation_id")
+        capability = str(node.get("capability") or "").strip()
+        plugin_id = str(node.get("plugin_id") or "").strip()
+        if not capability and not plugin_id:
+            raise ValueError(f"node {invocation_id} requires capability or plugin_id")
+        node_payload = node.get("payload", node.get("input", {}))
+        if not isinstance(node_payload, dict):
+            raise ValueError(f"node {invocation_id} payload must be an object")
+        depends_on = node.get("depends_on") or []
+        if isinstance(depends_on, str):
+            depends_on = [depends_on]
+        if not isinstance(depends_on, (list, tuple)):
+            raise ValueError(f"node {invocation_id} depends_on must be a list")
+        evidence_refs = node.get("evidence_refs") or []
+        if isinstance(evidence_refs, str):
+            evidence_refs = [evidence_refs]
+        if not isinstance(evidence_refs, (list, tuple)):
+            raise ValueError(f"node {invocation_id} evidence_refs must be a list")
+        invocations.append(
+            PluginInvocation(
+                invocation_id=invocation_id,
+                capability=capability,
+                payload=dict(node_payload),
+                depends_on=tuple(str(dep) for dep in depends_on),
+                timeout_seconds=float(node.get("timeout_seconds") or 30.0),
+                plugin_id=plugin_id,
+                evidence_refs=tuple(str(ref) for ref in evidence_refs),
+                human_gate=str(node.get("human_gate") or ""),
+            )
+        )
+    return invocations
+
+
+def execute_plugin_dag(
+    payload: dict[str, Any],
+    *,
+    task_id: str,
+    run_id: str = "",
+) -> dict[str, Any]:
+    invocations = _plugin_invocations(payload)
+    registry = PluginRegistry().load()
+    runner = PluginRunner(registry, audit_sink=_plugin_audit_sink)
+    orchestrator = Orchestrator(registry, runner, audit_sink=_plugin_audit_sink)
+    result = orchestrator.run_dag(
+        invocations,
+        task_id=task_id,
+        correlation_id=run_id or task_id,
+    )
+    return {
+        "kind": "plugin_dag",
+        "ok": bool(result["ok"]),
+        "order": list(result["order"]),
+        "correlation_id": result["correlation_id"],
+        "results": [asdict(item) for item in result["results"]],
     }
 
 
@@ -250,6 +319,12 @@ def run_once(worker: str) -> dict[str, Any] | None:
             result = run_code_rag(payload, artifact_dir=artifact_dir)
         elif task_type == "plugin_run":
             result = execute_plugin_run(
+                payload,
+                task_id=task_id,
+                run_id=str(task.get("run_id") or ""),
+            )
+        elif task_type == "plugin_dag":
+            result = execute_plugin_dag(
                 payload,
                 task_id=task_id,
                 run_id=str(task.get("run_id") or ""),
