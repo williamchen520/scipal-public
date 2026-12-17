@@ -1,0 +1,72 @@
+# Runtime Action Inventory
+
+事实源：`docs/architecture/runtime-action-inventory.json`。
+
+范围：
+
+```text
+已接受/已实现的 agent task、runner、Agent、插件端口；
+Operation retry/cancel 控制动作；
+尚未接入的 ELN/LIMS/湿实验。
+治理审批接口不在这里重复，保持在 docs/capabilities/manifest.yaml。
+```
+
+## 1. 分类规则
+
+```text
+read_only            不写外部状态，可重试
+idempotent_write     可重复写入，按 key/幂等状态复用
+external_side_effect 外部调度/站点提交，unknown_outcome 不自动重试
+irreversible         物理或不可逆动作，永不自动重试
+unknown              尚未声明/尚未接入；不自动重试
+```
+
+## 2. 当前动作
+
+| Action | Kind | Status | Effect | Idempotency | Retry |
+|---|---|---|---|---|---|
+| `agent.literature_review` | agent_task | accepted_not_implemented | unknown | unknown | no_auto_retry_unknown |
+| `agent.paper_analysis` | agent_task | implemented | read_only | none | auto_by_error_class |
+| `agent.code_rag` | agent_task | implemented | idempotent_write | keyed | auto_by_error_class |
+| `agent.evidence_check` | agent_task | accepted_not_implemented | unknown | unknown | no_auto_retry_unknown |
+| `agent.hypothesis_collect` | agent_task | implemented | idempotent_write | keyed | auto_by_error_class |
+| `agent.reference_clustering` | agent | reference | read_only | none | auto_by_error_class |
+| `bio.fixture` | runner | implemented | read_only | keyed | auto_by_error_class |
+| `bio.nextflow` | runner | implemented | idempotent_write | keyed | auto_by_error_class |
+| `bio.entrypoint` | runner | implemented | idempotent_write | keyed | auto_by_error_class |
+| `bio.scanpy_local` | runner | implemented | idempotent_write | keyed | auto_by_error_class |
+| `bio.scanpy_hpc_step` | runner | implemented | external_side_effect | keyed | no_auto_retry_unknown |
+| `bio.scanpy_site_step` | runner | implemented | external_side_effect | keyed | no_auto_retry_unknown |
+| `bio.hpc_submit` | runner | implemented | external_side_effect | keyed | no_auto_retry_unknown |
+| `bio.site_job` | runner | implemented | external_side_effect | keyed | no_auto_retry_unknown |
+| `plugin.claim_verifier` | plugin_port | manifest_only | unknown | unknown | no_auto_retry_unknown |
+| `plugin.retriever` | plugin_port | manifest_only | unknown | unknown | no_auto_retry_unknown |
+| `plugin.echo` | plugin_port | manifest_only | unknown | unknown | no_auto_retry_unknown |
+| `external.eln` | external_system | not_integrated | irreversible | unknown | never |
+| `external.lims` | external_system | not_integrated | irreversible | unknown | never |
+| `external.wet_lab` | external_system | not_integrated | irreversible | unknown | never |
+| `operation.retry` | operation_control | control | idempotent_write | keyed | never |
+| `operation.cancel` | operation_control | control | idempotent_write | keyed | never |
+
+完整字段（receipt schema、cancel、compensation、source files）见 JSON 事实源。
+
+## 3. 明确未关闭项
+
+```text
+PluginManifest 仍没有 effect_class / idempotency / cancel / compensation 字段。
+因此 plugin.* 当前统一 unknown，不自动重试；
+P0.21 在 PluginManifest 声明补齐前保持 IN REVIEW。
+
+agent.literature_review 与 agent.evidence_check 已被 agent_tasks API 接受，
+但 scheduler worker 尚无执行分支；保持 accepted_not_implemented。
+
+ELN / LIMS / wet_lab 未接入，标记 irreversible + never retry。
+```
+
+## 4. 校验
+
+```bash
+python -m unittest tests.test_runtime_action_inventory
+```
+
+校验会检查必填字段、枚举值、任务类型覆盖、未接入动作与 unknown/irreversible 的 retry 约束。
