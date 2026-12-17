@@ -4,6 +4,13 @@ version: 0.1.0
 entrypoint: plugins.adapters.retriever_hybrid:HybridRetriever
 license: AGPL-3.0-only
 description: Hybrid BM25 + dense with RRF, no rerank.
+kind: rag
+data_scopes: [public, workspace]
+health:
+  mode: local
+audit:
+  required: true
+  evidence_required: true
 capabilities:
   streaming: false
   network: false

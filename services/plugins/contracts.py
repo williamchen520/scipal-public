@@ -27,6 +27,7 @@ EFFECT_FIELDS = {
     "receipt_schema", "cancel_semantics", "compensation_supported",
     "external_operation_id_field",
 }
+PLUGIN_KINDS = {"rag", "agent", "tool", "service"}
 
 
 class PluginError(ValueError):
@@ -100,7 +101,11 @@ class PluginManifest:
     entrypoint: str
     license: str
     description: str = ""
+    kind: str = "service"
     capabilities: Dict[str, Any] = field(default_factory=dict)
+    data_scopes: list[str] = field(default_factory=list)
+    health: Dict[str, Any] = field(default_factory=dict)
+    audit: Dict[str, Any] = field(default_factory=dict)
     runtime: Dict[str, Any] = field(default_factory=dict)
     effect_class: str = "unknown"
     idempotency_support: str = "unknown"
@@ -128,6 +133,19 @@ class PluginManifest:
                 f"invalid entrypoint (expected module:Class): {data['entrypoint']!r}"
             )
         capabilities = data.get("capabilities") or {}
+        kind = str(data.get("kind") or "service")
+        if kind not in PLUGIN_KINDS:
+            raise ManifestError(f"invalid kind: {kind!r}")
+        data_scopes = data.get("data_scopes") or []
+        if (
+            not isinstance(data_scopes, list)
+            or any(not isinstance(item, str) or not item for item in data_scopes)
+        ):
+            raise ManifestError("data_scopes must be a list of strings")
+        health = data.get("health") or {}
+        audit = data.get("audit") or {}
+        if not isinstance(health, dict) or not isinstance(audit, dict):
+            raise ManifestError("health/audit must be objects")
         runtime = data.get("runtime") or {}
         if not isinstance(capabilities, dict) or not isinstance(runtime, dict):
             raise ManifestError(f"capabilities/runtime must be objects: {source}")
@@ -162,7 +180,11 @@ class PluginManifest:
             entrypoint=str(data["entrypoint"]),
             license=str(data["license"]),
             description=str(data.get("description") or ""),
+            kind=kind,
             capabilities=capabilities,
+            data_scopes=list(data_scopes),
+            health=dict(health),
+            audit=dict(audit),
             runtime=runtime,
             effect_class=effect_class,
             idempotency_support=idempotency_support,
@@ -190,7 +212,11 @@ class PluginManifest:
             "version": self.version,
             "license": self.license,
             "description": self.description,
+            "kind": self.kind,
             "capabilities": self.capabilities,
+            "data_scopes": self.data_scopes,
+            "health": self.health,
+            "audit": self.audit,
             "effect_class": self.effect_class,
             "idempotency_support": self.idempotency_support,
             "idempotency_key_required": self.idempotency_key_required,

@@ -4,6 +4,8 @@ core_api = "1"
 entrypoint = "plugins.citation_integrity.plugin:register"
 enabled = false
 description = "DOI/PMID metadata verification and retraction flags"
+kind = "service"
+data_scopes = ["public"]
 effect_class = "read_only"
 idempotency_support = "none"
 idempotency_key_required = false
@@ -11,3 +13,14 @@ receipt_schema = {}
 cancel_semantics = "unsupported"
 compensation_supported = false
 external_operation_id_field = ""
+
+[capabilities]
+streaming = false
+network = true
+
+[health]
+mode = "local"
+
+[audit]
+required = true
+model_metadata = false
