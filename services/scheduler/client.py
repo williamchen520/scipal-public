@@ -1,4 +1,4 @@
-"""S9 Phase 5 HTTP client for DSH orchestration. No scheduler clone."""
+"""S9 Phase 5 HTTP client for the SciPal Orchestrator task API. No scheduler clone."""
 from __future__ import annotations
 
 import json

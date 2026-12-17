@@ -18,7 +18,7 @@
 | Unified Ingestion Plan | Two entry points currently carry logic that belongs to the server: | [00-unified-ingestion-plan.md](ingestion/00-unified-ingestion-plan.md) |
 | SciPal 主链计划表（2026-11-25） | 跑通一条真实 claim 的完整正式链： | [mainline-2026-11-25.md](mainline-2026-11-25.md) |
 | SciPal Readiness Plan (2026-11-26) | 把已经跑通的主链从“可演示”提升到“可重复、可审计、不可误发布”。 | [readiness-2026-11-26.md](readiness-2026-11-26.md) |
-| DSH-SciPal Scheduler Design | Add a durable task execution layer to SciPal without rebuilding DSH. | [00-design.md](scheduler/00-design.md) |
+| SciPal Orchestrator Scheduler Design | Add a durable task execution layer; SciPal Orchestrator owns runtime orchestration, DSH is build-time only. | [00-design.md](scheduler/00-design.md) |
 | 方案表：在线命中自动本地化（双轨制） | --- | [D-online-dual-track.md](search/D-online-dual-track.md) |
 | S1 方案表：召回基线评测 | --- | [S1-recall-baseline.md](search/S1-recall-baseline.md) |
 | S2 召回改进方案 | --- | [S2-retrieval-recall.md](search/S2-retrieval-recall.md) |
