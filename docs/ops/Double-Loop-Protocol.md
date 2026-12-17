@@ -52,5 +52,17 @@ agent_async task
 ```
 
 内存版 `AsyncResultInbox` 保留给协议测试；生产路径使用
-`DurableAsyncResultInbox`。当前没有内置外部 async job producer：
-提交方需要通过现有 agent task API 提交 `agent_async_result` 任务写入结果。
+`DurableAsyncResultInbox`。外部系统需要通过现有 agent task API 提交
+`agent_async_result` 任务写入结果；仓库内提供 reference_clustering 本地 producer：
+
+本地 reference producer：
+
+```text
+python scripts/async_agent_producer.py --once --dry-run
+python scripts/async_agent_producer.py --once
+python scripts/async_agent_producer.py --loop --interval 30
+```
+
+它读取 pending `agent_async_jobs`，运行 `ReferenceClusteringAgent`，
+再通过现有 agent task API 提交 `agent_async_result`。非 reference
+Agent 仍需要各自的外部 producer。
