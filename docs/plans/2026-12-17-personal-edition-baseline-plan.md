@@ -628,7 +628,9 @@ TES 已支持 find(job_name)：
     deploy/sql/130_site_jobs_idempotency_index.sql
 Operation read model 服务层已补：
   OperationRegistry.list / list_attempts / list_receipts / get_detail
-  HTTP route 尚未添加（需要单独批准修改 ARCHITECTURE.json）
+  HTTP route 已获批准并添加：
+    GET /api/bio/operations
+    GET /api/bio/operations/<operation_id>
 ```
 
 G3 结论：
