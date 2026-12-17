@@ -17,6 +17,14 @@ from typing import Any, Dict, Optional
 PLUGIN_ID_RE = re.compile(r"^[a-z][a-z0-9._-]{1,80}$")
 ENTRYPOINT_RE = re.compile(r"^[A-Za-z_][\w.]*:[A-Za-z_][\w.]*$")
 RUN_ID_PREFIX = "run_"
+EFFECT_CLASSES = {"read_only", "idempotent_write", "external_side_effect", "irreversible", "unknown"}
+IDEMPOTENCY_SUPPORT = {"none", "keyed", "provider", "unknown"}
+CANCEL_SEMANTICS = {"unsupported", "best_effort", "supported", "unknown"}
+EFFECT_FIELDS = {
+    "effect_class", "idempotency_support", "idempotency_key_required",
+    "receipt_schema", "cancel_semantics", "compensation_supported",
+    "external_operation_id_field",
+}
 
 
 class PluginError(ValueError):
@@ -92,6 +100,13 @@ class PluginManifest:
     description: str = ""
     capabilities: Dict[str, Any] = field(default_factory=dict)
     runtime: Dict[str, Any] = field(default_factory=dict)
+    effect_class: str = "unknown"
+    idempotency_support: str = "unknown"
+    idempotency_key_required: bool = False
+    receipt_schema: Dict[str, Any] = field(default_factory=dict)
+    cancel_semantics: str = "unknown"
+    compensation_supported: bool = False
+    external_operation_id_field: str = ""
     path: Optional[str] = None
 
     @classmethod
@@ -113,6 +128,18 @@ class PluginManifest:
         runtime = data.get("runtime") or {}
         if not isinstance(capabilities, dict) or not isinstance(runtime, dict):
             raise ManifestError(f"capabilities/runtime must be objects: {source}")
+        effect_class = str(data.get("effect_class") or "unknown")
+        idempotency_support = str(data.get("idempotency_support") or "unknown")
+        cancel_semantics = str(data.get("cancel_semantics") or "unknown")
+        receipt_schema = data.get("receipt_schema") or {}
+        if effect_class not in EFFECT_CLASSES:
+            raise ManifestError(f"invalid effect_class: {effect_class!r}")
+        if idempotency_support not in IDEMPOTENCY_SUPPORT:
+            raise ManifestError(f"invalid idempotency_support: {idempotency_support!r}")
+        if cancel_semantics not in CANCEL_SEMANTICS:
+            raise ManifestError(f"invalid cancel_semantics: {cancel_semantics!r}")
+        if not isinstance(receipt_schema, dict):
+            raise ManifestError("receipt_schema must be an object")
         return cls(
             id=str(data["id"]),
             port=str(data["port"]),
@@ -122,6 +149,13 @@ class PluginManifest:
             description=str(data.get("description") or ""),
             capabilities=capabilities,
             runtime=runtime,
+            effect_class=effect_class,
+            idempotency_support=idempotency_support,
+            idempotency_key_required=bool(data.get("idempotency_key_required", False)),
+            receipt_schema=receipt_schema,
+            cancel_semantics=cancel_semantics,
+            compensation_supported=bool(data.get("compensation_supported", False)),
+            external_operation_id_field=str(data.get("external_operation_id_field") or ""),
             path=str(source) if source else None,
         )
 
@@ -141,6 +175,13 @@ class PluginManifest:
             "license": self.license,
             "description": self.description,
             "capabilities": self.capabilities,
+            "effect_class": self.effect_class,
+            "idempotency_support": self.idempotency_support,
+            "idempotency_key_required": self.idempotency_key_required,
+            "receipt_schema": self.receipt_schema,
+            "cancel_semantics": self.cancel_semantics,
+            "compensation_supported": self.compensation_supported,
+            "external_operation_id_field": self.external_operation_id_field,
         }
 
 
