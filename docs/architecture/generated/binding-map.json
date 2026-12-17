@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "5626753a08fd3784534016094f911019d105c6cbb6487a435f60a2b5ede3b1f3"
+    "source_sha256": "78e2b4d57edd76f0835cb455d5a1e59819598aec7493a6d016374a53cea2748a"
   },
   "bindings": [
     {
@@ -1730,7 +1730,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\hpc_runner.py",
       "kind": "dynamic_getattr",
-      "line": 247,
+      "line": 261,
       "name": "find",
       "source_module": "services.runtime.hpc_runner",
       "target_module": "",
