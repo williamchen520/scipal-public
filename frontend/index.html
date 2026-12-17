@@ -31,6 +31,12 @@
     .tile strong { display: block; color: #e2e8f0; margin-bottom: 6px; }
     code { background: #0f1a2e; padding: 2px 6px; border-radius: 6px; color: #7dd3fc; }
     .note { margin-top: 24px; font-size: 13px; color: #64748b; }
+    .identity {
+      margin: 14px 0 18px; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid #1e3a5f; background: #0f1a2e;
+      color: #cbd5e1; font-size: 13px; line-height: 1.6;
+    }
+    .identity strong { color: #f5c542; }
     .userbar {
       position: fixed; top: 16px; right: 20px; display: flex; gap: 10px;
       align-items: center; font-size: 13px; color: #94a3b8;
@@ -49,6 +55,11 @@
   </div>
   <main class="card">
     <h1>SciPal V33.96</h1>
+    <div class="identity" id="personal-identity">
+      <strong>Personal Owner / Maintainer</strong> ·
+      这是你的本地 Personal 工作区：你是 Owner，也是 Maintainer。
+      这里不是 Enterprise 的团队审批后台，不需要企业 reviewer 角色。
+    </div>
     <p>
       SciPal 同时提供 <strong>headless API</strong> 与 <strong>浏览器工作台</strong>：
       文献检索、综述、问答由 DSH 通过 MCP 调用；浏览器端可管理项目、实验、run、
