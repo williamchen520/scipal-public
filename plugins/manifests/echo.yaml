@@ -4,6 +4,13 @@ version: 0.1.0
 entrypoint: plugins.adapters.echo:EchoPlugin
 license: AGPL-3.0-only
 description: M0 smoke-test plugin; not a research adapter.
+kind: tool
+data_scopes: [public]
+health:
+  mode: local
+audit:
+  required: true
+  model_metadata: false
 capabilities:
   streaming: false
   network: false

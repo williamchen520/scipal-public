@@ -4,6 +4,13 @@ version: 0.1.0
 entrypoint: plugins.adapters.claim_verifier_rule:RuleClaimVerifier
 license: AGPL-3.0-only
 description: Deterministic keyword/direction baseline for claim-evidence relations.
+kind: service
+data_scopes: [public, workspace]
+health:
+  mode: local
+audit:
+  required: true
+  model_metadata: false
 capabilities:
   streaming: false
   network: false

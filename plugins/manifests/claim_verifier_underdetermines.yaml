@@ -4,6 +4,13 @@ version: 0.1.0
 entrypoint: plugins.adapters.claim_verifier_underdetermines:UnderdeterminesVerifier
 license: AGPL-3.0-only
 description: Always-underdetermines smoke baseline; validates the pipeline, not quality.
+kind: service
+data_scopes: [public, workspace]
+health:
+  mode: local
+audit:
+  required: true
+  model_metadata: false
 capabilities:
   streaming: false
   network: false

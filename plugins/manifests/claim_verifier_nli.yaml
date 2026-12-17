@@ -4,6 +4,13 @@ version: 0.1.0
 entrypoint: plugins.adapters.claim_verifier_nli:LLMClaimVerifier
 license: AGPL-3.0-only
 description: Existing SciPal LLM NLI classifier wrapped as an A0 adapter.
+kind: service
+data_scopes: [public, workspace]
+health:
+  mode: local_model
+audit:
+  required: true
+  model_metadata: true
 capabilities:
   streaming: false
   network: true
