@@ -83,8 +83,9 @@ class _Result:
 
 
 class _FakeOperationConnection:
-    def __init__(self, existing=None):
+    def __init__(self, existing=None, updated_status=None):
         self.existing = existing
+        self.updated_status = updated_status
         self.calls = []
 
     def __enter__(self):
@@ -115,6 +116,11 @@ class _FakeOperationConnection:
             })
         if "SELECT * FROM runtime_operations" in normalized:
             return _Result(self.existing)
+        if "UPDATE runtime_operations" in normalized:
+            row = dict(self.existing or {})
+            if self.updated_status:
+                row["status"] = self.updated_status
+            return _Result(row)
         return _Result(None)
 
     def commit(self):
@@ -212,6 +218,36 @@ class OperationReadModelTest(unittest.TestCase):
         self.assertEqual(detail["operation"]["operation_id"], "op_1")
         self.assertEqual(detail["attempts"][0]["attempt"], 1)
         self.assertEqual(detail["receipts"][0]["receipt_id"], "rcpt_1")
+
+
+class OperationWriteSemanticsTest(unittest.TestCase):
+    def _run(self, method, status, updated_status):
+        existing = {
+            "workspace_id": "ws_1", "operation_id": "op_1", "status": status,
+            "idempotency_key": "op-key-1", "receipt_json": {"old": True},
+        }
+        connection = _FakeOperationConnection(existing=existing, updated_status=updated_status)
+        with mock.patch("services.runtime.operations.core_connection", return_value=connection), \
+             mock.patch("services.runtime.operations.set_search_path", return_value=None):
+            return getattr(OperationRegistry(), method)("ws_1", "op_1")
+
+    def test_retry_failed_operation(self):
+        row = self._run("retry", "failed", "requested")
+        self.assertEqual(row["status"], "requested")
+
+    def test_retry_unknown_outcome_rejected(self):
+        with self.assertRaises(OperationError) as ctx:
+            self._run("retry", "unknown_outcome", "requested")
+        self.assertEqual(ctx.exception.code, "retry_not_allowed")
+
+    def test_cancel_requested_operation(self):
+        row = self._run("cancel", "requested", "cancelled")
+        self.assertEqual(row["status"], "cancelled")
+
+    def test_cancel_committed_rejected(self):
+        with self.assertRaises(OperationError) as ctx:
+            self._run("cancel", "committed", "cancelled")
+        self.assertEqual(ctx.exception.code, "cancel_not_possible")
 
 
 if __name__ == "__main__":
