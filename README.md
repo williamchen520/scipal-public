@@ -79,6 +79,7 @@ Wired and verified in the baseline:
   ToolRelease creation requires human action + derivation test evidence,
   ToolRelease draft creation freezes the reviewed derivation,
   effective parameter extraction from Python/Nextflow proposals; hidden critical constants flagged,
+  R/shell/YAML/Snakemake effective parameter extraction,
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
   PostgreSQL 16 restore drill (Docker, digest verified),
@@ -320,7 +321,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2688 unit/integration tests (68 skipped)
+2691 unit/integration tests (68 skipped)
 ```
 
 ---

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "44435371d6fdd433eba87916db2785813e6e5c1ed2e7b9238f0a2e1d882e8051"
+    "source_sha256": "88bc52896d9c3ac9c9d86bc1d7b516761d6c6099c75c3c7e5c3ff205cafa4e2c"
   },
   "cycles": [
     [
@@ -3791,6 +3791,10 @@
       "to": "services.runtime.code_attestation"
     },
     {
+      "from": "services.runtime.code_workspaces",
+      "to": "services.runtime.code_parameters"
+    },
+    {
       "from": "services.runtime.data_policy",
       "to": "services.runtime.bio_runner"
     },
@@ -5627,6 +5631,7 @@
     "services.runtime.bio_validation",
     "services.runtime.bio_workflow",
     "services.runtime.code_attestation",
+    "services.runtime.code_parameters",
     "services.runtime.code_workspaces",
     "services.runtime.data_policy",
     "services.runtime.entrypoint_runner",
@@ -5870,8 +5875,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1268,
-    "modules": 687,
+    "internal_imports": 1269,
+    "modules": 688,
     "parse_errors": 11
   }
 }

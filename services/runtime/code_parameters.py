@@ -7,6 +7,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable
 
+import yaml
+
 CRITICAL_HINTS = (
     "threshold", "cutoff", "resolution", "min_", "max_", "min", "max",
     "reference", "genome", "build", "database", "model", "weights", "seed",
@@ -188,6 +190,20 @@ def _parse_nextflow_value(raw: str) -> Any:
         return value
 
 
+def _parse_scalar_text(raw: str) -> Any:
+    value = raw.strip()
+    if value.lower() in {"true", "false"}:
+        return value.lower() == "true"
+    if value.lower() in {"null", "none", "nil"}:
+        return None
+    if value.startswith(("'", '"')) and value.endswith(value[0]):
+        return value[1:-1]
+    try:
+        return ast.literal_eval(value)
+    except Exception:  # noqa: BLE001
+        return value
+
+
 def _extract_nextflow(path: str, content: str) -> ParameterExtraction:
     parameters: list[ExtractedParameter] = []
     pattern = re.compile(r"^\s*params\.([A-Za-z_]\w*)\s*=\s*(.+?)\s*$")
@@ -212,6 +228,124 @@ def _extract_nextflow(path: str, content: str) -> ParameterExtraction:
     return _result(parameters)
 
 
+def _extract_r(path: str, content: str) -> ParameterExtraction:
+    parameters: list[ExtractedParameter] = []
+    for lineno, line in enumerate(content.splitlines(), 1):
+        if "make_option" not in line and "add_argument" not in line:
+            continue
+        flag = re.search(r"""["'](--[A-Za-z0-9_-]+)["']""", line)
+        if not flag:
+            continue
+        name = flag.group(1).lstrip("-").replace("-", "_")
+        type_match = re.search(r"""type\s*=\s*["']([^"']+)""", line, re.I)
+        default_match = re.search(r"default\s*=\s*([^,)]+)", line, re.I)
+        help_match = re.search(r"""help\s*=\s*["']([^"']*)""", line, re.I)
+        reasons = _critical_reasons(name)
+        default = _parse_scalar_text(default_match.group(1)) if default_match else None
+        raw_type = type_match.group(1).lower() if type_match else ""
+        parameters.append(ExtractedParameter(
+            name=name,
+            default=default,
+            type={
+                "integer": "integer", "int": "integer",
+                "numeric": "number", "double": "number",
+                "logical": "boolean", "character": "string",
+            }.get(raw_type, raw_type or "string"),
+            source="r",
+            file=path,
+            line=lineno,
+            help=help_match.group(1) if help_match else "",
+            critical=bool(reasons),
+            critical_reasons=reasons,
+        ))
+    return _result(parameters)
+
+
+def _extract_shell(path: str, content: str) -> ParameterExtraction:
+    parameters: list[ExtractedParameter] = []
+    pattern = re.compile(
+        r"""^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=\s*["']?\$\{[A-Za-z_]\w*:?-(.*?)\}["']?\s*$"""
+    )
+    for lineno, line in enumerate(content.splitlines(), 1):
+        match = pattern.match(line)
+        if not match:
+            continue
+        name = match.group(1)
+        reasons = _critical_reasons(name)
+        parameters.append(ExtractedParameter(
+            name=name,
+            default=_parse_scalar_text(match.group(2)),
+            type="string",
+            source="shell",
+            file=path,
+            line=lineno,
+            critical=bool(reasons),
+            critical_reasons=reasons,
+        ))
+    return _result(parameters)
+
+
+def _yaml_parameters(prefix: str, value: Any, path: str) -> list[ExtractedParameter]:
+    if isinstance(value, dict):
+        result: list[ExtractedParameter] = []
+        for key, item in value.items():
+            name = f"{prefix}.{key}" if prefix else str(key)
+            result.extend(_yaml_parameters(name, item, path))
+        return result
+    if isinstance(value, (list, tuple)):
+        return []
+    name = prefix
+    reasons = _critical_reasons(name)
+    return [ExtractedParameter(
+        name=name,
+        default=value,
+        type=type(value).__name__,
+        source="yaml",
+        file=path,
+        line=0,
+        critical=bool(reasons),
+        critical_reasons=reasons,
+    )]
+
+
+def _extract_yaml(path: str, content: str) -> ParameterExtraction:
+    try:
+        data = yaml.safe_load(content)
+    except yaml.YAMLError as exc:
+        raise ParameterExtractionError(f"invalid YAML in {path}: {exc}", "invalid_yaml") from exc
+    if not isinstance(data, dict):
+        return _result([])
+    return _result(_yaml_parameters("", data, path))
+
+
+def _extract_snakemake(path: str, content: str) -> ParameterExtraction:
+    parameters: list[ExtractedParameter] = []
+    patterns = (
+        (re.compile(r"""config\.get\(\s*["']([^"']+)["']\s*,\s*([^)]+)\)"""), False),
+        (re.compile(r"""config\[\s*["']([^"']+)["']\s*\]"""), True),
+    )
+    for lineno, line in enumerate(content.splitlines(), 1):
+        for pattern, required in patterns:
+            for match in pattern.finditer(line):
+                name = match.group(1)
+                reasons = _critical_reasons(name)
+                default = None
+                if not required:
+                    default = _parse_scalar_text(match.group(2))
+                parameters.append(ExtractedParameter(
+                    name=name,
+                    default=default,
+                    type=type(default).__name__ if default is not None else "string",
+                    source="snakemake",
+                    file=path,
+                    line=lineno,
+                    required=required,
+                    critical=bool(reasons),
+                    critical_reasons=reasons,
+                ))
+    return _result(parameters)
+
+
 def _result(parameters: list[ExtractedParameter]) -> ParameterExtraction:
     critical = tuple(item.name for item in parameters if item.critical)
     hidden = tuple(item.name for item in parameters if item.hidden and item.critical)
@@ -233,7 +367,15 @@ def extract_from_files(files: Iterable[dict[str, Any]]) -> ParameterExtraction:
             parameters.extend(_extract_python(path, content).parameters)
         elif lower.endswith((".nf", ".nextflow")):
             parameters.extend(_extract_nextflow(path, content).parameters)
-        elif lower.endswith((".r", ".rmd", ".sh", ".yaml", ".yml")):
+        elif lower.endswith((".r", ".rmd")):
+            parameters.extend(_extract_r(path, content).parameters)
+        elif lower.endswith(".sh"):
+            parameters.extend(_extract_shell(path, content).parameters)
+        elif lower.endswith((".yaml", ".yml")):
+            parameters.extend(_extract_yaml(path, content).parameters)
+        elif lower.endswith(".smk") or lower.rsplit("/", 1)[-1] == "snakefile":
+            parameters.extend(_extract_snakemake(path, content).parameters)
+        elif lower.endswith((".c", ".cc", ".cpp", ".h", ".java", ".js", ".ts")):
             unsupported.append(path)
     result = _result(parameters)
     return ParameterExtraction(

@@ -48,10 +48,59 @@ class CodeParameterExtractionTest(unittest.TestCase):
 
     def test_unsupported_language_is_reported(self):
         result = extract_from_files([{
-            "path": "scripts/qc.R",
-            "content": "x <- 1\n",
+            "path": "scripts/qc.cpp",
+            "content": "int main() { return 0; }\n",
         }])
-        self.assertEqual(result.unsupported_files, ("scripts/qc.R",))
+        self.assertEqual(result.unsupported_files, ("scripts/qc.cpp",))
+
+    def test_r_optparse_options_are_extracted(self):
+        files = [{
+            "path": "scripts/qc.R",
+            "content": (
+                'option_list <- list(\n'
+                '  make_option(c("--min-genes"), type="integer", default=200, help="minimum genes"),\n'
+                '  make_option(c("--seed"), type="integer", default=0)\n'
+                ')\n'
+            ),
+        }]
+        result = extract_from_files(files).to_dict()
+        names = {item["name"]: item for item in result["parameters"]}
+        self.assertEqual(names["min_genes"]["source"], "r")
+        self.assertEqual(names["min_genes"]["default"], 200)
+        self.assertTrue(names["min_genes"]["critical"])
+
+    def test_shell_defaults_are_extracted(self):
+        files = [{
+            "path": "scripts/run.sh",
+            "content": 'MIN_GENES="${MIN_GENES:-200}"\nSEED="${SEED:-0}"\n',
+        }]
+        result = extract_from_files(files).to_dict()
+        names = {item["name"]: item for item in result["parameters"]}
+        self.assertEqual(names["MIN_GENES"]["default"], 200)
+        self.assertEqual(names["SEED"]["default"], 0)
+
+    def test_yaml_and_snakemake_parameters_are_extracted(self):
+        files = [
+            {
+                "path": "config/qc.yaml",
+                "content": "qc:\n  min_genes: 200\n  reference: hg38\n",
+            },
+            {
+                "path": "workflow/Snakefile",
+                "content": (
+                    "config = {}\n"
+                    "MIN_GENES = config.get('min_genes', 200)\n"
+                    "REFERENCE = config['reference']\n"
+                ),
+            },
+        ]
+        result = extract_from_files(files).to_dict()
+        names = {item["name"]: item for item in result["parameters"]}
+        self.assertEqual(names["qc.min_genes"]["source"], "yaml")
+        self.assertTrue(names["qc.reference"]["critical"])
+        self.assertEqual(names["min_genes"]["source"], "snakemake")
+        self.assertEqual(names["min_genes"]["default"], 200)
+        self.assertTrue(names["reference"]["required"])
 
 
 if __name__ == "__main__":

@@ -273,7 +273,7 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
   direct derivation creation accepts test_status=not_run only
   ToolRelease creation requires human action and candidate/test evidence
   ToolRelease draft creation freezes derivation -> status=approved
-  Python/Nextflow effective parameter extraction; hidden critical constants flagged
+  Python/Nextflow/R/shell/YAML/Snakemake effective parameter extraction; hidden critical constants flagged
 
 尚未实现：
   CodeWorkspace/sandbox/test/review/promotion 接入
