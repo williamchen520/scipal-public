@@ -61,6 +61,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   `scanpy_workflow` 非 reference Agent adapter（PBMC3K contract；显式 approved_nodes）、
   真实 Scanpy workflow smoke（synthetic h5ad，scanpy 1.12.6）、
   真实 PBMC3K dataset workflow smoke（2700 × 32738）、
+  持久化 BioRun/BioStep registry smoke（9 steps/9 checkpoints/1 event）、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
   100k 行/表 PostgreSQL restore 规模演练、
   两个独立目标库并发 PostgreSQL restore 演练（50k 行/表）、
@@ -70,7 +71,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
-  持久化 BioRun/BioStep registry 验证 / 更广生信 Agent、正则/启发式自由文本 identifier 识别、
+  真实 scanpy + BioRun registry / 生产 scheduler / 更广生信 Agent、正则/启发式自由文本 identifier 识别、
   完整生产数据集 restore 耗时、BoundedAgentLoop 生产 worker 接线。
 ```
 
@@ -333,13 +334,13 @@ code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 尚未实现：
 
 ```text
-持久化 BioRun/BioStep registry 验证 / 更广生信 Agent
+真实 scanpy + BioRun registry / 生产 scheduler / 更广生信 Agent
 生产级 Excel 图表 Agent
 真实 CADD / WES / GWAS workflow 与数据
 真实 HPC / 集群 / quota / bind mounts 验证
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
-  正则/启发式自由文本 identifier 识别 / 生产 BioRun registry
+  正则/启发式自由文本 identifier 识别 / 生产 BioRun scheduler
 完整生产数据集 PostgreSQL restore 耗时
 ```
 
@@ -367,6 +368,7 @@ Harness MCP 的 GUI profile 挂载
 - [Personal Runbook](docs/ops/Personal-Runbook.md)
 - [PostgreSQL Restore Drill 2026-12-18](docs/ops/PostgreSQL-Restore-Drill-2026-12-18.md)
 - [Scanpy Workflow Smoke 2026-12-18](docs/ops/Scanpy-Workflow-Smoke-2026-12-18.md)
+- [BioStep Registry Persistence Smoke 2026-12-18](docs/ops/BioStep-Registry-Smoke-2026-12-18.md)
 - [Personal Baseline Architecture SVG](docs/architecture/assets/personal-baseline-architecture.svg)
 - [转化医学临床数据访问与审计设计（仅设计）](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [研究方案治理、审阅与执行编排设计（仅设计）](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
