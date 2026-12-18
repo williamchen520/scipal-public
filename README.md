@@ -81,6 +81,7 @@ Wired and verified in the baseline:
   effective parameter extraction from Python/Nextflow proposals; hidden critical constants flagged,
   R/shell/YAML/Snakemake effective parameter extraction,
   optional DSH ACP v1 stdio code-authoring provider (opt-in, not runtime dependency),
+  DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
   PostgreSQL 16 restore drill (Docker, digest verified),
@@ -93,7 +94,7 @@ Wired and verified in the baseline:
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  actual Task Scheduler validation / broader bioinformatics agents,
+  DSH ACP model execution (DEEPSEEK_API_KEY) / actual Task Scheduler validation / broader bioinformatics agents,
   regex-based/known-ID free-text identifier detection (configurable), full
   production dataset restore timing, and production worker wiring.
 ```
