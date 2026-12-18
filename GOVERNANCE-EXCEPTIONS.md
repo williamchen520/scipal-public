@@ -1522,3 +1522,24 @@ Follow-up:
 ```text
 concurrent PostgreSQL restore drill
 ```
+
+## 2026-12-18 — PR #1786 concurrent restore drill docs
+
+```text
+PR: #1786
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  two concurrent 50k rows/table restores passed
+  both targets exit 0, verify.ok=true, three digests equal
+  4 baseline docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+full scanpy workflow adapter with human gates
+```

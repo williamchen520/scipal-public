@@ -83,6 +83,27 @@ public.rag_evidence   d60954668476becfafcd2734c465084b06263d5cc2d89aa64f16bc916a
 public.evidence_rows  f1c51688222a6e2db1a488c1e815532ac58be67d951c031ce38230f9e9f83ef1
 ```
 
+## Concurrent restore drill
+
+```text
+rows per table:        50,000
+total rows:            150,000
+backup time:           5.37 s
+targets:               scipal_dst_a + scipal_dst_b
+restore concurrency:   2
+wall-clock:            22.52 s (includes PowerShell job startup overhead)
+target A exit:         0, verify.ok=true
+target B exit:         0, verify.ok=true
+```
+
+Both independent targets matched all three source table digests:
+
+```text
+public.audit_events   28110c28840910cbc38a8a1845abab3ec7a1b5b5bf346e2e463f93ea458eeb5a
+public.rag_evidence   33cf4603d893d0e4660859e31ac145779cb79af8a0f89492a80aec308964a0cd
+public.evidence_rows  6395fc97ec92d06c7886a0af3174f8b5d54999804ade0af59e8d291b0a0c9c75
+```
+
 ## Failure found and fixed
 
 The first attempt used a PostgreSQL 17 client against the PostgreSQL 16 server.
@@ -98,8 +119,9 @@ keep `pg_dump`/`pg_restore` major version aligned with the server.
 ## Boundary
 
 ```text
-This drill used synthetic tables (100,000 rows per table in the larger run),
-not the full production database.
+This drill used synthetic tables (100,000 rows per table in the larger run,
+50,000 rows per table for the concurrent two-target run), not the full
+production database.
 It validates the Personal backup/restore script, encryption, manifest hashes,
 config archive and evidence/audit digest check, not full-dataset or concurrent
 production workload timing.

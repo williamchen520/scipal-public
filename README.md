@@ -61,6 +61,7 @@ Wired and verified in the baseline:
   scanpy_step non-reference Agent adapter (fixed step; requires SCIPAL_SCANPY_PYTHON),
   PostgreSQL 16 restore drill (Docker, digest verified),
   100k rows/table PostgreSQL restore scale drill,
+  concurrent two-target PostgreSQL restore drill (50k rows/table),
   scheduled code revalidation bridge,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
