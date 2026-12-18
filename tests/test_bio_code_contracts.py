@@ -1,0 +1,124 @@
+"""BioAgent code capability contracts and local provider tests."""
+from __future__ import annotations
+
+import json
+import unittest
+
+from services.agents.bio_code import (
+    BioCodeCapability,
+    CodeAnalysisRequest,
+    CodeArtifact,
+    CodeAuthoringError,
+    CodeAuthoringRequest,
+    CodeRepairRequest,
+    CodeProposal,
+    LocalCodeAuthoringProvider,
+)
+
+HITS = [{
+    "unit_id": "u1",
+    "symbol_name": "normalize",
+    "path": "src/a.py",
+    "start_line": 1,
+    "end_line": 2,
+    "snippet": "def normalize(x):\n    return x",
+    "ref": "v1",
+    "package_version": "1.0",
+}]
+
+
+def fake_search(query: str, top_k: int):
+    return HITS
+
+
+class BioCodeContractTest(unittest.TestCase):
+    def test_authoring_requires_sandbox_tests_and_review(self):
+        with self.assertRaises(CodeAuthoringError):
+            BioCodeCapability(
+                role="author", sandbox_required=False,
+                tests_required=True, review_required=True,
+            )
+
+    def test_capability_round_trip(self):
+        capability = BioCodeCapability.from_dict({
+            "role": "author",
+            "languages": ["python", "r", "nextflow"],
+            "providers": ["local_model"],
+        })
+        self.assertEqual(capability.can_author_code, True)
+        self.assertEqual(
+            capability.to_dict()["languages"], ["python", "r", "nextflow"]
+        )
+
+    def test_artifact_requires_review_before_freeze(self):
+        with self.assertRaises(CodeAuthoringError):
+            CodeArtifact(
+                proposal_id="prop_1",
+                code_digest="sha256:" + "a" * 64,
+                status="frozen",
+            )
+
+    def test_local_provider_proposes_with_code_rag_evidence(self):
+        completion = json.dumps({
+            "summary": "adds normalize",
+            "files": [{
+                "path": "src/a.py",
+                "content": "def normalize(x):\n    return x\n",
+            }],
+            "citations": ["E1"],
+        })
+        provider = LocalCodeAuthoringProvider(
+            fake_search, lambda system, user: completion,
+            provider="local_model", model="test-model",
+        )
+        proposal = provider.propose(CodeAuthoringRequest(
+            task="add normalize", target_paths=("src/a.py",),
+            base_snapshot="snap_1",
+        ))
+        self.assertIsInstance(proposal, CodeProposal)
+        self.assertEqual(proposal.status, "proposed")
+        self.assertEqual(proposal.provider, "local_model")
+        self.assertEqual(proposal.model, "test-model")
+        self.assertEqual(proposal.files[0]["path"], "src/a.py")
+        self.assertIn("not written", proposal.note)
+
+    def test_local_provider_analyzes_with_evidence(self):
+        provider = LocalCodeAuthoringProvider(
+            fake_search, lambda system, user: "{}",
+            provider="local_model",
+        )
+        analysis = provider.analyze(CodeAnalysisRequest(target="normalize"))
+        self.assertEqual(analysis.target, "normalize")
+        self.assertEqual(analysis.package_version, "1.0")
+        self.assertEqual(analysis.evidence_refs[0]["id"], "E1")
+
+    def test_repair_includes_failure_logs_in_task(self):
+        completion = json.dumps({
+            "summary": "fixes normalize",
+            "files": [{
+                "path": "src/a.py",
+                "content": "def normalize(x):\n    return x\n",
+            }],
+            "citations": ["E1"],
+        })
+        provider = LocalCodeAuthoringProvider(
+            fake_search, lambda system, user: completion,
+        )
+        proposal = provider.repair(CodeRepairRequest(
+            task="fix normalize", logs="TypeError: x is None",
+            target_paths=("src/a.py",),
+        ))
+        self.assertTrue(proposal.task.startswith("fix normalize"))
+        self.assertIn("Failure logs:", proposal.task)
+        self.assertEqual(proposal.files[0]["path"], "src/a.py")
+
+    def test_empty_evidence_raises(self):
+        provider = LocalCodeAuthoringProvider(
+            lambda query, top_k: [], lambda system, user: "",
+        )
+        with self.assertRaises(CodeAuthoringError):
+            provider.analyze(CodeAnalysisRequest(target="missing"))
+
+
+if __name__ == "__main__":
+    unittest.main()

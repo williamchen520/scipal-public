@@ -71,6 +71,7 @@ Wired and verified in the baseline:
   persisted approve_before gate smoke,
   durable Scanpy worker end-to-end (queue + 3 gates + completed),
   Scanpy worker daemon start/install scripts,
+  BioCode capability contract + local CodeRAG code-authoring provider (proposal only),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
   PostgreSQL 16 restore drill (Docker, digest verified),
@@ -312,7 +313,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2663 unit/integration tests (68 skipped)
+2670 unit/integration tests (68 skipped)
 ```
 
 ---

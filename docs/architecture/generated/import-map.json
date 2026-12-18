@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "897f428ef38b38a3b9b0502f20ff703abe9a37bd327df735a24c939f97efdf1d"
+    "source_sha256": "79bd2aa834a870c22601c86520a0f275fca46c46f94db7d2e1195139fcd5be70"
   },
   "cycles": [
     [
@@ -1456,6 +1456,10 @@
     },
     {
       "from": "services.agents.builtin",
+      "to": "services.agents.reference.bed_stats"
+    },
+    {
+      "from": "services.agents.builtin",
       "to": "services.agents.reference.bio_fixture"
     },
     {
@@ -1505,6 +1509,10 @@
     {
       "from": "services.agents.reference",
       "to": "services.agents.reference.clustering"
+    },
+    {
+      "from": "services.agents.reference.bed_stats",
+      "to": "services.agents.contracts"
     },
     {
       "from": "services.agents.reference.bio_fixture",
@@ -5255,6 +5263,7 @@
     "services.agents.feedback",
     "services.agents.intake",
     "services.agents.reference",
+    "services.agents.reference.bed_stats",
     "services.agents.reference.bio_fixture",
     "services.agents.reference.clustering",
     "services.agents.reference.scanpy_step",
@@ -5835,8 +5844,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1260,
-    "modules": 684,
+    "internal_imports": 1262,
+    "modules": 685,
     "parse_errors": 11
   }
 }
