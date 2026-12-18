@@ -57,6 +57,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   reference_clustering async producer 桥、
   通用 agent producer registry、
   `bio_fixture` 非 reference Agent adapter（synthetic FixtureBioRunner）、
+  `scanpy_step` 非 reference Agent adapter（固定步骤；需 SCIPAL_SCANPY_PYTHON）、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
   100k 行/表 PostgreSQL restore 规模演练、
   定时 code revalidation 桥、
@@ -64,7 +65,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
-  生产级生信 Agent、正则/启发式自由文本 identifier 识别、
+  完整生产级生信 workflow/gates、正则/启发式自由文本 identifier 识别、
   完整生产数据集 restore 耗时、BoundedAgentLoop 生产 worker 接线。
 ```
 
@@ -271,7 +272,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2642 unit/integration tests (68 skipped)
+2645 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -327,14 +328,14 @@ code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 尚未实现：
 
 ```text
-生产级生信 Agent
+完整生产级生信 workflow/gates
 生产级 Excel 图表 Agent
 真实 CADD / WES / GWAS workflow 与数据
 真实 HPC / 集群 / quota / bind mounts 验证
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
-  正则/启发式自由文本 identifier 识别 / 生产级生信 Agent
-生产规模 PostgreSQL restore drill
+  正则/启发式自由文本 identifier 识别 / 完整生产级生信 workflow
+完整生产数据集 PostgreSQL restore 耗时
 ```
 
 非目标：
