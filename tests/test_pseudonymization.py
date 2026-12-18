@@ -70,6 +70,17 @@ class PseudonymizationTest(unittest.TestCase):
         self.assertNotIn("CASE-123", text)
         self.assertIn("psn_", text)
 
+    def test_pseudonymize_text_replaces_known_ids_exactly(self):
+        pseudonymizer = Pseudonymizer(master_key="test-key")
+        text = pseudonymizer.pseudonymize_text(
+            "CHIP001 and CHIP001 matched; CHIP001X stays",
+            study_id="study-a",
+            known_identifiers=["CHIP001"],
+        )
+        self.assertNotIn("CHIP001 and", text)
+        self.assertEqual(text.count("psn_"), 2)
+        self.assertIn("CHIP001X", text)
+
     def test_mapping_vault_record_and_resolve(self):
         class Cursor:
             def __init__(self, row=None):

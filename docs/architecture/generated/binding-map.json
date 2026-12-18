@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "c006d96f3c40c7c6a7041cff007e891f7b014d86eab4094fe3feeacdb32f3404"
+    "source_sha256": "adfbae1646fefd1e85620593ca7e49ed4de45dd27e0b270655071a9bd41d1534"
   },
   "bindings": [
     {
@@ -1510,7 +1510,7 @@
       "confidence": "heuristic",
       "file": "services\\llm\\model_gateway.py",
       "kind": "dynamic_getattr",
-      "line": 80,
+      "line": 98,
       "name": "host",
       "source_module": "services.llm.model_gateway",
       "target_module": "",
@@ -1520,7 +1520,7 @@
       "confidence": "heuristic",
       "file": "services\\llm\\model_gateway.py",
       "kind": "dynamic_getattr",
-      "line": 76,
+      "line": 94,
       "name": "model",
       "source_module": "services.llm.model_gateway",
       "target_module": "",
@@ -1530,7 +1530,7 @@
       "confidence": "heuristic",
       "file": "services\\llm\\model_gateway.py",
       "kind": "dynamic_getattr",
-      "line": 72,
+      "line": 90,
       "name": "provider",
       "source_module": "services.llm.model_gateway",
       "target_module": "",
@@ -3932,6 +3932,16 @@
       "kind": "env",
       "line": 51,
       "name": "SCIPAL_PSEUDONYM_KEY",
+      "source_module": "services.llm.model_gateway",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\llm\\model_gateway.py",
+      "kind": "env",
+      "line": 69,
+      "name": "SCIPAL_PSEUDONYM_KNOWN_IDS",
       "source_module": "services.llm.model_gateway",
       "target_module": "",
       "target_symbol": ""
@@ -6973,12 +6983,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 696,
+    "bindings": 697,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 80,
       "dynamic_import": 6,
-      "env": 455,
+      "env": 456,
       "registry": 37
     },
     "unresolved_dynamic": 17,
@@ -7077,7 +7087,7 @@
       "confidence": "unresolved",
       "file": "services\\llm\\model_gateway.py",
       "kind": "unresolved_dynamic",
-      "line": 89,
+      "line": 107,
       "name": "getattr",
       "reason": "non-literal attribute name",
       "source_module": "services.llm.model_gateway",

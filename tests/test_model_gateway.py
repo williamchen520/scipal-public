@@ -101,6 +101,17 @@ class ModelGatewayTest(unittest.TestCase):
         self.assertNotIn("CASE-123", client.calls[0][2])
         self.assertIn("psn_", client.calls[0][2])
 
+    def test_gateway_uses_known_pseudonym_ids(self):
+        client = FakeClient("ollama")
+        with mock.patch.dict(os.environ, {
+            "SCIPAL_PSEUDONYM_KEY": "unit-test-key",
+            "SCIPAL_PSEUDONYM_KNOWN_IDS": '["CHIP001"]',
+        }, clear=False):
+            gateway = ModelGateway(client, data_class="internal", local_only=True)
+        gateway.chat("s", "CHIP001 matched")
+        self.assertNotIn("CHIP001", client.calls[0][2])
+        self.assertIn("psn_", client.calls[0][2])
+
     def test_cloud_requires_local_only_opt_out(self):
         client = FakeClient("openai")
         gateway = ModelGateway(client, data_class="public", local_only=True)

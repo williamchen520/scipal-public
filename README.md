@@ -50,6 +50,7 @@ Wired and verified in the baseline:
   plugin model_binding -> actual claim-verifier-nli adapter,
   ModelGateway raw identifier-field guard + chat_record deidentified path,
   ModelGateway automatic text pseudonymization when pseudonym key is configured,
+  ModelGateway known-ID exact pseudonymization (JSON list),
   code_health consuming code_revalidations freshness,
   PluginRunner audit_sink in the plugin_run worker path,
   Orchestrator in the plugin_dag worker path,
@@ -81,8 +82,8 @@ Wired and verified in the baseline:
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
   actual Task Scheduler validation / broader bioinformatics agents,
-  regex-based free-text identifier detection (configurable), full production
-  dataset restore timing, and production worker wiring.
+  regex-based/known-ID free-text identifier detection (configurable), full
+  production dataset restore timing, and production worker wiring.
 ```
 
 The tag is a reproducible **protocol/module baseline**, not a claim that every
@@ -291,7 +292,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2653 unit/integration tests (68 skipped)
+2655 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -353,7 +354,7 @@ real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-regex-based free-text identifier detection / actual Task Scheduler validation
+regex/known-ID free-text identifier detection / actual Task Scheduler validation
 full production-dataset PostgreSQL restore timing
 ```
 

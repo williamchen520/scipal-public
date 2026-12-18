@@ -1825,3 +1825,24 @@ Follow-up:
 ```text
 known identifier exact pseudonymization
 ```
+
+## 2026-12-18 — PR #1800 known-ID pseudonymization
+
+```text
+PR: #1800
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SCIPAL_PSEUDONYM_KNOWN_IDS exact boundary replacement added
+  31 pseudonymization/model gateway tests OK
+  full suite: 2655 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+sequence_qc bioinformatics Agent
+```
