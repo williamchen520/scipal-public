@@ -1566,3 +1566,24 @@ Follow-up:
 ```text
 real scanpy environment smoke on synthetic h5ad
 ```
+
+## 2026-12-18 — PR #1788 Scanpy smoke docs
+
+```text
+PR: #1788
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  real Scanpy workflow smoke passed on synthetic h5ad
+  scanpy 1.12.6, nine fixed steps, nine artifacts
+  4 baseline docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real PBMC3K dataset smoke
+```
