@@ -1,0 +1,252 @@
+"""Deterministic effective-parameter extraction from generated code."""
+from __future__ import annotations
+
+import ast
+import json
+import re
+from dataclasses import dataclass
+from typing import Any, Iterable
+
+CRITICAL_HINTS = (
+    "threshold", "cutoff", "resolution", "min_", "max_", "min", "max",
+    "reference", "genome", "build", "database", "model", "weights", "seed",
+    "fdr", "alpha", "normalization", "batch", "pct_mito", "target_sum",
+    "random_state", "n_comps", "n_neighbors", "n_pcs", "method",
+)
+_MISSING = object()
+
+
+class ParameterExtractionError(ValueError):
+    def __init__(self, message: str, code: str = "parameter_extraction_error") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class ExtractedParameter:
+    name: str
+    default: Any = None
+    type: str = "string"
+    source: str = "cli"
+    file: str = ""
+    line: int = 0
+    help: str = ""
+    required: bool = False
+    critical: bool = False
+    critical_reasons: tuple[str, ...] = ()
+    hidden: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "default": self.default,
+            "type": self.type,
+            "source": self.source,
+            "file": self.file,
+            "line": self.line,
+            "help": self.help,
+            "required": self.required,
+            "critical": self.critical,
+            "critical_reasons": list(self.critical_reasons),
+            "hidden": self.hidden,
+        }
+
+
+@dataclass(frozen=True)
+class ParameterExtraction:
+    parameters: tuple[ExtractedParameter, ...] = ()
+    critical_parameters: tuple[str, ...] = ()
+    hidden_critical: tuple[str, ...] = ()
+    unsupported_files: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "parameters": [item.to_dict() for item in self.parameters],
+            "critical_parameters": list(self.critical_parameters),
+            "hidden_critical": list(self.hidden_critical),
+            "unsupported_files": list(self.unsupported_files),
+        }
+
+
+def _literal(value: ast.AST | None) -> Any:
+    if value is None:
+        return _MISSING
+    try:
+        return ast.literal_eval(value)
+    except Exception:  # noqa: BLE001
+        return _MISSING
+
+
+def _critical_reasons(name: str) -> tuple[str, ...]:
+    normalized = name.lower()
+    return tuple(hint for hint in CRITICAL_HINTS if hint in normalized)
+
+
+def _type_name(node: ast.AST | None, *, action: str = "") -> str:
+    if action in {"store_true", "store_false"}:
+        return "boolean"
+    if isinstance(node, ast.Name):
+        return {
+            "int": "integer", "float": "number", "str": "string",
+            "bool": "boolean",
+        }.get(node.id, node.id)
+    return "string"
+
+
+def _extract_python(path: str, content: str) -> ParameterExtraction:
+    try:
+        tree = ast.parse(content)
+    except SyntaxError as exc:
+        raise ParameterExtractionError(
+            f"invalid Python syntax in {path}: {exc.msg}", "invalid_python_syntax"
+        ) from exc
+    parameters: list[ExtractedParameter] = []
+    cli_names: set[str] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if not isinstance(func, ast.Attribute) or func.attr != "add_argument":
+            continue
+        flags = [
+            item.value for item in node.args
+            if isinstance(item, ast.Constant) and isinstance(item.value, str)
+        ]
+        if not flags:
+            continue
+        flag = next((item for item in flags if item.startswith("--")), flags[0])
+        name = flag.lstrip("-").replace("-", "_")
+        keywords = {item.arg: item.value for item in node.keywords if item.arg}
+        dest = _literal(keywords.get("dest"))
+        if isinstance(dest, str) and dest:
+            name = dest
+        if not name:
+            continue
+        action_node = keywords.get("action")
+        action = action_node.value if isinstance(action_node, ast.Constant) and isinstance(action_node.value, str) else ""
+        default = _literal(keywords.get("default"))
+        if default is _MISSING:
+            default = False if action == "store_true" else True if action == "store_false" else None
+        help_value = _literal(keywords.get("help"))
+        required_value = _literal(keywords.get("required"))
+        reasons = _critical_reasons(name)
+        parameters.append(ExtractedParameter(
+            name=name,
+            default=default,
+            type=_type_name(keywords.get("type"), action=action),
+            source="cli",
+            file=path,
+            line=node.lineno,
+            help=help_value if isinstance(help_value, str) else "",
+            required=bool(required_value) if required_value is not _MISSING else False,
+            critical=bool(reasons),
+            critical_reasons=reasons,
+        ))
+        cli_names.add(name)
+    for node in tree.body:
+        targets: list[str] = []
+        value_node: ast.AST | None = None
+        if isinstance(node, ast.Assign):
+            targets = [target.id for target in node.targets if isinstance(target, ast.Name)]
+            value_node = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            targets = [node.target.id]
+            value_node = node.value
+        if not targets:
+            continue
+        value = _literal(value_node)
+        if value is _MISSING:
+            continue
+        for name in targets:
+            reasons = _critical_reasons(name)
+            if not reasons or name in cli_names:
+                continue
+            parameters.append(ExtractedParameter(
+                name=name,
+                default=value,
+                type=type(value).__name__,
+                source="constant",
+                file=path,
+                line=node.lineno,
+                critical=True,
+                critical_reasons=reasons,
+                hidden=True,
+            ))
+    return _result(parameters)
+
+
+def _parse_nextflow_value(raw: str) -> Any:
+    value = raw.strip()
+    lowered = value.lower()
+    if lowered in {"true", "false"}:
+        return lowered == "true"
+    if lowered in {"null", "none"}:
+        return None
+    try:
+        return ast.literal_eval(value)
+    except Exception:  # noqa: BLE001
+        return value
+
+
+def _extract_nextflow(path: str, content: str) -> ParameterExtraction:
+    parameters: list[ExtractedParameter] = []
+    pattern = re.compile(r"^\s*params\.([A-Za-z_]\w*)\s*=\s*(.+?)\s*$")
+    for lineno, line in enumerate(content.splitlines(), 1):
+        match = pattern.match(line)
+        if not match:
+            continue
+        name = match.group(1)
+        reasons = _critical_reasons(name)
+        raw = match.group(2)
+        value = _parse_nextflow_value(raw)
+        parameters.append(ExtractedParameter(
+            name=name,
+            default=value,
+            type=type(value).__name__,
+            source="nextflow",
+            file=path,
+            line=lineno,
+            critical=bool(reasons),
+            critical_reasons=reasons,
+        ))
+    return _result(parameters)
+
+
+def _result(parameters: list[ExtractedParameter]) -> ParameterExtraction:
+    critical = tuple(item.name for item in parameters if item.critical)
+    hidden = tuple(item.name for item in parameters if item.hidden and item.critical)
+    return ParameterExtraction(
+        parameters=tuple(parameters),
+        critical_parameters=critical,
+        hidden_critical=hidden,
+    )
+
+
+def extract_from_files(files: Iterable[dict[str, Any]]) -> ParameterExtraction:
+    parameters: list[ExtractedParameter] = []
+    unsupported: list[str] = []
+    for item in files:
+        path = str(item.get("path") or "")
+        content = str(item.get("content") or "")
+        lower = path.lower()
+        if lower.endswith(".py"):
+            parameters.extend(_extract_python(path, content).parameters)
+        elif lower.endswith((".nf", ".nextflow")):
+            parameters.extend(_extract_nextflow(path, content).parameters)
+        elif lower.endswith((".r", ".rmd", ".sh", ".yaml", ".yml")):
+            unsupported.append(path)
+    result = _result(parameters)
+    return ParameterExtraction(
+        parameters=result.parameters,
+        critical_parameters=result.critical_parameters,
+        hidden_critical=result.hidden_critical,
+        unsupported_files=tuple(unsupported),
+    )
+
+
+def extract_from_patch(patch: str) -> ParameterExtraction:
+    data = json.loads(patch)
+    files = data.get("files") if isinstance(data, dict) else None
+    if not isinstance(files, list):
+        raise ParameterExtractionError("patch is not a proposal bundle", "invalid_patch_bundle")
+    return extract_from_files(files)

@@ -61,6 +61,7 @@ Post-baseline wiring completed:
   direct create_derivation rejects caller-supplied passed/failed
   ToolRelease creation requires human action + attested derivation test evidence
   ToolRelease draft creation freezes the reviewed derivation
+  effective parameter extraction from Python/Nextflow code
   worker install schtasks.exe fallback attempted + HKCU Run fallback verified
   real PostgreSQL 16 restore drill (Docker, encrypted backup, digest verified)
   100k rows/table PostgreSQL restore scale drill

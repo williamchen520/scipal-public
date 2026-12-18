@@ -2085,3 +2085,26 @@ Follow-up:
 ```text
 effective parameter extraction
 ```
+
+## 2026-12-18 — PR #1812 effective parameter extraction
+
+```text
+PR: #1812
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Python/Nextflow effective parameter extraction added
+  critical/hidden critical constants flagged
+  candidate derivation source bundle stores parameter extraction
+  19 code parameter/workspace/attestation tests OK
+  full suite: 2688 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R/shell/YAML/Snakemake parameter extraction
+```

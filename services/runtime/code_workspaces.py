@@ -21,6 +21,7 @@ from services.runtime.code_attestation import (
     proposal_sha256_from_patch,
     verify_result,
 )
+from services.runtime.code_parameters import extract_from_files
 
 WORKSPACE_ID_RE = re.compile(r"^codews_[a-z0-9]{6,40}$")
 DERIVATION_ID_RE = re.compile(r"^deriv_[a-z0-9]{6,40}$")
@@ -369,11 +370,13 @@ class CodeWorkspaceRegistry:
             ({"path": str(item["path"]), "content": str(item["content"])} for item in files),
             key=lambda item: item["path"],
         )
+        extraction = extract_from_files(normalized)
         patch = json.dumps(
             {
                 "proposal_id": str(proposal.get("proposal_id") or ""),
                 "summary": str(proposal.get("summary") or ""),
                 "files": normalized,
+                "parameter_extraction": extraction.to_dict(),
             },
             ensure_ascii=False,
             sort_keys=True,
