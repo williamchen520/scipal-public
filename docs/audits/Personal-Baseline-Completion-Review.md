@@ -48,6 +48,7 @@ Post-baseline wiring completed:
   scanpy_workflow non-reference Agent adapter (fixed PBMC3K contract, gates via approved_nodes)
   real Scanpy workflow smoke on synthetic h5ad (scanpy 1.12.6)
   real PBMC3K dataset workflow smoke (2700 x 32738 -> 2638 x 1838)
+  persistent BioRun/BioStep registry smoke (9 steps, 9 checkpoints, run completed, 1 event)
   real PostgreSQL 16 restore drill (Docker, encrypted backup, digest verified)
   100k rows/table PostgreSQL restore scale drill
   concurrent two-target PostgreSQL restore drill (50k rows/table)
@@ -63,7 +64,7 @@ Post-baseline wiring completed:
 | P0.6 插件审计 | `PluginRunner` 可选 `audit_sink`；新增 `plugin_run` 生产 agent task，worker 中 audit_sink 写 `audit_events` | 默认 Runner 仍只写 JSONL；只有 `plugin_run` 任务路径自动 append audit，其他调用方需显式传 sink |
 | P0.9 Orchestrator | 确定性 DAG、capability 路由、超时、失败隔离；新增 `plugin_dag` 生产 agent task，worker 调用 Orchestrator 并写插件审计 | DAG 节点插件 effect 仍由 manifest 决定；`plugin_dag` 任务自身 effect_class=unknown/no auto retry |
 | P0.10 跨插件 Evidence/Audit | orchestrator 共享 correlation、evidence_refs、human_gate 元数据 | evidence_refs 仍是调用方传入的 metadata；没有和 Evidence 表/账本写入统一 |
-| P0.12 Bounded loop | `BoundedAgentLoop` 已接 `agent_loop`；`agent_async` + `agent_async_jobs` 持久化 inbox + `agent_async_result` 回调 task；producer/worker 共用 registry；内置 reference_clustering + bio_fixture + scanpy_step + scanpy_workflow；`scanpy_workflow` 已在 scanpy 1.12.6 上跑通 synthetic h5ad 与真实 PBMC3K 9 步 | `bio_fixture` 是 synthetic；scanpy 不在默认 venv；生产 BioRun/BioStep registry、持久化调度未验证；delegation 仅一次显式 delegate |
+| P0.12 Bounded loop | `BoundedAgentLoop` 已接 `agent_loop`；`agent_async` + `agent_async_jobs` 持久化 inbox + `agent_async_result` 回调 task；producer/worker 共用 registry；内置 reference_clustering + bio_fixture + scanpy_step + scanpy_workflow；`scanpy_workflow` 已在 scanpy 1.12.6 上跑通 synthetic h5ad 与真实 PBMC3K 9 步；BioStepRegistry/ScanpyRunCoordinator 已在 PostgreSQL 16 上跑通 9 steps/9 checkpoints/1 event | 持久化 registry smoke 使用 fake runner 与最小 schema，未把真实 scanpy 跑进 BioStepRegistry，也未覆盖生产 scheduler；delegation 仅一次显式 delegate |
 | P0.18 Pseudonymization | keyed pseudonym、MappingVault、allowlist、`ModelGateway.chat_record`；普通 chat/chat_json 拒绝 identifier 字段名；配置 `SCIPAL_PSEUDONYM_KEY` 后 ModelGateway 自动替换 system/user prompt 中 identifier-like token；支持 `SCIPAL_PSEUDONYM_TEXT_PATTERN` 自定义正则 | 自由文本识别仍是正则/启发式，不是完整 DLP；任意无前缀 ID 需配置 pattern 或调用方 `chat_record`/显式 pseudonymization |
 | P0.19 / P1.1 self-approval 审计 | `hitl.decide` 在同一事务 append AuditEvent；self-approval 用 `self_approval_event`，普通 decision 用 human_decision event；agent actor 在服务层拒绝 | allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
 | P1.2 DSH plugin loop | 巡检器规则 patch + tests + candidate JSON | candidate 仍是仓库 JSON 记录，不是运行时 ToolRelease |
@@ -95,7 +96,7 @@ Post-baseline wiring completed:
 1. 把 chat_record / Pseudonymizer 接入所有模型输入路径，补端到端测试
 2. 扩展 self-approval allowlist 到 Bio gates
 3. 用真实 PostgreSQL 做一次 pg_restore 演练
-4. 在持久化 BioRun/BioStep registry 中验证 scanpy_workflow，并实现更广的生信 Agent 覆盖面
+4. 把真实 scanpy workflow 接入 BioRun/BioStep registry 与生产 scheduler，并实现更广的生信 Agent 覆盖面
 ```
 
 ## 基线证据

@@ -1653,3 +1653,24 @@ Follow-up:
 ```text
 persistent BioRun/BioStep registry validation
 ```
+
+## 2026-12-18 — PR #1792 BioStep registry smoke docs
+
+```text
+PR: #1792
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  persistent BioStepRegistry + ScanpyRunCoordinator smoke passed
+  9 steps, 9 checkpoints, run completed, 1 event
+  4 baseline docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real scanpy workflow into persistent BioStepRegistry
+```

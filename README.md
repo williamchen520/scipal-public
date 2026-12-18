@@ -62,6 +62,7 @@ Wired and verified in the baseline:
   scanpy_workflow non-reference Agent adapter (PBMC3K contract; explicit approved_nodes),
   real Scanpy workflow smoke on synthetic h5ad (scanpy 1.12.6),
   real PBMC3K dataset workflow smoke (2700 × 32738),
+  persistent BioRun/BioStep registry smoke (9 steps/9 checkpoints/1 event),
   PostgreSQL 16 restore drill (Docker, digest verified),
   100k rows/table PostgreSQL restore scale drill,
   concurrent two-target PostgreSQL restore drill (50k rows/table),
@@ -72,7 +73,7 @@ Wired and verified in the baseline:
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  production BioRun/BioStep registry validation / broader bioinformatics agents,
+  real scanpy + BioRun registry / production scheduler / broader bioinformatics agents,
   regex-based free-text identifier detection (configurable), full production
   dataset restore timing, and production worker wiring.
 ```
@@ -339,13 +340,13 @@ code freshness revalidation, Personal UI/runbook, reproducible baseline tag
 Not implemented yet:
 
 ```text
-production BioRun/BioStep registry validation / broader bioinformatics agents
+real scanpy + BioRun registry / production scheduler / broader bioinformatics agents
 production Excel chart Agent
 real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-regex-based free-text identifier detection / production BioRun registry
+regex-based free-text identifier detection / production BioRun scheduler
 full production-dataset PostgreSQL restore timing
 ```
 
@@ -373,6 +374,7 @@ not for clinical or regulated decisions
 - [Personal Runbook](docs/ops/Personal-Runbook.md)
 - [PostgreSQL Restore Drill 2026-12-18](docs/ops/PostgreSQL-Restore-Drill-2026-12-18.md)
 - [Scanpy Workflow Smoke 2026-12-18](docs/ops/Scanpy-Workflow-Smoke-2026-12-18.md)
+- [BioStep Registry Persistence Smoke 2026-12-18](docs/ops/BioStep-Registry-Smoke-2026-12-18.md)
 - [Personal Baseline Architecture SVG](docs/architecture/assets/personal-baseline-architecture.svg)
 - [Clinical Translational Data Access and Audit Design (design only)](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [Research Protocol Review and Execution Audit Design (design only)](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
