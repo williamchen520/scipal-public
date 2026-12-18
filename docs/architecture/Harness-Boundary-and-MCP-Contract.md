@@ -1,7 +1,7 @@
 # Harness 边界与 MCP 契约
 
-> 状态：边界与 MCP 契约基线；H1–H4 实现/验证记录见 §10；默认 DSH profile 尚未挂载 harness gateway，P1 凭证隔离待办。
-> 基线：`dev@49b8823`
+> 状态：边界与 MCP 契约基线；H1–H4 已实现并通过验证记录见 §10；默认 DSH profile 尚未挂载 harness gateway，P1 凭证隔离待办。
+> 基线：`dev@c2b5dbc2`
 > 前置：仲裁独立化 A–D 已完成
 > 目的：让项目和 Agent 更智能、更方便；不为 Harness 而 Harness。
 
@@ -318,7 +318,7 @@ AssertionEvaluator
 无 MCP
 ```
 
-状态：**H1a DONE #1373 / H1b IN REVIEW #1374**，migration 089，migrations=90。
+状态：**H1a DONE #1373 / H1b DONE #1374**，migration 089。
 
 ### H2 MCP gateway
 
@@ -329,7 +329,7 @@ resources
 异步 run_id
 ```
 
-状态：**IN REVIEW #1375**，tools=8，resource templates=3。
+状态：**DONE #1375**，tools=8，resource templates=4。
 
 ### H3 执行适配
 
@@ -338,7 +338,7 @@ local adapter
 Nextflow / TES
 ```
 
-状态：**H3a IN REVIEW #1376**（local adapter + TrialRunner）；Nextflow/TES 留 H3b。
+状态：**H3a DONE #1376**（local adapter + TrialRunner）；Nextflow/TES 留 H3b。
 
 ### H4 DSH 回归
 

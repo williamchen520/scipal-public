@@ -1,8 +1,8 @@
 # SciPal Bio Platform Architecture
 
-> Date: 2026-12-18
+> Date: 2026-12-19
 > Scope: Bio tool contracts, domain-separated RAG instances, validation/promotion, execution, incident/repair and operational audit.
-> Status: K0–K6.5 core implemented; K7 local acceptance in progress. DSH is an optional external agent runtime, not a runtime dependency. External CADD/WES/GWAS, real HPC and B4 instrument validation are `deferred_external`.
+> Status: K0–K6.5 core implemented; K7 local acceptance in progress; CodeAuthoring and ToolRelease promotion chain implemented. DSH is an optional external agent/provider, not a runtime dependency. External CADD/WES/GWAS, real HPC and B4 instrument validation are `deferred_external`.
 
 ## 1. Overview
 
@@ -82,6 +82,26 @@ L1 sampling / sensitivity
   -> L3 admission
   -> reuse without re-inspection
 ```
+
+## 5.1 Code capability and promotion
+
+```text
+Task + CodeRAG evidence
+  -> CodeAuthoringProvider.analyze / propose / propose_tests / repair
+  -> CodeProposal
+       files / citations / effective parameters
+       critical parameters / hidden critical flags
+  -> CodeWorkspace candidate derivation (test_status=not_run)
+  -> sandbox tests + signed attestation
+  -> human-gated ToolRelease draft creation
+       freezes derivation status=candidate -> approved
+  -> separate ToolRelease approval / promotion
+```
+
+Effective parameters are extracted from Python, Nextflow, R, shell, YAML and
+Snakemake proposals. Hidden critical constants are flagged. Providers
+(including the optional DSH ACP provider) only propose; they cannot execute
+generated code, write production files or approve promotion.
 
 ## 6. Human and failure boundaries
 

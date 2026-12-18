@@ -1,7 +1,7 @@
 # AgentManifest / AgentResult / ArbitrationIntake 契约设计
 
-> 状态：设计稿，未授权实施。
-> 基线：`dev@7cc13f6`
+> 状态：设计基线；C1–C4 已实现并接入（见 §8）。
+> 基线：`dev@c2b5dbc2`
 > 前置：仲裁独立化 A–D、Harness H1–H4
 > 原则：Agent 可独立生长；结果可进仲裁；仲裁不依赖 Agent。
 
@@ -421,7 +421,7 @@ result schema
 capability binding
 ```
 
-状态：**C1a DONE #1378 / C1b IN REVIEW #1379**。
+状态：**C1a DONE #1378 / C1b DONE #1379**。
 
 ### C2 Intake
 
@@ -431,7 +431,7 @@ claim adapter 复用
 on_conflict 策略
 ```
 
-状态：**C2 IN REVIEW #1380**（AgentRegistry + fake agent 闭环）。
+状态：**C2 DONE #1380**（AgentRegistry + fake agent 闭环）。
 
 ### C3 假 Agent 闭环
 
@@ -439,7 +439,7 @@ on_conflict 策略
 fake agent -> result -> intake -> decision
 ```
 
-状态：**C3 IN REVIEW #1381**（ArbitrationFeedback + FeedbackRouter）。
+状态：**C3 DONE #1381**（ArbitrationFeedback + FeedbackRouter）。
 
 ### C4 真实 Agent
 
@@ -448,7 +448,7 @@ bio 或 excel
 feedback
 ```
 
-状态：**C4 IN REVIEW #1382**（reference clustering resolution vertical）。
+状态：**C4 DONE #1382**（reference clustering resolution vertical）。
 
 ## 9. 验收
 
@@ -489,3 +489,20 @@ feedback 默认 human_required
 Agent 是插件，结果有 schema，Intake 做翻译，仲裁做判决。
 四者各司其职，任何一方都不越界。
 ```
+
+## 12. CodeAuthor 能力接口
+
+CodeAuthor 不通过 `AgentManifest` 自批代码，而是通过独立的 provider port 提出候选：
+
+```text
+CodeAuthoringProvider
+  analyze / propose / propose_tests / repair
+
+LocalCodeAuthoringProvider
+  CodeRAG evidence + injected completion; proposal only
+
+optional DshAcpCodeAuthoringProvider
+  ACP v1 stdio; explicit command only
+```
+
+代码结果仍进入 CodeWorkspace/sandbox/test/review/promotion 链，provider 不能写生产文件、执行生成代码或批准晋升。DSH 是可选 provider，不是 runtime 依赖。

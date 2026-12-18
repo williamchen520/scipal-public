@@ -1,6 +1,6 @@
 # SciPal — Architecture
 
-> **Last updated:** 2026-12-18 · independent arbitration, Harness, Agent contracts, optional external DSH runtime, PG-only
+> **Last updated:** 2026-12-19 · independent arbitration, Harness, Agent contracts, CodeAuthoring, optional external DSH runtime/provider, PG-only
 > **Canonical machine-readable spec:** [ARCHITECTURE.json](ARCHITECTURE.json)
 > **Overview:** [README.md](README.md) · [Architecture (中文)](docs/架构说明.md)
 
@@ -34,7 +34,7 @@ auditable decision chain
 Human
   ├─ Browser / Web UI ──────────────┐
   └─ optional external DSH runtime ─┤
-       (MCP/HTTP only)              │
+       (MCP/HTTP; optional ACP)     │
                                     ▼
                           SciPal API / MCP gateway
                                     └─ SciPal Workbench
@@ -52,7 +52,9 @@ Human
 ```text
 DSH is an optional external agent runtime and maintenance tool.
 It can run agent sessions, tools/skills, workflows, subagents and scheduled
-maintenance tasks, and reaches SciPal only through MCP/HTTP.
+maintenance tasks, and can be configured as an optional ACP v1 stdio
+code-authoring provider.
+When acting as a SciPal client it reaches SciPal only through MCP/HTTP.
 SciPal's runtime orchestrator and workers do not depend on DSH.
 DSH never owns SciPal evidence, approval, audit or direct database writes.
 ```
@@ -114,6 +116,33 @@ ArbitrationIntake
 
 Adding a new Agent does not modify the arbitration core.
 See [Agent-Contracts-Design.md](docs/architecture/Agent-Contracts-Design.md).
+
+## Code capability
+
+```text
+CodeAuthoringProvider
+  analyze / propose / propose_tests / repair
+
+LocalCodeAuthoringProvider
+  CodeRAG evidence + injected completion; proposal only
+
+optional DshAcpCodeAuthoringProvider
+  ACP v1 stdio; enabled only by explicit command
+
+CodeProposal
+  files / citations / effective parameters
+  critical parameters / hidden critical flags
+
+promotion
+  CodeProposal -> CodeWorkspace candidate
+  -> signed sandbox test attestation
+  -> human-gated ToolRelease draft / derivation freeze
+  -> separate ToolRelease approval
+```
+
+No provider can approve code, write production files, execute generated code
+on the host, or bypass sandbox/review/promotion.
+See [Bio-Agent-Code-Boundary-Table.md](docs/architecture/Bio-Agent-Code-Boundary-Table.md).
 
 ## Harness
 
