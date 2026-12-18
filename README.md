@@ -7,6 +7,12 @@
 
 [简体中文](README.zh-CN.md) | **English**
 
+## Functional map (for non-engineers)
+
+![SciPal functional map](docs/architecture/assets/scipal-functional-map-en.png)
+
+> Start here if you are not a software engineer. You set the goal and confirm key steps; SciPal gathers evidence, organizes the work, records audit, and helps produce traceable results. Tools and external agents assist but never approve.
+
 ## Architecture at a glance
 
 ![SciPal detailed human-in-the-loop architecture](docs/architecture/assets/scipal-detailed-architecture.png)
@@ -410,6 +416,7 @@ not for clinical or regulated decisions
 - [Harness Boundary and MCP Contract](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent Contracts](docs/architecture/Agent-Contracts-Design.md)
 - [Bio Platform Architecture](docs/architecture/Bio-Platform-Architecture.md)
+- [Functional Map](docs/architecture/Functional-Map.md)
 - [Bio Agent Code Boundary Table](docs/architecture/Bio-Agent-Code-Boundary-Table.md)
 - [Code Capability Golden Tasks](docs/ops/Code-Capability-Golden-Tasks-2026-12-18.md)
 - [DSH ACP Provider Smoke](docs/ops/DSH-ACP-Provider-Smoke-2026-12-18.md)

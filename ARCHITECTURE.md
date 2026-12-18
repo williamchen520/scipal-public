@@ -6,6 +6,12 @@
 
 This is the short architecture entry point. Detailed decisions live in `docs/architecture/`.
 
+## Functional view (for non-engineers)
+
+![SciPal functional map](docs/architecture/assets/scipal-functional-map-en.png)
+
+> Start with the user-facing flow: ask, gather evidence, confirm, execute and produce, review and conclude. Details of the system boundaries follow below.
+
 ## Design principle: human is a runtime node
 
 ```text

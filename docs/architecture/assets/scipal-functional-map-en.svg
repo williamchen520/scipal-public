@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">SciPal Functional Map</title>
+  <desc id="desc">A non-engineer's view of SciPal: ask a question, gather evidence, confirm key steps, execute and produce, review and conclude.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef6ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .title { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 46px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 21px; fill: #475569; }
+      .card { fill: #ffffff; stroke: #dbe5f0; stroke-width: 2; filter: url(#shadow); }
+      .stage-title { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 23px; font-weight: 700; fill: #0f172a; }
+      .stage-body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 17px; fill: #334155; }
+      .badge { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 14px; font-weight: 700; }
+      .small-title { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .small-body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 16px; fill: #475569; }
+      .footer { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 18px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1080" fill="url(#bg)"/>
+  <circle cx="1480" cy="80" r="150" fill="#dbeafe" opacity="0.45"/>
+  <circle cx="80" cy="1020" r="180" fill="#dcfce7" opacity="0.35"/>
+
+  <text x="80" y="86" class="title">SciPal Functional Map</text>
+  <text x="80" y="126" class="subtitle">A non-engineer's view: from a question to a trustworthy, reviewable conclusion</text>
+
+  <rect x="80" y="158" width="230" height="42" rx="21" fill="#fef3c7" stroke="#fcd34d"/>
+  <circle cx="104" cy="179" r="7" fill="#d97706"/>
+  <text x="122" y="186" class="badge" fill="#92400e">You: goals &amp; judgement</text>
+
+  <rect x="330" y="158" width="255" height="42" rx="21" fill="#dbeafe" stroke="#93c5fd"/>
+  <circle cx="354" cy="179" r="7" fill="#2563eb"/>
+  <text x="372" y="186" class="badge" fill="#1e40af">SciPal: organize &amp; audit</text>
+
+  <rect x="615" y="158" width="330" height="42" rx="21" fill="#dcfce7" stroke="#86efac"/>
+  <circle cx="639" cy="179" r="7" fill="#16a34a"/>
+  <text x="657" y="186" class="badge" fill="#166534">Tools / Agents: help, never decide for you</text>
+
+  <!-- Stage cards -->
+  <g>
+    <rect x="80" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="122" cy="336" r="24" fill="#fef3c7"/>
+    <text x="122" y="344" text-anchor="middle" class="stage-title">1</text>
+    <text x="158" y="344" class="stage-title">Ask</text>
+    <text x="108" y="392" class="badge" fill="#92400e">You decide</text>
+    <text x="106" y="442" class="stage-body">Goal / hypothesis</text>
+    <text x="106" y="486" class="stage-body">Constraints &amp; priorities</text>
+    <text x="106" y="530" class="stage-body">What counts as useful</text>
+    <text x="106" y="602" class="stage-body" fill="#64748b">Start with what you need</text>
+  </g>
+
+  <line x1="326" y1="470" x2="372" y2="470" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="380" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="422" cy="336" r="24" fill="#dbeafe"/>
+    <text x="422" y="344" text-anchor="middle" class="stage-title">2</text>
+    <text x="458" y="344" class="stage-title">Find evidence</text>
+    <text x="408" y="392" class="badge" fill="#1e40af">SciPal helps</text>
+    <text x="406" y="442" class="stage-body">Literature &amp; citations</text>
+    <text x="406" y="486" class="stage-body">Code, tools, data</text>
+    <text x="406" y="530" class="stage-body">Evidence you can locate</text>
+    <text x="406" y="602" class="stage-body" fill="#64748b">Not from memory</text>
+  </g>
+
+  <line x1="626" y1="470" x2="672" y2="470" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="680" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="722" cy="336" r="24" fill="#fef3c7"/>
+    <text x="722" y="344" text-anchor="middle" class="stage-title">3</text>
+    <text x="758" y="344" class="stage-title">Confirm</text>
+    <text x="708" y="392" class="badge" fill="#92400e">You decide</text>
+    <text x="706" y="442" class="stage-body">Choose a plan</text>
+    <text x="706" y="486" class="stage-body">Approve execution</text>
+    <text x="706" y="530" class="stage-body">Decide whether to continue</text>
+    <text x="706" y="602" class="stage-body" fill="#64748b">Key steps are not skipped</text>
+  </g>
+
+  <line x1="926" y1="470" x2="972" y2="470" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="980" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="1022" cy="336" r="24" fill="#dbeafe"/>
+    <text x="1022" y="344" text-anchor="middle" class="stage-title">4</text>
+    <text x="1058" y="344" class="stage-title">Execute &amp; produce</text>
+    <text x="1008" y="392" class="badge" fill="#1e40af">SciPal + tools</text>
+    <text x="1006" y="442" class="stage-body">Controlled runs</text>
+    <text x="1006" y="486" class="stage-body">Charts / reports / artifacts</text>
+    <text x="1006" y="530" class="stage-body">Every step replayable</text>
+    <text x="1006" y="602" class="stage-body" fill="#64748b">Only within approved scope</text>
+  </g>
+
+  <line x1="1226" y1="470" x2="1272" y2="470" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="1280" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="1322" cy="336" r="24" fill="#dcfce7"/>
+    <text x="1322" y="344" text-anchor="middle" class="stage-title">5</text>
+    <text x="1358" y="344" class="stage-title">Review &amp; conclude</text>
+    <text x="1308" y="392" class="badge" fill="#166534">You + independent review</text>
+    <text x="1306" y="442" class="stage-body">Independent review</text>
+    <text x="1306" y="486" class="stage-body">Evidence citations</text>
+    <text x="1306" y="530" class="stage-body">Traceable conclusion</text>
+    <text x="1306" y="602" class="stage-body" fill="#64748b">Conflicts are not smoothed over</text>
+  </g>
+
+  <!-- Trust row -->
+  <text x="80" y="710" class="small-title">Three key guarantees</text>
+
+  <rect x="80" y="736" width="440" height="104" rx="18" class="card"/>
+  <circle cx="112" cy="776" r="15" fill="#dbeafe"/>
+  <text x="142" y="784" class="small-title">Evidence is locatable</text>
+  <text x="142" y="816" class="small-body">Each conclusion links to text, code or a run.</text>
+
+  <rect x="580" y="736" width="440" height="104" rx="18" class="card"/>
+  <circle cx="612" cy="776" r="15" fill="#fef3c7"/>
+  <text x="642" y="784" class="small-title">You confirm key steps</text>
+  <text x="642" y="816" class="small-body">Code, experiments and releases need approval.</text>
+
+  <rect x="1080" y="736" width="440" height="104" rx="18" class="card"/>
+  <circle cx="1112" cy="776" r="15" fill="#dcfce7"/>
+  <text x="1142" y="784" class="small-title">Decisions are auditable</text>
+  <text x="1142" y="816" class="small-body">Who proposed, approved and what changed is recorded.</text>
+
+  <!-- What it can / cannot do -->
+  <rect x="80" y="880" width="700" height="135" rx="20" class="card"/>
+  <text x="110" y="922" class="small-title">What it can help with</text>
+  <text x="110" y="960" class="small-body">Literature review &amp; evidence checks · code / tool research</text>
+  <text x="110" y="994" class="small-body">Experiment planning · charts, reports &amp; traceable artifacts</text>
+
+  <rect x="820" y="880" width="700" height="135" rx="20" class="card"/>
+  <text x="850" y="922" class="small-title">What it will not do</text>
+  <text x="850" y="960" class="small-body">It will not auto-approve key steps · treat guesses as evidence</text>
+  <text x="850" y="994" class="small-body">It will not replace your final responsibility · or decide clinical/regulatory use</text>
+
+  <text x="80" y="1058" class="footer">External agents and tools are helpers, not approvers. Key judgement, approval and final responsibility stay with people.</text>
+</svg>

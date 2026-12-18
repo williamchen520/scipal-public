@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">SciPal 功能图</title>
+  <desc id="desc">面向非软件工程读者的 SciPal 功能图：提出问题、收集证据、关键确认、执行产出、复核结论。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef6ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 46px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 21px; fill: #475569; }
+      .card { fill: #ffffff; stroke: #dbe5f0; stroke-width: 2; filter: url(#shadow); }
+      .stage-title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .stage-body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 18px; fill: #334155; }
+      .badge { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 15px; font-weight: 700; }
+      .small-title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .small-body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 17px; fill: #475569; }
+      .footer { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 18px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1080" fill="url(#bg)"/>
+  <circle cx="1480" cy="80" r="150" fill="#dbeafe" opacity="0.45"/>
+  <circle cx="80" cy="1020" r="180" fill="#dcfce7" opacity="0.35"/>
+
+  <text x="80" y="86" class="title">SciPal 功能图</text>
+  <text x="80" y="126" class="subtitle">非软件工程视角：从一个小问题，到有证据、可复核的结论</text>
+
+  <rect x="80" y="158" width="230" height="42" rx="21" fill="#fef3c7" stroke="#fcd34d"/>
+  <circle cx="104" cy="179" r="7" fill="#d97706"/>
+  <text x="122" y="186" class="badge" fill="#92400e">你：目标与判断</text>
+
+  <rect x="326" y="158" width="270" height="42" rx="21" fill="#dbeafe" stroke="#93c5fd"/>
+  <circle cx="350" cy="179" r="7" fill="#2563eb"/>
+  <text x="368" y="186" class="badge" fill="#1e40af">SciPal：组织与审计</text>
+
+  <rect x="612" y="158" width="310" height="42" rx="21" fill="#dcfce7" stroke="#86efac"/>
+  <circle cx="636" cy="179" r="7" fill="#16a34a"/>
+  <text x="654" y="186" class="badge" fill="#166534">工具 / Agent：帮忙做事，不拍板</text>
+
+  <!-- Stage cards -->
+  <g>
+    <rect x="80" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="122" cy="336" r="24" fill="#fef3c7"/>
+    <text x="122" y="344" text-anchor="middle" class="stage-title">1</text>
+    <text x="158" y="344" class="stage-title">提出问题</text>
+    <text x="108" y="392" class="badge" fill="#92400e">你决定</text>
+    <text x="106" y="442" class="stage-body">目标 / 假设</text>
+    <text x="106" y="486" class="stage-body">约束与优先级</text>
+    <text x="106" y="530" class="stage-body">什么算有用</text>
+    <text x="106" y="602" class="stage-body" fill="#64748b">先说你想要什么</text>
+  </g>
+
+  <line x1="326" y1="470" x2="372" y2="470" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="380" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="422" cy="336" r="24" fill="#dbeafe"/>
+    <text x="422" y="344" text-anchor="middle" class="stage-title">2</text>
+    <text x="458" y="344" class="stage-title">找证据</text>
+    <text x="408" y="392" class="badge" fill="#1e40af">SciPal 协助</text>
+    <text x="406" y="442" class="stage-body">文献与引用</text>
+    <text x="406" y="486" class="stage-body">代码、工具、数据</text>
+    <text x="406" y="530" class="stage-body">证据可定位</text>
+    <text x="406" y="602" class="stage-body" fill="#64748b">不是凭记忆回答</text>
+  </g>
+
+  <line x1="626" y1="470" x2="672" y2="470" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="680" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="722" cy="336" r="24" fill="#fef3c7"/>
+    <text x="722" y="344" text-anchor="middle" class="stage-title">3</text>
+    <text x="758" y="344" class="stage-title">关键确认</text>
+    <text x="708" y="392" class="badge" fill="#92400e">你决定</text>
+    <text x="706" y="442" class="stage-body">选择方案</text>
+    <text x="706" y="486" class="stage-body">批准执行</text>
+    <text x="706" y="530" class="stage-body">决定是否继续</text>
+    <text x="706" y="602" class="stage-body" fill="#64748b">重要步骤不自动跳过</text>
+  </g>
+
+  <line x1="926" y1="470" x2="972" y2="470" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="980" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="1022" cy="336" r="24" fill="#dbeafe"/>
+    <text x="1022" y="344" text-anchor="middle" class="stage-title">4</text>
+    <text x="1058" y="344" class="stage-title">执行与产出</text>
+    <text x="1008" y="392" class="badge" fill="#1e40af">SciPal + 工具</text>
+    <text x="1006" y="442" class="stage-body">受控运行</text>
+    <text x="1006" y="486" class="stage-body">图表 / 报告 / 产物</text>
+    <text x="1006" y="530" class="stage-body">每一步可回放</text>
+    <text x="1006" y="602" class="stage-body" fill="#64748b">只在批准范围内执行</text>
+  </g>
+
+  <line x1="1226" y1="470" x2="1272" y2="470" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="1280" y="290" width="240" height="360" rx="24" class="card"/>
+    <circle cx="1322" cy="336" r="24" fill="#dcfce7"/>
+    <text x="1322" y="344" text-anchor="middle" class="stage-title">5</text>
+    <text x="1358" y="344" class="stage-title">复核与结论</text>
+    <text x="1308" y="392" class="badge" fill="#166534">你 + 独立复核</text>
+    <text x="1306" y="442" class="stage-body">独立复核 / 仲裁</text>
+    <text x="1306" y="486" class="stage-body">证据引用</text>
+    <text x="1306" y="530" class="stage-body">可追溯结论</text>
+    <text x="1306" y="602" class="stage-body" fill="#64748b">冲突不会被悄悄抹平</text>
+  </g>
+
+  <!-- Trust row -->
+  <text x="80" y="710" class="small-title">三个关键保证</text>
+
+  <rect x="80" y="736" width="440" height="104" rx="18" class="card"/>
+  <circle cx="112" cy="776" r="15" fill="#dbeafe"/>
+  <text x="142" y="784" class="small-title">证据可定位</text>
+  <text x="142" y="816" class="small-body">每个结论都能回到原文、代码或运行记录。</text>
+
+  <rect x="580" y="736" width="440" height="104" rx="18" class="card"/>
+  <circle cx="612" cy="776" r="15" fill="#fef3c7"/>
+  <text x="642" y="784" class="small-title">关键步骤由你确认</text>
+  <text x="642" y="816" class="small-body">代码、实验和发布不会自动批准。</text>
+
+  <rect x="1080" y="736" width="440" height="104" rx="18" class="card"/>
+  <circle cx="1112" cy="776" r="15" fill="#dcfce7"/>
+  <text x="1142" y="784" class="small-title">决策链可审计</text>
+  <text x="1142" y="816" class="small-body">谁提出、谁审批、改了什么，都有记录。</text>
+
+  <!-- What it can / cannot do -->
+  <rect x="80" y="880" width="700" height="135" rx="20" class="card"/>
+  <text x="110" y="922" class="small-title">它适合帮你做</text>
+  <text x="110" y="960" class="small-body">文献综述与证据核查 · 代码 / 工具研究</text>
+  <text x="110" y="994" class="small-body">实验与生信流程规划 · 图表、报告与可追溯产物</text>
+
+  <rect x="820" y="880" width="700" height="135" rx="20" class="card"/>
+  <text x="850" y="922" class="small-title">它不会替你做的</text>
+  <text x="850" y="960" class="small-body">不自动批准关键步骤 · 不把猜测当证据 · 不替代你的最终责任</text>
+  <text x="850" y="994" class="small-body" fill="#64748b">不用于临床或监管决策。</text>
+
+  <text x="80" y="1058" class="footer">外部 Agent 和工具是帮手，不是审批者。关键判断、批准和最终责任始终在人。</text>
+</svg>
