@@ -1911,3 +1911,24 @@ Follow-up:
 ```text
 discuss the important question after the DSH boundary update
 ```
+
+## 2026-12-18 — PR #1804 BioAgent code capability boundary table
+
+```text
+PR: #1804
+base: dev
+approved_by: human (session user "确认为A", "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  BioAgent code capability boundary table accepted
+  8 decisions accepted; architecture option A (SciPal owns CodeAuthoring; DSH optional provider)
+  5 baseline/architecture docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+implement BioCodeCapability / CodeAnalysis / CodeProposal / CodeArtifact / CodeAuthoringProvider
+```
