@@ -12,9 +12,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install_scanpy_worke
 The installer attempted to register a per-user Scheduled Task and then reported:
 
 ```text
-WARNING: Scheduled Task unavailable; falling back to HKCU Run
+WARNING: Scheduled Task cmdlets unavailable; trying schtasks.exe
+WARNING: schtasks.exe failed (exit 1); falling back to HKCU Run
 installed SciPalScanpyWorkerSmoke
 ```
+
+The `schtasks.exe` attempt returned `ERROR: Access is denied.` in this
+environment.
 
 ## Fallback evidence
 
@@ -36,8 +40,8 @@ HKCU_RUN_REMOVED
 
 ```text
 The HKCU Run fallback path was verified and cleaned up.
-A real per-user Scheduled Task was not registered because the cmdlets were
-unavailable in this environment; actual Task Scheduler validation remains open.
+The cmdlet path and the schtasks.exe path were both unavailable/denied in this
+environment; actual Task Scheduler validation remains open.
 ```
 
 The smoke did not start the worker; it only validated installation/cleanup.

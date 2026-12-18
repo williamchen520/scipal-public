@@ -53,6 +53,7 @@ class ScanpyWorkerTest(unittest.TestCase):
         self.assertIn("run_scanpy_worker.py", run_script)
         self.assertIn("SciPalScanpyWorker", install_script)
         self.assertIn("New-ScheduledTaskAction", install_script)
+        self.assertIn("schtasks.exe", install_script)
 
 
 if __name__ == "__main__":

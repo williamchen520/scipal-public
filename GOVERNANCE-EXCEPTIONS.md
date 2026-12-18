@@ -1803,3 +1803,25 @@ Follow-up:
 ```text
 schtasks.exe fallback for actual Task Scheduler registration
 ```
+
+## 2026-12-18 — PR #1799 schtasks fallback
+
+```text
+PR: #1799
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  schtasks fallback added; actual schtasks /Create returned Access is denied
+  HKCU Run fallback registered and cleaned up
+  8 scanpy worker/baseline docs tests OK
+  full suite: 2653 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+known identifier exact pseudonymization
+```
