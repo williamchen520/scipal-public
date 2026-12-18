@@ -71,6 +71,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   持久化 Scanpy worker 端到端（队列 + 3 gates + completed）、
   Scanpy worker daemon 启动/安装脚本、
   BioCode capability contract + 本地 CodeRAG code-authoring provider（仅提案）、
+  code-implementation execution 需要显式 human action token + approve=true、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
@@ -306,7 +307,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2670 unit/integration tests (68 skipped)
+2671 unit/integration tests (68 skipped)
 ```
 
 ---

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "79bd2aa834a870c22601c86520a0f275fca46c46f94db7d2e1195139fcd5be70"
+    "source_sha256": "0c3577804be769eedbf56b317e3b6ccdf795bac0aa2652148e32447e7c04939e"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -4708,6 +4708,7 @@
       "rule": "/api/code/libraries",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4722,6 +4723,7 @@
       "rule": "/api/code/libraries/<library_id>/answer",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4736,6 +4738,7 @@
       "rule": "/api/code/libraries/<library_id>/context",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4750,6 +4753,7 @@
       "rule": "/api/code/libraries/<library_id>/environment",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4764,6 +4768,7 @@
       "rule": "/api/code/libraries/<library_id>/executions",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4778,6 +4783,7 @@
       "rule": "/api/code/libraries/<library_id>/executions",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4792,6 +4798,7 @@
       "rule": "/api/code/libraries/<library_id>/executions/stats",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4806,6 +4813,7 @@
       "rule": "/api/code/libraries/<library_id>/feedback",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4820,6 +4828,7 @@
       "rule": "/api/code/libraries/<library_id>/implement",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4834,6 +4843,7 @@
       "rule": "/api/code/libraries/<library_id>/implement/execute",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4848,6 +4858,7 @@
       "rule": "/api/code/libraries/<library_id>/map",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4862,6 +4873,7 @@
       "rule": "/api/code/libraries/<library_id>/outline",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4876,6 +4888,7 @@
       "rule": "/api/code/libraries/<library_id>/search",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4890,6 +4903,7 @@
       "rule": "/api/code/libraries/<library_id>/status",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4904,6 +4918,7 @@
       "rule": "/api/code/libraries/<library_id>/trace",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],
@@ -4918,6 +4933,7 @@
       "rule": "/api/code/libraries/<library_id>/tree",
       "service_modules": [
         "services.platform.libraries",
+        "services.security.human_action",
         "services.tenancy.service",
         "services.tenancy.web"
       ],

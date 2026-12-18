@@ -1954,3 +1954,24 @@ Follow-up:
 ```text
 human-action gate on code implementation execution
 ```
+
+## 2026-12-18 — PR #1806 code implementation human gate
+
+```text
+PR: #1806
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  code implement/execute now requires require_human_action() + approve=true
+  9 code-libraries/human-action tests OK
+  full suite: 2671 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+CodeWorkspace / sandbox / test / review / promotion integration
+```

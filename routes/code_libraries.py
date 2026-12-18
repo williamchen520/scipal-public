@@ -14,6 +14,7 @@ from flask import Blueprint, jsonify, request, session
 
 from config.settings import DATABASE_PATH
 from services.platform.libraries import get_library, set_status
+from services.security.human_action import require_human_action
 from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
 from code_rag.answer import build_prompt, evidence, extractive_answer, validate_citations
@@ -253,6 +254,7 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         _, error = _library(library_id)
         if error:
             return error
+        require_human_action()
         body = request.get_json(silent=True) or {}
         if body.get("approve") is not True:
             return jsonify({"error": "explicit approve=true is required"}), 403
