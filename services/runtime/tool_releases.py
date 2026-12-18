@@ -83,8 +83,12 @@ class ToolReleaseRegistry:
         derivation = self.derivations.get_derivation(workspace_id, derivation_id)
         if derivation is None:
             raise ToolReleaseError("code derivation not found", "derivation_not_found")
+        if derivation.get("status") != "candidate":
+            raise ToolReleaseError("derivation is not a candidate", "derivation_not_candidate")
         if derivation.get("test_status") != "passed":
             raise ToolReleaseError("derivation tests must pass before release", "tests_not_passed")
+        if not derivation.get("tests"):
+            raise ToolReleaseError("derivation has no test evidence", "test_evidence_required")
         sbom = payload.get("sbom") or derivation.get("sbom") or {}
         if not isinstance(sbom, dict) or not sbom:
             raise ToolReleaseError("SBOM is required for release", "sbom_required")

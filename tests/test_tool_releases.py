@@ -107,6 +107,22 @@ class ToolReleaseTest(unittest.TestCase):
             registry.create_from_derivation("ws_1", "u1", release_payload(license=""))
         self.assertEqual(ctx.exception.code, "license_required")
 
+    def test_release_requires_derivation_test_evidence(self):
+        registry = ToolReleaseRegistry(
+            self.tools, FakeDerivations(derivation(tests=[])),
+        )
+        with self.assertRaises(ToolReleaseError) as ctx:
+            registry.create_from_derivation("ws_1", "u1", release_payload())
+        self.assertEqual(ctx.exception.code, "test_evidence_required")
+
+    def test_release_rejects_non_candidate_derivation(self):
+        registry = ToolReleaseRegistry(
+            self.tools, FakeDerivations(derivation(status="rejected")),
+        )
+        with self.assertRaises(ToolReleaseError) as ctx:
+            registry.create_from_derivation("ws_1", "u1", release_payload())
+        self.assertEqual(ctx.exception.code, "derivation_not_candidate")
+
     def test_approve_only_draft(self):
         self.registry.create_from_derivation("ws_1", "u1", release_payload())
         self.registry.approve("ws_1", "human", "scanpy.qc", "1.0.0")

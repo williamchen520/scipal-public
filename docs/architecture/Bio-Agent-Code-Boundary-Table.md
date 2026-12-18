@@ -271,6 +271,7 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
   CodeProposal -> CodeWorkspace candidate derivation, test_status=not_run
   sandbox worker signs test result; SciPal verifies HMAC + proposal digest
   direct derivation creation accepts test_status=not_run only
+  ToolRelease creation requires human action and candidate/test evidence
 
 尚未实现：
   CodeWorkspace/sandbox/test/review/promotion 接入

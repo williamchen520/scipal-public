@@ -414,6 +414,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        require_human_action()
         payload = request.get_json(silent=True) or {}
         try:
             row = ToolReleaseRegistry().create_from_derivation(workspace_id, user_id, payload)

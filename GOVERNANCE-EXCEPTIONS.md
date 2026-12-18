@@ -2041,3 +2041,25 @@ Follow-up:
 ```text
 review/freeze/promotion
 ```
+
+## 2026-12-18 — PR #1810 ToolRelease promotion gate
+
+```text
+PR: #1810
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  ToolRelease creation now requires require_human_action()
+  derivation must be candidate with passed tests and non-empty test evidence
+  15 tool release/acceptance tests OK
+  full suite: 2684 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+derivation review/freeze state
+```
