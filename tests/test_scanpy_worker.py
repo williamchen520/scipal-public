@@ -5,6 +5,7 @@ from __future__ import annotations
 import unittest
 from types import SimpleNamespace
 from unittest import mock
+from pathlib import Path
 
 from services.runtime import scanpy_worker
 
@@ -45,6 +46,13 @@ class ScanpyWorkerTest(unittest.TestCase):
             result = scanpy_worker.run_once("worker_1")
         self.assertEqual(result["status"], "failed")
         self.assertIn("data_path", result["error"])
+
+    def test_worker_start_and_install_scripts_exist(self):
+        run_script = Path("scripts/run_scanpy_worker.ps1").read_text(encoding="utf-8")
+        install_script = Path("scripts/install_scanpy_worker.ps1").read_text(encoding="utf-8")
+        self.assertIn("run_scanpy_worker.py", run_script)
+        self.assertIn("SciPalScanpyWorker", install_script)
+        self.assertIn("New-ScheduledTaskAction", install_script)
 
 
 if __name__ == "__main__":
