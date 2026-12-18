@@ -2019,3 +2019,25 @@ Follow-up:
 ```text
 close direct create_derivation test_status bypass
 ```
+
+## 2026-12-18 — PR #1809 derivation test status attestation only
+
+```text
+PR: #1809
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  direct create_derivation now accepts test_status=not_run only
+  passed/failed require signed sandbox attestation
+  17 code workspace/attestation/acceptance tests OK
+  full suite: 2681 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+review/freeze/promotion
+```

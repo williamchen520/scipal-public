@@ -287,6 +287,11 @@ class CodeWorkspaceRegistry:
         test_status = str(payload.get("test_status") or "not_run")
         if test_status not in TEST_STATUSES:
             raise CodeWorkspaceError("invalid test_status", "invalid_test_status")
+        if test_status != "not_run":
+            raise CodeWorkspaceError(
+                "test_status passed/failed requires signed sandbox attestation",
+                "test_status_attestation_required",
+            )
         tests = payload.get("tests") if isinstance(payload.get("tests"), list) else []
         sbom = payload.get("sbom") if isinstance(payload.get("sbom"), dict) else {}
         derivation = CodeDerivation(

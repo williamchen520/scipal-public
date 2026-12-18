@@ -84,15 +84,23 @@ class CodeWorkspaceTest(unittest.TestCase):
         row = self.registry.create_derivation("ws_1", "u1", workspace["code_workspace_id"], {
             "patch": "--- a/a.py\n+++ b/a.py\n@@ -1 +1 +\n-x\n+y\n",
             "tests": [{"name": "test_qc", "status": "passed"}],
-            "test_status": "passed",
             "sbom": {"bomFormat": "CycloneDX"},
             "notes": "modify QC rule",
         })
         self.assertEqual(row["status"], "candidate")
         self.assertTrue(row["patch_hash"].startswith("sha256:"))
-        self.assertEqual(row["test_status"], "passed")
+        self.assertEqual(row["test_status"], "not_run")
         self.assertEqual(row["base_snapshot_id"], "snap_1")
         self.assertEqual(self.registry.get_derivation("ws_1", row["derivation_id"])["status"], "candidate")
+
+    def test_derivation_requires_attestation_for_test_status(self):
+        workspace = self._workspace()
+        with self.assertRaises(CodeWorkspaceError) as ctx:
+            self.registry.create_derivation(
+                "ws_1", "u1", workspace["code_workspace_id"],
+                {"patch": "x", "test_status": "passed"},
+            )
+        self.assertEqual(ctx.exception.code, "test_status_attestation_required")
 
     def test_derivation_requires_patch_and_open_workspace(self):
         workspace = self._workspace()
