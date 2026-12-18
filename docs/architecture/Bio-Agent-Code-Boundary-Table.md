@@ -274,10 +274,10 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
   ToolRelease creation requires human action and candidate/test evidence
   ToolRelease draft creation freezes derivation -> status=approved
   Python/Nextflow/R/shell/YAML/Snakemake effective parameter extraction; hidden critical constants flagged
+  optional DSH ACP v1 stdio provider (SCIPAL_DSH_ACP_COMMAND)
 
 尚未实现：
-  CodeWorkspace/sandbox/test/review/promotion 接入
-  DSH provider adapter
-  生成代码的 effective parameter 抽取
   code capability golden tasks
+  real installed-DSH ACP integration test
+  full CodeAuthor skill surface (beyond proposal/analyze/repair)
 ```
