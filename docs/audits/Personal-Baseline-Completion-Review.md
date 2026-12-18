@@ -66,6 +66,7 @@ Post-baseline wiring completed:
   optional DSH ACP v1 stdio code-authoring provider
   CodeProposal carries effective/critical/hidden parameter metadata
   code capability golden tasks for parameter and proposal contracts
+  CodeAuthor propose_tests surface
   DSH ACP transport smoke (model auth missing)
   worker install schtasks.exe fallback attempted + HKCU Run fallback verified
   real PostgreSQL 16 restore drill (Docker, encrypted backup, digest verified)

@@ -115,6 +115,39 @@ class BioCodeContractTest(unittest.TestCase):
         self.assertIn("min_genes", proposal.critical_parameters)
         self.assertIn("THRESHOLD", proposal.hidden_critical)
 
+    def test_propose_tests_accepts_test_only_file(self):
+        completion = json.dumps({
+            "summary": "adds normalize tests",
+            "files": [{
+                "path": "tests/test_normalize.py",
+                "content": "def test_normalize():\n    assert True\n",
+            }],
+            "citations": ["E1"],
+        })
+        provider = LocalCodeAuthoringProvider(
+            fake_search, lambda system, user: completion,
+        )
+        proposal = provider.propose_tests(CodeAuthoringRequest(
+            task="add normalize tests", target_paths=("tests/test_normalize.py",),
+        ))
+        self.assertEqual(proposal.files[0]["path"], "tests/test_normalize.py")
+
+    def test_propose_tests_rejects_production_only_files(self):
+        completion = json.dumps({
+            "summary": "changes production code",
+            "files": [{
+                "path": "src/a.py",
+                "content": "def normalize(x):\n    return x\n",
+            }],
+            "citations": ["E1"],
+        })
+        provider = LocalCodeAuthoringProvider(
+            fake_search, lambda system, user: completion,
+        )
+        with self.assertRaises(CodeAuthoringError) as ctx:
+            provider.propose_tests(CodeAuthoringRequest(task="add tests"))
+        self.assertEqual(ctx.exception.code, "test_file_required")
+
     def test_repair_includes_failure_logs_in_task(self):
         completion = json.dumps({
             "summary": "fixes normalize",

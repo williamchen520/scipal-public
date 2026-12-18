@@ -2217,3 +2217,25 @@ Follow-up:
 real DSH ACP model execution (needs DEEPSEEK_API_KEY)
 full CodeAuthor skill surface
 ```
+
+## 2026-12-19 — PR #1818 CodeAuthor propose_tests surface
+
+```text
+PR: #1818
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  propose_tests validates at least one test file path
+  production-only proposal rejected with test_file_required
+  12 BioCode/DSH ACP tests OK
+  full suite: 2698 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real DSH ACP model execution (needs DEEPSEEK_API_KEY)
+```
