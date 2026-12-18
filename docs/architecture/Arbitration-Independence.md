@@ -1,7 +1,7 @@
 # 仲裁回路独立化设计
 
-> 状态：设计稿，未授权实施。  
-> 基线：`dev@d6511be`  
+> 状态：设计基线；Phase A–D 已实现（见 §12）。
+> 基线：`dev@c2b5dbc2`
 > 前置：生信 Agent 接入方案 v0.1  
 > 原则：仲裁是系统能力，不属于任何 Agent。
 
@@ -392,8 +392,17 @@ Arbiter 默认 advisory，human final
 Phase A  契约 + 内存引擎   DONE  #1369
 Phase B  schema + store + backfill + dual read   DONE  #1370
 Phase C  claims.formal_gate -> ArbitrationService   DONE  #1371
-Phase D  legacy ticket writes disabled   IN REVIEW  #1372
-Phase D  旧 ticket 写入停用 TODO
+Phase D  legacy ticket writes disabled   DONE  #1372
 ```
 
 Phase B 的 migration 为 `087_arbitration_schema.sql`，migrations=88。
+
+当前验证入口：
+
+```text
+tests/test_arbitration_contracts.py
+tests/test_arbitration_service.py
+tests/test_arbitration_ownership.py
+tests/test_arbitration_dual_read.py
+tests/test_claim_arbitration_gate.py
+```

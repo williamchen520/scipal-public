@@ -11,7 +11,7 @@
 
 ![SciPal detailed human-in-the-loop architecture](docs/architecture/assets/scipal-detailed-architecture.png)
 
-> Detailed view: human decisions, browser/Web UI, optional external DSH agent runtime over MCP/HTTP, SciPal domain services and control planes, independent arbitration, Harness, data boundaries and execution loop.
+> Detailed view: human decisions, browser/Web UI, optional external DSH agent runtime over MCP/HTTP, optional DSH ACP code-authoring provider, SciPal domain services and control planes, independent arbitration, code capability, Harness, data boundaries and execution loop.
 
 ![SciPal five-lane architecture](docs/architecture/assets/scipal-five-lane-architecture.png)
 
@@ -116,7 +116,7 @@ SciPal is not a single chatbot and not a Harness-only framework. It is a **workb
 Human
   ├─ Browser / Web UI ──────────────┐
   └─ optional external DSH runtime ─┤
-       (MCP/HTTP only)              │
+       (MCP/HTTP; optional ACP)     │
                                     ▼
                           SciPal API / MCP gateway
                                     └─ SciPal Workbench
@@ -410,6 +410,9 @@ not for clinical or regulated decisions
 - [Harness Boundary and MCP Contract](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent Contracts](docs/architecture/Agent-Contracts-Design.md)
 - [Bio Platform Architecture](docs/architecture/Bio-Platform-Architecture.md)
+- [Bio Agent Code Boundary Table](docs/architecture/Bio-Agent-Code-Boundary-Table.md)
+- [Code Capability Golden Tasks](docs/ops/Code-Capability-Golden-Tasks-2026-12-18.md)
+- [DSH ACP Provider Smoke](docs/ops/DSH-ACP-Provider-Smoke-2026-12-18.md)
 - [Personal Baseline Plan](docs/plans/2026-12-17-personal-edition-baseline-plan.md)
 - [Personal Baseline Completion Review](docs/audits/Personal-Baseline-Completion-Review.md)
 - [Personal Baseline Release Note](docs/releases/Personal-Baseline-2026-12-18.md)

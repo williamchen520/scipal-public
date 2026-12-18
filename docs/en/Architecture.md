@@ -1,9 +1,9 @@
 # SciPal Architecture
 
-> Date: 2026-12-18
-> Baseline: `dev@37b22776`
+> Date: 2026-12-19
+> Baseline: `dev@c2b5dbc2`
 > Position: human-in-the-loop research agent workbench
-> Status: architecture stable; feature growth happens through Agent plugins
+> Status: architecture stable; feature growth happens through Agent plugins; CodeAuthoring is SciPal-owned and DSH is an optional provider
 
 ## 1. One sentence
 
@@ -44,7 +44,7 @@ Research Workbench
 Human
   ├─ Browser / Web UI ──────────────┐
   └─ optional external DSH runtime ─┤
-       (MCP/HTTP only)              │
+       (MCP/HTTP; optional ACP)     │
                                     ▼
                           SciPal API / MCP gateway
                                     └─ SciPal Workbench
@@ -62,7 +62,9 @@ Human
 ```text
 DSH is an optional external agent runtime and maintenance tool.
 It can run agent sessions, tools/skills, workflows, subagents and scheduled
-maintenance tasks, and reaches SciPal only through MCP/HTTP.
+maintenance tasks, and can be configured as an optional ACP v1 stdio
+code-authoring provider.
+When acting as a SciPal client it reaches SciPal only through MCP/HTTP.
 SciPal's runtime orchestrator and workers do not depend on DSH.
 DSH never owns SciPal evidence, approval, audit or direct database writes.
 ```
@@ -148,6 +150,35 @@ adjustable parameters
 
 SciPal stores contracts, results, evidence references and audit.
 
+### Code capability
+
+SciPal owns the CodeAuthoring boundary:
+
+```text
+CodeAuthoringProvider
+  analyze / propose / propose_tests / repair
+
+LocalCodeAuthoringProvider
+  CodeRAG evidence + injected completion; proposal only
+
+optional DshAcpCodeAuthoringProvider
+  ACP v1 stdio; enabled only by explicit command
+
+CodeProposal
+  files / citations / environment / tests
+  effective parameters / critical parameters / hidden critical flags
+
+promotion chain
+  CodeProposal
+    -> CodeWorkspace candidate derivation (test_status=not_run)
+    -> signed sandbox test attestation
+    -> human-gated ToolRelease draft creation (freezes derivation)
+    -> separate ToolRelease approval / promotion
+```
+
+No provider, including DSH, can approve code, write production files, execute
+generated code on the host, or bypass sandbox/review/promotion.
+
 ## 4. Data boundaries
 
 | Schema | Owner | Key tables |
@@ -168,7 +199,7 @@ cross-context access uses ports, services or IDs
 legacy tables stay read-only during soak
 ```
 
-## 5. Four main flows
+## 5. Five main flows
 
 ### Interactive research
 
@@ -200,6 +231,18 @@ AgentResult / Claim Evidence
 Trial -> Snapshot -> TrialRunner -> Assertions
   -> Trace
   -> Replay / Compare
+```
+
+### Code authoring and promotion
+
+```text
+Task + CodeRAG evidence
+  -> CodeAuthoringProvider.analyze / propose / propose_tests / repair
+  -> CodeProposal (incl. effective parameters)
+  -> CodeWorkspace candidate derivation
+  -> sandbox tests + signed attestation
+  -> human-gated ToolRelease draft / derivation freeze
+  -> ToolRelease approval
 ```
 
 ## 6. MCP boundary

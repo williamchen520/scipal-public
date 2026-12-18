@@ -2239,3 +2239,24 @@ Follow-up:
 ```text
 real DSH ACP model execution (needs DEEPSEEK_API_KEY)
 ```
+
+## 2026-12-19 — PR #1819 README and architecture refresh
+
+```text
+PR: #1819
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  README and five architecture docs refreshed
+  5 baseline/architecture docs tests OK
+  git diff --check OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real DSH ACP model execution (needs DEEPSEEK_API_KEY)
+```

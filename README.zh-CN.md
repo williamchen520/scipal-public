@@ -10,7 +10,7 @@
 
 ![SciPal 人在回路详细架构](docs/architecture/assets/scipal-detailed-architecture.png)
 
-> 详细视图：人的判断、浏览器/Web UI、可选外部 DSH agent runtime（经 MCP/HTTP）、SciPal 领域服务与控制面、独立仲裁、Harness、数据边界与执行回路。
+> 详细视图：人的判断、浏览器/Web UI、可选外部 DSH agent runtime（经 MCP/HTTP）、可选 DSH ACP code-authoring provider、SciPal 领域服务与控制面、独立仲裁、代码能力、Harness、数据边界与执行回路。
 
 ![SciPal 五 Lane 当前架构](docs/architecture/assets/scipal-five-lane-architecture.png)
 
@@ -111,7 +111,7 @@ SciPal 不是单一聊天机器人，也不是把主系统改造成 Harness。�
 人
   ├─ 浏览器 / Web UI ──────────────┐
   └─ 可选外部 DSH runtime ─────────┤
-       （仅 MCP/HTTP）              │
+       （MCP/HTTP；可选 ACP）        │
                                     ▼
                           SciPal API / MCP gateway
                                     └─ SciPal 工作台
@@ -403,6 +403,9 @@ Harness MCP 的 GUI profile 挂载
 - [Harness 边界与 MCP 契约](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent 三契约](docs/architecture/Agent-Contracts-Design.md)
 - [Bio 平台架构](docs/architecture/Bio-Platform-Architecture.md)
+- [Bio Agent Code 边界表](docs/architecture/Bio-Agent-Code-Boundary-Table.md)
+- [Code Capability Golden Tasks](docs/ops/Code-Capability-Golden-Tasks-2026-12-18.md)
+- [DSH ACP Provider Smoke](docs/ops/DSH-ACP-Provider-Smoke-2026-12-18.md)
 - [Personal Baseline Plan](docs/plans/2026-12-17-personal-edition-baseline-plan.md)
 - [Personal Baseline Completion Review](docs/audits/Personal-Baseline-Completion-Review.md)
 - [Personal Baseline Release Note](docs/releases/Personal-Baseline-2026-12-18.md)
