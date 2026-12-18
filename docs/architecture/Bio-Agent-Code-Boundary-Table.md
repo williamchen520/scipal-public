@@ -110,6 +110,12 @@ DSH / 其他外部 coding agent：
   -> build_code_authoring_provider（默认 local_model）
   -> CodeProposal + citations / parameters
 
+Worker 入口：
+  agent task type bio_code_author
+  -> scheduler worker execute_bio_code_author
+  -> build_code_authoring_provider（默认 local_model）
+  -> CodeProposal result
+
 路由测试在不配置 DSH 的情况下通过。
 ```
 

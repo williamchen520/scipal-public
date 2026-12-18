@@ -21,6 +21,7 @@ from services.db.pg_pool import pg_connection
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
 from services.agents.builtin import build_agent_registry
+from services.agents.bio_code import CodeAuthoringRequest, build_code_authoring_provider
 from services.agents.contracts import AgentResult
 from services.governance.audit import append_audit
 from services.hypothesis.candidates import collect as collect_hypothesis_candidates
@@ -28,6 +29,7 @@ from services.plugins import PluginRegistry, PluginRunner
 from services.runtime.orchestrator import Orchestrator, PluginInvocation
 from services.runtime.agent_loop import BoundedAgentLoop
 from services.runtime.async_inbox import DurableAsyncResultInbox
+from services.review.llm_client import create_llm_client
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
@@ -151,6 +153,51 @@ def execute_plugin_run(
         "run_id": run.run_id,
         "output": run.output or {},
     }
+
+
+def _bio_code_search(library_id: str):
+    def search(query: str, top_k: int):
+        from code_rag.search import search as code_search
+        return code_search(query, library_id=library_id, top_k=top_k)
+    return search
+
+
+def execute_bio_code_author(
+    payload: dict[str, Any],
+    *,
+    task_id: str,
+    run_id: str = "",
+) -> dict[str, Any]:
+    """BioAgent code-authoring worker branch.
+
+    Defaults to SciPal CodeRAG + SciPal model; DSH is only used when the
+    deployment explicitly selects it via SCIPAL_BIO_CODE_PROVIDER.
+    """
+    task = str(payload.get("task") or "").strip()
+    library_id = str(payload.get("library_id") or "").strip()
+    if not task:
+        raise ValueError("task required")
+    if not library_id:
+        raise ValueError("library_id required")
+    raw_paths = payload.get("target_paths") or ()
+    if isinstance(raw_paths, str):
+        raw_paths = [raw_paths]
+    if not isinstance(raw_paths, (list, tuple)):
+        raise ValueError("target_paths must be a list")
+    top_k = max(1, min(int(payload.get("top_k") or 5), 10))
+    client = create_llm_client()
+    provider = build_code_authoring_provider(
+        _bio_code_search(library_id),
+        client.chat,
+        model=str(getattr(client, "model", "") or ""),
+    )
+    proposal = provider.propose(CodeAuthoringRequest(
+        task=task,
+        target_paths=tuple(str(path) for path in raw_paths),
+        base_snapshot=str(payload.get("base_snapshot") or ""),
+        top_k=top_k,
+    ))
+    return {"kind": "bio_code_author", "proposal": asdict(proposal)}
 
 
 def _plugin_invocations(payload: dict[str, Any]) -> list[PluginInvocation]:
@@ -461,6 +508,12 @@ def run_once(worker: str) -> dict[str, Any] | None:
             )
         elif task_type == "agent_loop":
             result = execute_agent_loop(
+                payload,
+                task_id=task_id,
+                run_id=str(task.get("run_id") or ""),
+            )
+        elif task_type == "bio_code_author":
+            result = execute_bio_code_author(
                 payload,
                 task_id=task_id,
                 run_id=str(task.get("run_id") or ""),
