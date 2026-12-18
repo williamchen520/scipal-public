@@ -1,0 +1,34 @@
+{
+  "hits": [
+    {
+      "unit_id": "u-qc",
+      "symbol_name": "qc_wrapper",
+      "path": "scripts/qc.py",
+      "start_line": 1,
+      "end_line": 4,
+      "snippet": "def qc_wrapper():\n    pass",
+      "ref": "v1",
+      "package_version": "1.0"
+    }
+  ],
+  "completion": {
+    "summary": "adds qc script",
+    "files": [
+      {
+        "path": "scripts/qc.py",
+        "content": "import argparse\nTHRESHOLD = 0.05\nparser = argparse.ArgumentParser()\nparser.add_argument('--min-genes', type=int, default=200)\n"
+      }
+    ],
+    "citations": ["E1"]
+  },
+  "expected": {
+    "files": ["scripts/qc.py"],
+    "citations": ["E1"],
+    "critical_parameters": ["min_genes", "THRESHOLD"],
+    "hidden_critical": ["THRESHOLD"],
+    "parameters": {
+      "cli:min_genes": {"critical": true, "default": 200},
+      "constant:THRESHOLD": {"critical": true, "hidden": true, "default": 0.05}
+    }
+  }
+}

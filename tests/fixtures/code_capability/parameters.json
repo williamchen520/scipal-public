@@ -1,0 +1,72 @@
+[
+  {
+    "id": "python_argparse_with_hidden_threshold",
+    "files": [
+      {
+        "path": "scripts/qc.py",
+        "content": "import argparse\nTHRESHOLD = 0.05\nparser = argparse.ArgumentParser()\nparser.add_argument('--min-genes', type=int, default=200, help='minimum genes')\nparser.add_argument('--seed', type=int, default=0)\nparser.add_argument('--output', default='out.txt')\n"
+      }
+    ],
+    "expected": {
+      "parameters": {
+        "cli:min_genes": {"critical": true, "hidden": false, "default": 200},
+        "cli:seed": {"critical": true, "hidden": false, "default": 0},
+        "cli:output": {"critical": false, "hidden": false, "default": "out.txt"},
+        "constant:THRESHOLD": {"critical": true, "hidden": true, "default": 0.05}
+      },
+      "critical_parameters": ["min_genes", "seed", "THRESHOLD"],
+      "hidden_critical": ["THRESHOLD"]
+    }
+  },
+  {
+    "id": "nextflow_params",
+    "files": [
+      {
+        "path": "workflow/main.nf",
+        "content": "params.resolution = 1.0\nparams.reference = 'hg38'\nparams.outdir = 'results'\n"
+      }
+    ],
+    "expected": {
+      "parameters": {
+        "nextflow:resolution": {"critical": true, "hidden": false, "default": 1.0},
+        "nextflow:reference": {"critical": true, "hidden": false, "default": "hg38"},
+        "nextflow:outdir": {"critical": false, "hidden": false, "default": "results"}
+      },
+      "critical_parameters": ["resolution", "reference"],
+      "hidden_critical": []
+    }
+  },
+  {
+    "id": "r_shell_yaml_snakemake",
+    "files": [
+      {
+        "path": "scripts/qc.R",
+        "content": "option_list <- list(\n  make_option(c(\"--min-cells\"), type=\"integer\", default=100, help=\"minimum cells\"),\n  make_option(c(\"--seed\"), type=\"integer\", default=0)\n)\n"
+      },
+      {
+        "path": "scripts/run.sh",
+        "content": "MIN_GENES=\"${MIN_GENES:-200}\"\nSEED=\"${SEED:-0}\"\n"
+      },
+      {
+        "path": "config/qc.yaml",
+        "content": "qc:\n  min_genes: 200\n  reference: hg38\n"
+      },
+      {
+        "path": "workflow/Snakefile",
+        "content": "config = {}\nMIN_GENES = config.get('min_genes', 200)\nREFERENCE = config['reference']\n"
+      }
+    ],
+    "expected": {
+      "parameters": {
+        "r:min_cells": {"critical": true, "hidden": false, "default": 100},
+        "shell:MIN_GENES": {"critical": true, "hidden": false, "default": 200},
+        "yaml:qc.min_genes": {"critical": true, "hidden": false, "default": 200},
+        "yaml:qc.reference": {"critical": true, "hidden": false, "default": "hg38"},
+        "snakemake:min_genes": {"critical": true, "hidden": false, "default": 200},
+        "snakemake:reference": {"critical": true, "hidden": false, "default": null}
+      },
+      "critical_parameters": ["min_cells", "seed", "MIN_GENES", "SEED", "qc.min_genes", "qc.reference", "min_genes", "reference"],
+      "hidden_critical": []
+    }
+  }
+]
