@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "7ff4eb32f648cad94d32de25470431adcb82bbccd340b451e9257687f3f49463"
+    "source_sha256": "5fbefe8b26ecf684bc4cb074ebbce3e4feb825cb07d601f9925a9d5fa1573389"
   },
   "cycles": [
     [
@@ -1468,6 +1468,10 @@
     },
     {
       "from": "services.agents.builtin",
+      "to": "services.agents.reference.scanpy_workflow"
+    },
+    {
+      "from": "services.agents.builtin",
       "to": "services.agents.registry"
     },
     {
@@ -1521,6 +1525,18 @@
     {
       "from": "services.agents.reference.scanpy_step",
       "to": "services.runtime.scanpy_runner"
+    },
+    {
+      "from": "services.agents.reference.scanpy_workflow",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.reference.scanpy_workflow",
+      "to": "services.runtime.scanpy_runner"
+    },
+    {
+      "from": "services.agents.reference.scanpy_workflow",
+      "to": "services.runtime.scanpy_workflow"
     },
     {
       "from": "services.agents.registry",
@@ -5222,6 +5238,7 @@
     "services.agents.reference.bio_fixture",
     "services.agents.reference.clustering",
     "services.agents.reference.scanpy_step",
+    "services.agents.reference.scanpy_workflow",
     "services.agents.registry",
     "services.ai",
     "services.ai.envelope_builder",
@@ -5796,8 +5813,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1251,
-    "modules": 681,
+    "internal_imports": 1255,
+    "modules": 682,
     "parse_errors": 11
   }
 }

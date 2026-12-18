@@ -282,7 +282,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2648 unit/integration tests (68 skipped)
+2649 unit/integration tests (68 skipped)
 ```
 
 ---

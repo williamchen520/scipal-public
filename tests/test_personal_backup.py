@@ -23,6 +23,9 @@ class PersonalBackupTest(unittest.TestCase):
              mock.patch.object(personal_backup, "_pg_restore_list"), \
              mock.patch.object(personal_backup, "_encrypt", side_effect=fake_encrypt), \
              mock.patch.object(
+                 personal_backup, "_check_client_major", return_value=(16, 16),
+             ), \
+             mock.patch.object(
                  personal_backup, "_table_digests",
                  return_value={"public.audit_events": "a1", "public.rag_evidence": "e1"},
              ):
@@ -58,6 +61,9 @@ class PersonalBackupTest(unittest.TestCase):
             with mock.patch.object(personal_backup, "_decrypt", side_effect=fake_decrypt), \
                  mock.patch.object(personal_backup, "_pg_restore"), \
                  mock.patch.object(
+                     personal_backup, "_check_client_major", return_value=(16, 16),
+                 ), \
+                 mock.patch.object(
                      personal_backup, "_table_digests",
                      return_value={"public.audit_events": "a1", "public.rag_evidence": "e1"},
                  ):
@@ -92,6 +98,13 @@ class PersonalBackupTest(unittest.TestCase):
             report = verify_evidence_audit(manifest, "postgresql://target")
         self.assertFalse(report["ok"])
         self.assertFalse(report["tables"]["public.rag_evidence"]["equal"])
+
+    def test_client_major_mismatch_is_refused(self):
+        with mock.patch.object(personal_backup, "_tool_major", return_value=17), \
+             mock.patch.object(personal_backup, "_server_major", return_value=16):
+            with self.assertRaises(RuntimeError) as ctx:
+                personal_backup._check_client_major("pg_restore", "postgresql://target")
+        self.assertIn("does not match PostgreSQL server major", str(ctx.exception))
 
 
 if __name__ == "__main__":
