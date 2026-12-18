@@ -7,6 +7,7 @@ Personal baseline 入口：
 - [Personal Baseline Architecture](assets/personal-baseline-architecture.svg)
 - [Personal Baseline Completion Review](../audits/Personal-Baseline-Completion-Review.md)
 - [Personal Runbook](../ops/Personal-Runbook.md)
+- [BioAgent 代码生产能力 — 设计边界表（讨论稿）](Bio-Agent-Code-Boundary-Table.md)
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
