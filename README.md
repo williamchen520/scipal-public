@@ -64,6 +64,7 @@ Wired and verified in the baseline:
   real PBMC3K dataset workflow smoke (2700 × 32738),
   persistent BioRun/BioStep registry smoke (9 steps/9 checkpoints/1 event),
   real Scanpy PBMC3K through persistent registry (9 steps/9 checkpoints/1 event),
+  real Scanpy PBMC3K + persisted review_after gate approvals (3 reviews),
   PostgreSQL 16 restore drill (Docker, digest verified),
   100k rows/table PostgreSQL restore scale drill,
   concurrent two-target PostgreSQL restore drill (50k rows/table),
@@ -74,7 +75,7 @@ Wired and verified in the baseline:
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  human-gate approval + production scheduler / broader bioinformatics agents,
+  approve_before gates + production scheduler / broader bioinformatics agents,
   regex-based free-text identifier detection (configurable), full production
   dataset restore timing, and production worker wiring.
 ```
@@ -341,13 +342,13 @@ code freshness revalidation, Personal UI/runbook, reproducible baseline tag
 Not implemented yet:
 
 ```text
-human-gate approval + production scheduler / broader bioinformatics agents
+approve_before gates + production scheduler / broader bioinformatics agents
 production Excel chart Agent
 real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-regex-based free-text identifier detection / human-gate registry scheduler
+regex-based free-text identifier detection / approve_before scheduler
 full production-dataset PostgreSQL restore timing
 ```
 
