@@ -65,6 +65,7 @@ Wired and verified in the baseline:
   PostgreSQL 16 restore drill (Docker, digest verified),
   100k rows/table PostgreSQL restore scale drill,
   concurrent two-target PostgreSQL restore drill (50k rows/table),
+  1M rows/table PostgreSQL restore drill,
   scheduled code revalidation bridge,
   task/correlation/effect/operation/retry controls, HITL marker + decision audit,
   Personal UI copy, runbook, reproducible tag.
@@ -72,8 +73,8 @@ Wired and verified in the baseline:
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
   production BioRun/BioStep registry validation / broader bioinformatics agents,
-  regex-based free-text identifier detection (configurable), full-dataset
-  production restore timing, and production worker wiring.
+  regex-based free-text identifier detection (configurable), full production
+  dataset restore timing, and production worker wiring.
 ```
 
 The tag is a reproducible **protocol/module baseline**, not a claim that every
