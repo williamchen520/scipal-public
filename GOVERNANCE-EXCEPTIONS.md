@@ -2260,3 +2260,26 @@ Follow-up:
 ```text
 real DSH ACP model execution (needs DEEPSEEK_API_KEY)
 ```
+
+## 2026-12-19 — PR #1820 non-engineer functional map
+
+```text
+PR: #1820
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Chinese and English functional maps added
+  README and architecture docs embed the functional view
+  SVG XML parse OK
+  5 baseline/architecture docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+optional ultra-simple one-page functional map for non-technical colleagues
+real DSH ACP model execution (needs DEEPSEEK_API_KEY)
+```

@@ -6,6 +6,12 @@
 
 **简体中文** | [English](README.md)
 
+## 功能图（非软件工程视角）
+
+![SciPal 功能图](docs/architecture/assets/scipal-functional-map-zh.png)
+
+> 如果你不是软件工程师，先看这张图。你提出目标和确认关键步骤；SciPal 帮你找证据、组织工作、记录审计并产出可追溯结果。工具和外部 Agent 只帮忙，不替你拍板。
+
 ## 架构总览
 
 ![SciPal 人在回路详细架构](docs/architecture/assets/scipal-detailed-architecture.png)
@@ -403,6 +409,7 @@ Harness MCP 的 GUI profile 挂载
 - [Harness 边界与 MCP 契约](docs/architecture/Harness-Boundary-and-MCP-Contract.md)
 - [Agent 三契约](docs/architecture/Agent-Contracts-Design.md)
 - [Bio 平台架构](docs/architecture/Bio-Platform-Architecture.md)
+- [功能图](docs/architecture/Functional-Map.md)
 - [Bio Agent Code 边界表](docs/architecture/Bio-Agent-Code-Boundary-Table.md)
 - [Code Capability Golden Tasks](docs/ops/Code-Capability-Golden-Tasks-2026-12-18.md)
 - [DSH ACP Provider Smoke](docs/ops/DSH-ACP-Provider-Smoke-2026-12-18.md)

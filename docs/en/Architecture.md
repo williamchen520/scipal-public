@@ -5,6 +5,12 @@
 > Position: human-in-the-loop research agent workbench
 > Status: architecture stable; feature growth happens through Agent plugins; CodeAuthoring is SciPal-owned and DSH is an optional provider
 
+## Functional view (for non-engineers)
+
+![SciPal functional map](../architecture/assets/scipal-functional-map-en.png)
+
+> The functional map answers "what can I do with SciPal, and where do I stay in control?" before the architecture sections explain how the pieces are built. See [Functional Map](../architecture/Functional-Map.md) for the reading guide.
+
 ## 1. One sentence
 
 ```text
