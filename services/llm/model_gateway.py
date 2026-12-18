@@ -66,6 +66,24 @@ class ModelGateway:
                 f"invalid SCIPAL_PSEUDONYM_TEXT_PATTERN: {exc}",
                 "invalid_pseudonym_pattern",
             ) from exc
+        raw_known = os.environ.get("SCIPAL_PSEUDONYM_KNOWN_IDS", "").strip()
+        self.pseudonym_known_ids: tuple[str, ...] = ()
+        if raw_known:
+            try:
+                parsed_known = json.loads(raw_known)
+            except ValueError as exc:
+                raise ModelGatewayError(
+                    "SCIPAL_PSEUDONYM_KNOWN_IDS must be a JSON array",
+                    "invalid_pseudonym_known_ids",
+                ) from exc
+            if not isinstance(parsed_known, list):
+                raise ModelGatewayError(
+                    "SCIPAL_PSEUDONYM_KNOWN_IDS must be a JSON array",
+                    "invalid_pseudonym_known_ids",
+                )
+            self.pseudonym_known_ids = tuple(
+                str(item) for item in parsed_known if str(item).strip()
+            )
 
     @property
     def provider(self) -> str:
@@ -149,11 +167,13 @@ class ModelGateway:
                 system_prompt,
                 study_id=self.pseudonym_study_id,
                 extra_pattern=self.pseudonym_extra_pattern,
+                known_identifiers=self.pseudonym_known_ids,
             ),
             self.pseudonymizer.pseudonymize_text(
                 user_prompt,
                 study_id=self.pseudonym_study_id,
                 extra_pattern=self.pseudonym_extra_pattern,
+                known_identifiers=self.pseudonym_known_ids,
             ),
         )
 

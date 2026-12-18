@@ -81,6 +81,7 @@ SCIPAL_MODEL_DATA_CLASS=internal|public
 SCIPAL_PSEUDONYM_KEY=...                 模型输入自动 pseudonymization 的 key
 SCIPAL_PSEUDONYM_STUDY_ID=...            默认 study；未设置时用 default
 SCIPAL_PSEUDONYM_TEXT_PATTERN=...        额外自由文本标识 regex
+SCIPAL_PSEUDONYM_KNOWN_IDS=["CHIP001"]    精确 known-ID JSON 数组
 ```
 
 插件：

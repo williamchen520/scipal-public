@@ -88,6 +88,7 @@ class Pseudonymizer:
         study_id: str,
         pattern: re.Pattern[str] | None = None,
         extra_pattern: re.Pattern[str] | str | None = None,
+        known_identifiers: Iterable[str] | None = None,
     ) -> str:
         """Replace identifier-like tokens in free text with keyed pseudonyms."""
         patterns = [pattern or IDENTIFIER_TOKEN_RE]
@@ -98,6 +99,18 @@ class Pseudonymizer:
                 else re.compile(extra_pattern)
             )
         value = str(text or "")
+        known = sorted(
+            {str(item) for item in (known_identifiers or ()) if str(item)},
+            key=len,
+            reverse=True,
+        )
+        for identifier in known:
+            token = re.compile(
+                rf"(?<![A-Za-z0-9_.-]){re.escape(identifier)}(?![A-Za-z0-9_.-])"
+            )
+            value = token.sub(
+                self.pseudonymize(study_id, identifier), value
+            )
         for regex in patterns:
             value = regex.sub(
                 lambda match: self.pseudonymize(study_id, match.group(0)),
