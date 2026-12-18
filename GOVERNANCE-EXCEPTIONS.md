@@ -1932,3 +1932,25 @@ Follow-up:
 ```text
 implement BioCodeCapability / CodeAnalysis / CodeProposal / CodeArtifact / CodeAuthoringProvider
 ```
+
+## 2026-12-18 — PR #1805 BioCode contract and local provider
+
+```text
+PR: #1805
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  BioCode capability contract + local CodeRAG provider added
+  12 BioCode/code_implement tests OK
+  full suite: 2670 tests, OK (skipped=68), PYTHON_EXIT=0
+  change size 363: WARN only
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+human-action gate on code implementation execution
+```

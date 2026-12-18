@@ -256,3 +256,21 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
 ```
 
 首个实现切片只做契约和本地 provider，不把 DSH 接进关键路径。
+
+当前实现状态（2026-12-18）：
+
+```text
+已实现：
+  services/agents/bio_code.py
+    BioCodeCapability
+    CodeAnalysis / CodeProposal / CodeArtifact
+    CodeAuthoringProvider protocol
+    LocalCodeAuthoringProvider (CodeRAG + code_rag/implement.py; proposal only)
+  tests/test_bio_code_contracts.py
+
+尚未实现：
+  CodeWorkspace/sandbox/test/review/promotion 接入
+  DSH provider adapter
+  生成代码的 effective parameter 抽取
+  code capability golden tasks
+```
