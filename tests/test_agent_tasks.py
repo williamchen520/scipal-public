@@ -20,6 +20,7 @@ class AgentTaskHelpersTests(unittest.TestCase):
                 "hypothesis_collect",
                 "plugin_run",
                 "plugin_dag",
+                "bio_code_author",
                 "agent_loop",
                 "agent_async",
                 "agent_async_result",

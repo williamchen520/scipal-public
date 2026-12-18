@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "171ee61314dec7569b49cb11c2a7cb22db486acd853fba0284ebcecd60a19541"
+    "source_sha256": "7f7e14e8765d207e840dabefdf8a7fec5d02e225d1ad6f30e08a84a9d7760922"
   },
   "bindings": [
     {
@@ -1845,6 +1845,16 @@
       "source_module": "services.scheduler.retry",
       "target_module": "",
       "target_symbol": "code"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\scheduler\\worker.py",
+      "kind": "dynamic_getattr",
+      "line": 192,
+      "name": "model",
+      "source_module": "services.scheduler.worker",
+      "target_module": "",
+      "target_symbol": "model"
     },
     {
       "confidence": "heuristic",
@@ -5290,7 +5300,7 @@
       "confidence": "exact",
       "file": "services\\scheduler\\worker.py",
       "kind": "env",
-      "line": 120,
+      "line": 122,
       "name": "SCIPAL_DEFAULT_WORKSPACE_ID",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -7030,7 +7040,7 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "registry",
-      "line": 265,
+      "line": 312,
       "name": "register",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -7043,16 +7053,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 703,
+    "bindings": 704,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 80,
+      "dynamic_getattr": 81,
       "dynamic_import": 6,
       "env": 460,
       "registry": 39
     },
     "unresolved_dynamic": 17,
-    "unresolved_target": 243
+    "unresolved_target": 244
   },
   "unresolved_dynamic": [
     {

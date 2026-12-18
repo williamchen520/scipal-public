@@ -1,0 +1,77 @@
+"""BioAgent code-authoring worker wiring tests."""
+from __future__ import annotations
+
+import json
+import os
+import unittest
+from unittest import mock
+
+from services.scheduler import worker
+
+
+HITS = [{
+    "unit_id": "u1",
+    "symbol_name": "normalize",
+    "path": "src/a.py",
+    "start_line": 1,
+    "end_line": 2,
+    "snippet": "def normalize(x):\n    return x",
+    "ref": "v1",
+    "package_version": "1.0",
+}]
+
+
+class _FakeLLM:
+    model = "local-test-model"
+
+    def chat(self, system, user):
+        return json.dumps({
+            "summary": "adds normalize",
+            "files": [{
+                "path": "src/a.py",
+                "content": "def normalize(x):\n    return x\n",
+            }],
+            "citations": ["E1"],
+        })
+
+
+class BioCodeWorkerTest(unittest.TestCase):
+    def test_bio_code_author_uses_local_provider_without_dsh(self):
+        with mock.patch.dict(os.environ, {
+            "SCIPAL_BIO_CODE_PROVIDER": "",
+            "SCIPAL_DSH_ACP_COMMAND": "",
+        }), mock.patch(
+            "services.scheduler.worker.create_llm_client",
+            return_value=_FakeLLM(),
+        ), mock.patch(
+            "services.scheduler.worker._bio_code_search",
+            return_value=lambda query, top_k: HITS,
+        ):
+            result = worker.execute_bio_code_author(
+                {
+                    "library_id": "lib_1",
+                    "task": "add normalize",
+                    "target_paths": ["src/a.py"],
+                },
+                task_id="task_1",
+                run_id="run_1",
+            )
+        self.assertEqual(result["kind"], "bio_code_author")
+        proposal = result["proposal"]
+        self.assertEqual(proposal["provider"], "local_model")
+        self.assertEqual(proposal["model"], "local-test-model")
+        self.assertEqual(proposal["files"][0]["path"], "src/a.py")
+
+    def test_bio_code_author_requires_task_and_library(self):
+        with self.assertRaises(ValueError):
+            worker.execute_bio_code_author(
+                {"library_id": "lib_1"}, task_id="task_1",
+            )
+        with self.assertRaises(ValueError):
+            worker.execute_bio_code_author(
+                {"task": "add normalize"}, task_id="task_1",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
