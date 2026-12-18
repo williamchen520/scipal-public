@@ -13,6 +13,12 @@
 
 > Start here if you are not a software engineer. You set the goal and confirm key steps; SciPal gathers evidence, organizes the work, records audit, and helps produce traceable results. Tools and external agents assist but never approve.
 
+### Detailed functional workflow
+
+![SciPal functional modules and workflow](docs/architecture/assets/scipal-functional-detailed-en.png)
+
+> Module-by-module handoffs: research intake, knowledge retrieval, evidence organization, human confirmation, code capability, bio experiment execution, results and artifacts, and review. Regression test bench, audit/governance and optional Agents/DSH are supporting capabilities that do not change approval authority. See [Functional Map](docs/architecture/Functional-Map.md) for the reading guide.
+
 ## Architecture at a glance
 
 ![SciPal detailed human-in-the-loop architecture](docs/architecture/assets/scipal-detailed-architecture.png)

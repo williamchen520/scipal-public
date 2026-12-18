@@ -2283,3 +2283,24 @@ Follow-up:
 optional ultra-simple one-page functional map for non-technical colleagues
 real DSH ACP model execution (needs DEEPSEEK_API_KEY)
 ```
+
+## 2026-12-19 — PR #1821 detailed functional workflow map
+
+```text
+PR: #1821
+base: dev
+approved_by: human (session user "批准合并。这个md文档的PR不要开测试。")
+merge_method: squash
+reason: Markdown/image documentation PR; human explicitly requested no test run.
+local_evidence:
+  no tests run for this docs-only PR per human instruction
+  SVG XML parse and diff checks were done before the instruction
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+optional one-page PDF / ultra-simple functional map for non-technical colleagues
+real DSH ACP model execution (needs DEEPSEEK_API_KEY)
+```
