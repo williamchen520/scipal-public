@@ -93,6 +93,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   R/shell/YAML/Snakemake effective parameter 抽取、
   可选 DSH ACP v1 stdio code-authoring provider（显式配置，不是 runtime 依赖）、
   BioAgent 代码能力默认走 SciPal 本地 provider；DSH 是可选项，主要服务 SciPal 自身维护/开发、
+  code implement 路由默认使用本地 provider，不依赖 DSH、
   CodeProposal 携带 effective parameters、critical parameters 与 hidden critical 标记、
   code capability golden tasks（参数与 proposal 契约）、
   CodeAuthor propose_tests 能力与 test 文件校验、
@@ -332,7 +333,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2700 unit/integration tests (68 skipped)
+2701 unit/integration tests (68 skipped)
 ```
 
 ---

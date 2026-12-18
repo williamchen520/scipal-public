@@ -24,6 +24,33 @@ class _Response:
         return json.dumps({"ok": True}).encode()
 
 
+class _JsonResponse:
+    def __init__(self, payload):
+        self.payload = payload
+        self.status = 200
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self):
+        return json.dumps(self.payload).encode()
+
+
+class _FakeLLM:
+    def chat(self, system, user):
+        return json.dumps({
+            "summary": "adds normalize",
+            "files": [{
+                "path": "src/a.py",
+                "content": "def normalize(x):\n    return x\n",
+            }],
+            "citations": ["E1"],
+        })
+
+
 class CodeLibraryProxyTests(unittest.TestCase):
     def setUp(self) -> None:
         app = Flask(__name__)
@@ -80,6 +107,44 @@ class CodeLibraryProxyTests(unittest.TestCase):
                 json={"approve": True, "proposal": {"files": []}},
             )
         self.assertEqual(response.status_code, 403)
+
+    def test_implement_uses_local_provider_without_dsh(self) -> None:
+        app = Flask(__name__)
+        app.secret_key = "test"
+        app.register_blueprint(
+            build_code_libraries_blueprint(get_llm=lambda: _FakeLLM())
+        )
+        client = app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = "u1"
+            session["workspace_id"] = "ws1"
+        hits = [{
+            "unit_id": "u1",
+            "symbol_name": "normalize",
+            "path": "src/a.py",
+            "start_line": 1,
+            "end_line": 2,
+            "snippet": "def normalize(x):\n    return x",
+            "ref": "v1",
+            "package_version": "1.0",
+        }]
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.get_library", return_value=self._library()), \
+             mock.patch("routes.code_libraries.urllib.request.urlopen", return_value=_JsonResponse({"hits": hits})), \
+             mock.patch.dict(os.environ, {
+                 "SCIPAL_BIO_CODE_PROVIDER": "",
+                 "SCIPAL_DSH_ACP_COMMAND": "",
+             }):
+            response = client.post(
+                "/api/code/libraries/lib_1/implement",
+                json={"task": "add normalize", "target_paths": ["src/a.py"]},
+            )
+        self.assertEqual(response.status_code, 200)
+        payload = response.get_json()
+        self.assertEqual(payload["provider"], "local_model")
+        self.assertEqual(payload["files"][0]["path"], "src/a.py")
+        self.assertEqual(payload["citations"], ["E1"])
 
     def test_implement_execute_can_attest_derivation(self) -> None:
         with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \

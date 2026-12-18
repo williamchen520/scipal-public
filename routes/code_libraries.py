@@ -14,13 +14,13 @@ from flask import Blueprint, jsonify, request, session
 
 from config.settings import DATABASE_PATH
 from services.platform.libraries import get_library, set_status
+from services.agents.bio_code import CodeAuthoringRequest, build_code_authoring_provider
 from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
 from services.security.human_action import require_human_action
 from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
 from code_rag.answer import build_prompt, evidence, extractive_answer, validate_citations
-from code_rag.implement import build_prompt as build_implementation_prompt
-from code_rag.implement import build_proposal, parse_response, validate_files
+from code_rag.implement import validate_files
 
 
 def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm=None) -> Blueprint:
@@ -227,24 +227,39 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         )
         if status_code != 200:
             return jsonify(data), status_code
-        items = evidence(data.get("hits") or [], limit=5)
+        hits = data.get("hits") or []
+        items = evidence(hits, limit=5)
         if not items:
             return jsonify({"error": "evidence insufficient", "status": "refusal"}), 422
         client = get_llm() if get_llm else None
         if client is None:
             return jsonify({"error": "LLM unavailable", "status": "unavailable"}), 503
         try:
-            system, user = build_implementation_prompt(task, target_paths, items)
-            candidate = client.chat(system, user)
-            parsed = parse_response(candidate)
-            proposal = build_proposal(
-                task=task,
-                data=parsed,
-                items=items,
-                target_paths=target_paths or None,
+            provider = build_code_authoring_provider(
+                lambda query, top_k: hits,
+                client.chat,
             )
-            proposal["citations_detail"] = items
-            return jsonify(proposal), 200
+            proposal = provider.propose(CodeAuthoringRequest(
+                task=task,
+                target_paths=tuple(target_paths),
+                top_k=5,
+            ))
+            return jsonify({
+                "proposal_id": proposal.proposal_id,
+                "status": proposal.status,
+                "task": proposal.task,
+                "summary": proposal.summary,
+                "files": list(proposal.files),
+                "citations": list(proposal.citations),
+                "validation": {"ok": True, "errors": []},
+                "note": proposal.note,
+                "provider": proposal.provider,
+                "model": proposal.model,
+                "parameters": list(proposal.parameters),
+                "critical_parameters": list(proposal.critical_parameters),
+                "hidden_critical": list(proposal.hidden_critical),
+                "citations_detail": items,
+            }), 200
         except ValueError as exc:
             return jsonify({"error": str(exc)[:500], "status": "rejected"}), 422
         except Exception as exc:  # noqa: BLE001

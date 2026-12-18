@@ -104,6 +104,13 @@ DSH / 其他外部 coding agent：
   显式 opt-in（SCIPAL_BIO_CODE_PROVIDER=dsh）
   是备选 provider，不改变本地默认路径
   主要服务于 SciPal 自身的维护和开发
+
+已接入的实际代码入口：
+  POST /api/code/libraries/<library_id>/implement
+  -> build_code_authoring_provider（默认 local_model）
+  -> CodeProposal + citations / parameters
+
+路由测试在不配置 DSH 的情况下通过。
 ```
 
 `SCIPAL_BIO_CODE_PROVIDER` 未设置时使用 `local_model`；DSH 不可用时，本地

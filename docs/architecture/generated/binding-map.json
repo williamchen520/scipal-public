@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "8250730e9a98aafb7d507f65eeb8f7a1434ad66ad2a124e2fbf5e95b0df824fb"
+    "source_sha256": "171ee61314dec7569b49cb11c2a7cb22db486acd853fba0284ebcecd60a19541"
   },
   "bindings": [
     {
@@ -2960,7 +2960,7 @@
       "confidence": "exact",
       "file": "routes\\code_libraries.py",
       "kind": "env",
-      "line": 286,
+      "line": 301,
       "name": "SCIPAL_SANDBOX_24H_LIMIT",
       "source_module": "routes.code_libraries",
       "target_module": "",
@@ -2970,7 +2970,7 @@
       "confidence": "exact",
       "file": "routes\\code_libraries.py",
       "kind": "env",
-      "line": 272,
+      "line": 287,
       "name": "SCIPAL_SANDBOX_TOKEN",
       "source_module": "routes.code_libraries",
       "target_module": "",
@@ -2980,7 +2980,7 @@
       "confidence": "exact",
       "file": "routes\\code_libraries.py",
       "kind": "env",
-      "line": 271,
+      "line": 286,
       "name": "SCIPAL_SANDBOX_URL",
       "source_module": "routes.code_libraries",
       "target_module": "",
@@ -2990,7 +2990,7 @@
       "confidence": "exact",
       "file": "routes\\code_libraries.py",
       "kind": "env",
-      "line": 276,
+      "line": 291,
       "name": "SCIPAL_SANDBOX_USE_LIBRARY_IMAGE",
       "source_module": "routes.code_libraries",
       "target_module": "",
