@@ -1,6 +1,6 @@
 # SciPal — Architecture
 
-> **Last updated:** 2026-11-28 · independent arbitration, Harness, Agent contracts, PG-only
+> **Last updated:** 2026-12-18 · independent arbitration, Harness, Agent contracts, optional external DSH runtime, PG-only
 > **Canonical machine-readable spec:** [ARCHITECTURE.json](ARCHITECTURE.json)
 > **Overview:** [README.md](README.md) · [Architecture (中文)](docs/架构说明.md)
 
@@ -32,17 +32,34 @@ auditable decision chain
 
 ```text
 Human
-  └─ DSH / Browser
-       └─ MCP gateway
-            └─ SciPal Workbench
-                 ├─ Literature RAG
-                 ├─ Code RAG
-                 ├─ Claims / Evidence
-                 ├─ Review / Artifacts
-                 ├─ Independent Arbitration
-                 ├─ Harness Test Bench
-                 └─ Agent Plugins
+  ├─ Browser / Web UI ──────────────┐
+  └─ optional external DSH runtime ─┤
+       (MCP/HTTP only)              │
+                                    ▼
+                          SciPal API / MCP gateway
+                                    └─ SciPal Workbench
+                                         ├─ Literature RAG
+                                         ├─ Code RAG
+                                         ├─ Claims / Evidence
+                                         ├─ Review / Artifacts
+                                         ├─ Independent Arbitration
+                                         ├─ Harness Test Bench
+                                         └─ Agent Plugins
 ```
+
+## DSH boundary
+
+```text
+DSH is an optional external agent runtime and maintenance tool.
+It can run agent sessions, tools/skills, workflows, subagents and scheduled
+maintenance tasks, and reaches SciPal only through MCP/HTTP.
+SciPal's runtime orchestrator and workers do not depend on DSH.
+DSH never owns SciPal evidence, approval, audit or direct database writes.
+```
+
+The runtime path is `Browser / Web UI -> SciPal API`; MCP is an optional
+external boundary. DSH is replaceable and is not part of the evidence or
+approval authority chain.
 
 ## Bounded contexts
 
@@ -125,11 +142,11 @@ MCP is an external protocol, not an internal bus. Internal components use Port/A
 ## Current scale
 
 ```text
-367 route+method
-31 blueprints
-90 migrations
+467 route+method
+42 blueprint groups
+136 locked migrations
 18 capability entries
-112,115 production lines
+2663 unit/integration tests (68 skipped)
 ```
 
 ## Non-goals

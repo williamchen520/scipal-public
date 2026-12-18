@@ -1,6 +1,6 @@
 # Subsystem Boundaries
 
-> Status: DECISIONS RECORDED (B1–B7); machine checks partial — P0 human gates + I9 scan + MCP surface policy landed 2026-12-16; credential isolation and remaining P1 checks pending.
+> Status: DECISIONS RECORDED (B1–B7); DSH is an optional external agent runtime, not a runtime dependency (clarified 2026-12-18); machine checks partial — P0 human gates + I9 scan + MCP surface policy landed 2026-12-16; credential isolation and remaining P1 checks pending.
 > Date: 2026-11-22.
 > Purpose: fix ownership, write authority, failure boundaries and forbidden
 > dependencies before the DSH-SciPal scheduler work starts.
@@ -22,7 +22,7 @@
 
 | Subsystem | Primary responsibility | Writes | Reads | Must not do |
 |---|---|---|---|---|
-| DSH | orchestration, user interaction, tool selection, engineering review | session state, plans, side-check records via API | SciPal APIs | write SciPal DB directly; make side-check the primary evidence chain |
+| DSH | optional external agent runtime and maintenance tool; orchestration, user interaction, tool selection, engineering review | session state, plans, side-check records via API; MCP/HTTP only | SciPal APIs | write SciPal DB directly; become a runtime dependency; make side-check the primary evidence chain |
 | SciPal API | HTTP request lifecycle, auth, errors | session/audit metadata | services, PG | implement retrieval algorithms |
 | Retrieval / RAG | query planning, recall, ranking, citations | run_id, retrieval traces | papers, sentences, embeddings | accept/reject claims |
 | Ingestion | source -> ImportSession -> paper/sentence | imports, papers, sources, paragraphs, sentences | source files, configs | adjudicate claims |

@@ -1,7 +1,7 @@
 # SciPal Architecture
 
-> Date: 2026-12-15
-> Baseline: `dev@1c18901`
+> Date: 2026-12-18
+> Baseline: `dev@37b22776`
 > Position: human-in-the-loop research agent workbench
 > Status: architecture stable; feature growth happens through Agent plugins
 
@@ -42,17 +42,34 @@ Research Workbench
 
 ```text
 Human
-  └─ DSH / Browser
-       └─ MCP gateway
-            └─ SciPal Workbench
-                 ├─ Literature RAG
-                 ├─ Code RAG
-                 ├─ Claims / Evidence
-                 ├─ Review / Artifacts
-                 ├─ Independent Arbitration
-                 ├─ Harness Test Bench
-                 └─ Agent Plugins
+  ├─ Browser / Web UI ──────────────┐
+  └─ optional external DSH runtime ─┤
+       (MCP/HTTP only)              │
+                                    ▼
+                          SciPal API / MCP gateway
+                                    └─ SciPal Workbench
+                                         ├─ Literature RAG
+                                         ├─ Code RAG
+                                         ├─ Claims / Evidence
+                                         ├─ Review / Artifacts
+                                         ├─ Independent Arbitration
+                                         ├─ Harness Test Bench
+                                         └─ Agent Plugins
 ```
+
+### DSH boundary
+
+```text
+DSH is an optional external agent runtime and maintenance tool.
+It can run agent sessions, tools/skills, workflows, subagents and scheduled
+maintenance tasks, and reaches SciPal only through MCP/HTTP.
+SciPal's runtime orchestrator and workers do not depend on DSH.
+DSH never owns SciPal evidence, approval, audit or direct database writes.
+```
+
+The runtime path is `Browser / Web UI -> SciPal API`; MCP is an optional
+external boundary. DSH is replaceable and is not part of the evidence or
+approval authority chain.
 
 ### Interaction
 
@@ -156,7 +173,7 @@ legacy tables stay read-only during soak
 ### Interactive research
 
 ```text
-User -> Web/DSH -> Flask/MCP -> retrieval/evidence/review -> artifact
+User -> Web (or DSH via MCP/HTTP) -> Flask/MCP -> retrieval/evidence/review -> artifact
 ```
 
 ### Agent execution
@@ -205,11 +222,11 @@ Harness MCP does not expose all 35+ workbench tools
 ## 7. Current scale
 
 ```text
-367 route+method
-31 blueprints
-90 migrations
+467 route+method
+42 blueprint groups
+136 locked migrations
 18 capability entries
-112,115 production lines
+2663 unit/integration tests (68 skipped)
 ```
 
 ## 8. Non-goals

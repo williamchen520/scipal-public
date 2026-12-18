@@ -1888,3 +1888,26 @@ Follow-up:
 ```text
 broader bioinformatics Agent coverage
 ```
+
+## 2026-12-18 — PR #1803 DSH optional runtime boundary
+
+```text
+PR: #1803
+base: dev
+approved_by: human (session user "先合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  DSH boundary clarified as optional external agent runtime
+  SciPal runtime orchestrator/workers independent
+  5 baseline/architecture docs tests OK
+  full suite: 2663 tests, OK (skipped=68), PYTHON_EXIT=0
+  four diagrams rendered and inspected
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+discuss the important question after the DSH boundary update
+```

@@ -83,7 +83,7 @@ Post-baseline wiring completed:
 ```text
 架构边界：符合
   - Personal 只依赖 PostgreSQL，不为备份/启动引入 SQLite fallback
-  - DSH 是维护者工具，不是运行时依赖
+  - DSH 是可选外部 agent runtime，不是运行时依赖
   - Human 拥有最终决定；Agent 不能自批
   - ModelGateway 是 egress 边界
 

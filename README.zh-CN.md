@@ -1,6 +1,6 @@
 # SciPal — 人在回路的科研智能体工作台
 
-> **状态：架构已稳定；Personal Edition baseline 已于 2026-12-18 打 tag；后续主要通过 Agent 插件增加功能。**
+> **状态：架构已稳定；Personal Edition baseline 已于 2026-12-18 打 tag；DSH 是可选外部 agent runtime，不是 runtime 依赖；后续主要通过 Agent 插件增加功能。**
 > SciPal 是可本地部署的科研工作台：文献/代码 RAG、Claims 与证据、综述与 artifact、
 > 独立仲裁回路、Harness 试验台。不是临床或受监管决策系统。
 
@@ -10,30 +10,30 @@
 
 ![SciPal 人在回路详细架构](docs/architecture/assets/scipal-detailed-architecture.png)
 
-> 详细视图：人的判断、DSH/MCP 编排、SciPal 领域服务、独立仲裁、Harness、数据边界与执行回路。
+> 详细视图：人的判断、浏览器/Web UI、可选外部 DSH agent runtime（经 MCP/HTTP）、SciPal 领域服务与控制面、独立仲裁、Harness、数据边界与执行回路。
 
 ![SciPal 五 Lane 当前架构](docs/architecture/assets/scipal-five-lane-architecture.png)
 
-> 五 Lane：**Human / Orchestration / Domain / Data / Execution**。H1–H5 归人；DSH 只编排不裁决；scope gate 与 HITL 状态机显式存在。
+> 五 Lane：**Human / 交互与可选 agent runtime / Domain / Data / Execution**。H1–H5 归人；DSH 是可选外部 agent runtime，不裁决；SciPal 自有 runtime orchestrator/worker 不依赖 DSH；scope gate 与 HITL 状态机显式存在。
 
 
 ## Bio 平台架构
 
 ![Bio 平台架构总览](docs/architecture/assets/bio-platform-overview.svg)
 
-> 总览：工具知识、独立 RAG 实例、执行、验证与审计平面。
+> 总览：工具知识、独立 RAG 实例、执行、验证与审计平面。可选外部 agent runtime 可经 MCP/HTTP 检查、提交与提议，但不能批准。
 
 ![Bio 平台详细架构](docs/architecture/assets/bio-platform-detailed.svg)
 
-> 详细视图：ToolContract 生命周期、分域 RAG、签名 site 执行、L3 promotion、incident/repair 与审计溯源。
+> 详细视图：ToolContract 生命周期、分域 RAG、签名 site 执行、L3 promotion、incident/repair 与审计溯源；外部 agent runtime 不属于审批权威链。
 
-Bio 平台复用既有 SciPal 控制面、证据协议与审计边界，但不把工具文档与论文混合，也不把外部 CADD/WES/GWAS 或真实 HPC 验证冒充为已完成。详见 [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md)。
+Bio 平台复用既有 SciPal 控制面、证据协议与审计边界，但不把工具文档与论文混合，也不把外部 CADD/WES/GWAS 或真实 HPC 验证冒充为已完成。DSH 是可选外部 agent runtime，不是 Bio 平台的 runtime 依赖。详见 [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md)。
 
 ## Personal Edition baseline
 
 ![SciPal Personal baseline 架构](docs/architecture/assets/personal-baseline-architecture.svg)
 
-> Personal Owner / Maintainer 工作台：PostgreSQL-only 运行时、ModelGateway、插件 manifest/model binding、HITL self-approval、审计、备份恢复、code index freshness 和 Personal Runbook。
+> Personal Owner / Maintainer 工作台：PostgreSQL-only 运行时、ModelGateway、插件 manifest/model binding、HITL self-approval、审计、备份恢复、code index freshness 和 Personal Runbook。DSH 是可选外部 agent runtime，不是 runtime 依赖。
 
 ```text
 baseline tag: personal-baseline-2026-12-18
@@ -95,20 +95,33 @@ SciPal 不是单一聊天机器人，也不是把主系统改造成 Harness。�
 
 ```text
 人
-  └─ DSH / 浏览器
-       └─ MCP gateway
-            └─ SciPal 工作台
-                 ├─ 文献 RAG / 代码 RAG
-                 ├─ Bio 平台
-                 │    ├─ ToolContract / ToolRelease
-                 │    ├─ tool_docs / literature RAG 实例
-                 │    ├─ validation / promotion
-                 │    └─ 执行 / incident 审计
-                 ├─ Claims / Evidence
-                 ├─ Review / Artifacts
-                 ├─ 独立仲裁
-                 ├─ Harness 试验台
-                 └─ Agent 插件
+  ├─ 浏览器 / Web UI ──────────────┐
+  └─ 可选外部 DSH runtime ─────────┤
+       （仅 MCP/HTTP）              │
+                                    ▼
+                          SciPal API / MCP gateway
+                                    └─ SciPal 工作台
+                                         ├─ 文献 RAG / 代码 RAG
+                                         ├─ Bio 平台
+                                         │    ├─ ToolContract / ToolRelease
+                                         │    ├─ tool_docs / literature RAG 实例
+                                         │    ├─ validation / promotion
+                                         │    └─ 执行 / incident 审计
+                                         ├─ Claims / Evidence
+                                         ├─ Review / Artifacts
+                                         ├─ 独立仲裁
+                                         ├─ Harness 试验台
+                                         └─ Agent 插件
+```
+
+DSH 边界更新（2026-12-18）：
+
+```text
+DSH 是可选的 external agent runtime 与维护工具。
+它可以运行 agent session、tools/skills、workflow、subagent 和定时维护任务，
+但只能通过 MCP/HTTP 访问 SciPal。
+SciPal 自有 runtime orchestrator 与 worker 不依赖 DSH。
+DSH 不拥有 SciPal 证据、审批、审计或直接数据库写入权。
 ```
 
 核心规则：
@@ -128,6 +141,7 @@ SciPal 负责证据、账本、审计、状态
 |---|---|---|
 | 交互 | 人机界面与编排 | `frontend/`、`routes/` |
 | 协议 | MCP 边界 | `mcp_server/` |
+| 外部 Agent runtime | 可选 DSH 或其他 MCP/HTTP client；编排、工具、定时维护 | 外部 DSH；`mcp_server/` |
 | 工作台 | 科研交互 | `services/search/`、`services/review/` |
 | 证据 | Claims 与溯源 | `claims` schema、`services/claims/` |
 | 发布 | Artifact 与 rendition | `publication` schema、`services/artifacts/` |
@@ -137,6 +151,9 @@ SciPal 负责证据、账本、审计、状态
 | Agent | 插件契约与注册 | `services/agents/` |
 | 平台 | 审计、outbox、auth、tenancy | `services/governance/`、`services/db/` |
 | 数据 | PostgreSQL 16 + pgvector | `deploy/sql/` |
+
+runtime 主路径是 `浏览器 / Web UI -> SciPal API`；MCP 是可选外部边界。
+DSH 不是 runtime 依赖，SciPal worker、Bio run、review 与 audit 都不需要它。
 
 Schema：
 
