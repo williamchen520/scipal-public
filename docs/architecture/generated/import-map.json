@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "a8e03b52eefed91dc3a7bbf2bbcb05403ade65f5f49ff8b5789c42e0ed83101c"
+    "source_sha256": "35be280e0fa6acf3ed7dfe174df853dbf1ccf5e7a3a0aa2177fddf13a898eabe"
   },
   "cycles": [
     [
@@ -31,6 +31,10 @@
     [
       "services.review.pg_tasks",
       "services.review.task_manager"
+    ],
+    [
+      "services.agents.bio_code",
+      "services.agents.dsh_acp"
     ]
   ],
   "edges": [
@@ -1469,6 +1473,10 @@
     {
       "from": "services.agents.bio_code",
       "to": "code_rag.implement"
+    },
+    {
+      "from": "services.agents.bio_code",
+      "to": "services.agents.dsh_acp"
     },
     {
       "from": "services.agents.bio_code",
@@ -5883,8 +5891,8 @@
     }
   ],
   "stats": {
-    "cycles": 6,
-    "internal_imports": 1271,
+    "cycles": 7,
+    "internal_imports": 1272,
     "modules": 689,
     "parse_errors": 11
   }

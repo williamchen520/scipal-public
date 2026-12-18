@@ -1,6 +1,6 @@
 # SciPal — Human-in-the-Loop Research Agent Workbench
 
-> **Status: architecture stable; Personal Edition baseline tagged 2026-12-18; DSH is an optional external agent runtime, not a runtime dependency; features are added through Agent plugins.**
+> **Status: architecture stable; Personal Edition baseline tagged 2026-12-18; DSH is an optional external agent runtime, mainly for SciPal maintenance/development; BioAgent code capability defaults to the local provider; features are added through Agent plugins.**
 > SciPal is a local-first research workbench: literature/code RAG, claims and evidence,
 > review and artifacts, an independent arbitration loop, and a Harness test bench.
 > Not a clinical or regulated decision system.
@@ -93,6 +93,7 @@ Wired and verified in the baseline:
   effective parameter extraction from Python/Nextflow proposals; hidden critical constants flagged,
   R/shell/YAML/Snakemake effective parameter extraction,
   optional DSH ACP v1 stdio code-authoring provider (opt-in, not runtime dependency),
+  BioAgent code authoring defaults to SciPal local provider; DSH is optional and mainly serves SciPal maintenance/development,
   CodeProposal carries effective parameters, critical parameters and hidden critical flags,
   code capability golden tasks for parameter/proposal contracts,
   CodeAuthor propose_tests surface with test-file validation,
@@ -338,7 +339,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2698 unit/integration tests (68 skipped)
+2700 unit/integration tests (68 skipped)
 ```
 
 ---

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "16dbb3a1b336c3073a3048e179fe7b7cbddd7a2c113f12690a8877e8f896aa91"
+    "source_sha256": "8250730e9a98aafb7d507f65eeb8f7a1434ad66ad2a124e2fbf5e95b0df824fb"
   },
   "bindings": [
     {
@@ -3183,6 +3183,16 @@
       "line": 17,
       "name": "SCIPAL_H5_WEBHOOK_SECRET",
       "source_module": "routes.webhooks",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\agents\\bio_code.py",
+      "kind": "env",
+      "line": 354,
+      "name": "SCIPAL_BIO_CODE_PROVIDER",
+      "source_module": "services.agents.bio_code",
       "target_module": "",
       "target_symbol": ""
     },
@@ -7033,12 +7043,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 702,
+    "bindings": 703,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 80,
       "dynamic_import": 6,
-      "env": 459,
+      "env": 460,
       "registry": 39
     },
     "unresolved_dynamic": 17,

@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
 import unittest
+from unittest import mock
 
 from services.agents.bio_code import (
     BioCodeCapability,
@@ -13,6 +15,7 @@ from services.agents.bio_code import (
     CodeRepairRequest,
     CodeProposal,
     LocalCodeAuthoringProvider,
+    build_code_authoring_provider,
 )
 
 HITS = [{
@@ -174,6 +177,34 @@ class BioCodeContractTest(unittest.TestCase):
         )
         with self.assertRaises(CodeAuthoringError):
             provider.analyze(CodeAnalysisRequest(target="missing"))
+
+    def test_build_provider_defaults_to_local_without_dsh(self):
+        completion = json.dumps({
+            "summary": "adds normalize",
+            "files": [{
+                "path": "src/a.py",
+                "content": "def normalize(x):\n    return x\n",
+            }],
+            "citations": ["E1"],
+        })
+        with mock.patch.dict(os.environ, {
+            "SCIPAL_BIO_CODE_PROVIDER": "",
+            "SCIPAL_DSH_ACP_COMMAND": "",
+        }):
+            provider = build_code_authoring_provider(
+                fake_search, lambda system, user: completion,
+            )
+        self.assertIsInstance(provider, LocalCodeAuthoringProvider)
+        self.assertEqual(provider.provider, "local_model")
+        proposal = provider.propose(CodeAuthoringRequest(
+            task="add normalize", target_paths=("src/a.py",),
+        ))
+        self.assertEqual(proposal.files[0]["path"], "src/a.py")
+
+    def test_build_provider_requires_explicit_dsh_selection(self):
+        with mock.patch.dict(os.environ, {"SCIPAL_BIO_CODE_PROVIDER": "dsh"}):
+            provider = build_code_authoring_provider(fake_search)
+        self.assertEqual(provider.provider, "dsh")
 
 
 if __name__ == "__main__":

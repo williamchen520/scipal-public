@@ -94,6 +94,7 @@ SCIPAL_SANDBOX_TOKEN=...                 sandbox worker token
 SCIPAL_SANDBOX_ATTESTATION_SECRET=...    sandbox 测试结果 HMAC 签名密钥
 SCIPAL_SANDBOX_ATTESTATION_KEY_ID=...    可选 key id
 SCIPAL_DSH_ACP_COMMAND=...              可选 DSH ACP stdio 命令（不配置则 DSH provider 禁用）
+SCIPAL_BIO_CODE_PROVIDER=local_model    默认本地 provider；设为 dsh 才是显式 opt-in
 ```
 
 插件：
