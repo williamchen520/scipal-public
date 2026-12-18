@@ -103,6 +103,35 @@ class CodeWorkspaceTest(unittest.TestCase):
         self.assertNotIn("tool_release_id", row)
         self.assertEqual(row["status"], "candidate")
 
+    def test_candidate_from_proposal_is_untested(self):
+        workspace = self._workspace()
+        row = self.registry.create_candidate_from_proposal(
+            "ws_1", "u1", workspace["code_workspace_id"],
+            {
+                "proposal_id": "prop_1",
+                "summary": "add normalize",
+                "files": [{
+                    "path": "src/a.py",
+                    "content": "def normalize(x):\n    return x\n",
+                }],
+            },
+            notes="candidate only",
+        )
+        self.assertEqual(row["status"], "candidate")
+        self.assertEqual(row["test_status"], "not_run")
+        self.assertEqual(row["tests"], [])
+        self.assertTrue(row["patch_hash"].startswith("sha256:"))
+        self.assertIn("prop_1", row["patch"])
+
+    def test_candidate_from_invalid_proposal_is_rejected(self):
+        workspace = self._workspace()
+        with self.assertRaises(CodeWorkspaceError) as ctx:
+            self.registry.create_candidate_from_proposal(
+                "ws_1", "u1", workspace["code_workspace_id"],
+                {"files": [{"path": "../secret.py", "content": "x = 1\n"}]},
+            )
+        self.assertEqual(ctx.exception.code, "invalid_proposal")
+
     def test_migration_contains_workspace_contract(self):
         text = Path("deploy/sql/116_bio_code_workspaces.sql").read_text(encoding="utf-8")
         for field in ("code_workspaces", "code_derivations", "patch_hash", "test_status", "candidate"):

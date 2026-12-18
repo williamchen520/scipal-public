@@ -1975,3 +1975,25 @@ Follow-up:
 ```text
 CodeWorkspace / sandbox / test / review / promotion integration
 ```
+
+## 2026-12-18 — PR #1807 code workspace candidate from proposal
+
+```text
+PR: #1807
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  CodeProposal now creates CodeWorkspace candidate derivation
+  test_status=not_run enforced; no test-pass spoofing in this path
+  22 code workspace/proposal tests OK
+  full suite: 2674 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+sandbox test attestation -> update derivation test status
+```

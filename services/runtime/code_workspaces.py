@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
+from code_rag.implement import validate_files
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 
@@ -281,6 +282,53 @@ class CodeWorkspaceRegistry:
                 (workspace_id, code_workspace_id),
             ).fetchall()
         return [self._row(row) for row in rows if row]
+
+    def create_candidate_from_proposal(
+        self,
+        workspace_id: str,
+        actor: str,
+        code_workspace_id: str,
+        proposal: dict[str, Any],
+        *,
+        notes: str = "",
+    ) -> dict[str, Any]:
+        """Record a CodeProposal as an untested CodeWorkspace candidate.
+
+        Proposal files are validated and normalized into a content-addressed
+        source bundle. The derivation must remain test_status=not_run until a
+        separate sandbox/test step attests results.
+        """
+        files = proposal.get("files") if isinstance(proposal, dict) else None
+        if not isinstance(files, (list, tuple)) or not files:
+            raise CodeWorkspaceError("proposal files are required", "proposal_required")
+        errors = validate_files(files)
+        if errors:
+            raise CodeWorkspaceError("; ".join(errors), "invalid_proposal")
+        normalized = sorted(
+            ({"path": str(item["path"]), "content": str(item["content"])} for item in files),
+            key=lambda item: item["path"],
+        )
+        patch = json.dumps(
+            {
+                "proposal_id": str(proposal.get("proposal_id") or ""),
+                "summary": str(proposal.get("summary") or ""),
+                "files": normalized,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        return self.create_derivation(
+            workspace_id,
+            actor,
+            code_workspace_id,
+            {
+                "patch": patch,
+                "test_status": "not_run",
+                "tests": [],
+                "notes": notes or str(proposal.get("note") or ""),
+            },
+        )
 
     def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]:
         return self.store.list_derivations(workspace_id, code_workspace_id)

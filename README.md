@@ -73,6 +73,7 @@ Wired and verified in the baseline:
   Scanpy worker daemon start/install scripts,
   BioCode capability contract + local CodeRAG code-authoring provider (proposal only),
   code-implementation execution requires explicit human action token + approve=true,
+  CodeProposal -> CodeWorkspace untested candidate derivation,
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
   PostgreSQL 16 restore drill (Docker, digest verified),
@@ -314,7 +315,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2671 unit/integration tests (68 skipped)
+2674 unit/integration tests (68 skipped)
 ```
 
 ---

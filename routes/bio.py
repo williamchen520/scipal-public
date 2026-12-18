@@ -374,7 +374,18 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("workspace access denied", 403)
         payload = request.get_json(silent=True) or {}
         try:
-            row = CodeWorkspaceRegistry().create_derivation(workspace_id, user_id, code_workspace_id, payload)
+            registry = CodeWorkspaceRegistry()
+            proposal = payload.get("proposal")
+            if isinstance(proposal, dict) and not payload.get("patch"):
+                row = registry.create_candidate_from_proposal(
+                    workspace_id,
+                    user_id,
+                    code_workspace_id,
+                    proposal,
+                    notes=str(payload.get("notes") or ""),
+                )
+            else:
+                row = registry.create_derivation(workspace_id, user_id, code_workspace_id, payload)
         except CodeWorkspaceError as exc:
             return workspace_error(exc)
         return jsonify(row), 201
