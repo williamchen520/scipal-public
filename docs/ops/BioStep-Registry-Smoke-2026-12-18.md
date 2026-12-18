@@ -48,14 +48,32 @@ The coordinator ran all nine persisted steps through
 }
 ```
 
+## Real Scanpy + PBMC3K through the registry
+
+```text
+scanpy 1.12.6 + leidenalg
+PBMC3K raw shape: 2700 cells x 32738 genes
+runner: ScanpyLocalRunner (real scripts/scanpy_pbmc3k_step.py)
+contract: pbmc3k_contract with gate_policy=none
+run_id: run_registry_real_scanpy
+advance_status: completed
+steps: 9
+checkpoints: 9
+run_status: completed
+contract_hash_present: true
+events: 1
+last_checkpoint: ckpt_1d32b259d9da4557
+elapsed: 328.97 s
+```
+
 ## Boundary
 
 ```text
 This validates persistent BioRun/BioStep registry writes and completion
-finalization with a fake runner.
-It does not run scanpy through the persistent registry, does not exercise
-human-gate approval or production scheduler workers, and uses a minimal schema
-rather than the full production migration set.
+finalization with a fake runner and with a real Scanpy PBMC3K run.
+The real run forced gate_policy to none; it does not exercise human-gate
+approval or production scheduler workers, and uses a minimal schema rather
+than the full production migration set.
 ```
 
 ## Reproduce (outline)
