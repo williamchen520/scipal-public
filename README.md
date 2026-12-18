@@ -58,6 +58,7 @@ Wired and verified in the baseline:
   reference_clustering async producer bridge,
   generic agent producer registry,
   bio_fixture non-reference Agent adapter (synthetic FixtureBioRunner),
+  scanpy_step non-reference Agent adapter (fixed step; requires SCIPAL_SCANPY_PYTHON),
   PostgreSQL 16 restore drill (Docker, digest verified),
   100k rows/table PostgreSQL restore scale drill,
   scheduled code revalidation bridge,
@@ -66,7 +67,7 @@ Wired and verified in the baseline:
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  production bioinformatics Agent,
+  full production bioinformatics workflow/gates,
   regex-based free-text identifier detection (configurable), full-dataset
   production restore timing, and production worker wiring.
 ```
@@ -277,7 +278,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2642 unit/integration tests (68 skipped)
+2645 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -333,14 +334,14 @@ code freshness revalidation, Personal UI/runbook, reproducible baseline tag
 Not implemented yet:
 
 ```text
-production bioinformatics Agent
+full production bioinformatics workflow/gates
 production Excel chart Agent
 real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-regex-based free-text identifier detection / production bioinformatics Agent
-production-scale PostgreSQL restore drill
+regex-based free-text identifier detection / full production bioinformatics workflow
+full production-dataset PostgreSQL restore timing
 ```
 
 Non-goals:

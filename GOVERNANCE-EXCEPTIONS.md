@@ -1499,3 +1499,26 @@ Follow-up:
 ```text
 scanpy_step Agent adapter
 ```
+
+## 2026-12-18 — PR #1785 scanpy_step agent
+
+```text
+PR: #1785
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  13 scanpy/bio/producer/agent_loop tests OK
+  full suite: 2645 tests, OK (skipped=68), PYTHON_EXIT=0
+  migrations=136 errors=0
+  validate_arch / spec / generate_all OK
+  wiring: ScanpyStepAgent registered; fixed step script; SCIPAL_SCANPY_PYTHON
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+concurrent PostgreSQL restore drill
+```

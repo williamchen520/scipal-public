@@ -44,6 +44,7 @@ Post-baseline wiring completed:
   reference_clustering async producer script -> agent_async_result task
   generic build_agent_registry() shared by worker and producer
   bio_fixture non-reference Agent adapter (FixtureBioRunner, synthetic)
+  scanpy_step non-reference Agent adapter (fixed Scanpy step, requires scanpy env)
   real PostgreSQL 16 restore drill (Docker, encrypted backup, digest verified)
   100k rows/table PostgreSQL restore scale drill
   schedule_code_revalidation.py -> local HEAD check -> fresh/stale
@@ -57,7 +58,7 @@ Post-baseline wiring completed:
 | P0.6 插件审计 | `PluginRunner` 可选 `audit_sink`；新增 `plugin_run` 生产 agent task，worker 中 audit_sink 写 `audit_events` | 默认 Runner 仍只写 JSONL；只有 `plugin_run` 任务路径自动 append audit，其他调用方需显式传 sink |
 | P0.9 Orchestrator | 确定性 DAG、capability 路由、超时、失败隔离；新增 `plugin_dag` 生产 agent task，worker 调用 Orchestrator 并写插件审计 | DAG 节点插件 effect 仍由 manifest 决定；`plugin_dag` 任务自身 effect_class=unknown/no auto retry |
 | P0.10 跨插件 Evidence/Audit | orchestrator 共享 correlation、evidence_refs、human_gate 元数据 | evidence_refs 仍是调用方传入的 metadata；没有和 Evidence 表/账本写入统一 |
-| P0.12 Bounded loop | `BoundedAgentLoop` 已接 `agent_loop`；`agent_async` + `agent_async_jobs` 持久化 inbox + `agent_async_result` 回调 task；producer 通过 `build_agent_registry(extra_agents=...)` 通用注册；内置 reference_clustering + bio_fixture | `bio_fixture` 只包装 FixtureBioRunner，不是生产级生信 Agent；delegation 仅一次显式 delegate |
+| P0.12 Bounded loop | `BoundedAgentLoop` 已接 `agent_loop`；`agent_async` + `agent_async_jobs` 持久化 inbox + `agent_async_result` 回调 task；producer 通过 `build_agent_registry(extra_agents=...)` 通用注册；内置 reference_clustering + bio_fixture + scanpy_step | `bio_fixture` 是 synthetic；`scanpy_step` 需要独立 scanpy env，且只执行固定单步，不是完整生产 workflow/gates；delegation 仅一次显式 delegate |
 | P0.18 Pseudonymization | keyed pseudonym、MappingVault、allowlist、`ModelGateway.chat_record`；普通 chat/chat_json 拒绝 identifier 字段名；配置 `SCIPAL_PSEUDONYM_KEY` 后 ModelGateway 自动替换 system/user prompt 中 identifier-like token；支持 `SCIPAL_PSEUDONYM_TEXT_PATTERN` 自定义正则 | 自由文本识别仍是正则/启发式，不是完整 DLP；任意无前缀 ID 需配置 pattern 或调用方 `chat_record`/显式 pseudonymization |
 | P0.19 / P1.1 self-approval 审计 | `hitl.decide` 在同一事务 append AuditEvent；self-approval 用 `self_approval_event`，普通 decision 用 human_decision event；agent actor 在服务层拒绝 | allowlist 目前只有 `agent_task.approve`，Bio gates 未接入 |
 | P1.2 DSH plugin loop | 巡检器规则 patch + tests + candidate JSON | candidate 仍是仓库 JSON 记录，不是运行时 ToolRelease |
@@ -89,7 +90,7 @@ Post-baseline wiring completed:
 1. 把 chat_record / Pseudonymizer 接入所有模型输入路径，补端到端测试
 2. 扩展 self-approval allowlist 到 Bio gates
 3. 用真实 PostgreSQL 做一次 pg_restore 演练
-4. 实现生产级生信 Agent adapter（当前只有 synthetic bio_fixture）
+4. 实现完整生产级生信 workflow/gates（当前只有 scanpy_step 固定步骤）
 ```
 
 ## 基线证据
