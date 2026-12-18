@@ -66,14 +66,35 @@ last_checkpoint: ckpt_1d32b259d9da4557
 elapsed: 328.97 s
 ```
 
+## Real Scanpy + human-gate approvals
+
+```text
+contract: pbmc3k_contract with real review_after gates
+run_id: run_registry_gates
+approvals:
+  step_qc_0c39f0c1f1
+  step_cluster_fbfee3a34e
+  step_markers_9e4fcaae48
+reviews written: 3
+steps: 9
+checkpoints: 9
+run_status: completed
+events: 1
+elapsed: 341.56 s
+```
+
+The coordinator stopped at each `review_after` gate, `approve_step()` wrote a
+human review and marked the gate approved, then `advance()` resumed and
+finished the workflow.
+
 ## Boundary
 
 ```text
 This validates persistent BioRun/BioStep registry writes and completion
-finalization with a fake runner and with a real Scanpy PBMC3K run.
-The real run forced gate_policy to none; it does not exercise human-gate
-approval or production scheduler workers, and uses a minimal schema rather
-than the full production migration set.
+finalization with a fake runner, a real Scanpy PBMC3K run, and the persisted
+review_after human-gate path.
+It still uses a minimal schema rather than the full production migration set,
+does not cover approve_before gates or production scheduler workers.
 ```
 
 ## Reproduce (outline)
