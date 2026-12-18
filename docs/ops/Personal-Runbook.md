@@ -93,6 +93,7 @@ SCIPAL_SANDBOX_URL=...                   sandbox worker 地址
 SCIPAL_SANDBOX_TOKEN=...                 sandbox worker token
 SCIPAL_SANDBOX_ATTESTATION_SECRET=...    sandbox 测试结果 HMAC 签名密钥
 SCIPAL_SANDBOX_ATTESTATION_KEY_ID=...    可选 key id
+SCIPAL_DSH_ACP_COMMAND=...              可选 DSH ACP stdio 命令（不配置则 DSH provider 禁用）
 ```
 
 插件：

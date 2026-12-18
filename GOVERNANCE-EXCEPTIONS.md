@@ -2130,3 +2130,25 @@ Follow-up:
 ```text
 DSH provider adapter
 ```
+
+## 2026-12-18 — PR #1814 optional DSH ACP provider
+
+```text
+PR: #1814
+base: dev
+approved_by: human (session user "批准合并，继续。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  optional DSH ACP v1 stdio provider added
+  fake ACP server covers initialize/session/prompt/close
+  9 DSH ACP/BioCode tests OK
+  full suite: 2693 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real installed DSH ACP integration smoke
+```

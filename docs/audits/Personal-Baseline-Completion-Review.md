@@ -63,6 +63,7 @@ Post-baseline wiring completed:
   ToolRelease draft creation freezes the reviewed derivation
   effective parameter extraction from Python/Nextflow code
   R/shell/YAML/Snakemake effective parameter extraction
+  optional DSH ACP v1 stdio code-authoring provider
   worker install schtasks.exe fallback attempted + HKCU Run fallback verified
   real PostgreSQL 16 restore drill (Docker, encrypted backup, digest verified)
   100k rows/table PostgreSQL restore scale drill
