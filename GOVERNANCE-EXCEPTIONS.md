@@ -1674,3 +1674,24 @@ Follow-up:
 ```text
 real scanpy workflow into persistent BioStepRegistry
 ```
+
+## 2026-12-18 — PR #1793 real scanpy registry docs
+
+```text
+PR: #1793
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  real scanpy PBMC3K through persistent BioStepRegistry passed
+  9 steps, 9 checkpoints, run completed, 1 event
+  4 baseline docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real scanpy workflow with human-gate registry approvals
+```
