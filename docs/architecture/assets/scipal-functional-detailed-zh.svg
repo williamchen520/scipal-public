@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" role="img" aria-labelledby="title desc">
+  <title id="title">SciPal 功能模块与工作流</title>
+  <desc id="desc">详细功能工作流：研究入口、知识检索、证据组织、人工确认、代码能力、生物实验执行、结果与产物、复核与结论，以及 Harness、审计与治理、可选 Agent/DSH 支撑模块。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef6ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowDashed" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 42px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 20px; fill: #475569; }
+      .card { fill: #ffffff; stroke: #dbe5f0; stroke-width: 2; filter: url(#shadow); }
+      .module-title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 23px; font-weight: 700; fill: #0f172a; }
+      .module-body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 17px; fill: #334155; }
+      .badge { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 14px; font-weight: 700; }
+      .band-label { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 18px; font-weight: 700; fill: #334155; }
+      .footer { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 17px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1260" fill="url(#bg)"/>
+  <circle cx="1720" cy="60" r="170" fill="#dbeafe" opacity="0.4"/>
+  <circle cx="60" cy="1200" r="180" fill="#dcfce7" opacity="0.35"/>
+
+  <text x="70" y="78" class="title">SciPal 功能模块与工作流</text>
+  <text x="70" y="116" class="subtitle">每个功能模块在做什么、结果交给谁：从研究问题到可追溯结论</text>
+
+  <rect x="70" y="146" width="220" height="38" rx="19" fill="#fef3c7" stroke="#fcd34d"/>
+  <circle cx="94" cy="165" r="6" fill="#d97706"/>
+  <text x="110" y="171" class="badge" fill="#92400e">你：目标、判断、批准</text>
+
+  <rect x="310" y="146" width="255" height="38" rx="19" fill="#dbeafe" stroke="#93c5fd"/>
+  <circle cx="334" cy="165" r="6" fill="#2563eb"/>
+  <text x="350" y="171" class="badge" fill="#1e40af">SciPal：知识、证据、审计</text>
+
+  <rect x="585" y="146" width="365" height="38" rx="19" fill="#dcfce7" stroke="#86efac"/>
+  <circle cx="609" cy="165" r="6" fill="#16a34a"/>
+  <text x="625" y="171" class="badge" fill="#166534">工具 / Agent：执行与候选，不审批</text>
+
+  <!-- Row 1: intake to human confirmation -->
+  <rect x="80" y="210" width="370" height="160" rx="20" class="card"/>
+  <text x="106" y="248" class="badge" fill="#92400e">你定义</text>
+  <text x="106" y="286" class="module-title">研究入口</text>
+  <text x="106" y="323" class="module-body">目标 / 假设 / 约束</text>
+  <text x="106" y="351" class="module-body">明确交付物与优先级</text>
+
+  <line x1="455" y1="290" x2="505" y2="290" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="515" y="210" width="370" height="160" rx="20" class="card"/>
+  <text x="541" y="248" class="badge" fill="#1e40af">SciPal 协助</text>
+  <text x="541" y="286" class="module-title">知识检索</text>
+  <text x="541" y="323" class="module-body">文献 / 代码 / 工具 / 数据</text>
+  <text x="541" y="351" class="module-body">结果可定位、可引用</text>
+
+  <line x1="890" y1="290" x2="940" y2="290" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="950" y="210" width="370" height="160" rx="20" class="card"/>
+  <text x="976" y="248" class="badge" fill="#1e40af">SciPal 协助</text>
+  <text x="976" y="286" class="module-title">证据组织</text>
+  <text x="976" y="323" class="module-body">Claims / 证据 / 引用</text>
+  <text x="976" y="351" class="module-body">标记冲突与证据缺口</text>
+
+  <line x1="1325" y1="290" x2="1375" y2="290" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="1385" y="210" width="370" height="160" rx="20" class="card"/>
+  <text x="1411" y="248" class="badge" fill="#92400e">你决定</text>
+  <text x="1411" y="286" class="module-title">人工确认</text>
+  <text x="1411" y="323" class="module-body">选择方案 / 批准范围</text>
+  <text x="1411" y="351" class="module-body">确认关键参数与下一步</text>
+
+  <!-- Branch from human confirmation to code and bio paths -->
+  <path d="M1570,370 L1570,410 L460,410 L460,452" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M1570,410 L1340,410 L1340,452" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="760" y="402" class="band-label">批准后进入执行</text>
+
+  <!-- Row 2: code and bio execution -->
+  <rect x="80" y="460" width="760" height="190" rx="20" class="card"/>
+  <text x="108" y="492" class="badge" fill="#166534">工具 / Agent 协助；人审批</text>
+  <text x="108" y="525" class="module-title">代码能力</text>
+  <text x="108" y="562" class="module-body">代码助手：分析 / 生成候选 / 补测试 / 修复</text>
+  <text x="108" y="592" class="module-body">候选代码 → 隔离工作区 → 沙盒测试 / 签名结果</text>
+  <text x="108" y="622" class="module-body">晋升前必须人工审查；代码生成方不能自批</text>
+
+  <rect x="960" y="460" width="760" height="190" rx="20" class="card"/>
+  <text x="988" y="492" class="badge" fill="#166534">SciPal + 工具；人审批</text>
+  <text x="988" y="525" class="module-title">生物实验执行</text>
+  <text x="988" y="562" class="module-body">实验计划 → 实验运行 → 步骤与检查点</text>
+  <text x="988" y="592" class="module-body">工具执行：本地 / 沙盒 / 受控站点</text>
+  <text x="988" y="622" class="module-body">QC、结果、失败记录；超范围或失败需停下</text>
+
+  <!-- Merge code and bio into results -->
+  <path d="M460,650 L460,690 L1340,690 L1340,650" fill="none" stroke="#64748b" stroke-width="3"/>
+  <path d="M570,690 L570,712" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Row 3: results and review -->
+  <rect x="300" y="720" width="540" height="180" rx="20" class="card"/>
+  <text x="326" y="752" class="badge" fill="#1e40af">SciPal 产出</text>
+  <text x="326" y="786" class="module-title">结果与产物</text>
+  <text x="326" y="823" class="module-body">图表 / 报告 / 综述 / 代码包</text>
+  <text x="326" y="851" class="module-body">每个结果引用证据、可回放</text>
+  <text x="326" y="879" class="module-body">失败与限制也保留</text>
+
+  <line x1="840" y1="810" x2="948" y2="810" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="960" y="720" width="540" height="180" rx="20" class="card"/>
+  <text x="986" y="752" class="badge" fill="#92400e">你 + 独立复核</text>
+  <text x="986" y="786" class="module-title">复核与结论</text>
+  <text x="986" y="823" class="module-body">独立复核 / 仲裁</text>
+  <text x="986" y="851" class="module-body">处理冲突与未决问题</text>
+  <text x="986" y="879" class="module-body">可追溯结论与后续建议</text>
+
+  <!-- Support band -->
+  <text x="80" y="936" class="band-label">支撑能力（横跨主流程，不改变审批权）</text>
+
+  <rect x="80" y="958" width="520" height="170" rx="18" class="card"/>
+  <text x="106" y="996" class="module-title">回归试验台</text>
+  <text x="106" y="1032" class="module-body">试验 / 快照 / 断言</text>
+  <text x="106" y="1060" class="module-body">trace / 回放 / 对比</text>
+  <text x="106" y="1088" class="module-body">让 Agent 与流程可回归</text>
+
+  <rect x="640" y="958" width="520" height="170" rx="18" class="card"/>
+  <text x="666" y="996" class="module-title">审计与治理</text>
+  <text x="666" y="1032" class="module-body">审批记录 / 版本 / 冻结</text>
+  <text x="666" y="1060" class="module-body">权限与数据边界</text>
+  <text x="666" y="1088" class="module-body">覆盖所有功能模块</text>
+
+  <rect x="1200" y="958" width="520" height="170" rx="18" class="card"/>
+  <text x="1226" y="996" class="module-title">可选 Agent / DSH</text>
+  <text x="1226" y="1032" class="module-body">协助检索 / 分析 / 提候选</text>
+  <text x="1226" y="1060" class="module-body">可选，不是必需依赖</text>
+  <text x="1226" y="1088" class="module-body">只帮忙，不审批</text>
+
+  <text x="70" y="1192" class="footer">工具和 Agent 可以提出候选、执行受控步骤、提交结果，但不能跳过人工确认或代替独立复核。</text>
+  <text x="70" y="1224" class="footer">主流程：研究入口 → 知识检索 → 证据组织 → 人工确认 → 代码 / 实验执行 → 结果产物 → 复核与结论；复核不通过时回到补证 / 重跑。</text>
+</svg>

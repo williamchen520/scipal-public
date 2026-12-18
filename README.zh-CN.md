@@ -12,6 +12,12 @@
 
 > 如果你不是软件工程师，先看这张图。你提出目标和确认关键步骤；SciPal 帮你找证据、组织工作、记录审计并产出可追溯结果。工具和外部 Agent 只帮忙，不替你拍板。
 
+### 详细功能模块与工作流
+
+![SciPal 功能模块与工作流](docs/architecture/assets/scipal-functional-detailed-zh.png)
+
+> 逐模块交接：研究入口、知识检索、证据组织、人工确认、代码能力、生物实验执行、结果与产物、复核结论。回归试验台、审计治理、可选 Agent/DSH 是支撑能力，不改变审批权。详见 [功能图说明](docs/architecture/Functional-Map.md)。
+
 ## 架构总览
 
 ![SciPal 人在回路详细架构](docs/architecture/assets/scipal-detailed-architecture.png)

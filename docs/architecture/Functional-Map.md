@@ -64,6 +64,48 @@ It is not for clinical or regulatory decisions.
 External agents and tools help; they do not approve.
 ```
 
+## 详细功能模块与工作流 / Detailed functional modules and workflow
+
+### 中文详细版
+
+![SciPal 功能模块与工作流](assets/scipal-functional-detailed-zh.png)
+
+主流程：
+
+```text
+研究入口 → 知识检索 → 证据组织 → 人工确认
+  → 代码能力 / 生物实验执行
+  → 结果与产物 → 复核与结论
+```
+
+支撑能力（横跨主流程，不改变审批权）：
+
+```text
+回归试验台：试验、快照、断言、trace、回放、对比
+审计与治理：审批记录、版本、冻结、权限、数据边界
+可选 Agent / DSH：协助检索、分析、提出候选；不是必需依赖
+```
+
+### English detailed view
+
+![SciPal functional modules and workflow](assets/scipal-functional-detailed-en.png)
+
+Main flow:
+
+```text
+research intake → knowledge retrieval → evidence organization → human confirmation
+  → code capability / bio experiment execution
+  → results and artifacts → review and conclusion
+```
+
+Supporting capabilities (cross-cutting; they do not change approval authority):
+
+```text
+regression test bench: trials, snapshots, assertions, trace, replay, compare
+audit & governance: approvals, versions, freezes, permissions, data boundaries
+optional Agents / DSH: help retrieve, analyze and propose; not required dependencies
+```
+
 ## Technical detail
 
 - [Architecture](en/Architecture.md)
@@ -71,5 +113,7 @@ External agents and tools help; they do not approve.
 - [Code Capability Golden Tasks](../ops/Code-Capability-Golden-Tasks-2026-12-18.md)
 - [DSH ACP Provider Smoke](../ops/DSH-ACP-Provider-Smoke-2026-12-18.md)
 
-Source artwork: `assets/scipal-functional-map-zh.svg` and
-`assets/scipal-functional-map-en.svg`.
+Source artwork: `assets/scipal-functional-map-zh.svg`,
+`assets/scipal-functional-map-en.svg`,
+`assets/scipal-functional-detailed-zh.svg` and
+`assets/scipal-functional-detailed-en.svg`.

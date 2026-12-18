@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" role="img" aria-labelledby="title desc">
+  <title id="title">SciPal Functional Modules and Workflow</title>
+  <desc id="desc">Detailed functional workflow: research intake, knowledge retrieval, evidence organization, human confirmation, code capability, bio experiment execution, results and artifacts, review and conclusion, plus Harness, audit/governance and optional Agent/DSH support modules.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef6ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .title { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 42px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 20px; fill: #475569; }
+      .card { fill: #ffffff; stroke: #dbe5f0; stroke-width: 2; filter: url(#shadow); }
+      .module-title { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .module-body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 16px; fill: #334155; }
+      .badge { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 700; }
+      .band-label { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #334155; }
+      .footer { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 16px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1260" fill="url(#bg)"/>
+  <circle cx="1720" cy="60" r="170" fill="#dbeafe" opacity="0.4"/>
+  <circle cx="60" cy="1200" r="180" fill="#dcfce7" opacity="0.35"/>
+
+  <text x="70" y="78" class="title">SciPal Functional Modules and Workflow</text>
+  <text x="70" y="116" class="subtitle">What each module does and where its output goes: from a research question to a traceable conclusion</text>
+
+  <rect x="70" y="146" width="250" height="38" rx="19" fill="#fef3c7" stroke="#fcd34d"/>
+  <circle cx="94" cy="165" r="6" fill="#d97706"/>
+  <text x="110" y="171" class="badge" fill="#92400e">You: goals, judgement, approval</text>
+
+  <rect x="340" y="146" width="285" height="38" rx="19" fill="#dbeafe" stroke="#93c5fd"/>
+  <circle cx="364" cy="165" r="6" fill="#2563eb"/>
+  <text x="380" y="171" class="badge" fill="#1e40af">SciPal: knowledge, evidence, audit</text>
+
+  <rect x="645" y="146" width="395" height="38" rx="19" fill="#dcfce7" stroke="#86efac"/>
+  <circle cx="669" cy="165" r="6" fill="#16a34a"/>
+  <text x="685" y="171" class="badge" fill="#166534">Tools / Agents: execute and propose; never approve</text>
+
+  <!-- Row 1: intake to human confirmation -->
+  <rect x="80" y="210" width="370" height="160" rx="20" class="card"/>
+  <text x="106" y="248" class="badge" fill="#92400e">You define</text>
+  <text x="106" y="286" class="module-title">Research intake</text>
+  <text x="106" y="323" class="module-body">Goal / hypothesis / constraints</text>
+  <text x="106" y="351" class="module-body">Deliverables and priorities</text>
+
+  <line x1="455" y1="290" x2="505" y2="290" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="515" y="210" width="370" height="160" rx="20" class="card"/>
+  <text x="541" y="248" class="badge" fill="#1e40af">SciPal helps</text>
+  <text x="541" y="286" class="module-title">Knowledge retrieval</text>
+  <text x="541" y="323" class="module-body">Literature / code / tools / data</text>
+  <text x="541" y="351" class="module-body">Locatable and citable results</text>
+
+  <line x1="890" y1="290" x2="940" y2="290" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="950" y="210" width="370" height="160" rx="20" class="card"/>
+  <text x="976" y="248" class="badge" fill="#1e40af">SciPal helps</text>
+  <text x="976" y="286" class="module-title">Evidence organization</text>
+  <text x="976" y="323" class="module-body">Claims / evidence / citations</text>
+  <text x="976" y="351" class="module-body">Flag conflicts and evidence gaps</text>
+
+  <line x1="1325" y1="290" x2="1375" y2="290" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="1385" y="210" width="370" height="160" rx="20" class="card"/>
+  <text x="1411" y="248" class="badge" fill="#92400e">You decide</text>
+  <text x="1411" y="286" class="module-title">Human confirmation</text>
+  <text x="1411" y="323" class="module-body">Choose a plan / approve scope</text>
+  <text x="1411" y="351" class="module-body">Confirm key parameters and next step</text>
+
+  <!-- Branch from human confirmation to code and bio paths -->
+  <path d="M1570,370 L1570,410 L460,410 L460,452" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M1570,410 L1340,410 L1340,452" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="760" y="402" class="band-label">Execute after approval</text>
+
+  <!-- Row 2: code and bio execution -->
+  <rect x="80" y="460" width="760" height="190" rx="20" class="card"/>
+  <text x="108" y="492" class="badge" fill="#166534">Tools / Agents help; human approves</text>
+  <text x="108" y="525" class="module-title">Code capability</text>
+  <text x="108" y="562" class="module-body">Code assistant: analyze / propose / add tests / repair</text>
+  <text x="108" y="592" class="module-body">Candidate code → isolated workspace → sandbox tests / signed result</text>
+  <text x="108" y="622" class="module-body">Human review required before promotion; the code generator cannot self-approve</text>
+
+  <rect x="960" y="460" width="760" height="190" rx="20" class="card"/>
+  <text x="988" y="492" class="badge" fill="#166534">SciPal + tools; human approves</text>
+  <text x="988" y="525" class="module-title">Bio experiment execution</text>
+  <text x="988" y="562" class="module-body">Experiment plan → experiment run → steps and checkpoints</text>
+  <text x="988" y="592" class="module-body">Tool execution: local / sandbox / controlled site</text>
+  <text x="988" y="622" class="module-body">QC, results, failure records; stop if out of scope or failed</text>
+
+  <!-- Merge code and bio into results -->
+  <path d="M460,650 L460,690 L1340,690 L1340,650" fill="none" stroke="#64748b" stroke-width="3"/>
+  <path d="M570,690 L570,712" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Row 3: results and review -->
+  <rect x="300" y="720" width="540" height="180" rx="20" class="card"/>
+  <text x="326" y="752" class="badge" fill="#1e40af">SciPal produces</text>
+  <text x="326" y="786" class="module-title">Results &amp; artifacts</text>
+  <text x="326" y="823" class="module-body">Charts / reports / reviews / code packages</text>
+  <text x="326" y="851" class="module-body">Every result cites evidence and is replayable</text>
+  <text x="326" y="879" class="module-body">Failures and limitations stay visible</text>
+
+  <line x1="840" y1="810" x2="948" y2="810" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="960" y="720" width="540" height="180" rx="20" class="card"/>
+  <text x="986" y="752" class="badge" fill="#92400e">You + independent review</text>
+  <text x="986" y="786" class="module-title">Review &amp; conclusion</text>
+  <text x="986" y="823" class="module-body">Independent review / arbitration</text>
+  <text x="986" y="851" class="module-body">Resolve conflicts and open issues</text>
+  <text x="986" y="879" class="module-body">Traceable conclusion and next steps</text>
+
+  <!-- Support band -->
+  <text x="80" y="936" class="band-label">Supporting capabilities (cross-cutting; they do not change approval authority)</text>
+
+  <rect x="80" y="958" width="520" height="170" rx="18" class="card"/>
+  <text x="106" y="996" class="module-title">Regression test bench</text>
+  <text x="106" y="1032" class="module-body">Trials / snapshots / assertions</text>
+  <text x="106" y="1060" class="module-body">trace / replay / compare</text>
+  <text x="106" y="1088" class="module-body">Make agents and workflows regression-testable</text>
+
+  <rect x="640" y="958" width="520" height="170" rx="18" class="card"/>
+  <text x="666" y="996" class="module-title">Audit &amp; governance</text>
+  <text x="666" y="1032" class="module-body">Approval records / versions / freezes</text>
+  <text x="666" y="1060" class="module-body">Permissions and data boundaries</text>
+  <text x="666" y="1088" class="module-body">Covers every functional module</text>
+
+  <rect x="1200" y="958" width="520" height="170" rx="18" class="card"/>
+  <text x="1226" y="996" class="module-title">Optional Agents / DSH</text>
+  <text x="1226" y="1032" class="module-body">Help retrieve / analyze / propose candidates</text>
+  <text x="1226" y="1060" class="module-body">Optional; not a required dependency</text>
+  <text x="1226" y="1088" class="module-body">They help; they do not approve</text>
+
+  <text x="70" y="1192" class="footer">Tools and agents may propose candidates, run controlled steps and submit results, but cannot skip human confirmation or replace independent review.</text>
+  <text x="70" y="1224" class="footer">Main flow: intake → retrieval → evidence → confirmation → code / experiment execution → results → review; failed review returns to evidence / rerun.</text>
+</svg>
