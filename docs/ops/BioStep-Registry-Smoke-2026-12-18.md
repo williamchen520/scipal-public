@@ -103,6 +103,26 @@ reviews: 1
 qc gate: approve_before / approved
 ```
 
+## Durable Scanpy worker + gate loop
+
+```text
+worker: services/runtime/scanpy_worker.py
+run_id: run_worker_scanpy
+contract: pbmc3k_contract with real review_after gates
+input: PBMC3K 2700 x 32738
+worker results:
+  1. waiting_human  step_qc_9fd761125d
+  2. waiting_human  step_cluster_f44580f1d4
+  3. waiting_human  step_markers_139c1479f9
+  4. null (no queued run after approval loop completed)
+run_status: completed
+steps: 9
+checkpoints: 9
+reviews: 3
+events: 2 (step completion + worker completion)
+elapsed: 341.63 s
+```
+
 ## Boundary
 
 ```text
@@ -110,7 +130,8 @@ This validates persistent BioRun/BioStep registry writes and completion
 finalization with a fake runner, a real Scanpy PBMC3K run, and the persisted
 review_after and approve_before human-gate paths.
 It still uses a minimal schema rather than the full production migration set,
-does not cover production scheduler workers.
+and the worker smoke uses a local manual approval loop rather than a deployed
+daemon/scheduler.
 ```
 
 ## Reproduce (outline)

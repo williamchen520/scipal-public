@@ -191,7 +191,14 @@ class BioStepRegistry:
                 "WHERE workspace_id=%s AND run_id=%s AND step_id=%s",
                 (new_status, workspace_id, run_id, step_id),
             )
-            _finalize_run_if_complete(pg, workspace_id, run_id)
+            finalized = _finalize_run_if_complete(pg, workspace_id, run_id)
+            if not finalized:
+                pg.execute(
+                    "UPDATE experiment_runs SET status='queued', lease_until=NULL, "
+                    "updated_at=now() WHERE workspace_id=%s AND run_id=%s "
+                    "AND status='waiting_human'",
+                    (workspace_id, run_id),
+                )
             pg.commit()
         review_payload = {
             "subject_type": "run_step",
