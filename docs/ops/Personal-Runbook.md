@@ -86,6 +86,15 @@ SCIPAL_SEQUENCE_QC_ROOT=...              sequence_qc 允许读取的目录（默
 SCIPAL_BED_STATS_ROOT=...                bed_stats 允许读取的目录（默认 cwd）
 ```
 
+代码 sandbox：
+
+```text
+SCIPAL_SANDBOX_URL=...                   sandbox worker 地址
+SCIPAL_SANDBOX_TOKEN=...                 sandbox worker token
+SCIPAL_SANDBOX_ATTESTATION_SECRET=...    sandbox 测试结果 HMAC 签名密钥
+SCIPAL_SANDBOX_ATTESTATION_KEY_ID=...    可选 key id
+```
+
 插件：
 
 ```text

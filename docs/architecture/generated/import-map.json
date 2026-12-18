@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "20af0de6f341d2532927371ae9bd942d25c059815d548f135bd10516004a8947"
+    "source_sha256": "61e4a85650a165735a80cdc3fbfc289a195bb9e0e6f0660412d8fb35cf3062fd"
   },
   "cycles": [
     [
@@ -733,6 +733,10 @@
     {
       "from": "routes.code_libraries",
       "to": "services.platform.libraries"
+    },
+    {
+      "from": "routes.code_libraries",
+      "to": "services.runtime.code_workspaces"
     },
     {
       "from": "routes.code_libraries",
@@ -3783,6 +3787,10 @@
       "to": "services.db.tenant_pilot"
     },
     {
+      "from": "services.runtime.code_workspaces",
+      "to": "services.runtime.code_attestation"
+    },
+    {
       "from": "services.runtime.data_policy",
       "to": "services.runtime.bio_runner"
     },
@@ -5618,6 +5626,7 @@
     "services.runtime.bio_steps",
     "services.runtime.bio_validation",
     "services.runtime.bio_workflow",
+    "services.runtime.code_attestation",
     "services.runtime.code_workspaces",
     "services.runtime.data_policy",
     "services.runtime.entrypoint_runner",
@@ -5861,8 +5870,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1266,
-    "modules": 686,
+    "internal_imports": 1268,
+    "modules": 687,
     "parse_errors": 11
   }
 }

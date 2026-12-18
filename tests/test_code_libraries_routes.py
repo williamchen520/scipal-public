@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import unittest
 from unittest import mock
 
@@ -79,6 +80,34 @@ class CodeLibraryProxyTests(unittest.TestCase):
                 json={"approve": True, "proposal": {"files": []}},
             )
         self.assertEqual(response.status_code, 403)
+
+    def test_implement_execute_can_attest_derivation(self) -> None:
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.get_library", return_value=self._library()), \
+             mock.patch("routes.code_libraries.require_human_action"), \
+             mock.patch("routes.code_libraries.urllib.request.urlopen", return_value=_Response()), \
+             mock.patch("routes.code_libraries.CodeWorkspaceRegistry") as registry, \
+             mock.patch.dict(os.environ, {
+                 "SCIPAL_SANDBOX_URL": "http://sandbox",
+                 "SCIPAL_SANDBOX_TOKEN": "token",
+             }, clear=False):
+            registry.return_value.record_test_attestation.return_value = {
+                "derivation_id": "deriv_1", "test_status": "passed",
+            }
+            response = self.client.post(
+                "/api/code/libraries/lib_1/implement/execute",
+                json={
+                    "approve": True,
+                    "test_module": "test_proposal",
+                    "derivation_id": "deriv_1",
+                    "proposal": {
+                        "files": [{"path": "src/a.py", "content": "x = 1\n"}],
+                    },
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        registry.return_value.record_test_attestation.assert_called_once()
 
 
 if __name__ == "__main__":
