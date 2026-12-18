@@ -80,6 +80,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   从 Python/Nextflow proposal 抽取 effective parameters；隐藏 critical 常量会被标记、
   R/shell/YAML/Snakemake effective parameter 抽取、
   可选 DSH ACP v1 stdio code-authoring provider（显式配置，不是 runtime 依赖）、
+  DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
@@ -91,7 +92,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
-  当前环境 Task Scheduler 实际验证 / 更广生信 Agent、正则/known-ID 自由文本 identifier 识别、
+  DSH ACP 模型执行（DEEPSEEK_API_KEY）/ 当前环境 Task Scheduler 实际验证 / 更广生信 Agent、正则/known-ID 自由文本 identifier 识别、
   完整生产数据集 restore 耗时、BoundedAgentLoop 生产 worker 接线。
 ```
 

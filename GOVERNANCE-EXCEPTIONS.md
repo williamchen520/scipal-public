@@ -2152,3 +2152,24 @@ Follow-up:
 ```text
 real installed DSH ACP integration smoke
 ```
+
+## 2026-12-18 — PR #1815 DSH ACP smoke docs
+
+```text
+PR: #1815
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  real DSH ACP: initialize/session/new/session/prompt reached
+  model execution blocked by missing DEEPSEEK_API_KEY for deepseek-official
+  5 baseline/architecture docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+effective parameters in CodeProposal
+```

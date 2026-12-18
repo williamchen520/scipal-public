@@ -278,6 +278,6 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
 
 尚未实现：
   code capability golden tasks
-  real installed-DSH ACP integration test
+  real installed-DSH ACP integration test (transport OK; model auth missing)
   full CodeAuthor skill surface (beyond proposal/analyze/repair)
 ```
