@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "b7f9d58cdb3909dcbce7ea6ff7c6c1e208ab52ef151aef1eb77d7ae88e6f1700"
+    "source_sha256": "8a3c1307f3f58d9e6abb44d3dc91d7fd52974c9639b4c1d2847e82fbefcc647f"
   },
   "bindings": [
     {
@@ -6990,7 +6990,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\tool_releases.py",
       "kind": "registry",
-      "line": 150,
+      "line": 152,
       "name": "register",
       "source_module": "services.runtime.tool_releases",
       "target_module": "",
@@ -7000,7 +7000,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\tool_releases.py",
       "kind": "registry",
-      "line": 162,
+      "line": 164,
       "name": "register",
       "source_module": "services.runtime.tool_releases",
       "target_module": "",

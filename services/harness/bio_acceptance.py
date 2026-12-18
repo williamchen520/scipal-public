@@ -46,6 +46,12 @@ class _Derivations:
             "status": "candidate",
         }
 
+    def freeze_derivation(self, workspace_id, derivation_id, actor):
+        row = self.get_derivation(workspace_id, derivation_id)
+        if row:
+            row["status"] = "approved"
+        return row or {}
+
 
 class _Workspaces:
     def __init__(self):

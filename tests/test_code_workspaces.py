@@ -41,6 +41,11 @@ class FakeStore:
         row["tests"] = tests
         return row
 
+    def update_derivation_status(self, workspace_id, derivation_id, status, actor):
+        row = self.derivations[(workspace_id, derivation_id)]
+        row["status"] = status
+        return row
+
     def get_derivation(self, workspace_id, derivation_id):
         return self.derivations.get((workspace_id, derivation_id))
 
@@ -203,6 +208,19 @@ class CodeWorkspaceTest(unittest.TestCase):
                 "ws_1", candidate["derivation_id"], result, secret="secret",
             )
         self.assertEqual(ctx.exception.code, "invalid_attestation")
+
+    def test_freeze_requires_passed_attestation(self):
+        workspace = self._workspace()
+        proposal = {
+            "proposal_id": "prop_freeze",
+            "files": [{"path": "src/a.py", "content": "x = 1\n"}],
+        }
+        candidate = self.registry.create_candidate_from_proposal(
+            "ws_1", "u1", workspace["code_workspace_id"], proposal,
+        )
+        with self.assertRaises(CodeWorkspaceError) as ctx:
+            self.registry.freeze_derivation("ws_1", "reviewer", candidate["derivation_id"])
+        self.assertEqual(ctx.exception.code, "tests_not_passed")
 
     def test_migration_contains_workspace_contract(self):
         text = Path("deploy/sql/116_bio_code_workspaces.sql").read_text(encoding="utf-8")

@@ -127,7 +127,9 @@ class ToolReleaseRegistry:
             contract_id=str(payload.get("contract_id") or ""),
             contract_hash=str(payload.get("contract_hash") or ""),
         )
-        return self.tools.register(workspace_id, spec, actor=actor)
+        row = self.tools.register(workspace_id, spec, actor=actor)
+        self.derivations.freeze_derivation(workspace_id, derivation_id, actor)
+        return row
 
     def approve(self, workspace_id: str, actor: str, tool_id: str, version: str) -> dict[str, Any]:
         row = self.tools.get(workspace_id, tool_id, version)

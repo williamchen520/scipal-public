@@ -114,6 +114,13 @@ class CodeWorkspaceStore(Protocol):
         tests: list[dict[str, Any]],
         actor: str,
     ) -> dict[str, Any]: ...
+    def update_derivation_status(
+        self,
+        workspace_id: str,
+        derivation_id: str,
+        status: str,
+        actor: str,
+    ) -> dict[str, Any]: ...
     def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]:
         with core_connection() as pg:
             set_search_path(pg, "public")
@@ -227,6 +234,23 @@ class PostgresCodeWorkspaceStore:
                 "UPDATE code_derivations SET test_status=%s, tests_json=%s::jsonb "
                 "WHERE workspace_id=%s AND derivation_id=%s AND status='candidate' RETURNING *",
                 (test_status, json.dumps(tests, ensure_ascii=False), workspace_id, derivation_id),
+            ).fetchone()
+            pg.commit()
+        return self._row(row) or {}
+
+    def update_derivation_status(
+        self,
+        workspace_id: str,
+        derivation_id: str,
+        status: str,
+        actor: str,
+    ) -> dict[str, Any]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE code_derivations SET status=%s "
+                "WHERE workspace_id=%s AND derivation_id=%s AND status='candidate' RETURNING *",
+                (status, workspace_id, derivation_id),
             ).fetchone()
             pg.commit()
         return self._row(row) or {}
@@ -422,3 +446,26 @@ class CodeWorkspaceRegistry:
         return self.store.update_derivation_test(
             workspace_id, derivation_id, test_status, tests, "sandbox"
         )
+
+    def freeze_derivation(
+        self,
+        workspace_id: str,
+        actor: str,
+        derivation_id: str,
+    ) -> dict[str, Any]:
+        """Freeze an attested candidate after human review."""
+        derivation = self.store.get_derivation(workspace_id, derivation_id)
+        if derivation is None:
+            raise CodeWorkspaceError("code derivation not found", "derivation_not_found")
+        if derivation.get("status") != "candidate":
+            raise CodeWorkspaceError("derivation is not a candidate", "derivation_not_candidate")
+        if derivation.get("test_status") != "passed":
+            raise CodeWorkspaceError("derivation tests must pass before freeze", "tests_not_passed")
+        if not derivation.get("tests"):
+            raise CodeWorkspaceError("derivation has no test evidence", "test_evidence_required")
+        row = self.store.update_derivation_status(
+            workspace_id, derivation_id, "approved", actor
+        )
+        if not row:
+            raise CodeWorkspaceError("derivation is not a candidate", "derivation_not_candidate")
+        return row
