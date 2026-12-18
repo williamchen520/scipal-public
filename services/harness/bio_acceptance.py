@@ -107,7 +107,7 @@ def run_scenarios() -> dict[str, Any]:
         workspaces = CodeWorkspaceRegistry(_Workspaces(), root=tmp)
         workspace = workspaces.create_workspace("ws_accept", "accept", {"base_snapshot_id": "snap_accept"})
         derivation = workspaces.create_derivation("ws_accept", "accept", workspace["code_workspace_id"],
-                                                  {"patch": "--- a\n+++ b\n+x\n", "test_status": "passed",
+                                                  {"patch": "--- a\n+++ b\n+x\n", "test_status": "not_run",
                                                    "sbom": {"bomFormat": "CycloneDX"}})
         _check(checks, "code_derivation_candidate", derivation.get("status") == "candidate",
                "CodeWorkspace records candidate derivation")

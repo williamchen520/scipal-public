@@ -58,6 +58,7 @@ Post-baseline wiring completed:
   code-implementation execute route requires human action token
   CodeProposal -> CodeWorkspace candidate derivation (test_status=not_run)
   HMAC-signed sandbox result updates derivation test_status
+  direct create_derivation rejects caller-supplied passed/failed
   worker install schtasks.exe fallback attempted + HKCU Run fallback verified
   real PostgreSQL 16 restore drill (Docker, encrypted backup, digest verified)
   100k rows/table PostgreSQL restore scale drill
