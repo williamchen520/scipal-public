@@ -35,6 +35,10 @@ class FakeDerivations:
     def get_derivation(self, workspace_id, derivation_id):
         return self.row if derivation_id == self.row.get("derivation_id") else None
 
+    def freeze_derivation(self, workspace_id, derivation_id, actor):
+        self.row["status"] = "approved"
+        return self.row
+
 
 def derivation(**overrides):
     data = {
@@ -78,6 +82,7 @@ class ToolReleaseTest(unittest.TestCase):
         self.assertEqual(row["source_snapshot_id"], "snap_1")
         self.assertEqual(row["license"], "MIT")
         self.assertTrue(row["approved_at"] == "")
+        self.assertEqual(self.registry.derivations.row["status"], "approved")
         with self.assertRaises(ToolReleaseError):
             require_runnable_tool(row)
 

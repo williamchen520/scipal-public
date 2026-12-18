@@ -76,6 +76,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   签名 sandbox 结果 attestation 回写候选 derivation 测试状态、
   直接创建 derivation 只接受 test_status=not_run、
   ToolRelease 创建需要 human action + derivation 测试证据、
+  ToolRelease 草稿创建会冻结已审查的 derivation、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
@@ -311,7 +312,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2684 unit/integration tests (68 skipped)
+2685 unit/integration tests (68 skipped)
 ```
 
 ---
