@@ -43,6 +43,7 @@ class _Derivations:
             "test_status": "passed",
             "tests": [{"name": "acceptance", "status": "passed"}],
             "sbom": {"bomFormat": "CycloneDX", "components": []},
+            "status": "candidate",
         }
 
 
