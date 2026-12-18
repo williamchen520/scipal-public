@@ -80,6 +80,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   从 Python/Nextflow proposal 抽取 effective parameters；隐藏 critical 常量会被标记、
   R/shell/YAML/Snakemake effective parameter 抽取、
   可选 DSH ACP v1 stdio code-authoring provider（显式配置，不是 runtime 依赖）、
+  CodeProposal 携带 effective parameters、critical parameters 与 hidden critical 标记、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
@@ -316,7 +317,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2693 unit/integration tests (68 skipped)
+2694 unit/integration tests (68 skipped)
 ```
 
 ---

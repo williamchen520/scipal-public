@@ -2173,3 +2173,25 @@ Follow-up:
 ```text
 effective parameters in CodeProposal
 ```
+
+## 2026-12-18 — PR #1816 CodeProposal effective parameters
+
+```text
+PR: #1816
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  CodeProposal carries effective/critical/hidden parameter metadata
+  10 BioCode/DSH ACP tests OK
+  full suite: 2694 tests, OK (skipped=68), PYTHON_EXIT=0
+  generated codegraph bindings refreshed
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+code capability golden tasks
+```
