@@ -2195,3 +2195,25 @@ Follow-up:
 ```text
 code capability golden tasks
 ```
+
+## 2026-12-18 — PR #1817 code capability golden tasks
+
+```text
+PR: #1817
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  parameter and proposal golden fixtures added
+  2 golden tests OK
+  full suite: 2696 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real DSH ACP model execution (needs DEEPSEEK_API_KEY)
+full CodeAuthor skill surface
+```
