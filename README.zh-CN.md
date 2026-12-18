@@ -64,6 +64,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
   100k 行/表 PostgreSQL restore 规模演练、
   两个独立目标库并发 PostgreSQL restore 演练（50k 行/表）、
+  1M 行/表 PostgreSQL restore 演练、
   定时 code revalidation 桥、
   task/correlation/effect/operation/retry 控制、HITL 标记 + decision 审计、
   Personal UI、runbook、可复现 tag。

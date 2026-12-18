@@ -1631,3 +1631,25 @@ Follow-up:
 ```text
 1M rows/table PostgreSQL restore scale drill
 ```
+
+## 2026-12-18 — PR #1791 1M-row restore drill docs
+
+```text
+PR: #1791
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  1M rows/table restore drill passed
+  backup 28.58s / restore 28.91s
+  three table digests equal
+  4 baseline docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+persistent BioRun/BioStep registry validation
+```

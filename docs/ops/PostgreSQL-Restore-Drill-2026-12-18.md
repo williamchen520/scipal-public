@@ -83,6 +83,27 @@ public.rag_evidence   d60954668476becfafcd2734c465084b06263d5cc2d89aa64f16bc916a
 public.evidence_rows  f1c51688222a6e2db1a488c1e815532ac58be67d951c031ce38230f9e9f83ef1
 ```
 
+## 1M rows/table drill
+
+```text
+rows per table:        1,000,000
+total rows:            3,000,000
+backup time:           28.58 s
+restore time:          28.91 s
+encrypted dump:        14,735,504 bytes
+backup sha256:         c2af39cea609ede703854e68a37af369c5afe4e4df3ab78daf24b23950bc8b26
+restore exit:          0
+verify.ok:             true
+```
+
+All three table digests matched:
+
+```text
+public.audit_events   54b30c5689d77ce4266f703f338c86fc0c530736f716af19c035b4746a4daabf
+public.rag_evidence   969fcb424fb02118e680507b983b15ef0a6c45d03e99d3b1bef89a4fafec3197
+public.evidence_rows  04df4c4d301930569ae1cae18f203b3ce771039db6cdb88c44abbe05d6b86a28
+```
+
 ## Concurrent restore drill
 
 ```text
@@ -121,7 +142,7 @@ refuses a mismatched client/server major with a clear error.
 ## Boundary
 
 ```text
-This drill used synthetic tables (100,000 rows per table in the larger run,
+This drill used synthetic tables (1,000,000 rows per table in the largest run,
 50,000 rows per table for the concurrent two-target run), not the full
 production database.
 It validates the Personal backup/restore script, encryption, manifest hashes,
