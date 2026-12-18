@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "54b19115a0e7ec93254d62c35fa10869eec5428635f0626e289c672b7ad587f9"
+    "source_sha256": "7ff4eb32f648cad94d32de25470431adcb82bbccd340b451e9257687f3f49463"
   },
   "cycles": [
     [

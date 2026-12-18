@@ -1543,3 +1543,26 @@ Follow-up:
 ```text
 full scanpy workflow adapter with human gates
 ```
+
+## 2026-12-18 — PR #1787 scanpy_workflow agent
+
+```text
+PR: #1787
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  14 scanpy/bio/producer tests OK
+  full suite: 2648 tests, OK (skipped=68), PYTHON_EXIT=0
+  migrations=136 errors=0
+  validate_arch / spec / generate_all OK
+  wiring: ScanpyWorkflowAgent fixed PBMC3K contract with approved_nodes gates
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real scanpy environment smoke on synthetic h5ad
+```
