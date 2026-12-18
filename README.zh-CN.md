@@ -60,6 +60,8 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   `bio_fixture` 非 reference Agent adapter（synthetic FixtureBioRunner）、
   `scanpy_step` 非 reference Agent adapter（固定步骤；需 SCIPAL_SCANPY_PYTHON）、
   `scanpy_workflow` 非 reference Agent adapter（PBMC3K contract；显式 approved_nodes）、
+  `sequence_qc` 非 reference Agent adapter（FASTA/FASTQ QC，root-scoped）、
+  `bed_stats` 非 reference Agent adapter（BED interval QC，root-scoped）、
   真实 Scanpy workflow smoke（synthetic h5ad，scanpy 1.12.6）、
   真实 PBMC3K dataset workflow smoke（2700 × 32738）、
   持久化 BioRun/BioStep registry smoke（9 steps/9 checkpoints/1 event）、
@@ -286,7 +288,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2655 unit/integration tests (68 skipped)
+2663 unit/integration tests (68 skipped)
 ```
 
 ---

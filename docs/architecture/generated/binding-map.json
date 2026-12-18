@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "adfbae1646fefd1e85620593ca7e49ed4de45dd27e0b270655071a9bd41d1534"
+    "source_sha256": "ccb336bcbe68c25951b8f9be573bce29ec51d70bbc55f8ac2de31ec0eac14d03"
   },
   "bindings": [
     {
@@ -3203,6 +3203,16 @@
       "line": 69,
       "name": "SCIPAL_SCANPY_PYTHON",
       "source_module": "services.agents.reference.scanpy_workflow",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\agents\\reference\\sequence_qc.py",
+      "kind": "env",
+      "line": 120,
+      "name": "SCIPAL_SEQUENCE_QC_ROOT",
+      "source_module": "services.agents.reference.sequence_qc",
       "target_module": "",
       "target_symbol": ""
     },
@@ -6750,7 +6760,7 @@
       "confidence": "heuristic",
       "file": "services\\agents\\builtin.py",
       "kind": "registry",
-      "line": 15,
+      "line": 17,
       "name": "register",
       "source_module": "services.agents.builtin",
       "target_module": "",
@@ -6760,7 +6770,7 @@
       "confidence": "heuristic",
       "file": "services\\agents\\builtin.py",
       "kind": "registry",
-      "line": 16,
+      "line": 18,
       "name": "register",
       "source_module": "services.agents.builtin",
       "target_module": "",
@@ -6770,7 +6780,7 @@
       "confidence": "heuristic",
       "file": "services\\agents\\builtin.py",
       "kind": "registry",
-      "line": 17,
+      "line": 19,
       "name": "register",
       "source_module": "services.agents.builtin",
       "target_module": "",
@@ -6780,7 +6790,7 @@
       "confidence": "heuristic",
       "file": "services\\agents\\builtin.py",
       "kind": "registry",
-      "line": 18,
+      "line": 20,
       "name": "register",
       "source_module": "services.agents.builtin",
       "target_module": "",
@@ -6790,7 +6800,27 @@
       "confidence": "heuristic",
       "file": "services\\agents\\builtin.py",
       "kind": "registry",
-      "line": 20,
+      "line": 21,
+      "name": "register",
+      "source_module": "services.agents.builtin",
+      "target_module": "",
+      "target_symbol": "SequenceQcAgent"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\agents\\builtin.py",
+      "kind": "registry",
+      "line": 22,
+      "name": "register",
+      "source_module": "services.agents.builtin",
+      "target_module": "",
+      "target_symbol": "BedStatsAgent"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\agents\\builtin.py",
+      "kind": "registry",
+      "line": 24,
       "name": "register",
       "source_module": "services.agents.builtin",
       "target_module": "",
@@ -6983,16 +7013,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 697,
+    "bindings": 700,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 80,
       "dynamic_import": 6,
-      "env": 456,
-      "registry": 37
+      "env": 457,
+      "registry": 39
     },
     "unresolved_dynamic": 17,
-    "unresolved_target": 241
+    "unresolved_target": 243
   },
   "unresolved_dynamic": [
     {

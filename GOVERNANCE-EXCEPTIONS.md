@@ -1846,3 +1846,45 @@ Follow-up:
 ```text
 sequence_qc bioinformatics Agent
 ```
+
+## 2026-12-18 — PR #1801 sequence_qc agent
+
+```text
+PR: #1801
+base: dev
+approved_by: human (session user "批准合并，继续。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  sequence_qc FASTA/FASTQ Agent added and registered
+  8 sequence_qc/builtin tests OK
+  full suite: 2659 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+bed_stats bioinformatics Agent (stacked PR #1802)
+```
+
+## 2026-12-18 — PR #1802 bed_stats agent
+
+```text
+PR: #1802
+base: dev (retargeted after PR #1801 merged)
+approved_by: human (session user "批准合并，继续。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  bed_stats BED interval Agent added and registered
+  10 bed_stats/sequence_qc/builtin tests OK
+  full suite: 2663 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+broader bioinformatics Agent coverage
+```

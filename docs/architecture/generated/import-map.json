@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "1e21308cd29a20dc894026b00880047fc4428744bce68b3be9b2d77eeca5d32f"
+    "source_sha256": "897f428ef38b38a3b9b0502f20ff703abe9a37bd327df735a24c939f97efdf1d"
   },
   "cycles": [
     [
@@ -1472,6 +1472,10 @@
     },
     {
       "from": "services.agents.builtin",
+      "to": "services.agents.reference.sequence_qc"
+    },
+    {
+      "from": "services.agents.builtin",
       "to": "services.agents.registry"
     },
     {
@@ -1537,6 +1541,10 @@
     {
       "from": "services.agents.reference.scanpy_workflow",
       "to": "services.runtime.scanpy_workflow"
+    },
+    {
+      "from": "services.agents.reference.sequence_qc",
+      "to": "services.agents.contracts"
     },
     {
       "from": "services.agents.registry",
@@ -5251,6 +5259,7 @@
     "services.agents.reference.clustering",
     "services.agents.reference.scanpy_step",
     "services.agents.reference.scanpy_workflow",
+    "services.agents.reference.sequence_qc",
     "services.agents.registry",
     "services.ai",
     "services.ai.envelope_builder",
@@ -5826,8 +5835,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1258,
-    "modules": 683,
+    "internal_imports": 1260,
+    "modules": 684,
     "parse_errors": 11
   }
 }
