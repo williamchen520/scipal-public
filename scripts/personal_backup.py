@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import tempfile
 import zipfile
@@ -47,6 +48,40 @@ def _run(command: list[str], *, env: Mapping[str, str] | None = None) -> subproc
     if proc.returncode != 0:
         raise RuntimeError(f"command failed ({proc.returncode}): {command[0]}: {proc.stderr[-500:]}")
     return proc
+
+
+def _version_major(output: str) -> int:
+    match = re.search(r"(\d+)\.", output or "")
+    if not match:
+        raise RuntimeError(f"cannot parse PostgreSQL tool version: {output!r}")
+    return int(match.group(1))
+
+
+def _tool_major(tool: str) -> int:
+    return _version_major(_run([tool, "--version"]).stdout)
+
+
+def _server_major(dsn: str) -> int:
+    import psycopg
+
+    with psycopg.connect(dsn) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SHOW server_version_num")
+            row = cur.fetchone()
+    if not row:
+        raise RuntimeError("cannot read PostgreSQL server version")
+    return int(row[0]) // 10000
+
+
+def _check_client_major(tool: str, dsn: str) -> tuple[int, int]:
+    client = _tool_major(tool)
+    server = _server_major(dsn)
+    if client != server:
+        raise RuntimeError(
+            f"{tool} major version {client} does not match PostgreSQL server major "
+            f"{server}; install a matching PostgreSQL client"
+        )
+    return client, server
 
 
 def _passphrase(value: str | None) -> str:
@@ -150,6 +185,7 @@ def backup(
     if encrypted.exists():
         raise FileExistsError(f"refusing to overwrite backup: {encrypted}")
     secret = _passphrase(passphrase)
+    client_major, server_major = _check_client_major("pg_dump", dsn)
     digests = _table_digests(dsn)
     with tempfile.TemporaryDirectory() as tmp:
         plaintext = Path(tmp) / f"{label}.dump"
@@ -171,6 +207,8 @@ def backup(
         "config_sha256": sha256(config_archive),
         "config_files": config_names,
         "table_digests": digests,
+        "pg_client_major": client_major,
+        "server_major": server_major,
     }
     manifest_path = dest_dir / f"{label}-{stamp}_manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -207,6 +245,7 @@ def restore(
     if sha256(archive) != manifest["config_sha256"]:
         raise ValueError("config archive sha256 mismatch")
     secret = _passphrase(passphrase)
+    _check_client_major("pg_restore", target_dsn)
     target_config_dir = Path(target_config_dir)
     target_config_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:

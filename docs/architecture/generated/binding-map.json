@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "07226669b51712e7fee353156c57e788f7f1b7339d7b39cc55986c8d8206e09a"
+    "source_sha256": "39da87caedc7c44c9a638127a116705b315a12c5feef2c28496a3558db964593"
   },
   "bindings": [
     {
@@ -3193,6 +3193,16 @@
       "line": 71,
       "name": "SCIPAL_SCANPY_PYTHON",
       "source_module": "services.agents.reference.scanpy_step",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\agents\\reference\\scanpy_workflow.py",
+      "kind": "env",
+      "line": 69,
+      "name": "SCIPAL_SCANPY_PYTHON",
+      "source_module": "services.agents.reference.scanpy_workflow",
       "target_module": "",
       "target_symbol": ""
     },
@@ -6943,12 +6953,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 693,
+    "bindings": 694,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 80,
       "dynamic_import": 6,
-      "env": 452,
+      "env": 453,
       "registry": 37
     },
     "unresolved_dynamic": 17,

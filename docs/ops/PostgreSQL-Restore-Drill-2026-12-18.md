@@ -115,6 +115,8 @@ ERROR: unrecognized configuration parameter "transaction_timeout"
 
 The restore then succeeded with the PostgreSQL 16 client. Operational rule:
 keep `pg_dump`/`pg_restore` major version aligned with the server.
+`scripts/personal_backup.py` now performs this check before backup/restore and
+refuses a mismatched client/server major with a clear error.
 
 ## Boundary
 
