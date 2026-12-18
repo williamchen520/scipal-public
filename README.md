@@ -61,6 +61,8 @@ Wired and verified in the baseline:
   bio_fixture non-reference Agent adapter (synthetic FixtureBioRunner),
   scanpy_step non-reference Agent adapter (fixed step; requires SCIPAL_SCANPY_PYTHON),
   scanpy_workflow non-reference Agent adapter (PBMC3K contract; explicit approved_nodes),
+  sequence_qc non-reference Agent adapter (FASTA/FASTQ QC, root-scoped),
+  bed_stats non-reference Agent adapter (BED interval QC, root-scoped),
   real Scanpy workflow smoke on synthetic h5ad (scanpy 1.12.6),
   real PBMC3K dataset workflow smoke (2700 × 32738),
   persistent BioRun/BioStep registry smoke (9 steps/9 checkpoints/1 event),
@@ -292,7 +294,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2655 unit/integration tests (68 skipped)
+2663 unit/integration tests (68 skipped)
 ```
 
 ---
