@@ -1716,3 +1716,24 @@ Follow-up:
 ```text
 approve_before gate persistence smoke
 ```
+
+## 2026-12-18 — PR #1795 approve_before gate docs
+
+```text
+PR: #1795
+base: dev
+approved_by: human (session user "批准合并，继续。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  approve_before gate smoke passed
+  qc awaited approval; load only ran before approval; qc completed after approve
+  4 baseline docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+scanpy_worker production scheduler integration
+```
