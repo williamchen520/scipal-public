@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" role="img" aria-labelledby="title desc">
+  <title id="title">DSH coding 与生信编码能力的三层结构</title>
+  <desc id="desc">L1 通用编码能力、L2 生信领域能力、L3 科研治理能力，以及 DSH/本地模型到 SciPal 验收链的边界。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef6ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 42px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 20px; fill: #475569; }
+      .card { fill: #ffffff; stroke: #dbe5f0; stroke-width: 2; filter: url(#shadow); }
+      .layer-title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 27px; font-weight: 700; fill: #0f172a; }
+      .layer-body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 18px; fill: #334155; }
+      .layer-note { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 17px; font-weight: 700; }
+      .small-label { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 16px; font-weight: 700; fill: #64748b; }
+      .box-title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 23px; font-weight: 700; fill: #0f172a; }
+      .box-body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 17px; fill: #475569; }
+      .footer { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 19px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1200" fill="url(#bg)"/>
+  <circle cx="1720" cy="60" r="170" fill="#dbeafe" opacity="0.4"/>
+  <circle cx="60" cy="1140" r="180" fill="#dcfce7" opacity="0.35"/>
+
+  <text x="70" y="78" class="title">DSH coding 与生信编码能力</text>
+  <text x="70" y="116" class="subtitle">三层能力结构：DSH 是 L1 的可选生产力；SciPal 对 L1–L3 的最终接受负责</text>
+
+  <rect x="70" y="148" width="280" height="38" rx="19" fill="#dcfce7" stroke="#86efac"/>
+  <circle cx="94" cy="167" r="6" fill="#16a34a"/>
+  <text x="110" y="173" class="small-label" fill="#166534">DSH 最强：通用编码生产力</text>
+
+  <rect x="370" y="148" width="330" height="38" rx="19" fill="#dbeafe" stroke="#93c5fd"/>
+  <circle cx="394" cy="167" r="6" fill="#2563eb"/>
+  <text x="410" y="173" class="small-label" fill="#1e40af">SciPal 定义/验收：生信与科研治理</text>
+
+  <rect x="720" y="148" width="350" height="38" rx="19" fill="#fef3c7" stroke="#fcd34d"/>
+  <circle cx="744" cy="167" r="6" fill="#d97706"/>
+  <text x="760" y="173" class="small-label" fill="#92400e">DSH 不负责：审批、冻结、审计权威</text>
+
+  <text x="80" y="204" class="small-label">能力层级</text>
+  <text x="330" y="204" class="small-label">能力范围与成功标准</text>
+  <text x="1300" y="204" class="small-label">责任归属</text>
+
+  <!-- L1 -->
+  <rect x="80" y="220" width="1640" height="180" rx="20" class="card"/>
+  <rect x="80" y="220" width="16" height="180" rx="8" fill="#16a34a"/>
+  <circle cx="130" cy="262" r="30" fill="#dcfce7"/>
+  <text x="130" y="271" text-anchor="middle" class="layer-title">L1</text>
+  <text x="178" y="270" class="layer-title">通用编码能力</text>
+  <text x="110" y="318" class="layer-body">读仓库 / 写代码 / 补测试 / 修 bug / 重构 / 多文件修改</text>
+  <text x="110" y="354" class="layer-body">成功标准：能运行、测试通过、可维护</text>
+  <line x1="1280" y1="232" x2="1280" y2="388" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="1300" y="270" class="layer-note" fill="#166534">DSH 最强</text>
+  <text x="1300" y="310" class="layer-body">可替换的 coding provider</text>
+  <text x="1300" y="346" class="layer-body">本地模型也可以提供</text>
+
+  <!-- L2 -->
+  <rect x="80" y="430" width="1640" height="180" rx="20" class="card"/>
+  <rect x="80" y="430" width="16" height="180" rx="8" fill="#2563eb"/>
+  <circle cx="130" cy="472" r="30" fill="#dbeafe"/>
+  <text x="130" y="481" text-anchor="middle" class="layer-title">L2</text>
+  <text x="178" y="480" class="layer-title">生信领域能力</text>
+  <text x="110" y="528" class="layer-body">方法选择 / 参数语义 / 单位 / 参考基因组 / 批次 / QC</text>
+  <text x="110" y="564" class="layer-body">数据假设 / 工具版本 / 失败模式</text>
+  <text x="110" y="600" class="layer-body">成功标准：方法合理、参数有依据、结果可解释</text>
+  <line x1="1280" y1="442" x2="1280" y2="598" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="1300" y="480" class="layer-note" fill="#1e40af">SciPal 定义与验收</text>
+  <text x="1300" y="520" class="layer-body">DSH 可协助</text>
+  <text x="1300" y="556" class="layer-body">但必须有领域证据与约束</text>
+
+  <!-- L3 -->
+  <rect x="80" y="640" width="1640" height="180" rx="20" class="card"/>
+  <rect x="80" y="640" width="16" height="180" rx="8" fill="#d97706"/>
+  <circle cx="130" cy="682" r="30" fill="#fef3c7"/>
+  <text x="130" y="691" text-anchor="middle" class="layer-title">L3</text>
+  <text x="178" y="690" class="layer-title">科研治理能力</text>
+  <text x="110" y="738" class="layer-body">证据引用 / 可复现 / 沙盒执行 / 签名结果</text>
+  <text x="110" y="774" class="layer-body">人工审批 / 冻结 / 晋升 / 审计 / 事故修复</text>
+  <text x="110" y="810" class="layer-body">成功标准：可复现、可审计、责任清晰</text>
+  <line x1="1280" y1="652" x2="1280" y2="808" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="1300" y="690" class="layer-note" fill="#92400e">SciPal 自持</text>
+  <text x="1300" y="730" class="layer-body">DSH 不负责</text>
+  <text x="1300" y="766" class="layer-body">审批 / 冻结 / 审计权威</text>
+
+  <!-- Producer -> candidate -> SciPal acceptance -> controlled use -->
+  <text x="80" y="876" class="small-label">边界：谁生产，谁接受</text>
+
+  <rect x="80" y="900" width="280" height="170" rx="18" class="card"/>
+  <text x="106" y="934" class="box-title">生产者</text>
+  <text x="106" y="974" class="box-body">DSH / 本地模型</text>
+  <text x="106" y="1008" class="box-body">可替换</text>
+  <text x="106" y="1042" class="box-body" fill="#64748b">只提供代码能力</text>
+
+  <line x1="368" y1="985" x2="422" y2="985" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="430" y="900" width="300" height="170" rx="18" class="card"/>
+  <text x="456" y="934" class="box-title">候选产物</text>
+  <text x="456" y="974" class="box-body">CodeProposal</text>
+  <text x="456" y="1008" class="box-body">不是批准结果</text>
+  <text x="456" y="1042" class="box-body" fill="#64748b">还要进入验收链</text>
+
+  <line x1="738" y1="985" x2="792" y2="985" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="800" y="900" width="420" height="170" rx="18" class="card"/>
+  <text x="826" y="934" class="box-title">SciPal 验收链</text>
+  <text x="826" y="974" class="box-body">工作区 / 沙盒 / 签名</text>
+  <text x="826" y="1008" class="box-body">人工审查 / 冻结 / 晋升</text>
+  <text x="826" y="1042" class="box-body" fill="#64748b">L2 / L3 由 SciPal 自持</text>
+
+  <line x1="1228" y1="985" x2="1282" y2="985" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="1290" y="900" width="430" height="170" rx="18" class="card"/>
+  <text x="1316" y="934" class="box-title">受控使用</text>
+  <text x="1316" y="974" class="box-body">ToolRelease / BioRun</text>
+  <text x="1316" y="1008" class="box-body">可复现 / 可审计</text>
+  <text x="1316" y="1042" class="box-body" fill="#64748b">结论仍然由人负责</text>
+
+  <text x="70" y="1140" class="footer">DSH 可以写出生信代码；SciPal 决定它能不能作为科学方法使用。</text>
+  <text x="70" y="1172" class="footer">代码运行成功，不等于生物实验有效；生信编码能力是三层能力的闭环，而不是一次代码生成。</text>
+</svg>
