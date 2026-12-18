@@ -65,6 +65,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   真实 PBMC3K 经持久化 registry（9 steps/9 checkpoints/1 event）、
   真实 PBMC3K + 持久化 review_after gate 审批（3 条 review）、
   持久化 approve_before gate smoke、
+  持久化 Scanpy worker 端到端（队列 + 3 gates + completed）、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
   100k 行/表 PostgreSQL restore 规模演练、
   两个独立目标库并发 PostgreSQL restore 演练（50k 行/表）、
@@ -74,7 +75,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
-  生产 scheduler / 更广生信 Agent、正则/启发式自由文本 identifier 识别、
+  已部署 worker daemon/scheduler / 更广生信 Agent、正则/启发式自由文本 identifier 识别、
   完整生产数据集 restore 耗时、BoundedAgentLoop 生产 worker 接线。
 ```
 
@@ -281,7 +282,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2649 unit/integration tests (68 skipped)
+2652 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -337,13 +338,13 @@ code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 尚未实现：
 
 ```text
-生产 scheduler / 更广生信 Agent
+已部署 worker daemon/scheduler / 更广生信 Agent
 生产级 Excel 图表 Agent
 真实 CADD / WES / GWAS workflow 与数据
 真实 HPC / 集群 / quota / bind mounts 验证
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
-  正则/启发式自由文本 identifier 识别 / 生产 scheduler
+  正则/启发式自由文本 identifier 识别 / 已部署 worker daemon
 完整生产数据集 PostgreSQL restore 耗时
 ```
 
