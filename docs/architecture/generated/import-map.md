@@ -7,10 +7,10 @@
 
 ```text
 modules:          689
-internal imports: 1272
+internal imports: 1273
 cycles:           7
 parse errors:     11
-source SHA-256:   35be280e0fa6acf3ed7dfe174df853dbf1ccf5e7a3a0aa2177fddf13a898eabe
+source SHA-256:   8d6ea15e0e6aa9edb25f6c65097918903fb35a752f6403aafe0c56adb1087dd5
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `build_db.parse_service` | `build_db.parsers.pipeline` |
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
-| … | 1212 more |
+| … | 1213 more |
 
 ## Parse errors
 
@@ -109,10 +109,10 @@ flowchart LR
 
 - `services.claims.pg_write` ↔ `services.claims.service`
 - `services.runtime.bio_incidents` ↔ `services.runtime.bio_steps`
+- `services.agents.bio_code` ↔ `services.agents.dsh_acp`
 - `services.search.hybrid_search` ↔ `services.search.pg_paragraph_retriever` ↔ `services.search.reranker`
 - `services.search.agentic_search` ↔ `services.search.unified_retriever`
 - `services.imports.paper_lane` ↔ `services.pipeline.builtin` ↔ `services.pipeline.registry`
 - `services.review.pg_tasks` ↔ `services.review.task_manager`
-- `services.agents.bio_code` ↔ `services.agents.dsh_acp`
 
 Full data: `import-map.json`.

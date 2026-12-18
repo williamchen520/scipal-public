@@ -2347,3 +2347,25 @@ Follow-up:
 ```text
 wire default local code provider into an actual BioAgent/worker entrypoint
 ```
+
+## 2026-12-19 — PR #1824 code implement route uses local provider
+
+```text
+PR: #1824
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  /api/code/libraries/<id>/implement uses build_code_authoring_provider
+  default local_model when DSH is not configured
+  route test covers local proposal without DSH
+  full suite: 2701 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+wire default local code provider into BioAgent/worker execution entrypoint
+```
