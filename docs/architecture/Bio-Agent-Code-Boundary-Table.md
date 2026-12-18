@@ -275,6 +275,7 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
   ToolRelease draft creation freezes derivation -> status=approved
   Python/Nextflow/R/shell/YAML/Snakemake effective parameter extraction; hidden critical constants flagged
   optional DSH ACP v1 stdio provider (SCIPAL_DSH_ACP_COMMAND)
+  CodeProposal includes effective/critical/hidden parameter metadata
 
 尚未实现：
   code capability golden tasks

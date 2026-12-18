@@ -12,6 +12,7 @@ from typing import Any, Callable, Iterable, Protocol
 
 from code_rag.answer import evidence
 from code_rag.implement import build_prompt, build_proposal, parse_response
+from services.runtime.code_parameters import extract_from_files
 
 ROLES = {"executor", "planner", "author", "reviewer"}
 DATA_ACCESS = {"metadata_only", "schema_only", "approved_data"}
@@ -149,6 +150,9 @@ class CodeProposal:
     tests: tuple[str, ...] = ()
     expected_outputs: tuple[str, ...] = ()
     limitations: tuple[str, ...] = ()
+    parameters: tuple[dict[str, Any], ...] = ()
+    critical_parameters: tuple[str, ...] = ()
+    hidden_critical: tuple[str, ...] = ()
     provider: str = ""
     model: str = ""
     status: str = "proposed"
@@ -262,13 +266,18 @@ class LocalCodeAuthoringProvider:
             items=items,
             target_paths=target_paths or None,
         )
+        files = tuple(dict(item) for item in raw.get("files") or ())
+        extraction = extract_from_files(files)
         return CodeProposal(
             proposal_id=str(raw["proposal_id"]),
             task=request.task,
             base_snapshot=request.base_snapshot,
             summary=str(raw.get("summary") or ""),
-            files=tuple(dict(item) for item in raw.get("files") or ()),
+            files=files,
             citations=tuple(str(item) for item in raw.get("citations") or ()),
+            parameters=tuple(item.to_dict() for item in extraction.parameters),
+            critical_parameters=extraction.critical_parameters,
+            hidden_critical=extraction.hidden_critical,
             provider=self.provider,
             model=self.model,
             status=str(raw.get("status") or "proposed"),

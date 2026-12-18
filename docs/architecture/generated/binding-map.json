@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "9c8edaee349e185315b75279c75dd871e88bf06939d874dd5934571f61cffdef"
+    "source_sha256": "16dbb3a1b336c3073a3048e179fe7b7cbddd7a2c113f12690a8877e8f896aa91"
   },
   "bindings": [
     {
@@ -3183,6 +3183,16 @@
       "line": 17,
       "name": "SCIPAL_H5_WEBHOOK_SECRET",
       "source_module": "routes.webhooks",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\agents\\dsh_acp.py",
+      "kind": "env",
+      "line": 252,
+      "name": "SCIPAL_DSH_ACP_COMMAND",
+      "source_module": "services.agents.dsh_acp",
       "target_module": "",
       "target_symbol": ""
     },
@@ -7023,12 +7033,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 701,
+    "bindings": 702,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 80,
       "dynamic_import": 6,
-      "env": 458,
+      "env": 459,
       "registry": 39
     },
     "unresolved_dynamic": 17,

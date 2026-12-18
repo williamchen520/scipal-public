@@ -92,6 +92,29 @@ class BioCodeContractTest(unittest.TestCase):
         self.assertEqual(analysis.package_version, "1.0")
         self.assertEqual(analysis.evidence_refs[0]["id"], "E1")
 
+    def test_local_provider_proposal_includes_effective_parameters(self):
+        completion = json.dumps({
+            "summary": "adds qc script",
+            "files": [{
+                "path": "scripts/qc.py",
+                "content": (
+                    "import argparse\n"
+                    "THRESHOLD = 0.05\n"
+                    "parser = argparse.ArgumentParser()\n"
+                    "parser.add_argument('--min-genes', type=int, default=200)\n"
+                ),
+            }],
+            "citations": ["E1"],
+        })
+        provider = LocalCodeAuthoringProvider(
+            fake_search, lambda system, user: completion,
+        )
+        proposal = provider.propose(CodeAuthoringRequest(
+            task="add qc script", target_paths=("scripts/qc.py",),
+        ))
+        self.assertIn("min_genes", proposal.critical_parameters)
+        self.assertIn("THRESHOLD", proposal.hidden_critical)
+
     def test_repair_includes_failure_logs_in_task(self):
         completion = json.dumps({
             "summary": "fixes normalize",

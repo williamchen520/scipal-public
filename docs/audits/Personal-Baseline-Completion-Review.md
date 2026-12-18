@@ -64,6 +64,7 @@ Post-baseline wiring completed:
   effective parameter extraction from Python/Nextflow code
   R/shell/YAML/Snakemake effective parameter extraction
   optional DSH ACP v1 stdio code-authoring provider
+  CodeProposal carries effective/critical/hidden parameter metadata
   DSH ACP transport smoke (model auth missing)
   worker install schtasks.exe fallback attempted + HKCU Run fallback verified
   real PostgreSQL 16 restore drill (Docker, encrypted backup, digest verified)
