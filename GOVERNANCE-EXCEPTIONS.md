@@ -1997,3 +1997,25 @@ Follow-up:
 ```text
 sandbox test attestation -> update derivation test status
 ```
+
+## 2026-12-18 — PR #1808 signed sandbox test attestation
+
+```text
+PR: #1808
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  sandbox worker signs test results with HMAC-SHA256
+  SciPal verifies HMAC + proposal digest before updating derivation test status
+  20 attestation/code workspace/route tests OK
+  full suite: 2680 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+close direct create_derivation test_status bypass
+```

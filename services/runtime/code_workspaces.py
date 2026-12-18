@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -15,6 +16,11 @@ from typing import Any, Protocol
 from code_rag.implement import validate_files
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
+from services.runtime.code_attestation import (
+    attestation_secret,
+    proposal_sha256_from_patch,
+    verify_result,
+)
 
 WORKSPACE_ID_RE = re.compile(r"^codews_[a-z0-9]{6,40}$")
 DERIVATION_ID_RE = re.compile(r"^deriv_[a-z0-9]{6,40}$")
@@ -100,6 +106,14 @@ class CodeWorkspaceStore(Protocol):
     def list_workspaces(self, workspace_id: str) -> list[dict[str, Any]]: ...
     def save_derivation(self, derivation: CodeDerivation, actor: str) -> dict[str, Any]: ...
     def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]: ...
+    def update_derivation_test(
+        self,
+        workspace_id: str,
+        derivation_id: str,
+        test_status: str,
+        tests: list[dict[str, Any]],
+        actor: str,
+    ) -> dict[str, Any]: ...
     def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]:
         with core_connection() as pg:
             set_search_path(pg, "public")
@@ -198,6 +212,24 @@ class PostgresCodeWorkspaceStore:
                 (workspace_id, derivation_id),
             ).fetchone()
         return self._row(row)
+
+    def update_derivation_test(
+        self,
+        workspace_id: str,
+        derivation_id: str,
+        test_status: str,
+        tests: list[dict[str, Any]],
+        actor: str,
+    ) -> dict[str, Any]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE code_derivations SET test_status=%s, tests_json=%s::jsonb "
+                "WHERE workspace_id=%s AND derivation_id=%s AND status='candidate' RETURNING *",
+                (test_status, json.dumps(tests, ensure_ascii=False), workspace_id, derivation_id),
+            ).fetchone()
+            pg.commit()
+        return self._row(row) or {}
 
 
 class CodeWorkspaceRegistry:
@@ -335,3 +367,53 @@ class CodeWorkspaceRegistry:
 
     def get_derivation(self, workspace_id: str, derivation_id: str) -> dict[str, Any] | None:
         return self.store.get_derivation(workspace_id, derivation_id)
+
+    def record_test_attestation(
+        self,
+        workspace_id: str,
+        derivation_id: str,
+        result: dict[str, Any],
+        *,
+        secret: str | None = None,
+    ) -> dict[str, Any]:
+        """Apply a signed sandbox result to a candidate derivation."""
+        derivation = self.store.get_derivation(workspace_id, derivation_id)
+        if derivation is None:
+            raise CodeWorkspaceError("code derivation not found", "derivation_not_found")
+        if derivation.get("status") != "candidate":
+            raise CodeWorkspaceError("derivation is not a candidate", "derivation_not_candidate")
+        configured = attestation_secret() if secret is None else str(secret)
+        if not configured:
+            raise CodeWorkspaceError(
+                "sandbox attestation secret not configured",
+                "attestation_secret_required",
+            )
+        if not verify_result(result, configured):
+            raise CodeWorkspaceError("invalid sandbox attestation", "invalid_attestation")
+        try:
+            expected_digest = proposal_sha256_from_patch(str(derivation.get("patch") or ""))
+        except (ValueError, TypeError) as exc:
+            raise CodeWorkspaceError("derivation patch is not a proposal bundle", "invalid_patch_bundle") from exc
+        actual_digest = str((result.get("provenance") or {}).get("proposal_sha256") or "")
+        if not actual_digest or not hmac.compare_digest(expected_digest, actual_digest):
+            raise CodeWorkspaceError("sandbox result does not match derivation", "proposal_digest_mismatch")
+        sandbox_status = str(result.get("status") or "")
+        if sandbox_status == "passed":
+            test_status = "passed"
+        elif sandbox_status in {"failed", "timeout", "rejected"}:
+            test_status = "failed"
+        else:
+            raise CodeWorkspaceError(f"unsupported sandbox status: {sandbox_status}", "invalid_sandbox_status")
+        tests = [{
+            "kind": "sandbox",
+            "status": sandbox_status,
+            "exit_code": result.get("exit_code"),
+            "duration_seconds": result.get("duration_seconds"),
+            "test_module": str(result.get("test_module") or ""),
+            "image": str(result.get("image") or ""),
+            "provenance": result.get("provenance") or {},
+            "attestation": result.get("attestation") or {},
+        }]
+        return self.store.update_derivation_test(
+            workspace_id, derivation_id, test_status, tests, "sandbox"
+        )

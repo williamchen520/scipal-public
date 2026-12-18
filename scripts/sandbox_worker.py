@@ -22,8 +22,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.code_sandbox import run_sandbox
+from services.runtime.code_attestation import (
+    attestation_key_id,
+    attestation_secret,
+    sign_result,
+)
 
 TOKEN = os.environ.get("SCIPAL_SANDBOX_TOKEN", "").strip()
+ATTESTATION_SECRET = attestation_secret()
+ATTESTATION_KEY_ID = attestation_key_id()
 SEMAPHORE = threading.Semaphore(1)
 QUEUE_WAIT = max(0, int(os.environ.get("SCIPAL_SANDBOX_QUEUE_WAIT", "30")))
 EVENTS = Path(os.environ.get("SCIPAL_SANDBOX_EVENTS", "logs/sandbox-events.jsonl"))
@@ -86,6 +93,10 @@ class Handler(BaseHTTPRequestHandler):
                     path.unlink(missing_ok=True)
             finally:
                 SEMAPHORE.release()
+            if ATTESTATION_SECRET:
+                result["attestation"] = sign_result(
+                    result, ATTESTATION_SECRET, key_id=ATTESTATION_KEY_ID
+                )
             EVENTS.parent.mkdir(parents=True, exist_ok=True)
             with EVENTS.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps({

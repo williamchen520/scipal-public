@@ -11,6 +11,7 @@ from services.runtime.code_workspaces import (
     CodeWorkspaceError,
     CodeWorkspaceRegistry,
 )
+from services.runtime.code_attestation import proposal_sha256, sign_result
 
 
 class FakeStore:
@@ -32,6 +33,12 @@ class FakeStore:
     def save_derivation(self, derivation, actor):
         row = derivation.to_dict()
         self.derivations[(derivation.workspace_id, derivation.derivation_id)] = row
+        return row
+
+    def update_derivation_test(self, workspace_id, derivation_id, test_status, tests, actor):
+        row = self.derivations[(workspace_id, derivation_id)]
+        row["test_status"] = test_status
+        row["tests"] = tests
         return row
 
     def get_derivation(self, workspace_id, derivation_id):
@@ -131,6 +138,63 @@ class CodeWorkspaceTest(unittest.TestCase):
                 {"files": [{"path": "../secret.py", "content": "x = 1\n"}]},
             )
         self.assertEqual(ctx.exception.code, "invalid_proposal")
+
+    def test_record_signed_test_attestation(self):
+        workspace = self._workspace()
+        proposal = {
+            "proposal_id": "prop_attest",
+            "files": [{"path": "src/a.py", "content": "x = 1\n"}],
+        }
+        candidate = self.registry.create_candidate_from_proposal(
+            "ws_1", "u1", workspace["code_workspace_id"], proposal,
+        )
+        result = {
+            "status": "passed",
+            "exit_code": 0,
+            "duration_seconds": 1.2,
+            "test_module": "test_proposal",
+            "image": "scipal-app:latest",
+            "network": "none",
+            "workspace": "read-only",
+            "provenance": {
+                "proposal_sha256": proposal_sha256(proposal["files"]),
+                "image": "scipal-app:latest",
+                "image_id": "sha256:img",
+                "artifacts_sha256": "abc",
+            },
+        }
+        result["attestation"] = sign_result(result, "secret")
+        row = self.registry.record_test_attestation(
+            "ws_1", candidate["derivation_id"], result, secret="secret",
+        )
+        self.assertEqual(row["test_status"], "passed")
+        self.assertEqual(row["tests"][0]["kind"], "sandbox")
+        self.assertEqual(row["tests"][0]["attestation"]["alg"], "hmac-sha256")
+
+    def test_record_test_attestation_rejects_bad_signature(self):
+        workspace = self._workspace()
+        proposal = {
+            "proposal_id": "prop_bad_signature",
+            "files": [{"path": "src/a.py", "content": "x = 1\n"}],
+        }
+        candidate = self.registry.create_candidate_from_proposal(
+            "ws_1", "u1", workspace["code_workspace_id"], proposal,
+        )
+        result = {
+            "status": "passed",
+            "exit_code": 0,
+            "test_module": "test_proposal",
+            "image": "scipal-app:latest",
+            "network": "none",
+            "workspace": "read-only",
+            "provenance": {"proposal_sha256": proposal_sha256(proposal["files"])},
+        }
+        result["attestation"] = sign_result(result, "wrong-secret")
+        with self.assertRaises(CodeWorkspaceError) as ctx:
+            self.registry.record_test_attestation(
+                "ws_1", candidate["derivation_id"], result, secret="secret",
+            )
+        self.assertEqual(ctx.exception.code, "invalid_attestation")
 
     def test_migration_contains_workspace_contract(self):
         text = Path("deploy/sql/116_bio_code_workspaces.sql").read_text(encoding="utf-8")

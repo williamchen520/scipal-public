@@ -14,6 +14,7 @@ from flask import Blueprint, jsonify, request, session
 
 from config.settings import DATABASE_PATH
 from services.platform.libraries import get_library, set_status
+from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
 from services.security.human_action import require_human_action
 from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
@@ -317,6 +318,18 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
             return jsonify({"error": "sandbox rejected request", "detail": detail}), exc.code
         except Exception as exc:  # noqa: BLE001
             return jsonify({"error": f"sandbox unavailable: {exc}"}), 502
+        derivation_id = str(body.get("derivation_id") or "").strip()
+        if derivation_id:
+            try:
+                result["derivation"] = CodeWorkspaceRegistry().record_test_attestation(
+                    _workspace() or "", derivation_id, result
+                )
+            except CodeWorkspaceError as exc:
+                return jsonify({
+                    "error": str(exc),
+                    "code": exc.code,
+                    "sandbox": result,
+                }), 409
         execution_id = ""
         try:
             recorded, code = _fetch("POST", f"/libraries/{urllib.parse.quote(library_id)}/executions", {
