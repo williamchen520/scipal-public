@@ -142,6 +142,7 @@ class CodeWorkspaceTest(unittest.TestCase):
         self.assertEqual(row["tests"], [])
         self.assertTrue(row["patch_hash"].startswith("sha256:"))
         self.assertIn("prop_1", row["patch"])
+        self.assertIn("parameter_extraction", row["patch"])
 
     def test_candidate_from_invalid_proposal_is_rejected(self):
         workspace = self._workspace()
