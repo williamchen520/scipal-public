@@ -135,3 +135,13 @@ python scripts/code_freshness.py --max-age-days 30
 python scripts/schedule_code_revalidation.py --once --dry-run
 python scripts/control_plane_reuse_check.py
 ```
+
+## 8. Scanpy worker daemon（Windows）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_scanpy_worker.ps1 -Start
+```
+
+安装脚本注册 `SciPalScanpyWorker` 计划任务；运行脚本读取 `deploy\.env`，
+调用 `scripts\run_scanpy_worker.py --poll 2`，日志写入
+`logs\scanpy_worker.log`。`SCIPAL_SCANPY_PYTHON` 必须指向独立 scanpy 环境。

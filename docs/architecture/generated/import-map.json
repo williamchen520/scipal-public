@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "1bed693eaec586a67ce41076899c4524276c5e058605ea8ebb8c44b9eb245f07"
+    "source_sha256": "f3ba48cac38d8474769ca7af243e8418cf43ddcb1809621a12044c7d83782271"
   },
   "cycles": [
     [
@@ -3935,6 +3935,18 @@
       "to": "services.runtime.scanpy_hpc_runner"
     },
     {
+      "from": "services.runtime.scanpy_worker",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.scanpy_worker",
+      "to": "services.runtime.scanpy_runner"
+    },
+    {
+      "from": "services.runtime.scanpy_worker",
+      "to": "services.runtime.scanpy_workflow"
+    },
+    {
       "from": "services.runtime.site_contract_bridge",
       "to": "services.runtime.site_bundle"
     },
@@ -5592,6 +5604,7 @@
     "services.runtime.scanpy_hpc_runner",
     "services.runtime.scanpy_runner",
     "services.runtime.scanpy_step_site_runner",
+    "services.runtime.scanpy_worker",
     "services.runtime.scanpy_workflow",
     "services.runtime.site_bundle",
     "services.runtime.site_contract_bridge",
@@ -5813,8 +5826,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1255,
-    "modules": 682,
+    "internal_imports": 1258,
+    "modules": 683,
     "parse_errors": 11
   }
 }

@@ -67,6 +67,7 @@ Wired and verified in the baseline:
   real Scanpy PBMC3K + persisted review_after gate approvals (3 reviews),
   persisted approve_before gate smoke,
   durable Scanpy worker end-to-end (queue + 3 gates + completed),
+  Scanpy worker daemon start/install scripts,
   PostgreSQL 16 restore drill (Docker, digest verified),
   100k rows/table PostgreSQL restore scale drill,
   concurrent two-target PostgreSQL restore drill (50k rows/table),
@@ -77,7 +78,7 @@ Wired and verified in the baseline:
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  deployed worker daemon/scheduler / broader bioinformatics agents,
+  Task Scheduler deployment validation / broader bioinformatics agents,
   regex-based free-text identifier detection (configurable), full production
   dataset restore timing, and production worker wiring.
 ```
@@ -288,7 +289,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2652 unit/integration tests (68 skipped)
+2653 unit/integration tests (68 skipped)
 ```
 
 ---
@@ -344,13 +345,13 @@ code freshness revalidation, Personal UI/runbook, reproducible baseline tag
 Not implemented yet:
 
 ```text
-deployed worker daemon/scheduler / broader bioinformatics agents
+Task Scheduler deployment validation / broader bioinformatics agents
 production Excel chart Agent
 real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-regex-based free-text identifier detection / deployed worker daemon
+regex-based free-text identifier detection / Task Scheduler validation
 full production-dataset PostgreSQL restore timing
 ```
 

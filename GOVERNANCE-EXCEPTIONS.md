@@ -1759,3 +1759,26 @@ Follow-up:
 ```text
 daemon start/install scripts
 ```
+
+## 2026-12-18 — PR #1797 scanpy worker install scripts
+
+```text
+PR: #1797
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  4 scanpy worker tests OK
+  full suite: 2653 tests, OK (skipped=68), PYTHON_EXIT=0
+  migrations=136 errors=0
+  validate_arch / spec / generate_all OK
+  scripts: run_scanpy_worker.ps1 + install_scanpy_worker.ps1
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+actual Windows Task Scheduler install validation
+```
