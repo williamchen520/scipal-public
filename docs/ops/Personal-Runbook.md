@@ -145,3 +145,6 @@ powershell -ExecutionPolicy Bypass -File scripts\install_scanpy_worker.ps1 -Star
 安装脚本注册 `SciPalScanpyWorker` 计划任务；运行脚本读取 `deploy\.env`，
 调用 `scripts\run_scanpy_worker.py --poll 2`，日志写入
 `logs\scanpy_worker.log`。`SCIPAL_SCANPY_PYTHON` 必须指向独立 scanpy 环境。
+
+当前 smoke 环境 Scheduled Task cmdlet 不可用，安装脚本已回退到 HKCU Run
+并验证注册/清理；在可用的 Windows 环境仍需验证实际 Scheduled Task 安装。

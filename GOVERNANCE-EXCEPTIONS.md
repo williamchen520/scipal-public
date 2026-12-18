@@ -1782,3 +1782,24 @@ Follow-up:
 ```text
 actual Windows Task Scheduler install validation
 ```
+
+## 2026-12-18 — PR #1798 worker install fallback smoke docs
+
+```text
+PR: #1798
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  HKCU Run fallback registration and cleanup verified
+  Scheduled Task cmdlets unavailable in this environment
+  4 baseline docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+schtasks.exe fallback for actual Task Scheduler registration
+```

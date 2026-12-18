@@ -67,6 +67,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   持久化 approve_before gate smoke、
   持久化 Scanpy worker 端到端（队列 + 3 gates + completed）、
   Scanpy worker daemon 启动/安装脚本、
+  worker install HKCU Run fallback smoke、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
   100k 行/表 PostgreSQL restore 规模演练、
   两个独立目标库并发 PostgreSQL restore 演练（50k 行/表）、
@@ -76,7 +77,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Personal UI、runbook、可复现 tag。
 
 已实现为模块/协议 + 离线测试，但未完全接入每条生产路径：
-  实际 Task Scheduler 安装验证 / 更广生信 Agent、正则/启发式自由文本 identifier 识别、
+  当前环境 Task Scheduler 实际验证 / 更广生信 Agent、正则/启发式自由文本 identifier 识别、
   完整生产数据集 restore 耗时、BoundedAgentLoop 生产 worker 接线。
 ```
 
@@ -339,13 +340,13 @@ code freshness revalidation、Personal UI/runbook、可复现 baseline tag
 尚未实现：
 
 ```text
-实际 Task Scheduler 安装验证 / 更广生信 Agent
+当前环境 Task Scheduler 实际验证 / 更广生信 Agent
 生产级 Excel 图表 Agent
 真实 CADD / WES / GWAS workflow 与数据
 真实 HPC / 集群 / quota / bind mounts 验证
 B4 仪器电脑验证
 Harness MCP 的 GUI profile 挂载
-  正则/启发式自由文本 identifier 识别 / Task Scheduler 验证
+  正则/启发式自由文本 identifier 识别 / Task Scheduler 实际验证
 完整生产数据集 PostgreSQL restore 耗时
 ```
 
@@ -374,6 +375,7 @@ Harness MCP 的 GUI profile 挂载
 - [PostgreSQL Restore Drill 2026-12-18](docs/ops/PostgreSQL-Restore-Drill-2026-12-18.md)
 - [Scanpy Workflow Smoke 2026-12-18](docs/ops/Scanpy-Workflow-Smoke-2026-12-18.md)
 - [BioStep Registry Persistence Smoke 2026-12-18](docs/ops/BioStep-Registry-Smoke-2026-12-18.md)
+- [Scanpy Worker Install Smoke 2026-12-18](docs/ops/Scanpy-Worker-Install-Smoke-2026-12-18.md)
 - [Personal Baseline Architecture SVG](docs/architecture/assets/personal-baseline-architecture.svg)
 - [转化医学临床数据访问与审计设计（仅设计）](docs/plans/bio-agent/04-clinical-translational-data-audit-design.md)
 - [研究方案治理、审阅与执行编排设计（仅设计）](docs/plans/bio-agent/05-research-protocol-review-and-execution-audit-design.md)
