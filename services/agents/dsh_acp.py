@@ -288,5 +288,8 @@ class DshAcpCodeAuthoringProvider:
     def propose(self, request: CodeAuthoringRequest) -> CodeProposal:
         return self._local.propose(request)
 
+    def propose_tests(self, request: CodeAuthoringRequest) -> CodeProposal:
+        return self._local.propose_tests(request)
+
     def repair(self, request: CodeRepairRequest) -> CodeProposal:
         return self._local.repair(request)

@@ -200,6 +200,7 @@ class CodeAuthoringProvider(Protocol):
 
     def analyze(self, request: CodeAnalysisRequest) -> CodeAnalysis: ...
     def propose(self, request: CodeAuthoringRequest) -> CodeProposal: ...
+    def propose_tests(self, request: CodeAuthoringRequest) -> CodeProposal: ...
     def repair(self, request: CodeRepairRequest) -> CodeProposal: ...
 
 
@@ -298,3 +299,33 @@ class LocalCodeAuthoringProvider:
             top_k=request.top_k,
         )
         return self.propose(repair_request)
+
+    def propose_tests(self, request: CodeAuthoringRequest) -> CodeProposal:
+        """Return a test-only proposal; production files still need author review."""
+        test_request = CodeAuthoringRequest(
+            task=(
+                f"{request.task}\n\n"
+                "Write tests only. Do not modify production code."
+            ),
+            target_paths=request.target_paths,
+            base_snapshot=request.base_snapshot,
+            top_k=request.top_k,
+            allowed_languages=request.allowed_languages,
+        )
+        proposal = self.propose(test_request)
+        if not any(_is_test_path(str(item.get("path") or "")) for item in proposal.files):
+            raise CodeAuthoringError(
+                "test proposal must contain at least one test file",
+                "test_file_required",
+            )
+        return proposal
+
+
+def _is_test_path(path: str) -> bool:
+    normalized = path.replace("\\", "/").lower().lstrip("/")
+    name = normalized.rsplit("/", 1)[-1]
+    return (
+        name.startswith("test_")
+        or name.endswith("_test.py")
+        or "/tests/" in f"/{normalized}"
+    )

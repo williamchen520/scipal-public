@@ -277,8 +277,8 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
   optional DSH ACP v1 stdio provider (SCIPAL_DSH_ACP_COMMAND)
   CodeProposal includes effective/critical/hidden parameter metadata
   code capability golden tasks for parameter and proposal contracts
+  CodeAuthor propose_tests surface with test-file validation
 
 尚未实现：
   real installed-DSH ACP integration test (transport OK; model auth missing)
-  full CodeAuthor skill surface (beyond proposal/analyze/repair)
 ```
