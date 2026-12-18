@@ -78,6 +78,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   ToolRelease 创建需要 human action + derivation 测试证据、
   ToolRelease 草稿创建会冻结已审查的 derivation、
   从 Python/Nextflow proposal 抽取 effective parameters；隐藏 critical 常量会被标记、
+  R/shell/YAML/Snakemake effective parameter 抽取、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
   PostgreSQL 16 restore drill（Docker，摘要校验通过）、
@@ -313,7 +314,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2688 unit/integration tests (68 skipped)
+2691 unit/integration tests (68 skipped)
 ```
 
 ---
