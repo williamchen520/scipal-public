@@ -87,14 +87,30 @@ The coordinator stopped at each `review_after` gate, `approve_step()` wrote a
 human review and marked the gate approved, then `advance()` resumed and
 finished the workflow.
 
+## approve_before gate
+
+```text
+contract: pbmc3k_contract, qc gate_policy=approve_before, other gates none
+run_id: run_approve_before
+first advance: awaiting_approval
+waiting_for: step_qc_02c1ef93c8
+runner calls before approval: 1 (load step only; qc not executed)
+after approve_step: gate_status=approved
+second advance: completed
+steps: 9
+checkpoints: 9
+reviews: 1
+qc gate: approve_before / approved
+```
+
 ## Boundary
 
 ```text
 This validates persistent BioRun/BioStep registry writes and completion
 finalization with a fake runner, a real Scanpy PBMC3K run, and the persisted
-review_after human-gate path.
+review_after and approve_before human-gate paths.
 It still uses a minimal schema rather than the full production migration set,
-does not cover approve_before gates or production scheduler workers.
+does not cover production scheduler workers.
 ```
 
 ## Reproduce (outline)
