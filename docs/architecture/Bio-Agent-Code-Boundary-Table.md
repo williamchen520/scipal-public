@@ -1,7 +1,7 @@
 # BioAgent 代码生产能力 — 设计边界表（讨论稿）
 
-> 状态：Accepted design（讨论稿已确认）；implementation pending
-> 日期：2026-12-18
+> 状态：Accepted design（讨论稿已确认）；核心 code capability 已实现（见 §9）
+> 日期：2026-12-19
 > 范围：BioAgent 的代码理解、代码生产、验证、冻结、复用，以及 DSH 作为可选 provider 的边界
 > 关联：Agent contracts、Bio run/step、ToolContract/ToolRelease、CodeRAG、CodeWorkspace/CodeDerivation、sandbox、ToolInspector、Harness
 
@@ -22,6 +22,75 @@ ToolContract 代码和能力沉淀为可审批、可复用的契约
 **BioTool / BioExecutor**，不是完整的 BioAgent。BioAgent 可以内部委托
 `CodeAuthor` 角色或外部 provider 去写代码，但 BioAgent 对结果负责。
 
+## 0.1 DSH coding 与生信编码能力：三层结构
+
+DSH 的编码能力是 **L1 通用编码生产力**；我们要的生信编码能力是 **L1 + L2 + L3 的闭环**。
+DSH 可以写出生信代码，但“代码能运行”不等于“它可以作为科学方法被使用”。
+
+![DSH coding 与生信编码能力三层图](assets/scipal-code-capability-layers-zh.png)
+
+| 层级 | 能力 | 成功标准 | 责任归属 |
+|---|---|---|---|
+| L1 通用编码能力 | 读仓库、写代码、补测试、修 bug、重构、多文件修改 | 能运行、测试通过、可维护 | DSH 强项；本地模型或 DSH 都可作为 provider |
+| L2 生信领域能力 | 方法选择、参数语义、单位、参考基因组、批次、QC、数据假设、工具版本、失败模式 | 方法合理、参数有依据、结果可解释 | SciPal 定义与验收；DSH 可协助，但需要领域证据与约束 |
+| L3 科研治理能力 | 证据引用、可复现、沙盒执行、签名结果、人工审批、冻结、晋升、审计、事故修复 | 可复现、可审计、责任清晰 | SciPal 自持；DSH 不负责 |
+
+### DSH 可以做什么
+
+```text
+作为 L1 的可选 coding provider：
+  读代码/仓库、提出代码 diff、补测试、分析失败、提出修复候选
+
+作为领域助手（需要额外证据与工具）：
+  在给定方法、参数、工具和证据约束下，协助 L2 的代码生产
+```
+
+### DSH 不负责什么
+
+```text
+不决定方法学是否适用
+不决定参数默认值是否合理
+不决定临界参数变更是否需要重新验证
+不决定代码是否可进入 ToolContract / ToolRelease
+不批准、不冻结、不发布、不代替人类负责
+```
+
+### 为什么这个区分重要
+
+```text
+代码通过测试，只能说明“程序按预期运行”；
+生信编码还需要说明“这个程序产生的结果是否科学上可信”。
+
+例如：
+  min_genes 是否适合当前数据集？
+  参考基因组和基因注释版本是否正确？
+  batch / donor 是否被正确处理？
+  QC、敏感性和复现结果是否符合预期？
+  关键参数变更后是否需要重新验证？
+```
+
+### 当前实现映射
+
+```text
+L1 provider:
+  LocalCodeAuthoringProvider
+  DshAcpCodeAuthoringProvider（可选）
+  两者都只产出 CodeProposal
+
+L2 入口:
+  effective parameter extraction
+  code capability golden tasks
+  ToolContract / ToolInspector / 领域参数契约
+
+L3 验收:
+  CodeWorkspace -> sandbox + signed attestation
+  -> human review / ToolRelease draft
+  -> derivation freeze -> ToolRelease approval
+  -> Audit / BioRun / incident-repair
+```
+
+因此，DSH 是 L1 的生产力，不是 L2/L3 的权威；替换 DSH 不会改变 SciPal 的验收链。
+
 ## 1. 角色边界
 
 | 角色 | 主要职责 | 可以 | 不可以 |
@@ -31,7 +100,7 @@ ToolContract 代码和能力沉淀为可审批、可复用的契约
 | CodeAuthor | 代码理解、脚本/流程编写、测试和修复建议 | 读代码/包/文档、在 CodeWorkspace 中提出 diff、写测试、提出修复 | 直接改生产插件、直接执行宿主代码、批准代码、绕过 sandbox |
 | BioReviewer | 独立审查代码、参数、结果和风险 | 审查、拒绝、要求复现或补测 | 与 CodeAuthor 同一身份自审；替代人类最终决定 |
 | Human | 目标、批准、冻结、发布和最终责任 | 批准、拒绝、冻结、发布、关闭 incident | 把最终责任委托给 Agent 自动完成 |
-| DSH（可选） | 外部 agent runtime / coding provider | 通过 MCP/HTTP 提供建议代码、分析和修复候选 | 成为 SciPal 的 runtime 硬依赖；直接写 DB；持有审批权 |
+| DSH（可选） | 外部 agent runtime / coding provider | 通过 ACP stdio 或 MCP/HTTP 提供建议代码、分析和修复候选 | 成为 SciPal 的 runtime 硬依赖；直接写 DB；持有审批权 |
 
 ## 2. 硬边界
 
@@ -257,7 +326,7 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
 
 首个实现切片只做契约和本地 provider，不把 DSH 接进关键路径。
 
-当前实现状态（2026-12-18）：
+当前实现状态（2026-12-19）：
 
 ```text
 已实现：

@@ -2304,3 +2304,24 @@ Follow-up:
 optional one-page PDF / ultra-simple functional map for non-technical colleagues
 real DSH ACP model execution (needs DEEPSEEK_API_KEY)
 ```
+
+## 2026-12-19 — PR #1822 DSH coding vs bio coding boundary
+
+```text
+PR: #1822
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: Markdown/image documentation PR; human requested no test run for docs PR.
+local_evidence:
+  no tests run for this docs-only PR per human instruction
+  git diff --check OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+ensure BioAgent code authoring works without DSH
+DSH remains optional and mainly serves SciPal maintenance/development
+```
