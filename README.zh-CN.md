@@ -1,6 +1,6 @@
 # SciPal — 人在回路的科研智能体工作台
 
-> **状态：架构已稳定；Personal Edition baseline 已于 2026-12-18 打 tag；DSH 是可选外部 agent runtime，不是 runtime 依赖；后续主要通过 Agent 插件增加功能。**
+> **状态：架构已稳定；Personal Edition baseline 已于 2026-12-18 打 tag；DSH 是可选外部 agent runtime，主要服务 SciPal 自身维护/开发；BioAgent 代码能力默认走本地 provider；后续主要通过 Agent 插件增加功能。**
 > SciPal 是可本地部署的科研工作台：文献/代码 RAG、Claims 与证据、综述与 artifact、
 > 独立仲裁回路、Harness 试验台。不是临床或受监管决策系统。
 
@@ -92,6 +92,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   从 Python/Nextflow proposal 抽取 effective parameters；隐藏 critical 常量会被标记、
   R/shell/YAML/Snakemake effective parameter 抽取、
   可选 DSH ACP v1 stdio code-authoring provider（显式配置，不是 runtime 依赖）、
+  BioAgent 代码能力默认走 SciPal 本地 provider；DSH 是可选项，主要服务 SciPal 自身维护/开发、
   CodeProposal 携带 effective parameters、critical parameters 与 hidden critical 标记、
   code capability golden tasks（参数与 proposal 契约）、
   CodeAuthor propose_tests 能力与 test 文件校验、
@@ -331,7 +332,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2698 unit/integration tests (68 skipped)
+2700 unit/integration tests (68 skipped)
 ```
 
 ---

@@ -70,6 +70,8 @@ DSH is an optional external agent runtime and maintenance tool.
 It can run agent sessions, tools/skills, workflows, subagents and scheduled
 maintenance tasks, and can be configured as an optional ACP v1 stdio
 code-authoring provider.
+It is mainly used for SciPal maintenance/development, not as the default
+BioAgent code-authoring provider.
 When acting as a SciPal client it reaches SciPal only through MCP/HTTP.
 SciPal's runtime orchestrator and workers do not depend on DSH.
 DSH never owns SciPal evidence, approval, audit or direct database writes.
@@ -275,7 +277,7 @@ Harness MCP does not expose all 35+ workbench tools
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2698 unit/integration tests (68 skipped)
+2700 unit/integration tests (68 skipped)
 ```
 
 ## 8. Non-goals

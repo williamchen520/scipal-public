@@ -7,8 +7,9 @@ dependency of this module.
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable, Protocol
+from typing import Any, Callable, Iterable, Protocol, Sequence
 
 from code_rag.answer import evidence
 from code_rag.implement import build_prompt, build_proposal, parse_response
@@ -17,6 +18,7 @@ from services.runtime.code_parameters import extract_from_files
 ROLES = {"executor", "planner", "author", "reviewer"}
 DATA_ACCESS = {"metadata_only", "schema_only", "approved_data"}
 ARTIFACT_STATUSES = {"proposed", "candidate", "reviewed", "frozen", "released", "rejected"}
+DEFAULT_CODE_AUTHORING_PROVIDER = "local_model"
 
 
 class CodeAuthoringError(ValueError):
@@ -328,4 +330,51 @@ def _is_test_path(path: str) -> bool:
         name.startswith("test_")
         or name.endswith("_test.py")
         or "/tests/" in f"/{normalized}"
+    )
+
+
+def build_code_authoring_provider(
+    search: Callable[[str, int], Iterable[dict[str, Any]]],
+    complete: Callable[[str, str], str] | None = None,
+    *,
+    provider: str | None = None,
+    model: str = "",
+    dsh_command: Sequence[str] | None = None,
+    dsh_cwd: str | None = None,
+    dsh_permission_handler: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+) -> CodeAuthoringProvider:
+    """Build the BioAgent code provider; local SciPal is the default.
+
+    DSH is an explicit opt-in provider, not the default and not a runtime
+    dependency. The local path uses SciPal CodeRAG/search plus an injected
+    SciPal model completion callable.
+    """
+    name = (
+        provider
+        or os.environ.get("SCIPAL_BIO_CODE_PROVIDER", "")
+        or DEFAULT_CODE_AUTHORING_PROVIDER
+    ).strip().lower()
+    if name in {"local", "local_model", "scipal"}:
+        if complete is None:
+            raise CodeAuthoringError(
+                "local code provider requires a completion callable",
+                "local_completion_required",
+            )
+        return LocalCodeAuthoringProvider(
+            search, complete, provider="local_model", model=model,
+        )
+    if name in {"dsh", "dsh_acp"}:
+        from services.agents.dsh_acp import DshAcpCodeAuthoringProvider
+
+        return DshAcpCodeAuthoringProvider(
+            search,
+            command=dsh_command,
+            cwd=dsh_cwd,
+            provider="dsh",
+            model=model,
+            permission_handler=dsh_permission_handler,
+        )
+    raise CodeAuthoringError(
+        f"unknown code authoring provider: {name!r}",
+        "unknown_code_provider",
     )

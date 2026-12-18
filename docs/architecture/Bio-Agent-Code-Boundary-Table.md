@@ -73,7 +73,8 @@ DSH 可以写出生信代码，但“代码能运行”不等于“它可以作�
 
 ```text
 L1 provider:
-  LocalCodeAuthoringProvider
+  LocalCodeAuthoringProvider（默认；CodeRAG + SciPal model）
+  build_code_authoring_provider（默认 local_model）
   DshAcpCodeAuthoringProvider（可选）
   两者都只产出 CodeProposal
 
@@ -90,6 +91,23 @@ L3 验收:
 ```
 
 因此，DSH 是 L1 的生产力，不是 L2/L3 的权威；替换 DSH 不会改变 SciPal 的验收链。
+
+### 默认路径与 DSH 定位
+
+```text
+BioAgent 代码能力默认：
+  SciPal CodeRAG + SciPal model client
+  -> LocalCodeAuthoringProvider
+  -> CodeProposal
+
+DSH / 其他外部 coding agent：
+  显式 opt-in（SCIPAL_BIO_CODE_PROVIDER=dsh）
+  是备选 provider，不改变本地默认路径
+  主要服务于 SciPal 自身的维护和开发
+```
+
+`SCIPAL_BIO_CODE_PROVIDER` 未设置时使用 `local_model`；DSH 不可用时，本地
+BioAgent 代码路径仍然完整可用。
 
 ## 1. 角色边界
 
@@ -284,7 +302,7 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
 | D1 | BioAgent 是否都必须有代码能力 | BioAgent 类必须有，可委托 `CodeAuthor`；纯固定插件叫 BioTool/BioExecutor |
 | D2 | CodeAuthor 是独立 Agent 还是 BioAgent 子角色 | 子角色/provider；BioAgent 对最终结果负责 |
 | D3 | Personal Edition 代码晋升是否允许 self-approval | 允许按现有配置显式 self-approval，但必须有 actor/reason/time 和审计；机构版应独立 review |
-| D4 | DSH 的角色 | 可选 coding provider，不是 runtime 依赖；DSH 不可用时由本地 provider/模板降级 |
+| D4 | DSH 的角色 | 可选 coding provider，不是 runtime 依赖；BioAgent 代码能力默认走本地 provider；DSH 主要服务 SciPal 自身维护/开发 |
 | D5 | CodeAuthor 是否允许看原始数据 | 默认只看 schema/元数据/公开源码/已批准证据；执行代码的 sandbox 才看批准数据 |
 | D6 | 第一批支持语言/生态 | Python + R + shell + Nextflow/Snakemake；WDL/CWL 后置 |
 | D7 | 代码生成的审计是否保存完整 prompt | 至少记录 provider/model/version、证据 refs、输出 diff；敏感 prompt 受控 |
