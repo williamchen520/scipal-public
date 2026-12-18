@@ -7,6 +7,7 @@ import unittest
 from unittest import mock
 
 from flask import Flask
+from werkzeug.exceptions import Forbidden
 
 from routes.code_libraries import build_code_libraries_blueprint
 
@@ -64,6 +65,20 @@ class CodeLibraryProxyTests(unittest.TestCase):
              mock.patch("routes.code_libraries.get_library", return_value=self._library(workspace="ws2")):
             response = self.client.get("/api/code/libraries/lib_1/status")
         self.assertEqual(response.status_code, 404)
+
+    def test_implement_execute_requires_human_action(self) -> None:
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.get_library", return_value=self._library()), \
+             mock.patch(
+                 "routes.code_libraries.require_human_action",
+                 side_effect=Forbidden(),
+             ):
+            response = self.client.post(
+                "/api/code/libraries/lib_1/implement/execute",
+                json={"approve": True, "proposal": {"files": []}},
+            )
+        self.assertEqual(response.status_code, 403)
 
 
 if __name__ == "__main__":

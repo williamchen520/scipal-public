@@ -55,6 +55,7 @@ Post-baseline wiring completed:
   real Scanpy worker end-to-end (queue -> 3 review_after gates -> completed)
   Scanpy worker daemon start/install scripts (Windows Scheduled Task)
   BioCode capability contract + local CodeRAG provider (proposal only)
+  code-implementation execute route requires human action token
   worker install schtasks.exe fallback attempted + HKCU Run fallback verified
   real PostgreSQL 16 restore drill (Docker, encrypted backup, digest verified)
   100k rows/table PostgreSQL restore scale drill
