@@ -1587,3 +1587,24 @@ Follow-up:
 ```text
 real PBMC3K dataset smoke
 ```
+
+## 2026-12-18 — PR #1789 real PBMC3K smoke docs
+
+```text
+PR: #1789
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  real PBMC3K dataset workflow smoke passed
+  2700x32738 -> 2638x1838, 9 steps, 9 artifacts, 329.67s
+  4 baseline docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+pg client/server major compatibility guard
+```

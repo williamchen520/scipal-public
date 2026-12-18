@@ -61,6 +61,7 @@ Wired and verified in the baseline:
   scanpy_step non-reference Agent adapter (fixed step; requires SCIPAL_SCANPY_PYTHON),
   scanpy_workflow non-reference Agent adapter (PBMC3K contract; explicit approved_nodes),
   real Scanpy workflow smoke on synthetic h5ad (scanpy 1.12.6),
+  real PBMC3K dataset workflow smoke (2700 × 32738),
   PostgreSQL 16 restore drill (Docker, digest verified),
   100k rows/table PostgreSQL restore scale drill,
   concurrent two-target PostgreSQL restore drill (50k rows/table),
@@ -70,7 +71,7 @@ Wired and verified in the baseline:
 
 Implemented as module/protocol + offline tests, but not fully wired into
 every production path:
-  real PBMC3K dataset / production BioRun validation / broader bioinformatics agents,
+  production BioRun/BioStep registry validation / broader bioinformatics agents,
   regex-based free-text identifier detection (configurable), full-dataset
   production restore timing, and production worker wiring.
 ```
@@ -337,13 +338,13 @@ code freshness revalidation, Personal UI/runbook, reproducible baseline tag
 Not implemented yet:
 
 ```text
-real PBMC3K dataset / production BioRun validation / broader bioinformatics agents
+production BioRun/BioStep registry validation / broader bioinformatics agents
 production Excel chart Agent
 real CADD / WES / GWAS workflows and data
 real HPC / cluster / quota / bind-mount validation
 B4 instrument computer validation
 GUI mount of Harness MCP profile
-regex-based free-text identifier detection / real PBMC3K dataset
+regex-based free-text identifier detection / production BioRun registry
 full production-dataset PostgreSQL restore timing
 ```
 

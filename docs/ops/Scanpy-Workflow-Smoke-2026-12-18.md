@@ -58,13 +58,39 @@ top markers include:
   cluster 9: G236, G94, G393, G343, G491
 ```
 
+## Real PBMC3K dataset run
+
+```text
+download: scanpy.datasets.pbmc3k()
+raw shape: 2700 cells x 32738 genes
+download time: 13.46 s
+agent: scanpy_workflow
+approved_nodes: qc, cluster, markers
+status: completed
+steps: load, qc, filter, normalize, hvg, pca, neighbors, cluster, markers
+final shape: 2638 cells x 1838 genes
+artifact_count: 9
+elapsed: 329.67 s
+output_sha256: e487290012688429e0d61bdf9b64ec3d63d14ce53f175fdd3278d24a467724a4
+```
+
+Marker evidence from the real run:
+
+```text
+cluster 0: LTB, IL32, CD2, GIMAP7, HINT1
+cluster 2: CD79A, CD79B, HLA-DPB1, HLA-DQA1, MS4A1
+cluster 7: HLA-DPA1, HLA-DPB1, HLA-DRB1, HLA-DQA1, CST3
+cluster 8: PPBP, NRGN, GPX1, PF4, SDPR
+```
+
 ## Boundary
 
 ```text
 This validates the fixed PBMC3K contract, human-gate approval via
 approved_nodes, real scanpy step execution and h5ad checkpoints.
-It does not use the real PBMC3K dataset and does not run the full workflow
-through a persistent BioRun/BioStep registry or production scheduler.
+Both a synthetic h5ad and the real PBMC3K dataset were executed.
+It does not run the full workflow through a persistent BioRun/BioStep
+registry or production scheduler.
 The scanpy environment is still outside the default host venv.
 ```
 
@@ -73,7 +99,7 @@ The scanpy environment is still outside the default host venv.
 ```text
 1. start a throwaway Python 3.12 container with the repo mounted
 2. pip install scanpy leidenalg
-3. create a sparse synthetic h5ad
+3. create a sparse synthetic h5ad or load scanpy.datasets.pbmc3k()
 4. run ScanpyWorkflowAgent with SCIPAL_SCANPY_PYTHON and PYTHONPATH=/app
 5. require status=completed and all nine step ids
 6. remove the container and temp files
