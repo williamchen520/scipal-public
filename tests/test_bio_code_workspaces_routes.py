@@ -49,6 +49,22 @@ class CodeWorkspaceRouteTest(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json["derivation_id"], "deriv_1")
 
+    def test_create_candidate_from_proposal(self):
+        self._session()
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.CodeWorkspaceRegistry") as registry:
+            registry.return_value.create_candidate_from_proposal.return_value = {
+                "derivation_id": "deriv_prop",
+                "test_status": "not_run",
+            }
+            response = self.client.post(
+                "/api/bio/code-workspaces/codews_1/derivations",
+                json={"proposal": {"proposal_id": "prop_1", "files": []}},
+            )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json["derivation_id"], "deriv_prop")
+        self.assertEqual(response.json["test_status"], "not_run")
+
     def test_list_derivations(self):
         self._session()
         with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \

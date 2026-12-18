@@ -268,6 +268,7 @@ services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
     LocalCodeAuthoringProvider (CodeRAG + code_rag/implement.py; proposal only)
   tests/test_bio_code_contracts.py
   code implement/execute requires require_human_action()
+  CodeProposal -> CodeWorkspace candidate derivation, test_status=not_run
 
 尚未实现：
   CodeWorkspace/sandbox/test/review/promotion 接入
