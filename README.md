@@ -69,6 +69,7 @@ Wired and verified in the baseline:
   durable Scanpy worker end-to-end (queue + 3 gates + completed),
   Scanpy worker daemon start/install scripts,
   worker install HKCU Run fallback smoke,
+  worker install schtasks.exe fallback attempt,
   PostgreSQL 16 restore drill (Docker, digest verified),
   100k rows/table PostgreSQL restore scale drill,
   concurrent two-target PostgreSQL restore drill (50k rows/table),
