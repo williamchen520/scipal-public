@@ -1,8 +1,8 @@
 # SciPal Bio Platform Architecture
 
-> Date: 2026-12-15
+> Date: 2026-12-18
 > Scope: Bio tool contracts, domain-separated RAG instances, validation/promotion, execution, incident/repair and operational audit.
-> Status: K0–K6.5 core implemented; K7 local acceptance in progress. External CADD/WES/GWAS, real HPC and B4 instrument validation are `deferred_external`.
+> Status: K0–K6.5 core implemented; K7 local acceptance in progress. DSH is an optional external agent runtime, not a runtime dependency. External CADD/WES/GWAS, real HPC and B4 instrument validation are `deferred_external`.
 
 ## 1. Overview
 
@@ -25,7 +25,10 @@ Key boundaries:
 
 ```text
 Human owns goals, review, approval, sign-off and incident closure.
-DSH/agents can inspect, propose repairs and submit evidence, but cannot self-approve.
+Optional external agent runtimes (for example DSH, over MCP/HTTP) can inspect,
+propose repairs and submit evidence, but cannot self-approve. They are not
+runtime dependencies: SciPal's runtime orchestrator and workers continue
+without them.
 ToolContract is inspected once, approved, frozen, then reused by runs.
 Tool docs and papers are different RAG instances:
   same engine code
@@ -37,7 +40,7 @@ Tool docs and papers are different RAG instances:
 | Plane | Responsibility | Code / data surface |
 |---|---|---|
 | Interaction | Human approval, review, reports | `frontend/`, `routes/bio.py`, `routes/rag_control.py` |
-| Orchestration | DSH/MCP/agent execution | `mcp_server/`, DSH plugins |
+| Orchestration | Optional external agent runtime (DSH or another MCP/HTTP client); SciPal runtime orchestrator/workers independent | `mcp_server/`, `services/runtime/`; DSH external |
 | Tool knowledge | contracts, inspector, docs/literature evidence | `services/runtime/tool_contracts.py`, `tool_inspector.py`, `services/rag_engine/` |
 | Execution | adapters, site jobs, signed bundles, HPC | `services/runtime/*_runner.py`, `site_jobs.py`, `site_bundle.py`, `site_runner_client.py` |
 | Validation | sampling, sensitivity, promotion, L3 | `services/runtime/bio_validation.py`, `bio_sampling.py`, `validation_policy.py` |

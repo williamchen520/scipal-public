@@ -1,6 +1,6 @@
 # SciPal — Human-in-the-Loop Research Agent Workbench
 
-> **Status: architecture stable; Personal Edition baseline tagged 2026-12-18; features are added through Agent plugins.**
+> **Status: architecture stable; Personal Edition baseline tagged 2026-12-18; DSH is an optional external agent runtime, not a runtime dependency; features are added through Agent plugins.**
 > SciPal is a local-first research workbench: literature/code RAG, claims and evidence,
 > review and artifacts, an independent arbitration loop, and a Harness test bench.
 > Not a clinical or regulated decision system.
@@ -11,30 +11,30 @@
 
 ![SciPal detailed human-in-the-loop architecture](docs/architecture/assets/scipal-detailed-architecture.png)
 
-> Detailed view: human decisions, DSH/MCP orchestration, SciPal domain services, independent arbitration, Harness, data boundaries and execution loop.
+> Detailed view: human decisions, browser/Web UI, optional external DSH agent runtime over MCP/HTTP, SciPal domain services and control planes, independent arbitration, Harness, data boundaries and execution loop.
 
 ![SciPal five-lane architecture](docs/architecture/assets/scipal-five-lane-architecture.png)
 
-> Five lanes: **Human / Orchestration / Domain / Data / Execution**. Human owns H1–H5; DSH orchestrates but never adjudicates; scope gate and HITL state machine stay explicit.
+> Five lanes: **Human / Interaction and optional agent runtime / Domain / Data / Execution**. Human owns H1–H5; DSH is an optional external agent runtime and never adjudicates; SciPal's runtime orchestrator and workers do not depend on DSH; scope gate and HITL state machine stay explicit.
 
 
 ## Bio platform architecture
 
 ![Bio platform architecture overview](docs/architecture/assets/bio-platform-overview.svg)
 
-> Overview: tool knowledge, separate RAG instances, execution, validation and audit planes.
+> Overview: tool knowledge, separate RAG instances, execution, validation and audit planes. Optional external agent runtimes inspect, submit and propose over MCP/HTTP; they do not approve.
 
 ![Bio platform detailed architecture](docs/architecture/assets/bio-platform-detailed.svg)
 
-> Detailed view: ToolContract lifecycle, domain-separated RAG, signed site execution, L3 promotion, incident/repair and audit provenance.
+> Detailed view: ToolContract lifecycle, domain-separated RAG, signed site execution, L3 promotion, incident/repair and audit provenance; external agent runtimes are not part of the approval authority.
 
-The Bio platform shares the existing SciPal control planes, evidence protocol and audit boundaries. It does not merge tool documentation with papers, and does not claim external CADD/WES/GWAS or real HPC validation. See [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md).
+The Bio platform shares the existing SciPal control planes, evidence protocol and audit boundaries. It does not merge tool documentation with papers, and does not claim external CADD/WES/GWAS or real HPC validation. DSH is an optional external agent runtime, not a runtime dependency of the Bio platform. See [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md).
 
 ## Personal Edition baseline
 
 ![SciPal Personal baseline architecture](docs/architecture/assets/personal-baseline-architecture.svg)
 
-> Personal Owner / Maintainer workbench: PostgreSQL-only runtime, ModelGateway, plugin manifest/model bindings, HITL self-approval, audit, backup/restore, code index freshness, and Personal runbook.
+> Personal Owner / Maintainer workbench: PostgreSQL-only runtime, ModelGateway, plugin manifest/model bindings, HITL self-approval, audit, backup/restore, code index freshness, and Personal runbook. DSH is an optional external agent runtime, not a runtime dependency.
 
 ```text
 baseline tag: personal-baseline-2026-12-18
@@ -100,21 +100,34 @@ SciPal is not a single chatbot and not a Harness-only framework. It is a **workb
 
 ```text
 Human
-  └─ DSH / Browser
-       └─ MCP gateway
-            └─ SciPal Workbench
-                 ├─ Literature RAG
-                 ├─ Code RAG
-                 ├─ Bio Platform
-                 │    ├─ ToolContract / ToolRelease
-                 │    ├─ tool_docs / literature RAG instances
-                 │    ├─ validation / promotion
-                 │    └─ execution / incident audit
-                 ├─ Claims / Evidence
-                 ├─ Review / Artifacts
-                 ├─ Independent Arbitration
-                 ├─ Harness Test Bench
-                 └─ Agent Plugins
+  ├─ Browser / Web UI ──────────────┐
+  └─ optional external DSH runtime ─┤
+       (MCP/HTTP only)              │
+                                    ▼
+                          SciPal API / MCP gateway
+                                    └─ SciPal Workbench
+                                         ├─ Literature RAG
+                                         ├─ Code RAG
+                                         ├─ Bio Platform
+                                         │    ├─ ToolContract / ToolRelease
+                                         │    ├─ tool_docs / literature RAG instances
+                                         │    ├─ validation / promotion
+                                         │    └─ execution / incident audit
+                                         ├─ Claims / Evidence
+                                         ├─ Review / Artifacts
+                                         ├─ Independent Arbitration
+                                         ├─ Harness Test Bench
+                                         └─ Agent Plugins
+```
+
+DSH boundary update (2026-12-18):
+
+```text
+DSH is an optional external agent runtime and maintenance tool.
+It can run agent sessions, tools/skills, workflows, subagents and scheduled
+maintenance tasks, and reaches SciPal only through MCP/HTTP.
+SciPal's own runtime orchestrator and workers do not depend on DSH.
+DSH never owns SciPal evidence, approval, audit or direct database writes.
 ```
 
 Core rule:
@@ -134,6 +147,7 @@ Arbitration owns conflict decisions — and does not depend on any Agent.
 |---|---|---|
 | Interaction | Human UI and orchestration | `frontend/`, `routes/` |
 | Protocol | MCP boundary | `mcp_server/` |
+| External agent runtime | Optional DSH or other MCP/HTTP client; orchestration, tools, scheduled maintenance | external DSH; `mcp_server/` |
 | Workbench | Research surfaces | `services/search/`, `services/review/` |
 | Evidence | Claims and provenance | `claims` schema, `services/claims/` |
 | Publication | Artifacts and renditions | `publication` schema, `services/artifacts/` |
@@ -143,6 +157,10 @@ Arbitration owns conflict decisions — and does not depend on any Agent.
 | Agents | Plugin contracts and registry | `services/agents/` |
 | Platform | Audit, outbox, auth, tenancy | `services/governance/`, `services/db/` |
 | Data | PostgreSQL 16 + pgvector | `deploy/sql/` |
+
+The runtime path is `Browser / Web UI -> SciPal API`; MCP is an optional
+external boundary. DSH is not a runtime dependency and is not required for
+SciPal workers, Bio runs, review, or audit.
 
 Schemas:
 
