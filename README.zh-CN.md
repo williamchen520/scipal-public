@@ -117,6 +117,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
  PostgreSQL E2E 覆盖 approval 撤销、
  LLM 参数事实以 inferred 进入代码提案、
  可选外部 approval 信任根签名、
+ approval trust-root 密钥轮换、
  代码能力 E2E 覆盖 approval 信任根、
   审计报告 UI 展示 approval scope 与 run/checkpoint 关联、
   Code Workbench 提案 UI 展示参数来源信息、
@@ -366,7 +367,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 144 locked migrations
 18 capability entries
-2745 unit/integration tests (70 skipped)
+2746 unit/integration tests (70 skipped)
 ```
 
 ---
