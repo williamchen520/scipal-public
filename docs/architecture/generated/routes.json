@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 468,
+  "count": 469,
   "routes": [
     {
       "rule": "/",
@@ -336,6 +336,12 @@
       "rule": "/api/bio/approvals",
       "method": "POST",
       "endpoint": "bio.approvals_create",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/approvals/<approval_id>/revoke",
+      "method": "POST",
+      "endpoint": "bio.approvals_revoke",
       "blueprint": "bio"
     },
     {

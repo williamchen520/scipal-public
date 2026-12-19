@@ -125,6 +125,7 @@ Wired and verified in the baseline:
   audit report UI shows approval signature state,
   audit report UI verifies approval signature status,
   audit report UI shows BioRun stale status and memory hint counts,
+  approval revocation HTTP route and audit UI action,
   Code Workbench proposal UI with parameter provenance,
   Code Workbench parameter details: nullable / return_type / unresolved_reason,
   unresolved critical parameter freeze gate,
@@ -374,12 +375,12 @@ docs/capabilities/        capability manifest
 Current scale (2026-12-18):
 
 ```text
-393 endpoint paths
-468 route+method
+394 endpoint paths
+469 route+method
 42 blueprint groups
 144 locked migrations
 18 capability entries
-2747 unit/integration tests (70 skipped)
+2748 unit/integration tests (70 skipped)
 ```
 
 ---

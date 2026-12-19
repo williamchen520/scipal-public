@@ -3,11 +3,11 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "6d5f62dec152f4210d4743211a6b71c7266ceec78d396a81a1e8d51c0f102b50"
+    "source_sha256": "ae78266ad37332496996994bf70b75fa92982c3f0919cf59c6fdc20669094208"
   },
   "api": {
     "blueprints": 31,
-    "endpoints": 454,
+    "endpoints": 455,
     "groups": [
       {
         "name": "core/system",

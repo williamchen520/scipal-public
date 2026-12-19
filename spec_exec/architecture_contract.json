@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 454,
+  "endpoint_count": 455,
   "endpoints": [
     {
       "methods": [
@@ -2729,6 +2729,13 @@
         "POST"
       ],
       "rule": "/api/bio/approvals",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/bio/approvals/<approval_id>/revoke",
       "status": "implemented"
     },
     {

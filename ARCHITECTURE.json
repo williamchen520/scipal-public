@@ -4183,6 +4183,17 @@
         "parameters": []
       },
       {
+        "rule": "/api/bio/approvals/<approval_id>/revoke",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.approvals_revoke",
+        "status": "implemented",
+        "parameters": [
+          "approval_id"
+        ]
+      },
+      {
         "rule": "/api/bio/tool-releases/<tool_id>/<version>",
         "methods": [
           "GET"
