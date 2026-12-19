@@ -101,7 +101,8 @@ Wired and verified in the baseline:
   code capability golden tasks for parameter/proposal contracts,
   CodeAuthor propose_tests surface with test-file validation,
   audit event v2 schema/versioning and code capability event coverage,
-  object-bound human approval records, five-state gate results, release approval/gate enforcement,
+  object-bound human approval records, five-state gate results, derivation freeze approval,
+  release approval/gate enforcement,
   parameter digests, stale checks, run-entry stale blocking, and run override stale rules,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -345,7 +346,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 140 locked migrations
 18 capability entries
-2720 unit/integration tests (68 skipped)
+2722 unit/integration tests (68 skipped)
 ```
 
 ---

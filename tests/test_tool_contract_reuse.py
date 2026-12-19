@@ -68,7 +68,19 @@ class ToolContractReuseTest(unittest.TestCase):
             ToolRegistry(tools), FakeDerivations(derivation()),
             contracts=FakeContracts(CONTRACT), approvals=approvals,
         )
-        row = registry.create_from_derivation("ws_1", "u1", release_payload(contract_id="tc_1", contract_hash="sha256:abc"))
+        freeze = approvals.create(
+            "ws_1", "human", "code.derivation.freeze",
+            target_type="code_derivation",
+            target_id="deriv_1",
+            target_digest="sha256:" + "e" * 64,
+        )
+        row = registry.create_from_derivation(
+            "ws_1", "u1",
+            {
+                **release_payload(contract_id="tc_1", contract_hash="sha256:abc"),
+                "approval_id": freeze.approval_id,
+            },
+        )
         self.assertEqual(row["contract_id"], "tc_1")
         approval = approvals.create(
             "ws_1", "human", "tool.release.approve",

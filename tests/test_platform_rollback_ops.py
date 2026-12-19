@@ -33,7 +33,15 @@ class RetireServiceTest(unittest.TestCase):
         registry = ToolReleaseRegistry(
             ToolRegistry(FakeTools()), FakeDerivations(derivation()), approvals=approvals,
         )
-        registry.create_from_derivation("ws_1", "u1", release_payload())
+        freeze = approvals.create(
+            "ws_1", "human", "code.derivation.freeze",
+            target_type="code_derivation",
+            target_id="deriv_1",
+            target_digest="sha256:" + "e" * 64,
+        )
+        registry.create_from_derivation(
+            "ws_1", "u1", {**release_payload(), "approval_id": freeze.approval_id},
+        )
         draft = registry.get("ws_1", "scanpy.qc", "1.0.0")
         registry.approve(
             "ws_1", "human", "scanpy.qc", "1.0.0",

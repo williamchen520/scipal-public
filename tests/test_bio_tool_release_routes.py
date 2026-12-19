@@ -40,6 +40,22 @@ class ToolReleaseRouteTest(unittest.TestCase):
             response = self.client.post("/api/bio/tool-releases", json={"derivation_id": "deriv_1"})
         self.assertEqual(response.status_code, 403)
 
+    def test_create_passes_freeze_approval_id(self):
+        self._session()
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.ToolReleaseRegistry") as registry:
+            registry.return_value.create_from_derivation.return_value = {"tool_id": "t1"}
+            response = self.client.post(
+                "/api/bio/tool-releases",
+                json={"derivation_id": "deriv_1", "approval_id": "appr_freeze"},
+            )
+        self.assertEqual(response.status_code, 201)
+        registry.return_value.create_from_derivation.assert_called_once_with(
+            "ws_1", "u1",
+            {"derivation_id": "deriv_1", "approval_id": "appr_freeze"},
+        )
+
     def test_approve_requires_human_action(self):
         with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
             response = self.client.post("/api/bio/tool-releases/t1/1.0.0/approve")
