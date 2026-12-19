@@ -691,6 +691,11 @@
       "version": "137_human_approvals",
       "file": "deploy/sql/137_human_approvals.sql",
       "sha256": "d1aed4048031b90beb22b93a4c9da672ec8a5681d7efc1835f2adf2a8ed85138"
+    },
+    {
+      "version": "138_code_derivation_parameter_digests",
+      "file": "deploy/sql/138_code_derivation_parameter_digests.sql",
+      "sha256": "bf4e02da53e9011c961352c1fbdf11eb2757ba156e33ead0a574c56e2133cf31"
     }
   ]
 }
