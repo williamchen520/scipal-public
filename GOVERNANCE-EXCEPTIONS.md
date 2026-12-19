@@ -3496,3 +3496,24 @@ Follow-up:
 ```text
 approval effective expiry state in audit report
 ```
+
+## 2026-12-20 — PR #1878 effective approval state
+
+```text
+PR: #1878
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  audit report shows derived effective approval state as expired when past expiry
+  full suite: 2750 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135221 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+runtime audit coverage profile includes revocation and expiry
+```

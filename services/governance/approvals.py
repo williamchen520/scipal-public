@@ -106,6 +106,20 @@ def approval_signature_status(record: "ApprovalRecord") -> str:
     return "valid" if any(_signature_valid(record, key) for key in keys) else "invalid"
 
 
+def approval_effective_state(record: "ApprovalRecord", now: datetime | None = None) -> str:
+    if record.state != "active":
+        return record.state
+    if not record.expires_at:
+        return "active"
+    try:
+        expires = datetime.fromisoformat(record.expires_at)
+    except ValueError:
+        return "active"
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    return "expired" if expires <= (now or _now()) else "active"
+
+
 @dataclass(frozen=True)
 class ApprovalRecord:
     approval_id: str

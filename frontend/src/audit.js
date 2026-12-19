@@ -158,7 +158,7 @@ async function load() {
     );
     renderRows(
       document.getElementById("bio-approvals"),
-      ["approval_id", "actor", "action", "target", "scope", "signature_status", "state", "revocation_reason", "expires_at", "操作"],
+      ["approval_id", "actor", "action", "target", "scope", "signature_status", "effective_state", "revocation_reason", "expires_at", "操作"],
       (bioReport.recent?.approvals || []).map((item) => [
         item.approval_id,
         item.actor_id,
@@ -166,7 +166,7 @@ async function load() {
         `${item.target_type}:${item.target_id}`,
         item.scope,
         item.signature_status,
-        item.state,
+        item.effective_state,
         item.revocation_reason,
         item.expires_at,
         revokeButton(item),

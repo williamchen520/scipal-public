@@ -125,6 +125,7 @@ Wired and verified in the baseline:
   audit report UI approval scope and run/checkpoint correlation,
   audit report UI shows approval signature state,
   audit report UI verifies approval signature status,
+  audit report UI shows effective approval expiry state,
   audit report UI shows BioRun stale status and memory hint counts,
   approval revocation HTTP route and audit UI action,
   approval revocation reason in audit report,
@@ -382,7 +383,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 145 locked migrations
 18 capability entries
-2749 unit/integration tests (70 skipped)
+2750 unit/integration tests (70 skipped)
 ```
 
 ---
