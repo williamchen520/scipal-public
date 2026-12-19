@@ -163,6 +163,9 @@ class CodeWorkspaceTest(unittest.TestCase):
         self.assertTrue(row["parameter_digest"].startswith("sha256:"))
         self.assertTrue(row["critical_parameter_digest"].startswith("sha256:"))
         self.assertTrue(row["runtime_parameter_digest"].startswith("sha256:"))
+        self.assertTrue(row["code_digest"].startswith("sha256:"))
+        self.assertTrue(row["environment_digest"].startswith("sha256:"))
+        self.assertTrue(row["evidence_digest"].startswith("sha256:"))
         parameters = extract_from_files(files).to_dict()["parameters"]
         unchanged = self.registry.parameter_staleness(
             "ws_1", row["derivation_id"], parameters,

@@ -13,7 +13,13 @@ from typing import Any, Callable, Iterable, Protocol, Sequence
 
 from code_rag.answer import evidence
 from code_rag.implement import build_prompt, build_proposal, parse_response
-from services.runtime.code_parameters import extract_from_files, parameter_digests
+from services.runtime.code_parameters import (
+    environment_code_digest,
+    evidence_refs_digest,
+    extract_from_files,
+    files_code_digest,
+    parameter_digests,
+)
 
 ROLES = {"executor", "planner", "author", "reviewer"}
 DATA_ACCESS = {"metadata_only", "schema_only", "approved_data"}
@@ -149,6 +155,7 @@ class CodeProposal:
     files: tuple[dict[str, str], ...]
     citations: tuple[str, ...] = ()
     environment: dict[str, Any] = field(default_factory=dict)
+    evidence_refs: tuple[dict[str, Any], ...] = ()
     tests: tuple[str, ...] = ()
     expected_outputs: tuple[str, ...] = ()
     limitations: tuple[str, ...] = ()
@@ -158,6 +165,9 @@ class CodeProposal:
     parameter_digest: str = ""
     critical_parameter_digest: str = ""
     runtime_parameter_digest: str = ""
+    code_digest: str = ""
+    environment_digest: str = ""
+    evidence_digest: str = ""
     provider: str = ""
     model: str = ""
     status: str = "proposed"
@@ -273,6 +283,13 @@ class LocalCodeAuthoringProvider:
             target_paths=target_paths or None,
         )
         files = tuple(dict(item) for item in raw.get("files") or ())
+        environment = dict(raw.get("environment") or {})
+        evidence_refs = tuple({
+            "id": str(item.get("id") or item.get("unit_id") or item.get("ref") or ""),
+            "path": str(item.get("path") or ""),
+            "ref": str(item.get("ref") or ""),
+            "package_version": str(item.get("package_version") or ""),
+        } for item in items if isinstance(item, dict))
         extraction = extract_from_files(files)
         digests = parameter_digests(item.to_dict() for item in extraction.parameters)
         return CodeProposal(
@@ -282,12 +299,17 @@ class LocalCodeAuthoringProvider:
             summary=str(raw.get("summary") or ""),
             files=files,
             citations=tuple(str(item) for item in raw.get("citations") or ()),
+            environment=environment,
+            evidence_refs=evidence_refs,
             parameters=tuple(item.to_dict() for item in extraction.parameters),
             critical_parameters=extraction.critical_parameters,
             hidden_critical=extraction.hidden_critical,
             parameter_digest=digests.parameter_digest,
             critical_parameter_digest=digests.critical_parameter_digest,
             runtime_parameter_digest=digests.runtime_parameter_digest,
+            code_digest=files_code_digest(files),
+            environment_digest=environment_code_digest(environment),
+            evidence_digest=evidence_refs_digest(evidence_refs),
             provider=self.provider,
             model=self.model,
             status=str(raw.get("status") or "proposed"),

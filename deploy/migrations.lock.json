@@ -706,6 +706,11 @@
       "version": "140_tool_release_gate_results",
       "file": "deploy/sql/140_tool_release_gate_results.sql",
       "sha256": "21f7fc8b7713efc76ba99280ff3d2dfffb67ac25997254630c2a7c6d94a0919f"
+    },
+    {
+      "version": "141_code_environment_evidence_digests",
+      "file": "deploy/sql/141_code_environment_evidence_digests.sql",
+      "sha256": "0c5f65c2833d71a53a681185494931413100b5ac5ec1bc72f05a01a0dde0c87a"
     }
   ]
 }

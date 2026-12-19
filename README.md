@@ -107,6 +107,7 @@ Wired and verified in the baseline:
   code proposal and bio_code_author worker audit events,
   stale_warning audit events,
   code capability audit coverage gate profile,
+  code / environment / evidence digest stale chain,
   parameter fact origin / confidence / evidence / unresolved provenance,
   Code Workbench proposal UI with parameter provenance,
   unresolved critical parameter freeze gate,
@@ -353,7 +354,7 @@ Current scale (2026-12-18):
 393 endpoint paths
 468 route+method
 42 blueprint groups
-141 locked migrations
+142 locked migrations
 18 capability entries
 2730 unit/integration tests (69 skipped)
 ```

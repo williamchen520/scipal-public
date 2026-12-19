@@ -55,6 +55,9 @@ class ToolSpec:
     parameter_digest: str = ""
     critical_parameter_digest: str = ""
     runtime_parameter_digest: str = ""
+    code_digest: str = ""
+    environment_digest: str = ""
+    evidence_digest: str = ""
     gate_results: list[dict[str, Any]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -109,6 +112,9 @@ class ToolSpec:
             "parameter_digest": self.parameter_digest,
             "critical_parameter_digest": self.critical_parameter_digest,
             "runtime_parameter_digest": self.runtime_parameter_digest,
+            "code_digest": self.code_digest,
+            "environment_digest": self.environment_digest,
+            "evidence_digest": self.evidence_digest,
             "gate_results": self.gate_results,
         }
 
@@ -142,9 +148,10 @@ class PostgresToolStore:
                 "resource_profile, status, release_status, source_snapshot_id, derivation_id, license, "
                 "sbom_json, test_report_json, build_report_json, approved_by, approved_at, contract_id, contract_hash, "
                 "parameter_digest, critical_parameter_digest, runtime_parameter_digest, "
+                "code_digest, environment_digest, evidence_digest, "
                 "gate_results_json, created_by) "
                 "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,"
-                "%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s) "
+                "%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s) "
                 "ON CONFLICT (workspace_id, tool_id, version) DO UPDATE SET "
                 "name=EXCLUDED.name, description=EXCLUDED.description, engine_ref=EXCLUDED.engine_ref, "
                 "image_digest=EXCLUDED.image_digest, entrypoint=EXCLUDED.entrypoint, "
@@ -161,6 +168,9 @@ class PostgresToolStore:
                 "parameter_digest=EXCLUDED.parameter_digest, "
                 "critical_parameter_digest=EXCLUDED.critical_parameter_digest, "
                 "runtime_parameter_digest=EXCLUDED.runtime_parameter_digest, "
+                "code_digest=EXCLUDED.code_digest, "
+                "environment_digest=EXCLUDED.environment_digest, "
+                "evidence_digest=EXCLUDED.evidence_digest, "
                 "gate_results_json=EXCLUDED.gate_results_json, updated_at=now() "
                 "RETURNING *",
                 (
@@ -178,6 +188,7 @@ class PostgresToolStore:
                     spec.approved_by, spec.approved_at or None, spec.contract_id, spec.contract_hash,
                     spec.parameter_digest, spec.critical_parameter_digest,
                     spec.runtime_parameter_digest,
+                    spec.code_digest, spec.environment_digest, spec.evidence_digest,
                     json.dumps(spec.gate_results, ensure_ascii=False), actor,
                 ),
             ).fetchone()
@@ -226,6 +237,7 @@ class PostgresToolStore:
                         "contract_hash": spec.contract_hash,
                         "critical_parameter_digest": spec.critical_parameter_digest,
                         "runtime_parameter_digest": spec.runtime_parameter_digest,
+                        "evidence_digest": spec.evidence_digest,
                     },
                 ))
             pg.commit()

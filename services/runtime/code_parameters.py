@@ -116,6 +116,35 @@ def _digest_records(records: list[dict[str, Any]]) -> str:
     return "sha256:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def canonical_digest(value: Any) -> str:
+    payload = json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return "sha256:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def files_code_digest(files: Iterable[dict[str, Any]]) -> str:
+    normalized = sorted(
+        (
+            {"path": str(item.get("path") or ""), "content": str(item.get("content") or "")}
+            for item in files
+        ),
+        key=lambda item: item["path"],
+    )
+    return canonical_digest(normalized)
+
+
+def environment_code_digest(environment: dict[str, Any] | None) -> str:
+    return canonical_digest(environment or {})
+
+
+def evidence_refs_digest(evidence_refs: Iterable[Any]) -> str:
+    return canonical_digest(list(evidence_refs))
+
+
 def parameter_digests(parameters: Iterable[dict[str, Any]]) -> ParameterDigests:
     """Hash effective parameters without volatile location/help text."""
     records = []

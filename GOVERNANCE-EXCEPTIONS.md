@@ -2890,3 +2890,24 @@ Follow-up:
 ```text
 code / environment / evidence digest stale chain
 ```
+
+## 2026-12-19 — PR #1850 code/environment/evidence digests
+
+```text
+PR: #1850
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  CodeProposal/CodeDerivation/ToolRelease/BioRun carry code/environment/evidence digests
+  E2E passed on temporary PostgreSQL 16
+  full suite: 2730 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134273 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+nullable / return_type / unresolved_reason

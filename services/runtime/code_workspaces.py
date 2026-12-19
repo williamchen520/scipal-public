@@ -25,8 +25,11 @@ from services.runtime.code_attestation import (
 from services.runtime.code_parameters import (
     ParameterDigests,
     compare_parameter_digests,
+    environment_code_digest,
+    evidence_refs_digest,
     extract_from_files,
     extract_from_patch,
+    files_code_digest,
     parameter_digests,
     unresolved_critical_from_patch,
 )
@@ -93,6 +96,9 @@ class CodeDerivation:
     parameter_digest: str = ""
     critical_parameter_digest: str = ""
     runtime_parameter_digest: str = ""
+    code_digest: str = ""
+    environment_digest: str = ""
+    evidence_digest: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -112,6 +118,9 @@ class CodeDerivation:
             "parameter_digest": self.parameter_digest,
             "critical_parameter_digest": self.critical_parameter_digest,
             "runtime_parameter_digest": self.runtime_parameter_digest,
+            "code_digest": self.code_digest,
+            "environment_digest": self.environment_digest,
+            "evidence_digest": self.evidence_digest,
         }
 
 
@@ -220,8 +229,9 @@ class PostgresCodeWorkspaceStore:
                 "INSERT INTO code_derivations "
                 "(workspace_id,derivation_id,code_workspace_id,base_snapshot_id,base_tool_release,"
                 "patch_hash,patch_text,tests_json,test_status,sbom_json,notes,status,created_by,"
-                "parameter_digest,critical_parameter_digest,runtime_parameter_digest) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s::jsonb,%s,%s,%s,%s,%s,%s) "
+                "parameter_digest,critical_parameter_digest,runtime_parameter_digest,"
+                "code_digest,environment_digest,evidence_digest) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
                 "ON CONFLICT (workspace_id,derivation_id) DO NOTHING RETURNING *",
                 (derivation.workspace_id, derivation.derivation_id, derivation.code_workspace_id,
                  derivation.base_snapshot_id, derivation.base_tool_release, derivation.patch_hash,
@@ -229,7 +239,9 @@ class PostgresCodeWorkspaceStore:
                  derivation.test_status, json.dumps(derivation.sbom, ensure_ascii=False),
                  derivation.notes, derivation.status, actor,
                  derivation.parameter_digest, derivation.critical_parameter_digest,
-                 derivation.runtime_parameter_digest),
+                 derivation.runtime_parameter_digest,
+                 derivation.code_digest, derivation.environment_digest,
+                 derivation.evidence_digest),
             ).fetchone()
             if row:
                 append_audit(pg, new_event(
@@ -240,14 +252,16 @@ class PostgresCodeWorkspaceStore:
                     result="succeeded",
                     actor_id=actor,
                     object_digest=derivation.patch_hash,
-                    code_digest=derivation.patch_hash,
+                    code_digest=derivation.code_digest or derivation.patch_hash,
                     parameter_digest=derivation.parameter_digest,
+                    environment_digest=derivation.environment_digest,
                     metadata={
                         "code_workspace_id": derivation.code_workspace_id,
                         "test_status": derivation.test_status,
                         "status": derivation.status,
                         "critical_parameter_digest": derivation.critical_parameter_digest,
                         "runtime_parameter_digest": derivation.runtime_parameter_digest,
+                        "evidence_digest": derivation.evidence_digest,
                     },
                 ))
             pg.commit()
@@ -295,8 +309,14 @@ class PostgresCodeWorkspaceStore:
                     result="succeeded",
                     actor_id=actor,
                     object_digest=str(row.get("patch_hash") or ""),
+                    code_digest=str(row.get("code_digest") or row.get("patch_hash") or ""),
+                    environment_digest=str(row.get("environment_digest") or ""),
                     parameter_digest=str(row.get("parameter_digest") or ""),
-                    metadata={"test_status": test_status, "tests_count": len(tests)},
+                    metadata={
+                        "test_status": test_status,
+                        "tests_count": len(tests),
+                        "evidence_digest": str(row.get("evidence_digest") or ""),
+                    },
                 ))
             pg.commit()
         return self._row(row) or {}
@@ -328,8 +348,13 @@ class PostgresCodeWorkspaceStore:
                     result="succeeded",
                     actor_id=actor,
                     object_digest=str(row.get("patch_hash") or ""),
+                    code_digest=str(row.get("code_digest") or row.get("patch_hash") or ""),
+                    environment_digest=str(row.get("environment_digest") or ""),
                     parameter_digest=str(row.get("parameter_digest") or ""),
-                    metadata={"status": status},
+                    metadata={
+                        "status": status,
+                        "evidence_digest": str(row.get("evidence_digest") or ""),
+                    },
                 ))
             pg.commit()
         return self._row(row) or {}
@@ -410,6 +435,11 @@ class CodeWorkspaceRegistry:
                 )
             except Exception:  # noqa: BLE001 - non-proposal patches have no parameter bundle
                 stored_digests = ParameterDigests()
+        code_digest = str(payload.get("code_digest") or "") or (
+            "sha256:" + hashlib.sha256(patch.encode("utf-8")).hexdigest()
+        )
+        environment_digest = str(payload.get("environment_digest") or "")
+        evidence_digest = str(payload.get("evidence_digest") or "")
         derivation = CodeDerivation(
             workspace_id=workspace_id,
             derivation_id=str(payload.get("derivation_id") or ("deriv_" + uuid.uuid4().hex[:16])),
@@ -427,6 +457,9 @@ class CodeWorkspaceRegistry:
             parameter_digest=stored_digests.parameter_digest,
             critical_parameter_digest=stored_digests.critical_parameter_digest,
             runtime_parameter_digest=stored_digests.runtime_parameter_digest,
+            code_digest=code_digest,
+            environment_digest=environment_digest,
+            evidence_digest=evidence_digest,
         )
         return self.store.save_derivation(derivation, actor) or derivation.to_dict()
 
@@ -466,6 +499,15 @@ class CodeWorkspaceRegistry:
         )
         extraction = extract_from_files(normalized)
         digests = parameter_digests(item.to_dict() for item in extraction.parameters)
+        environment = proposal.get("environment") if isinstance(proposal.get("environment"), dict) else {}
+        evidence_refs = proposal.get("evidence_refs") or proposal.get("citations") or ()
+        code_digest = str(proposal.get("code_digest") or files_code_digest(normalized))
+        environment_digest = str(
+            proposal.get("environment_digest") or environment_code_digest(environment)
+        )
+        evidence_digest = str(
+            proposal.get("evidence_digest") or evidence_refs_digest(evidence_refs)
+        )
         patch = json.dumps(
             {
                 "proposal_id": str(proposal.get("proposal_id") or ""),
@@ -489,6 +531,9 @@ class CodeWorkspaceRegistry:
                 "parameter_digest": digests.parameter_digest,
                 "critical_parameter_digest": digests.critical_parameter_digest,
                 "runtime_parameter_digest": digests.runtime_parameter_digest,
+                "code_digest": code_digest,
+                "environment_digest": environment_digest,
+                "evidence_digest": evidence_digest,
             },
         )
 
