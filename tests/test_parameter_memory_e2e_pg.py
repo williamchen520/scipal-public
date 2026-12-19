@@ -48,12 +48,27 @@ class ParameterMemoryE2EPGTest(unittest.TestCase):
         )
         self.assertEqual(hints[0]["memories"][0]["memory_id"], memory_id)
 
+        expired_id = f"mem_expired_{suffix}"
+        registry.record(workspace_id, "e2e-human", {
+            "memory_id": expired_id,
+            "tool_id": "scanpy.qc",
+            "tool_version": "1.0.0",
+            "parameter_name": "min_genes",
+            "value": 300,
+            "dataset_id": "pbmc3k",
+            "outcome": "success",
+        })
+        expired = registry.expire(
+            workspace_id, expired_id, "ttl elapsed", "e2e-human",
+        )
+        self.assertEqual(expired["status"], "expired")
+
         invalid = registry.invalidate(
             workspace_id, memory_id, "dataset changed", "e2e-human",
         )
         self.assertEqual(invalid["status"], "invalidated")
         self.assertEqual(registry.query(workspace_id), [])
-        self.assertEqual(len(registry.query(workspace_id, include_invalid=True)), 1)
+        self.assertEqual(len(registry.query(workspace_id, include_invalid=True)), 2)
 
         with core_connection() as pg:
             chain = verify_workspace(pg, workspace_id)
@@ -64,6 +79,7 @@ class ParameterMemoryE2EPGTest(unittest.TestCase):
         actions = [str(item["action"]) for item in audit_rows]
         self.assertIn("code.parameter_memory.recorded", actions)
         self.assertIn("code.parameter_memory.invalidated", actions)
+        self.assertIn("code.parameter_memory.expired", actions)
         self.assertTrue(chain["ok"], chain)
 
 

@@ -114,6 +114,7 @@ Wired and verified in the baseline:
   inferred docs / PDF / LLM parameter facts,
   real PDF file reader for inferred parameter facts,
   parameter-level memory PostgreSQL E2E audit sequence,
+  parameter-level memory explicit expiry audit event,
   approval revocation audit event,
   approval revocation covered in PostgreSQL E2E,
   LLM parameter facts enter code proposals as inferred,
@@ -378,7 +379,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 144 locked migrations
 18 capability entries
-2746 unit/integration tests (70 skipped)
+2747 unit/integration tests (70 skipped)
 ```
 
 ---

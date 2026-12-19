@@ -44,6 +44,9 @@ class ParameterMemoryStore(Protocol):
     def invalidate(
         self, workspace_id: str, memory_id: str, reason: str, actor: str = "system",
     ) -> dict[str, Any]: ...
+    def expire(
+        self, workspace_id: str, memory_id: str, reason: str, actor: str = "system",
+    ) -> dict[str, Any]: ...
 
 
 class PostgresParameterMemoryStore:
@@ -163,6 +166,42 @@ class PostgresParameterMemoryStore:
             pg.commit()
         return _row(row)
 
+    def expire(
+        self, workspace_id: str, memory_id: str, reason: str, actor: str = "system",
+    ) -> dict[str, Any]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "UPDATE parameter_memories SET status='expired', reason=%s, updated_at=now() "
+                "WHERE workspace_id=%s AND memory_id=%s AND status='active' RETURNING *",
+                (reason, workspace_id, memory_id),
+            ).fetchone()
+            if row is None:
+                existing = pg.execute(
+                    "SELECT * FROM parameter_memories WHERE workspace_id=%s AND memory_id=%s",
+                    (workspace_id, memory_id),
+                ).fetchone()
+                if existing is None:
+                    raise ParameterMemoryError(
+                        "active parameter memory not found", "memory_not_found",
+                    )
+                if str(existing["status"]) == "expired":
+                    return _row(existing)
+                raise ParameterMemoryError(
+                    "parameter memory is not active", "memory_not_active",
+                )
+            append_audit(pg, new_event(
+                workspace_id=workspace_id,
+                aggregate_type="parameter_memory",
+                aggregate_id=memory_id,
+                action="code.parameter_memory.expired",
+                result="succeeded",
+                actor_id=actor,
+                metadata={"reason": reason},
+            ))
+            pg.commit()
+        return _row(row)
+
 
 class ParameterMemoryRegistry:
     def __init__(self, store: ParameterMemoryStore | None = None) -> None:
@@ -214,6 +253,11 @@ class ParameterMemoryRegistry:
         self, workspace_id: str, memory_id: str, reason: str = "", actor: str = "system",
     ) -> dict[str, Any]:
         return self.store.invalidate(workspace_id, memory_id, reason, actor)
+
+    def expire(
+        self, workspace_id: str, memory_id: str, reason: str = "", actor: str = "system",
+    ) -> dict[str, Any]:
+        return self.store.expire(workspace_id, memory_id, reason, actor)
 
 
 def parameter_memory_hints(
