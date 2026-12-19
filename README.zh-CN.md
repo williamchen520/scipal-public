@@ -99,6 +99,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   CodeProposal 携带 effective parameters、critical parameters 与 hidden critical 标记、
   code capability golden tasks（参数与 proposal 契约）、
   CodeAuthor propose_tests 能力与 test 文件校验、
+  审计事件 v2 schema/versioning 与代码能力事件覆盖、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
@@ -333,9 +334,9 @@ docs/capabilities/        capability manifest
 393 endpoint paths
 467 route+method
 42 blueprint groups
-136 locked migrations
+137 locked migrations
 18 capability entries
-2704 unit/integration tests (68 skipped)
+2706 unit/integration tests (68 skipped)
 ```
 
 ---

@@ -12,6 +12,7 @@ from typing import Any, Protocol
 
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
+from services.governance.audit import append_audit, new_event
 
 TOOL_ID_RE = re.compile(r"^[a-z][a-z0-9_.-]{1,80}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
@@ -162,6 +163,29 @@ class PostgresToolStore:
                     spec.approved_by, spec.approved_at or None, spec.contract_id, spec.contract_hash, actor,
                 ),
             ).fetchone()
+            if row:
+                action = {
+                    "approved": "tool.release.approved",
+                    "retired": "tool.release.retired",
+                }.get(spec.release_status, "tool.release.draft_created")
+                append_audit(pg, new_event(
+                    workspace_id=workspace_id,
+                    aggregate_type="tool_release",
+                    aggregate_id=f"{spec.tool_id}@{spec.version}",
+                    action=action,
+                    result="succeeded",
+                    actor_id=actor,
+                    object_digest=spec.contract_hash or spec.image_digest,
+                    code_digest=spec.image_digest,
+                    environment_digest=spec.container_image,
+                    metadata={
+                        "tool_id": spec.tool_id,
+                        "version": spec.version,
+                        "release_status": spec.release_status,
+                        "derivation_id": spec.derivation_id,
+                        "contract_hash": spec.contract_hash,
+                    },
+                ))
             pg.commit()
         return self._row(row)
 

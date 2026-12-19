@@ -54,6 +54,7 @@ class AuditEventTest(unittest.TestCase):
         self.assertIsNone(conn.params[12])
         self.assertTrue(conn.params[15])
         self.assertTrue(conn.params[16])
+        self.assertEqual(conn.params[20], 2)
 
     def test_proposal_and_artifact_paths_emit_audit(self):
         proposal = Path("services/proposals/review.py").read_text(encoding="utf-8")
@@ -83,6 +84,35 @@ class AuditEventTest(unittest.TestCase):
             action="completed", result="succeeded", actor_id="worker", task_id="t1",
         )
         self.assertEqual(event.correlation_id, "t1")
+
+    def test_v2_event_hash_includes_object_digest(self):
+        first = new_event(
+            workspace_id="ws_default", aggregate_type="code_derivation",
+            aggregate_id="d1", action="code.derivation.frozen",
+            result="succeeded", actor_id="human", object_digest="sha256:a",
+            event_version=2,
+        )
+        second = new_event(
+            workspace_id="ws_default", aggregate_type="code_derivation",
+            aggregate_id="d1", action="code.derivation.frozen",
+            result="succeeded", actor_id="human", object_digest="sha256:b",
+            event_version=2,
+        )
+        self.assertNotEqual(event_hash(first, GENESIS), event_hash(second, GENESIS))
+
+    def test_v1_event_hash_is_unchanged_by_v2_fields(self):
+        first = AuditEvent(
+            event_id="e1", workspace_id="ws_default",
+            aggregate_type="claim", aggregate_id="c1",
+            action="accept", result="succeeded", actor_id="human",
+        )
+        second = AuditEvent(
+            event_id="e1", workspace_id="ws_default",
+            aggregate_type="claim", aggregate_id="c1",
+            action="accept", result="succeeded", actor_id="human",
+            object_digest="sha256:a",
+        )
+        self.assertEqual(event_hash(first, GENESIS), event_hash(second, GENESIS))
 
 
 if __name__ == "__main__":

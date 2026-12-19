@@ -17,6 +17,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--min-rows", type=int, default=1)
     parser.add_argument("--required-domains", default="")
+    parser.add_argument("--required-actions", default="")
     args = parser.parse_args()
 
     with core_connection() as conn:
@@ -24,14 +25,24 @@ def main() -> int:
             "SELECT count(*) AS n, count(DISTINCT aggregate_type) AS d, "
             "array_agg(DISTINCT aggregate_type) AS domains FROM public.audit_events"
         ).fetchone()
+        action_rows = conn.execute(
+            "SELECT DISTINCT action FROM public.audit_events ORDER BY action"
+        ).fetchall()
     count = int(row["n"])
     domains = sorted(str(item) for item in (row["domains"] or []) if item)
     required = sorted({item.strip() for item in args.required_domains.split(",") if item.strip()})
     missing = [item for item in required if item not in domains]
-    ok = count >= args.min_rows and not missing
+    required_actions = sorted({
+        item.strip() for item in args.required_actions.split(",") if item.strip()
+    })
+    actions = sorted(str(item["action"]) for item in action_rows if item.get("action"))
+    missing_actions = [item for item in required_actions if item not in actions]
+    ok = count >= args.min_rows and not missing and not missing_actions
     print(json.dumps({
         "ok": ok, "rows": count, "domains": domains,
-        "required": required, "missing": missing, "min_rows": args.min_rows,
+        "required": required, "missing": missing,
+        "required_actions": required_actions, "missing_actions": missing_actions,
+        "min_rows": args.min_rows,
     }, ensure_ascii=False, sort_keys=True))
     return 0 if ok else 1
 

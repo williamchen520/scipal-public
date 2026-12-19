@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "474da5528e49fe1b3466555765cbc06fb4b3abad7bf37fa9d7ceaaad77d3183c"
+    "source_sha256": "37ac3cf53a59673da0ba7fcf430b3cbb055ef2134a93d74dc7d07003052553da"
   },
   "bindings": [
     {
@@ -3770,7 +3770,7 @@
       "confidence": "exact",
       "file": "services\\governance\\audit.py",
       "kind": "env",
-      "line": 80,
+      "line": 134,
       "name": "SCIPAL_AUDIT_HMAC_KEY",
       "source_module": "services.governance.audit",
       "target_module": "",
@@ -3780,7 +3780,7 @@
       "confidence": "exact",
       "file": "services\\governance\\audit.py",
       "kind": "env",
-      "line": 82,
+      "line": 136,
       "name": "SCIPAL_ENV",
       "source_module": "services.governance.audit",
       "target_module": "",
@@ -5050,7 +5050,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\code_workspaces.py",
       "kind": "env",
-      "line": 45,
+      "line": 46,
       "name": "SCIPAL_CODE_WORKSPACE_ROOT",
       "source_module": "services.runtime.code_workspaces",
       "target_module": "",
@@ -7146,7 +7146,7 @@
       "confidence": "unresolved",
       "file": "services\\experiments\\tool_registry.py",
       "kind": "unresolved_dynamic",
-      "line": 74,
+      "line": 75,
       "name": "getattr",
       "reason": "non-literal attribute name",
       "source_module": "services.experiments.tool_registry",

@@ -2453,3 +2453,46 @@ Follow-up:
 ```text
 PR 1: audit event schema/versioning + code capability event coverage
 ```
+
+## 2026-12-19 — PR #1830 audit v2 event schema and coverage
+
+```text
+PR: #1830
+base: dev
+approved_by: human (session user "批准合并，按计划执行。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  audit_events v2 fields + versioned canonical/HMAC
+  code workspace / derivation / tool release events
+  full suite: 2706 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval + five-state gate
+```
+
+## 2026-12-19 — PR #1831 code budget 175k / warning 150k
+
+```text
+PR: #1831
+base: dev
+approved_by: human (session user "批准合并，按计划执行。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  code-budget limit 175000, warning 150000
+  ADR / script defaults / test updated
+  code_budget.py --strict: production_lines=132626 status=ok
+  7 budget/docs tests OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval + five-state gate within 150k warning budget
+```

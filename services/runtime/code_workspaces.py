@@ -16,6 +16,7 @@ from typing import Any, Protocol
 from code_rag.implement import validate_files
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
+from services.governance.audit import append_audit, new_event
 from services.runtime.code_attestation import (
     attestation_secret,
     proposal_sha256_from_patch,
@@ -164,6 +165,20 @@ class PostgresCodeWorkspaceStore:
                 (workspace.workspace_id, workspace.code_workspace_id, workspace.base_snapshot_id,
                  workspace.base_tool_release, workspace.workspace_path, workspace.status, actor),
             ).fetchone()
+            if row:
+                append_audit(pg, new_event(
+                    workspace_id=workspace.workspace_id,
+                    aggregate_type="code_workspace",
+                    aggregate_id=workspace.code_workspace_id,
+                    action="code.workspace.created",
+                    result="succeeded",
+                    actor_id=actor,
+                    metadata={
+                        "base_snapshot_id": workspace.base_snapshot_id,
+                        "base_tool_release": workspace.base_tool_release,
+                        "status": workspace.status,
+                    },
+                ))
             pg.commit()
         return self._row(row) or {}
 
@@ -200,6 +215,22 @@ class PostgresCodeWorkspaceStore:
                  derivation.test_status, json.dumps(derivation.sbom, ensure_ascii=False),
                  derivation.notes, derivation.status, actor),
             ).fetchone()
+            if row:
+                append_audit(pg, new_event(
+                    workspace_id=derivation.workspace_id,
+                    aggregate_type="code_derivation",
+                    aggregate_id=derivation.derivation_id,
+                    action="code.derivation.candidate_created",
+                    result="succeeded",
+                    actor_id=actor,
+                    object_digest=derivation.patch_hash,
+                    code_digest=derivation.patch_hash,
+                    metadata={
+                        "code_workspace_id": derivation.code_workspace_id,
+                        "test_status": derivation.test_status,
+                        "status": derivation.status,
+                    },
+                ))
             pg.commit()
         return self._row(row) or {}
 
@@ -236,6 +267,17 @@ class PostgresCodeWorkspaceStore:
                 "WHERE workspace_id=%s AND derivation_id=%s AND status='candidate' RETURNING *",
                 (test_status, json.dumps(tests, ensure_ascii=False), workspace_id, derivation_id),
             ).fetchone()
+            if row:
+                append_audit(pg, new_event(
+                    workspace_id=workspace_id,
+                    aggregate_type="code_derivation",
+                    aggregate_id=derivation_id,
+                    action="code.derivation.test_attested",
+                    result="succeeded",
+                    actor_id=actor,
+                    object_digest=str(row.get("patch_hash") or ""),
+                    metadata={"test_status": test_status, "tests_count": len(tests)},
+                ))
             pg.commit()
         return self._row(row) or {}
 
@@ -253,6 +295,21 @@ class PostgresCodeWorkspaceStore:
                 "WHERE workspace_id=%s AND derivation_id=%s AND status='candidate' RETURNING *",
                 (status, workspace_id, derivation_id),
             ).fetchone()
+            if row:
+                append_audit(pg, new_event(
+                    workspace_id=workspace_id,
+                    aggregate_type="code_derivation",
+                    aggregate_id=derivation_id,
+                    action=(
+                        "code.derivation.frozen"
+                        if status == "approved"
+                        else "code.derivation.rejected"
+                    ),
+                    result="succeeded",
+                    actor_id=actor,
+                    object_digest=str(row.get("patch_hash") or ""),
+                    metadata={"status": status},
+                ))
             pg.commit()
         return self._row(row) or {}
 

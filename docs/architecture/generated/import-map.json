@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "b2ac40d69fd4597d9bc26aa82094358dc8fde18a245f582f1caaf69b72daffd1"
+    "source_sha256": "42c929c216c04c4095e88cadb22d278c6c4b5414441e14b01fe485da3780a74c"
   },
   "cycles": [
     [
@@ -2143,6 +2143,10 @@
       "to": "services.db.tenant_pilot"
     },
     {
+      "from": "services.experiments.tool_registry",
+      "to": "services.governance.audit"
+    },
+    {
       "from": "services.federation.catalog",
       "to": "services.db.pg_pool"
     },
@@ -3805,6 +3809,10 @@
     {
       "from": "services.runtime.code_workspaces",
       "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.runtime.code_workspaces",
+      "to": "services.governance.audit"
     },
     {
       "from": "services.runtime.code_workspaces",
@@ -5912,7 +5920,7 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1277,
+    "internal_imports": 1279,
     "modules": 689,
     "parse_errors": 11
   }
