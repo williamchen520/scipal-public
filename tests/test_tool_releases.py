@@ -53,6 +53,7 @@ def derivation(**overrides):
         "tests": [{"name": "test_qc", "status": "passed"}],
         "sbom": {"bomFormat": "CycloneDX", "components": []},
         "status": "candidate",
+        "patch_hash": "sha256:" + "e" * 64,
     }
     data.update(overrides)
     return data
@@ -90,8 +91,20 @@ class ToolReleaseTest(unittest.TestCase):
         )
         return record.approval_id
 
+    def _create(self, payload=None, *, registry=None, approvals=None):
+        approvals = approvals or self.approvals
+        record = approvals.create(
+            "ws_1", "human", "code.derivation.freeze",
+            target_type="code_derivation",
+            target_id="deriv_1",
+            target_digest="sha256:" + "e" * 64,
+        )
+        value = dict(payload or release_payload())
+        value["approval_id"] = record.approval_id
+        return (registry or self.registry).create_from_derivation("ws_1", "u1", value)
+
     def test_create_draft_from_derivation(self):
-        row = self.registry.create_from_derivation("ws_1", "u1", release_payload())
+        row = self._create()
         self.assertEqual(row["release_status"], "draft")
         self.assertEqual(row["status"], "draft")
         self.assertEqual(row["derivation_id"], "deriv_1")
@@ -103,7 +116,7 @@ class ToolReleaseTest(unittest.TestCase):
             require_runnable_tool(row)
 
     def test_approve_activates_release(self):
-        self.registry.create_from_derivation("ws_1", "u1", release_payload())
+        self._create()
         row = self.registry.approve(
             "ws_1", "human", "scanpy.qc", "1.0.0",
             approval_id=self._approval(
@@ -150,7 +163,7 @@ class ToolReleaseTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "derivation_not_candidate")
 
     def test_approve_only_draft(self):
-        self.registry.create_from_derivation("ws_1", "u1", release_payload())
+        self._create()
         first = self.registry.get("ws_1", "scanpy.qc", "1.0.0")
         self.registry.approve(
             "ws_1", "human", "scanpy.qc", "1.0.0",
@@ -166,10 +179,7 @@ class ToolReleaseTest(unittest.TestCase):
             require_runnable_tool({"release_status": "rejected"})
 
     def test_create_carries_parameter_digests(self):
-        row = self.registry.create_from_derivation(
-            "ws_1", "u1",
-            release_payload(),
-        )
+        row = self._create()
         self.assertEqual(row["parameter_digest"], "")
         registry = ToolReleaseRegistry(
             self.tools,
@@ -180,7 +190,7 @@ class ToolReleaseTest(unittest.TestCase):
             )),
             approvals=self.approvals,
         )
-        row = registry.create_from_derivation("ws_1", "u1", release_payload())
+        row = self._create(registry=registry, approvals=self.approvals)
         self.assertEqual(row["parameter_digest"], "sha256:" + "b" * 64)
         self.assertEqual(row["critical_parameter_digest"], "sha256:" + "c" * 64)
         self.assertEqual(row["runtime_parameter_digest"], "sha256:" + "d" * 64)
@@ -192,6 +202,11 @@ class ToolReleaseTest(unittest.TestCase):
                 {"parameter_digest": "sha256:b"},
             )
         self.assertEqual(ctx.exception.code, "parameter_stale")
+
+    def test_release_create_requires_freeze_approval(self):
+        with self.assertRaises(ToolReleaseError) as ctx:
+            self.registry.create_from_derivation("ws_1", "u1", release_payload())
+        self.assertEqual(ctx.exception.code, "approval_required")
 
 
 if __name__ == "__main__":

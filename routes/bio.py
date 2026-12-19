@@ -416,6 +416,11 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("workspace access denied", 403)
         require_human_action()
         payload = request.get_json(silent=True) or {}
+        approval_id = str(
+            payload.get("approval_id") or request.headers.get("X-SCIPAL-Approval-Id") or ""
+        )
+        if approval_id:
+            payload["approval_id"] = approval_id
         try:
             row = ToolReleaseRegistry().create_from_derivation(workspace_id, user_id, payload)
         except (ToolReleaseError, ValueError) as exc:

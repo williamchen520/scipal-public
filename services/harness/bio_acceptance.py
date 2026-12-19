@@ -44,6 +44,7 @@ class _Derivations:
             "tests": [{"name": "acceptance", "status": "passed"}],
             "sbom": {"bomFormat": "CycloneDX", "components": []},
             "status": "candidate",
+            "patch_hash": "sha256:" + "e" * 64,
         }
 
     def freeze_derivation(self, workspace_id, derivation_id, actor):
@@ -131,6 +132,7 @@ def run_scenarios() -> dict[str, Any]:
             "image_digest": "sha256:" + "a" * 64,
             "container_image": "registry.example/scanpy@sha256:" + "a" * 64,
             "license": "MIT",
+            "approval_id": "appr_freeze",
         })
         _check(checks, "tool_release_requires_approval", release.get("release_status") == "draft",
                "draft cannot production run")

@@ -132,6 +132,32 @@ class ToolReleaseRegistry:
         except ApprovalError as exc:
             raise ToolReleaseError(str(exc), exc.code) from exc
 
+    def _require_freeze_approval(
+        self,
+        *,
+        approval_id: str,
+        workspace_id: str,
+        derivation_id: str,
+        target_digest: str,
+        actor: str,
+    ) -> None:
+        if not approval_id:
+            raise ToolReleaseError("approval_id is required", "approval_required")
+        if not target_digest:
+            raise ToolReleaseError("derivation patch_hash is required", "approval_target_required")
+        try:
+            self.approvals.use(
+                approval_id,
+                workspace_id=workspace_id,
+                action="code.derivation.freeze",
+                target_type="code_derivation",
+                target_id=derivation_id,
+                target_digest=target_digest,
+                actor=actor,
+            )
+        except ApprovalError as exc:
+            raise ToolReleaseError(str(exc), exc.code) from exc
+
     def _release_gates(self, workspace_id: str, row: dict[str, Any]) -> dict[str, Any]:
         derivation = None
         derivation_id = str(row.get("derivation_id") or "")
@@ -191,6 +217,13 @@ class ToolReleaseRegistry:
         version = str(payload.get("version") or "").strip()
         if not tool_id or not version:
             raise ToolReleaseError("tool_id and version are required", "invalid_request")
+        self._require_freeze_approval(
+            approval_id=str(payload.get("approval_id") or ""),
+            workspace_id=workspace_id,
+            derivation_id=derivation_id,
+            target_digest=str(derivation.get("patch_hash") or ""),
+            actor=actor,
+        )
         spec = ToolSpec(
             tool_id=tool_id,
             version=version,

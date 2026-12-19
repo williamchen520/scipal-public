@@ -2630,3 +2630,25 @@ Follow-up:
 ```text
 freeze approval + explicit stale warning/review
 ```
+
+## 2026-12-19 — PR #1838 freeze approval
+
+```text
+PR: #1838
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  create_from_derivation requires code.derivation.freeze approval
+  route accepts approval_id JSON/header
+  full suite: 2722 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133666 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval HTTP issuance entry
+```
