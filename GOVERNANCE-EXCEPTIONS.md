@@ -3235,3 +3235,26 @@ Follow-up:
 ```text
 LLM inferred parameter facts in code proposals
 ```
+
+## 2026-12-19 — PR #1866 LLM parameter facts
+
+```text
+PR: #1866
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  LLM parameter_facts enter proposals through the inferred boundary
+  deterministic extraction takes precedence by parameter name
+  candidate patches persist merged parameter_extraction for digest/staleness
+  full suite: 2744 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 134977 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+none; current report P0/P1/P2 scope complete except optional external trust root
+```

@@ -12,7 +12,7 @@ from services.runtime.code_workspaces import (
     CodeWorkspaceRegistry,
 )
 from services.runtime.code_attestation import proposal_sha256, sign_result
-from services.runtime.code_parameters import extract_from_files
+from services.runtime.code_parameters import extract_from_files, extract_from_patch
 
 
 class FakeStore:
@@ -186,6 +186,33 @@ class CodeWorkspaceTest(unittest.TestCase):
                 {"files": [{"path": "../secret.py", "content": "x = 1\n"}]},
             )
         self.assertEqual(ctx.exception.code, "invalid_proposal")
+
+    def test_candidate_uses_proposed_parameter_facts(self):
+        workspace = self._workspace()
+        files = [{"path": "docs/README.md", "content": "no flags here\n"}]
+        proposal = {
+            "proposal_id": "prop_inferred",
+            "files": files,
+            "parameters": [{
+                "name": "threads",
+                "default": 4,
+                "type": "integer",
+                "source": "llm",
+                "origin": "inferred",
+                "confidence": 0.4,
+                "critical": False,
+            }],
+        }
+        row = self.registry.create_candidate_from_proposal(
+            "ws_1", "u1", workspace["code_workspace_id"], proposal,
+        )
+        parameters = extract_from_patch(row["patch"]).to_dict()["parameters"]
+        self.assertEqual(parameters[0]["name"], "threads")
+        self.assertEqual(parameters[0]["origin"], "inferred")
+        unchanged = self.registry.parameter_staleness(
+            "ws_1", row["derivation_id"], parameters,
+        )
+        self.assertEqual(unchanged["status"], "current")
 
     def test_record_signed_test_attestation(self):
         workspace = self._workspace()

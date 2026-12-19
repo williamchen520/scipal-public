@@ -185,6 +185,41 @@ def parameter_digests(parameters: Iterable[dict[str, Any]]) -> ParameterDigests:
     )
 
 
+def extraction_from_dicts(items: Iterable[dict[str, Any]]) -> ParameterExtraction:
+    """Rehydrate a stored parameter_extraction without re-parsing source files."""
+    parameters: list[ExtractedParameter] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("name") or "").strip()
+        if not name:
+            continue
+        reasons = item.get("critical_reasons") or ()
+        if isinstance(reasons, str):
+            reasons = (reasons,)
+        parameters.append(ExtractedParameter(
+            name=name,
+            default=item.get("default"),
+            type=str(item.get("type") or "string"),
+            source=str(item.get("source") or "cli"),
+            file=str(item.get("file") or ""),
+            line=int(item.get("line") or 0),
+            help=str(item.get("help") or ""),
+            required=bool(item.get("required", False)),
+            critical=bool(item.get("critical", False)),
+            critical_reasons=tuple(str(reason) for reason in reasons),
+            hidden=bool(item.get("hidden", False)),
+            origin=str(item.get("origin") or ""),
+            confidence=float(item.get("confidence", 1.0)),
+            evidence_excerpt=str(item.get("evidence_excerpt") or ""),
+            unresolved=bool(item.get("unresolved", False)),
+            nullable=bool(item.get("nullable", False)),
+            return_type=str(item.get("return_type") or ""),
+            unresolved_reason=str(item.get("unresolved_reason") or ""),
+        ))
+    return _result(parameters)
+
+
 def compare_parameter_digests(
     stored: ParameterDigests | dict[str, Any],
     current: ParameterDigests | dict[str, Any],
@@ -741,4 +776,7 @@ def extract_from_patch(patch: str) -> ParameterExtraction:
     files = data.get("files") if isinstance(data, dict) else None
     if not isinstance(files, list):
         raise ParameterExtractionError("patch is not a proposal bundle", "invalid_patch_bundle")
+    stored = data.get("parameter_extraction") if isinstance(data, dict) else None
+    if isinstance(stored, dict) and isinstance(stored.get("parameters"), list):
+        return extraction_from_dicts(stored["parameters"])
     return extract_from_files(files)

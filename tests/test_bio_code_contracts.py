@@ -108,6 +108,20 @@ class BioCodeContractTest(unittest.TestCase):
                 ),
             }],
             "citations": ["E1"],
+            "parameter_facts": [
+                {
+                    "name": "threads",
+                    "type": "integer",
+                    "default": 4,
+                    "evidence": "LLM inferred worker threads",
+                },
+                {
+                    "name": "min_genes",
+                    "type": "integer",
+                    "default": 999,
+                    "evidence": "LLM duplicate should lose",
+                },
+            ],
         })
         provider = LocalCodeAuthoringProvider(
             fake_search, lambda system, user: completion,
@@ -123,6 +137,11 @@ class BioCodeContractTest(unittest.TestCase):
         self.assertTrue(proposal.environment_digest.startswith("sha256:"))
         self.assertTrue(proposal.evidence_digest.startswith("sha256:"))
         self.assertTrue(proposal.evidence_refs)
+        parameters = {item["name"]: item for item in proposal.parameters}
+        self.assertEqual(parameters["threads"]["origin"], "inferred")
+        self.assertEqual(parameters["threads"]["confidence"], 0.4)
+        self.assertEqual(parameters["min_genes"]["source"], "cli")
+        self.assertEqual(parameters["min_genes"]["default"], 200)
 
     def test_propose_tests_accepts_test_only_file(self):
         completion = json.dumps({
