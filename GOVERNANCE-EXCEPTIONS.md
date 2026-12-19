@@ -3538,3 +3538,24 @@ Follow-up:
 ```text
 none
 ```
+
+## 2026-12-20 — PR #1880 memory hint details
+
+```text
+PR: #1880
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  audit report expands BioRun parameter memory hints with values/outcomes/datasets
+  full suite: 2750 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135241 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+parameter memory reason and expiry in audit report
+```

@@ -102,6 +102,7 @@ class ParameterMemoryTest(unittest.TestCase):
         self.assertEqual(hints[0]["parameter_name"], "min_genes")
         self.assertEqual(hints[0]["memories"][0]["memory_id"], row["memory_id"])
         self.assertEqual(hints[0]["memories"][0]["value"], 200)
+        self.assertEqual(hints[0]["memories"][0]["dataset_id"], "pbmc3k")
 
     def test_expire_marks_parameter_memory(self):
         registry = self._registry()

@@ -128,6 +128,7 @@ Wired and verified in the baseline:
   audit report UI verifies approval signature status,
   audit report UI shows effective approval expiry state,
   audit report UI shows BioRun stale status and memory hint counts,
+  audit report UI expands BioRun memory hint details,
   approval revocation HTTP route and audit UI action,
   approval revocation reason in audit report,
   Code Workbench proposal UI with parameter provenance,
