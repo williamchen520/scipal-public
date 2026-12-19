@@ -113,6 +113,7 @@ Wired and verified in the baseline:
   parameter fact nullable / return_type / unresolved_reason,
   inferred docs / PDF / LLM parameter facts,
   real PDF file reader for inferred parameter facts,
+  parameter-level memory PostgreSQL E2E audit sequence,
   Code Workbench proposal UI with parameter provenance,
   unresolved critical parameter freeze gate,
   persisted five-state gate results and gate_evaluated audit events,
@@ -366,7 +367,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 143 locked migrations
 18 capability entries
-2741 unit/integration tests (69 skipped)
+2742 unit/integration tests (70 skipped)
 ```
 
 ---
