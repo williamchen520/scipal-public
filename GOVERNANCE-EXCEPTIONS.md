@@ -3281,3 +3281,24 @@ Follow-up:
 ```text
 approval trust-root E2E coverage
 ```
+
+## 2026-12-19 — PR #1868 trust-root E2E coverage
+
+```text
+PR: #1868
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  code capability E2E sets the trust-root key and asserts HMAC approval signatures
+  full suite: 2745 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135035 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+none
+```

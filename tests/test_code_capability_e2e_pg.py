@@ -5,6 +5,7 @@ import os
 import tempfile
 import unittest
 import uuid
+from unittest import mock
 
 from services.audit.chain import verify_workspace
 from services.db.pg_pool import core_connection
@@ -21,6 +22,11 @@ def _pg_configured() -> bool:
 @unittest.skipUnless(_pg_configured(), "PostgreSQL DSN not configured")
 class CodeCapabilityE2EPGTest(unittest.TestCase):
     def test_proposal_to_approved_release_audit_sequence(self) -> None:
+        trust_root = mock.patch.dict(
+            os.environ, {"SCIPAL_APPROVAL_TRUST_ROOT_KEY": "e2e-trust-root"},
+        )
+        trust_root.start()
+        self.addCleanup(trust_root.stop)
         suffix = uuid.uuid4().hex[:8]
         workspace_id = f"ws_code_e2e_{suffix}"
         proposal_id = f"prop_e2e_{suffix}"
@@ -76,6 +82,7 @@ class CodeCapabilityE2EPGTest(unittest.TestCase):
                 target_id=current["derivation_id"],
                 target_digest=current["patch_hash"],
             )
+            self.assertTrue(freeze_approval.signature.startswith("hmac-sha256:"))
             releases = ToolReleaseRegistry()
             draft = releases.create_from_derivation(workspace_id, "e2e-human", {
                 "derivation_id": current["derivation_id"],
