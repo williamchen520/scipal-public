@@ -2433,3 +2433,23 @@ Follow-up:
 resolve seven audit-chain design decisions
 separate audit events / approval+gate / parameter digest into PRs
 ```
+
+## 2026-12-19 — PR #1829 audit chain v2 decisions
+
+```text
+PR: #1829
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: Markdown documentation PR; human requested no test run for docs PR.
+local_evidence:
+  no tests run for this docs-only PR per human instruction
+  git diff --check OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+PR 1: audit event schema/versioning + code capability event coverage
+```
