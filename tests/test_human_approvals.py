@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from services.governance.approvals import (
+    approval_effective_state,
     approval_signature_status,
     ApprovalError,
     ApprovalRecord,
@@ -198,6 +199,15 @@ class HumanApprovalTests(unittest.TestCase):
                     target_digest="sha256:abc",
                 )
         self.assertEqual(used.state, "used")
+
+    def test_expired_approval_reports_effective_state(self):
+        registry = self._registry()
+        record = self._create(registry)
+        self.assertEqual(approval_effective_state(record), "active")
+        expired = replace(
+            record, expires_at="2000-01-01T00:00:00+00:00",
+        )
+        self.assertEqual(approval_effective_state(expired), "expired")
 
     def test_approval_is_bound_to_target_digest(self):
         registry = self._registry()

@@ -8,7 +8,11 @@ from typing import Any
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 from services.audit.chain import verify_workspace
-from services.governance.approvals import ApprovalRecord, approval_signature_status
+from services.governance.approvals import (
+    ApprovalRecord,
+    approval_effective_state,
+    approval_signature_status,
+)
 from services.runtime.platform_readiness import platform_readiness
 
 
@@ -121,11 +125,12 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
                 row["event_id"] = str(row["event_id"])
     for row in approvals:
         try:
-            row["signature_status"] = approval_signature_status(
-                ApprovalRecord.from_row(row)
-            )
+            record = ApprovalRecord.from_row(row)
+            row["signature_status"] = approval_signature_status(record)
+            row["effective_state"] = approval_effective_state(record)
         except Exception:  # noqa: BLE001 - malformed rows should not hide the report
             row["signature_status"] = "invalid"
+            row["effective_state"] = "invalid"
     return build_audit_report(workspace_id, platform_readiness(workspace_id), {
         "tool_contracts": contracts, "validations": validations, "incidents": incidents,
         "repairs": repairs, "runs": runs, "approvals": approvals,
