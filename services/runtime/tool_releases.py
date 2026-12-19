@@ -43,6 +43,27 @@ def require_runnable_tool(tool: dict[str, Any]) -> None:
     raise ToolReleaseError(f"tool release is not approved: {status}", "tool_release_not_approved")
 
 
+def require_current_parameter_digests(
+    tool: dict[str, Any],
+    derivation: dict[str, Any] | None,
+) -> None:
+    """Block a release/run when the derivation parameter digest drifted."""
+    if not derivation:
+        return
+    for field in (
+        "parameter_digest",
+        "critical_parameter_digest",
+        "runtime_parameter_digest",
+    ):
+        tool_value = str(tool.get(field) or "")
+        derivation_value = str(derivation.get(field) or "")
+        if tool_value and derivation_value and tool_value != derivation_value:
+            raise ToolReleaseError(
+                f"parameter digest mismatch: {field}",
+                "parameter_stale",
+            )
+
+
 def _spec_from_row(row: dict[str, Any]) -> ToolSpec:
     return ToolSpec(
         tool_id=str(row.get("tool_id") or ""),
@@ -70,6 +91,9 @@ def _spec_from_row(row: dict[str, Any]) -> ToolSpec:
         approved_at=str(row.get("approved_at") or ""),
         contract_id=str(row.get("contract_id") or ""),
         contract_hash=str(row.get("contract_hash") or ""),
+        parameter_digest=str(row.get("parameter_digest") or ""),
+        critical_parameter_digest=str(row.get("critical_parameter_digest") or ""),
+        runtime_parameter_digest=str(row.get("runtime_parameter_digest") or ""),
     )
 
 
@@ -191,6 +215,9 @@ class ToolReleaseRegistry:
             build_report=payload.get("build_report") or {},
             contract_id=str(payload.get("contract_id") or ""),
             contract_hash=str(payload.get("contract_hash") or ""),
+            parameter_digest=str(derivation.get("parameter_digest") or ""),
+            critical_parameter_digest=str(derivation.get("critical_parameter_digest") or ""),
+            runtime_parameter_digest=str(derivation.get("runtime_parameter_digest") or ""),
         )
         row = self.tools.register(workspace_id, spec, actor=actor)
         self.derivations.freeze_derivation(workspace_id, derivation_id, actor)

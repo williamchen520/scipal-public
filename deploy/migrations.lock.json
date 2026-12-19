@@ -696,6 +696,11 @@
       "version": "138_code_derivation_parameter_digests",
       "file": "deploy/sql/138_code_derivation_parameter_digests.sql",
       "sha256": "bf4e02da53e9011c961352c1fbdf11eb2757ba156e33ead0a574c56e2133cf31"
+    },
+    {
+      "version": "139_tool_release_parameter_digests",
+      "file": "deploy/sql/139_tool_release_parameter_digests.sql",
+      "sha256": "aa1b65c6aa8d5a4e0326ceeea4c71f2f2ae0f958a63554b75d2b1d7d6fdf0a5b"
     }
   ]
 }

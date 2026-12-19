@@ -10,8 +10,12 @@ from services.agents.contracts import ArtifactRef
 from services.db.pg_pool import core_connection
 from services.experiments.tool_registry import ToolRegistry, ToolSpec
 from services.runtime.bio_runner import RunRequest
+from services.runtime.code_workspaces import CodeWorkspaceRegistry
 from services.runtime.data_policy import validate_run_request
-from services.runtime.tool_releases import require_runnable_tool
+from services.runtime.tool_releases import (
+    require_current_parameter_digests,
+    require_runnable_tool,
+)
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry, contract_body
 from services.runtime.bio_cases import BioCaseRegistry
 from services.runtime.validation_policy import ValidationPolicyError, check_l3_promotion
@@ -60,6 +64,14 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
     if tool is None:
         raise BioRunError("tool is not registered for this workspace")
     require_runnable_tool(tool)
+    derivation_id = str(payload.get("code_derivation_id") or tool.get("derivation_id") or "")
+    if derivation_id:
+        derivation = CodeWorkspaceRegistry().get_derivation(workspace_id, derivation_id)
+        require_current_parameter_digests(tool, derivation)
+    supplied_digest = str(payload.get("parameter_digest") or "")
+    tool_digest = str(tool.get("parameter_digest") or "")
+    if supplied_digest and tool_digest and supplied_digest != tool_digest:
+        raise BioRunError("parameter digest is stale")
     case_id = str(payload.get("case_id") or "").strip()
     task_graph_id = str(payload.get("task_graph_id") or "").strip()
     resolved_plan_hash = str(payload.get("plan_hash") or "").strip()
@@ -149,6 +161,11 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         except ValidationPolicyError as exc:
             raise BioRunError(str(exc)) from exc
     planned: dict[str, Any] = {"parameters": request.parameters}
+    planned["parameter_digests"] = {
+        "parameter_digest": str(tool.get("parameter_digest") or ""),
+        "critical_parameter_digest": str(tool.get("critical_parameter_digest") or ""),
+        "runtime_parameter_digest": str(tool.get("runtime_parameter_digest") or ""),
+    }
     if contract:
         planned["tool_contract"] = {
             "contract_id": contract.get("contract_id"),
