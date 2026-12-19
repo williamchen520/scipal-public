@@ -107,6 +107,7 @@ Wired and verified in the baseline:
   code proposal and bio_code_author worker audit events,
   stale_warning audit events,
   code capability audit coverage gate profile,
+  runtime governance audit coverage gate profile,
   code / environment / evidence digest stale chain,
   parameter fact origin / confidence / evidence / unresolved provenance,
   parameter fact nullable / return_type / unresolved_reason,
@@ -364,7 +365,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 143 locked migrations
 18 capability entries
-2739 unit/integration tests (69 skipped)
+2740 unit/integration tests (69 skipped)
 ```
 
 ---
