@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Protocol
+from typing import Any, Iterable, Protocol
 
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
@@ -214,3 +214,37 @@ class ParameterMemoryRegistry:
         self, workspace_id: str, memory_id: str, reason: str = "", actor: str = "system",
     ) -> dict[str, Any]:
         return self.store.invalidate(workspace_id, memory_id, reason, actor)
+
+
+def parameter_memory_hints(
+    workspace_id: str,
+    tool_id: str,
+    dataset_id: str,
+    parameter_names: Iterable[str],
+    *,
+    registry: ParameterMemoryRegistry | None = None,
+    limit: int = 50,
+) -> list[dict[str, Any]]:
+    names = {str(name) for name in parameter_names if str(name)}
+    if not names:
+        return []
+    rows = (registry or ParameterMemoryRegistry()).query(
+        workspace_id, tool_id=tool_id, dataset_id=dataset_id, limit=limit,
+    )
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        name = str(row.get("parameter_name") or "")
+        if name not in names:
+            continue
+        grouped.setdefault(name, []).append({
+            "memory_id": row.get("memory_id"),
+            "value": row.get("value"),
+            "outcome": row.get("outcome"),
+            "evidence_refs": row.get("evidence_refs") or [],
+            "conditions": row.get("conditions") or {},
+            "created_at": row.get("created_at"),
+        })
+    return [
+        {"parameter_name": name, "memories": grouped[name]}
+        for name in sorted(grouped)
+    ]

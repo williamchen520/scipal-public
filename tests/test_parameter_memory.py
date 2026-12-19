@@ -5,6 +5,7 @@ import unittest
 from services.runtime.parameter_memory import (
     ParameterMemoryError,
     ParameterMemoryRegistry,
+    parameter_memory_hints,
 )
 
 
@@ -83,6 +84,18 @@ class ParameterMemoryTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "invalid_outcome")
         with self.assertRaises(ParameterMemoryError):
             self._record(registry, parameter_name="")
+
+    def test_planning_hints_include_active_matching_parameters(self):
+        registry = self._registry()
+        row = self._record(registry, parameter_name="min_genes", value=200)
+        hints = parameter_memory_hints(
+            "ws_1", "scanpy.qc", "pbmc3k", ["min_genes", "missing"],
+            registry=registry,
+        )
+        self.assertEqual(len(hints), 1)
+        self.assertEqual(hints[0]["parameter_name"], "min_genes")
+        self.assertEqual(hints[0]["memories"][0]["memory_id"], row["memory_id"])
+        self.assertEqual(hints[0]["memories"][0]["value"], 200)
 
 
 if __name__ == "__main__":

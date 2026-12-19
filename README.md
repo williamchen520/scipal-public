@@ -120,6 +120,7 @@ Wired and verified in the baseline:
   parameter-level memory for tool outcomes,
   parameter memory report/UI visibility,
   BioRun completion writes parameter-level memory,
+  BioRun planning carries parameter memory hints,
   BioStep checkpoint and human approval audit events,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -363,7 +364,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 143 locked migrations
 18 capability entries
-2738 unit/integration tests (69 skipped)
+2739 unit/integration tests (69 skipped)
 ```
 
 ---
