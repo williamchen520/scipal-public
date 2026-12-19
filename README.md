@@ -118,6 +118,7 @@ Wired and verified in the baseline:
   approval scope enforcement,
   parameter-level memory for tool outcomes,
   parameter memory report/UI visibility,
+  BioRun completion writes parameter-level memory,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
@@ -360,7 +361,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 143 locked migrations
 18 capability entries
-2734 unit/integration tests (69 skipped)
+2735 unit/integration tests (69 skipped)
 ```
 
 ---
