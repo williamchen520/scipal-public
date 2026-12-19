@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import os
 import unittest
 from dataclasses import replace
 from datetime import datetime, timezone
+from unittest import mock
 
 from services.governance.approvals import (
     ApprovalError,
@@ -125,6 +127,27 @@ class HumanApprovalTests(unittest.TestCase):
                 target_digest="sha256:abc",
             )
         self.assertEqual(ctx.exception.code, "approval_not_active")
+
+    def test_trust_root_signature_detects_tampering(self):
+        registry = self._registry()
+        with mock.patch.dict(
+            os.environ, {"SCIPAL_APPROVAL_TRUST_ROOT_KEY": "external-secret"},
+        ):
+            record = self._create(registry)
+            self.assertTrue(record.signature.startswith("hmac-sha256:"))
+            registry.store.records[record.approval_id] = replace(
+                record, target_digest="sha256:tampered",
+            )
+            with self.assertRaises(ApprovalError) as ctx:
+                registry.use(
+                    record.approval_id,
+                    workspace_id="ws_1",
+                    action="tool.release.approve",
+                    target_type="tool_release",
+                    target_id="tool_1@1.0.0",
+                    target_digest="sha256:abc",
+                )
+        self.assertEqual(ctx.exception.code, "approval_signature_invalid")
 
     def test_approval_is_bound_to_target_digest(self):
         registry = self._registry()

@@ -1,9 +1,13 @@
 """Object-bound human approvals for high-risk actions (Audit Chain v2)."""
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json
+import os
 import secrets
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any, Protocol
 
@@ -13,6 +17,7 @@ from services.governance.audit import append_audit, new_event
 from services.governance.personal_approval import actor_is_human, is_self_approvable
 
 APPROVAL_STATES = {"active", "used", "expired", "revoked"}
+APPROVAL_TRUST_ROOT_ENV = "SCIPAL_APPROVAL_TRUST_ROOT_KEY"
 
 
 class ApprovalError(ValueError):
@@ -29,6 +34,41 @@ def _iso(value: Any) -> str:
     if isinstance(value, datetime):
         return value.isoformat()
     return str(value or "")
+
+
+def _trust_root_key() -> str:
+    return os.environ.get(APPROVAL_TRUST_ROOT_ENV, "").strip()
+
+
+def _approval_signing_payload(record: "ApprovalRecord") -> str:
+    return json.dumps({
+        "approval_id": record.approval_id,
+        "workspace_id": record.workspace_id,
+        "actor_id": record.actor_id,
+        "action": record.action,
+        "target_type": record.target_type,
+        "target_id": record.target_id,
+        "target_digest": record.target_digest,
+        "scope": record.scope,
+        "expires_at": record.expires_at,
+        "nonce": record.nonce,
+        "single_use": record.single_use,
+        "created_at": record.created_at,
+    }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _sign_approval(record: "ApprovalRecord", key: str) -> str:
+    digest = hmac.new(
+        key.encode("utf-8"),
+        _approval_signing_payload(record).encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return "hmac-sha256:" + digest
+
+
+def _signature_valid(record: "ApprovalRecord", key: str) -> bool:
+    expected = _sign_approval(record, key)
+    return bool(record.signature) and hmac.compare_digest(record.signature, expected)
 
 
 @dataclass(frozen=True)
@@ -48,6 +88,7 @@ class ApprovalRecord:
     state: str = "active"
     created_at: str = ""
     audit_event_id: str = ""
+    signature: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -66,6 +107,7 @@ class ApprovalRecord:
             "state": self.state,
             "created_at": self.created_at,
             "audit_event_id": self.audit_event_id,
+            "signature": self.signature,
         }
 
     @classmethod
@@ -87,6 +129,7 @@ class ApprovalRecord:
             state=str(value.get("state") or "active"),
             created_at=_iso(value.get("created_at")),
             audit_event_id=str(value.get("audit_event_id") or ""),
+            signature=str(value.get("signature") or ""),
         )
 
     def validate_use(
@@ -137,14 +180,15 @@ class PostgresApprovalStore:
             row = pg.execute(
                 "INSERT INTO human_approvals "
                 "(approval_id,workspace_id,actor_id,action,target_type,target_id,target_digest,"
-                "scope,expires_at,nonce,single_use,state,created_at) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                "scope,expires_at,nonce,single_use,state,created_at,signature) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
                 "ON CONFLICT (approval_id) DO NOTHING RETURNING *",
                 (
                     record.approval_id, record.workspace_id, record.actor_id,
                     record.action, record.target_type, record.target_id, record.target_digest,
                     record.scope, record.expires_at, record.nonce,
                     record.single_use, record.state, record.created_at,
+                    record.signature,
                 ),
             ).fetchone()
             if row is not None:
@@ -327,6 +371,8 @@ class ApprovalRegistry:
             single_use=bool(single_use),
             created_at=created.isoformat(),
         )
+        if _trust_root_key():
+            record = replace(record, signature=_sign_approval(record, _trust_root_key()))
         return self.store.save(record)
 
     def get(self, approval_id: str) -> ApprovalRecord | None:
@@ -347,6 +393,7 @@ class ApprovalRegistry:
         record = self.store.get(approval_id)
         if record is None:
             raise ApprovalError("approval not found", "approval_not_found")
+        self._verify_trust_root(record)
         record.validate_use(
             workspace_id=workspace_id,
             action=action,
@@ -364,4 +411,15 @@ class ApprovalRegistry:
     ) -> ApprovalRecord:
         if not actor_is_human(actor):
             raise ApprovalError("only a human can revoke approval", "approval_human_required")
+        record = self.store.get(approval_id)
+        if record is None:
+            raise ApprovalError("approval not found", "approval_not_found")
+        self._verify_trust_root(record)
         return self.store.revoke(approval_id, actor, str(reason or ""))
+
+    def _verify_trust_root(self, record: ApprovalRecord) -> None:
+        key = _trust_root_key()
+        if not key:
+            return
+        if not _signature_valid(record, key):
+            raise ApprovalError("approval signature invalid", "approval_signature_invalid")

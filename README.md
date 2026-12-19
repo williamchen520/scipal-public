@@ -117,6 +117,7 @@ Wired and verified in the baseline:
   approval revocation audit event,
   approval revocation covered in PostgreSQL E2E,
   LLM parameter facts enter code proposals as inferred,
+  optional external approval trust-root signature,
   audit report UI approval scope and run/checkpoint correlation,
   Code Workbench proposal UI with parameter provenance,
   unresolved critical parameter freeze gate,
@@ -369,9 +370,9 @@ Current scale (2026-12-18):
 393 endpoint paths
 468 route+method
 42 blueprint groups
-143 locked migrations
+144 locked migrations
 18 capability entries
-2744 unit/integration tests (70 skipped)
+2745 unit/integration tests (70 skipped)
 ```
 
 ---

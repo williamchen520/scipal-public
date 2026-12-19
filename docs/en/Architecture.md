@@ -275,9 +275,9 @@ Harness MCP does not expose all 35+ workbench tools
 ```text
 468 route+method
 42 blueprint groups
-143 locked migrations
+144 locked migrations
 18 capability entries
-2744 unit/integration tests (70 skipped)
+2745 unit/integration tests (70 skipped)
 ```
 
 ## 8. Non-goals

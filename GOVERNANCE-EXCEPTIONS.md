@@ -3258,3 +3258,26 @@ Follow-up:
 ```text
 none; current report P0/P1/P2 scope complete except optional external trust root
 ```
+
+## 2026-12-19 — PR #1867 approval trust root
+
+```text
+PR: #1867
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  optional SCIPAL_APPROVAL_TRUST_ROOT_KEY signs approvals with HMAC-SHA256
+  use/revoke verify the signature and reject tampered records
+  temporary PostgreSQL 16 E2E passed with the trust-root key enabled
+  full suite: 2745 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135035 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval trust-root E2E coverage
+```
