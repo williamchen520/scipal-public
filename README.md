@@ -118,6 +118,7 @@ Wired and verified in the baseline:
   approval revocation covered in PostgreSQL E2E,
   LLM parameter facts enter code proposals as inferred,
   optional external approval trust-root signature,
+  approval trust-root covered in code capability E2E,
   audit report UI approval scope and run/checkpoint correlation,
   Code Workbench proposal UI with parameter provenance,
   unresolved critical parameter freeze gate,
