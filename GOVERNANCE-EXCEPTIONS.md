@@ -3193,3 +3193,24 @@ Follow-up:
 ```text
 audit report UI correlation fields
 ```
+
+## 2026-12-19 — PR #1864 audit UI correlation
+
+```text
+PR: #1864
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  audit report shows approval scope and audit run_id/checkpoint_id
+  full suite: 2743 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 134912 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval revocation E2E coverage
+```

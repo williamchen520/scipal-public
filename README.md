@@ -115,6 +115,7 @@ Wired and verified in the baseline:
   real PDF file reader for inferred parameter facts,
   parameter-level memory PostgreSQL E2E audit sequence,
   approval revocation audit event,
+  audit report UI approval scope and run/checkpoint correlation,
   Code Workbench proposal UI with parameter provenance,
   unresolved critical parameter freeze gate,
   persisted five-state gate results and gate_evaluated audit events,

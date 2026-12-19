@@ -119,12 +119,13 @@ async function load() {
       `gate_counts=${JSON.stringify(bioReport.gate_counts || {})}`;
     renderRows(
       document.getElementById("bio-approvals"),
-      ["approval_id", "actor", "action", "target", "state", "expires_at"],
+      ["approval_id", "actor", "action", "target", "scope", "state", "expires_at"],
       (bioReport.recent?.approvals || []).map((item) => [
         item.approval_id,
         item.actor_id,
         item.action,
         `${item.target_type}:${item.target_id}`,
+        item.scope,
         item.state,
         item.expires_at,
       ]),
@@ -153,7 +154,7 @@ async function load() {
     );
     renderRows(
       document.getElementById("bio-audit-events"),
-      ["created_at", "action", "aggregate", "actor", "result", "gate_status", "approval_id"],
+      ["created_at", "action", "aggregate", "actor", "result", "gate_status", "approval_id", "run_id", "checkpoint_id"],
       (bioReport.recent?.audit_events || []).map((item) => [
         item.created_at,
         item.action,
@@ -162,6 +163,8 @@ async function load() {
         item.result,
         item.gate_status,
         item.approval_id,
+        item.run_id,
+        item.checkpoint_id,
       ]),
     );
     renderRows(
