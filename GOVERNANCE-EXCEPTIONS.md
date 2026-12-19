@@ -3303,6 +3303,27 @@ Follow-up:
 none
 ```
 
+## 2026-12-19 — PR #1873 BioRun audit UI
+
+```text
+PR: #1873
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  audit report shows BioRun stale status and parameter memory hint counts
+  full suite: 2746 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135096 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+parameter memory expiry lifecycle
+```
+
 ## 2026-12-19 — PR #1869 approval key rotation
 
 ```text

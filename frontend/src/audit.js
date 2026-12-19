@@ -118,6 +118,26 @@ async function load() {
       `events=${(bioReport.recent?.audit_events || []).length}; ` +
       `gate_counts=${JSON.stringify(bioReport.gate_counts || {})}`;
     renderRows(
+      document.getElementById("bio-runs"),
+      ["run_id", "status", "tool", "tier", "parameter_stale", "memory_hints", "created_at"],
+      (bioReport.recent?.runs || []).map((item) => {
+        const hints = Array.isArray(item.parameter_memory) ? item.parameter_memory : [];
+        const memories = hints.reduce(
+          (total, hint) => total + (Array.isArray(hint.memories) ? hint.memories.length : 0),
+          0,
+        );
+        return [
+          item.run_id,
+          item.status,
+          `${item.tool_id}@${item.tool_version}`,
+          item.validation_tier,
+          item.parameter_stale_status,
+          `${hints.length}/${memories}`,
+          item.created_at,
+        ];
+      }),
+    );
+    renderRows(
       document.getElementById("bio-approvals"),
       ["approval_id", "actor", "action", "target", "scope", "signature_status", "state", "expires_at"],
       (bioReport.recent?.approvals || []).map((item) => [
