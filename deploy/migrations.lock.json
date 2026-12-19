@@ -721,6 +721,11 @@
       "version": "143_human_approval_signature",
       "file": "deploy/sql/143_human_approval_signature.sql",
       "sha256": "bbcaf12446cbc2fb60403b9d76c8aa96bf604d412e954d31bef7639a99db7000"
+    },
+    {
+      "version": "144_human_approval_revocation_reason",
+      "file": "deploy/sql/144_human_approval_revocation_reason.sql",
+      "sha256": "30d41115e432c2b9fb2bacd7b0732be90ac428f37ed3659948d3225ae9af5c05"
     }
   ]
 }

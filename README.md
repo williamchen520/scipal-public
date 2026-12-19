@@ -120,12 +120,14 @@ Wired and verified in the baseline:
   LLM parameter facts enter code proposals as inferred,
   optional external approval trust-root signature,
   approval trust-root key rotation,
+  approval trust-root key file support,
   approval trust-root covered in code capability E2E,
   audit report UI approval scope and run/checkpoint correlation,
   audit report UI shows approval signature state,
   audit report UI verifies approval signature status,
   audit report UI shows BioRun stale status and memory hint counts,
   approval revocation HTTP route and audit UI action,
+  approval revocation reason in audit report,
   Code Workbench proposal UI with parameter provenance,
   Code Workbench parameter details: nullable / return_type / unresolved_reason,
   unresolved critical parameter freeze gate,
@@ -378,9 +380,9 @@ Current scale (2026-12-18):
 394 endpoint paths
 469 route+method
 42 blueprint groups
-144 locked migrations
+145 locked migrations
 18 capability entries
-2748 unit/integration tests (70 skipped)
+2749 unit/integration tests (70 skipped)
 ```
 
 ---

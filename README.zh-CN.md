@@ -119,12 +119,14 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
  LLM 参数事实以 inferred 进入代码提案、
  可选外部 approval 信任根签名、
  approval trust-root 密钥轮换、
+ approval trust-root 密钥文件支持、
  代码能力 E2E 覆盖 approval 信任根、
   审计报告 UI 展示 approval scope 与 run/checkpoint 关联、
   审计报告 UI 显示 approval 签名状态、
   审计报告 UI 校验 approval 签名状态、
   审计报告 UI 展示 BioRun 参数过期状态与 memory hint 数量、
   approval 撤销 HTTP 路由与审计页操作、
+  审计报告展示 approval 撤销原因、
   Code Workbench 提案 UI 展示参数来源信息、
   Code Workbench 显示 nullable / return_type / unresolved_reason、
   未解决 critical 参数的 freeze gate、
@@ -371,9 +373,9 @@ docs/capabilities/        capability manifest
 394 endpoint paths
 469 route+method
 42 blueprint groups
-144 locked migrations
+145 locked migrations
 18 capability entries
-2748 unit/integration tests (70 skipped)
+2749 unit/integration tests (70 skipped)
 ```
 
 ---
