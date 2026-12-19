@@ -177,11 +177,11 @@ MCP is an external protocol, not an internal bus. Internal components use Port/A
 ## Current scale
 
 ```text
-467 route+method
+468 route+method
 42 blueprint groups
 140 locked migrations
 18 capability entries
-2722 unit/integration tests (68 skipped)
+2724 unit/integration tests (68 skipped)
 ```
 
 ## Non-goals

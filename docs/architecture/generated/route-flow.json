@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "9dc44a3f704c280416994e6464b61e4a7ac53add49976f2e7f4344eecfc2e5a9"
+    "source_sha256": "dd5a60f2491e2ae9e6a1c5d90080b0b79e4954ae76c24fd68a1f74b7bb7bce03"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -1057,11 +1057,47 @@
     {
       "blueprint": "bio",
       "confidence": "direct-import+sql-literal",
+      "endpoint": "bio.approvals_create",
+      "method": "POST",
+      "rule": "/api/bio/approvals",
+      "service_modules": [
+        "services.experiments.bio_runs",
+        "services.governance.approvals",
+        "services.runtime.bio_cases",
+        "services.runtime.bio_evidence",
+        "services.runtime.bio_incidents",
+        "services.runtime.bio_sampling",
+        "services.runtime.bio_steps",
+        "services.runtime.bio_validation",
+        "services.runtime.code_workspaces",
+        "services.runtime.execution_sites",
+        "services.runtime.operations",
+        "services.runtime.platform_audit_report",
+        "services.runtime.platform_readiness",
+        "services.runtime.provider_health",
+        "services.runtime.site_jobs",
+        "services.runtime.tool_contracts",
+        "services.runtime.tool_inspection_memory",
+        "services.runtime.tool_inspector",
+        "services.runtime.tool_releases",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.bio",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "bio",
+      "confidence": "direct-import+sql-literal",
       "endpoint": "bio.bio_cases_list",
       "method": "GET",
       "rule": "/api/bio/cases",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1096,6 +1132,7 @@
       "rule": "/api/bio/cases",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1130,6 +1167,7 @@
       "rule": "/api/bio/cases/<case_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1164,6 +1202,7 @@
       "rule": "/api/bio/cases/<case_id>/decision-traces",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1198,6 +1237,7 @@
       "rule": "/api/bio/cases/<case_id>/mode",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1232,6 +1272,7 @@
       "rule": "/api/bio/cases/<case_id>/mode",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1266,6 +1307,7 @@
       "rule": "/api/bio/cases/<case_id>/reports",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1300,6 +1342,7 @@
       "rule": "/api/bio/cases/<case_id>/reviews",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1334,6 +1377,7 @@
       "rule": "/api/bio/cases/<case_id>/runs",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1368,6 +1412,7 @@
       "rule": "/api/bio/cases/<case_id>/sampling-manifests",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1402,6 +1447,7 @@
       "rule": "/api/bio/cases/<case_id>/sampling-manifests",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1436,6 +1482,7 @@
       "rule": "/api/bio/cases/<case_id>/sampling-plans",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1470,6 +1517,7 @@
       "rule": "/api/bio/cases/<case_id>/sampling-plans",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1504,6 +1552,7 @@
       "rule": "/api/bio/cases/<case_id>/task-graphs",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1538,6 +1587,7 @@
       "rule": "/api/bio/cases/<case_id>/task-graphs",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1572,6 +1622,7 @@
       "rule": "/api/bio/cases/<case_id>/validation-records",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1606,6 +1657,7 @@
       "rule": "/api/bio/code-derivations/<derivation_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1640,6 +1692,7 @@
       "rule": "/api/bio/code-workspaces",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1674,6 +1727,7 @@
       "rule": "/api/bio/code-workspaces",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1708,6 +1762,7 @@
       "rule": "/api/bio/code-workspaces/<code_workspace_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1742,6 +1797,7 @@
       "rule": "/api/bio/code-workspaces/<code_workspace_id>/derivations",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1776,6 +1832,7 @@
       "rule": "/api/bio/code-workspaces/<code_workspace_id>/derivations",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1810,6 +1867,7 @@
       "rule": "/api/bio/data-assets",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1844,6 +1902,7 @@
       "rule": "/api/bio/data-assets",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1878,6 +1937,7 @@
       "rule": "/api/bio/decision-traces",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1912,6 +1972,7 @@
       "rule": "/api/bio/incidents",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1946,6 +2007,7 @@
       "rule": "/api/bio/incidents",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -1980,6 +2042,7 @@
       "rule": "/api/bio/incidents/<incident_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2014,6 +2077,7 @@
       "rule": "/api/bio/incidents/<incident_id>/close",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2048,6 +2112,7 @@
       "rule": "/api/bio/incidents/<incident_id>/repairs",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2082,6 +2147,7 @@
       "rule": "/api/bio/incidents/<incident_id>/repairs",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2116,6 +2182,7 @@
       "rule": "/api/bio/incidents/<incident_id>/resume",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2150,6 +2217,7 @@
       "rule": "/api/bio/observations",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2184,6 +2252,7 @@
       "rule": "/api/bio/operations",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2218,6 +2287,7 @@
       "rule": "/api/bio/operations/<operation_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2252,6 +2322,7 @@
       "rule": "/api/bio/operations/<operation_id>/cancel",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2286,6 +2357,7 @@
       "rule": "/api/bio/operations/<operation_id>/retry",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2320,6 +2392,7 @@
       "rule": "/api/bio/platform/audit-report",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2354,6 +2427,7 @@
       "rule": "/api/bio/platform/readiness",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2388,6 +2462,7 @@
       "rule": "/api/bio/platform/refresh-providers",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2422,6 +2497,7 @@
       "rule": "/api/bio/repairs/<repair_id>/approve",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2456,6 +2532,7 @@
       "rule": "/api/bio/reports",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2490,6 +2567,7 @@
       "rule": "/api/bio/reports/<report_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2524,6 +2602,7 @@
       "rule": "/api/bio/reports/<report_id>/review",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2558,6 +2637,7 @@
       "rule": "/api/bio/reports/<report_id>/reviews",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2592,6 +2672,7 @@
       "rule": "/api/bio/reports/<report_id>/signoff",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2626,6 +2707,7 @@
       "rule": "/api/bio/reviews",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2660,6 +2742,7 @@
       "rule": "/api/bio/runs",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2694,6 +2777,7 @@
       "rule": "/api/bio/runs/<run_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2728,6 +2812,7 @@
       "rule": "/api/bio/runs/<run_id>/artifacts",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2762,6 +2847,7 @@
       "rule": "/api/bio/runs/<run_id>/branches",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2796,6 +2882,7 @@
       "rule": "/api/bio/runs/<run_id>/checkpoints",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2830,6 +2917,7 @@
       "rule": "/api/bio/runs/<run_id>/computed-evidence",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2864,6 +2952,7 @@
       "rule": "/api/bio/runs/<run_id>/observations",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2898,6 +2987,7 @@
       "rule": "/api/bio/runs/<run_id>/reviews",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2932,6 +3022,7 @@
       "rule": "/api/bio/runs/<run_id>/reviews",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -2966,6 +3057,7 @@
       "rule": "/api/bio/runs/<run_id>/steps",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3000,6 +3092,7 @@
       "rule": "/api/bio/runs/<run_id>/steps",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3034,6 +3127,7 @@
       "rule": "/api/bio/runs/<run_id>/steps/<step_id>/approve",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3068,6 +3162,7 @@
       "rule": "/api/bio/runs/<run_id>/validation-records",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3102,6 +3197,7 @@
       "rule": "/api/bio/schedule",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3136,6 +3232,7 @@
       "rule": "/api/bio/site-jobs",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3170,6 +3267,7 @@
       "rule": "/api/bio/site-jobs/<job_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3204,6 +3302,7 @@
       "rule": "/api/bio/site-jobs/<job_id>/complete",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3238,6 +3337,7 @@
       "rule": "/api/bio/site-jobs/claim",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3272,6 +3372,7 @@
       "rule": "/api/bio/sites",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3306,6 +3407,7 @@
       "rule": "/api/bio/sites",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3340,6 +3442,7 @@
       "rule": "/api/bio/sites/<site_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3374,6 +3477,7 @@
       "rule": "/api/bio/sites/<site_id>/runner-token",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3408,6 +3512,7 @@
       "rule": "/api/bio/task-graphs/<task_graph_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3442,6 +3547,7 @@
       "rule": "/api/bio/task-graphs/<task_graph_id>/approve",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3476,6 +3582,7 @@
       "rule": "/api/bio/tool-contracts",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3510,6 +3617,7 @@
       "rule": "/api/bio/tool-contracts",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3544,6 +3652,7 @@
       "rule": "/api/bio/tool-contracts/<contract_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3578,6 +3687,7 @@
       "rule": "/api/bio/tool-contracts/<contract_id>/approve",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3612,6 +3722,7 @@
       "rule": "/api/bio/tool-contracts/<contract_id>/deprecate",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3646,6 +3757,7 @@
       "rule": "/api/bio/tool-contracts/<contract_id>/retire",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3680,6 +3792,7 @@
       "rule": "/api/bio/tool-contracts/<contract_id>/submit",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3714,6 +3827,7 @@
       "rule": "/api/bio/tool-contracts/inspect",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3748,6 +3862,7 @@
       "rule": "/api/bio/tool-inspections/episodes",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3782,6 +3897,7 @@
       "rule": "/api/bio/tool-inspections/episodes/<episode_id>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3816,6 +3932,7 @@
       "rule": "/api/bio/tool-inspections/episodes/<episode_id>/feedback",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3850,6 +3967,7 @@
       "rule": "/api/bio/tool-inspections/skills",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3884,6 +4002,7 @@
       "rule": "/api/bio/tool-inspections/skills",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3918,6 +4037,7 @@
       "rule": "/api/bio/tool-inspections/skills/<skill_id>/<int:version>/review",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3952,6 +4072,7 @@
       "rule": "/api/bio/tool-releases",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -3986,6 +4107,7 @@
       "rule": "/api/bio/tool-releases",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -4020,6 +4142,7 @@
       "rule": "/api/bio/tool-releases/<tool_id>/<version>",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -4054,6 +4177,7 @@
       "rule": "/api/bio/tool-releases/<tool_id>/<version>/approve",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -4088,6 +4212,7 @@
       "rule": "/api/bio/tool-releases/<tool_id>/<version>/retire",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -4122,6 +4247,7 @@
       "rule": "/api/bio/tools",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -4156,6 +4282,7 @@
       "rule": "/api/bio/tools",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -4190,6 +4317,7 @@
       "rule": "/api/bio/validations/<validation_id>/approve",
       "service_modules": [
         "services.experiments.bio_runs",
+        "services.governance.approvals",
         "services.runtime.bio_cases",
         "services.runtime.bio_evidence",
         "services.runtime.bio_incidents",
@@ -10907,12 +11035,12 @@
   "stats": {
     "by_confidence": {
       "direct-import": 154,
-      "direct-import+sql-literal": 296,
+      "direct-import+sql-literal": 297,
       "route-only": 17
     },
-    "mapped_to_module": 452,
-    "routes": 467,
-    "with_service": 450,
-    "with_table": 296
+    "mapped_to_module": 453,
+    "routes": 468,
+    "with_service": 451,
+    "with_table": 297
   }
 }

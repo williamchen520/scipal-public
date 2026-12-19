@@ -478,6 +478,7 @@
           "/api/bio/code-workspaces/<code_workspace_id>/derivations",
           "/api/bio/code-derivations/<derivation_id>",
           "/api/bio/tool-releases",
+          "/api/bio/approvals",
           "/api/bio/tool-releases/<tool_id>/<version>",
           "/api/bio/tool-releases/<tool_id>/<version>/approve",
           "/api/bio/cases",
@@ -4169,6 +4170,15 @@
           "POST"
         ],
         "endpoint": "bio.tool_releases_create",
+        "status": "implemented",
+        "parameters": []
+      },
+      {
+        "rule": "/api/bio/approvals",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.approvals_create",
         "status": "implemented",
         "parameters": []
       },

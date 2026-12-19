@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "480ef785949efd610d3104d0a48dd20114ce249001e9c927ccc876614fef14bd"
+    "source_sha256": "7b4c553433082b99c260a29a9c362a7bc38ccc6ae65f5efc60eeb20192d5d549"
   },
   "bindings": [
     {
@@ -1360,7 +1360,17 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "dynamic_getattr",
-      "line": 911,
+      "line": 455,
+      "name": "code",
+      "source_module": "routes.bio",
+      "target_module": "",
+      "target_symbol": "code"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "routes\\bio.py",
+      "kind": "dynamic_getattr",
+      "line": 940,
       "name": "code",
       "source_module": "routes.bio",
       "target_module": "",
@@ -6690,7 +6700,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "registry",
-      "line": 156,
+      "line": 157,
       "name": "register_data_asset",
       "source_module": "routes.bio",
       "target_module": "",
@@ -6700,7 +6710,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "registry",
-      "line": 117,
+      "line": 118,
       "name": "register_site",
       "source_module": "routes.bio",
       "target_module": "",
@@ -6710,7 +6720,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "registry",
-      "line": 61,
+      "line": 62,
       "name": "register_tool",
       "source_module": "routes.bio",
       "target_module": "",
@@ -7053,16 +7063,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 704,
+    "bindings": 705,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 81,
+      "dynamic_getattr": 82,
       "dynamic_import": 6,
       "env": 460,
       "registry": 39
     },
     "unresolved_dynamic": 17,
-    "unresolved_target": 244
+    "unresolved_target": 245
   },
   "unresolved_dynamic": [
     {

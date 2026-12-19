@@ -2652,3 +2652,25 @@ Follow-up:
 ```text
 approval HTTP issuance entry
 ```
+
+## 2026-12-19 — PR #1839 approval issuance endpoint
+
+```text
+PR: #1839
+base: dev
+approved_by: human (session user "批准合并，继续"; explicit approval to modify ARCHITECTURE.json)
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  POST /api/bio/approvals
+  ARCHITECTURE.json + generated route contracts updated
+  full suite: 2724 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133695 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+audit report / visibility
+```
