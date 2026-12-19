@@ -1,10 +1,14 @@
 """B7: ToolRelease promotion from CodeDerivation to approved production tool."""
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import datetime, timezone
 from typing import Any
 
 from services.experiments.tool_registry import ToolRegistry, ToolSpec
+from services.governance.approvals import ApprovalError, ApprovalRegistry
+from services.governance.gates import code_release_gate_results, summarize_gate
 from services.runtime.code_workspaces import CodeWorkspaceRegistry
 from services.runtime.tool_contracts import ToolContractRegistry
 
@@ -17,6 +21,19 @@ class ToolReleaseError(ValueError):
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def tool_release_digest(row: dict[str, Any]) -> str:
+    """Stable digest of the release object used for approval binding."""
+    payload = {
+        key: row.get(key) or ""
+        for key in (
+            "tool_id", "version", "image_digest", "contract_hash",
+            "derivation_id", "license",
+        )
+    }
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 def require_runnable_tool(tool: dict[str, Any]) -> None:
@@ -58,10 +75,58 @@ def _spec_from_row(row: dict[str, Any]) -> ToolSpec:
 
 class ToolReleaseRegistry:
     def __init__(self, tools: ToolRegistry | None = None, derivations: CodeWorkspaceRegistry | None = None,
-                 contracts: ToolContractRegistry | None = None) -> None:
+                 contracts: ToolContractRegistry | None = None,
+                 approvals: ApprovalRegistry | None = None) -> None:
         self.tools = tools or ToolRegistry()
         self.derivations = derivations or CodeWorkspaceRegistry()
         self.contracts = contracts or ToolContractRegistry()
+        self.approvals = approvals or ApprovalRegistry()
+
+    def _require_approval(
+        self,
+        *,
+        approval_id: str,
+        workspace_id: str,
+        action: str,
+        tool_id: str,
+        version: str,
+        row: dict[str, Any],
+        actor: str,
+    ) -> None:
+        if not approval_id:
+            raise ToolReleaseError("approval_id is required", "approval_required")
+        try:
+            self.approvals.use(
+                approval_id,
+                workspace_id=workspace_id,
+                action=action,
+                target_type="tool_release",
+                target_id=f"{tool_id}@{version}",
+                target_digest=tool_release_digest(row),
+                actor=actor,
+            )
+        except ApprovalError as exc:
+            raise ToolReleaseError(str(exc), exc.code) from exc
+
+    def _release_gates(self, workspace_id: str, row: dict[str, Any]) -> dict[str, Any]:
+        derivation = None
+        derivation_id = str(row.get("derivation_id") or "")
+        if derivation_id:
+            derivation = self.derivations.get_derivation(workspace_id, derivation_id)
+        test_report = row.get("test_report") or row.get("test_report_json") or {}
+        contract_in_use = bool(row.get("contract_id") or row.get("contract_hash"))
+        results = code_release_gate_results(
+            derivation_status=str((derivation or {}).get("status") or "unknown"),
+            test_status=str(test_report.get("status") or ""),
+            tests_present=bool(test_report.get("tests") or row.get("tests")),
+            sbom_present=bool(row.get("sbom") or row.get("sbom_json")),
+            license_present=bool(row.get("license")),
+            contract_bound=(
+                bool(row.get("contract_id") and row.get("contract_hash"))
+                if contract_in_use else None
+            ),
+        )
+        return summarize_gate(results)
 
     def _require_bound_contract(self, workspace_id: str, contract_id: str, contract_hash: str) -> None:
         if not contract_id and not contract_hash:
@@ -131,7 +196,10 @@ class ToolReleaseRegistry:
         self.derivations.freeze_derivation(workspace_id, derivation_id, actor)
         return row
 
-    def approve(self, workspace_id: str, actor: str, tool_id: str, version: str) -> dict[str, Any]:
+    def approve(
+        self, workspace_id: str, actor: str, tool_id: str, version: str,
+        *, approval_id: str = "",
+    ) -> dict[str, Any]:
         row = self.tools.get(workspace_id, tool_id, version)
         if row is None:
             raise ToolReleaseError("tool release not found", "tool_release_not_found")
@@ -144,6 +212,18 @@ class ToolReleaseRegistry:
         self._require_bound_contract(
             workspace_id, str(row.get("contract_id") or ""), str(row.get("contract_hash") or ""),
         )
+        self._require_approval(
+            approval_id=approval_id,
+            workspace_id=workspace_id,
+            action="tool.release.approve",
+            tool_id=tool_id,
+            version=version,
+            row=row,
+            actor=actor,
+        )
+        gate_summary = self._release_gates(workspace_id, row)
+        if not gate_summary["ok"]:
+            raise ToolReleaseError("release gates blocked", "release_gate_blocked")
         spec = _spec_from_row(row)
         approved = ToolSpec(
             **{**spec.__dict__, "status": "active", "release_status": "approved",
@@ -151,7 +231,10 @@ class ToolReleaseRegistry:
         )
         return self.tools.register(workspace_id, approved, actor=actor)
 
-    def retire(self, workspace_id: str, actor: str, tool_id: str, version: str) -> dict[str, Any]:
+    def retire(
+        self, workspace_id: str, actor: str, tool_id: str, version: str,
+        *, approval_id: str = "",
+    ) -> dict[str, Any]:
         row = self.tools.get(workspace_id, tool_id, version)
         if row is None:
             raise ToolReleaseError("tool release not found", "tool_release_not_found")
@@ -159,6 +242,15 @@ class ToolReleaseRegistry:
             return row
         if str(row.get("release_status") or "") not in {"approved", "draft"}:
             raise ToolReleaseError("only approved/draft release can be retired", "not_retirable")
+        self._require_approval(
+            approval_id=approval_id,
+            workspace_id=workspace_id,
+            action="tool.release.retire",
+            tool_id=tool_id,
+            version=version,
+            row=row,
+            actor=actor,
+        )
         spec = _spec_from_row(row)
         retired = ToolSpec(**{**spec.__dict__, "status": "retired", "release_status": "retired"})
         return self.tools.register(workspace_id, retired, actor=actor)

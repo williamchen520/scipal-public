@@ -77,6 +77,11 @@ class _Workspaces:
         return self.items.get((workspace_id, derivation_id))
 
 
+class _Approvals:
+    def use(self, *args, **kwargs):
+        return None
+
+
 def _check(checks: list[dict], check_id: str, ok: bool, detail: str = "") -> None:
     checks.append({"id": check_id, "ok": bool(ok), "detail": detail})
 
@@ -119,7 +124,7 @@ def run_scenarios() -> dict[str, Any]:
         _check(checks, "code_derivation_candidate", derivation.get("status") == "candidate",
                "CodeWorkspace records candidate derivation")
         tools = ToolRegistry(_Tools())
-        releases = ToolReleaseRegistry(tools, _Derivations())
+        releases = ToolReleaseRegistry(tools, _Derivations(), approvals=_Approvals())
         release = releases.create_from_derivation("ws_accept", "accept", {
             "derivation_id": "deriv_accept", "tool_id": "scanpy.qc", "version": "1.0.0",
             "name": "scanpy QC", "engine_ref": "nextflow:scanpy/qc@1.0.0",
@@ -134,7 +139,10 @@ def run_scenarios() -> dict[str, Any]:
             _check(checks, "draft_rejected", False, "draft accepted")
         except Exception:
             _check(checks, "draft_rejected", True, "draft rejected by run admission")
-        approved = releases.approve("ws_accept", "human", "scanpy.qc", "1.0.0")
+        approved = releases.approve(
+            "ws_accept", "human", "scanpy.qc", "1.0.0",
+            approval_id="appr_accept",
+        )
         try:
             require_runnable_tool(approved)
             _check(checks, "approved_runnable", approved.get("release_status") == "approved", "approved release runnable")

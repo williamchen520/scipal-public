@@ -10,22 +10,49 @@ from werkzeug.exceptions import Forbidden
 
 from routes.bio import build_bio_blueprint
 from services.experiments.tool_registry import ToolRegistry
-from services.runtime.tool_releases import ToolReleaseError, ToolReleaseRegistry, require_runnable_tool
+from services.governance.approvals import ApprovalRegistry
+from services.runtime.tool_releases import (
+    ToolReleaseError, ToolReleaseRegistry, require_runnable_tool, tool_release_digest,
+)
 from tests.test_tool_releases import FakeDerivations, FakeTools, derivation, release_payload
+from tests.test_human_approvals import FakeStore
 
 
 class RetireServiceTest(unittest.TestCase):
+    def _approval(self, approvals, row, action):
+        record = approvals.create(
+            "ws_1", "human", action,
+            target_type="tool_release",
+            target_id=f"{row['tool_id']}@{row['version']}",
+            target_digest=tool_release_digest(row),
+        )
+        return record.approval_id
+
     def test_release_retire_blocks_new_runs(self):
-        registry = ToolReleaseRegistry(ToolRegistry(FakeTools()), FakeDerivations(derivation()))
+        approvals = ApprovalRegistry(FakeStore())
+        registry = ToolReleaseRegistry(
+            ToolRegistry(FakeTools()), FakeDerivations(derivation()), approvals=approvals,
+        )
         registry.create_from_derivation("ws_1", "u1", release_payload())
-        registry.approve("ws_1", "human", "scanpy.qc", "1.0.0")
-        row = registry.retire("ws_1", "human", "scanpy.qc", "1.0.0")
+        draft = registry.get("ws_1", "scanpy.qc", "1.0.0")
+        registry.approve(
+            "ws_1", "human", "scanpy.qc", "1.0.0",
+            approval_id=self._approval(approvals, draft, "tool.release.approve"),
+        )
+        approved = registry.get("ws_1", "scanpy.qc", "1.0.0")
+        row = registry.retire(
+            "ws_1", "human", "scanpy.qc", "1.0.0",
+            approval_id=self._approval(approvals, approved, "tool.release.retire"),
+        )
         self.assertEqual(row["release_status"], "retired")
         with self.assertRaises(ToolReleaseError):
             require_runnable_tool(row)
 
     def test_retire_unknown_release(self):
-        registry = ToolReleaseRegistry(ToolRegistry(FakeTools()), FakeDerivations(derivation()))
+        registry = ToolReleaseRegistry(
+            ToolRegistry(FakeTools()), FakeDerivations(derivation()),
+            approvals=ApprovalRegistry(FakeStore()),
+        )
         with self.assertRaises(ToolReleaseError) as ctx:
             registry.retire("ws_1", "human", "missing", "1.0.0")
         self.assertEqual(ctx.exception.code, "tool_release_not_found")

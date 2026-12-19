@@ -40,7 +40,7 @@ class GateResultTests(unittest.TestCase):
         )
         self.assertTrue(summarize_gate(results)["ok"])
         failed = code_release_gate_results(
-            derivation_status="approved",
+            derivation_status="rejected",
             test_status="not_run",
             tests_present=False,
             sbom_present=False,
@@ -52,6 +52,19 @@ class GateResultTests(unittest.TestCase):
         self.assertEqual(statuses["C-01"], "FAIL")
         self.assertEqual(statuses["C-02"], "INCOMPLETE")
         self.assertEqual(statuses["C-03"], "INCOMPLETE")
+
+    def test_unbound_contract_is_not_applicable(self):
+        results = code_release_gate_results(
+            derivation_status="candidate",
+            test_status="passed",
+            tests_present=True,
+            sbom_present=True,
+            license_present=True,
+            contract_bound=None,
+        )
+        statuses = {item.rule_id: item.status for item in results}
+        self.assertEqual(statuses["C-06"], "NOT_APPLICABLE")
+        self.assertTrue(summarize_gate(results)["ok"])
 
 
 if __name__ == "__main__":

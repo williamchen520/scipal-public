@@ -5,11 +5,14 @@ from __future__ import annotations
 import unittest
 
 from services.experiments.tool_registry import ToolRegistry, ToolSpec
+from services.governance.approvals import ApprovalRegistry
 from services.runtime.tool_releases import (
     ToolReleaseError,
     ToolReleaseRegistry,
     require_runnable_tool,
+    tool_release_digest,
 )
+from tests.test_human_approvals import FakeStore
 
 
 class FakeTools:
@@ -72,7 +75,19 @@ def release_payload(**overrides):
 class ToolReleaseTest(unittest.TestCase):
     def setUp(self):
         self.tools = ToolRegistry(FakeTools())
-        self.registry = ToolReleaseRegistry(self.tools, FakeDerivations(derivation()))
+        self.approvals = ApprovalRegistry(FakeStore())
+        self.registry = ToolReleaseRegistry(
+            self.tools, FakeDerivations(derivation()), approvals=self.approvals,
+        )
+
+    def _approval(self, row, action="tool.release.approve"):
+        record = self.approvals.create(
+            "ws_1", "human", action,
+            target_type="tool_release",
+            target_id=f"{row['tool_id']}@{row['version']}",
+            target_digest=tool_release_digest(row),
+        )
+        return record.approval_id
 
     def test_create_draft_from_derivation(self):
         row = self.registry.create_from_derivation("ws_1", "u1", release_payload())
@@ -88,7 +103,12 @@ class ToolReleaseTest(unittest.TestCase):
 
     def test_approve_activates_release(self):
         self.registry.create_from_derivation("ws_1", "u1", release_payload())
-        row = self.registry.approve("ws_1", "human", "scanpy.qc", "1.0.0")
+        row = self.registry.approve(
+            "ws_1", "human", "scanpy.qc", "1.0.0",
+            approval_id=self._approval(
+                self.registry.get("ws_1", "scanpy.qc", "1.0.0"),
+            ),
+        )
         self.assertEqual(row["release_status"], "approved")
         self.assertEqual(row["status"], "active")
         self.assertEqual(row["approved_by"], "human")
@@ -130,7 +150,11 @@ class ToolReleaseTest(unittest.TestCase):
 
     def test_approve_only_draft(self):
         self.registry.create_from_derivation("ws_1", "u1", release_payload())
-        self.registry.approve("ws_1", "human", "scanpy.qc", "1.0.0")
+        first = self.registry.get("ws_1", "scanpy.qc", "1.0.0")
+        self.registry.approve(
+            "ws_1", "human", "scanpy.qc", "1.0.0",
+            approval_id=self._approval(first),
+        )
         with self.assertRaises(ToolReleaseError) as ctx:
             self.registry.approve("ws_1", "human", "scanpy.qc", "1.0.0")
         self.assertEqual(ctx.exception.code, "not_draft")
