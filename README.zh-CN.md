@@ -106,6 +106,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   code proposal 与 bio_code_author worker 审计事件、
   stale_warning 审计事件、
   code capability 审计覆盖 gate profile、
+  runtime governance 审计覆盖 gate profile、
   code / environment / evidence digest stale 链、
   参数事实 origin / confidence / evidence / unresolved 来源信息、
   参数事实 nullable / return_type / unresolved_reason、
@@ -357,7 +358,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 143 locked migrations
 18 capability entries
-2739 unit/integration tests (69 skipped)
+2740 unit/integration tests (69 skipped)
 ```
 
 ---

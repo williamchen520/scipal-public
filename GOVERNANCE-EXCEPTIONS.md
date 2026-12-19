@@ -3106,3 +3106,24 @@ Follow-up:
 ```text
 runtime governance audit coverage profile
 ```
+
+## 2026-12-19 — PR #1860 runtime audit coverage
+
+```text
+PR: #1860
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  --require-runtime-governance requires checkpoint / memory / gate actions
+  full suite: 2740 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134832 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+real PDF parameter reader
+```

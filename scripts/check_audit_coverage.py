@@ -26,11 +26,22 @@ CODE_CAPABILITY_REQUIRED_ACTIONS = (
     "bio_code_author.completed",
 )
 
+RUNTIME_GOVERNANCE_REQUIRED_ACTIONS = (
+    "tool.release.gate_evaluated",
+    "code.parameter_memory.recorded",
+    "code.parameter_memory.invalidated",
+    "bio.steps.initialized",
+    "bio.step.approved",
+    "bio.checkpoint.created",
+    "bio.run.parameter_stale_warning",
+)
+
 
 def resolve_required_actions(
     raw: str,
     *,
     code_capability: bool = False,
+    runtime_governance: bool = False,
 ) -> list[str]:
     required = {
         item.strip()
@@ -39,6 +50,8 @@ def resolve_required_actions(
     }
     if code_capability:
         required.update(CODE_CAPABILITY_REQUIRED_ACTIONS)
+    if runtime_governance:
+        required.update(RUNTIME_GOVERNANCE_REQUIRED_ACTIONS)
     return sorted(required)
 
 
@@ -51,6 +64,11 @@ def main() -> int:
         "--require-code-capability",
         action="store_true",
         help="require the Audit Chain v2 code capability event actions",
+    )
+    parser.add_argument(
+        "--require-runtime-governance",
+        action="store_true",
+        help="require runtime checkpoint / memory / gate audit actions",
     )
     args = parser.parse_args()
 
@@ -69,6 +87,7 @@ def main() -> int:
     required_actions = resolve_required_actions(
         args.required_actions,
         code_capability=args.require_code_capability,
+        runtime_governance=args.require_runtime_governance,
     )
     actions = sorted(str(item["action"]) for item in action_rows if item.get("action"))
     missing_actions = [item for item in required_actions if item not in actions]
