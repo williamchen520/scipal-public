@@ -164,6 +164,20 @@ async function load() {
         item.approval_id,
       ]),
     );
+    renderRows(
+      document.getElementById("bio-parameter-memory"),
+      ["memory_id", "tool", "parameter", "value", "dataset", "outcome", "status", "created_at"],
+      (bioReport.recent?.parameter_memories || []).map((item) => [
+        item.memory_id,
+        `${item.tool_id}@${item.tool_version}`,
+        item.parameter_name,
+        JSON.stringify(item.value),
+        item.dataset_id,
+        item.outcome,
+        item.status,
+        item.created_at,
+      ]),
+    );
   } catch (error) {
     if (String(error.message).includes("401")) {
       window.location.replace("/login.html");

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "f5d8436ba239d9e2c6ec7330a0a8f391d874bc4937fee9b1499a7784a1fcab51"
+    "source_sha256": "02848405ce0e144aed481c8e1be03c08b9cd9b0127f8184b636d78f164979892"
   },
   "cycles": [
     [
@@ -3955,6 +3955,22 @@
       "to": "services.plugins.contracts"
     },
     {
+      "from": "services.runtime.parameter_memory",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.parameter_memory",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.runtime.parameter_memory",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.runtime.parameter_memory",
+      "to": "services.runtime.code_parameters"
+    },
+    {
       "from": "services.runtime.platform_audit_report",
       "to": "services.audit.chain"
     },
@@ -5752,6 +5768,7 @@
     "services.runtime.operation_worker",
     "services.runtime.operations",
     "services.runtime.orchestrator",
+    "services.runtime.parameter_memory",
     "services.runtime.platform_audit_report",
     "services.runtime.platform_readiness",
     "services.runtime.process_job",
@@ -5983,8 +6000,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1294,
-    "modules": 692,
+    "internal_imports": 1298,
+    "modules": 693,
     "parse_errors": 11
   }
 }

@@ -116,6 +116,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   PostgreSQL 代码能力 E2E 审计序列测试、
   approval scope 强制执行、
   参数级工具结果 memory、
+  参数 memory 审计报告/UI 可见性、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
