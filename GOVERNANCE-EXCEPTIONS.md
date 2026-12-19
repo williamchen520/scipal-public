@@ -2802,3 +2802,24 @@ Follow-up:
 ```text
 code capability E2E audit acceptance
 ```
+
+## 2026-12-19 — PR #1846 unresolved critical parameter gate
+
+```text
+PR: #1846
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  freeze_derivation blocks unresolved critical parameters
+  full suite: 2729 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 134089 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+persist tool release gate results as audit events
+```

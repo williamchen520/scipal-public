@@ -109,6 +109,7 @@ Wired and verified in the baseline:
   code capability audit coverage gate profile,
   parameter fact origin / confidence / evidence / unresolved provenance,
   Code Workbench proposal UI with parameter provenance,
+  unresolved critical parameter freeze gate,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
@@ -351,7 +352,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 140 locked migrations
 18 capability entries
-2728 unit/integration tests (68 skipped)
+2729 unit/integration tests (68 skipped)
 ```
 
 ---

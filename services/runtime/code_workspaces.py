@@ -28,6 +28,7 @@ from services.runtime.code_parameters import (
     extract_from_files,
     extract_from_patch,
     parameter_digests,
+    unresolved_critical_from_patch,
 )
 
 WORKSPACE_ID_RE = re.compile(r"^codews_[a-z0-9]{6,40}$")
@@ -585,6 +586,12 @@ class CodeWorkspaceRegistry:
             raise CodeWorkspaceError("derivation tests must pass before freeze", "tests_not_passed")
         if not derivation.get("tests"):
             raise CodeWorkspaceError("derivation has no test evidence", "test_evidence_required")
+        unresolved = unresolved_critical_from_patch(str(derivation.get("patch") or ""))
+        if unresolved:
+            raise CodeWorkspaceError(
+                "unresolved critical parameters: " + ", ".join(unresolved),
+                "unresolved_critical_parameters",
+            )
         row = self.store.update_derivation_status(
             workspace_id, derivation_id, "approved", actor
         )

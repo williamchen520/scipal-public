@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "8bc1c8c49e9cce674df43c6e04489f4c2b49a69c068e9c8e08897ae23f7cf7f0"
+    "source_sha256": "54fe52a22008b6a8b9ace2f54d7b2239dc31c5f1a969864ceace8ed4466478cd"
   },
   "bindings": [
     {
@@ -5060,7 +5060,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\code_workspaces.py",
       "kind": "env",
-      "line": 52,
+      "line": 53,
       "name": "SCIPAL_CODE_WORKSPACE_ROOT",
       "source_module": "services.runtime.code_workspaces",
       "target_module": "",
