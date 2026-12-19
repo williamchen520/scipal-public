@@ -2608,3 +2608,25 @@ Follow-up:
 ```text
 recompute effective parameter digests from run overrides
 ```
+
+## 2026-12-19 — PR #1837 run override stale rules
+
+```text
+PR: #1837
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  effective_parameter_digests applies run overrides
+  critical override blocks; scientific non-critical warns; runtime does not block
+  full suite: 2720 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133626 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+freeze approval + explicit stale warning/review
+```

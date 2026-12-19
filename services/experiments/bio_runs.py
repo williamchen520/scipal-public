@@ -10,6 +10,12 @@ from services.agents.contracts import ArtifactRef
 from services.db.pg_pool import core_connection
 from services.experiments.tool_registry import ToolRegistry, ToolSpec
 from services.runtime.bio_runner import RunRequest
+from services.runtime.code_parameters import (
+    ParameterDigests,
+    compare_parameter_digests,
+    effective_parameter_digests,
+    extract_from_patch,
+)
 from services.runtime.code_workspaces import CodeWorkspaceRegistry
 from services.runtime.data_policy import validate_run_request
 from services.runtime.tool_releases import (
@@ -65,6 +71,7 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         raise BioRunError("tool is not registered for this workspace")
     require_runnable_tool(tool)
     derivation_id = str(payload.get("code_derivation_id") or tool.get("derivation_id") or "")
+    derivation = None
     if derivation_id:
         derivation = CodeWorkspaceRegistry().get_derivation(workspace_id, derivation_id)
         require_current_parameter_digests(tool, derivation)
@@ -92,6 +99,23 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
     experiment_id = str(payload.get("experiment_id") or f"bio-{workspace_id}").strip()
     run_id = "bio_" + uuid.uuid4().hex[:16]
     parameters = payload.get("parameters") or {}
+    parameter_stale_status = "unknown"
+    if derivation:
+        try:
+            extracted = extract_from_patch(str(derivation.get("patch") or ""))
+            current = effective_parameter_digests(
+                extracted.parameters, parameters,
+            )
+            stored = ParameterDigests(
+                parameter_digest=str(derivation.get("parameter_digest") or ""),
+                critical_parameter_digest=str(derivation.get("critical_parameter_digest") or ""),
+                runtime_parameter_digest=str(derivation.get("runtime_parameter_digest") or ""),
+            )
+            parameter_stale_status = compare_parameter_digests(stored, current)
+        except Exception:  # noqa: BLE001 - non-proposal derivation patches have no digest
+            parameter_stale_status = "unknown"
+    if parameter_stale_status == "stale":
+        raise BioRunError("critical parameter digest is stale; revalidation required")
     try:
         contract = ToolContractRegistry().resolve_for_run(workspace_id, tool, parameters)
     except ToolContractError as exc:
@@ -161,6 +185,7 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         except ValidationPolicyError as exc:
             raise BioRunError(str(exc)) from exc
     planned: dict[str, Any] = {"parameters": request.parameters}
+    planned["parameter_stale_check"] = {"status": parameter_stale_status}
     planned["parameter_digests"] = {
         "parameter_digest": str(tool.get("parameter_digest") or ""),
         "critical_parameter_digest": str(tool.get("critical_parameter_digest") or ""),

@@ -160,6 +160,36 @@ def compare_parameter_digests(
     return "current"
 
 
+def effective_parameter_digests(
+    parameters: Iterable[Any],
+    overrides: dict[str, Any] | None = None,
+) -> ParameterDigests:
+    """Apply run overrides to extracted parameter metadata before hashing."""
+    values = dict(overrides or {})
+    records: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in parameters:
+        record = item.to_dict() if hasattr(item, "to_dict") else dict(item)
+        name = str(record.get("name") or "")
+        if not name:
+            continue
+        if name in values:
+            record["default"] = values[name]
+        records.append(record)
+        seen.add(name)
+    for name, value in values.items():
+        if name in seen:
+            continue
+        records.append({
+            "name": str(name),
+            "default": value,
+            "type": type(value).__name__,
+            "required": True,
+            "critical": True,
+        })
+    return parameter_digests(records)
+
+
 def _literal(value: ast.AST | None) -> Any:
     if value is None:
         return _MISSING

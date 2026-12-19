@@ -5,6 +5,7 @@ import unittest
 
 from services.runtime.code_parameters import (
     compare_parameter_digests,
+    effective_parameter_digests,
     extract_from_files,
     parameter_digests,
 )
@@ -135,6 +136,24 @@ class CodeParameterExtractionTest(unittest.TestCase):
         self.assertEqual(compare_parameter_digests(base, changed_critical), "stale")
         self.assertEqual(compare_parameter_digests(base, changed_scientific), "stale_warning")
         self.assertEqual(compare_parameter_digests(base, changed_runtime), "runtime_changed")
+
+    def test_effective_digests_apply_run_overrides(self):
+        base = [
+            {"name": "min_genes", "default": 200, "type": "integer", "critical": True},
+            {"name": "alpha", "default": 0.05, "type": "number", "critical": False},
+            {"name": "threads", "default": 4, "type": "integer", "critical": False},
+        ]
+        stored = parameter_digests(base)
+        current = effective_parameter_digests(
+            base, {"min_genes": 400, "alpha": 0.1, "threads": 8},
+        )
+        self.assertEqual(compare_parameter_digests(stored, current), "stale")
+        noncritical = effective_parameter_digests(base, {"alpha": 0.1})
+        self.assertEqual(compare_parameter_digests(stored, noncritical), "stale_warning")
+        runtime = effective_parameter_digests(base, {"threads": 8})
+        self.assertEqual(compare_parameter_digests(stored, runtime), "runtime_changed")
+        unknown = effective_parameter_digests(base, {"unseen": 1})
+        self.assertEqual(compare_parameter_digests(stored, unknown), "stale")
 
 
 if __name__ == "__main__":
