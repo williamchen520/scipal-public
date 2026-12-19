@@ -149,6 +149,29 @@ class HumanApprovalTests(unittest.TestCase):
                 )
         self.assertEqual(ctx.exception.code, "approval_signature_invalid")
 
+    def test_previous_trust_root_key_accepts_old_approval(self):
+        registry = self._registry()
+        with mock.patch.dict(
+            os.environ, {"SCIPAL_APPROVAL_TRUST_ROOT_KEY": "old-secret"},
+        ):
+            record = self._create(registry)
+        with mock.patch.dict(
+            os.environ,
+            {
+                "SCIPAL_APPROVAL_TRUST_ROOT_KEY": "new-secret",
+                "SCIPAL_APPROVAL_TRUST_ROOT_PREVIOUS_KEYS": "old-secret",
+            },
+        ):
+            used = registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+            )
+        self.assertEqual(used.state, "used")
+
     def test_approval_is_bound_to_target_digest(self):
         registry = self._registry()
         record = self._create(registry)

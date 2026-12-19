@@ -118,6 +118,7 @@ Wired and verified in the baseline:
   approval revocation covered in PostgreSQL E2E,
   LLM parameter facts enter code proposals as inferred,
   optional external approval trust-root signature,
+  approval trust-root key rotation,
   approval trust-root covered in code capability E2E,
   audit report UI approval scope and run/checkpoint correlation,
   Code Workbench proposal UI with parameter provenance,
@@ -373,7 +374,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 144 locked migrations
 18 capability entries
-2745 unit/integration tests (70 skipped)
+2746 unit/integration tests (70 skipped)
 ```
 
 ---

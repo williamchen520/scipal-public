@@ -3302,3 +3302,24 @@ Follow-up:
 ```text
 none
 ```
+
+## 2026-12-19 — PR #1869 approval key rotation
+
+```text
+PR: #1869
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  current trust-root key signs new approvals; previous keys remain valid for use/revoke
+  full suite: 2746 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135050 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+code workbench parameter detail fields
+```

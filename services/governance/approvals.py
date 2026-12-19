@@ -18,6 +18,7 @@ from services.governance.personal_approval import actor_is_human, is_self_approv
 
 APPROVAL_STATES = {"active", "used", "expired", "revoked"}
 APPROVAL_TRUST_ROOT_ENV = "SCIPAL_APPROVAL_TRUST_ROOT_KEY"
+APPROVAL_TRUST_ROOT_PREVIOUS_ENV = "SCIPAL_APPROVAL_TRUST_ROOT_PREVIOUS_KEYS"
 
 
 class ApprovalError(ValueError):
@@ -38,6 +39,20 @@ def _iso(value: Any) -> str:
 
 def _trust_root_key() -> str:
     return os.environ.get(APPROVAL_TRUST_ROOT_ENV, "").strip()
+
+
+def _trust_root_verification_keys() -> list[str]:
+    keys = []
+    current = _trust_root_key()
+    if current:
+        keys.append(current)
+    previous = os.environ.get(APPROVAL_TRUST_ROOT_PREVIOUS_ENV, "")
+    keys.extend(
+        key.strip()
+        for key in previous.split(",")
+        if key.strip()
+    )
+    return keys
 
 
 def _approval_signing_payload(record: "ApprovalRecord") -> str:
@@ -418,8 +433,8 @@ class ApprovalRegistry:
         return self.store.revoke(approval_id, actor, str(reason or ""))
 
     def _verify_trust_root(self, record: ApprovalRecord) -> None:
-        key = _trust_root_key()
-        if not key:
+        keys = _trust_root_verification_keys()
+        if not keys:
             return
-        if not _signature_valid(record, key):
+        if not any(_signature_valid(record, key) for key in keys):
             raise ApprovalError("approval signature invalid", "approval_signature_invalid")
