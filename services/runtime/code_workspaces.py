@@ -27,6 +27,7 @@ from services.runtime.code_parameters import (
     compare_parameter_digests,
     environment_code_digest,
     evidence_refs_digest,
+    extraction_from_dicts,
     extract_from_files,
     extract_from_patch,
     files_code_digest,
@@ -497,7 +498,11 @@ class CodeWorkspaceRegistry:
             ({"path": str(item["path"]), "content": str(item["content"])} for item in files),
             key=lambda item: item["path"],
         )
-        extraction = extract_from_files(normalized)
+        proposal_parameters = proposal.get("parameters")
+        if isinstance(proposal_parameters, (list, tuple)) and proposal_parameters:
+            extraction = extraction_from_dicts(proposal_parameters)
+        else:
+            extraction = extract_from_files(normalized)
         digests = parameter_digests(item.to_dict() for item in extraction.parameters)
         environment = proposal.get("environment") if isinstance(proposal.get("environment"), dict) else {}
         evidence_refs = proposal.get("evidence_refs") or proposal.get("citations") or ()

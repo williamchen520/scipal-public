@@ -99,6 +99,10 @@ def build_proposal(
         errors.append("citations must be known evidence ids")
     if items and not citations:
         errors.append("citations must not be empty when evidence is used")
+    parameter_facts = data.get("parameter_facts") or []
+    if not isinstance(parameter_facts, list):
+        errors.append("parameter_facts must be a list")
+        parameter_facts = []
     if errors:
         raise ValueError("; ".join(errors))
     return {
@@ -108,6 +112,7 @@ def build_proposal(
         "summary": str(data.get("summary") or ""),
         "files": files,
         "citations": [str(c) for c in citations],
+        "parameter_facts": [item for item in parameter_facts if isinstance(item, dict)],
         "validation": {"ok": True, "errors": []},
         "note": "proposal only; not written, not applied, not executed",
     }

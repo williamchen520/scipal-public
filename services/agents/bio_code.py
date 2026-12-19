@@ -17,6 +17,7 @@ from services.runtime.code_parameters import (
     environment_code_digest,
     evidence_refs_digest,
     extract_from_files,
+    extract_inferred_parameters,
     files_code_digest,
     parameter_digests,
 )
@@ -291,7 +292,18 @@ class LocalCodeAuthoringProvider:
             "package_version": str(item.get("package_version") or ""),
         } for item in items if isinstance(item, dict))
         extraction = extract_from_files(files)
-        digests = parameter_digests(item.to_dict() for item in extraction.parameters)
+        llm_extraction = extract_inferred_parameters(
+            raw.get("parameter_facts") or (), source="llm",
+        )
+        deterministic_names = {item.name for item in extraction.parameters}
+        merged = [
+            *extraction.parameters,
+            *(
+                item for item in llm_extraction.parameters
+                if item.name not in deterministic_names
+            ),
+        ]
+        digests = parameter_digests(item.to_dict() for item in merged)
         return CodeProposal(
             proposal_id=str(raw["proposal_id"]),
             task=request.task,
@@ -301,9 +313,14 @@ class LocalCodeAuthoringProvider:
             citations=tuple(str(item) for item in raw.get("citations") or ()),
             environment=environment,
             evidence_refs=evidence_refs,
-            parameters=tuple(item.to_dict() for item in extraction.parameters),
-            critical_parameters=extraction.critical_parameters,
-            hidden_critical=extraction.hidden_critical,
+            parameters=tuple(item.to_dict() for item in merged),
+            critical_parameters=tuple(
+                item.name for item in merged if item.critical
+            ),
+            hidden_critical=tuple(
+                item.name for item in merged
+                if item.hidden and item.critical
+            ),
             parameter_digest=digests.parameter_digest,
             critical_parameter_digest=digests.critical_parameter_digest,
             runtime_parameter_digest=digests.runtime_parameter_digest,
