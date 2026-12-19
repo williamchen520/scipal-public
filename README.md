@@ -108,6 +108,7 @@ Wired and verified in the baseline:
   stale_warning audit events,
   code capability audit coverage gate profile,
   runtime governance audit coverage gate profile,
+  runtime coverage includes approval revocation and memory expiry,
   code / environment / evidence digest stale chain,
   parameter fact origin / confidence / evidence / unresolved provenance,
   parameter fact nullable / return_type / unresolved_reason,
