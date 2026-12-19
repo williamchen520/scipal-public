@@ -109,7 +109,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   code / environment / evidence digest stale 链、
   参数事实 origin / confidence / evidence / unresolved 来源信息、
   参数事实 nullable / return_type / unresolved_reason、
-  文档 / help 的 inferred 参数事实、
+  文档 / PDF / LLM 的 inferred 参数事实、
   Code Workbench 提案 UI 展示参数来源信息、
   未解决 critical 参数的 freeze gate、
   持久化五态 gate 结果与 gate_evaluated 审计事件、
@@ -356,7 +356,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 143 locked migrations
 18 capability entries
-2736 unit/integration tests (69 skipped)
+2738 unit/integration tests (69 skipped)
 ```
 
 ---

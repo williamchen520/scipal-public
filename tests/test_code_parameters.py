@@ -6,7 +6,9 @@ import unittest
 from services.runtime.code_parameters import (
     compare_parameter_digests,
     effective_parameter_digests,
+    extract_from_pdf_text,
     extract_from_files,
+    extract_inferred_parameters,
     parameter_digests,
 )
 
@@ -189,6 +191,37 @@ class CodeParameterExtractionTest(unittest.TestCase):
             names["reference"]["unresolved_reason"],
             "inferred_without_default",
         )
+
+    def test_pdf_text_parameters_are_marked_inferred(self):
+        result = extract_from_pdf_text(
+            "--threads INTEGER default=4 worker threads\n",
+            path="paper.pdf",
+        ).to_dict()
+        item = result["parameters"][0]
+        self.assertEqual(item["source"], "pdf")
+        self.assertEqual(item["origin"], "inferred")
+        self.assertEqual(item["confidence"], 0.4)
+        self.assertEqual(item["default"], 4)
+        self.assertEqual(item["file"], "paper.pdf")
+
+    def test_llm_inferred_parameters_are_capped_and_unresolved(self):
+        result = extract_inferred_parameters(
+            [{
+                "name": "reference",
+                "type": "string",
+                "evidence": "LLM inferred reference path",
+                "confidence": 0.99,
+            }],
+            source="llm",
+            confidence=0.99,
+        ).to_dict()
+        item = result["parameters"][0]
+        self.assertEqual(item["source"], "llm")
+        self.assertEqual(item["origin"], "inferred")
+        self.assertEqual(item["confidence"], 0.4)
+        self.assertTrue(item["unresolved"])
+        self.assertEqual(item["unresolved_reason"], "inferred_without_default")
+        self.assertEqual(item["evidence_excerpt"], "LLM inferred reference path")
 
 
 if __name__ == "__main__":
