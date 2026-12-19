@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+import unittest
+from dataclasses import replace
+from datetime import datetime, timezone
+
+from services.governance.approvals import (
+    ApprovalError,
+    ApprovalRecord,
+    ApprovalRegistry,
+)
+
+
+class FakeStore:
+    def __init__(self):
+        self.records = {}
+
+    def save(self, record):
+        self.records[record.approval_id] = record
+        return record
+
+    def get(self, approval_id):
+        return self.records.get(approval_id)
+
+    def mark_used(self, approval_id, used_at, actor):
+        record = self.records[approval_id]
+        updated = replace(
+            record,
+            used_at=used_at,
+            state="used" if record.single_use else "active",
+        )
+        self.records[approval_id] = updated
+        return updated
+
+
+class HumanApprovalTests(unittest.TestCase):
+    def _registry(self):
+        return ApprovalRegistry(FakeStore())
+
+    def _create(self, registry, **overrides):
+        params = {
+            "workspace_id": "ws_1",
+            "actor": "human_1",
+            "action": "tool.release.approve",
+            "target_type": "tool_release",
+            "target_id": "tool_1@1.0.0",
+            "target_digest": "sha256:abc",
+        }
+        params.update(overrides)
+        return registry.create(**params)
+
+    def test_human_can_create_and_use_single_use_approval(self):
+        registry = self._registry()
+        record = self._create(registry)
+        self.assertTrue(record.single_use)
+        used = registry.use(
+            record.approval_id,
+            workspace_id="ws_1",
+            action="tool.release.approve",
+            target_type="tool_release",
+            target_id="tool_1@1.0.0",
+            target_digest="sha256:abc",
+        )
+        self.assertEqual(used.state, "used")
+        with self.assertRaises(ApprovalError) as ctx:
+            registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+            )
+        self.assertEqual(ctx.exception.code, "approval_not_active")
+
+    def test_agent_cannot_issue_approval(self):
+        registry = self._registry()
+        with self.assertRaises(ApprovalError) as ctx:
+            self._create(registry, actor="agent")
+        self.assertEqual(ctx.exception.code, "approval_human_required")
+
+    def test_approval_is_bound_to_target_digest(self):
+        registry = self._registry()
+        record = self._create(registry)
+        with self.assertRaises(ApprovalError) as ctx:
+            registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:other",
+            )
+        self.assertEqual(ctx.exception.code, "approval_target_mismatch")
+
+    def test_expired_approval_is_rejected(self):
+        record = ApprovalRecord(
+            approval_id="appr_1",
+            workspace_id="ws_1",
+            actor_id="human_1",
+            action="tool.release.approve",
+            target_type="tool_release",
+            target_id="tool_1@1.0.0",
+            target_digest="sha256:abc",
+            expires_at=datetime(2000, 1, 1, tzinfo=timezone.utc).isoformat(),
+        )
+        with self.assertRaises(ApprovalError) as ctx:
+            record.validate_use(
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+            )
+        self.assertEqual(ctx.exception.code, "approval_expired")
+
+
+if __name__ == "__main__":
+    unittest.main()

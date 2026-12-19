@@ -1,0 +1,304 @@
+"""Object-bound human approvals for high-risk actions (Audit Chain v2)."""
+from __future__ import annotations
+
+import secrets
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Any, Protocol
+
+from services.db.pg_pool import core_connection
+from services.db.tenant_pilot import set_search_path
+from services.governance.audit import append_audit, new_event
+from services.governance.personal_approval import actor_is_human
+
+APPROVAL_STATES = {"active", "used", "expired", "revoked"}
+
+
+class ApprovalError(ValueError):
+    def __init__(self, message: str, code: str = "approval_error") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _iso(value: Any) -> str:
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return str(value or "")
+
+
+@dataclass(frozen=True)
+class ApprovalRecord:
+    approval_id: str
+    workspace_id: str
+    actor_id: str
+    action: str
+    target_type: str
+    target_id: str
+    target_digest: str
+    scope: str = ""
+    expires_at: str = ""
+    nonce: str = ""
+    single_use: bool = True
+    used_at: str = ""
+    state: str = "active"
+    created_at: str = ""
+    audit_event_id: str = ""
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "approval_id": self.approval_id,
+            "workspace_id": self.workspace_id,
+            "actor_id": self.actor_id,
+            "action": self.action,
+            "target_type": self.target_type,
+            "target_id": self.target_id,
+            "target_digest": self.target_digest,
+            "scope": self.scope,
+            "expires_at": self.expires_at,
+            "nonce": self.nonce,
+            "single_use": self.single_use,
+            "used_at": self.used_at,
+            "state": self.state,
+            "created_at": self.created_at,
+            "audit_event_id": self.audit_event_id,
+        }
+
+    @classmethod
+    def from_row(cls, row: Any) -> "ApprovalRecord":
+        value = dict(row)
+        return cls(
+            approval_id=str(value["approval_id"]),
+            workspace_id=str(value["workspace_id"]),
+            actor_id=str(value["actor_id"]),
+            action=str(value["action"]),
+            target_type=str(value["target_type"]),
+            target_id=str(value["target_id"]),
+            target_digest=str(value["target_digest"]),
+            scope=str(value.get("scope") or ""),
+            expires_at=_iso(value.get("expires_at")),
+            nonce=str(value.get("nonce") or ""),
+            single_use=bool(value.get("single_use", True)),
+            used_at=_iso(value.get("used_at")) if value.get("used_at") else "",
+            state=str(value.get("state") or "active"),
+            created_at=_iso(value.get("created_at")),
+            audit_event_id=str(value.get("audit_event_id") or ""),
+        )
+
+    def validate_use(
+        self,
+        *,
+        workspace_id: str,
+        action: str,
+        target_type: str,
+        target_id: str,
+        target_digest: str,
+    ) -> None:
+        if self.workspace_id != workspace_id:
+            raise ApprovalError("approval workspace mismatch", "approval_workspace_mismatch")
+        if self.state != "active":
+            raise ApprovalError("approval is not active", "approval_not_active")
+        if self.used_at and self.single_use:
+            raise ApprovalError("approval already used", "approval_already_used")
+        if self.expires_at and datetime.fromisoformat(self.expires_at) <= _now():
+            raise ApprovalError("approval expired", "approval_expired")
+        if self.action != action:
+            raise ApprovalError("approval action mismatch", "approval_action_mismatch")
+        if (
+            self.target_type != target_type
+            or self.target_id != target_id
+            or self.target_digest != target_digest
+        ):
+            raise ApprovalError("approval target mismatch", "approval_target_mismatch")
+
+
+class ApprovalStore(Protocol):
+    def save(self, record: ApprovalRecord) -> ApprovalRecord: ...
+    def get(self, approval_id: str) -> ApprovalRecord | None: ...
+    def mark_used(
+        self, approval_id: str, used_at: str, actor: str,
+    ) -> ApprovalRecord: ...
+
+
+class PostgresApprovalStore:
+    def save(self, record: ApprovalRecord) -> ApprovalRecord:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "INSERT INTO human_approvals "
+                "(approval_id,workspace_id,actor_id,action,target_type,target_id,target_digest,"
+                "scope,expires_at,nonce,single_use,state,created_at) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                "ON CONFLICT (approval_id) DO NOTHING RETURNING *",
+                (
+                    record.approval_id, record.workspace_id, record.actor_id,
+                    record.action, record.target_type, record.target_id, record.target_digest,
+                    record.scope, record.expires_at, record.nonce,
+                    record.single_use, record.state, record.created_at,
+                ),
+            ).fetchone()
+            if row is not None:
+                event = new_event(
+                    workspace_id=record.workspace_id,
+                    aggregate_type="human_approval",
+                    aggregate_id=record.approval_id,
+                    action="human.approval.issued",
+                    result="succeeded",
+                    actor_id=record.actor_id,
+                    actor_type="human",
+                    auth_method="approval",
+                    object_digest=record.target_digest,
+                    approval_id=record.approval_id,
+                    approval_scope=record.scope,
+                    approval_expires=record.expires_at,
+                    metadata={
+                        "action": record.action,
+                        "target_type": record.target_type,
+                        "target_id": record.target_id,
+                        "single_use": record.single_use,
+                    },
+                )
+                append_audit(pg, event)
+                pg.execute(
+                    "UPDATE human_approvals SET audit_event_id=%s WHERE approval_id=%s",
+                    (event.event_id, record.approval_id),
+                )
+            else:
+                existing = pg.execute(
+                    "SELECT * FROM human_approvals WHERE approval_id=%s",
+                    (record.approval_id,),
+                ).fetchone()
+                if existing is None:
+                    raise ApprovalError("approval persistence failed", "approval_persistence_failed")
+                row = existing
+            pg.commit()
+        return ApprovalRecord.from_row(row)
+
+    def get(self, approval_id: str) -> ApprovalRecord | None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM human_approvals WHERE approval_id=%s",
+                (approval_id,),
+            ).fetchone()
+        return ApprovalRecord.from_row(row) if row else None
+
+    def mark_used(
+        self, approval_id: str, used_at: str, actor: str,
+    ) -> ApprovalRecord:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM human_approvals WHERE approval_id=%s FOR UPDATE",
+                (approval_id,),
+            ).fetchone()
+            if row is None:
+                raise ApprovalError("approval not found", "approval_not_found")
+            record = ApprovalRecord.from_row(row)
+            if record.state != "active":
+                raise ApprovalError("approval is not active", "approval_not_active")
+            if record.used_at and record.single_use:
+                raise ApprovalError("approval already used", "approval_already_used")
+            new_state = "used" if record.single_use else "active"
+            updated = pg.execute(
+                "UPDATE human_approvals SET state=%s, used_at=%s "
+                "WHERE approval_id=%s RETURNING *",
+                (new_state, used_at, approval_id),
+            ).fetchone()
+            event = new_event(
+                workspace_id=record.workspace_id,
+                aggregate_type="human_approval",
+                aggregate_id=record.approval_id,
+                action="human.approval.used",
+                result="succeeded",
+                actor_id=actor,
+                actor_type="human" if actor_is_human(actor) else "worker",
+                auth_method="approval",
+                object_digest=record.target_digest,
+                approval_id=record.approval_id,
+                approval_scope=record.scope,
+                approval_expires=record.expires_at,
+                metadata={
+                    "action": record.action,
+                    "target_type": record.target_type,
+                    "target_id": record.target_id,
+                },
+            )
+            append_audit(pg, event)
+            pg.commit()
+        return ApprovalRecord.from_row(updated)
+
+
+class ApprovalRegistry:
+    def __init__(self, store: ApprovalStore | None = None) -> None:
+        self.store = store or PostgresApprovalStore()
+
+    def create(
+        self,
+        workspace_id: str,
+        actor: str,
+        action: str,
+        *,
+        target_type: str,
+        target_id: str,
+        target_digest: str,
+        scope: str = "",
+        ttl_seconds: int = 86400,
+        single_use: bool = True,
+    ) -> ApprovalRecord:
+        if not actor_is_human(actor):
+            raise ApprovalError("only a human can issue approval", "approval_human_required")
+        if not str(workspace_id or "").strip():
+            raise ApprovalError("workspace_id is required", "invalid_request")
+        if not action or not target_type or not target_id or not target_digest:
+            raise ApprovalError("approval target is required", "invalid_request")
+        if ttl_seconds < 1:
+            raise ApprovalError("ttl_seconds must be positive", "invalid_request")
+        created = _now()
+        record = ApprovalRecord(
+            approval_id="appr_" + uuid.uuid4().hex[:16],
+            workspace_id=workspace_id,
+            actor_id=actor,
+            action=action,
+            target_type=target_type,
+            target_id=target_id,
+            target_digest=target_digest,
+            scope=scope,
+            expires_at=(created + timedelta(seconds=ttl_seconds)).isoformat(),
+            nonce=secrets.token_hex(16),
+            single_use=bool(single_use),
+            created_at=created.isoformat(),
+        )
+        return self.store.save(record)
+
+    def get(self, approval_id: str) -> ApprovalRecord | None:
+        return self.store.get(approval_id)
+
+    def use(
+        self,
+        approval_id: str,
+        *,
+        workspace_id: str,
+        action: str,
+        target_type: str,
+        target_id: str,
+        target_digest: str,
+        actor: str = "system",
+    ) -> ApprovalRecord:
+        record = self.store.get(approval_id)
+        if record is None:
+            raise ApprovalError("approval not found", "approval_not_found")
+        record.validate_use(
+            workspace_id=workspace_id,
+            action=action,
+            target_type=target_type,
+            target_id=target_id,
+            target_digest=target_digest,
+        )
+        return self.store.mark_used(
+            approval_id, _now().isoformat(), actor,
+        )

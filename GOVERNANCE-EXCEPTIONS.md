@@ -2496,3 +2496,25 @@ Follow-up:
 ```text
 approval + five-state gate within 150k warning budget
 ```
+
+## 2026-12-19 — PR #1832 object-bound human approvals
+
+```text
+PR: #1832
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  human_approvals table + ApprovalRegistry
+  human-only issuance, target digest binding, TTL, single-use
+  full suite: 2710 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133119 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+five-state gate PR
+```
