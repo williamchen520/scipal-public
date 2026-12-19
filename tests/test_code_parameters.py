@@ -1,11 +1,14 @@
 """Effective parameter extraction tests."""
 from __future__ import annotations
 
+import tempfile
 import unittest
+from pathlib import Path
 
 from services.runtime.code_parameters import (
     compare_parameter_digests,
     effective_parameter_digests,
+    extract_from_pdf,
     extract_from_pdf_text,
     extract_from_files,
     extract_inferred_parameters,
@@ -203,6 +206,26 @@ class CodeParameterExtractionTest(unittest.TestCase):
         self.assertEqual(item["confidence"], 0.4)
         self.assertEqual(item["default"], 4)
         self.assertEqual(item["file"], "paper.pdf")
+
+    def test_pdf_file_parameters_are_extracted(self):
+        try:
+            import pymupdf as fitz
+        except ImportError:
+            self.skipTest("PyMuPDF unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "paper.pdf"
+            document = fitz.open()
+            page = document.new_page()
+            page.insert_text((72, 72), "--threads INTEGER default=4")
+            document.save(str(path))
+            document.close()
+            result = extract_from_pdf(str(path)).to_dict()
+        item = result["parameters"][0]
+        self.assertEqual(item["name"], "threads")
+        self.assertEqual(item["source"], "pdf")
+        self.assertEqual(item["origin"], "inferred")
+        self.assertEqual(item["confidence"], 0.4)
+        self.assertEqual(item["default"], 4)
 
     def test_llm_inferred_parameters_are_capped_and_unresolved(self):
         result = extract_inferred_parameters(

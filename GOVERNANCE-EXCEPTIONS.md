@@ -3127,3 +3127,25 @@ Follow-up:
 ```text
 real PDF parameter reader
 ```
+
+## 2026-12-19 — PR #1861 PDF parameter reader
+
+```text
+PR: #1861
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  extract_from_pdf uses PyMuPDF and feeds the inferred parameter boundary
+  temporary PDF fixture test passes
+  full suite: 2741 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134852 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+parameter memory PostgreSQL E2E
+```
