@@ -168,6 +168,28 @@ class CodeParameterExtractionTest(unittest.TestCase):
         unknown = effective_parameter_digests(base, {"unseen": 1})
         self.assertEqual(compare_parameter_digests(stored, unknown), "stale")
 
+    def test_document_parameters_are_marked_inferred(self):
+        result = extract_from_files([{
+            "path": "docs/cli.md",
+            "content": (
+                "--min-genes INTEGER default=200 minimum genes\n"
+                "--reference TEXT reference genome\n"
+            ),
+        }]).to_dict()
+        names = {item["name"]: item for item in result["parameters"]}
+        self.assertEqual(names["min_genes"]["origin"], "inferred")
+        self.assertEqual(names["min_genes"]["source"], "docs")
+        self.assertEqual(names["min_genes"]["confidence"], 0.4)
+        self.assertEqual(names["min_genes"]["default"], 200)
+        self.assertEqual(names["min_genes"]["return_type"], "integer")
+        self.assertFalse(names["min_genes"]["unresolved"])
+        self.assertIn("min-genes", names["min_genes"]["evidence_excerpt"])
+        self.assertTrue(names["reference"]["unresolved"])
+        self.assertEqual(
+            names["reference"]["unresolved_reason"],
+            "inferred_without_default",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

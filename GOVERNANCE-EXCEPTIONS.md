@@ -3040,3 +3040,25 @@ Follow-up:
 ```text
 inferred documentation/help parameter facts
 ```
+
+## 2026-12-19 — PR #1857 inferred document parameters
+
+```text
+PR: #1857
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  .md/.txt/.rst help parameters marked source=docs origin=inferred confidence=0.4
+  inferred parameters without default are unresolved with inferred_without_default
+  full suite: 2736 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134720 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+PDF/LLM inferred parameter fact boundary
+```
