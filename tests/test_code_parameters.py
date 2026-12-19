@@ -33,6 +33,9 @@ class CodeParameterExtractionTest(unittest.TestCase):
         self.assertEqual(names["min_genes"]["confidence"], 1.0)
         self.assertIn("minimum genes", names["min_genes"]["evidence_excerpt"])
         self.assertFalse(names["min_genes"]["unresolved"])
+        self.assertFalse(names["min_genes"]["nullable"])
+        self.assertEqual(names["min_genes"]["return_type"], "integer")
+        self.assertEqual(names["min_genes"]["unresolved_reason"], "")
         self.assertTrue(names["seed"]["critical"])
         self.assertFalse(names["output"]["critical"])
         self.assertIn("THRESHOLD", result["hidden_critical"])
@@ -113,6 +116,9 @@ class CodeParameterExtractionTest(unittest.TestCase):
         self.assertEqual(names["reference"]["origin"], "snakemake")
         self.assertTrue(names["reference"]["unresolved"])
         self.assertEqual(names["reference"]["confidence"], 0.5)
+        self.assertTrue(names["reference"]["nullable"])
+        self.assertEqual(names["reference"]["return_type"], "string")
+        self.assertEqual(names["reference"]["unresolved_reason"], "required_without_default")
 
     def test_parameter_digests_separate_scientific_critical_and_runtime(self):
         parameters = [

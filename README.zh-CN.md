@@ -108,6 +108,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   code capability 审计覆盖 gate profile、
   code / environment / evidence digest stale 链、
   参数事实 origin / confidence / evidence / unresolved 来源信息、
+  参数事实 nullable / return_type / unresolved_reason、
   Code Workbench 提案 UI 展示参数来源信息、
   未解决 critical 参数的 freeze gate、
   持久化五态 gate 结果与 gate_evaluated 审计事件、

@@ -2911,3 +2911,25 @@ Follow-up:
 
 ```text
 nullable / return_type / unresolved_reason
+```
+
+## 2026-12-19 — PR #1851 parameter fact completeness
+
+```text
+PR: #1851
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  parameter facts include nullable / return_type / unresolved_reason
+  full suite: 2730 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134285 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval scope enforcement
+```
