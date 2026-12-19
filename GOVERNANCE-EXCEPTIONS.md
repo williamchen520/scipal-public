@@ -2717,3 +2717,24 @@ Follow-up:
 ```text
 stale_warning explicit audit record
 ```
+
+## 2026-12-19 — PR #1842 stale warning audit
+
+```text
+PR: #1842
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  bio.run.parameter_stale_warning event in the run creation transaction
+  full suite: 2726 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133968 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+code capability audit coverage gate
+```
