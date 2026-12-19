@@ -19,6 +19,7 @@ from services.runtime.code_parameters import (
 )
 from services.runtime.code_workspaces import CodeWorkspaceRegistry
 from services.runtime.data_policy import validate_run_request
+from services.runtime.parameter_memory import parameter_memory_hints
 from services.runtime.tool_releases import (
     require_current_release_digests,
     require_runnable_tool,
@@ -213,6 +214,20 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
             "contract_hash": contract.get("contract_hash"),
             "critical_parameters": list(contract_body(contract).get("critical_parameters") or []),
         }
+    try:
+        data_asset_ids = payload.get("data_asset_ids") or []
+        dataset_id = (
+            str(data_asset_ids[0])
+            if isinstance(data_asset_ids, (list, tuple)) and data_asset_ids
+            else experiment_id
+        )
+        memory_hints = parameter_memory_hints(
+            workspace_id, tool_id, dataset_id, request.parameters.keys(),
+        )
+        if memory_hints:
+            planned["parameter_memory"] = memory_hints
+    except Exception:  # noqa: BLE001 - memory hints must not block run creation
+        pass
     now = _now()
     with core_connection() as pg:
         existing = pg.execute(

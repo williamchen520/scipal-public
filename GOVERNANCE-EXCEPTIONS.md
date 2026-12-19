@@ -3084,3 +3084,25 @@ Follow-up:
 ```text
 parameter memory hints in BioRun planning
 ```
+
+## 2026-12-19 — PR #1859 run memory hints
+
+```text
+PR: #1859
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  create_bio_run attaches parameter_memory hints to planned_json
+  hints include active memories matching current planned parameters
+  full suite: 2739 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134832 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+runtime governance audit coverage profile
+```

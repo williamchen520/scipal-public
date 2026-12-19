@@ -119,6 +119,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   参数级工具结果 memory、
   参数 memory 审计报告/UI 可见性、
  BioRun 完成时写入参数级 memory、
+ BioRun 规划时携带参数 memory hints、
   BioStep checkpoint 与人工审批审计事件、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -356,7 +357,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 143 locked migrations
 18 capability entries
-2738 unit/integration tests (69 skipped)
+2739 unit/integration tests (69 skipped)
 ```
 
 ---
