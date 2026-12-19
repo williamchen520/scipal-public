@@ -2674,3 +2674,25 @@ Follow-up:
 ```text
 audit report / visibility
 ```
+
+## 2026-12-19 — PR #1840 audit report and UI
+
+```text
+PR: #1840
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  audit report includes approvals / derivations / tool releases / events / chain / gate counts
+  /audit.html renders the new governance sections
+  full suite: 2724 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133824 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+code proposal / bio_code_author worker audit coverage
+```

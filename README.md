@@ -102,7 +102,7 @@ Wired and verified in the baseline:
   CodeAuthor propose_tests surface with test-file validation,
   audit event v2 schema/versioning and code capability event coverage,
   object-bound human approval records, five-state gate results, derivation freeze approval,
-  release approval/gate enforcement, approval HTTP issuance route,
+  release approval/gate enforcement, approval HTTP issuance route, audit report/UI visibility,
   parameter digests, stale checks, run-entry stale blocking, and run override stale rules,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
