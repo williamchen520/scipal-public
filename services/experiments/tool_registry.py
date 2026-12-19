@@ -144,7 +144,7 @@ class PostgresToolStore:
                 "parameter_digest, critical_parameter_digest, runtime_parameter_digest, "
                 "gate_results_json, created_by) "
                 "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,"
-                "%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb) "
+                "%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s) "
                 "ON CONFLICT (workspace_id, tool_id, version) DO UPDATE SET "
                 "name=EXCLUDED.name, description=EXCLUDED.description, engine_ref=EXCLUDED.engine_ref, "
                 "image_digest=EXCLUDED.image_digest, entrypoint=EXCLUDED.entrypoint, "

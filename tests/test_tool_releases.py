@@ -39,7 +39,7 @@ class FakeDerivations:
     def get_derivation(self, workspace_id, derivation_id):
         return self.row if derivation_id == self.row.get("derivation_id") else None
 
-    def freeze_derivation(self, workspace_id, derivation_id, actor):
+    def freeze_derivation(self, workspace_id, actor, derivation_id):
         self.row["status"] = "approved"
         return self.row
 
