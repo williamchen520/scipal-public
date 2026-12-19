@@ -109,6 +109,7 @@ Wired and verified in the baseline:
   code capability audit coverage gate profile,
   code / environment / evidence digest stale chain,
   parameter fact origin / confidence / evidence / unresolved provenance,
+  parameter fact nullable / return_type / unresolved_reason,
   Code Workbench proposal UI with parameter provenance,
   unresolved critical parameter freeze gate,
   persisted five-state gate results and gate_evaluated audit events,

@@ -48,6 +48,9 @@ class ExtractedParameter:
     confidence: float = 1.0
     evidence_excerpt: str = ""
     unresolved: bool = False
+    nullable: bool = False
+    return_type: str = ""
+    unresolved_reason: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -66,6 +69,9 @@ class ExtractedParameter:
             "confidence": self.confidence,
             "evidence_excerpt": self.evidence_excerpt,
             "unresolved": self.unresolved,
+            "nullable": self.nullable,
+            "return_type": self.return_type,
+            "unresolved_reason": self.unresolved_reason,
         }
 
 
@@ -549,6 +555,12 @@ def _enrich(item: ExtractedParameter) -> ExtractedParameter:
         confidence=confidence,
         evidence_excerpt=evidence,
         unresolved=unresolved,
+        nullable=item.nullable or item.default is None,
+        return_type=item.return_type or item.type,
+        unresolved_reason=(
+            item.unresolved_reason
+            or ("required_without_default" if unresolved else "")
+        ),
     )
 
 
