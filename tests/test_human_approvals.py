@@ -32,6 +32,12 @@ class FakeStore:
         self.records[approval_id] = updated
         return updated
 
+    def revoke(self, approval_id, actor, reason):
+        record = self.records[approval_id]
+        updated = replace(record, state="revoked")
+        self.records[approval_id] = updated
+        return updated
+
 
 class HumanApprovalTests(unittest.TestCase):
     def _registry(self):
@@ -103,6 +109,22 @@ class HumanApprovalTests(unittest.TestCase):
             scope="release-1",
         )
         self.assertEqual(used.state, "used")
+
+    def test_human_can_revoke_approval(self):
+        registry = self._registry()
+        record = self._create(registry)
+        revoked = registry.revoke(record.approval_id, "human_1", "no longer needed")
+        self.assertEqual(revoked.state, "revoked")
+        with self.assertRaises(ApprovalError) as ctx:
+            registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+            )
+        self.assertEqual(ctx.exception.code, "approval_not_active")
 
     def test_approval_is_bound_to_target_digest(self):
         registry = self._registry()
