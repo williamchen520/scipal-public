@@ -544,8 +544,12 @@ def _result(parameters: list[ExtractedParameter]) -> ParameterExtraction:
 
 
 def _enrich(item: ExtractedParameter) -> ExtractedParameter:
-    unresolved = item.default is None and item.required
-    confidence = 1.0 if item.default is not None else (0.5 if unresolved else 0.75)
+    unresolved = item.unresolved or (item.default is None and item.required)
+    confidence = (
+        item.confidence
+        if item.origin == "inferred"
+        else 1.0 if item.default is not None else (0.5 if unresolved else 0.75)
+    )
     evidence = item.evidence_excerpt or item.help or (
         f"{item.file}:{item.line}" if item.line else item.file
     )
@@ -562,6 +566,59 @@ def _enrich(item: ExtractedParameter) -> ExtractedParameter:
             or ("required_without_default" if unresolved else "")
         ),
     )
+
+
+DOC_TYPE_NAMES = {
+    "int": "integer", "integer": "integer",
+    "float": "number", "number": "number", "double": "number",
+    "str": "string", "string": "string", "text": "string",
+    "bool": "boolean", "boolean": "boolean",
+    "path": "string", "file": "string",
+}
+DOC_FLAG_RE = re.compile(r"--[A-Za-z0-9][A-Za-z0-9_-]*")
+DOC_TYPE_RE = re.compile(
+    r"\b(INT|INTEGER|FLOAT|NUMBER|STRING|TEXT|BOOL|BOOLEAN|PATH|FILE|DOUBLE|STR)\b",
+    re.IGNORECASE,
+)
+DOC_DEFAULT_RE = re.compile(
+    r"(?:default\s*[=:]\s*|\[default:\s*)([^\]\s,;]+)",
+    re.IGNORECASE,
+)
+
+
+def _extract_docs(path: str, content: str) -> ParameterExtraction:
+    parameters: list[ExtractedParameter] = []
+    for lineno, line in enumerate(content.splitlines(), 1):
+        flag = DOC_FLAG_RE.search(line)
+        if not flag:
+            continue
+        name = flag.group(0)[2:].replace("-", "_")
+        type_match = DOC_TYPE_RE.search(line)
+        type_name = DOC_TYPE_NAMES.get(
+            type_match.group(1).lower(), "string",
+        ) if type_match else "string"
+        default_match = DOC_DEFAULT_RE.search(line)
+        default = _parse_scalar_text(default_match.group(1)) if default_match else None
+        reasons = _critical_reasons(name)
+        parameters.append(ExtractedParameter(
+            name=name,
+            default=default,
+            type=type_name,
+            source="docs",
+            file=path,
+            line=lineno,
+            help="",
+            evidence_excerpt=line.strip()[:200],
+            critical=bool(reasons),
+            critical_reasons=reasons,
+            origin="inferred",
+            confidence=0.4,
+            unresolved=default is None,
+            unresolved_reason=(
+                "inferred_without_default" if default is None else ""
+            ),
+        ))
+    return _result(parameters)
 
 
 def extract_from_files(files: Iterable[dict[str, Any]]) -> ParameterExtraction:
@@ -583,6 +640,8 @@ def extract_from_files(files: Iterable[dict[str, Any]]) -> ParameterExtraction:
             parameters.extend(_extract_yaml(path, content).parameters)
         elif lower.endswith(".smk") or lower.rsplit("/", 1)[-1] == "snakefile":
             parameters.extend(_extract_snakemake(path, content).parameters)
+        elif lower.endswith((".md", ".txt", ".rst")):
+            parameters.extend(_extract_docs(path, content).parameters)
         elif lower.endswith((".c", ".cc", ".cpp", ".h", ".java", ".js", ".ts")):
             unsupported.append(path)
     result = _result(parameters)
