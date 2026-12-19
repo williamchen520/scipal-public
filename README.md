@@ -427,6 +427,7 @@ not for clinical or regulated decisions
 - [Agent Contracts](docs/architecture/Agent-Contracts-Design.md)
 - [Bio Platform Architecture](docs/architecture/Bio-Platform-Architecture.md)
 - [Functional Map](docs/architecture/Functional-Map.md)
+- [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [Bio Agent Code Boundary Table](docs/architecture/Bio-Agent-Code-Boundary-Table.md)
 - [Code Capability Golden Tasks](docs/ops/Code-Capability-Golden-Tasks-2026-12-18.md)
 - [DSH ACP Provider Smoke](docs/ops/DSH-ACP-Provider-Smoke-2026-12-18.md)
