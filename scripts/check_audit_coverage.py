@@ -13,11 +13,45 @@ sys.path.insert(0, str(ROOT))
 from services.db.pg_pool import core_connection  # noqa: E402
 
 
+CODE_CAPABILITY_REQUIRED_ACTIONS = (
+    "code.proposal.created",
+    "code.workspace.created",
+    "code.derivation.candidate_created",
+    "code.derivation.test_attested",
+    "code.derivation.frozen",
+    "tool.release.draft_created",
+    "tool.release.approved",
+    "human.approval.issued",
+    "human.approval.used",
+    "bio_code_author.completed",
+)
+
+
+def resolve_required_actions(
+    raw: str,
+    *,
+    code_capability: bool = False,
+) -> list[str]:
+    required = {
+        item.strip()
+        for item in (raw or "").split(",")
+        if item.strip()
+    }
+    if code_capability:
+        required.update(CODE_CAPABILITY_REQUIRED_ACTIONS)
+    return sorted(required)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--min-rows", type=int, default=1)
     parser.add_argument("--required-domains", default="")
     parser.add_argument("--required-actions", default="")
+    parser.add_argument(
+        "--require-code-capability",
+        action="store_true",
+        help="require the Audit Chain v2 code capability event actions",
+    )
     args = parser.parse_args()
 
     with core_connection() as conn:
@@ -32,9 +66,10 @@ def main() -> int:
     domains = sorted(str(item) for item in (row["domains"] or []) if item)
     required = sorted({item.strip() for item in args.required_domains.split(",") if item.strip()})
     missing = [item for item in required if item not in domains]
-    required_actions = sorted({
-        item.strip() for item in args.required_actions.split(",") if item.strip()
-    })
+    required_actions = resolve_required_actions(
+        args.required_actions,
+        code_capability=args.require_code_capability,
+    )
     actions = sorted(str(item["action"]) for item in action_rows if item.get("action"))
     missing_actions = [item for item in required_actions if item not in actions]
     ok = count >= args.min_rows and not missing and not missing_actions
