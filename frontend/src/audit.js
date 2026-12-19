@@ -157,6 +157,23 @@ async function load() {
       }),
     );
     renderRows(
+      document.getElementById("bio-run-memory-hints"),
+      ["run_id", "parameter", "memory_id", "value", "outcome", "dataset", "created_at"],
+      (bioReport.recent?.runs || []).flatMap((run) =>
+        (Array.isArray(run.parameter_memory) ? run.parameter_memory : []).flatMap((hint) =>
+          (Array.isArray(hint.memories) ? hint.memories : []).map((memory) => [
+            run.run_id,
+            hint.parameter_name,
+            memory.memory_id,
+            JSON.stringify(memory.value),
+            memory.outcome,
+            memory.dataset_id,
+            memory.created_at,
+          ]),
+        ),
+      ),
+    );
+    renderRows(
       document.getElementById("bio-approvals"),
       ["approval_id", "actor", "action", "target", "scope", "signature_status", "effective_state", "revocation_reason", "expires_at", "操作"],
       (bioReport.recent?.approvals || []).map((item) => [

@@ -127,6 +127,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   审计报告 UI 校验 approval 签名状态、
   审计报告 UI 展示 approval 实际过期状态、
   审计报告 UI 展示 BioRun 参数过期状态与 memory hint 数量、
+  审计报告 UI 展开 BioRun memory hint 明细、
   approval 撤销 HTTP 路由与审计页操作、
   审计报告展示 approval 撤销原因、
   Code Workbench 提案 UI 展示参数来源信息、

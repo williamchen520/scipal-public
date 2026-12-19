@@ -284,6 +284,7 @@ def parameter_memory_hints(
             "memory_id": row.get("memory_id"),
             "value": row.get("value"),
             "outcome": row.get("outcome"),
+            "dataset_id": row.get("dataset_id"),
             "evidence_refs": row.get("evidence_refs") or [],
             "conditions": row.get("conditions") or {},
             "created_at": row.get("created_at"),
