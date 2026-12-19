@@ -2518,3 +2518,25 @@ Follow-up:
 ```text
 five-state gate PR
 ```
+
+## 2026-12-19 — PR #1833 five-state gate results
+
+```text
+PR: #1833
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  GateResult five-state model + deterministic code release gates
+  UNKNOWN / INCOMPLETE block; NOT_APPLICABLE does not count as verified
+  full suite: 2713 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133239 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+integrate approval + gates into tool release approve / freeze / retire
+```
