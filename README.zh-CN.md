@@ -115,6 +115,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   代码 freeze 与工具发布 gate 的 Personal self-approval allowlist、
   PostgreSQL 代码能力 E2E 审计序列测试、
   approval scope 强制执行、
+  参数级工具结果 memory、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
@@ -349,9 +350,9 @@ docs/capabilities/        capability manifest
 393 endpoint paths
 468 route+method
 42 blueprint groups
-142 locked migrations
+143 locked migrations
 18 capability entries
-2731 unit/integration tests (69 skipped)
+2734 unit/integration tests (69 skipped)
 ```
 
 ---

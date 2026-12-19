@@ -711,6 +711,11 @@
       "version": "141_code_environment_evidence_digests",
       "file": "deploy/sql/141_code_environment_evidence_digests.sql",
       "sha256": "0c5f65c2833d71a53a681185494931413100b5ac5ec1bc72f05a01a0dde0c87a"
+    },
+    {
+      "version": "142_parameter_memory",
+      "file": "deploy/sql/142_parameter_memory.sql",
+      "sha256": "db80e7967a124792e166c413f4963073b83c5b7a0402bc39cabd1a9f42d099b5"
     }
   ]
 }

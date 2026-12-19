@@ -116,6 +116,7 @@ Wired and verified in the baseline:
   Personal self-approval allowlist for code freeze and tool release gates,
   PostgreSQL code capability E2E audit sequence test,
   approval scope enforcement,
+  parameter-level memory for tool outcomes,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
@@ -356,9 +357,9 @@ Current scale (2026-12-18):
 393 endpoint paths
 468 route+method
 42 blueprint groups
-142 locked migrations
+143 locked migrations
 18 capability entries
-2731 unit/integration tests (69 skipped)
+2734 unit/integration tests (69 skipped)
 ```
 
 ---
