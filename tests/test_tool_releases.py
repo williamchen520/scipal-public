@@ -9,6 +9,7 @@ from services.governance.approvals import ApprovalRegistry
 from services.runtime.tool_releases import (
     ToolReleaseError,
     ToolReleaseRegistry,
+    require_current_parameter_digests,
     require_runnable_tool,
     tool_release_digest,
 )
@@ -163,6 +164,34 @@ class ToolReleaseTest(unittest.TestCase):
         require_runnable_tool({"release_status": "legacy"})
         with self.assertRaises(ToolReleaseError):
             require_runnable_tool({"release_status": "rejected"})
+
+    def test_create_carries_parameter_digests(self):
+        row = self.registry.create_from_derivation(
+            "ws_1", "u1",
+            release_payload(),
+        )
+        self.assertEqual(row["parameter_digest"], "")
+        registry = ToolReleaseRegistry(
+            self.tools,
+            FakeDerivations(derivation(
+                parameter_digest="sha256:" + "b" * 64,
+                critical_parameter_digest="sha256:" + "c" * 64,
+                runtime_parameter_digest="sha256:" + "d" * 64,
+            )),
+            approvals=self.approvals,
+        )
+        row = registry.create_from_derivation("ws_1", "u1", release_payload())
+        self.assertEqual(row["parameter_digest"], "sha256:" + "b" * 64)
+        self.assertEqual(row["critical_parameter_digest"], "sha256:" + "c" * 64)
+        self.assertEqual(row["runtime_parameter_digest"], "sha256:" + "d" * 64)
+
+    def test_parameter_digest_mismatch_is_stale(self):
+        with self.assertRaises(ToolReleaseError) as ctx:
+            require_current_parameter_digests(
+                {"parameter_digest": "sha256:a"},
+                {"parameter_digest": "sha256:b"},
+            )
+        self.assertEqual(ctx.exception.code, "parameter_stale")
 
 
 if __name__ == "__main__":

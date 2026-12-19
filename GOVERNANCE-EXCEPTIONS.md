@@ -2586,3 +2586,25 @@ Follow-up:
 ```text
 propagate stale to runtime admission / tool release
 ```
+
+## 2026-12-19 — PR #1836 stale digest run-entry blocking
+
+```text
+PR: #1836
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  ToolRelease carries derivation parameter digests
+  BioRun blocks tool/derivation digest mismatch
+  full suite: 2719 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133571 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+recompute effective parameter digests from run overrides
+```
