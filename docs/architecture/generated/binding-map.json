@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "37d8e9972cc90d2c87b7a5a7a591ec2ea47979c289594f357d21ce1689b6c8ab"
+    "source_sha256": "4ba4f9bf1aed083eb887091f1c6285da2cc62dc8fc50cfaf9284fc5575ef766c"
   },
   "bindings": [
     {
@@ -3200,7 +3200,7 @@
       "confidence": "exact",
       "file": "services\\agents\\bio_code.py",
       "kind": "env",
-      "line": 354,
+      "line": 361,
       "name": "SCIPAL_BIO_CODE_PROVIDER",
       "source_module": "services.agents.bio_code",
       "target_module": "",
@@ -5050,7 +5050,7 @@
       "confidence": "exact",
       "file": "services\\runtime\\code_workspaces.py",
       "kind": "env",
-      "line": 46,
+      "line": 52,
       "name": "SCIPAL_CODE_WORKSPACE_ROOT",
       "source_module": "services.runtime.code_workspaces",
       "target_module": "",

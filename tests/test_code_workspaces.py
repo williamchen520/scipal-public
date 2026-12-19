@@ -12,6 +12,7 @@ from services.runtime.code_workspaces import (
     CodeWorkspaceRegistry,
 )
 from services.runtime.code_attestation import proposal_sha256, sign_result
+from services.runtime.code_parameters import extract_from_files
 
 
 class FakeStore:
@@ -143,6 +144,36 @@ class CodeWorkspaceTest(unittest.TestCase):
         self.assertTrue(row["patch_hash"].startswith("sha256:"))
         self.assertIn("prop_1", row["patch"])
         self.assertIn("parameter_extraction", row["patch"])
+
+    def test_candidate_records_parameter_digests_and_staleness(self):
+        workspace = self._workspace()
+        files = [{
+            "path": "scripts/qc.py",
+            "content": (
+                "import argparse\n"
+                "parser = argparse.ArgumentParser()\n"
+                "parser.add_argument('--min-genes', type=int, default=200)\n"
+                "parser.add_argument('--threads', type=int, default=4)\n"
+            ),
+        }]
+        row = self.registry.create_candidate_from_proposal(
+            "ws_1", "u1", workspace["code_workspace_id"],
+            {"proposal_id": "prop_digest", "files": files},
+        )
+        self.assertTrue(row["parameter_digest"].startswith("sha256:"))
+        self.assertTrue(row["critical_parameter_digest"].startswith("sha256:"))
+        self.assertTrue(row["runtime_parameter_digest"].startswith("sha256:"))
+        parameters = extract_from_files(files).to_dict()["parameters"]
+        unchanged = self.registry.parameter_staleness(
+            "ws_1", row["derivation_id"], parameters,
+        )
+        self.assertEqual(unchanged["status"], "current")
+        changed = [dict(item, default=400 if item["name"] == "min_genes" else item["default"])
+                   for item in parameters]
+        stale = self.registry.parameter_staleness(
+            "ws_1", row["derivation_id"], changed,
+        )
+        self.assertEqual(stale["status"], "stale")
 
     def test_candidate_from_invalid_proposal_is_rejected(self):
         workspace = self._workspace()

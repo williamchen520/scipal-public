@@ -2563,3 +2563,26 @@ Follow-up:
 derivation freeze approval + approval issuance path
 parameter digest + stale
 ```
+
+## 2026-12-19 — PR #1835 parameter digests and stale checks
+
+```text
+PR: #1835
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  scientific / critical / runtime parameter digests
+  CodeProposal + CodeDerivation digest persistence
+  stale comparison helper and audit event parameter_digest
+  full suite: 2717 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133512 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+propagate stale to runtime admission / tool release
+```

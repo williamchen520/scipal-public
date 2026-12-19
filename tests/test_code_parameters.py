@@ -3,7 +3,11 @@ from __future__ import annotations
 
 import unittest
 
-from services.runtime.code_parameters import extract_from_files
+from services.runtime.code_parameters import (
+    compare_parameter_digests,
+    extract_from_files,
+    parameter_digests,
+)
 
 
 class CodeParameterExtractionTest(unittest.TestCase):
@@ -101,6 +105,36 @@ class CodeParameterExtractionTest(unittest.TestCase):
         self.assertEqual(names["min_genes"]["source"], "snakemake")
         self.assertEqual(names["min_genes"]["default"], 200)
         self.assertTrue(names["reference"]["required"])
+
+    def test_parameter_digests_separate_scientific_critical_and_runtime(self):
+        parameters = [
+            {"name": "min_genes", "default": 200, "type": "integer", "critical": True},
+            {"name": "alpha", "default": 0.05, "type": "number", "critical": False},
+            {"name": "threads", "default": 4, "type": "integer", "critical": False},
+        ]
+        base = parameter_digests(parameters)
+        changed_critical = parameter_digests(
+            [dict(item, default=400 if item["name"] == "min_genes" else item["default"])
+             for item in parameters]
+        )
+        changed_scientific = parameter_digests(
+            [dict(item, default=0.1 if item["name"] == "alpha" else item["default"])
+             for item in parameters]
+        )
+        changed_runtime = parameter_digests(
+            [dict(item, default=8 if item["name"] == "threads" else item["default"])
+             for item in parameters]
+        )
+        self.assertTrue(base.parameter_digest.startswith("sha256:"))
+        self.assertNotEqual(base.parameter_digest, changed_critical.parameter_digest)
+        self.assertNotEqual(base.critical_parameter_digest, changed_critical.critical_parameter_digest)
+        self.assertEqual(base.parameter_digest, changed_runtime.parameter_digest)
+        self.assertNotEqual(base.runtime_parameter_digest, changed_runtime.runtime_parameter_digest)
+        self.assertEqual(base.critical_parameter_digest, changed_scientific.critical_parameter_digest)
+        self.assertEqual(compare_parameter_digests(base, base), "current")
+        self.assertEqual(compare_parameter_digests(base, changed_critical), "stale")
+        self.assertEqual(compare_parameter_digests(base, changed_scientific), "stale_warning")
+        self.assertEqual(compare_parameter_digests(base, changed_runtime), "runtime_changed")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ from typing import Any, Callable, Iterable, Protocol, Sequence
 
 from code_rag.answer import evidence
 from code_rag.implement import build_prompt, build_proposal, parse_response
-from services.runtime.code_parameters import extract_from_files
+from services.runtime.code_parameters import extract_from_files, parameter_digests
 
 ROLES = {"executor", "planner", "author", "reviewer"}
 DATA_ACCESS = {"metadata_only", "schema_only", "approved_data"}
@@ -155,6 +155,9 @@ class CodeProposal:
     parameters: tuple[dict[str, Any], ...] = ()
     critical_parameters: tuple[str, ...] = ()
     hidden_critical: tuple[str, ...] = ()
+    parameter_digest: str = ""
+    critical_parameter_digest: str = ""
+    runtime_parameter_digest: str = ""
     provider: str = ""
     model: str = ""
     status: str = "proposed"
@@ -271,6 +274,7 @@ class LocalCodeAuthoringProvider:
         )
         files = tuple(dict(item) for item in raw.get("files") or ())
         extraction = extract_from_files(files)
+        digests = parameter_digests(item.to_dict() for item in extraction.parameters)
         return CodeProposal(
             proposal_id=str(raw["proposal_id"]),
             task=request.task,
@@ -281,6 +285,9 @@ class LocalCodeAuthoringProvider:
             parameters=tuple(item.to_dict() for item in extraction.parameters),
             critical_parameters=extraction.critical_parameters,
             hidden_critical=extraction.hidden_critical,
+            parameter_digest=digests.parameter_digest,
+            critical_parameter_digest=digests.critical_parameter_digest,
+            runtime_parameter_digest=digests.runtime_parameter_digest,
             provider=self.provider,
             model=self.model,
             status=str(raw.get("status") or "proposed"),

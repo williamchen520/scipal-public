@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -15,6 +16,12 @@ CRITICAL_HINTS = (
     "fdr", "alpha", "normalization", "batch", "pct_mito", "target_sum",
     "random_state", "n_comps", "n_neighbors", "n_pcs", "method",
 )
+RUNTIME_PARAMETER_NAMES = {
+    "threads", "n_threads", "cpus", "cores", "queue", "timeout", "max_memory",
+    "memory", "mem", "output", "output_path", "out", "outputs", "outdir",
+    "out_dir", "log", "log_file", "log_level", "tmp", "tmp_dir", "temp",
+    "temp_dir", "work_dir", "workdir", "scratch", "scratch_dir",
+}
 _MISSING = object()
 
 
@@ -68,6 +75,89 @@ class ParameterExtraction:
             "hidden_critical": list(self.hidden_critical),
             "unsupported_files": list(self.unsupported_files),
         }
+
+
+@dataclass(frozen=True)
+class ParameterDigests:
+    parameter_digest: str = ""
+    critical_parameter_digest: str = ""
+    runtime_parameter_digest: str = ""
+
+    def to_dict(self) -> dict[str, str]:
+        return {
+            "parameter_digest": self.parameter_digest,
+            "critical_parameter_digest": self.critical_parameter_digest,
+            "runtime_parameter_digest": self.runtime_parameter_digest,
+        }
+
+
+def _is_runtime_parameter(name: str) -> bool:
+    normalized = name.strip().lower().replace("-", "_")
+    return normalized in RUNTIME_PARAMETER_NAMES or normalized.endswith(
+        ("_threads", "_outdir", "_out_dir", "_log_level", "_tmp_dir", "_work_dir")
+    )
+
+
+def _digest_records(records: list[dict[str, Any]]) -> str:
+    payload = json.dumps(
+        records,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return "sha256:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def parameter_digests(parameters: Iterable[dict[str, Any]]) -> ParameterDigests:
+    """Hash effective parameters without volatile location/help text."""
+    records = []
+    for item in parameters:
+        name = str(item.get("name") or "")
+        if not name:
+            continue
+        records.append({
+            "name": name,
+            "value": item.get("default"),
+            "type": str(item.get("type") or ""),
+            "required": bool(item.get("required", False)),
+            "critical": bool(item.get("critical", False)),
+            "runtime": _is_runtime_parameter(name),
+        })
+    scientific = [
+        {key: value for key, value in item.items() if key in {"name", "value", "type", "required"}}
+        for item in records if not item["runtime"]
+    ]
+    critical = [
+        {key: value for key, value in item.items() if key in {"name", "value", "type", "required"}}
+        for item in records if item["critical"] and not item["runtime"]
+    ]
+    runtime = [
+        {key: value for key, value in item.items() if key in {"name", "value", "type", "required"}}
+        for item in records if item["runtime"]
+    ]
+    return ParameterDigests(
+        parameter_digest=_digest_records(sorted(scientific, key=lambda item: item["name"])),
+        critical_parameter_digest=_digest_records(sorted(critical, key=lambda item: item["name"])),
+        runtime_parameter_digest=_digest_records(sorted(runtime, key=lambda item: item["name"])),
+    )
+
+
+def compare_parameter_digests(
+    stored: ParameterDigests | dict[str, Any],
+    current: ParameterDigests | dict[str, Any],
+) -> str:
+    """Return current, stale, stale_warning, runtime_changed, or unknown."""
+    left = stored.to_dict() if isinstance(stored, ParameterDigests) else dict(stored)
+    right = current.to_dict() if isinstance(current, ParameterDigests) else dict(current)
+    if not str(left.get("parameter_digest") or ""):
+        return "unknown"
+    if left.get("critical_parameter_digest") != right.get("critical_parameter_digest"):
+        return "stale"
+    if left.get("parameter_digest") != right.get("parameter_digest"):
+        return "stale_warning"
+    if left.get("runtime_parameter_digest") != right.get("runtime_parameter_digest"):
+        return "runtime_changed"
+    return "current"
 
 
 def _literal(value: ast.AST | None) -> Any:
