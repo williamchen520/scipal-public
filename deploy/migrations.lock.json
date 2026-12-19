@@ -686,6 +686,11 @@
       "version": "136_audit_events_v2",
       "file": "deploy/sql/136_audit_events_v2.sql",
       "sha256": "03bcf1541766e1e936fb04ad6fd08eb964912ab2c315fabfe06de47c3ffbf0a2"
+    },
+    {
+      "version": "137_human_approvals",
+      "file": "deploy/sql/137_human_approvals.sql",
+      "sha256": "d1aed4048031b90beb22b93a4c9da672ec8a5681d7efc1835f2adf2a8ed85138"
     }
   ]
 }

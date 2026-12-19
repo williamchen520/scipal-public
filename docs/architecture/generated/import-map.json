@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "42c929c216c04c4095e88cadb22d278c6c4b5414441e14b01fe485da3780a74c"
+    "source_sha256": "0b4b3f44bd9a6e461e454eb15c679979d76dc9fe4e580b162f6b6195ca3cb584"
   },
   "cycles": [
     [
@@ -2173,6 +2173,22 @@
     {
       "from": "services.federation.gateway",
       "to": "services.tenancy.capabilities"
+    },
+    {
+      "from": "services.governance.approvals",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.governance.approvals",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.governance.approvals",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.governance.approvals",
+      "to": "services.governance.personal_approval"
     },
     {
       "from": "services.governance.personal_approval",
@@ -5436,6 +5452,7 @@
     "services.federation.connector",
     "services.federation.gateway",
     "services.governance",
+    "services.governance.approvals",
     "services.governance.audit",
     "services.governance.personal_approval",
     "services.h5_webhook",
@@ -5920,8 +5937,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1279,
-    "modules": 689,
+    "internal_imports": 1283,
+    "modules": 690,
     "parse_errors": 11
   }
 }

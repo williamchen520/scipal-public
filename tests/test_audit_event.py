@@ -105,11 +105,13 @@ class AuditEventTest(unittest.TestCase):
             event_id="e1", workspace_id="ws_default",
             aggregate_type="claim", aggregate_id="c1",
             action="accept", result="succeeded", actor_id="human",
+            created_at="2026-12-19T00:00:00+00:00",
         )
         second = AuditEvent(
             event_id="e1", workspace_id="ws_default",
             aggregate_type="claim", aggregate_id="c1",
             action="accept", result="succeeded", actor_id="human",
+            created_at="2026-12-19T00:00:00+00:00",
             object_digest="sha256:a",
         )
         self.assertEqual(event_hash(first, GENESIS), event_hash(second, GENESIS))
