@@ -87,7 +87,8 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
         ).fetchall()]
         audit_events = [dict(row) for row in pg.execute(
             "SELECT event_id,aggregate_type,aggregate_id,action,result,actor_id,actor_type,"
-            "auth_method,object_digest,parameter_digest,gate_id,rule_id,gate_status,approval_id,created_at "
+            "auth_method,object_digest,parameter_digest,gate_id,rule_id,gate_status,approval_id,"
+            "checkpoint_id,run_id,created_at "
             "FROM audit_events WHERE workspace_id=%s ORDER BY created_at DESC,event_id DESC LIMIT %s",
             (workspace_id, limit),
         ).fetchall()]
