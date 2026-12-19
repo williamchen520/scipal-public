@@ -716,6 +716,11 @@
       "version": "142_parameter_memory",
       "file": "deploy/sql/142_parameter_memory.sql",
       "sha256": "db80e7967a124792e166c413f4963073b83c5b7a0402bc39cabd1a9f42d099b5"
+    },
+    {
+      "version": "143_human_approval_signature",
+      "file": "deploy/sql/143_human_approval_signature.sql",
+      "sha256": "bbcaf12446cbc2fb60403b9d76c8aa96bf604d412e954d31bef7639a99db7000"
     }
   ]
 }
