@@ -2823,3 +2823,25 @@ Follow-up:
 ```text
 persist tool release gate results as audit events
 ```
+
+## 2026-12-19 — PR #1847 gate result audit persistence
+
+```text
+PR: #1847
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  ToolSpec.gate_results persisted in experiment_tools.gate_results_json
+  tool.release.gate_evaluated audit events with rule/status/digest
+  full suite: 2729 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 134121 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+code capability E2E audit acceptance
+```

@@ -55,6 +55,7 @@ class ToolSpec:
     parameter_digest: str = ""
     critical_parameter_digest: str = ""
     runtime_parameter_digest: str = ""
+    gate_results: list[dict[str, Any]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not TOOL_ID_RE.match(self.tool_id or ""):
@@ -108,6 +109,7 @@ class ToolSpec:
             "parameter_digest": self.parameter_digest,
             "critical_parameter_digest": self.critical_parameter_digest,
             "runtime_parameter_digest": self.runtime_parameter_digest,
+            "gate_results": self.gate_results,
         }
 
 
@@ -124,7 +126,8 @@ class PostgresToolStore:
         value["updated_at"] = value["updated_at"].isoformat() if value.get("updated_at") else None
         value["approved_at"] = value["approved_at"].isoformat() if value.get("approved_at") else ""
         for source, target in (("sbom_json", "sbom"), ("test_report_json", "test_report"),
-                               ("build_report_json", "build_report")):
+                               ("build_report_json", "build_report"),
+                               ("gate_results_json", "gate_results")):
             if source in value and target not in value:
                 value[target] = value.pop(source) or {}
         return value
@@ -138,9 +141,10 @@ class PostgresToolStore:
                 "entrypoint, container_image, input_schema, output_schema, parameter_schema, qc_contract, "
                 "resource_profile, status, release_status, source_snapshot_id, derivation_id, license, "
                 "sbom_json, test_report_json, build_report_json, approved_by, approved_at, contract_id, contract_hash, "
-                "parameter_digest, critical_parameter_digest, runtime_parameter_digest, created_by) "
+                "parameter_digest, critical_parameter_digest, runtime_parameter_digest, "
+                "gate_results_json, created_by) "
                 "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,"
-                "%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s) "
+                "%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb) "
                 "ON CONFLICT (workspace_id, tool_id, version) DO UPDATE SET "
                 "name=EXCLUDED.name, description=EXCLUDED.description, engine_ref=EXCLUDED.engine_ref, "
                 "image_digest=EXCLUDED.image_digest, entrypoint=EXCLUDED.entrypoint, "
@@ -156,7 +160,8 @@ class PostgresToolStore:
                 "contract_hash=EXCLUDED.contract_hash, "
                 "parameter_digest=EXCLUDED.parameter_digest, "
                 "critical_parameter_digest=EXCLUDED.critical_parameter_digest, "
-                "runtime_parameter_digest=EXCLUDED.runtime_parameter_digest, updated_at=now() "
+                "runtime_parameter_digest=EXCLUDED.runtime_parameter_digest, "
+                "gate_results_json=EXCLUDED.gate_results_json, updated_at=now() "
                 "RETURNING *",
                 (
                     workspace_id, spec.tool_id, spec.version, spec.name, spec.description,
@@ -172,10 +177,32 @@ class PostgresToolStore:
                     json.dumps(spec.build_report, ensure_ascii=False),
                     spec.approved_by, spec.approved_at or None, spec.contract_id, spec.contract_hash,
                     spec.parameter_digest, spec.critical_parameter_digest,
-                    spec.runtime_parameter_digest, actor,
+                    spec.runtime_parameter_digest,
+                    json.dumps(spec.gate_results, ensure_ascii=False), actor,
                 ),
             ).fetchone()
             if row:
+                for gate in spec.gate_results:
+                    append_audit(pg, new_event(
+                        workspace_id=workspace_id,
+                        aggregate_type="tool_release",
+                        aggregate_id=f"{spec.tool_id}@{spec.version}",
+                        action="tool.release.gate_evaluated",
+                        result="succeeded",
+                        actor_id=actor,
+                        object_digest=spec.contract_hash or spec.image_digest,
+                        code_digest=spec.image_digest,
+                        parameter_digest=spec.parameter_digest,
+                        gate_id="tool_release",
+                        rule_id=str(gate.get("rule_id") or ""),
+                        gate_status=str(gate.get("status") or ""),
+                        metadata={
+                            "message": str(gate.get("message") or ""),
+                            "details": list(gate.get("details") or []),
+                            "tool_id": spec.tool_id,
+                            "version": spec.version,
+                        },
+                    ))
                 action = {
                     "approved": "tool.release.approved",
                     "retired": "tool.release.retired",

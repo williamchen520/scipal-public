@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "54fe52a22008b6a8b9ace2f54d7b2239dc31c5f1a969864ceace8ed4466478cd"
+    "source_sha256": "fb940c98565cd25334df4930a678e08c803d2e58843bb0d2d30be76ea1ba3438"
   },
   "bindings": [
     {
@@ -7020,7 +7020,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\tool_releases.py",
       "kind": "registry",
-      "line": 255,
+      "line": 258,
       "name": "register",
       "source_module": "services.runtime.tool_releases",
       "target_module": "",
@@ -7030,7 +7030,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\tool_releases.py",
       "kind": "registry",
-      "line": 292,
+      "line": 297,
       "name": "register",
       "source_module": "services.runtime.tool_releases",
       "target_module": "",
@@ -7040,7 +7040,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\tool_releases.py",
       "kind": "registry",
-      "line": 316,
+      "line": 321,
       "name": "register",
       "source_module": "services.runtime.tool_releases",
       "target_module": "",
@@ -7156,7 +7156,7 @@
       "confidence": "unresolved",
       "file": "services\\experiments\\tool_registry.py",
       "kind": "unresolved_dynamic",
-      "line": 78,
+      "line": 79,
       "name": "getattr",
       "reason": "non-literal attribute name",
       "source_module": "services.experiments.tool_registry",

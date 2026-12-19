@@ -701,6 +701,11 @@
       "version": "139_tool_release_parameter_digests",
       "file": "deploy/sql/139_tool_release_parameter_digests.sql",
       "sha256": "aa1b65c6aa8d5a4e0326ceeea4c71f2f2ae0f958a63554b75d2b1d7d6fdf0a5b"
+    },
+    {
+      "version": "140_tool_release_gate_results",
+      "file": "deploy/sql/140_tool_release_gate_results.sql",
+      "sha256": "21f7fc8b7713efc76ba99280ff3d2dfffb67ac25997254630c2a7c6d94a0919f"
     }
   ]
 }

@@ -110,6 +110,7 @@ Wired and verified in the baseline:
   parameter fact origin / confidence / evidence / unresolved provenance,
   Code Workbench proposal UI with parameter provenance,
   unresolved critical parameter freeze gate,
+  persisted five-state gate results and gate_evaluated audit events,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
@@ -350,7 +351,7 @@ Current scale (2026-12-18):
 393 endpoint paths
 468 route+method
 42 blueprint groups
-140 locked migrations
+141 locked migrations
 18 capability entries
 2729 unit/integration tests (68 skipped)
 ```
