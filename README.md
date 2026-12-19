@@ -111,6 +111,7 @@ Wired and verified in the baseline:
   Code Workbench proposal UI with parameter provenance,
   unresolved critical parameter freeze gate,
   persisted five-state gate results and gate_evaluated audit events,
+  Personal self-approval allowlist for code freeze and tool release gates,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,

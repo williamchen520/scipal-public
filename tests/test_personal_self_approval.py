@@ -18,6 +18,9 @@ class PersonalSelfApprovalTest(unittest.TestCase):
         self.assertTrue(validate_personal_self_approval("approve", "owner", "owner", True))
         self.assertTrue(actor_is_human("owner"))
         self.assertTrue(is_self_approvable("agent_task.approve"))
+        self.assertTrue(is_self_approvable("code.derivation.freeze"))
+        self.assertTrue(is_self_approvable("tool.release.approve"))
+        self.assertTrue(is_self_approvable("tool.release.retire"))
         self.assertFalse(is_self_approvable("unknown.action"))
 
     def test_agent_cannot_self_approve(self):
@@ -42,6 +45,10 @@ class PersonalSelfApprovalTest(unittest.TestCase):
         self.assertEqual(metadata["decision_id"], "dec_1")
         self.assertEqual(event.correlation_id, "corr_1")
         self.assertEqual(event.plugin_id, "")
+        tool_event = self_approval_event(
+            actor="owner", action="tool.release.approve", target="tool_1",
+        )
+        self.assertTrue(tool_event.metadata["personal_self_approval"])
 
     def test_metadata_helper(self):
         marker = PersonalSelfApproval(
