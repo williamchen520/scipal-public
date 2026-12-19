@@ -9,6 +9,7 @@ from typing import Any
 from services.agents.contracts import ArtifactRef
 from services.db.pg_pool import core_connection
 from services.experiments.tool_registry import ToolRegistry, ToolSpec
+from services.governance.audit import append_audit, new_event
 from services.runtime.bio_runner import RunRequest
 from services.runtime.code_parameters import (
     ParameterDigests,
@@ -242,6 +243,23 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
                 code_digest, sampling_manifest_id, validation_tier, validation_id,
             ),
         )
+        if parameter_stale_status == "stale_warning":
+            append_audit(pg, new_event(
+                workspace_id=workspace_id,
+                aggregate_type="experiment_run",
+                aggregate_id=run_id,
+                action="bio.run.parameter_stale_warning",
+                result="succeeded",
+                actor_id=user_id,
+                object_digest=str(tool.get("image_digest") or ""),
+                parameter_digest=str(tool.get("parameter_digest") or ""),
+                metadata={
+                    "run_id": run_id,
+                    "tool_id": tool_id,
+                    "tool_version": tool_version,
+                    "stale_status": parameter_stale_status,
+                },
+            ))
         pg.commit()
         row = pg.execute(
             "SELECT * FROM experiment_runs WHERE run_id=%s", (run_id,)
