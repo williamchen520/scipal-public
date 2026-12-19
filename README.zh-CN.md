@@ -113,6 +113,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   文档 / PDF / LLM 的 inferred 参数事实、
   真实 PDF 文件读取 inferred 参数事实、
   参数级 memory 的 PostgreSQL E2E 审计序列、
+  参数级 memory 显式过期审计事件、
   approval 撤销审计事件、
  PostgreSQL E2E 覆盖 approval 撤销、
  LLM 参数事实以 inferred 进入代码提案、
@@ -371,7 +372,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 144 locked migrations
 18 capability entries
-2746 unit/integration tests (70 skipped)
+2747 unit/integration tests (70 skipped)
 ```
 
 ---

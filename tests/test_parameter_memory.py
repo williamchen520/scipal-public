@@ -37,6 +37,12 @@ class FakeStore:
         record["reason"] = reason
         return dict(record)
 
+    def expire(self, workspace_id, memory_id, reason, actor="system"):
+        record = self.records[(workspace_id, memory_id)]
+        record["status"] = "expired"
+        record["reason"] = reason
+        return dict(record)
+
 
 class ParameterMemoryTest(unittest.TestCase):
     def _registry(self):
@@ -96,6 +102,17 @@ class ParameterMemoryTest(unittest.TestCase):
         self.assertEqual(hints[0]["parameter_name"], "min_genes")
         self.assertEqual(hints[0]["memories"][0]["memory_id"], row["memory_id"])
         self.assertEqual(hints[0]["memories"][0]["value"], 200)
+
+    def test_expire_marks_parameter_memory(self):
+        registry = self._registry()
+        row = self._record(registry)
+        expired = registry.expire("ws_1", row["memory_id"], "ttl elapsed", "owner")
+        self.assertEqual(expired["status"], "expired")
+        self.assertEqual(registry.query("ws_1"), [])
+        self.assertEqual(
+            registry.query("ws_1", include_invalid=True)[0]["status"],
+            "expired",
+        )
 
 
 if __name__ == "__main__":
