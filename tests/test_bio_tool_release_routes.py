@@ -79,11 +79,12 @@ class ToolReleaseRouteTest(unittest.TestCase):
             registry.return_value.approve.return_value = {"tool_id": "t1"}
             response = self.client.post(
                 "/api/bio/tool-releases/t1/1.0.0/approve",
-                json={"approval_id": "appr_1"},
+                json={"approval_id": "appr_1", "approval_scope": "release-1"},
             )
         self.assertEqual(response.status_code, 200)
         registry.return_value.approve.assert_called_once_with(
-            "ws_1", "u1", "t1", "1.0.0", approval_id="appr_1",
+            "ws_1", "u1", "t1", "1.0.0",
+            approval_id="appr_1", approval_scope="release-1",
         )
 
     def test_release_not_found(self):

@@ -79,6 +79,31 @@ class HumanApprovalTests(unittest.TestCase):
             self._create(registry, actor="agent")
         self.assertEqual(ctx.exception.code, "approval_human_required")
 
+    def test_scope_is_enforced_on_use(self):
+        registry = self._registry()
+        record = self._create(registry, scope="release-1")
+        with self.assertRaises(ApprovalError) as ctx:
+            registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+                scope="release-2",
+            )
+        self.assertEqual(ctx.exception.code, "approval_scope_mismatch")
+        used = registry.use(
+            record.approval_id,
+            workspace_id="ws_1",
+            action="tool.release.approve",
+            target_type="tool_release",
+            target_id="tool_1@1.0.0",
+            target_digest="sha256:abc",
+            scope="release-1",
+        )
+        self.assertEqual(used.state, "used")
+
     def test_approval_is_bound_to_target_digest(self):
         registry = self._registry()
         record = self._create(registry)

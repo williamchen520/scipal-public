@@ -97,6 +97,7 @@ class ApprovalRecord:
         target_type: str,
         target_id: str,
         target_digest: str,
+        scope: str = "",
     ) -> None:
         if self.workspace_id != workspace_id:
             raise ApprovalError("approval workspace mismatch", "approval_workspace_mismatch")
@@ -108,6 +109,8 @@ class ApprovalRecord:
             raise ApprovalError("approval expired", "approval_expired")
         if self.action != action:
             raise ApprovalError("approval action mismatch", "approval_action_mismatch")
+        if self.scope and self.scope != scope:
+            raise ApprovalError("approval scope mismatch", "approval_scope_mismatch")
         if (
             self.target_type != target_type
             or self.target_id != target_id
@@ -289,6 +292,7 @@ class ApprovalRegistry:
         target_type: str,
         target_id: str,
         target_digest: str,
+        scope: str = "",
         actor: str = "system",
     ) -> ApprovalRecord:
         record = self.store.get(approval_id)
@@ -300,6 +304,7 @@ class ApprovalRegistry:
             target_type=target_type,
             target_id=target_id,
             target_digest=target_digest,
+            scope=scope,
         )
         return self.store.mark_used(
             approval_id, _now().isoformat(), actor,
