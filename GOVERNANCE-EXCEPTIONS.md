@@ -3019,3 +3019,24 @@ Follow-up:
 ```text
 BioStep checkpoint and human approval audit events
 ```
+
+## 2026-12-19 — PR #1856 BioStep audit events
+
+```text
+PR: #1856
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  bio.steps.initialized / bio.step.approved / bio.checkpoint.created audit events
+  full suite: 2735 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134661 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+inferred documentation/help parameter facts
+```

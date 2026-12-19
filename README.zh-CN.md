@@ -117,7 +117,8 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   approval scope 强制执行、
   参数级工具结果 memory、
   参数 memory 审计报告/UI 可见性、
-  BioRun 完成时写入参数级 memory、
+ BioRun 完成时写入参数级 memory、
+  BioStep checkpoint 与人工审批审计事件、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、

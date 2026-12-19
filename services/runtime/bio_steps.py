@@ -10,6 +10,7 @@ from typing import Any
 
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
+from services.governance.audit import append_audit, new_event
 from services.runtime.bio_cases import BioCaseRegistry
 from services.runtime.bio_workflow import EXECUTION_MODES, WorkflowContractError, contract_hash, validate_contract
 
@@ -168,6 +169,17 @@ class BioStepRegistry:
                 "WHERE workspace_id=%s AND run_id=%s",
                 (digest, value["mode"], workspace_id, run_id),
             )
+            append_audit(pg, new_event(
+                workspace_id=workspace_id,
+                aggregate_type="bio_run",
+                aggregate_id=run_id,
+                action="bio.steps.initialized",
+                result="succeeded",
+                actor_id="system",
+                run_id=run_id,
+                object_digest=digest,
+                metadata={"steps_count": len(nodes), "execution_mode": value["mode"]},
+            ))
             pg.commit()
         return self.list_steps(workspace_id, run_id)
 
@@ -199,6 +211,25 @@ class BioStepRegistry:
                     "AND status='waiting_human'",
                     (workspace_id, run_id),
                 )
+            append_audit(pg, new_event(
+                workspace_id=workspace_id,
+                aggregate_type="bio_run",
+                aggregate_id=run_id,
+                action="bio.step.approved",
+                result="succeeded",
+                actor_id=actor,
+                actor_type="human",
+                run_id=run_id,
+                checkpoint_id=str(step.get("checkpoint_id") or ""),
+                gate_id="human_step_gate",
+                rule_id=str(step.get("gate_policy") or "step_gate"),
+                gate_status="PASS",
+                metadata={
+                    "step_id": step_id,
+                    "new_status": new_status,
+                    "rationale": str((payload or {}).get("rationale") or ""),
+                },
+            ))
             pg.commit()
         review_payload = {
             "subject_type": "run_step",
@@ -268,6 +299,22 @@ class BioStepRegistry:
                  json.dumps(payload.get("metrics") or {}, ensure_ascii=False), workspace_id, run_id, step_id),
             ).fetchone()
             _finalize_run_if_complete(pg, workspace_id, run_id)
+            append_audit(pg, new_event(
+                workspace_id=workspace_id,
+                aggregate_type="bio_run",
+                aggregate_id=run_id,
+                action="bio.checkpoint.created",
+                result="succeeded",
+                actor_id="system",
+                run_id=run_id,
+                checkpoint_id=checkpoint_id,
+                object_digest=str(payload.get("state_digest") or ""),
+                metadata={
+                    "step_id": step_id,
+                    "node_id": str(step.get("node_id") or ""),
+                    "artifact_refs_count": len(payload.get("artifact_refs") or []),
+                },
+            ))
             pg.commit()
         return _row(row) or {}
 

@@ -119,6 +119,7 @@ Wired and verified in the baseline:
   parameter-level memory for tool outcomes,
   parameter memory report/UI visibility,
   BioRun completion writes parameter-level memory,
+  BioStep checkpoint and human approval audit events,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
