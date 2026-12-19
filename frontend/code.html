@@ -32,6 +32,9 @@
       color: #374151; font-size: 13px; line-height: 1.6;
     }
     .identity strong { color: #1a5fb4; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { text-align: left; padding: 6px; border-top: 1px solid #eef0f3; vertical-align: top; }
+    th { color: #6b7280; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -73,6 +76,19 @@
   <section class="card" id="context_card" style="display:none">
     <strong>上下文</strong>
     <div id="context" class="muted"></div>
+  </section>
+  <section class="card">
+    <div class="row" style="margin-bottom:8px">
+      <strong>代码实现提案</strong>
+    </div>
+    <div class="row">
+      <input id="implement_task" placeholder="任务，例如 add normalization QC" style="flex:1;min-width:260px">
+      <input id="implement_paths" placeholder="target_paths，逗号分隔，可选">
+      <button id="implement_go">生成提案</button>
+    </div>
+    <p class="muted">仅生成 CodeProposal，不写入也不执行；参数事实显示来源、置信度和未解决项。</p>
+    <p class="error" id="implement_error"></p>
+    <div id="implement_result" class="muted"></div>
   </section>
   <section class="card">
     <div class="row" style="margin-bottom:8px">
@@ -289,6 +305,56 @@ async function loadOutline(path) {
   } catch (err) { $('outline').textContent = err.message; }
 }
 
+function renderProposal(body) {
+  const params = (body.parameters || []).map((item) => `
+    <tr>
+      <td>${esc(item.name)}</td>
+      <td>${esc(item.default)}</td>
+      <td>${esc(item.origin || item.source)}</td>
+      <td>${esc(item.confidence)}</td>
+      <td>${item.required ? "yes" : ""}</td>
+      <td>${item.critical ? "yes" : ""}</td>
+      <td>${item.unresolved ? "yes" : ""}</td>
+      <td>${esc(item.evidence_excerpt)}</td>
+    </tr>`).join("");
+  const files = (body.files || []).map((item) => `<div><code>${esc(item.path)}</code></div>`).join("");
+  $('implement_result').innerHTML = `
+    <p><strong>${esc(body.proposal_id)}</strong> · ${esc(body.status)}
+      · ${esc(body.provider)} / ${esc(body.model)}</p>
+    <p>${esc(body.summary)}</p>
+    <p class="muted">${esc(body.note)}</p>
+    <p><strong>文件</strong>${files || '<span class="muted">无</span>'}</p>
+    <table>
+      <tr><th>name</th><th>default</th><th>origin</th><th>confidence</th>
+        <th>required</th><th>critical</th><th>unresolved</th><th>evidence</th></tr>
+      ${params || '<tr><td colspan="8" class="muted">没有抽取到参数。</td></tr>'}
+    </table>`;
+}
+
+async function runImplement() {
+  const library = $('library').value.trim();
+  const task = $('implement_task').value.trim();
+  $('implement_error').textContent = '';
+  if (!library || !task) {
+    $('implement_error').textContent = 'library 和 task 必填';
+    return;
+  }
+  const target_paths = $('implement_paths').value.split(',').map((item) => item.trim()).filter(Boolean);
+  $('implement_result').textContent = '生成中…';
+  try {
+    const res = await fetch(`/api/code/libraries/${encodeURIComponent(library)}/implement`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({task, target_paths}),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || body.detail || `HTTP ${res.status}`);
+    renderProposal(body);
+  } catch (err) {
+    $('implement_result').textContent = '';
+    $('implement_error').textContent = err.message;
+  }
+}
+
 $('library').addEventListener('change', loadTree);
 $('tree_filter').addEventListener('input', loadTree);
 loadLibraries();
@@ -313,6 +379,7 @@ async function askQuestion() {
 }
 
 $('answer_btn').addEventListener('click', askQuestion);
+$('implement_go').addEventListener('click', runImplement);
 $('go').addEventListener('click', runSearch);
 $('query').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
 $('path_filter').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });

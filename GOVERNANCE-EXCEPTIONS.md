@@ -2781,3 +2781,24 @@ Follow-up:
 ```text
 next code capability milestone
 ```
+
+## 2026-12-19 — PR #1845 code workbench proposal UI
+
+```text
+PR: #1845
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Code Workbench implement proposal form and parameter provenance table
+  full suite: 2728 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 134059 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+code capability E2E audit acceptance
+```
