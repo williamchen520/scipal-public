@@ -636,6 +636,26 @@ def extract_from_pdf_text(text: str, *, path: str = "") -> ParameterExtraction:
     return extract_inferred_from_text(text, path=path, source="pdf")
 
 
+def extract_from_pdf(path: str) -> ParameterExtraction:
+    try:
+        import pymupdf as fitz
+    except ImportError as exc:  # pragma: no cover - dependency is in requirements
+        raise ParameterExtractionError(
+            "PDF reader is unavailable", "pdf_reader_unavailable",
+        ) from exc
+    try:
+        document = fitz.open(path)
+    except Exception as exc:  # noqa: BLE001 - normalize reader errors
+        raise ParameterExtractionError(
+            f"cannot open PDF: {path}", "invalid_pdf",
+        ) from exc
+    try:
+        text = "\n".join(page.get_text() for page in document)
+    finally:
+        document.close()
+    return extract_from_pdf_text(text, path=path)
+
+
 def extract_inferred_parameters(
     facts: Iterable[dict[str, Any]],
     *,
