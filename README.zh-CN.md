@@ -112,6 +112,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   参数事实 nullable / return_type / unresolved_reason、
   文档 / PDF / LLM 的 inferred 参数事实、
   真实 PDF 文件读取 inferred 参数事实、
+  参数级 memory 的 PostgreSQL E2E 审计序列、
   Code Workbench 提案 UI 展示参数来源信息、
   未解决 critical 参数的 freeze gate、
   持久化五态 gate 结果与 gate_evaluated 审计事件、
@@ -359,7 +360,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 143 locked migrations
 18 capability entries
-2741 unit/integration tests (69 skipped)
+2742 unit/integration tests (70 skipped)
 ```
 
 ---

@@ -3149,3 +3149,25 @@ Follow-up:
 ```text
 parameter memory PostgreSQL E2E
 ```
+
+## 2026-12-19 — PR #1862 parameter memory E2E
+
+```text
+PR: #1862
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  PostgreSQL E2E covers memory record / query / hints / invalidate
+  audit sequence includes recorded and invalidated events
+  full suite: 2742 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 134852 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval revocation audit event
+```
