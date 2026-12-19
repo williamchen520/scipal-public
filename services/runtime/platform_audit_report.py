@@ -68,7 +68,7 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
         ).fetchall()]
         approvals = [dict(row) for row in pg.execute(
             "SELECT approval_id,actor_id,action,target_type,target_id,target_digest,scope,"
-            "expires_at,single_use,used_at,state,created_at "
+            "expires_at,single_use,used_at,state,signature,created_at "
             "FROM human_approvals WHERE workspace_id=%s ORDER BY created_at DESC LIMIT %s",
             (workspace_id, limit),
         ).fetchall()]

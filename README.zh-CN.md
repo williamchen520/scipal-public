@@ -120,6 +120,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
  approval trust-root 密钥轮换、
  代码能力 E2E 覆盖 approval 信任根、
   审计报告 UI 展示 approval scope 与 run/checkpoint 关联、
+  审计报告 UI 显示 approval 签名状态、
   Code Workbench 提案 UI 展示参数来源信息、
   Code Workbench 显示 nullable / return_type / unresolved_reason、
   未解决 critical 参数的 freeze gate、

@@ -3344,3 +3344,24 @@ Follow-up:
 ```text
 audit approval signature visibility
 ```
+
+## 2026-12-19 — PR #1871 approval signature visibility
+
+```text
+PR: #1871
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  audit report lists approval signature presence as signed or unsigned
+  full suite: 2746 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135055 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval signature verification status in audit report
+```
