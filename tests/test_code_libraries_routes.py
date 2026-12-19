@@ -132,6 +132,7 @@ class CodeLibraryProxyTests(unittest.TestCase):
              mock.patch("routes.code_libraries.authorize", return_value=True), \
              mock.patch("routes.code_libraries.get_library", return_value=self._library()), \
              mock.patch("routes.code_libraries.urllib.request.urlopen", return_value=_JsonResponse({"hits": hits})), \
+             mock.patch("routes.code_libraries.record_code_proposal_created") as audit, \
              mock.patch.dict(os.environ, {
                  "SCIPAL_BIO_CODE_PROVIDER": "",
                  "SCIPAL_DSH_ACP_COMMAND": "",
@@ -141,6 +142,7 @@ class CodeLibraryProxyTests(unittest.TestCase):
                 json={"task": "add normalize", "target_paths": ["src/a.py"]},
             )
         self.assertEqual(response.status_code, 200)
+        audit.assert_called_once()
         payload = response.get_json()
         self.assertEqual(payload["provider"], "local_model")
         self.assertEqual(payload["files"][0]["path"], "src/a.py")

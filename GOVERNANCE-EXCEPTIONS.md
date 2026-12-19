@@ -2696,3 +2696,24 @@ Follow-up:
 ```text
 code proposal / bio_code_author worker audit coverage
 ```
+
+## 2026-12-19 — PR #1841 code proposal / worker events
+
+```text
+PR: #1841
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  code.proposal.created and bio_code_author.completed events
+  full suite: 2726 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133950 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+stale_warning explicit audit record
+```
