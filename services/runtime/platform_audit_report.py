@@ -8,6 +8,7 @@ from typing import Any
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 from services.audit.chain import verify_workspace
+from services.governance.approvals import ApprovalRecord, approval_signature_status
 from services.runtime.platform_readiness import platform_readiness
 
 
@@ -67,8 +68,8 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
             (workspace_id, limit),
         ).fetchall()]
         approvals = [dict(row) for row in pg.execute(
-            "SELECT approval_id,actor_id,action,target_type,target_id,target_digest,scope,"
-            "expires_at,single_use,used_at,state,signature,created_at "
+            "SELECT approval_id,workspace_id,actor_id,action,target_type,target_id,target_digest,"
+            "scope,expires_at,nonce,single_use,used_at,state,signature,created_at "
             "FROM human_approvals WHERE workspace_id=%s ORDER BY created_at DESC LIMIT %s",
             (workspace_id, limit),
         ).fetchall()]
@@ -116,6 +117,13 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
                     row[key] = _iso(row[key])
             if "event_id" in row:
                 row["event_id"] = str(row["event_id"])
+    for row in approvals:
+        try:
+            row["signature_status"] = approval_signature_status(
+                ApprovalRecord.from_row(row)
+            )
+        except Exception:  # noqa: BLE001 - malformed rows should not hide the report
+            row["signature_status"] = "invalid"
     return build_audit_report(workspace_id, platform_readiness(workspace_id), {
         "tool_contracts": contracts, "validations": validations, "incidents": incidents,
         "repairs": repairs, "runs": runs, "approvals": approvals,

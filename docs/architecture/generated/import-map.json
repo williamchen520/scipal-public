@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "73935f3456fe6508089cdf8beba7a55fdbe1985202467b25f438d514925d9185"
+    "source_sha256": "dc6d5f020784e2b614f5df2bda107b9d4b17bf11325a6c87bf2836fa9a5ef359"
   },
   "cycles": [
     [
@@ -3992,6 +3992,10 @@
     },
     {
       "from": "services.runtime.platform_audit_report",
+      "to": "services.governance.approvals"
+    },
+    {
+      "from": "services.runtime.platform_audit_report",
       "to": "services.runtime.platform_readiness"
     },
     {
@@ -6012,7 +6016,7 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1301,
+    "internal_imports": 1302,
     "modules": 693,
     "parse_errors": 11
   }
