@@ -138,6 +138,7 @@ class ToolReleaseRegistry:
         version: str,
         row: dict[str, Any],
         actor: str,
+        scope: str = "",
     ) -> None:
         if not approval_id:
             raise ToolReleaseError("approval_id is required", "approval_required")
@@ -149,6 +150,7 @@ class ToolReleaseRegistry:
                 target_type="tool_release",
                 target_id=f"{tool_id}@{version}",
                 target_digest=tool_release_digest(row),
+                scope=scope,
                 actor=actor,
             )
         except ApprovalError as exc:
@@ -162,6 +164,7 @@ class ToolReleaseRegistry:
         derivation_id: str,
         target_digest: str,
         actor: str,
+        scope: str = "",
     ) -> None:
         if not approval_id:
             raise ToolReleaseError("approval_id is required", "approval_required")
@@ -175,6 +178,7 @@ class ToolReleaseRegistry:
                 target_type="code_derivation",
                 target_id=derivation_id,
                 target_digest=target_digest,
+                scope=scope,
                 actor=actor,
             )
         except ApprovalError as exc:
@@ -247,6 +251,7 @@ class ToolReleaseRegistry:
             derivation_id=derivation_id,
             target_digest=str(derivation.get("patch_hash") or ""),
             actor=actor,
+            scope=str(payload.get("approval_scope") or ""),
         )
         spec = ToolSpec(
             tool_id=tool_id,
@@ -285,7 +290,7 @@ class ToolReleaseRegistry:
 
     def approve(
         self, workspace_id: str, actor: str, tool_id: str, version: str,
-        *, approval_id: str = "",
+        *, approval_id: str = "", approval_scope: str = "",
     ) -> dict[str, Any]:
         row = self.tools.get(workspace_id, tool_id, version)
         if row is None:
@@ -307,6 +312,7 @@ class ToolReleaseRegistry:
             version=version,
             row=row,
             actor=actor,
+            scope=approval_scope,
         )
         gate_results = self._release_gate_results(workspace_id, row)
         gate_summary = summarize_gate(gate_results)
@@ -322,7 +328,7 @@ class ToolReleaseRegistry:
 
     def retire(
         self, workspace_id: str, actor: str, tool_id: str, version: str,
-        *, approval_id: str = "",
+        *, approval_id: str = "", approval_scope: str = "",
     ) -> dict[str, Any]:
         row = self.tools.get(workspace_id, tool_id, version)
         if row is None:
@@ -339,6 +345,7 @@ class ToolReleaseRegistry:
             version=version,
             row=row,
             actor=actor,
+            scope=approval_scope,
         )
         spec = _spec_from_row(row)
         retired = ToolSpec(**{**spec.__dict__, "status": "retired", "release_status": "retired"})

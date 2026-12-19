@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "6f74711210bc865832719ba481a7347c56d205ad7e1a7b1211a5104f681bf4e2"
+    "source_sha256": "f040f74090d0f441383701bf43b27e2afd939e1829001aada98088dee781e978"
   },
   "bindings": [
     {
@@ -1370,7 +1370,7 @@
       "confidence": "heuristic",
       "file": "routes\\bio.py",
       "kind": "dynamic_getattr",
-      "line": 940,
+      "line": 942,
       "name": "code",
       "source_module": "routes.bio",
       "target_module": "",
@@ -7020,7 +7020,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\tool_releases.py",
       "kind": "registry",
-      "line": 282,
+      "line": 287,
       "name": "register",
       "source_module": "services.runtime.tool_releases",
       "target_module": "",
@@ -7030,7 +7030,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\tool_releases.py",
       "kind": "registry",
-      "line": 321,
+      "line": 327,
       "name": "register",
       "source_module": "services.runtime.tool_releases",
       "target_module": "",
@@ -7040,7 +7040,7 @@
       "confidence": "heuristic",
       "file": "services\\runtime\\tool_releases.py",
       "kind": "registry",
-      "line": 345,
+      "line": 352,
       "name": "register",
       "source_module": "services.runtime.tool_releases",
       "target_module": "",

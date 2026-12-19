@@ -2933,3 +2933,24 @@ Follow-up:
 ```text
 approval scope enforcement
 ```
+
+## 2026-12-19 — PR #1852 approval scope enforcement
+
+```text
+PR: #1852
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  approval scope stored in human_approvals and enforced at use time
+  full suite: 2731 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134301 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+action unit / checkpoint / human gate
+```

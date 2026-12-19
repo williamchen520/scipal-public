@@ -115,6 +115,7 @@ Wired and verified in the baseline:
   persisted five-state gate results and gate_evaluated audit events,
   Personal self-approval allowlist for code freeze and tool release gates,
   PostgreSQL code capability E2E audit sequence test,
+  approval scope enforcement,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
@@ -357,7 +358,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 142 locked migrations
 18 capability entries
-2730 unit/integration tests (69 skipped)
+2731 unit/integration tests (69 skipped)
 ```
 
 ---
