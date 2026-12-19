@@ -81,14 +81,14 @@ def code_release_gate_results(
     tests_present: bool,
     sbom_present: bool,
     license_present: bool,
-    contract_bound: bool,
+    contract_bound: bool | None,
 ) -> list[GateResult]:
     """Deterministic gate results for the current code-release preconditions."""
     return [
         gate_result(
             "C-01",
-            "PASS" if derivation_status == "candidate" else "FAIL",
-            "derivation must be candidate",
+            "PASS" if derivation_status in {"candidate", "approved"} else "FAIL",
+            "derivation must be candidate or approved",
         ),
         gate_result(
             "C-02",
@@ -114,7 +114,9 @@ def code_release_gate_results(
         ),
         gate_result(
             "C-06",
-            "PASS" if contract_bound else "INCOMPLETE",
-            "a bound approved ToolContract is required",
+            "NOT_APPLICABLE" if contract_bound is None else (
+                "PASS" if contract_bound else "INCOMPLETE"
+            ),
+            "a bound approved ToolContract is required when a contract is in use",
         ),
     ]

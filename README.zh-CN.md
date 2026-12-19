@@ -100,7 +100,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   code capability golden tasks（参数与 proposal 契约）、
   CodeAuthor propose_tests 能力与 test 文件校验、
   审计事件 v2 schema/versioning 与代码能力事件覆盖、
-  对象绑定的人工 approval 记录与五态 gate 结果、
+  对象绑定的人工 approval 记录、五态 gate 结果与发布审批/gate 强制检查、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
@@ -337,7 +337,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 138 locked migrations
 18 capability entries
-2713 unit/integration tests (68 skipped)
+2715 unit/integration tests (68 skipped)
 ```
 
 ---

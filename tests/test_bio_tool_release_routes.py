@@ -55,6 +55,21 @@ class ToolReleaseRouteTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["release_status"], "approved")
 
+    def test_approve_passes_approval_id(self):
+        self._session()
+        with mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolReleaseRegistry") as registry:
+            registry.return_value.approve.return_value = {"tool_id": "t1"}
+            response = self.client.post(
+                "/api/bio/tool-releases/t1/1.0.0/approve",
+                json={"approval_id": "appr_1"},
+            )
+        self.assertEqual(response.status_code, 200)
+        registry.return_value.approve.assert_called_once_with(
+            "ws_1", "u1", "t1", "1.0.0", approval_id="appr_1",
+        )
+
     def test_release_not_found(self):
         self._session()
         with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \

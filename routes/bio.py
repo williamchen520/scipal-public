@@ -430,8 +430,14 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        approval_id = str(
+            payload.get("approval_id") or request.headers.get("X-SCIPAL-Approval-Id") or ""
+        )
         try:
-            row = ToolReleaseRegistry().approve(workspace_id, user_id, tool_id, version)
+            row = ToolReleaseRegistry().approve(
+                workspace_id, user_id, tool_id, version, approval_id=approval_id,
+            )
         except ToolReleaseError as exc:
             return tool_release_error(exc)
         return jsonify(row)
@@ -1383,8 +1389,14 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        payload = request.get_json(silent=True) or {}
+        approval_id = str(
+            payload.get("approval_id") or request.headers.get("X-SCIPAL-Approval-Id") or ""
+        )
         try:
-            row = ToolReleaseRegistry().retire(workspace_id, user_id, tool_id, version)
+            row = ToolReleaseRegistry().retire(
+                workspace_id, user_id, tool_id, version, approval_id=approval_id,
+            )
         except ToolReleaseError as exc:
             return jsonify({"error": str(exc), "code": exc.code}), 404 if exc.code == "tool_release_not_found" else 409
         return jsonify(row)
