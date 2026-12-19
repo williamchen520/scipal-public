@@ -198,6 +198,29 @@ def effective_parameter_digests(
     return parameter_digests(records)
 
 
+def unresolved_critical_parameters(parameters: Iterable[Any]) -> tuple[str, ...]:
+    names: list[str] = []
+    for item in parameters:
+        record = item.to_dict() if hasattr(item, "to_dict") else dict(item)
+        if record.get("critical") and record.get("unresolved"):
+            name = str(record.get("name") or "")
+            if name:
+                names.append(name)
+    return tuple(sorted(set(names)))
+
+
+def unresolved_critical_from_patch(patch: str) -> tuple[str, ...]:
+    try:
+        data = json.loads(patch)
+    except (TypeError, ValueError):
+        return ()
+    extraction = data.get("parameter_extraction") if isinstance(data, dict) else None
+    parameters = extraction.get("parameters") if isinstance(extraction, dict) else []
+    if not isinstance(parameters, list):
+        return ()
+    return unresolved_critical_parameters(parameters)
+
+
 def _literal(value: ast.AST | None) -> Any:
     if value is None:
         return _MISSING

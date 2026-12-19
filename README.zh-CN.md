@@ -108,6 +108,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   code capability 审计覆盖 gate profile、
   参数事实 origin / confidence / evidence / unresolved 来源信息、
   Code Workbench 提案 UI 展示参数来源信息、
+  未解决 critical 参数的 freeze gate、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
@@ -344,7 +345,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 140 locked migrations
 18 capability entries
-2728 unit/integration tests (68 skipped)
+2729 unit/integration tests (68 skipped)
 ```
 
 ---

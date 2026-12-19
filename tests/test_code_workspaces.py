@@ -254,6 +254,30 @@ class CodeWorkspaceTest(unittest.TestCase):
             self.registry.freeze_derivation("ws_1", "reviewer", candidate["derivation_id"])
         self.assertEqual(ctx.exception.code, "tests_not_passed")
 
+    def test_freeze_blocks_unresolved_critical_parameters(self):
+        workspace = self._workspace()
+        proposal = {
+            "proposal_id": "prop_unresolved",
+            "files": [{
+                "path": "scripts/qc.py",
+                "content": (
+                    "import argparse\n"
+                    "parser = argparse.ArgumentParser()\n"
+                    "parser.add_argument('--reference', required=True)\n"
+                ),
+            }],
+        }
+        candidate = self.registry.create_candidate_from_proposal(
+            "ws_1", "u1", workspace["code_workspace_id"], proposal,
+        )
+        row = self.store.derivations[("ws_1", candidate["derivation_id"])]
+        row["test_status"] = "passed"
+        row["tests"] = [{"kind": "sandbox", "status": "passed"}]
+        with self.assertRaises(CodeWorkspaceError) as ctx:
+            self.registry.freeze_derivation("ws_1", "reviewer", candidate["derivation_id"])
+        self.assertEqual(ctx.exception.code, "unresolved_critical_parameters")
+        self.assertIn("reference", str(ctx.exception))
+
     def test_migration_contains_workspace_contract(self):
         text = Path("deploy/sql/116_bio_code_workspaces.sql").read_text(encoding="utf-8")
         for field in ("code_workspaces", "code_derivations", "patch_hash", "test_status", "candidate"):
