@@ -114,6 +114,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   真实 PDF 文件读取 inferred 参数事实、
   参数级 memory 的 PostgreSQL E2E 审计序列、
   approval 撤销审计事件、
+  PostgreSQL E2E 覆盖 approval 撤销、
   审计报告 UI 展示 approval scope 与 run/checkpoint 关联、
   Code Workbench 提案 UI 展示参数来源信息、
   未解决 critical 参数的 freeze gate、

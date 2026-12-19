@@ -102,6 +102,16 @@ class CodeCapabilityE2EPGTest(unittest.TestCase):
                 approval_id=tool_approval.approval_id,
             )
             self.assertEqual(approved["release_status"], "approved")
+            revocation = approvals.create(
+                workspace_id, "e2e-human", "tool.release.retire",
+                target_type="tool_release",
+                target_id=f"{tool_id}@{version}",
+                target_digest=tool_release_digest(approved),
+            )
+            revoked = approvals.revoke(
+                revocation.approval_id, "e2e-human", "e2e revocation",
+            )
+            self.assertEqual(revoked.state, "revoked")
 
         with core_connection() as pg:
             chain = verify_workspace(pg, workspace_id)
@@ -118,6 +128,7 @@ class CodeCapabilityE2EPGTest(unittest.TestCase):
             "code.derivation.test_attested",
             "human.approval.issued",
             "human.approval.used",
+            "human.approval.revoked",
             "code.derivation.frozen",
             "tool.release.draft_created",
             "tool.release.gate_evaluated",
