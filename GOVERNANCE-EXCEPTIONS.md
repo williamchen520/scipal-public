@@ -2738,3 +2738,25 @@ Follow-up:
 ```text
 code capability audit coverage gate
 ```
+
+## 2026-12-19 — PR #1843 coverage gate profile
+
+```text
+PR: #1843
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  --require-code-capability profile
+  required action list includes code/approval/worker events
+  full suite: 2728 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133968 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+audit chain v2 implementation status / next milestone
+```
