@@ -122,6 +122,7 @@ Wired and verified in the baseline:
   approval trust-root covered in code capability E2E,
   audit report UI approval scope and run/checkpoint correlation,
   Code Workbench proposal UI with parameter provenance,
+  Code Workbench parameter details: nullable / return_type / unresolved_reason,
   unresolved critical parameter freeze gate,
   persisted five-state gate results and gate_evaluated audit events,
   Personal self-approval allowlist for code freeze and tool release gates,

@@ -121,6 +121,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
  代码能力 E2E 覆盖 approval 信任根、
   审计报告 UI 展示 approval scope 与 run/checkpoint 关联、
   Code Workbench 提案 UI 展示参数来源信息、
+  Code Workbench 显示 nullable / return_type / unresolved_reason、
   未解决 critical 参数的 freeze gate、
   持久化五态 gate 结果与 gate_evaluated 审计事件、
   代码 freeze 与工具发布 gate 的 Personal self-approval allowlist、
