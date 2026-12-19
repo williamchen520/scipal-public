@@ -8,6 +8,9 @@ from services.governance.audit import AuditEvent, new_event
 
 SELF_APPROVABLE_ACTIONS = {
     "agent_task.approve": "approve a waiting human decision",
+    "code.derivation.freeze": "freeze an attested code derivation",
+    "tool.release.approve": "approve a tool release",
+    "tool.release.retire": "retire a tool release",
 }
 AGENT_ACTORS = {"agent", "assistant", "plugin", "system", "runtime", "worker", "dsh"}
 

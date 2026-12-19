@@ -10,7 +10,7 @@ from typing import Any, Protocol
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 from services.governance.audit import append_audit, new_event
-from services.governance.personal_approval import actor_is_human
+from services.governance.personal_approval import actor_is_human, is_self_approvable
 
 APPROVAL_STATES = {"active", "used", "expired", "revoked"}
 
@@ -160,6 +160,7 @@ class PostgresApprovalStore:
                         "target_type": record.target_type,
                         "target_id": record.target_id,
                         "single_use": record.single_use,
+                        "personal_self_approval": is_self_approvable(record.action),
                     },
                 )
                 append_audit(pg, event)
@@ -226,6 +227,7 @@ class PostgresApprovalStore:
                     "action": record.action,
                     "target_type": record.target_type,
                     "target_id": record.target_id,
+                    "personal_self_approval": is_self_approvable(record.action),
                 },
             )
             append_audit(pg, event)

@@ -2845,3 +2845,25 @@ Follow-up:
 ```text
 code capability E2E audit acceptance
 ```
+
+## 2026-12-19 — PR #1848 Bio gate self-approval allowlist
+
+```text
+PR: #1848
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  self-approval allowlist includes code.derivation.freeze / tool.release.approve / tool.release.retire
+  approval audit metadata carries personal_self_approval
+  full suite: 2729 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 134126 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+current stage review
+```
