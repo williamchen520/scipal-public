@@ -7,10 +7,11 @@ import os
 import tempfile
 import unittest
 from unittest import mock
+from types import SimpleNamespace
 
 from services.runtime.hpc_runner import HpcBioRunner, SlurmScheduler, TesScheduler
 from services.runtime.operations import OperationRegistry
-from services.runtime.run_worker import backoff_seconds, build_request
+from services.runtime.run_worker import backoff_seconds, build_request, record_run_parameter_memory
 from services.runtime.run_worker import configured_runner
 
 
@@ -35,6 +36,30 @@ def row(**overrides):
 
 
 class RunWorkerTest(unittest.TestCase):
+    def test_complete_records_parameter_memory(self):
+        registry = mock.Mock()
+        registry.record.side_effect = lambda workspace_id, actor, payload: dict(payload)
+        row_data = {
+            "workspace_id": "ws_1",
+            "run_id": "run_1",
+            "experiment_id": "exp_1",
+            "tool_id": "scanpy.qc",
+            "tool_version": "1.0.0",
+            "planned_json": json.dumps({"parameters": {"min_genes": 200, "seed": 0}}),
+            "data_asset_ids": ["data_1"],
+            "validation_tier": "L1",
+        }
+        result = SimpleNamespace(
+            status="completed",
+            artifact_refs=[SimpleNamespace(artifact_id="a1", sha256="s1", role="output")],
+        )
+        rows = record_run_parameter_memory(row_data, result, registry=registry)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["outcome"], "success")
+        self.assertEqual(rows[0]["dataset_id"], "data_1")
+        self.assertEqual(rows[0]["conditions"]["run_id"], "run_1")
+        registry.record.assert_called()
+
     def test_build_request_from_row(self):
         request = build_request(row())
         self.assertEqual(request.run_id, "run_1")

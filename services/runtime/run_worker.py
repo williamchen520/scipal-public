@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import socket
 import time
@@ -27,12 +28,16 @@ from services.runtime.bio_runner import (
 )
 from services.runtime.bio_incidents import IncidentRegistry, incident_id_for
 from services.runtime.operation_worker import requeue_retried_runs, requeue_retried_site_jobs
+from services.runtime.parameter_memory import ParameterMemoryRegistry
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
 
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 60
 POLL_SECONDS = 2.0
 RETRY_SECONDS = {1: 5, 2: 30}
+
+
+logger = logging.getLogger(__name__)
 
 
 def backoff_seconds(attempts: int) -> int:
@@ -186,6 +191,75 @@ def complete(run_id: str, result: RunResult) -> None:
                 })
         except Exception:  # noqa: BLE001 - incident audit must not hide run completion
             pass
+    try:
+        with core_connection() as pg:
+            row = pg.execute(
+                "SELECT workspace_id,experiment_id,tool_id,tool_version,planned_json,"
+                "data_asset_ids,validation_tier,run_id FROM experiment_runs WHERE run_id=%s",
+                (run_id,),
+            ).fetchone()
+        if row:
+            record_run_parameter_memory(dict(row), result)
+    except Exception:  # noqa: BLE001 - memory must not hide run completion
+        logger.warning("failed to record run parameter memory", exc_info=True)
+
+
+def record_run_parameter_memory(
+    row: dict[str, Any],
+    result: Any,
+    *,
+    registry: Any = None,
+) -> list[dict[str, Any]]:
+    """Record one parameter-level memory entry per persisted run parameter."""
+    planned = row.get("planned_json") or {}
+    if isinstance(planned, str):
+        try:
+            planned = json.loads(planned)
+        except ValueError:
+            planned = {}
+    parameters = planned.get("parameters") if isinstance(planned, dict) else {}
+    if not isinstance(parameters, dict):
+        return []
+    dataset_ids = row.get("data_asset_ids") or []
+    if isinstance(dataset_ids, str):
+        try:
+            dataset_ids = json.loads(dataset_ids)
+        except ValueError:
+            dataset_ids = []
+    dataset_id = str(dataset_ids[0]) if isinstance(dataset_ids, list) and dataset_ids else str(
+        row.get("experiment_id") or ""
+    )
+    outcome = (
+        "success" if str(getattr(result, "status", "")) == "completed"
+        else "failure" if str(getattr(result, "status", "")) == "failed"
+        else "unknown"
+    )
+    evidence_refs = [
+        {
+            "artifact_id": str(getattr(item, "artifact_id", "")),
+            "sha256": str(getattr(item, "sha256", "")),
+            "role": str(getattr(item, "role", "output")),
+        }
+        for item in (getattr(result, "artifact_refs", ()) or ())
+    ]
+    memory = registry or ParameterMemoryRegistry()
+    records = []
+    for name, value in sorted(parameters.items()):
+        records.append(memory.record(str(row.get("workspace_id") or ""), "run_worker", {
+            "tool_id": str(row.get("tool_id") or ""),
+            "tool_version": str(row.get("tool_version") or ""),
+            "parameter_name": str(name),
+            "value": value,
+            "dataset_id": dataset_id,
+            "evidence_refs": evidence_refs,
+            "outcome": outcome,
+            "conditions": {
+                "run_id": str(row.get("run_id") or ""),
+                "experiment_id": str(row.get("experiment_id") or ""),
+                "validation_tier": str(row.get("validation_tier") or ""),
+            },
+        }))
+    return records
 
 
 def retry_or_fail(run_id: str, attempts: int, error: Exception) -> str:
