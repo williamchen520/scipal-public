@@ -94,6 +94,7 @@ def _spec_from_row(row: dict[str, Any]) -> ToolSpec:
         parameter_digest=str(row.get("parameter_digest") or ""),
         critical_parameter_digest=str(row.get("critical_parameter_digest") or ""),
         runtime_parameter_digest=str(row.get("runtime_parameter_digest") or ""),
+        gate_results=list(row.get("gate_results") or row.get("gate_results_json") or []),
     )
 
 
@@ -158,14 +159,14 @@ class ToolReleaseRegistry:
         except ApprovalError as exc:
             raise ToolReleaseError(str(exc), exc.code) from exc
 
-    def _release_gates(self, workspace_id: str, row: dict[str, Any]) -> dict[str, Any]:
+    def _release_gate_results(self, workspace_id: str, row: dict[str, Any]) -> list[Any]:
         derivation = None
         derivation_id = str(row.get("derivation_id") or "")
         if derivation_id:
             derivation = self.derivations.get_derivation(workspace_id, derivation_id)
         test_report = row.get("test_report") or row.get("test_report_json") or {}
         contract_in_use = bool(row.get("contract_id") or row.get("contract_hash"))
-        results = code_release_gate_results(
+        return code_release_gate_results(
             derivation_status=str((derivation or {}).get("status") or "unknown"),
             test_status=str(test_report.get("status") or ""),
             tests_present=bool(test_report.get("tests") or row.get("tests")),
@@ -176,7 +177,9 @@ class ToolReleaseRegistry:
                 if contract_in_use else None
             ),
         )
-        return summarize_gate(results)
+
+    def _release_gates(self, workspace_id: str, row: dict[str, Any]) -> dict[str, Any]:
+        return summarize_gate(self._release_gate_results(workspace_id, row))
 
     def _require_bound_contract(self, workspace_id: str, contract_id: str, contract_hash: str) -> None:
         if not contract_id and not contract_hash:
@@ -281,13 +284,15 @@ class ToolReleaseRegistry:
             row=row,
             actor=actor,
         )
-        gate_summary = self._release_gates(workspace_id, row)
+        gate_results = self._release_gate_results(workspace_id, row)
+        gate_summary = summarize_gate(gate_results)
         if not gate_summary["ok"]:
             raise ToolReleaseError("release gates blocked", "release_gate_blocked")
         spec = _spec_from_row(row)
         approved = ToolSpec(
             **{**spec.__dict__, "status": "active", "release_status": "approved",
-               "approved_by": actor, "approved_at": _now()}
+               "approved_by": actor, "approved_at": _now(),
+               "gate_results": [item.to_dict() for item in gate_results]}
         )
         return self.tools.register(workspace_id, approved, actor=actor)
 

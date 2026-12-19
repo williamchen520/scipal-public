@@ -127,6 +127,9 @@ class ToolReleaseTest(unittest.TestCase):
         self.assertEqual(row["status"], "active")
         self.assertEqual(row["approved_by"], "human")
         self.assertTrue(row["approved_at"])
+        gate_statuses = {item["rule_id"]: item["status"] for item in row["gate_results"]}
+        self.assertEqual(gate_statuses["C-01"], "PASS")
+        self.assertEqual(gate_statuses["C-06"], "NOT_APPLICABLE")
         require_runnable_tool(row)
         self.assertEqual(self.registry.get("ws_1", "scanpy.qc", "1.0.0")["release_status"], "approved")
 
