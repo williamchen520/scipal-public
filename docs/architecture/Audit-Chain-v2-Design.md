@@ -546,7 +546,113 @@ CodeProposal / CodeWorkspace / ToolRelease / BioRun 保存
 前端可查看对象版本与 stale 原因
 ```
 
-## 12. 需要人类确认的事项
+## 12. 已确认决策（2026-12-19）
+
+以下 7 项已由人类确认，默认值如下；实现阶段按这些默认值执行，具体数值保持可配置。
+
+### 12.1 审批粒度
+
+```text
+高风险动作：action + target_type + target_id + target_digest
+  例如 tool.release.approve / code.derivation.freeze /
+  tool.release.retire / release.publish / unseal
+
+运行级动作：action + scope + plan/snapshot digest
+  用于 BioRun 这类多步骤流程；
+  但关键步骤仍检查当前 digest
+
+低风险动作：保持 authenticated human session + approve=true
+```
+
+原则：审批绑定对象，不绑定 provider/agent 身份。
+
+### 12.2 approval 过期时间
+
+```text
+默认 TTL：24 小时
+release / unseal 等高风险动作：可配置为 1 小时
+高风险动作：single-use
+禁止：无过期 + 可复用的高风险审批
+```
+
+优先级：single-use 比短 TTL 更重要。
+
+### 12.3 认证方式
+
+```text
+近期默认：
+  authenticated human session
+  + DB approval record
+  + 服务端 HMAC / 审计链签名
+
+高保障可选：
+  release-critical / institution 场景
+  + 外部 SSH 签名或硬件密钥 + 外部 trust root
+```
+
+`actor` 必须来自当前已认证 principal，不能由请求 payload 自报。
+如果威胁模型包括恶意服务端，才要求外部签名/trust root。
+
+### 12.4 NOT_APPLICABLE
+
+```text
+记录 NOT_APPLICABLE + reason
+不计入已验证
+NOT_CONFIGURED 单独报告
+```
+
+配置缺失不能伪装成 PASS。
+
+### 12.5 审计失败策略
+
+```text
+关键状态转换：fail closed，与状态变更同事务
+  approval / derivation freeze / tool release / sandbox attestation / promotion / unseal / release
+
+非关键遥测：可以使用 outbox
+```
+
+不允许“状态已改变但关键审计没写”。
+
+### 12.6 parameter_digest 范围
+
+```text
+scientific_parameter_digest
+  所有可能影响科学结果的 effective parameters
+
+critical_parameter_digest
+  critical parameters 子集
+
+runtime_parameter_digest
+  threads / output path / temp path / log level / timeout
+
+失效策略：
+  critical 变化 -> stale，必须重验证
+  scientific non-critical 变化 -> stale warning / 人工复核
+  runtime 变化 -> 记录，不自动使科学结果 stale
+```
+
+避免 `threads=4 -> 8` 这类运行参数导致科学结果全部误判失效。
+
+### 12.7 实施拆分
+
+拆成三个实施 PR，按依赖顺序合并：
+
+```text
+PR 1：audit event schema/versioning + 代码能力事件覆盖
+PR 2：approval + 五态 gate
+PR 3：parameter digest + stale
+```
+
+### 12.8 仍需在实现时确认的细节
+
+```text
+approval 表的具体主键/索引
+event v2 新字段是结构化列还是先写入 metadata
+gate 状态与现有 result 字段的映射
+```
+
+## 13. 原先的开放问题（保留）
 
 ```text
 1. 高风险动作的审批粒度：
