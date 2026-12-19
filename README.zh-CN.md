@@ -106,6 +106,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   code proposal 与 bio_code_author worker 审计事件、
   stale_warning 审计事件、
   code capability 审计覆盖 gate profile、
+  code / environment / evidence digest stale 链、
   参数事实 origin / confidence / evidence / unresolved 来源信息、
   Code Workbench 提案 UI 展示参数来源信息、
   未解决 critical 参数的 freeze gate、
@@ -346,7 +347,7 @@ docs/capabilities/        capability manifest
 393 endpoint paths
 468 route+method
 42 blueprint groups
-141 locked migrations
+142 locked migrations
 18 capability entries
 2730 unit/integration tests (69 skipped)
 ```

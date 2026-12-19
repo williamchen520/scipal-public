@@ -20,7 +20,7 @@ from services.runtime.code_parameters import (
 from services.runtime.code_workspaces import CodeWorkspaceRegistry
 from services.runtime.data_policy import validate_run_request
 from services.runtime.tool_releases import (
-    require_current_parameter_digests,
+    require_current_release_digests,
     require_runnable_tool,
 )
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry, contract_body
@@ -75,7 +75,7 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
     derivation = None
     if derivation_id:
         derivation = CodeWorkspaceRegistry().get_derivation(workspace_id, derivation_id)
-        require_current_parameter_digests(tool, derivation)
+        require_current_release_digests(tool, derivation)
     supplied_digest = str(payload.get("parameter_digest") or "")
     tool_digest = str(tool.get("parameter_digest") or "")
     if supplied_digest and tool_digest and supplied_digest != tool_digest:
@@ -142,6 +142,16 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
     if validation_tier not in VALIDATION_TIERS:
         raise BioRunError("invalid validation tier")
     code_digest = str(payload.get("code_digest") or "")
+    environment_digest = str(payload.get("environment_digest") or "")
+    evidence_digest = str(payload.get("evidence_digest") or "")
+    for field, supplied in (
+        ("code_digest", code_digest),
+        ("environment_digest", environment_digest),
+        ("evidence_digest", evidence_digest),
+    ):
+        expected = str(tool.get(field) or "")
+        if supplied and expected and supplied != expected:
+            raise BioRunError(f"{field} is stale")
     sampling_manifest_id = str(payload.get("sampling_manifest_id") or "")
     validation_id = str(payload.get("validation_id") or "")
     parameter_set_id = str(payload.get("parameter_set_id") or ("ps_" + uuid.uuid4().hex[:12]))
@@ -191,6 +201,11 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         "parameter_digest": str(tool.get("parameter_digest") or ""),
         "critical_parameter_digest": str(tool.get("critical_parameter_digest") or ""),
         "runtime_parameter_digest": str(tool.get("runtime_parameter_digest") or ""),
+    }
+    planned["release_digests"] = {
+        "code_digest": str(tool.get("code_digest") or code_digest),
+        "environment_digest": str(tool.get("environment_digest") or environment_digest),
+        "evidence_digest": str(tool.get("evidence_digest") or evidence_digest),
     }
     if contract:
         planned["tool_contract"] = {

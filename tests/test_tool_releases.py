@@ -10,6 +10,7 @@ from services.runtime.tool_releases import (
     ToolReleaseError,
     ToolReleaseRegistry,
     require_current_parameter_digests,
+    require_current_release_digests,
     require_runnable_tool,
     tool_release_digest,
 )
@@ -190,6 +191,9 @@ class ToolReleaseTest(unittest.TestCase):
                 parameter_digest="sha256:" + "b" * 64,
                 critical_parameter_digest="sha256:" + "c" * 64,
                 runtime_parameter_digest="sha256:" + "d" * 64,
+                code_digest="sha256:" + "f" * 64,
+                environment_digest="sha256:" + "1" * 64,
+                evidence_digest="sha256:" + "2" * 64,
             )),
             approvals=self.approvals,
         )
@@ -197,6 +201,9 @@ class ToolReleaseTest(unittest.TestCase):
         self.assertEqual(row["parameter_digest"], "sha256:" + "b" * 64)
         self.assertEqual(row["critical_parameter_digest"], "sha256:" + "c" * 64)
         self.assertEqual(row["runtime_parameter_digest"], "sha256:" + "d" * 64)
+        self.assertEqual(row["code_digest"], "sha256:" + "f" * 64)
+        self.assertEqual(row["environment_digest"], "sha256:" + "1" * 64)
+        self.assertEqual(row["evidence_digest"], "sha256:" + "2" * 64)
 
     def test_parameter_digest_mismatch_is_stale(self):
         with self.assertRaises(ToolReleaseError) as ctx:
@@ -205,6 +212,12 @@ class ToolReleaseTest(unittest.TestCase):
                 {"parameter_digest": "sha256:b"},
             )
         self.assertEqual(ctx.exception.code, "parameter_stale")
+        with self.assertRaises(ToolReleaseError) as ctx:
+            require_current_release_digests(
+                {"code_digest": "sha256:a"},
+                {"code_digest": "sha256:b"},
+            )
+        self.assertEqual(ctx.exception.code, "code_stale")
 
     def test_release_create_requires_freeze_approval(self):
         with self.assertRaises(ToolReleaseError) as ctx:

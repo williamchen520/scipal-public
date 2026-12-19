@@ -119,6 +119,10 @@ class BioCodeContractTest(unittest.TestCase):
         self.assertIn("THRESHOLD", proposal.hidden_critical)
         self.assertTrue(proposal.parameter_digest.startswith("sha256:"))
         self.assertTrue(proposal.critical_parameter_digest.startswith("sha256:"))
+        self.assertTrue(proposal.code_digest.startswith("sha256:"))
+        self.assertTrue(proposal.environment_digest.startswith("sha256:"))
+        self.assertTrue(proposal.evidence_digest.startswith("sha256:"))
+        self.assertTrue(proposal.evidence_refs)
 
     def test_propose_tests_accepts_test_only_file(self):
         completion = json.dumps({

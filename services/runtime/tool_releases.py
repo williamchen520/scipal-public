@@ -43,25 +43,43 @@ def require_runnable_tool(tool: dict[str, Any]) -> None:
     raise ToolReleaseError(f"tool release is not approved: {status}", "tool_release_not_approved")
 
 
+RELEASE_DIGEST_FIELDS = (
+    "code_digest",
+    "environment_digest",
+    "evidence_digest",
+    "parameter_digest",
+    "critical_parameter_digest",
+    "runtime_parameter_digest",
+)
+
+
+def require_current_release_digests(
+    tool: dict[str, Any],
+    derivation: dict[str, Any] | None,
+) -> None:
+    """Block a release/run when code/environment/evidence/parameter digests drifted."""
+    if not derivation:
+        return
+    for field in RELEASE_DIGEST_FIELDS:
+        tool_value = str(tool.get(field) or "")
+        derivation_value = str(derivation.get(field) or "")
+        if tool_value and derivation_value and tool_value != derivation_value:
+            code = {
+                "code_digest": "code_stale",
+                "environment_digest": "environment_stale",
+                "evidence_digest": "evidence_stale",
+            }.get(field, "parameter_stale")
+            raise ToolReleaseError(
+                f"release digest mismatch: {field}",
+                code,
+            )
+
+
 def require_current_parameter_digests(
     tool: dict[str, Any],
     derivation: dict[str, Any] | None,
 ) -> None:
-    """Block a release/run when the derivation parameter digest drifted."""
-    if not derivation:
-        return
-    for field in (
-        "parameter_digest",
-        "critical_parameter_digest",
-        "runtime_parameter_digest",
-    ):
-        tool_value = str(tool.get(field) or "")
-        derivation_value = str(derivation.get(field) or "")
-        if tool_value and derivation_value and tool_value != derivation_value:
-            raise ToolReleaseError(
-                f"parameter digest mismatch: {field}",
-                "parameter_stale",
-            )
+    require_current_release_digests(tool, derivation)
 
 
 def _spec_from_row(row: dict[str, Any]) -> ToolSpec:
@@ -94,6 +112,9 @@ def _spec_from_row(row: dict[str, Any]) -> ToolSpec:
         parameter_digest=str(row.get("parameter_digest") or ""),
         critical_parameter_digest=str(row.get("critical_parameter_digest") or ""),
         runtime_parameter_digest=str(row.get("runtime_parameter_digest") or ""),
+        code_digest=str(row.get("code_digest") or ""),
+        environment_digest=str(row.get("environment_digest") or ""),
+        evidence_digest=str(row.get("evidence_digest") or ""),
         gate_results=list(row.get("gate_results") or row.get("gate_results_json") or []),
     )
 
@@ -254,6 +275,9 @@ class ToolReleaseRegistry:
             parameter_digest=str(derivation.get("parameter_digest") or ""),
             critical_parameter_digest=str(derivation.get("critical_parameter_digest") or ""),
             runtime_parameter_digest=str(derivation.get("runtime_parameter_digest") or ""),
+            code_digest=str(derivation.get("code_digest") or ""),
+            environment_digest=str(derivation.get("environment_digest") or ""),
+            evidence_digest=str(derivation.get("evidence_digest") or ""),
         )
         row = self.tools.register(workspace_id, spec, actor=actor)
         self.derivations.freeze_derivation(workspace_id, actor, derivation_id)
