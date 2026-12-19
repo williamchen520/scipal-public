@@ -107,6 +107,7 @@ Wired and verified in the baseline:
   code proposal and bio_code_author worker audit events,
   stale_warning audit events,
   code capability audit coverage gate profile,
+  parameter fact origin / confidence / evidence / unresolved provenance,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,

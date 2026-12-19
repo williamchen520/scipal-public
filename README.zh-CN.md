@@ -106,6 +106,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   code proposal 与 bio_code_author worker 审计事件、
   stale_warning 审计事件、
   code capability 审计覆盖 gate profile、
+  参数事实 origin / confidence / evidence / unresolved 来源信息、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、

@@ -5,7 +5,7 @@ import ast
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Iterable
 
 import yaml
@@ -44,6 +44,10 @@ class ExtractedParameter:
     critical: bool = False
     critical_reasons: tuple[str, ...] = ()
     hidden: bool = False
+    origin: str = ""
+    confidence: float = 1.0
+    evidence_excerpt: str = ""
+    unresolved: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -58,6 +62,10 @@ class ExtractedParameter:
             "critical": self.critical,
             "critical_reasons": list(self.critical_reasons),
             "hidden": self.hidden,
+            "origin": self.origin,
+            "confidence": self.confidence,
+            "evidence_excerpt": self.evidence_excerpt,
+            "unresolved": self.unresolved,
         }
 
 
@@ -467,12 +475,28 @@ def _extract_snakemake(path: str, content: str) -> ParameterExtraction:
 
 
 def _result(parameters: list[ExtractedParameter]) -> ParameterExtraction:
-    critical = tuple(item.name for item in parameters if item.critical)
-    hidden = tuple(item.name for item in parameters if item.hidden and item.critical)
+    enriched = [_enrich(item) for item in parameters]
+    critical = tuple(item.name for item in enriched if item.critical)
+    hidden = tuple(item.name for item in enriched if item.hidden and item.critical)
     return ParameterExtraction(
-        parameters=tuple(parameters),
+        parameters=tuple(enriched),
         critical_parameters=critical,
         hidden_critical=hidden,
+    )
+
+
+def _enrich(item: ExtractedParameter) -> ExtractedParameter:
+    unresolved = item.default is None and item.required
+    confidence = 1.0 if item.default is not None else (0.5 if unresolved else 0.75)
+    evidence = item.evidence_excerpt or item.help or (
+        f"{item.file}:{item.line}" if item.line else item.file
+    )
+    return replace(
+        item,
+        origin=item.origin or item.source,
+        confidence=confidence,
+        evidence_excerpt=evidence,
+        unresolved=unresolved,
     )
 
 

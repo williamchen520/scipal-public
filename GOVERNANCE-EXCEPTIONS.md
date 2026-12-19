@@ -2760,3 +2760,24 @@ Follow-up:
 ```text
 audit chain v2 implementation status / next milestone
 ```
+
+## 2026-12-19 — PR #1844 parameter fact provenance
+
+```text
+PR: #1844
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  parameter facts include origin / confidence / evidence_excerpt / unresolved
+  full suite: 2728 tests, OK (skipped=68), PYTHON_EXIT=0
+  code budget 133992 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+next code capability milestone
+```
