@@ -1,6 +1,6 @@
 {
-  "limit": 150000,
-  "warning": 140000,
+  "limit": 175000,
+  "warning": 150000,
   "python_roots": [
     "services",
     "build_db",

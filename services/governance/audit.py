@@ -31,6 +31,24 @@ class AuditEvent:
     plugin_id: str = ""
     correlation_id: str = ""
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    event_version: int = 1
+    actor_type: str = ""
+    auth_method: str = ""
+    object_digest: str = ""
+    code_digest: str = ""
+    patch_hash: str = ""
+    parameter_digest: str = ""
+    environment_digest: str = ""
+    evidence_refs: tuple[str, ...] = ()
+    gate_id: str = ""
+    rule_id: str = ""
+    gate_status: str = ""
+    approval_id: str = ""
+    approval_scope: str = ""
+    approval_expires: str = ""
+    checkpoint_id: str = ""
+    parent_event_id: str = ""
+    policy_version: str = ""
 
 
 def new_event(
@@ -51,6 +69,24 @@ def new_event(
     run_id: str = "",
     plugin_id: str = "",
     correlation_id: str = "",
+    event_version: int = 2,
+    actor_type: str = "",
+    auth_method: str = "",
+    object_digest: str = "",
+    code_digest: str = "",
+    patch_hash: str = "",
+    parameter_digest: str = "",
+    environment_digest: str = "",
+    evidence_refs: tuple[str, ...] | list[str] = (),
+    gate_id: str = "",
+    rule_id: str = "",
+    gate_status: str = "",
+    approval_id: str = "",
+    approval_scope: str = "",
+    approval_expires: str = "",
+    checkpoint_id: str = "",
+    parent_event_id: str = "",
+    policy_version: str = "",
 ) -> AuditEvent:
     return AuditEvent(
         event_id=str(uuid.uuid4()),
@@ -70,6 +106,24 @@ def new_event(
         run_id=run_id,
         plugin_id=plugin_id,
         correlation_id=correlation_id or task_id or run_id,
+        event_version=event_version,
+        actor_type=actor_type,
+        auth_method=auth_method,
+        object_digest=object_digest,
+        code_digest=code_digest,
+        patch_hash=patch_hash,
+        parameter_digest=parameter_digest,
+        environment_digest=environment_digest,
+        evidence_refs=tuple(str(item) for item in evidence_refs),
+        gate_id=gate_id,
+        rule_id=rule_id,
+        gate_status=gate_status,
+        approval_id=approval_id,
+        approval_scope=approval_scope,
+        approval_expires=approval_expires,
+        checkpoint_id=checkpoint_id,
+        parent_event_id=parent_event_id,
+        policy_version=policy_version,
     )
 
 
@@ -108,6 +162,27 @@ def _canonical(event: AuditEvent, prev_hash: str) -> str:
         body["run_id"] = event.run_id
         body["plugin_id"] = event.plugin_id
         body["correlation_id"] = event.correlation_id
+    if event.event_version >= 2:
+        body.update({
+            "event_version": event.event_version,
+            "actor_type": event.actor_type,
+            "auth_method": event.auth_method,
+            "object_digest": event.object_digest,
+            "code_digest": event.code_digest,
+            "patch_hash": event.patch_hash,
+            "parameter_digest": event.parameter_digest,
+            "environment_digest": event.environment_digest,
+            "evidence_refs": list(event.evidence_refs),
+            "gate_id": event.gate_id,
+            "rule_id": event.rule_id,
+            "gate_status": event.gate_status,
+            "approval_id": event.approval_id,
+            "approval_scope": event.approval_scope,
+            "approval_expires": event.approval_expires or None,
+            "checkpoint_id": event.checkpoint_id,
+            "parent_event_id": event.parent_event_id,
+            "policy_version": event.policy_version,
+        })
     return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
@@ -130,8 +205,12 @@ def append_audit(conn, event: AuditEvent) -> None:
         """INSERT INTO public.audit_events
            (event_id,workspace_id,aggregate_type,aggregate_id,action,result,actor_id,
             before_json,after_json,reason,evidence_root_id,batch_op_id,task_id,metadata,created_at,
-            prev_hash,event_hash,run_id,plugin_id,correlation_id)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s)""",
+            prev_hash,event_hash,run_id,plugin_id,correlation_id,
+            event_version,actor_type,auth_method,object_digest,code_digest,patch_hash,
+            parameter_digest,environment_digest,evidence_refs,gate_id,rule_id,gate_status,
+            approval_id,approval_scope,approval_expires,checkpoint_id,parent_event_id,policy_version)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,
+                   %s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
         (
             event.event_id, event.workspace_id, event.aggregate_type, event.aggregate_id,
             event.action, event.result, event.actor_id,
@@ -141,5 +220,13 @@ def append_audit(conn, event: AuditEvent) -> None:
             json.dumps(event.metadata, ensure_ascii=False), event.created_at,
             prev_hash, digest,
             event.run_id, event.plugin_id, event.correlation_id,
+            event.event_version, event.actor_type, event.auth_method,
+            event.object_digest, event.code_digest, event.patch_hash,
+            event.parameter_digest, event.environment_digest,
+            json.dumps(list(event.evidence_refs), ensure_ascii=False),
+            event.gate_id, event.rule_id, event.gate_status,
+            event.approval_id, event.approval_scope,
+            event.approval_expires or None, event.checkpoint_id,
+            event.parent_event_id, event.policy_version,
         ),
     )

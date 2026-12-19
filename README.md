@@ -100,6 +100,7 @@ Wired and verified in the baseline:
   CodeProposal carries effective parameters, critical parameters and hidden critical flags,
   code capability golden tasks for parameter/proposal contracts,
   CodeAuthor propose_tests surface with test-file validation,
+  audit event v2 schema/versioning and code capability event coverage,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
@@ -340,9 +341,9 @@ Current scale (2026-12-18):
 393 endpoint paths
 467 route+method
 42 blueprint groups
-136 locked migrations
+137 locked migrations
 18 capability entries
-2704 unit/integration tests (68 skipped)
+2706 unit/integration tests (68 skipped)
 ```
 
 ---

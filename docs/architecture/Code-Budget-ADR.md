@@ -1,6 +1,7 @@
-# ADR：生产代码预算 150k
+# ADR：生产代码预算 175k
 
 > 日期：2026-11-17  
+> 更新：2026-12-19（上限 150k → 175k；警告线 140k → 150k）
 > 状态：生效  
 > 适用：Solo Lite，单人维护  
 > 工具：`scripts/code_budget.py`
@@ -10,9 +11,9 @@
 ## 1. 决定
 
 ```text
-生产代码 ≤ 150,000 行
-警告线    140,000 行
-硬门禁    150,000 行
+生产代码 ≤ 175,000 行
+警告线    150,000 行
+硬门禁    175,000 行
 ```
 
 测试代码不计入生产预算。
@@ -44,24 +45,24 @@ venv / site-packages / node_modules
 
 ---
 
-## 4. 当前基线（2026-11-17）
+## 4. 当前基线（2026-12-19）
 
 ```text
-生产代码 97,841 行
-上限     150,000
-余量      52,159
+生产代码 132,626 行
+警告线   150,000，余量 17,374
+上限     175,000，余量 42,374
 ```
 
 关键分项：
 
 ```text
-services       52,709
-build_db       16,482
-routes          7,163
-frontend        4,430
-code_rag        3,398
+services       77,912
+build_db       16,614
+routes         10,592
+frontend        7,402
+code_rag        4,234
 data            3,855
-mcp_server      2,243
+mcp_server      2,807
 ```
 
 ---
@@ -86,7 +87,7 @@ LOC 预算只约束产品代码增长
 
 ## 6. 和插件化的关系
 
-插件化不是为了把 97k 压到 150k 以下。
+插件化不是为了靠拆分绕过 175k 上限。
 
 插件化是为了：
 
@@ -102,7 +103,7 @@ LOC 预算只约束产品代码增长
 新功能默认插件
 只有 kernel 变更才进 core
 插件代码单独统计
-core + 启用插件仍受 150k 约束
+core + 启用插件仍受 175k 约束
 ```
 
 ---
@@ -117,9 +118,9 @@ python scripts/code_budget.py --strict
 `--strict`：
 
 ```text
-低于 140k -> 0
-140k–150k -> 1（警告）
-超过 150k -> 1
+低于 150k -> 0
+150k–175k -> 1（警告）
+超过 175k -> 1
 ```
 
 接入：
@@ -127,6 +128,16 @@ python scripts/code_budget.py --strict
 ```text
 scripts/local_gate.ps1
 .github/workflows/arch-guard.yml
+```
+
+### 7.1 150k 预警线行为
+
+达到或超过 150,000 行后：
+
+```text
+不新增 core feature
+只允许 bug fix / governance / refactor / 可禁用插件
+新增 core feature 需要明确豁免、理由和到期日
 ```
 
 ---

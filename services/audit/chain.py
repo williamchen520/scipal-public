@@ -18,7 +18,10 @@ def verify_workspace(conn, workspace_id: str) -> dict[str, Any]:
     rows = conn.execute(
         "SELECT event_id,workspace_id,aggregate_type,aggregate_id,action,result,actor_id,"
         "before_json,after_json,reason,evidence_root_id,batch_op_id,task_id,metadata,created_at,"
-        "prev_hash,event_hash,run_id,plugin_id,correlation_id "
+        "prev_hash,event_hash,run_id,plugin_id,correlation_id,event_version,actor_type,auth_method,"
+        "object_digest,code_digest,patch_hash,parameter_digest,environment_digest,evidence_refs,"
+        "gate_id,rule_id,gate_status,approval_id,approval_scope,approval_expires,checkpoint_id,"
+        "parent_event_id,policy_version "
         "FROM public.audit_events WHERE workspace_id=%s ORDER BY created_at,event_id",
         (workspace_id,),
     ).fetchall()
@@ -49,6 +52,24 @@ def verify_workspace(conn, workspace_id: str) -> dict[str, Any]:
             plugin_id=str(row.get("plugin_id") or ""),
             correlation_id=str(row.get("correlation_id") or ""),
             created_at=_iso(row.get("created_at")),
+            event_version=int(row.get("event_version") or 1),
+            actor_type=str(row.get("actor_type") or ""),
+            auth_method=str(row.get("auth_method") or ""),
+            object_digest=str(row.get("object_digest") or ""),
+            code_digest=str(row.get("code_digest") or ""),
+            patch_hash=str(row.get("patch_hash") or ""),
+            parameter_digest=str(row.get("parameter_digest") or ""),
+            environment_digest=str(row.get("environment_digest") or ""),
+            evidence_refs=tuple(str(item) for item in (row.get("evidence_refs") or ())),
+            gate_id=str(row.get("gate_id") or ""),
+            rule_id=str(row.get("rule_id") or ""),
+            gate_status=str(row.get("gate_status") or ""),
+            approval_id=str(row.get("approval_id") or ""),
+            approval_scope=str(row.get("approval_scope") or ""),
+            approval_expires=_iso(row.get("approval_expires")) if row.get("approval_expires") else "",
+            checkpoint_id=str(row.get("checkpoint_id") or ""),
+            parent_event_id=str(row.get("parent_event_id") or ""),
+            policy_version=str(row.get("policy_version") or ""),
         )
         actual = event_hash(event, expected)
         if str(row.get("prev_hash") or "") != expected or stored_hash != actual:

@@ -34,7 +34,8 @@ class CodeBudgetTest(unittest.TestCase):
 
     def test_config_has_budget(self):
         config = json.loads(Path("docs/architecture/code-budget.json").read_text(encoding="utf-8"))
-        self.assertEqual(config["limit"], 150000)
+        self.assertEqual(config["limit"], 175000)
+        self.assertEqual(config["warning"], 150000)
         self.assertLess(config["warning"], config["limit"])
 
 

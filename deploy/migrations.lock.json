@@ -681,6 +681,11 @@
       "version": "135_agent_async_jobs",
       "file": "deploy/sql/135_agent_async_jobs.sql",
       "sha256": "04c0eec9ca8b129c98750917f7cb6ec6000bf0c67c84db620229f12a6c1bf348"
+    },
+    {
+      "version": "136_audit_events_v2",
+      "file": "deploy/sql/136_audit_events_v2.sql",
+      "sha256": "03bcf1541766e1e936fb04ad6fd08eb964912ab2c315fabfe06de47c3ffbf0a2"
     }
   ]
 }

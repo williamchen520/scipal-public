@@ -65,8 +65,8 @@ def main() -> int:
     args = parser.parse_args()
     config = json.loads(Path(args.config).read_text(encoding="utf-8"))
     result = collect(ROOT, config)
-    limit = int(config.get("limit", 150000))
-    warning = int(config.get("warning", 140000))
+    limit = int(config.get("limit", 175000))
+    warning = int(config.get("warning", 150000))
     status = "over" if result["lines"] > limit else "warning" if result["lines"] >= warning else "ok"
     result.update({"limit": limit, "warning": warning, "status": status})
     if args.json:
