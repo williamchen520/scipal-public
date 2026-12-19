@@ -315,6 +315,9 @@ function renderProposal(body) {
       <td>${item.required ? "yes" : ""}</td>
       <td>${item.critical ? "yes" : ""}</td>
       <td>${item.unresolved ? "yes" : ""}</td>
+      <td>${esc(item.return_type)}</td>
+      <td>${item.nullable ? "yes" : ""}</td>
+      <td>${esc(item.unresolved_reason)}</td>
       <td>${esc(item.evidence_excerpt)}</td>
     </tr>`).join("");
   const files = (body.files || []).map((item) => `<div><code>${esc(item.path)}</code></div>`).join("");
@@ -326,8 +329,9 @@ function renderProposal(body) {
     <p><strong>文件</strong>${files || '<span class="muted">无</span>'}</p>
     <table>
       <tr><th>name</th><th>default</th><th>origin</th><th>confidence</th>
-        <th>required</th><th>critical</th><th>unresolved</th><th>evidence</th></tr>
-      ${params || '<tr><td colspan="8" class="muted">没有抽取到参数。</td></tr>'}
+        <th>required</th><th>critical</th><th>unresolved</th>
+        <th>return_type</th><th>nullable</th><th>unresolved_reason</th><th>evidence</th></tr>
+      ${params || '<tr><td colspan="11" class="muted">没有抽取到参数。</td></tr>'}
     </table>`;
 }
 
