@@ -3062,3 +3062,25 @@ Follow-up:
 ```text
 PDF/LLM inferred parameter fact boundary
 ```
+
+## 2026-12-19 — PR #1858 inferred PDF/LLM parameter boundary
+
+```text
+PR: #1858
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  extract_from_pdf_text / extract_inferred_parameters normalize external facts
+  inferred confidence is capped at 0.4; missing defaults remain unresolved
+  full suite: 2738 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134783 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+parameter memory hints in BioRun planning
+```

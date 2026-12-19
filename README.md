@@ -110,7 +110,7 @@ Wired and verified in the baseline:
   code / environment / evidence digest stale chain,
   parameter fact origin / confidence / evidence / unresolved provenance,
   parameter fact nullable / return_type / unresolved_reason,
-  inferred documentation/help parameter facts,
+  inferred docs / PDF / LLM parameter facts,
   Code Workbench proposal UI with parameter provenance,
   unresolved critical parameter freeze gate,
   persisted five-state gate results and gate_evaluated audit events,
@@ -363,7 +363,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 143 locked migrations
 18 capability entries
-2736 unit/integration tests (69 skipped)
+2738 unit/integration tests (69 skipped)
 ```
 
 ---

@@ -584,9 +584,10 @@ DOC_DEFAULT_RE = re.compile(
     r"(?:default\s*[=:]\s*|\[default:\s*)([^\]\s,;]+)",
     re.IGNORECASE,
 )
+INFERRED_CONFIDENCE = 0.4
 
 
-def _extract_docs(path: str, content: str) -> ParameterExtraction:
+def _extract_inferred_text(path: str, content: str, source: str) -> ParameterExtraction:
     parameters: list[ExtractedParameter] = []
     for lineno, line in enumerate(content.splitlines(), 1):
         flag = DOC_FLAG_RE.search(line)
@@ -604,7 +605,7 @@ def _extract_docs(path: str, content: str) -> ParameterExtraction:
             name=name,
             default=default,
             type=type_name,
-            source="docs",
+            source=source,
             file=path,
             line=lineno,
             help="",
@@ -612,10 +613,72 @@ def _extract_docs(path: str, content: str) -> ParameterExtraction:
             critical=bool(reasons),
             critical_reasons=reasons,
             origin="inferred",
-            confidence=0.4,
+            confidence=INFERRED_CONFIDENCE,
             unresolved=default is None,
             unresolved_reason=(
                 "inferred_without_default" if default is None else ""
+            ),
+        ))
+    return _result(parameters)
+
+
+def extract_inferred_from_text(
+    text: str,
+    *,
+    path: str = "",
+    source: str = "inferred",
+) -> ParameterExtraction:
+    """Parse parameter-like text from docs/PDF/LLM; never treat it as deterministic."""
+    return _extract_inferred_text(path, text, source)
+
+
+def extract_from_pdf_text(text: str, *, path: str = "") -> ParameterExtraction:
+    return extract_inferred_from_text(text, path=path, source="pdf")
+
+
+def extract_inferred_parameters(
+    facts: Iterable[dict[str, Any]],
+    *,
+    source: str = "llm",
+    confidence: float = INFERRED_CONFIDENCE,
+) -> ParameterExtraction:
+    """Normalize structured parameter facts produced by an LLM/PDF reader."""
+    parameters: list[ExtractedParameter] = []
+    capped = min(max(float(confidence), 0.0), INFERRED_CONFIDENCE)
+    for index, fact in enumerate(facts, 1):
+        if not isinstance(fact, dict):
+            continue
+        name = str(fact.get("name") or fact.get("flag") or "").strip().lstrip("-")
+        if not name:
+            raise ParameterExtractionError(
+                "inferred parameter needs a name", "invalid_inferred_parameter",
+            )
+        default = fact.get("default") if "default" in fact else fact.get("value")
+        reasons = _critical_reasons(name)
+        fact_confidence = fact.get("confidence")
+        item_confidence = capped if fact_confidence is None else min(
+            max(float(fact_confidence), 0.0), INFERRED_CONFIDENCE,
+        )
+        parameters.append(ExtractedParameter(
+            name=name,
+            default=default,
+            type=str(fact.get("type") or "string"),
+            source=str(fact.get("source") or source),
+            file=str(fact.get("path") or fact.get("file") or ""),
+            line=int(fact.get("line") or index),
+            help=str(fact.get("help") or ""),
+            evidence_excerpt=str(fact.get("evidence_excerpt") or fact.get("evidence") or ""),
+            required=bool(fact.get("required", False)),
+            critical=bool(fact.get("critical", bool(reasons))),
+            critical_reasons=reasons,
+            origin="inferred",
+            confidence=item_confidence,
+            unresolved=(
+                bool(fact.get("unresolved", default is None))
+            ),
+            unresolved_reason=str(
+                fact.get("unresolved_reason")
+                or ("inferred_without_default" if default is None else "")
             ),
         ))
     return _result(parameters)
@@ -641,7 +704,7 @@ def extract_from_files(files: Iterable[dict[str, Any]]) -> ParameterExtraction:
         elif lower.endswith(".smk") or lower.rsplit("/", 1)[-1] == "snakefile":
             parameters.extend(_extract_snakemake(path, content).parameters)
         elif lower.endswith((".md", ".txt", ".rst")):
-            parameters.extend(_extract_docs(path, content).parameters)
+            parameters.extend(extract_inferred_from_text(content, path=path, source="docs").parameters)
         elif lower.endswith((".c", ".cc", ".cpp", ".h", ".java", ".js", ".ts")):
             unsupported.append(path)
     result = _result(parameters)
