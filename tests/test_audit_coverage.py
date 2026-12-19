@@ -34,6 +34,8 @@ class AuditCoverageGateTest(unittest.TestCase):
         self.assertIn("bio.step.approved", required)
         self.assertIn("bio.checkpoint.created", required)
         self.assertIn("bio.run.parameter_stale_warning", required)
+        self.assertIn("human.approval.revoked", required)
+        self.assertIn("code.parameter_memory.expired", required)
         self.assertIn("bio.checkpoint.created", RUNTIME_GOVERNANCE_REQUIRED_ACTIONS)
         self.assertEqual(required, sorted(required))
 
