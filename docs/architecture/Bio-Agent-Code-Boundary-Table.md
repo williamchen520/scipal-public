@@ -4,6 +4,7 @@
 > 日期：2026-12-19
 > 范围：BioAgent 的代码理解、代码生产、验证、冻结、复用，以及 DSH 作为可选 provider 的边界
 > 关联：Agent contracts、Bio run/step、ToolContract/ToolRelease、CodeRAG、CodeWorkspace/CodeDerivation、sandbox、ToolInspector、Harness
+> 审计链设计：[Audit-Chain-v2-Design](Audit-Chain-v2-Design.md)
 
 ## 0. 定义
 

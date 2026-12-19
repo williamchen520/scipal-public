@@ -2412,3 +2412,24 @@ Follow-up:
 ```text
 worker candidate signature / test result loop
 ```
+
+## 2026-12-19 — PR #1828 Audit Chain v2 design
+
+```text
+PR: #1828
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: Markdown documentation PR; human requested no test run for docs PR.
+local_evidence:
+  no tests run for this docs-only PR per human instruction
+  git diff --check OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+resolve seven audit-chain design decisions
+separate audit events / approval+gate / parameter digest into PRs
+```

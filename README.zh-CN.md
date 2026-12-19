@@ -420,6 +420,7 @@ Harness MCP 的 GUI profile 挂载
 - [Agent 三契约](docs/architecture/Agent-Contracts-Design.md)
 - [Bio 平台架构](docs/architecture/Bio-Platform-Architecture.md)
 - [功能图](docs/architecture/Functional-Map.md)
+- [审计链 v2 设计](docs/architecture/Audit-Chain-v2-Design.md)
 - [Bio Agent Code 边界表](docs/architecture/Bio-Agent-Code-Boundary-Table.md)
 - [Code Capability Golden Tasks](docs/ops/Code-Capability-Golden-Tasks-2026-12-18.md)
 - [DSH ACP Provider Smoke](docs/ops/DSH-ACP-Provider-Smoke-2026-12-18.md)
