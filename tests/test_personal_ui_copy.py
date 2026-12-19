@@ -20,6 +20,9 @@ class PersonalUiCopyTest(unittest.TestCase):
         self.assertIn("Code Workbench", code)
         self.assertIn("Personal Owner / Maintainer", code)
         self.assertIn("不是 Enterprise", code)
+        self.assertIn("代码实现提案", code)
+        self.assertIn("origin", code)
+        self.assertIn("unresolved", code)
 
 
 if __name__ == "__main__":
