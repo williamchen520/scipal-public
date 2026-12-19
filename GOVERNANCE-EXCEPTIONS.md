@@ -3453,3 +3453,46 @@ Follow-up:
 ```text
 none
 ```
+
+## 2026-12-20 — PR #1876 trust-root key file
+
+```text
+PR: #1876
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SCIPAL_APPROVAL_TRUST_ROOT_KEY_FILE supplies the optional trust-root key
+  full suite: 2749 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135198 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval revocation reason persistence
+```
+
+## 2026-12-20 — PR #1877 revocation reason
+
+```text
+PR: #1877
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  approval revocation reason is stored and shown in the audit report
+  PostgreSQL E2E passed with migration 144
+  full suite: 2749 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135202 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval effective expiry state in audit report
+```

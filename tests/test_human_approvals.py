@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import os
+import tempfile
 import unittest
 from dataclasses import replace
 from datetime import datetime, timezone
+from pathlib import Path
 from unittest import mock
 
 from services.governance.approvals import (
@@ -37,7 +39,7 @@ class FakeStore:
 
     def revoke(self, approval_id, actor, reason):
         record = self.records[approval_id]
-        updated = replace(record, state="revoked")
+        updated = replace(record, state="revoked", revocation_reason=reason)
         self.records[approval_id] = updated
         return updated
 
@@ -118,6 +120,7 @@ class HumanApprovalTests(unittest.TestCase):
         record = self._create(registry)
         revoked = registry.revoke(record.approval_id, "human_1", "no longer needed")
         self.assertEqual(revoked.state, "revoked")
+        self.assertEqual(revoked.revocation_reason, "no longer needed")
         with self.assertRaises(ApprovalError) as ctx:
             registry.use(
                 record.approval_id,
@@ -172,6 +175,28 @@ class HumanApprovalTests(unittest.TestCase):
                 target_id="tool_1@1.0.0",
                 target_digest="sha256:abc",
             )
+        self.assertEqual(used.state, "used")
+
+    def test_trust_root_key_file_is_supported(self):
+        registry = self._registry()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trust-root.key"
+            path.write_text("file-secret\n", encoding="utf-8")
+            with mock.patch.dict(
+                os.environ,
+                {"SCIPAL_APPROVAL_TRUST_ROOT_KEY_FILE": str(path)},
+                clear=True,
+            ):
+                record = self._create(registry)
+                self.assertTrue(record.signature.startswith("hmac-sha256:"))
+                used = registry.use(
+                    record.approval_id,
+                    workspace_id="ws_1",
+                    action="tool.release.approve",
+                    target_type="tool_release",
+                    target_id="tool_1@1.0.0",
+                    target_digest="sha256:abc",
+                )
         self.assertEqual(used.state, "used")
 
     def test_approval_is_bound_to_target_digest(self):

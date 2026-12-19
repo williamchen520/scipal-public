@@ -9,6 +9,7 @@ import secrets
 import uuid
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Protocol
 
 from services.db.pg_pool import core_connection
@@ -18,6 +19,7 @@ from services.governance.personal_approval import actor_is_human, is_self_approv
 
 APPROVAL_STATES = {"active", "used", "expired", "revoked"}
 APPROVAL_TRUST_ROOT_ENV = "SCIPAL_APPROVAL_TRUST_ROOT_KEY"
+APPROVAL_TRUST_ROOT_KEY_FILE_ENV = "SCIPAL_APPROVAL_TRUST_ROOT_KEY_FILE"
 APPROVAL_TRUST_ROOT_PREVIOUS_ENV = "SCIPAL_APPROVAL_TRUST_ROOT_PREVIOUS_KEYS"
 
 
@@ -38,7 +40,16 @@ def _iso(value: Any) -> str:
 
 
 def _trust_root_key() -> str:
-    return os.environ.get(APPROVAL_TRUST_ROOT_ENV, "").strip()
+    key = os.environ.get(APPROVAL_TRUST_ROOT_ENV, "").strip()
+    if key:
+        return key
+    path = os.environ.get(APPROVAL_TRUST_ROOT_KEY_FILE_ENV, "").strip()
+    if not path:
+        return ""
+    try:
+        return Path(path).read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
 
 
 def _trust_root_verification_keys() -> list[str]:
@@ -110,6 +121,7 @@ class ApprovalRecord:
     single_use: bool = True
     used_at: str = ""
     state: str = "active"
+    revocation_reason: str = ""
     created_at: str = ""
     audit_event_id: str = ""
     signature: str = ""
@@ -129,6 +141,7 @@ class ApprovalRecord:
             "single_use": self.single_use,
             "used_at": self.used_at,
             "state": self.state,
+            "revocation_reason": self.revocation_reason,
             "created_at": self.created_at,
             "audit_event_id": self.audit_event_id,
             "signature": self.signature,
@@ -151,6 +164,7 @@ class ApprovalRecord:
             single_use=bool(value.get("single_use", True)),
             used_at=_iso(value.get("used_at")) if value.get("used_at") else "",
             state=str(value.get("state") or "active"),
+            revocation_reason=str(value.get("revocation_reason") or ""),
             created_at=_iso(value.get("created_at")),
             audit_event_id=str(value.get("audit_event_id") or ""),
             signature=str(value.get("signature") or ""),
@@ -325,9 +339,9 @@ class PostgresApprovalStore:
             if record.state != "active":
                 raise ApprovalError("approval is not active", "approval_not_active")
             updated = pg.execute(
-                "UPDATE human_approvals SET state='revoked' "
+                "UPDATE human_approvals SET state='revoked', revocation_reason=%s "
                 "WHERE approval_id=%s RETURNING *",
-                (approval_id,),
+                (reason, approval_id),
             ).fetchone()
             event = new_event(
                 workspace_id=record.workspace_id,
