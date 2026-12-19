@@ -96,6 +96,7 @@ Wired and verified in the baseline:
   BioAgent code authoring defaults to SciPal local provider; DSH is optional and mainly serves SciPal maintenance/development,
   code implement route uses the local provider by default and needs no DSH,
   bio_code_author worker task runs the local provider inside the scheduler worker,
+  bio_code_author can optionally create a CodeWorkspace candidate derivation,
   CodeProposal carries effective parameters, critical parameters and hidden critical flags,
   code capability golden tasks for parameter/proposal contracts,
   CodeAuthor propose_tests surface with test-file validation,
@@ -341,7 +342,7 @@ Current scale (2026-12-18):
 42 blueprint groups
 136 locked migrations
 18 capability entries
-2703 unit/integration tests (68 skipped)
+2704 unit/integration tests (68 skipped)
 ```
 
 ---

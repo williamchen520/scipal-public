@@ -29,6 +29,7 @@ from services.plugins import PluginRegistry, PluginRunner
 from services.runtime.orchestrator import Orchestrator, PluginInvocation
 from services.runtime.agent_loop import BoundedAgentLoop
 from services.runtime.async_inbox import DurableAsyncResultInbox
+from services.runtime.code_workspaces import CodeWorkspaceRegistry
 from services.review.llm_client import create_llm_client
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
@@ -197,7 +198,26 @@ def execute_bio_code_author(
         base_snapshot=str(payload.get("base_snapshot") or ""),
         top_k=top_k,
     ))
-    return {"kind": "bio_code_author", "proposal": asdict(proposal)}
+    proposal_dict = asdict(proposal)
+    derivation = None
+    code_workspace_id = str(payload.get("code_workspace_id") or "").strip()
+    if code_workspace_id:
+        workspace_id = str(payload.get("workspace_id") or "").strip()
+        if not workspace_id:
+            raise ValueError("workspace_id required when code_workspace_id is provided")
+        actor = str(payload.get("actor") or "bio_code_author_worker").strip()
+        derivation = CodeWorkspaceRegistry().create_candidate_from_proposal(
+            workspace_id,
+            actor,
+            code_workspace_id,
+            proposal_dict,
+            notes=str(payload.get("notes") or ""),
+        )
+    return {
+        "kind": "bio_code_author",
+        "proposal": proposal_dict,
+        "derivation": derivation,
+    }
 
 
 def _plugin_invocations(payload: dict[str, Any]) -> list[PluginInvocation]:

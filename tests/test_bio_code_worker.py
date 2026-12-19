@@ -72,6 +72,37 @@ class BioCodeWorkerTest(unittest.TestCase):
                 {"task": "add normalize"}, task_id="task_1",
             )
 
+    def test_bio_code_author_can_create_workspace_candidate(self):
+        with mock.patch.dict(os.environ, {
+            "SCIPAL_BIO_CODE_PROVIDER": "",
+            "SCIPAL_DSH_ACP_COMMAND": "",
+        }), mock.patch(
+            "services.scheduler.worker.create_llm_client",
+            return_value=_FakeLLM(),
+        ), mock.patch(
+            "services.scheduler.worker._bio_code_search",
+            return_value=lambda query, top_k: HITS,
+        ), mock.patch(
+            "services.scheduler.worker.CodeWorkspaceRegistry",
+        ) as registry:
+            registry.return_value.create_candidate_from_proposal.return_value = {
+                "derivation_id": "deriv_1",
+                "status": "candidate",
+            }
+            result = worker.execute_bio_code_author(
+                {
+                    "library_id": "lib_1",
+                    "task": "add normalize",
+                    "target_paths": ["src/a.py"],
+                    "workspace_id": "ws_1",
+                    "code_workspace_id": "cw_1",
+                },
+                task_id="task_1",
+                run_id="run_1",
+            )
+        self.assertEqual(result["derivation"]["derivation_id"], "deriv_1")
+        registry.return_value.create_candidate_from_proposal.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
