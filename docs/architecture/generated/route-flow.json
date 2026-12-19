@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "e306523756830054d269da19d8ffe18d10578968f94b5768a70c3ce195f66734"
+    "source_sha256": "1835d516dc443a9f22d9b826369fa7a2e6fabc7b106b4726b20403e2150f9f2a"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -1060,6 +1060,41 @@
       "endpoint": "bio.approvals_create",
       "method": "POST",
       "rule": "/api/bio/approvals",
+      "service_modules": [
+        "services.experiments.bio_runs",
+        "services.governance.approvals",
+        "services.runtime.bio_cases",
+        "services.runtime.bio_evidence",
+        "services.runtime.bio_incidents",
+        "services.runtime.bio_sampling",
+        "services.runtime.bio_steps",
+        "services.runtime.bio_validation",
+        "services.runtime.code_workspaces",
+        "services.runtime.execution_sites",
+        "services.runtime.operations",
+        "services.runtime.platform_audit_report",
+        "services.runtime.platform_readiness",
+        "services.runtime.provider_health",
+        "services.runtime.site_jobs",
+        "services.runtime.tool_contracts",
+        "services.runtime.tool_inspection_memory",
+        "services.runtime.tool_inspector",
+        "services.runtime.tool_releases",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.bio",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "bio",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "bio.approvals_revoke",
+      "method": "POST",
+      "rule": "/api/bio/approvals/<approval_id>/revoke",
       "service_modules": [
         "services.experiments.bio_runs",
         "services.governance.approvals",
@@ -11051,12 +11086,12 @@
   "stats": {
     "by_confidence": {
       "direct-import": 154,
-      "direct-import+sql-literal": 297,
+      "direct-import+sql-literal": 298,
       "route-only": 17
     },
-    "mapped_to_module": 453,
-    "routes": 468,
-    "with_service": 451,
-    "with_table": 297
+    "mapped_to_module": 454,
+    "routes": 469,
+    "with_service": 452,
+    "with_table": 298
   }
 }

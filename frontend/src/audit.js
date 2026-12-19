@@ -42,6 +42,25 @@ function shortDigest(value) {
   return text.length > 18 ? `${text.slice(0, 18)}…` : text;
 }
 
+function revokeButton(record) {
+  if (record.state !== "active") return "";
+  const button = el("button", "撤销");
+  button.addEventListener("click", async () => {
+    if (!window.confirm(`撤销 approval ${record.approval_id}?`)) return;
+    try {
+      await api(`/api/bio/approvals/${encodeURIComponent(record.approval_id)}/revoke`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: "revoked from audit UI" }),
+      });
+      await load();
+    } catch (error) {
+      errorBox.textContent = error.message;
+    }
+  });
+  return button;
+}
+
 function renderRows(node, headers, rows) {
   node.replaceChildren();
   if (!rows.length) {
@@ -139,7 +158,7 @@ async function load() {
     );
     renderRows(
       document.getElementById("bio-approvals"),
-      ["approval_id", "actor", "action", "target", "scope", "signature_status", "state", "expires_at"],
+      ["approval_id", "actor", "action", "target", "scope", "signature_status", "state", "expires_at", "操作"],
       (bioReport.recent?.approvals || []).map((item) => [
         item.approval_id,
         item.actor_id,
@@ -149,6 +168,7 @@ async function load() {
         item.signature_status,
         item.state,
         item.expires_at,
+        revokeButton(item),
       ]),
     );
     renderRows(

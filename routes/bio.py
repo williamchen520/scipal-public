@@ -454,7 +454,31 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
                 "error": str(exc),
                 "code": getattr(exc, "code", "invalid_request"),
             }), 400
-        return jsonify(record.to_dict()), 201
+        return jsonify(record.as_dict()), 201
+
+    @bp.post("/api/bio/approvals/<approval_id>/revoke")
+    def approvals_revoke(approval_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        require_human_action()
+        payload = request.get_json(silent=True) or {}
+        try:
+            record = ApprovalRegistry().revoke(
+                approval_id, user_id, str(payload.get("reason") or ""),
+                workspace_id=workspace_id,
+            )
+        except ApprovalError as exc:
+            status = 404 if exc.code == "approval_not_found" else (
+                409 if exc.code in {
+                    "approval_not_active", "approval_signature_invalid",
+                    "approval_workspace_mismatch",
+                } else 400
+            )
+            return jsonify({"error": str(exc), "code": exc.code}), status
+        return jsonify(record.as_dict())
 
     @bp.post("/api/bio/tool-releases/<tool_id>/<version>/approve")
     def tool_releases_approve(tool_id: str, version: str):

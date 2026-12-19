@@ -432,12 +432,15 @@ class ApprovalRegistry:
 
     def revoke(
         self, approval_id: str, actor: str, reason: str = "",
+        *, workspace_id: str = "",
     ) -> ApprovalRecord:
         if not actor_is_human(actor):
             raise ApprovalError("only a human can revoke approval", "approval_human_required")
         record = self.store.get(approval_id)
         if record is None:
             raise ApprovalError("approval not found", "approval_not_found")
+        if workspace_id and record.workspace_id != workspace_id:
+            raise ApprovalError("approval workspace mismatch", "approval_workspace_mismatch")
         self._verify_trust_root(record)
         return self.store.revoke(approval_id, actor, str(reason or ""))
 

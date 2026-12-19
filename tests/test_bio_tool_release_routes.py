@@ -112,9 +112,9 @@ class ToolReleaseRouteTest(unittest.TestCase):
         }
         with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
              mock.patch("routes.bio.require_human_action"), \
-             mock.patch("routes.bio.ApprovalRegistry") as registry:
+            mock.patch("routes.bio.ApprovalRegistry") as registry:
             record = registry.return_value.create.return_value
-            record.to_dict.return_value = {"approval_id": "appr_1"}
+            record.as_dict.return_value = {"approval_id": "appr_1"}
             response = self.client.post("/api/bio/approvals", json=payload)
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json["approval_id"], "appr_1")
@@ -126,6 +126,23 @@ class ToolReleaseRouteTest(unittest.TestCase):
             scope="",
             ttl_seconds=86400,
             single_use=True,
+        )
+
+    def test_revoke_approval(self):
+        self._session()
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.ApprovalRegistry") as registry:
+            record = registry.return_value.revoke.return_value
+            record.as_dict.return_value = {"approval_id": "appr_1", "state": "revoked"}
+            response = self.client.post(
+                "/api/bio/approvals/appr_1/revoke",
+                json={"reason": "cleanup"},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["state"], "revoked")
+        registry.return_value.revoke.assert_called_once_with(
+            "appr_1", "u1", "cleanup", workspace_id="ws_1",
         )
 
 

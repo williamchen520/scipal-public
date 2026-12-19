@@ -3303,6 +3303,29 @@ Follow-up:
 none
 ```
 
+## 2026-12-20 — PR #1875 approval revocation route
+
+```text
+PR: #1875
+base: dev
+approved_by: human (session user "批准合并，继续"; route approval given explicitly)
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  POST /api/bio/approvals/<approval_id>/revoke added with human-action check
+  audit report approval rows expose an active-only revoke button
+  approvals create response now uses ApprovalRecord.as_dict()
+  full suite: 2748 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135187 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+external trust-root key file support
+```
+
 ## 2026-12-19 — PR #1874 parameter memory expiry
 
 ```text
