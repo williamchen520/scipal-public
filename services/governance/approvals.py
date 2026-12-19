@@ -125,6 +125,9 @@ class ApprovalStore(Protocol):
     def mark_used(
         self, approval_id: str, used_at: str, actor: str,
     ) -> ApprovalRecord: ...
+    def revoke(
+        self, approval_id: str, actor: str, reason: str,
+    ) -> ApprovalRecord: ...
 
 
 class PostgresApprovalStore:
@@ -237,6 +240,52 @@ class PostgresApprovalStore:
             pg.commit()
         return ApprovalRecord.from_row(updated)
 
+    def revoke(
+        self, approval_id: str, actor: str, reason: str,
+    ) -> ApprovalRecord:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM human_approvals WHERE approval_id=%s FOR UPDATE",
+                (approval_id,),
+            ).fetchone()
+            if row is None:
+                raise ApprovalError("approval not found", "approval_not_found")
+            record = ApprovalRecord.from_row(row)
+            if record.state == "revoked":
+                return record
+            if record.state != "active":
+                raise ApprovalError("approval is not active", "approval_not_active")
+            updated = pg.execute(
+                "UPDATE human_approvals SET state='revoked' "
+                "WHERE approval_id=%s RETURNING *",
+                (approval_id,),
+            ).fetchone()
+            event = new_event(
+                workspace_id=record.workspace_id,
+                aggregate_type="human_approval",
+                aggregate_id=record.approval_id,
+                action="human.approval.revoked",
+                result="succeeded",
+                actor_id=actor,
+                actor_type="human" if actor_is_human(actor) else "worker",
+                auth_method="approval",
+                object_digest=record.target_digest,
+                approval_id=record.approval_id,
+                approval_scope=record.scope,
+                approval_expires=record.expires_at,
+                metadata={
+                    "action": record.action,
+                    "target_type": record.target_type,
+                    "target_id": record.target_id,
+                    "reason": reason,
+                    "personal_self_approval": is_self_approvable(record.action),
+                },
+            )
+            append_audit(pg, event)
+            pg.commit()
+        return ApprovalRecord.from_row(updated)
+
 
 class ApprovalRegistry:
     def __init__(self, store: ApprovalStore | None = None) -> None:
@@ -309,3 +358,10 @@ class ApprovalRegistry:
         return self.store.mark_used(
             approval_id, _now().isoformat(), actor,
         )
+
+    def revoke(
+        self, approval_id: str, actor: str, reason: str = "",
+    ) -> ApprovalRecord:
+        if not actor_is_human(actor):
+            raise ApprovalError("only a human can revoke approval", "approval_human_required")
+        return self.store.revoke(approval_id, actor, str(reason or ""))

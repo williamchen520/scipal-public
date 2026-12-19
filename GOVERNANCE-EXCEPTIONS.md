@@ -3171,3 +3171,25 @@ Follow-up:
 ```text
 approval revocation audit event
 ```
+
+## 2026-12-19 — PR #1863 approval revocation
+
+```text
+PR: #1863
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  human approvals can be revoked; only human actors may revoke
+  human.approval.revoked audit event is appended
+  full suite: 2743 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 134908 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+audit report UI correlation fields
+```
