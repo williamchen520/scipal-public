@@ -103,6 +103,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   对象绑定的人工 approval 记录、五态 gate 结果、derivation freeze 审批、
   发布审批/gate 强制检查、approval HTTP 签发路由、审计报告/UI 可见性、
   参数 digest、stale 检查、运行入口 stale 阻断与运行参数 override stale 规则、
+  code proposal 与 bio_code_author worker 审计事件、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
@@ -339,7 +340,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 140 locked migrations
 18 capability entries
-2724 unit/integration tests (68 skipped)
+2726 unit/integration tests (68 skipped)
 ```
 
 ---

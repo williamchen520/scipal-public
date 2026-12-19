@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "3cdc0af18ffa3eb8370fab921c67895c9da0a6a88cd4558998312ca648c65297"
+    "source_sha256": "34e587a1c1f92a5a051c90effd540c2221d23c5ac1173c58772ec7712e41afb1"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -4836,6 +4836,7 @@
       "rule": "/api/code/libraries",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4853,6 +4854,7 @@
       "rule": "/api/code/libraries/<library_id>/answer",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4870,6 +4872,7 @@
       "rule": "/api/code/libraries/<library_id>/context",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4887,6 +4890,7 @@
       "rule": "/api/code/libraries/<library_id>/environment",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4904,6 +4908,7 @@
       "rule": "/api/code/libraries/<library_id>/executions",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4921,6 +4926,7 @@
       "rule": "/api/code/libraries/<library_id>/executions",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4938,6 +4944,7 @@
       "rule": "/api/code/libraries/<library_id>/executions/stats",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4955,6 +4962,7 @@
       "rule": "/api/code/libraries/<library_id>/feedback",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4972,6 +4980,7 @@
       "rule": "/api/code/libraries/<library_id>/implement",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4989,6 +4998,7 @@
       "rule": "/api/code/libraries/<library_id>/implement/execute",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5006,6 +5016,7 @@
       "rule": "/api/code/libraries/<library_id>/map",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5023,6 +5034,7 @@
       "rule": "/api/code/libraries/<library_id>/outline",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5040,6 +5052,7 @@
       "rule": "/api/code/libraries/<library_id>/search",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5057,6 +5070,7 @@
       "rule": "/api/code/libraries/<library_id>/status",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5074,6 +5088,7 @@
       "rule": "/api/code/libraries/<library_id>/trace",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5091,6 +5106,7 @@
       "rule": "/api/code/libraries/<library_id>/tree",
       "service_modules": [
         "services.agents.bio_code",
+        "services.governance.code_audit",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",

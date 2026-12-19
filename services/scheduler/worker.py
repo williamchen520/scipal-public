@@ -24,6 +24,10 @@ from services.agents.builtin import build_agent_registry
 from services.agents.bio_code import CodeAuthoringRequest, build_code_authoring_provider
 from services.agents.contracts import AgentResult
 from services.governance.audit import append_audit
+from services.governance.code_audit import (
+    record_bio_code_author_completed,
+    record_code_proposal_created,
+)
 from services.hypothesis.candidates import collect as collect_hypothesis_candidates
 from services.plugins import PluginRegistry, PluginRunner
 from services.runtime.orchestrator import Orchestrator, PluginInvocation
@@ -200,18 +204,35 @@ def execute_bio_code_author(
     ))
     proposal_dict = asdict(proposal)
     derivation = None
+    workspace_id = str(payload.get("workspace_id") or "").strip()
+    actor = str(payload.get("actor") or "bio_code_author_worker").strip()
     code_workspace_id = str(payload.get("code_workspace_id") or "").strip()
     if code_workspace_id:
-        workspace_id = str(payload.get("workspace_id") or "").strip()
         if not workspace_id:
             raise ValueError("workspace_id required when code_workspace_id is provided")
-        actor = str(payload.get("actor") or "bio_code_author_worker").strip()
         derivation = CodeWorkspaceRegistry().create_candidate_from_proposal(
             workspace_id,
             actor,
             code_workspace_id,
             proposal_dict,
             notes=str(payload.get("notes") or ""),
+        )
+    if workspace_id:
+        record_code_proposal_created(
+            workspace_id=workspace_id,
+            actor=actor,
+            proposal=proposal_dict,
+            task_id=task_id,
+            run_id=run_id,
+            source="bio_code_author_worker",
+        )
+        record_bio_code_author_completed(
+            workspace_id=workspace_id,
+            actor=actor,
+            task_id=task_id,
+            proposal=proposal_dict,
+            derivation=derivation,
+            run_id=run_id,
         )
     return {
         "kind": "bio_code_author",

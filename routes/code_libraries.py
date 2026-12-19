@@ -8,6 +8,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import asdict
 from typing import Any
 
 from flask import Blueprint, jsonify, request, session
@@ -16,6 +17,7 @@ from config.settings import DATABASE_PATH
 from services.platform.libraries import get_library, set_status
 from services.agents.bio_code import CodeAuthoringRequest, build_code_authoring_provider
 from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
+from services.governance.code_audit import record_code_proposal_created
 from services.security.human_action import require_human_action
 from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
@@ -209,7 +211,7 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
 
     @bp.post("/api/code/libraries/<library_id>/implement")
     def implement(library_id: str):
-        _, error = _library(library_id)
+        library, error = _library(library_id)
         if error:
             return error
         body = request.get_json(silent=True) or {}
@@ -244,6 +246,12 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
                 target_paths=tuple(target_paths),
                 top_k=5,
             ))
+            record_code_proposal_created(
+                workspace_id=str(library.get("workspace_id") or ""),
+                actor=str(session.get("user_id") or "system"),
+                proposal=asdict(proposal),
+                source="code_library_implement",
+            )
             return jsonify({
                 "proposal_id": proposal.proposal_id,
                 "status": proposal.status,
@@ -258,6 +266,9 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
                 "parameters": list(proposal.parameters),
                 "critical_parameters": list(proposal.critical_parameters),
                 "hidden_critical": list(proposal.hidden_critical),
+                "parameter_digest": proposal.parameter_digest,
+                "critical_parameter_digest": proposal.critical_parameter_digest,
+                "runtime_parameter_digest": proposal.runtime_parameter_digest,
                 "citations_detail": items,
             }), 200
         except ValueError as exc:

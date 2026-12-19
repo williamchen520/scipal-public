@@ -85,23 +85,30 @@ class BioCodeWorkerTest(unittest.TestCase):
         ), mock.patch(
             "services.scheduler.worker.CodeWorkspaceRegistry",
         ) as registry:
-            registry.return_value.create_candidate_from_proposal.return_value = {
-                "derivation_id": "deriv_1",
-                "status": "candidate",
-            }
-            result = worker.execute_bio_code_author(
-                {
-                    "library_id": "lib_1",
-                    "task": "add normalize",
-                    "target_paths": ["src/a.py"],
-                    "workspace_id": "ws_1",
-                    "code_workspace_id": "cw_1",
-                },
-                task_id="task_1",
-                run_id="run_1",
-            )
+            with mock.patch(
+                "services.scheduler.worker.record_code_proposal_created",
+            ) as proposal_audit, mock.patch(
+                "services.scheduler.worker.record_bio_code_author_completed",
+            ) as worker_audit:
+                registry.return_value.create_candidate_from_proposal.return_value = {
+                    "derivation_id": "deriv_1",
+                    "status": "candidate",
+                }
+                result = worker.execute_bio_code_author(
+                    {
+                        "library_id": "lib_1",
+                        "task": "add normalize",
+                        "target_paths": ["src/a.py"],
+                        "workspace_id": "ws_1",
+                        "code_workspace_id": "cw_1",
+                    },
+                    task_id="task_1",
+                    run_id="run_1",
+                )
         self.assertEqual(result["derivation"]["derivation_id"], "deriv_1")
         registry.return_value.create_candidate_from_proposal.assert_called_once()
+        proposal_audit.assert_called_once()
+        worker_audit.assert_called_once()
 
 
 if __name__ == "__main__":

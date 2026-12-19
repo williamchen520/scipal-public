@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "3cdc0af18ffa3eb8370fab921c67895c9da0a6a88cd4558998312ca648c65297"
+    "source_sha256": "34e587a1c1f92a5a051c90effd540c2221d23c5ac1173c58772ec7712e41afb1"
   },
   "cycles": [
     [
@@ -741,6 +741,10 @@
     {
       "from": "routes.code_libraries",
       "to": "services.agents.bio_code"
+    },
+    {
+      "from": "routes.code_libraries",
+      "to": "services.governance.code_audit"
     },
     {
       "from": "routes.code_libraries",
@@ -2201,6 +2205,14 @@
     {
       "from": "services.governance.approvals",
       "to": "services.governance.personal_approval"
+    },
+    {
+      "from": "services.governance.code_audit",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.governance.code_audit",
+      "to": "services.governance.audit"
     },
     {
       "from": "services.governance.personal_approval",
@@ -4196,6 +4208,10 @@
     },
     {
       "from": "services.scheduler.worker",
+      "to": "services.governance.code_audit"
+    },
+    {
+      "from": "services.scheduler.worker",
       "to": "services.hypothesis.candidates"
     },
     {
@@ -5478,6 +5494,7 @@
     "services.governance",
     "services.governance.approvals",
     "services.governance.audit",
+    "services.governance.code_audit",
     "services.governance.gates",
     "services.governance.personal_approval",
     "services.h5_webhook",
@@ -5962,8 +5979,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1289,
-    "modules": 691,
+    "internal_imports": 1293,
+    "modules": 692,
     "parse_errors": 11
   }
 }
