@@ -91,6 +91,13 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
             "FROM audit_events WHERE workspace_id=%s ORDER BY created_at DESC,event_id DESC LIMIT %s",
             (workspace_id, limit),
         ).fetchall()]
+        memories = [dict(row) for row in pg.execute(
+            "SELECT memory_id,tool_id,tool_version,parameter_name,"
+            "value_json AS value,dataset_id,outcome,status,expires_at,created_at "
+            "FROM parameter_memories WHERE workspace_id=%s "
+            "ORDER BY created_at DESC LIMIT %s",
+            (workspace_id, limit),
+        ).fetchall()]
         gate_rows = pg.execute(
             "SELECT gate_status,count(*) AS count FROM audit_events "
             "WHERE workspace_id=%s AND gate_status<>'' GROUP BY gate_status",
@@ -100,7 +107,7 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
         audit_chain = verify_workspace(pg, workspace_id)
     for rows in (
         contracts, validations, incidents, repairs, runs, approvals,
-        derivations, tool_releases, audit_events,
+        derivations, tool_releases, audit_events, memories,
     ):
         for row in rows:
             for key in ("approved_at", "created_at", "expires_at", "used_at", "updated_at"):
@@ -112,5 +119,5 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
         "tool_contracts": contracts, "validations": validations, "incidents": incidents,
         "repairs": repairs, "runs": runs, "approvals": approvals,
         "code_derivations": derivations, "tool_releases": tool_releases,
-        "audit_events": audit_events,
+        "audit_events": audit_events, "parameter_memories": memories,
     }, audit_chain=audit_chain, gate_counts=gate_counts)

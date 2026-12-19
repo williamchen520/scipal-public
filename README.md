@@ -117,6 +117,7 @@ Wired and verified in the baseline:
   PostgreSQL code capability E2E audit sequence test,
   approval scope enforcement,
   parameter-level memory for tool outcomes,
+  parameter memory report/UI visibility,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
