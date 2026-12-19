@@ -256,7 +256,7 @@ class ToolReleaseRegistry:
             runtime_parameter_digest=str(derivation.get("runtime_parameter_digest") or ""),
         )
         row = self.tools.register(workspace_id, spec, actor=actor)
-        self.derivations.freeze_derivation(workspace_id, derivation_id, actor)
+        self.derivations.freeze_derivation(workspace_id, actor, derivation_id)
         return row
 
     def approve(

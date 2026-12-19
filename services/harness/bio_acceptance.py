@@ -47,7 +47,7 @@ class _Derivations:
             "patch_hash": "sha256:" + "e" * 64,
         }
 
-    def freeze_derivation(self, workspace_id, derivation_id, actor):
+    def freeze_derivation(self, workspace_id, actor, derivation_id):
         row = self.get_derivation(workspace_id, derivation_id)
         if row:
             row["status"] = "approved"
