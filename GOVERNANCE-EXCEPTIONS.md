@@ -2954,3 +2954,25 @@ Follow-up:
 ```text
 action unit / checkpoint / human gate
 ```
+
+## 2026-12-19 — PR #1853 parameter-level memory
+
+```text
+PR: #1853
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  parameter_memories table + ParameterMemoryRegistry
+  recorded / invalidated audit events
+  full suite: 2734 tests, OK (skipped=69), PYTHON_EXIT=0
+  code budget 134517 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+parameter memory report / UI
+```
