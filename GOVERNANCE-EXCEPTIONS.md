@@ -2391,3 +2391,24 @@ Follow-up:
 ```text
 wiring bio_code_author result into CodeWorkspace candidate / review chain
 ```
+
+## 2026-12-19 — PR #1826 worker candidate derivation
+
+```text
+PR: #1826
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  bio_code_author optionally creates CodeWorkspace candidate derivation
+  worker test covers candidate creation
+  full suite: 2704 tests, OK (skipped=68), PYTHON_EXIT=0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+worker candidate signature / test result loop
+```

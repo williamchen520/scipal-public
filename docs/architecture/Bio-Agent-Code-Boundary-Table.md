@@ -115,6 +115,8 @@ Worker 入口：
   -> scheduler worker execute_bio_code_author
   -> build_code_authoring_provider（默认 local_model）
   -> CodeProposal result
+  可选：code_workspace_id + workspace_id
+    -> CodeWorkspace candidate derivation（test_status=not_run）
 
 路由测试在不配置 DSH 的情况下通过。
 ```
