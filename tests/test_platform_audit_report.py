@@ -14,11 +14,15 @@ from services.runtime.platform_audit_report import build_audit_report
 class AuditReportTest(unittest.TestCase):
     def test_build_report_counts_and_readiness(self):
         report = build_audit_report("ws_1", {"status": "not_ready", "blockers": ["approved_tool_release"]},
-                                    {"tool_contracts": [{"contract_id": "tc_1"}], "validations": []})
+                                    {"tool_contracts": [{"contract_id": "tc_1"}], "validations": []},
+                                    audit_chain={"ok": True, "checked": 2},
+                                    gate_counts={"PASS": 2})
         self.assertEqual(report["workspace_id"], "ws_1")
         self.assertEqual(report["readiness"]["status"], "not_ready")
         self.assertEqual(report["counts"]["tool_contracts"], 1)
         self.assertIn("validations", report["recent"])
+        self.assertTrue(report["audit_chain"]["ok"])
+        self.assertEqual(report["gate_counts"]["PASS"], 2)
 
 
 class AuditReportRouteTest(unittest.TestCase):

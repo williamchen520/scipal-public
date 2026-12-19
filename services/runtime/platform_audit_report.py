@@ -7,6 +7,7 @@ from typing import Any
 
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
+from services.audit.chain import verify_workspace
 from services.runtime.platform_readiness import platform_readiness
 
 
@@ -14,14 +15,26 @@ def _iso(value: Any) -> Any:
     return value.isoformat() if hasattr(value, "isoformat") else value
 
 
-def build_audit_report(workspace_id: str, readiness: dict[str, Any], recent: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
-    return {
+def build_audit_report(
+    workspace_id: str,
+    readiness: dict[str, Any],
+    recent: dict[str, list[dict[str, Any]]],
+    *,
+    audit_chain: dict[str, Any] | None = None,
+    gate_counts: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    report = {
         "workspace_id": workspace_id,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "readiness": readiness,
         "recent": recent,
         "counts": {key: len(value) for key, value in recent.items()},
     }
+    if audit_chain is not None:
+        report["audit_chain"] = audit_chain
+    if gate_counts is not None:
+        report["gate_counts"] = gate_counts
+    return report
 
 
 def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, Any]:
@@ -53,12 +66,51 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
             "FROM experiment_runs WHERE workspace_id=%s ORDER BY created_at DESC LIMIT %s",
             (workspace_id, limit),
         ).fetchall()]
-    for rows in (contracts, validations, incidents, repairs, runs):
+        approvals = [dict(row) for row in pg.execute(
+            "SELECT approval_id,actor_id,action,target_type,target_id,target_digest,scope,"
+            "expires_at,single_use,used_at,state,created_at "
+            "FROM human_approvals WHERE workspace_id=%s ORDER BY created_at DESC LIMIT %s",
+            (workspace_id, limit),
+        ).fetchall()]
+        derivations = [dict(row) for row in pg.execute(
+            "SELECT derivation_id,code_workspace_id,status,test_status,"
+            "parameter_digest,critical_parameter_digest,runtime_parameter_digest,created_at "
+            "FROM code_derivations WHERE workspace_id=%s ORDER BY created_at DESC LIMIT %s",
+            (workspace_id, limit),
+        ).fetchall()]
+        tool_releases = [dict(row) for row in pg.execute(
+            "SELECT tool_id,version,release_status,derivation_id,"
+            "parameter_digest,critical_parameter_digest,runtime_parameter_digest,updated_at "
+            "FROM experiment_tools WHERE workspace_id=%s AND release_status<>'legacy' "
+            "ORDER BY updated_at DESC LIMIT %s",
+            (workspace_id, limit),
+        ).fetchall()]
+        audit_events = [dict(row) for row in pg.execute(
+            "SELECT event_id,aggregate_type,aggregate_id,action,result,actor_id,actor_type,"
+            "auth_method,object_digest,parameter_digest,gate_id,rule_id,gate_status,approval_id,created_at "
+            "FROM audit_events WHERE workspace_id=%s ORDER BY created_at DESC,event_id DESC LIMIT %s",
+            (workspace_id, limit),
+        ).fetchall()]
+        gate_rows = pg.execute(
+            "SELECT gate_status,count(*) AS count FROM audit_events "
+            "WHERE workspace_id=%s AND gate_status<>'' GROUP BY gate_status",
+            (workspace_id,),
+        ).fetchall()
+        gate_counts = {str(row["gate_status"]): int(row["count"]) for row in gate_rows}
+        audit_chain = verify_workspace(pg, workspace_id)
+    for rows in (
+        contracts, validations, incidents, repairs, runs, approvals,
+        derivations, tool_releases, audit_events,
+    ):
         for row in rows:
-            for key in ("approved_at", "created_at"):
+            for key in ("approved_at", "created_at", "expires_at", "used_at", "updated_at"):
                 if key in row:
                     row[key] = _iso(row[key])
+            if "event_id" in row:
+                row["event_id"] = str(row["event_id"])
     return build_audit_report(workspace_id, platform_readiness(workspace_id), {
         "tool_contracts": contracts, "validations": validations, "incidents": incidents,
-        "repairs": repairs, "runs": runs,
-    })
+        "repairs": repairs, "runs": runs, "approvals": approvals,
+        "code_derivations": derivations, "tool_releases": tool_releases,
+        "audit_events": audit_events,
+    }, audit_chain=audit_chain, gate_counts=gate_counts)

@@ -37,13 +37,28 @@ function runLink(multiRunId) {
   return link;
 }
 
+function shortDigest(value) {
+  const text = String(value || "");
+  return text.length > 18 ? `${text.slice(0, 18)}…` : text;
+}
+
+function renderRows(node, headers, rows) {
+  node.replaceChildren();
+  if (!rows.length) {
+    node.appendChild(el("div", "empty", "暂无数据。"));
+    return;
+  }
+  node.appendChild(table(headers, rows));
+}
+
 async function load() {
   errorBox.textContent = "";
   try {
-    const [adjudications, conflicts, queue] = await Promise.all([
+    const [adjudications, conflicts, queue, bioReport] = await Promise.all([
       api("/api/rag/audit/adjudications?limit=200"),
       api("/api/rag/audit/conflicts?limit=200"),
       api("/api/audit/queue?limit=200"),
+      api("/api/bio/platform/audit-report?limit=50"),
     ]);
     const aBox = document.getElementById("adjudications");
     const cBox = document.getElementById("conflicts");
@@ -97,6 +112,58 @@ async function load() {
           ])
         )
       );
+    const chain = bioReport.audit_chain || {};
+    document.getElementById("bio-audit-summary").textContent =
+      `workspace=${bioReport.workspace_id || ""}; chain_ok=${chain.ok}; ` +
+      `events=${(bioReport.recent?.audit_events || []).length}; ` +
+      `gate_counts=${JSON.stringify(bioReport.gate_counts || {})}`;
+    renderRows(
+      document.getElementById("bio-approvals"),
+      ["approval_id", "actor", "action", "target", "state", "expires_at"],
+      (bioReport.recent?.approvals || []).map((item) => [
+        item.approval_id,
+        item.actor_id,
+        item.action,
+        `${item.target_type}:${item.target_id}`,
+        item.state,
+        item.expires_at,
+      ]),
+    );
+    renderRows(
+      document.getElementById("bio-derivations"),
+      ["derivation_id", "status", "test_status", "parameter_digest", "created_at"],
+      (bioReport.recent?.code_derivations || []).map((item) => [
+        item.derivation_id,
+        item.status,
+        item.test_status,
+        shortDigest(item.parameter_digest),
+        item.created_at,
+      ]),
+    );
+    renderRows(
+      document.getElementById("bio-tool-releases"),
+      ["tool", "release_status", "derivation_id", "parameter_digest", "updated_at"],
+      (bioReport.recent?.tool_releases || []).map((item) => [
+        `${item.tool_id}@${item.version}`,
+        item.release_status,
+        item.derivation_id,
+        shortDigest(item.parameter_digest),
+        item.updated_at,
+      ]),
+    );
+    renderRows(
+      document.getElementById("bio-audit-events"),
+      ["created_at", "action", "aggregate", "actor", "result", "gate_status", "approval_id"],
+      (bioReport.recent?.audit_events || []).map((item) => [
+        item.created_at,
+        item.action,
+        `${item.aggregate_type}:${item.aggregate_id}`,
+        item.actor_id,
+        item.result,
+        item.gate_status,
+        item.approval_id,
+      ]),
+    );
   } catch (error) {
     if (String(error.message).includes("401")) {
       window.location.replace("/login.html");
