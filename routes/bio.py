@@ -33,6 +33,7 @@ from services.runtime.platform_readiness import platform_readiness
 from services.runtime.platform_audit_report import platform_audit_report
 from services.runtime.provider_health import refresh_provider_health
 from services.security.human_action import require_human_action
+from services.governance.approvals import ApprovalError, ApprovalRegistry
 
 
 def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
@@ -426,6 +427,34 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         except (ToolReleaseError, ValueError) as exc:
             return tool_release_error(exc) if isinstance(exc, ToolReleaseError) else error(str(exc))
         return jsonify(row), 201
+
+    @bp.post("/api/bio/approvals")
+    def approvals_create():
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        require_human_action()
+        payload = request.get_json(silent=True) or {}
+        try:
+            record = ApprovalRegistry().create(
+                workspace_id,
+                user_id,
+                str(payload.get("action") or ""),
+                target_type=str(payload.get("target_type") or ""),
+                target_id=str(payload.get("target_id") or ""),
+                target_digest=str(payload.get("target_digest") or ""),
+                scope=str(payload.get("scope") or ""),
+                ttl_seconds=int(payload.get("ttl_seconds") or 86400),
+                single_use=bool(payload.get("single_use", True)),
+            )
+        except (ApprovalError, ValueError, TypeError) as exc:
+            return jsonify({
+                "error": str(exc),
+                "code": getattr(exc, "code", "invalid_request"),
+            }), 400
+        return jsonify(record.to_dict()), 201
 
     @bp.post("/api/bio/tool-releases/<tool_id>/<version>/approve")
     def tool_releases_approve(tool_id: str, version: str):

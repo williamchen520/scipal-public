@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 467,
+  "count": 468,
   "routes": [
     {
       "rule": "/",
@@ -331,6 +331,12 @@
       "method": "POST",
       "endpoint": "tenancy.switch_workspace",
       "blueprint": "tenancy"
+    },
+    {
+      "rule": "/api/bio/approvals",
+      "method": "POST",
+      "endpoint": "bio.approvals_create",
+      "blueprint": "bio"
     },
     {
       "rule": "/api/bio/cases",

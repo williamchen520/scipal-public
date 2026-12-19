@@ -94,6 +94,39 @@ class ToolReleaseRouteTest(unittest.TestCase):
             response = self.client.get("/api/bio/tool-releases/t1/1.0.0")
         self.assertEqual(response.status_code, 404)
 
+    def test_create_approval_requires_human_action(self):
+        self._session()
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
+            response = self.client.post("/api/bio/approvals", json={})
+        self.assertEqual(response.status_code, 403)
+
+    def test_create_approval(self):
+        self._session()
+        payload = {
+            "action": "tool.release.approve",
+            "target_type": "tool_release",
+            "target_id": "scanpy.qc@1.0.0",
+            "target_digest": "sha256:abc",
+        }
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.ApprovalRegistry") as registry:
+            record = registry.return_value.create.return_value
+            record.to_dict.return_value = {"approval_id": "appr_1"}
+            response = self.client.post("/api/bio/approvals", json=payload)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json["approval_id"], "appr_1")
+        registry.return_value.create.assert_called_once_with(
+            "ws_1", "u1", "tool.release.approve",
+            target_type="tool_release",
+            target_id="scanpy.qc@1.0.0",
+            target_digest="sha256:abc",
+            scope="",
+            ttl_seconds=86400,
+            single_use=True,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

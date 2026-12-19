@@ -101,7 +101,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   CodeAuthor propose_tests 能力与 test 文件校验、
   审计事件 v2 schema/versioning 与代码能力事件覆盖、
   对象绑定的人工 approval 记录、五态 gate 结果、derivation freeze 审批、
-  发布审批/gate 强制检查、
+  发布审批/gate 强制检查、approval HTTP 签发路由、
   参数 digest、stale 检查、运行入口 stale 阻断与运行参数 override stale 规则、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -335,11 +335,11 @@ docs/capabilities/        capability manifest
 
 ```text
 393 endpoint paths
-467 route+method
+468 route+method
 42 blueprint groups
 140 locked migrations
 18 capability entries
-2722 unit/integration tests (68 skipped)
+2724 unit/integration tests (68 skipped)
 ```
 
 ---
