@@ -119,13 +119,14 @@ async function load() {
       `gate_counts=${JSON.stringify(bioReport.gate_counts || {})}`;
     renderRows(
       document.getElementById("bio-approvals"),
-      ["approval_id", "actor", "action", "target", "scope", "state", "expires_at"],
+      ["approval_id", "actor", "action", "target", "scope", "signature", "state", "expires_at"],
       (bioReport.recent?.approvals || []).map((item) => [
         item.approval_id,
         item.actor_id,
         item.action,
         `${item.target_type}:${item.target_id}`,
         item.scope,
+        item.signature ? "signed" : "unsigned",
         item.state,
         item.expires_at,
       ]),

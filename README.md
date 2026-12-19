@@ -121,6 +121,7 @@ Wired and verified in the baseline:
   approval trust-root key rotation,
   approval trust-root covered in code capability E2E,
   audit report UI approval scope and run/checkpoint correlation,
+  audit report UI shows approval signature state,
   Code Workbench proposal UI with parameter provenance,
   Code Workbench parameter details: nullable / return_type / unresolved_reason,
   unresolved critical parameter freeze gate,
