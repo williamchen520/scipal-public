@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from unittest import mock
 
 from services.governance.approvals import (
+    approval_signature_status,
     ApprovalError,
     ApprovalRecord,
     ApprovalRegistry,
@@ -135,9 +136,10 @@ class HumanApprovalTests(unittest.TestCase):
         ):
             record = self._create(registry)
             self.assertTrue(record.signature.startswith("hmac-sha256:"))
-            registry.store.records[record.approval_id] = replace(
-                record, target_digest="sha256:tampered",
-            )
+            self.assertEqual(approval_signature_status(record), "valid")
+            tampered = replace(record, target_digest="sha256:tampered")
+            self.assertEqual(approval_signature_status(tampered), "invalid")
+            registry.store.records[record.approval_id] = tampered
             with self.assertRaises(ApprovalError) as ctx:
                 registry.use(
                     record.approval_id,

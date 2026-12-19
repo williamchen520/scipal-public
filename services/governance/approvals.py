@@ -86,6 +86,15 @@ def _signature_valid(record: "ApprovalRecord", key: str) -> bool:
     return bool(record.signature) and hmac.compare_digest(record.signature, expected)
 
 
+def approval_signature_status(record: "ApprovalRecord") -> str:
+    if not record.signature:
+        return "unsigned"
+    keys = _trust_root_verification_keys()
+    if not keys:
+        return "unverified"
+    return "valid" if any(_signature_valid(record, key) for key in keys) else "invalid"
+
+
 @dataclass(frozen=True)
 class ApprovalRecord:
     approval_id: str
