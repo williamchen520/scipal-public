@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "42a259255ce008ed20134f74cca2071e09ab8e719300a8ad201edae17deb9b34"
+    "source_sha256": "652c13a92d88a0565739e92aa6d8d9218b49118c2bd71f1e5902a1f2d7b42043"
   },
   "bindings": [
     {
@@ -2473,6 +2473,16 @@
       "line": 61,
       "name": "SCIPAL_INTERNAL_TOKEN",
       "source_module": "code_rag.api",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "code_rag\\architecture_diagnostics.py",
+      "kind": "env",
+      "line": 207,
+      "name": "SCIPAL_ARCHIFY_LIVE",
+      "source_module": "code_rag.architecture_diagnostics",
       "target_module": "",
       "target_symbol": ""
     },
@@ -7123,12 +7133,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 711,
+    "bindings": 712,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 88,
       "dynamic_import": 6,
-      "env": 460,
+      "env": 461,
       "registry": 39
     },
     "unresolved_dynamic": 18,

@@ -2,10 +2,15 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any, Protocol
 
 MAX_TOP_K = 20
+ARCHIFY_COMMIT = "fdca69ddb12499a0f1c9264f1857a8410bf3df49"
 
 
 class ArchitectureDiagnosticsProvider(Protocol):
@@ -117,3 +122,92 @@ class SnapshotArtifactDiagnosticsProvider:
             commit=commit or self.commit, scope=scope,
             baseline=baseline, top_k=top_k,
         )
+
+
+def _git_head(path: Path) -> str:
+    proc = subprocess.run(
+        ["git", "-C", str(path), "rev-parse", "HEAD"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+class LiveArchifyDiagnosticsProvider:
+    """Optional pinned sidecar; disabled unless explicitly enabled."""
+
+    def __init__(
+        self, repo_root: str | Path, archify_root: str | Path,
+        config_path: str | Path, *, snapshot_id: str = "", commit: str = "",
+        language: str = "py", timeout: float = 180.0,
+        archify_commit: str = ARCHIFY_COMMIT, enabled: bool = False,
+    ) -> None:
+        self.repo_root = Path(repo_root).resolve()
+        self.archify_root = Path(archify_root).resolve()
+        self.config_path = Path(config_path).resolve()
+        self.snapshot_id = snapshot_id
+        self.commit = commit
+        self.language = language
+        self.timeout = timeout
+        self.archify_commit = archify_commit
+        self.enabled = enabled
+
+    def architecture_diagnostics(
+        self, *, snapshot_id: str, commit: str = "", scope: str = "package",
+        baseline: bool = True, top_k: int = 10,
+    ) -> dict[str, Any]:
+        if not self.enabled:
+            return _unavailable("live_disabled", snapshot_id, commit)
+        if self.snapshot_id and snapshot_id != self.snapshot_id:
+            return _unavailable("snapshot_mismatch", snapshot_id, commit)
+        if self.commit and commit != self.commit:
+            return _unavailable("commit_mismatch", snapshot_id, commit)
+        if self.archify_commit and _git_head(self.archify_root) != self.archify_commit:
+            return _unavailable("archify_unpinned", snapshot_id, commit)
+        if self.commit and _git_head(self.repo_root) != self.commit:
+            return _unavailable("commit_mismatch", snapshot_id, commit)
+        node = shutil.which("node")
+        if not node:
+            return _unavailable("node_missing", snapshot_id, commit)
+        with tempfile.TemporaryDirectory(prefix="scipal-archify-") as tmp:
+            out = Path(tmp)
+            command = [
+                node, str(self.archify_root / "archify" / "bin" / "archify.mjs"),
+                "code-analysis", "check", str(self.repo_root),
+                "--language", self.language,
+                "--config", str(self.config_path),
+                "--out", str(out), "--fail-on", "never", "--json",
+            ]
+            try:
+                proc = subprocess.run(
+                    command, cwd=self.archify_root, capture_output=True,
+                    text=True, encoding="utf-8", errors="replace",
+                    timeout=self.timeout,
+                )
+            except subprocess.TimeoutExpired:
+                return _unavailable("archify_timeout", snapshot_id, commit)
+            except OSError:
+                return _unavailable("archify_failed", snapshot_id, commit)
+            findings_path = out / "findings.json"
+            if not findings_path.is_file():
+                return _unavailable("archify_no_findings", snapshot_id, commit)
+            try:
+                raw = json.loads(findings_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return _unavailable("archify_invalid", snapshot_id, commit)
+        return normalize_architecture_diagnostics(
+            raw, snapshot_id=snapshot_id, commit=commit or self.commit,
+            scope=scope, baseline=baseline, top_k=top_k,
+        )
+
+
+def live_archify_provider_from_env(
+    repo_root: str | Path, archify_root: str | Path, config_path: str | Path,
+    **kwargs: Any,
+) -> LiveArchifyDiagnosticsProvider | None:
+    if os.environ.get("SCIPAL_ARCHIFY_LIVE", "").strip().lower() not in {
+        "1", "true", "yes", "on",
+    }:
+        return None
+    return LiveArchifyDiagnosticsProvider(
+        repo_root, archify_root, config_path, enabled=True, **kwargs,
+    )

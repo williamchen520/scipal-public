@@ -2,13 +2,18 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from code_rag.architecture_diagnostics import (
+    ARCHIFY_COMMIT,
     FakeArchitectureDiagnosticsProvider,
+    LiveArchifyDiagnosticsProvider,
     SnapshotArtifactDiagnosticsProvider,
+    live_archify_provider_from_env,
     normalize_architecture_diagnostics,
 )
 from code_rag.code_intelligence import CodeIntelligence
@@ -91,6 +96,61 @@ class ArchitectureDiagnosticsTest(unittest.TestCase):
             ).architecture_diagnostics()
             self.assertFalse(other["available"])
             self.assertEqual(other["reason"], "snapshot_mismatch")
+
+    def test_live_provider_is_disabled_by_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            provider = LiveArchifyDiagnosticsProvider(
+                tmp, tmp, Path(tmp) / "config.json", snapshot_id="snap_1",
+            )
+            result = provider.architecture_diagnostics(snapshot_id="snap_1")
+        self.assertFalse(result["available"])
+        self.assertEqual(result["reason"], "live_disabled")
+
+    def test_live_provider_runs_pinned_sidecar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archify = root / "archify"
+            (archify / "archify" / "bin").mkdir(parents=True)
+            (archify / "archify" / "bin" / "archify.mjs").write_text("", encoding="utf-8")
+            config = root / "config.json"
+            config.write_text("{}", encoding="utf-8")
+            provider = LiveArchifyDiagnosticsProvider(
+                root / "repo", archify, config,
+                snapshot_id="snap_1", enabled=True,
+            )
+
+            def fake_run(command, **kwargs):
+                out = Path(command[command.index("--out") + 1])
+                out.mkdir(parents=True, exist_ok=True)
+                (out / "findings.json").write_text(json.dumps(_raw()), encoding="utf-8")
+                return mock.Mock(returncode=0, stdout="", stderr="")
+
+            with mock.patch(
+                "code_rag.architecture_diagnostics._git_head",
+                return_value=ARCHIFY_COMMIT,
+            ), mock.patch(
+                "code_rag.architecture_diagnostics.shutil.which",
+                return_value="node",
+            ), mock.patch(
+                "code_rag.architecture_diagnostics.subprocess.run",
+                side_effect=fake_run,
+            ):
+                result = provider.architecture_diagnostics(snapshot_id="snap_1")
+        self.assertTrue(result["available"])
+        self.assertEqual(result["boundary_findings"], 1)
+        self.assertEqual(result["snapshot_id"], "snap_1")
+
+    def test_live_provider_feature_flag(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ, {"SCIPAL_ARCHIFY_LIVE": ""},
+        ):
+            self.assertIsNone(live_archify_provider_from_env(tmp, tmp, tmp))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ, {"SCIPAL_ARCHIFY_LIVE": "1"},
+        ):
+            provider = live_archify_provider_from_env(tmp, tmp, tmp)
+            self.assertIsNotNone(provider)
+            self.assertTrue(provider.enabled)
 
 
 if __name__ == "__main__":
