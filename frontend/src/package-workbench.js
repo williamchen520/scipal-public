@@ -1,0 +1,194 @@
+const $ = (id) => document.getElementById(id);
+
+function el(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function table(headers, rows) {
+  const node = el("table");
+  const head = el("tr");
+  for (const header of headers) head.appendChild(el("th", header));
+  node.appendChild(head);
+  for (const row of rows) {
+    const tr = el("tr");
+    for (const value of row) tr.appendChild(el("td", value ?? ""));
+    node.appendChild(tr);
+  }
+  return node;
+}
+
+function clear(node) {
+  node.replaceChildren();
+}
+
+function showJson(node, value) {
+  node.appendChild(el("pre", JSON.stringify(value, null, 2)));
+}
+
+function renderSummary(bundle) {
+  const profile = bundle.profile || {};
+  const ruleSet = bundle.rules || {};
+  $("package-summary").textContent =
+    `package=${profile.package_name || ""}; version=${profile.version || ""}; ` +
+    `snapshot=${profile.snapshot_id || ""}; commit=${profile.commit || ""}; ` +
+    `language=${profile.language || ""}`;
+  const box = $("rule-summary");
+  clear(box);
+  const status = el("div", `rules=${ruleSet.status || "unknown"}; blocking=${(ruleSet.blocking || []).join(",") || "none"}`);
+  status.className = `pill ${ruleSet.status === "passed" ? "pass" : "fail"}`;
+  box.appendChild(status);
+  box.appendChild(table(
+    ["rule", "status", "required", "message"],
+    (ruleSet.rules || []).map((item) => [
+      item.id, item.status, item.required ? "yes" : "no", item.message,
+    ]),
+  ));
+}
+
+function renderGraph(graph) {
+  const box = $("package-graph");
+  clear(box);
+  const nodes = graph.nodes || [];
+  const edges = graph.edges || [];
+  box.appendChild(el("p", `nodes=${nodes.length}; edges=${edges.length}; public_api=${(graph.public_api || []).length}`));
+  box.appendChild(table(
+    ["kind", "name", "path", "line", "public", "test"],
+    nodes.map((node) => [
+      node.kind, node.name, node.path, `${node.start_line}-${node.end_line}`,
+      node.is_public ? "yes" : "", node.is_test ? "yes" : "",
+    ]),
+  ));
+  box.appendChild(table(
+    ["relation", "from", "to", "source", "confidence"],
+    edges.map((edge) => [
+      edge.relation, edge.src, edge.dst, edge.source, edge.confidence,
+    ]),
+  ));
+}
+
+function renderPlan(plan) {
+  const box = $("refactor-plan");
+  clear(box);
+  box.appendChild(el("p",
+    `operation=${plan.operation || ""}; status=${plan.status || ""}; ` +
+    `source=${plan.source || ""}; target=${plan.target || ""}; ` +
+    `writes_production=${plan.writes_production}; requires_approval=${plan.requires_approval}`));
+  box.appendChild(table(
+    ["field", "value"],
+    [
+      ["affected_files", (plan.affected_files || []).join(", ")],
+      ["tests", (plan.tests || []).join(", ")],
+      ["risks", (plan.risks || []).join(", ")],
+      ["rule_gate", JSON.stringify(plan.rule_gate || {})],
+      ["shim", JSON.stringify(plan.shim || null)],
+    ],
+  ));
+  if (plan.steps && plan.steps.length) {
+    box.appendChild(el("p", "steps:"));
+    box.appendChild(table(["action", "detail"], plan.steps.map((step) => [step.action, step.detail])));
+  }
+  if (plan.import_rewrites && plan.import_rewrites.length) {
+    box.appendChild(el("p", "import rewrites:"));
+    showJson(box, plan.import_rewrites);
+  }
+}
+
+function renderCompatibility(compat) {
+  const box = $("compatibility");
+  clear(box);
+  const verdict = el("div", `verdict=${compat.verdict || "unknown"}; promotable=${compat.promotable}`);
+  verdict.className = `pill ${String(compat.verdict || "").replace("blocked", "blocked").replace("breaking", "breaking")}`;
+  box.appendChild(verdict);
+  const diff = compat.api_diff || {};
+  box.appendChild(table(
+    ["API change", "values"],
+    [
+      ["added", (diff.public_api_added || []).join(", ")],
+      ["removed", (diff.public_api_removed || []).join(", ")],
+      ["changed", (diff.public_api_changed || []).join(", ")],
+      ["deps added", (diff.dependencies_added || []).join(", ")],
+      ["deps removed", (diff.dependencies_removed || []).join(", ")],
+      ["breaking", String(diff.breaking)],
+    ],
+  ));
+  const tests = compat.tests || {};
+  const golden = compat.golden || {};
+  box.appendChild(table(
+    ["check", "provided", "passed", "failed"],
+    [
+      ["tests", String(tests.provided), String(tests.passed), (tests.failed || []).join(", ")],
+      ["golden", String(golden.provided), String(golden.passed), (golden.failed || []).join(", ")],
+    ],
+  ));
+  if (compat.reasons && compat.reasons.length) {
+    box.appendChild(el("p", `reasons: ${compat.reasons.join("; ")}`));
+  }
+}
+
+function renderBundle(bundle) {
+  $("workbench").hidden = false;
+  renderSummary(bundle);
+  renderGraph(bundle.graph || {});
+  renderPlan(bundle.plan || {});
+  renderCompatibility(bundle.compatibility || {});
+  $("decision").hidden = true;
+}
+
+function makeDecision(bundle, decision) {
+  const profile = bundle.profile || {};
+  return {
+    decision,
+    reason: $("decision-reason").value.trim(),
+    package_name: profile.package_name || "",
+    version: profile.version || "",
+    snapshot_id: profile.snapshot_id || "",
+    commit: profile.commit || "",
+    decided_at: new Date().toISOString(),
+    persisted_to_audit_chain: false,
+  };
+}
+
+function downloadJson(name, value) {
+  const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+let currentBundle = null;
+let currentDecision = null;
+$("bundle-file").addEventListener("change", async (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    currentBundle = JSON.parse(await file.text());
+    currentDecision = null;
+    $("workbench-error").textContent = "";
+    renderBundle(currentBundle);
+  } catch (error) {
+    $("workbench-error").textContent = `bundle parse failed: ${error.message}`;
+  }
+});
+$("approve").addEventListener("click", () => {
+  if (!currentBundle) return;
+  currentDecision = makeDecision(currentBundle, "approved");
+  $("decision").hidden = false;
+  $("decision").textContent = JSON.stringify(currentDecision, null, 2);
+});
+$("reject").addEventListener("click", () => {
+  if (!currentBundle) return;
+  currentDecision = makeDecision(currentBundle, "rejected");
+  $("decision").hidden = false;
+  $("decision").textContent = JSON.stringify(currentDecision, null, 2);
+});
+$("download-decision").addEventListener("click", () => {
+  if (!currentDecision) return;
+  downloadJson("package-workbench-decision.json", currentDecision);
+});

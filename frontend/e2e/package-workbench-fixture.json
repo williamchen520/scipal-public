@@ -1,0 +1,66 @@
+{
+  "profile": {
+    "package_name": "bio-demo",
+    "version": "1.0.0",
+    "language": "python",
+    "snapshot_id": "snap_1",
+    "commit": "abc123",
+    "public_api": [{"name": "run", "kind": "function", "path": "src/bio_demo/__init__.py"}],
+    "dependencies": [{"name": "scanpy", "version": "1.9", "source": "pyproject.toml"}],
+    "environment": {"manager": "pyproject", "manifest_path": "pyproject.toml"},
+    "tests": ["tests/test_core.py"]
+  },
+  "graph": {
+    "nodes": [
+      {"node_id": "n1", "kind": "function", "name": "run", "path": "src/bio_demo/core.py", "start_line": 1, "end_line": 2, "is_public": true, "is_test": false, "snapshot_id": "snap_1"},
+      {"node_id": "n2", "kind": "function", "name": "test_run", "path": "tests/test_core.py", "start_line": 1, "end_line": 2, "is_public": false, "is_test": true, "snapshot_id": "snap_1"}
+    ],
+    "edges": [
+      {"src": "n2", "dst": "n1", "relation": "calls", "source": "resolver", "confidence": "high", "path": "tests/test_core.py", "start_line": 1, "snapshot_id": "snap_1"}
+    ],
+    "public_api": [{"name": "run", "kind": "function", "path": "src/bio_demo/__init__.py"}],
+    "tests": ["tests/test_core.py"]
+  },
+  "rules": {
+    "status": "passed",
+    "blocking": [],
+    "rules": [
+      {"id": "manifest.present", "category": "manifest", "status": "PASS", "required": true, "message": "package manifest found"},
+      {"id": "tests.present", "category": "tests", "status": "PASS", "required": true, "message": "test targets found"}
+    ]
+  },
+  "plan": {
+    "operation": "split",
+    "status": "planned",
+    "source": "src/bio_demo/core.py",
+    "target": "",
+    "symbols": ["run"],
+    "parts": {"src/bio_demo/run.py": ["run"]},
+    "steps": [{"action": "transform", "detail": "split"}],
+    "affected_files": ["tests/test_core.py"],
+    "import_rewrites": [{"from": "src/bio_demo/core.py", "to": "src/bio_demo/run.py", "symbols": ["run"]}],
+    "manifest_changes": [],
+    "shim": {"path": "src/bio_demo/core.py", "exports": ["run"]},
+    "tests": ["tests/test_core.py"],
+    "risks": [],
+    "requires_approval": true,
+    "writes_production": false,
+    "rule_gate": {"status": "passed", "blocking": []}
+  },
+  "compatibility": {
+    "verdict": "compatible",
+    "promotable": true,
+    "reasons": [],
+    "api_diff": {
+      "public_api_added": ["execute"],
+      "public_api_removed": [],
+      "public_api_changed": [],
+      "dependencies_added": [],
+      "dependencies_removed": [],
+      "breaking": false,
+      "version_changed": true
+    },
+    "tests": {"provided": true, "passed": true, "total": 1, "failed": []},
+    "golden": {"provided": true, "passed": true, "total": 1, "failed": []}
+  }
+}
