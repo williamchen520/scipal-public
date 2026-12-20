@@ -183,6 +183,7 @@ class CodeProposal:
     status: str = "proposed"
     note: str = "proposal only; not written, not applied, not executed"
     architecture_diagnostics: dict[str, Any] = field(default_factory=dict)
+    proposal_gate: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.proposal_id or not self.task:

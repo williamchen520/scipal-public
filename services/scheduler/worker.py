@@ -21,13 +21,18 @@ from services.db.pg_pool import pg_connection
 from services.db.pg_pool import core_connection
 from services.evidence.anchors import corpus_dsn
 from services.agents.builtin import build_agent_registry
-from services.agents.bio_code import CodeAuthoringRequest, build_code_authoring_provider
+from services.agents.bio_code import (
+    CodeAuthoringError,
+    CodeAuthoringRequest,
+    build_code_authoring_provider,
+)
 from services.agents.contracts import AgentResult
 from services.governance.audit import append_audit
 from services.governance.code_audit import (
     record_bio_code_author_completed,
     record_code_proposal_created,
 )
+from services.governance.code_proposal_gate import evaluate_code_proposal
 from services.hypothesis.candidates import collect as collect_hypothesis_candidates
 from services.plugins import PluginRegistry, PluginRunner
 from services.runtime.orchestrator import Orchestrator, PluginInvocation
@@ -230,6 +235,15 @@ def execute_bio_code_author(
         base_snapshot=base_snapshot,
         top_k=top_k,
     ))
+    gate = evaluate_code_proposal(
+        proposal, target_paths=raw_paths, expected_snapshot=base_snapshot,
+    )
+    if gate["status"] == "failed":
+        raise CodeAuthoringError(
+            "code proposal gate failed: " + "; ".join(gate["blocking"]),
+            "proposal_gate_failed",
+        )
+    proposal = replace(proposal, proposal_gate=gate)
     proposal_dict = asdict(proposal)
     derivation = None
     workspace_id = str(payload.get("workspace_id") or "").strip()
@@ -265,6 +279,7 @@ def execute_bio_code_author(
     return {
         "kind": "bio_code_author",
         "proposal": proposal_dict,
+        "proposal_gate": gate,
         "derivation": derivation,
     }
 

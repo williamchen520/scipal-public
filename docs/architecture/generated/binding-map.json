@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "652c13a92d88a0565739e92aa6d8d9218b49118c2bd71f1e5902a1f2d7b42043"
+    "source_sha256": "105e8b86d4e3e6c00dcd9b03a5d27b0e7c4fa5f11ee55edb97c811bf5c9faa7e"
   },
   "bindings": [
     {
@@ -1920,7 +1920,7 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "dynamic_getattr",
-      "line": 222,
+      "line": 227,
       "name": "model",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -3280,7 +3280,7 @@
       "confidence": "exact",
       "file": "services\\agents\\bio_code.py",
       "kind": "env",
-      "line": 423,
+      "line": 424,
       "name": "SCIPAL_BIO_CODE_PROVIDER",
       "source_module": "services.agents.bio_code",
       "target_module": "",
@@ -5380,7 +5380,7 @@
       "confidence": "exact",
       "file": "services\\scheduler\\worker.py",
       "kind": "env",
-      "line": 127,
+      "line": 132,
       "name": "SCIPAL_DEFAULT_WORKSPACE_ID",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -7120,7 +7120,7 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "registry",
-      "line": 381,
+      "line": 396,
       "name": "register",
       "source_module": "services.scheduler.worker",
       "target_module": "",

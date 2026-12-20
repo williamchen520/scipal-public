@@ -4541,3 +4541,27 @@ Follow-up:
 ```text
 A0-A3 architecture diagnostics integration complete
 ```
+
+
+## 2026-12-21 — PR #1925 deterministic CodeProposalGate
+
+```text
+PR: #1925
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  CodeProposalGate structural checks and worker integration added
+  tests.test_code_proposal_gate: 4 tests, OK
+  tests.test_code_proposal_gate + worker + contracts: 21 tests, OK
+  full suite: 2806 tests, OK (skipped=70)
+  code budget 138043 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+wire profile, sandbox/test and compatibility inputs into worker proposal gate
+```

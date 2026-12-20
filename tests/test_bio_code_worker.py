@@ -63,6 +63,7 @@ class BioCodeWorkerTest(unittest.TestCase):
         self.assertEqual(proposal["provider"], "local_model")
         self.assertEqual(proposal["model"], "local-test-model")
         self.assertEqual(proposal["files"][0]["path"], "src/a.py")
+        self.assertEqual(result["proposal_gate"]["status"], "passed")
 
     def test_bio_code_author_requires_task_and_library(self):
         with self.assertRaises(ValueError):
