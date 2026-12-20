@@ -57,6 +57,11 @@ baseline: config/archify-baseline.json
 scope: current pilot boundary + coupling diagnostics
 ```
 
+Boundary findings are `warning` severity in Archify, so `--fail-on error`
+alone would not gate a layer violation. The pilot adapter explicitly fails
+when any `architecture/boundary` finding exists, or when the SciPal parity
+presence check disagrees, regardless of `--fail-on`.
+
 The baseline started with two pre-existing coupling errors and is now empty
 after the cycle-refactor follow-up:
 
