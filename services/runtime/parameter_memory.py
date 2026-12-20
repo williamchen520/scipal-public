@@ -47,6 +47,9 @@ class ParameterMemoryStore(Protocol):
     def expire(
         self, workspace_id: str, memory_id: str, reason: str, actor: str = "system",
     ) -> dict[str, Any]: ...
+    def expire_due(
+        self, now: str, actor: str, limit: int = 100,
+    ) -> list[dict[str, Any]]: ...
 
 
 class PostgresParameterMemoryStore:
@@ -202,6 +205,30 @@ class PostgresParameterMemoryStore:
             pg.commit()
         return _row(row)
 
+    def expire_due(
+        self, now: str, actor: str, limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT workspace_id, memory_id FROM parameter_memories "
+                "WHERE status='active' AND expires_at IS NOT NULL "
+                "AND expires_at <= %s::timestamptz "
+                "ORDER BY expires_at LIMIT %s",
+                (now, limit),
+            ).fetchall()
+        expired: list[dict[str, Any]] = []
+        for row in rows:
+            try:
+                expired.append(self.expire(
+                    str(row["workspace_id"]), str(row["memory_id"]),
+                    "expired by sweeper", actor,
+                ))
+            except ParameterMemoryError as exc:
+                if exc.code != "memory_not_active":
+                    raise
+        return expired
+
 
 class ParameterMemoryRegistry:
     def __init__(self, store: ParameterMemoryStore | None = None) -> None:
@@ -259,6 +286,15 @@ class ParameterMemoryRegistry:
     ) -> dict[str, Any]:
         return self.store.expire(workspace_id, memory_id, reason, actor)
 
+    def sweep_expired(
+        self, now: datetime | None = None, *, actor: str = "memory-sweeper",
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        if limit < 1:
+            raise ParameterMemoryError("limit must be positive", "invalid_request")
+        timestamp = now.isoformat() if now is not None else _now()
+        return self.store.expire_due(timestamp, actor, limit)
+
 
 def parameter_memory_hints(
     workspace_id: str,
@@ -268,12 +304,22 @@ def parameter_memory_hints(
     *,
     registry: ParameterMemoryRegistry | None = None,
     limit: int = 50,
+    outcome: str = "",
+    sort_by: str = "created_at",
+    order: str = "desc",
 ) -> list[dict[str, Any]]:
+    if outcome and outcome not in OUTCOMES:
+        raise ParameterMemoryError("invalid outcome", "invalid_outcome")
+    if sort_by not in {"created_at", "outcome"}:
+        raise ParameterMemoryError("invalid sort field", "invalid_sort")
+    if order not in {"asc", "desc"}:
+        raise ParameterMemoryError("invalid sort order", "invalid_sort")
     names = {str(name) for name in parameter_names if str(name)}
     if not names:
         return []
     rows = (registry or ParameterMemoryRegistry()).query(
-        workspace_id, tool_id=tool_id, dataset_id=dataset_id, limit=limit,
+        workspace_id, tool_id=tool_id, dataset_id=dataset_id,
+        outcome=outcome, limit=limit,
     )
     grouped: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
@@ -289,6 +335,11 @@ def parameter_memory_hints(
             "conditions": row.get("conditions") or {},
             "created_at": row.get("created_at"),
         })
+    for memories in grouped.values():
+        memories.sort(
+            key=lambda item: str(item.get(sort_by) or ""),
+            reverse=order == "desc",
+        )
     return [
         {"parameter_name": name, "memories": grouped[name]}
         for name in sorted(grouped)

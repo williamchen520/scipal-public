@@ -3874,3 +3874,26 @@ Follow-up:
 ```text
 R-08 memory hints filtering/sorting and expiry cleanup
 ```
+
+## 2026-12-20 — PR #1896 parameter memory hints and sweeper
+
+```text
+PR: #1896
+base: dev
+approved_by: human (session user "批准合并。继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  hints outcome filter and created_at/outcome sort
+  parameter memory expiry sweeper and CLI
+  local PG16 E2E: 2 tests, OK
+  full suite: 2756 tests, OK (skipped=70)
+  code budget 135693 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R-05 ActionUnit independent model decision
+```

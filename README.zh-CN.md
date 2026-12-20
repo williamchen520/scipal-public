@@ -136,6 +136,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   审计报告展示 approval 撤销原因、
   过期 approval 被使用时写入 human.approval.expired 事件、
   approval 过期扫描与 CLI、
+  parameter memory hint 过滤/排序与过期扫描、
   approval 使用校验失败时写入 human.approval.denied 事件、
   Code Workbench 提案 UI 展示参数来源信息、
   Code Workbench 显示 nullable / return_type / unresolved_reason、
@@ -388,7 +389,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 145 locked migrations
 18 capability entries
-2754 unit/integration tests (70 skipped)
+2756 unit/integration tests (70 skipped)
 ```
 
 ---
