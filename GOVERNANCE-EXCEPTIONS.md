@@ -3984,3 +3984,25 @@ Follow-up:
 ```text
 R-12 code budget control
 ```
+
+## 2026-12-20 — PR #1901 code budget baseline
+
+```text
+PR: #1901
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  code budget ADR baseline updated to 2026-12-20
+  design document budget/warning/limit checked
+  SCALE_COUNTERS_OK endpoints=455 routes=469 migrations=146 budget=135697
+  local_ci --skip-tests: LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R-01 external trust root remains deferred (no external device)
+```

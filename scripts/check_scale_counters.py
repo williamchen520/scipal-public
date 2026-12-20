@@ -103,7 +103,26 @@ def main(argv: list[str] | None = None) -> int:
         test_counts.add(int(design_tests.group(1)))
     _match(design, r"(\d+) locked migrations", actual["migrations"], "Audit-Chain-v2-Design.md", errors)
     _match(design, r"(\d+) route\+method", actual["routes"], "Audit-Chain-v2-Design.md", errors)
-    _match(design, r"code budget (\d+)", actual["budget"], "Audit-Chain-v2-Design.md", errors)
+    budget_match = re.search(
+        r"code budget (\d+) / warning (\d+) / limit (\d+)", design,
+    )
+    if not budget_match:
+        errors.append("Audit-Chain-v2-Design.md: missing code budget line")
+    else:
+        if int(budget_match.group(1)) != actual["budget"]:
+            errors.append(
+                f"Audit-Chain-v2-Design.md: budget {budget_match.group(1)} != {actual['budget']}"
+            )
+        if int(budget_match.group(2)) != int(budget_config.get("warning", 0)):
+            errors.append(
+                f"Audit-Chain-v2-Design.md: warning {budget_match.group(2)} "
+                f"!= {budget_config.get('warning')}"
+            )
+        if int(budget_match.group(3)) != int(budget_config.get("limit", 0)):
+            errors.append(
+                f"Audit-Chain-v2-Design.md: limit {budget_match.group(3)} "
+                f"!= {budget_config.get('limit')}"
+            )
 
     if len(test_counts) > 1:
         errors.append(f"test counters disagree across docs: {sorted(test_counts)}")
