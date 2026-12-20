@@ -188,6 +188,7 @@ Wired and verified in the baseline:
   CLI bridge from Package Workbench decision JSON to code.review.decided,
   Package Workbench loads same-origin bundle URLs,
   bundle_digest binding between workbench decisions and bundle content,
+  PyWebView desktop-shell POC with per-run local desktop token,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -431,7 +432,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2820 unit/integration tests (70 skipped)
+2822 unit/integration tests (70 skipped)
 ```
 
 ---
@@ -536,6 +537,7 @@ not for clinical or regulated decisions
 - [Architecture Diagnostics Tool](docs/ops/architecture-diagnostics-tool.md)
 - [Code Proposal Gate](docs/ops/code-proposal-gate.md)
 - [Canonical JSON Evidence](docs/ops/canonical-evidence.md)
+- [Desktop Shell POC](docs/ops/desktop-shell.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [ActionUnit Decision 2026-12-20](docs/architecture/ActionUnit-Decision-2026-12-20.md)

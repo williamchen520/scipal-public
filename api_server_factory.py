@@ -55,6 +55,7 @@ def _embed_rows(rows: list[dict[str, Any]]) -> int:
 
 def _install_auth_hook(app: Flask) -> None:
     api_token = os.environ.get("SCIPAL_API_TOKEN", "").strip()
+    desktop_token = os.environ.get("SCIPAL_DESKTOP_TOKEN", "").strip()
     tokens: dict[str, Any] = {}
     try:
         import json
@@ -72,6 +73,19 @@ def _install_auth_hook(app: Flask) -> None:
         g.principal = None
         g.owner = "anonymous"
         path = request.path
+        if desktop_token and request.args.get("desktop_token"):
+            supplied = str(request.args.get("desktop_token") or "")
+            if hmac.compare_digest(supplied, desktop_token):
+                session.clear()
+                session["user_id"] = (
+                    os.environ.get("SCIPAL_DESKTOP_USER_ID", "desktop").strip()
+                    or "desktop"
+                )
+                session["workspace_id"] = (
+                    os.environ.get("SCIPAL_DESKTOP_WORKSPACE_ID", default_workspace).strip()
+                    or default_workspace
+                )
+                session.permanent = False
         if not path.startswith("/api/"):
             return None
         if path in ("/api/health", "/api/auth/login"):

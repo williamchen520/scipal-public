@@ -4852,3 +4852,28 @@ Follow-up:
 ```text
 evaluate a standalone frontend/desktop shell architecture
 ```
+
+
+## 2026-12-21 — PR #1938 PyWebView desktop shell POC
+
+```text
+PR: #1938
+base: dev
+approved_by: human (session user "批准合并，继续，记得把前端架构纳入治理")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  desktop shell starts Flask and loads workbench page
+  per-run desktop token establishes normal Flask session
+  --print-url smoke passed
+  tests.test_desktop_shell: 2 tests, OK
+  full suite: 2822 tests, OK (skipped=70)
+  code budget 138458 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+frontend architecture governance: web/, legacy frontend/, desktop shell, ARCHITECTURE.json and CI check
+```
