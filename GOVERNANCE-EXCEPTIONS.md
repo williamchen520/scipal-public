@@ -3559,3 +3559,45 @@ Follow-up:
 ```text
 parameter memory reason and expiry in audit report
 ```
+
+## 2026-12-20 — PR #1881 memory reason UI
+
+```text
+PR: #1881
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  audit report shows parameter memory reason and expires_at
+  full suite: 2750 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135243 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+approval revoke reason prompt in audit UI
+```
+
+## 2026-12-20 — PR #1882 revocation reason prompt
+
+```text
+PR: #1882
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  audit UI revocation action prompts for a reason and submits it
+  full suite: 2750 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135245 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+documentation counter alignment
+```
