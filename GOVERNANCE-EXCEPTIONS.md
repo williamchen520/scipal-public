@@ -4049,3 +4049,25 @@ Follow-up:
 ```text
 C1 PackageGraph v0
 ```
+
+## 2026-12-20 — PR #1904 PackageGraph v0
+
+```text
+PR: #1904
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  PackageGraph v0: nodes, contains/imports/calls edges, callers/callees/tests/public API
+  tests.test_package_graph: 3 tests, OK
+  full suite: 2763 tests, OK (skipped=70)
+  code budget 136365 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C2 Tool Gateway + Context Composer
+```
