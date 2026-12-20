@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.code_sandbox import run_sandbox
+from scripts.code_sandbox import run_sandbox, validate_test_target
 from services.runtime.code_attestation import (
     attestation_key_id,
     attestation_secret,
@@ -70,9 +70,13 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(proposal, dict):
                 self._json(400, {"error": "proposal must be an object"})
                 return
-            test_module = str(body.get("test_module") or "")
-            if not test_module.replace("_", "").replace(".", "").isalnum():
-                self._json(400, {"error": "invalid test_module"})
+            language = str(body.get("language") or "python").lower()
+            try:
+                test_module = validate_test_target(
+                    str(body.get("test_module") or ""), language,
+                )
+            except ValueError as exc:
+                self._json(400, {"error": str(exc)})
                 return
             timeout = max(1, min(int(body.get("timeout") or 60), 60))
             if not SEMAPHORE.acquire(timeout=QUEUE_WAIT):
@@ -88,6 +92,7 @@ class Handler(BaseHTTPRequestHandler):
                         image=str(body.get("image") or "scipal-app:latest"),
                         test_module=test_module,
                         timeout=timeout,
+                        language=language,
                     )
                 finally:
                     path.unlink(missing_ok=True)
@@ -105,6 +110,7 @@ class Handler(BaseHTTPRequestHandler):
                     "exit_code": result.get("exit_code"),
                     "duration_seconds": result.get("duration_seconds"),
                     "test_module": result.get("test_module"),
+                    "language": result.get("language"),
                     "image": result.get("image"),
                 }, ensure_ascii=False) + "\n")
             self._json(200, result)

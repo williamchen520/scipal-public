@@ -162,6 +162,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Code Intelligence 工具网关与受限上下文合成器、
   RefactorPlan v0 支持 split/move/rename/delete、shim 与测试影响、
   Compatibility Gate v0 支持 API diff、测试、golden output 与晋升判定、
+  多语言 sandbox runner：Python / R / Nextflow、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -399,7 +400,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2774 unit/integration tests (70 skipped)
+2776 unit/integration tests (70 skipped)
 ```
 
 ---

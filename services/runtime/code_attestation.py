@@ -35,6 +35,9 @@ def canonical_result(result: dict[str, Any]) -> str:
         "workspace": str(result.get("workspace") or ""),
         "provenance": _provenance(result),
     }
+    for key in ("language", "runner"):
+        if result.get(key):
+            payload[key] = str(result[key])
     return json.dumps(
         payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
     )
