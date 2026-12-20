@@ -5,7 +5,7 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts.check_archify import ARCHIFY_COMMIT, summarize
+from scripts.check_archify import ARCHIFY_COMMIT, pilot_exit_code, summarize
 from scripts.check_import_boundaries import RULES
 
 
@@ -34,6 +34,17 @@ class ArchifyPilotTest(unittest.TestCase):
         self.assertEqual(result["boundary_findings"], 1)
         self.assertEqual(result["boundary_ids"], ["ARCH-1"])
         self.assertEqual(result["summary"]["errors"], 2)
+
+    def test_boundary_findings_fail_even_when_warning_gate_passes(self):
+        self.assertEqual(pilot_exit_code(0, {
+            "boundary_findings": 1, "parity_ok": True,
+        }), 1)
+        self.assertEqual(pilot_exit_code(0, {
+            "boundary_findings": 0, "parity_ok": False,
+        }), 1)
+        self.assertEqual(pilot_exit_code(0, {
+            "boundary_findings": 0, "parity_ok": True,
+        }), 0)
 
 
 if __name__ == "__main__":

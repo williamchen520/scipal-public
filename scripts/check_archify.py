@@ -30,6 +30,16 @@ def summarize(findings: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def pilot_exit_code(archify_exit: int, result: dict[str, Any]) -> int:
+    if archify_exit not in {0, 1}:
+        return 2
+    if int(result.get("boundary_findings") or 0) > 0:
+        return 1
+    if not result.get("parity_ok", True):
+        return 1
+    return archify_exit
+
+
 def _git_head(path: Path) -> str:
     proc = subprocess.run(
         ["git", "-C", str(path), "rev-parse", "HEAD"],
@@ -130,9 +140,9 @@ def main(argv: list[str] | None = None) -> int:
             f"scipal_violations={result.get('scipal_violations', '?')} "
             f"parity={result.get('parity_ok', '?')}"
         )
-    if proc.returncode not in {0, 1} or audit_failed:
+    if audit_failed:
         return 2
-    return proc.returncode if result.get("parity_ok", True) else 1
+    return pilot_exit_code(proc.returncode, result)
 
 
 if __name__ == "__main__":

@@ -4372,3 +4372,28 @@ Follow-up:
 ```text
 gate boundary findings explicitly in Archify pilot
 ```
+
+
+## 2026-12-20 — PR #1918 gate Archify boundary findings
+
+```text
+PR: #1918
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  boundary findings explicitly fail even though Archify severity is warning
+  parity mismatch fails
+  negative config produced boundary=1 and exit=1
+  tests.test_archify_pilot: 3 tests, OK
+  full suite: 2792 tests, OK (skipped=70)
+  code budget 137635 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+provide pinned Archify checkout setup for the optional pilot
+```
