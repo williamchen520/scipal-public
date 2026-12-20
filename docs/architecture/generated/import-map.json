@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "231a70171cdb55e89316061ec2729835420b73ce6be624fba589a7eef7bdd87f"
+    "source_sha256": "4d6d3d90eda4e58fea47f12178b97386ebcc9873f0f34908dcd77d380f42a934"
   },
   "cycles": [
     [
@@ -2283,6 +2283,26 @@
       "to": "services.governance.audit"
     },
     {
+      "from": "services.governance.code_proposal_gate",
+      "to": "code_rag.bio_rules"
+    },
+    {
+      "from": "services.governance.code_proposal_gate",
+      "to": "code_rag.compatibility_gate"
+    },
+    {
+      "from": "services.governance.code_proposal_gate",
+      "to": "code_rag.implement"
+    },
+    {
+      "from": "services.governance.code_proposal_gate",
+      "to": "code_rag.package_profile"
+    },
+    {
+      "from": "services.governance.code_proposal_gate",
+      "to": "services.runtime.code_parameters"
+    },
+    {
       "from": "services.governance.personal_approval",
       "to": "services.governance.audit"
     },
@@ -4284,6 +4304,14 @@
     },
     {
       "from": "services.scheduler.worker",
+      "to": "code_rag.compatibility_gate"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "code_rag.package_profile"
+    },
+    {
+      "from": "services.scheduler.worker",
       "to": "code_rag.search"
     },
     {
@@ -4313,6 +4341,10 @@
     {
       "from": "services.scheduler.worker",
       "to": "services.governance.code_audit"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.governance.code_proposal_gate"
     },
     {
       "from": "services.scheduler.worker",
@@ -5608,6 +5640,7 @@
     "services.governance.approvals",
     "services.governance.audit",
     "services.governance.code_audit",
+    "services.governance.code_proposal_gate",
     "services.governance.gates",
     "services.governance.personal_approval",
     "services.h5_webhook",
@@ -6094,8 +6127,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1320,
-    "modules": 703,
+    "internal_imports": 1328,
+    "modules": 704,
     "parse_errors": 11
   }
 }

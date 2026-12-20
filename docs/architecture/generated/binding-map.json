@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "105e8b86d4e3e6c00dcd9b03a5d27b0e7c4fa5f11ee55edb97c811bf5c9faa7e"
+    "source_sha256": "9f7bfa48d623a3673d9e2b0aed927b292741111cf66e5719fb9e15e24ada9bd1"
   },
   "bindings": [
     {
@@ -1920,7 +1920,7 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "dynamic_getattr",
-      "line": 227,
+      "line": 283,
       "name": "model",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -7120,7 +7120,7 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "registry",
-      "line": 396,
+      "line": 453,
       "name": "register",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -7141,7 +7141,7 @@
       "env": 461,
       "registry": 39
     },
-    "unresolved_dynamic": 18,
+    "unresolved_dynamic": 19,
     "unresolved_target": 251
   },
   "unresolved_dynamic": [
@@ -7241,6 +7241,17 @@
       "name": "getattr",
       "reason": "non-literal attribute name",
       "source_module": "services.experiments.tool_registry",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "unresolved",
+      "file": "services\\governance\\code_proposal_gate.py",
+      "kind": "unresolved_dynamic",
+      "line": 16,
+      "name": "getattr",
+      "reason": "non-literal attribute name",
+      "source_module": "services.governance.code_proposal_gate",
       "target_module": "",
       "target_symbol": ""
     },
