@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "6c29ac23e46a648634a5c56bc9e2cc8a2e0531b7bfd296a8c37268ce9f816218"
+    "source_sha256": "af131eee01403e650623a467c8ec6c9213e0b49cee19076b05f59ebe1878cb94"
   },
   "cycles": [
     [
@@ -4340,6 +4340,10 @@
     },
     {
       "from": "services.scheduler.worker",
+      "to": "services.governance.approvals"
+    },
+    {
+      "from": "services.scheduler.worker",
       "to": "services.governance.audit"
     },
     {
@@ -4381,6 +4385,10 @@
     {
       "from": "services.scheduler.worker",
       "to": "services.runtime.orchestrator"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.runtime.sandbox_client"
     },
     {
       "from": "services.scheduler.worker",
@@ -5906,6 +5914,7 @@
     "services.runtime.provider_health",
     "services.runtime.run_outbox",
     "services.runtime.run_worker",
+    "services.runtime.sandbox_client",
     "services.runtime.scanpy_hpc_runner",
     "services.runtime.scanpy_runner",
     "services.runtime.scanpy_step_site_runner",
@@ -6131,8 +6140,8 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1329,
-    "modules": 704,
+    "internal_imports": 1331,
+    "modules": 705,
     "parse_errors": 11
   }
 }

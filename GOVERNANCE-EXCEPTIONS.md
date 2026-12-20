@@ -4684,3 +4684,27 @@ Follow-up:
 ```text
 human-approved worker sandbox execution feeding the proposal gate
 ```
+
+
+## 2026-12-21 — PR #1931 human-approved sandbox execution
+
+```text
+PR: #1931
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  sandbox client and ApprovalRegistry-gated worker sandbox added
+  proposal_gate.sandbox requires human approval bound to proposal digest
+  tests.test_sandbox_client + tests.test_bio_code_worker: 9 tests, OK
+  full suite: 2814 tests, OK (skipped=70)
+  code budget 138300 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+proposal gate sandbox integration complete
+```
