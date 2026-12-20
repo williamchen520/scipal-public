@@ -14,6 +14,10 @@ test('package workbench renders graph plan compatibility and approval preview', 
   await expect(page.locator('#package-graph')).toContainText('test_run');
   await expect(page.locator('#refactor-plan')).toContainText('operation=split');
   await expect(page.locator('#compatibility')).toContainText('verdict=compatible');
+  await expect(page.locator('#proposal-gate')).toContainText('promotion_ready=true');
+  await expect(page.locator('#proposal-gate')).toContainText('attested=true');
+  await expect(page.locator('#architecture-diagnostics')).toContainText('boundary_findings');
+  await expect(page.locator('#architecture-diagnostics')).toContainText('COUP-1');
   await page.fill('#decision-reason', 'reviewed');
   await page.click('#approve');
   await expect(page.locator('#decision')).toContainText('"decision": "approved"');

@@ -4733,3 +4733,26 @@ Follow-up:
 ```text
 return to product development: workbench gate/diagnostics visibility
 ```
+
+
+## 2026-12-21 — PR #1933 workbench gate and diagnostics view
+
+```text
+PR: #1933
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Package Workbench renders proposal gate/attestation and Archify diagnostics
+  Playwright: 4 passed
+  full suite: 2816 tests, OK (skipped=70)
+  code budget 138405 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+product development: build workbench bundles from real package roots
+```
