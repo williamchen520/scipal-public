@@ -3685,3 +3685,24 @@ Follow-up:
 ```text
 complete approval lifecycle audit coverage
 ```
+
+## 2026-12-20 — PR #1887 full approval lifecycle coverage
+
+```text
+PR: #1887
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  runtime coverage requires human.approval issued/used/expired/denied events
+  full suite: 2752 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135343 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+reorder recant governance exception entries
+```
