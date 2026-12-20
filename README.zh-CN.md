@@ -182,6 +182,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   已验签测试 attestation 写入 candidate derivation、
   人工批准的 sandbox 执行：签名测试结果进入 gate、
   attestation 与 policy snapshot 的 canonical JSON digest、
+  Package Workbench 展示 CodeProposalGate 证据与 Archify 诊断、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、

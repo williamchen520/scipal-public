@@ -183,6 +183,7 @@ Wired and verified in the baseline:
   verified test attestation applied to created candidate derivations,
   human-approved sandbox execution feeding signed tests into the proposal gate,
   canonical JSON payload digests for attestations and policy snapshots,
+  Package Workbench renders CodeProposalGate evidence and Archify diagnostics,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,

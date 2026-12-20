@@ -127,12 +127,75 @@ function renderCompatibility(compat) {
   }
 }
 
+function renderGate(gate) {
+  const box = $("proposal-gate");
+  clear(box);
+  if (!gate || !Object.keys(gate).length) {
+    box.appendChild(el("p", "proposal gate: not provided"));
+    return;
+  }
+  const status = el("div", `status=${gate.status || "unknown"}; promotion_ready=${Boolean(gate.promotion_ready)}`);
+  status.className = `pill ${gate.status === "passed" ? "pass" : "fail"}`;
+  box.appendChild(status);
+  const tests = gate.tests || {};
+  const golden = gate.golden || {};
+  const bioRules = gate.bio_rules || {};
+  const compatibility = gate.compatibility || {};
+  box.appendChild(table(
+    ["field", "value"],
+    [
+      ["blocking", (gate.blocking || []).join(", ") || "none"],
+      ["pending", (gate.pending || []).join(", ") || "none"],
+      ["warnings", (gate.warnings || []).join(", ") || "none"],
+      ["bio_rules", bioRules.status || "not evaluated"],
+      ["compatibility", compatibility.verdict || "not evaluated"],
+      ["tests", `passed=${Boolean(tests.passed)}; attested=${Boolean(tests.attested)}`],
+      ["golden", `passed=${Boolean(golden.passed)}`],
+    ],
+  ));
+}
+
+function renderArchitecture(diagnostics) {
+  const box = $("architecture-diagnostics");
+  clear(box);
+  if (!diagnostics || !Object.keys(diagnostics).length) {
+    box.appendChild(el("p", "architecture diagnostics: not provided"));
+    return;
+  }
+  if (diagnostics.available === false) {
+    box.appendChild(el("p", `available=false; reason=${diagnostics.reason || "unknown"}`));
+    return;
+  }
+  const analysis = diagnostics.analysis || {};
+  box.appendChild(table(
+    ["field", "value"],
+    [
+      ["snapshot", diagnostics.snapshot_id || ""],
+      ["commit", diagnostics.commit || ""],
+      ["boundary_findings", String(diagnostics.boundary_findings ?? "not provided")],
+      ["total_findings", String(diagnostics.total_findings ?? "not provided")],
+      ["summary", JSON.stringify(diagnostics.summary || {})],
+      ["analyzer", `${(analysis.analyzer || {}).name || ""} ${(analysis.analyzer || {}).version || ""}`],
+      ["configDigest", analysis.configDigest || ""],
+      ["coverage", JSON.stringify(analysis.coverage || {})],
+    ],
+  ));
+  box.appendChild(table(
+    ["id", "code", "severity", "message", "where"],
+    (diagnostics.findings || []).map((item) => [
+      item.id, item.code, item.severity, item.message, item.where,
+    ]),
+  ));
+}
+
 function renderBundle(bundle) {
   $("workbench").hidden = false;
   renderSummary(bundle);
   renderGraph(bundle.graph || {});
   renderPlan(bundle.plan || {});
   renderCompatibility(bundle.compatibility || {});
+  renderGate(bundle.proposal_gate || {});
+  renderArchitecture(bundle.architecture_diagnostics || {});
   $("decision").hidden = true;
 }
 
