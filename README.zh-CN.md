@@ -108,6 +108,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   code capability 审计覆盖 gate profile、
   runtime governance 审计覆盖 gate profile、
   runtime 覆盖包含 approval 撤销与 memory 过期、
+  runtime 覆盖包含完整 approval 生命周期事件、
   code / environment / evidence digest stale 链、
   参数事实 origin / confidence / evidence / unresolved 来源信息、
   参数事实 nullable / return_type / unresolved_reason、

@@ -34,7 +34,11 @@ RUNTIME_GOVERNANCE_REQUIRED_ACTIONS = (
     "bio.step.approved",
     "bio.checkpoint.created",
     "bio.run.parameter_stale_warning",
+    "human.approval.issued",
+    "human.approval.used",
     "human.approval.revoked",
+    "human.approval.expired",
+    "human.approval.denied",
     "code.parameter_memory.expired",
 )
 
