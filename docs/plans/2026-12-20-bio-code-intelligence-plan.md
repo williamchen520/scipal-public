@@ -104,7 +104,7 @@ Code Workbench 还缺少包级图谱、影响面和 diff 视图
 | C8 | Provider Port / Adapters | 统一 CodeAuthoringProvider；local、DSH ACP、tool_gateway、其他模型可选接入 | 现有 provider port | P1 | [x] 已完成 | 换 provider 不改工具、规则、sandbox 或审批链；provider 无生产写权限 |
 | C9 | 审计与治理扩展 | 分析、图查询、RefactorPlan、API diff、兼容性门禁、人工决定进入审计链 | 现有 audit chain | P1 | [x] 已完成 | 能追溯“谁看了什么证据、生成什么计划、用什么验证、谁批准” |
 | C10 | Benchmark / Evaluation | 包理解、重写、拆包、API 升级的 golden tasks 和指标 | C0-C6 | P2 | [x] 已完成 | 至少一套包级基准；记录 API 兼容率、测试通过率、token、时延和人工 review 时间 |
-| C11 | 增量索引与缓存 | snapshot 增量重建、图谱缓存、上下文缓存、失效策略 | C1、C2 | P2 | [ ] 待执行 | 包更新只重建受影响单元；缓存键包含 snapshot/version/hash；不返回过期证据 |
+| C11 | 增量索引与缓存 | snapshot 增量重建、解析缓存、图谱缓存、上下文缓存、失效策略 | C1、C2 | P2 | [x] 已完成 | 包更新只重建受影响单元；缓存键包含 snapshot/version/hash；不返回过期证据 |
 
 ## 5. 关键接口草案
 

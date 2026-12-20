@@ -140,7 +140,7 @@ def _files(root: Path, suffixes: tuple[str, ...]) -> list[Path]:
 
 def build_package_graph(
     root: str | Path, *, language: str = "auto", snapshot_id: str = "",
-    commit: str = "",
+    commit: str = "", parse_cache: Any = None,
 ) -> PackageGraph:
     root = Path(root).resolve()
     profile: PackageProfile = build_package_profile(
@@ -169,16 +169,32 @@ def build_package_graph(
 
     for path in _files(root, (".py",)):
         rel = path.relative_to(root).as_posix()
-        add_parsed(*parse_python(path.read_text(encoding="utf-8", errors="ignore"), rel))
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        add_parsed(*(
+            parse_cache.parse("python", rel, text, parse_python)
+            if parse_cache is not None else parse_python(text, rel)
+        ))
     for path in _files(root, (".r",)):
         rel = path.relative_to(root).as_posix()
-        add_parsed(*parse_r(path.read_text(encoding="utf-8", errors="ignore"), rel))
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        add_parsed(*(
+            parse_cache.parse("r", rel, text, parse_r)
+            if parse_cache is not None else parse_r(text, rel)
+        ))
     for path in _files(root, (".rmd", ".qmd")):
         rel = path.relative_to(root).as_posix()
-        add_parsed(*parse_rmd(path.read_text(encoding="utf-8", errors="ignore"), rel))
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        add_parsed(*(
+            parse_cache.parse("rmd", rel, text, parse_rmd)
+            if parse_cache is not None else parse_rmd(text, rel)
+        ))
     for path in _files(root, (".nf",)):
         rel = path.relative_to(root).as_posix()
-        add_parsed(*parse_nextflow(path.read_text(encoding="utf-8", errors="ignore"), rel))
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        add_parsed(*(
+            parse_cache.parse("nextflow", rel, text, parse_nextflow)
+            if parse_cache is not None else parse_nextflow(text, rel)
+        ))
 
     file_units = {item.file_path: item.unit_id for item in units if item.unit_type == "file"}
     for item in units:
