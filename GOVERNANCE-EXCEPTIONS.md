@@ -3963,3 +3963,24 @@ Follow-up:
 ```text
 R-11 governance exceptions structure check
 ```
+
+## 2026-12-20 — PR #1900 governance exception structure check
+
+```text
+PR: #1900
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  governance exception structure, fields, uniqueness and PR order validated
+  local_ci --skip-tests: LOCAL_CI_OK
+  GOVERNANCE_EXCEPTIONS_OK sections=180
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R-12 code budget control
+```
