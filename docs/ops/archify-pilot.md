@@ -25,6 +25,15 @@ installed from npm. Use a checkout or a future vendored copy with its
 ## Setup
 
 ```powershell
+python scripts/setup_archify.py
+$env:ARCHIFY_ROOT = "D:\sciPal\third_party\archify"
+python scripts/check_archify.py --json
+```
+
+`setup_archify.py` fetches the pinned commit into an ignored checkout and
+verifies the resulting HEAD. Manual setup remains available:
+
+```powershell
 git clone https://github.com/tt-a1i/archify.git third_party/archify
 git -C third_party/archify checkout fdca69ddb12499a0f1c9264f1857a8410bf3df49
 $env:ARCHIFY_ROOT = "D:\sciPal\third_party\archify"

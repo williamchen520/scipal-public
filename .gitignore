@@ -102,3 +102,4 @@ deploy/.env.test
 !services/quality/data/lexicon_manifest.json
 
 .env.llm.local
+third_party/archify/
