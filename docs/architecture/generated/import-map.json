@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "58b4afafc6249aa23adea05e98b766203638fc242c7da7afbddd20c0bfd9fbde"
+    "source_sha256": "917ec76dd26a9347e8b0d9ffe3ff8d61059e728b970fd834cb35d3dcab3a86b6"
   },
   "cycles": [
     [
@@ -401,6 +401,14 @@
     {
       "from": "code_rag.bm25",
       "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.code_intelligence",
+      "to": "code_rag.package_graph"
+    },
+    {
+      "from": "code_rag.code_intelligence",
+      "to": "code_rag.package_profile"
     },
     {
       "from": "code_rag.context",
@@ -5370,6 +5378,7 @@
     "code_rag.api",
     "code_rag.authz",
     "code_rag.bm25",
+    "code_rag.code_intelligence",
     "code_rag.context",
     "code_rag.db",
     "code_rag.environments",
@@ -6042,8 +6051,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1308,
-    "modules": 695,
+    "internal_imports": 1310,
+    "modules": 696,
     "parse_errors": 11
   }
 }
