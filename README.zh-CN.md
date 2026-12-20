@@ -175,6 +175,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   BioCode 架构诊断能力位与 provider evidence 传递、
   bio_code_author worker 显式 snapshot 诊断 artifact 接入、
   可选 live Archify 诊断 provider（SCIPAL_ARCHIFY_LIVE 开关）、
+  bio_code_author 创建 candidate 前的强制 CodeProposalGate、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -412,7 +413,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2802 unit/integration tests (70 skipped)
+2806 unit/integration tests (70 skipped)
 ```
 
 ---

@@ -176,6 +176,7 @@ Wired and verified in the baseline:
   BioCode architecture capability flags and provider evidence propagation,
   bio_code_author worker explicit snapshot diagnostics artifact wiring,
   optional live Archify diagnostics provider behind SCIPAL_ARCHIFY_LIVE,
+  mandatory CodeProposalGate before bio_code_author candidate creation,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -419,7 +420,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2802 unit/integration tests (70 skipped)
+2806 unit/integration tests (70 skipped)
 ```
 
 ---
@@ -522,6 +523,7 @@ not for clinical or regulated decisions
 - [Code Intelligence Cache](docs/ops/code-intelligence-cache.md)
 - [Archify Code Analysis Pilot](docs/ops/archify-pilot.md)
 - [Architecture Diagnostics Tool](docs/ops/architecture-diagnostics-tool.md)
+- [Code Proposal Gate](docs/ops/code-proposal-gate.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [ActionUnit Decision 2026-12-20](docs/architecture/ActionUnit-Decision-2026-12-20.md)
