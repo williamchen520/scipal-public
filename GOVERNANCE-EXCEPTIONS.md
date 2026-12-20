@@ -4205,3 +4205,26 @@ Follow-up:
 ```text
 C8 Provider Port / Adapters
 ```
+
+## 2026-12-20 — PR #1911 tool-evidence provider
+
+```text
+PR: #1911
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  C8 ToolCodeAuthoringProvider uses bounded Code Intelligence evidence
+  provider remains candidate-only; same sandbox/rules/gate/approval path
+  tests.test_tool_code_provider: 2 tests, OK
+  full suite: 2782 tests, OK (skipped=70)
+  code budget 137321 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C9 audit and governance extension
+```
