@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,6 +39,18 @@ class _FakeLLM:
 
 
 class BioCodeWorkerTest(unittest.TestCase):
+    def _write(self, root: Path, rel: str, text: str) -> None:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def _package(self, root: Path) -> None:
+        self._write(root, "pyproject.toml", "[project]\nname = 'bio-demo'\nversion = '1.0.0'\n")
+        self._write(root, "LICENSE", "MIT License\nPermission is hereby granted, free of charge\n")
+        self._write(root, "src/bio_demo/__init__.py", "__all__ = ['run']\n")
+        self._write(root, "src/bio_demo/core.py", "def run():\n    return 1\n")
+        self._write(root, "tests/test_core.py", "def test_run():\n    assert True\n")
+
     def test_bio_code_author_uses_local_provider_without_dsh(self):
         with mock.patch.dict(os.environ, {
             "SCIPAL_BIO_CODE_PROVIDER": "",
@@ -111,6 +124,46 @@ class BioCodeWorkerTest(unittest.TestCase):
         self.assertTrue(diagnostics["available"])
         self.assertEqual(diagnostics["boundary_findings"], 1)
         self.assertEqual(diagnostics["snapshot_id"], "snap_1")
+
+    def test_bio_code_author_accepts_full_proposal_gate_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "base"
+            self._package(base)
+            candidate = root / "candidate"
+            shutil.copytree(base, candidate)
+            self._write(candidate, "src/a.py", "def normalize(x):\n    return x\n")
+            with mock.patch.dict(os.environ, {
+                "SCIPAL_BIO_CODE_PROVIDER": "",
+                "SCIPAL_DSH_ACP_COMMAND": "",
+            }), mock.patch(
+                "services.scheduler.worker.create_llm_client",
+                return_value=_FakeLLM(),
+            ), mock.patch(
+                "services.scheduler.worker._bio_code_search",
+                return_value=lambda query, top_k: HITS,
+            ):
+                result = worker.execute_bio_code_author(
+                    {
+                        "library_id": "lib_1",
+                        "task": "add normalize",
+                        "target_paths": ["src/a.py"],
+                        "base_snapshot": "snap_1",
+                        "proposal_gate": {
+                            "package_root": str(base),
+                            "candidate_root": str(candidate),
+                            "tests": {"passed": True},
+                            "golden": {"matched": True},
+                        },
+                    },
+                    task_id="task_1",
+                    run_id="run_1",
+                )
+        gate = result["proposal_gate"]
+        self.assertEqual(gate["status"], "passed")
+        self.assertTrue(gate["promotion_ready"])
+        self.assertEqual(gate["bio_rules"]["status"], "passed")
+        self.assertEqual(gate["compatibility"]["verdict"], "compatible")
 
     def test_bio_code_author_can_create_workspace_candidate(self):
         with mock.patch.dict(os.environ, {

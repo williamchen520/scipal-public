@@ -4565,3 +4565,27 @@ Follow-up:
 ```text
 wire profile, sandbox/test and compatibility inputs into worker proposal gate
 ```
+
+
+## 2026-12-21 — PR #1926 worker proposal gate inputs
+
+```text
+PR: #1926
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  worker proposal_gate accepts package_root/candidate_root/tests/golden/compatibility
+  profile -> BioCodeRules; candidate root -> C4 compatibility
+  tests.test_bio_code_worker: 5 tests, OK
+  full suite: 2807 tests, OK (skipped=70)
+  code budget 138100 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+optional worker sandbox execution feeding proposal gate tests
+```

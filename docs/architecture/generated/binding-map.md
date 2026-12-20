@@ -8,8 +8,8 @@
 ```text
 bindings:          712
 unresolved target: 251
-unresolved dynamic: 18
-source SHA-256:    105e8b86d4e3e6c00dcd9b03a5d27b0e7c4fa5f11ee55edb97c811bf5c9faa7e
+unresolved dynamic: 19
+source SHA-256:    9f7bfa48d623a3673d9e2b0aed927b292741111cf66e5719fb9e15e24ada9bd1
 ```
 
 ## By kind
@@ -121,6 +121,7 @@ registry: 39
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:133` | non-literal module argument |
 | `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
 | `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:82` | non-literal attribute name |
+| `getattr` | `services.governance.code_proposal_gate` | `services\governance\code_proposal_gate.py:16` | non-literal attribute name |
 | `getattr` | `services.llm.model_gateway` | `services\llm\model_gateway.py:107` | non-literal attribute name |
 | `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |

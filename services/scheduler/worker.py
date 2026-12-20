@@ -196,6 +196,58 @@ def _bio_code_architecture_diagnostics(payload: dict[str, Any], base_snapshot: s
     return diagnostics
 
 
+def _bio_code_proposal_gate_inputs(
+    payload: dict[str, Any], base_snapshot: str, base_commit: str,
+) -> dict[str, Any]:
+    raw = payload.get("proposal_gate")
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError("proposal_gate must be an object")
+    from code_rag.compatibility_gate import evaluate_compatibility
+    from code_rag.package_profile import build_package_profile
+
+    inputs: dict[str, Any] = {}
+    tests = raw.get("tests")
+    golden = raw.get("golden")
+    if tests is not None:
+        inputs["tests"] = tests
+    if golden is not None:
+        inputs["golden"] = golden
+    package_root = str(raw.get("package_root") or "").strip()
+    candidate_root = str(raw.get("candidate_root") or "").strip()
+    compatibility = raw.get("compatibility")
+    if candidate_root and not package_root:
+        raise ValueError("proposal_gate.package_root required with candidate_root")
+    if package_root:
+        base = Path(package_root)
+        if not base.is_dir():
+            raise ValueError("proposal_gate.package_root not found")
+        profile = build_package_profile(
+            base, snapshot_id=base_snapshot, commit=base_commit,
+        )
+        inputs["profile"] = profile
+        if compatibility is not None:
+            if not isinstance(compatibility, dict):
+                raise ValueError("proposal_gate.compatibility must be an object")
+            inputs["compatibility"] = compatibility
+        elif candidate_root:
+            candidate = Path(candidate_root)
+            if not candidate.is_dir():
+                raise ValueError("proposal_gate.candidate_root not found")
+            after = build_package_profile(
+                candidate, snapshot_id=base_snapshot, commit=base_commit,
+            )
+            inputs["compatibility"] = evaluate_compatibility(
+                profile, after, tests=tests, golden=golden,
+            )
+    elif compatibility is not None:
+        if not isinstance(compatibility, dict):
+            raise ValueError("proposal_gate.compatibility must be an object")
+        inputs["compatibility"] = compatibility
+    return inputs
+
+
 def execute_bio_code_author(
     payload: dict[str, Any],
     *,
@@ -221,6 +273,10 @@ def execute_bio_code_author(
     top_k = max(1, min(int(payload.get("top_k") or 5), 10))
     client = create_llm_client()
     base_snapshot = str(payload.get("base_snapshot") or "")
+    base_commit = str(payload.get("base_commit") or "")
+    gate_inputs = _bio_code_proposal_gate_inputs(
+        payload, base_snapshot, base_commit,
+    )
     provider = build_code_authoring_provider(
         _bio_code_search(library_id),
         client.chat,
@@ -237,6 +293,7 @@ def execute_bio_code_author(
     ))
     gate = evaluate_code_proposal(
         proposal, target_paths=raw_paths, expected_snapshot=base_snapshot,
+        **gate_inputs,
     )
     if gate["status"] == "failed":
         raise CodeAuthoringError(

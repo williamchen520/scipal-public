@@ -30,6 +30,26 @@ evaluate_code_proposal(
 )
 ```
 
+Worker payload can opt into the same inputs explicitly:
+
+```json
+{
+  "proposal_gate": {
+    "package_root": "/path/to/base-package",
+    "candidate_root": "/path/to/candidate-package",
+    "tests": {"passed": true},
+    "golden": {"matched": true},
+    "compatibility": null
+  }
+}
+```
+
+`package_root` builds the before `PackageProfile` and feeds BioCodeRules.
+`candidate_root` builds the after profile and runs the C4 Compatibility Gate
+with the supplied tests/golden. An explicit `compatibility` object can be
+provided instead. The worker still does not execute sandbox tests; `tests` and
+`golden` are caller-supplied results.
+
 The result records:
 
 ```text
