@@ -7172,7 +7172,7 @@
       "confidence": "unresolved",
       "file": "code_rag\\code_intelligence.py",
       "kind": "unresolved_dynamic",
-      "line": 236,
+      "line": 255,
       "name": "getattr",
       "reason": "non-literal attribute name",
       "source_module": "code_rag.code_intelligence",

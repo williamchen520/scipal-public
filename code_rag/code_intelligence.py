@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 from typing import Any, Iterable
 
+from code_rag.architecture_diagnostics import ArchitectureDiagnosticsProvider
 from code_rag.package_graph import GraphNode, PackageGraph, build_package_graph
 from code_rag.package_profile import PackageProfile, build_package_profile
 
@@ -12,6 +13,7 @@ TOOLS = (
     "package_profile", "package_tree", "symbol_search", "symbol_context",
     "callers", "callees", "public_api", "test_map",
     "dependency_graph", "refactor_impact", "package_diff",
+    "architecture_diagnostics",
 )
 
 
@@ -30,6 +32,7 @@ class CodeIntelligence:
     def __init__(
         self, root: str | Path, *, language: str = "auto",
         snapshot_id: str = "", commit: str = "", parse_cache: Any = None,
+        diagnostics: ArchitectureDiagnosticsProvider | None = None,
     ) -> None:
         self.root = Path(root).resolve()
         self.profile: PackageProfile = build_package_profile(
@@ -39,6 +42,7 @@ class CodeIntelligence:
             self.root, language=language, snapshot_id=snapshot_id, commit=commit,
             parse_cache=parse_cache,
         )
+        self.diagnostics = diagnostics
 
     def _meta(self) -> dict[str, Any]:
         return {
@@ -229,6 +233,21 @@ class CodeIntelligence:
             "used_chars": used, "used_tokens_est": math.ceil(used / 4),
             "evidence": evidence, "truncated": truncated,
         }
+
+    def architecture_diagnostics(
+        self, *, scope: str = "package", baseline: bool = True, top_k: int = 10,
+    ) -> dict[str, Any]:
+        limit = max(1, min(int(top_k), 20))
+        if self.diagnostics is None:
+            return {
+                **self._meta(), "tool": "architecture_diagnostics",
+                "available": False, "reason": "diagnostics_not_configured",
+            }
+        result = self.diagnostics.architecture_diagnostics(
+            snapshot_id=self.profile.snapshot_id, commit=self.profile.commit,
+            scope=scope, baseline=baseline, top_k=limit,
+        )
+        return {**self._meta(), **result, "tool": "architecture_diagnostics"}
 
     def invoke(self, tool: str, **kwargs: Any) -> dict[str, Any]:
         if tool not in TOOLS or not hasattr(self, tool):

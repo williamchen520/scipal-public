@@ -115,7 +115,7 @@ registry: 39
 | `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:47` | non-literal attribute name |
 | `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:162` | non-literal attribute name |
 | `getattr` | `build_db.test_image_export` | `build_db\test_image_export.py:34` | non-literal attribute name |
-| `getattr` | `code_rag.code_intelligence` | `code_rag\code_intelligence.py:236` | non-literal attribute name |
+| `getattr` | `code_rag.code_intelligence` | `code_rag\code_intelligence.py:255` | non-literal attribute name |
 | `getattr` | `code_rag.db` | `code_rag\db.py:41` | non-literal attribute name |
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:134` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:133` | non-literal module argument |

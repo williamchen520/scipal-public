@@ -4444,3 +4444,27 @@ Follow-up:
 ```text
 Archify pilot integration complete
 ```
+
+
+## 2026-12-21 — PR #1921 read-only architecture diagnostics tool
+
+```text
+PR: #1921
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A0 diagnostics provider protocol / fake provider / normalization added
+  A1 CodeIntelligence architecture_diagnostics tool added
+  tests.test_architecture_diagnostics: 4 tests, OK
+  full suite: 2796 tests, OK (skipped=70)
+  code budget 137775 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A2 BioCodeCapability and agent provider tool exposure
+```
