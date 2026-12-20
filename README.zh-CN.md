@@ -173,6 +173,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   可选的 Archify 本地 CI 与审计事件接入、
   只读 architecture_diagnostics 工具：snapshot artifact 与有界 findings、
   BioCode 架构诊断能力位与 provider evidence 传递、
+  bio_code_author worker 显式 snapshot 诊断 artifact 接入、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -410,7 +411,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2798 unit/integration tests (70 skipped)
+2799 unit/integration tests (70 skipped)
 ```
 
 ---

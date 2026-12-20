@@ -62,8 +62,20 @@ The capability flags record that the agent may request architecture
 diagnostics; they do not grant write, test, approval, or execution rights.
 
 The default `bio_code_author` worker still uses `LocalCodeAuthoringProvider`
-and does not automatically receive a diagnostics provider; an agent runtime
-must supply one explicitly.
+and does not automatically receive a diagnostics provider. A worker task may
+opt in with:
+
+```json
+{
+  "base_snapshot": "snap_demo",
+  "base_commit": "abc123",
+  "architecture_diagnostics_artifact": "artifacts/archify-pilot/findings.json"
+}
+```
+
+The worker validates the artifact path, binds it to `base_snapshot`/`base_commit`,
+and passes a diagnostics callable to the local provider. DSH providers reject
+this option explicitly; they keep their own tool boundary.
 
 ## Status
 
@@ -71,7 +83,7 @@ must supply one explicitly.
 A0 provider protocol / normalization / fake provider  done
 A1 CodeIntelligence read-only tool                  done
 A2 BioCodeCapability / provider exposure            done
-A2.1 default worker tool-gateway wiring             not started
+A2.1 explicit worker diagnostics artifact wiring    done
 A3 live Archify adapter                            not started
 ```
 
