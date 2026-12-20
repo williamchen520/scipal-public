@@ -4296,3 +4296,29 @@ Follow-up:
 ```text
 C0-C11 workbench plan complete
 ```
+
+
+## 2026-12-20 — PR #1915 Archify Code Analysis pilot
+
+```text
+PR: #1915
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  pinned Archify commit fdca69ddb12499a0f1c9264f1857a8410bf3df49
+  boundary config and pilot baseline added
+  adapter parity check: boundary=0, SciPal violations=0, parity_ok=true
+  Archify baseline + --fail-on error exit 0
+  tests.test_archify_pilot: 2 tests, OK
+  full suite: 2790 tests, OK (skipped=70)
+  code budget 137579 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+optional local CI and audit integration for the Archify pilot
+```

@@ -1,0 +1,42 @@
+{
+  "include": [
+    "routes/**",
+    "services/**",
+    "code_rag/**",
+    "mcp_server/**",
+    "build_db/**",
+    "api_server.py"
+  ],
+  "boundaries": {
+    "layers": {
+      "routes": ["routes/**"],
+      "services": ["services/**"],
+      "code_rag": ["code_rag/**"],
+      "mcp_server": ["mcp_server/**"],
+      "build_db": ["build_db/**"],
+      "api_server": ["api_server.py"]
+    },
+    "rules": [
+      {
+        "from": "code_rag",
+        "disallow": ["routes", "services", "api_server", "build_db"],
+        "reason": "code_rag must stay an independent read/search module"
+      },
+      {
+        "from": "services",
+        "disallow": ["routes", "api_server"],
+        "reason": "services must not import route or runtime shells"
+      },
+      {
+        "from": "routes",
+        "disallow": ["api_server"],
+        "reason": "routes must stay below api_server"
+      },
+      {
+        "from": "build_db",
+        "disallow": ["routes", "api_server"],
+        "reason": "build_db is offline indexing"
+      }
+    ]
+  }
+}

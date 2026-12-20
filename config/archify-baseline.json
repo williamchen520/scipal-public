@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "accepted": [
+    {
+      "id": "COUP-28e2a3b1be3a",
+      "code": "coupling/import-cycle",
+      "reason": "pilot baseline: existing services/review module import cycle, pending separate review",
+      "sha256": "08fbe543fd6b0cadb5bbaa3bad86ff93a55802a187bf91aa827242199d5a1638"
+    },
+    {
+      "id": "COUP-42ed4a1b22a8",
+      "code": "coupling/cycle",
+      "reason": "pilot baseline: existing services/imports<->services/pipeline package cycle, pending separate review",
+      "sha256": "9d2b77fa5f7d77337743720afad98bac2d417f88a2d56055bd401a1713a4cfc2"
+    }
+  ]
+}
