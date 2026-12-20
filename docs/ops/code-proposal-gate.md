@@ -44,11 +44,12 @@ Worker payload can opt into the same inputs explicitly:
 }
 ```
 
-`package_root` builds the before `PackageProfile` and feeds BioCodeRules.
-`candidate_root` builds the after profile and runs the C4 Compatibility Gate
-with the supplied tests/golden. An explicit `compatibility` object can be
-provided instead. The worker still does not execute sandbox tests; `tests` and
-`golden` are caller-supplied results.
+`package_root` builds the before `PackageProfile`; when `candidate_root` is
+provided, BioCodeRules runs on the candidate profile and the C4 Compatibility
+Gate compares before/after with the supplied tests/golden. Without a candidate
+root, BioCodeRules runs on the base profile. An explicit `compatibility` object
+can be provided instead. The worker still does not execute sandbox tests;
+`tests` and `golden` are caller-supplied results.
 
 Test results only count toward `promotion_ready` when they carry a valid
 sandbox HMAC attestation (`SCIPAL_SANDBOX_ATTESTATION_SECRET`), bind the
