@@ -379,10 +379,10 @@ docs/architecture/        architecture decisions
 docs/capabilities/        capability manifest
 ```
 
-Current scale (2026-12-18):
+Current scale (2026-12-20):
 
 ```text
-394 endpoint paths
+455 endpoint paths
 469 route+method
 42 blueprint groups
 145 locked migrations

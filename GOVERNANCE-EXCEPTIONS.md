@@ -3601,3 +3601,23 @@ Follow-up:
 ```text
 documentation counter alignment
 ```
+
+## 2026-12-20 — PR #1883 scale counters
+
+```text
+PR: #1883
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  README/README.zh-CN/docs/架构说明 endpoint and route counters aligned with codemap
+  full suite not run (docs-only); validate_arch and generate_all --check pass
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+audit chain v2 implementation status documentation
+```
