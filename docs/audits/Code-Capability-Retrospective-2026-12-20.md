@@ -35,7 +35,7 @@ pending:    no open PR at the time of this retrospective
 | R-09 | `planned_json::jsonb` 查询需要性能验证 | recent runs 使用 MATERIALIZED CTE 先 LIMIT 再 cast；新增 report 索引 migration | 实际生产大数据量基准仍建议在部署后复测 | 迁移 `145_audit_report_indexes` 并观察报告延迟 | P2 | [x] 已完成（索引/CTE；部署后基准复测） | 大数据量基准下审计报告延迟在目标范围内 |
 | R-10 | 文档计数容易漂移 | `scripts/check_scale_counters.py` 已接入 local CI 与 PR workflow | test count 依赖 run_tests 汇总文件 | 修改计数后运行 `python scripts/check_scale_counters.py` | P2 | [x] 已完成 | CI/本地检查能发现 README/codemap 计数不一致 |
 | R-11 | 治理例外文件依赖手工维护 | `scripts/check_governance_exceptions.py` 校验格式、唯一性与 PR 顺序 | Follow-up 内容仍需人工填写 | 本地 CI 与 PR workflow 自动执行 | P2 | [x] 已完成 | 重复、乱序或缺失 PR 的治理记录能被自动发现 |
-| R-12 | 代码预算余量有限 | 135390，warning 150000 | 功能继续增长会接近 warning | 继续小步提交；优先重构重复查询和 UI 渲染，避免新增大块逻辑 | P2 | [ ] 待执行 | 后续改动保持在 warning 前并与行为变更同步测试 |
+| R-12 | 代码预算余量有限 | 135,697 / warning 150,000；ADR 已同步基线与门禁 | 后续仍可能继续增长 | 保持 `code_budget --strict` 门禁；新增功能优先插件化，小步提交 | P2 | [x] 已完成 | 后续改动保持在 warning 前并与行为变更同步测试 |
 
 ## 建议执行顺序
 

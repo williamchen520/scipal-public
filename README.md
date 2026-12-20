@@ -157,6 +157,7 @@ Wired and verified in the baseline:
   audit report recent query uses materialized CTE and indexes,
   README and architecture scale counters checked against generated sources,
   governance exception structure and PR ordering checked,
+  code budget baseline documented and strict gate enforced,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,

@@ -156,6 +156,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   审计报告 recent 查询使用 materialized CTE 与索引、
   README/架构文档计数自动校验、
   治理例外结构与 PR 顺序自动校验、
+  代码预算基线记录与 strict 门禁、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
