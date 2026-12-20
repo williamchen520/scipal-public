@@ -4756,3 +4756,27 @@ Follow-up:
 ```text
 product development: build workbench bundles from real package roots
 ```
+
+
+## 2026-12-21 — PR #1934 workbench bundle builder
+
+```text
+PR: #1934
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  CLI builds Package Workbench bundle from a real package root
+  optional gate/diagnostics/plan/compatibility inputs
+  tests.test_workbench_bundle: 1 test, OK
+  full suite: 2817 tests, OK (skipped=70)
+  code budget 138405 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+connect workbench decision JSON to code.review.decided audit event
+```
