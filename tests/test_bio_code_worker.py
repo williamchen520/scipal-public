@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from services.scheduler import worker
@@ -71,6 +73,43 @@ class BioCodeWorkerTest(unittest.TestCase):
             worker.execute_bio_code_author(
                 {"task": "add normalize"}, task_id="task_1",
             )
+
+    def test_bio_code_author_carries_explicit_architecture_diagnostics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "findings.json"
+            artifact.write_text(json.dumps({
+                "diagnostics": [{
+                    "id": "ARCH-1", "code": "architecture/boundary",
+                    "severity": "warning", "message": "boundary violation",
+                }],
+                "summary": {"warnings": 1},
+            }), encoding="utf-8")
+            with mock.patch.dict(os.environ, {
+                "SCIPAL_BIO_CODE_PROVIDER": "",
+                "SCIPAL_DSH_ACP_COMMAND": "",
+            }), mock.patch(
+                "services.scheduler.worker.create_llm_client",
+                return_value=_FakeLLM(),
+            ), mock.patch(
+                "services.scheduler.worker._bio_code_search",
+                return_value=lambda query, top_k: HITS,
+            ):
+                result = worker.execute_bio_code_author(
+                    {
+                        "library_id": "lib_1",
+                        "task": "add normalize",
+                        "target_paths": ["src/a.py"],
+                        "base_snapshot": "snap_1",
+                        "base_commit": "abc",
+                        "architecture_diagnostics_artifact": str(artifact),
+                    },
+                    task_id="task_1",
+                    run_id="run_1",
+                )
+        diagnostics = result["proposal"]["architecture_diagnostics"]
+        self.assertTrue(diagnostics["available"])
+        self.assertEqual(diagnostics["boundary_findings"], 1)
+        self.assertEqual(diagnostics["snapshot_id"], "snap_1")
 
     def test_bio_code_author_can_create_workspace_candidate(self):
         with mock.patch.dict(os.environ, {

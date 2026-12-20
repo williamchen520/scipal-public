@@ -410,6 +410,7 @@ def build_code_authoring_provider(
     dsh_command: Sequence[str] | None = None,
     dsh_cwd: str | None = None,
     dsh_permission_handler: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    architecture_diagnostics: Callable[[], dict[str, Any]] | None = None,
 ) -> CodeAuthoringProvider:
     """Build the BioAgent code provider; local SciPal is the default.
 
@@ -430,8 +431,14 @@ def build_code_authoring_provider(
             )
         return LocalCodeAuthoringProvider(
             search, complete, provider="local_model", model=model,
+            architecture_diagnostics=architecture_diagnostics,
         )
     if name in {"dsh", "dsh_acp"}:
+        if architecture_diagnostics is not None:
+            raise CodeAuthoringError(
+                "architecture diagnostics require the local provider",
+                "diagnostics_provider_unsupported",
+            )
         from services.agents.dsh_acp import DshAcpCodeAuthoringProvider
 
         return DshAcpCodeAuthoringProvider(

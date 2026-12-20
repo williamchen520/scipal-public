@@ -167,6 +167,30 @@ def _bio_code_search(library_id: str):
     return search
 
 
+def _bio_code_architecture_diagnostics(payload: dict[str, Any], base_snapshot: str):
+    artifact = str(payload.get("architecture_diagnostics_artifact") or "").strip()
+    if not artifact:
+        return None
+    if not base_snapshot:
+        raise ValueError("base_snapshot required with architecture_diagnostics_artifact")
+    path = Path(artifact)
+    if not path.is_file():
+        raise ValueError("architecture diagnostics artifact not found")
+    commit = str(payload.get("base_commit") or "").strip()
+    from code_rag.architecture_diagnostics import SnapshotArtifactDiagnosticsProvider
+    provider = SnapshotArtifactDiagnosticsProvider(
+        path, snapshot_id=base_snapshot, commit=commit,
+    )
+
+    def diagnostics():
+        return provider.architecture_diagnostics(
+            snapshot_id=base_snapshot, commit=commit,
+            scope="package", top_k=5,
+        )
+
+    return diagnostics
+
+
 def execute_bio_code_author(
     payload: dict[str, Any],
     *,
@@ -191,15 +215,19 @@ def execute_bio_code_author(
         raise ValueError("target_paths must be a list")
     top_k = max(1, min(int(payload.get("top_k") or 5), 10))
     client = create_llm_client()
+    base_snapshot = str(payload.get("base_snapshot") or "")
     provider = build_code_authoring_provider(
         _bio_code_search(library_id),
         client.chat,
         model=str(getattr(client, "model", "") or ""),
+        architecture_diagnostics=_bio_code_architecture_diagnostics(
+            payload, base_snapshot,
+        ),
     )
     proposal = provider.propose(CodeAuthoringRequest(
         task=task,
         target_paths=tuple(str(path) for path in raw_paths),
-        base_snapshot=str(payload.get("base_snapshot") or ""),
+        base_snapshot=base_snapshot,
         top_k=top_k,
     ))
     proposal_dict = asdict(proposal)

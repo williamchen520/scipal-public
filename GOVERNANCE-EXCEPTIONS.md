@@ -4492,3 +4492,27 @@ Follow-up:
 ```text
 A2.1 wire explicit architecture diagnostics artifact into bio_code_author worker
 ```
+
+
+## 2026-12-21 — PR #1923 explicit worker diagnostics artifact
+
+```text
+PR: #1923
+base: dev
+approved_by: human (session user "批注合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  bio_code_author worker accepts explicit artifact + base snapshot/commit
+  DSH provider rejects diagnostics option explicitly
+  tests.test_bio_code_worker tests.test_bio_code_contracts: 17 tests, OK
+  full suite: 2799 tests, OK (skipped=70)
+  code budget 137838 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A3 live Archify diagnostics adapter behind an explicit feature flag
+```
