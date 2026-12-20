@@ -7,6 +7,11 @@ from code_rag.bio_rules import evaluate_bio_rules
 from code_rag.compatibility_gate import _checks
 from code_rag.implement import validate_files
 from code_rag.package_profile import PackageProfile
+from services.runtime.code_attestation import (
+    attestation_secret as configured_attestation_secret,
+    proposal_sha256,
+    verify_result,
+)
 from services.runtime.code_parameters import files_code_digest
 
 
@@ -21,6 +26,7 @@ def evaluate_code_proposal(
     expected_snapshot: str = "", profile: PackageProfile | None = None,
     compatibility: dict[str, Any] | None = None,
     tests: Any = None, golden: Any = None,
+    attestation_secret: str | None = None,
 ) -> dict[str, Any]:
     blocking: list[str] = []
     warnings: list[str] = []
@@ -60,7 +66,30 @@ def evaluate_code_proposal(
 
     test_summary = _checks(tests, "passed")
     golden_summary = _checks(golden, "matched")
-    if test_summary["provided"] and not test_summary["passed"]:
+    test_attested = False
+    attestation_error = ""
+    if tests is not None:
+        if not isinstance(tests, dict) or not tests.get("attestation"):
+            attestation_error = "attestation_required"
+        else:
+            secret = (
+                attestation_secret if attestation_secret is not None
+                else configured_attestation_secret()
+            )
+            if not secret:
+                attestation_error = "attestation_secret_missing"
+            elif not verify_result(tests, secret):
+                attestation_error = "invalid_attestation"
+            else:
+                expected = proposal_sha256(files)
+                actual = str((tests.get("provenance") or {}).get("proposal_sha256") or "")
+                if not actual or actual != expected:
+                    attestation_error = "proposal_digest_mismatch"
+                else:
+                    test_attested = True
+        if not test_attested:
+            warnings.append("tests_not_attested")
+    if test_summary["provided"] and not test_summary["passed"] and test_attested:
         blocking.append("tests_failed")
     if golden_summary["provided"] and not golden_summary["passed"]:
         blocking.append("golden_failed")
@@ -76,13 +105,15 @@ def evaluate_code_proposal(
         pending.append("compatibility_not_evaluated")
     if not test_summary["provided"]:
         pending.append("tests_not_run")
+    elif not test_attested:
+        pending.append("tests_attestation_required")
     if not golden_summary["provided"]:
         pending.append("golden_not_run")
     promotion_ready = bool(
         not blocking and profile is not None
         and bio_rules and bio_rules["status"] == "passed"
         and compatibility is not None and compatibility.get("promotable")
-        and test_summary["provided"] and test_summary["passed"]
+        and test_summary["provided"] and test_summary["passed"] and test_attested
         and golden_summary["provided"] and golden_summary["passed"]
     )
     return {
@@ -91,5 +122,9 @@ def evaluate_code_proposal(
         "promotion_ready": promotion_ready,
         "structural": {"ok": not structural_errors, "errors": structural_errors},
         "bio_rules": bio_rules, "compatibility": compatibility,
-        "tests": test_summary, "golden": golden_summary,
+        "tests": {
+            **test_summary, "attested": test_attested,
+            "attestation_error": attestation_error,
+        },
+        "golden": golden_summary,
     }

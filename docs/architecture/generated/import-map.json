@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "57bae66d4ad3062be630e9b0895c9c5780e82235a47b0a10ff7c57710db191b9"
+    "source_sha256": "57be35f485f7764c636ef4777f77d5253fef7df501d941876b99f71fdcb3d25e"
   },
   "cycles": [
     [
@@ -2297,6 +2297,10 @@
     {
       "from": "services.governance.code_proposal_gate",
       "to": "code_rag.package_profile"
+    },
+    {
+      "from": "services.governance.code_proposal_gate",
+      "to": "services.runtime.code_attestation"
     },
     {
       "from": "services.governance.code_proposal_gate",
@@ -6127,7 +6131,7 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1328,
+    "internal_imports": 1329,
     "modules": 704,
     "parse_errors": 11
   }

@@ -7,6 +7,8 @@ import unittest
 from code_rag.package_profile import PackageProfile
 from services.agents.bio_code import CodeProposal
 from services.governance.code_proposal_gate import evaluate_code_proposal
+from services.runtime.code_attestation import proposal_sha256 as attestation_sha256
+from services.runtime.code_attestation import sign_result
 from services.runtime.code_parameters import files_code_digest
 
 
@@ -57,6 +59,32 @@ class CodeProposalGateTest(unittest.TestCase):
         self.assertEqual(gate["status"], "passed")
         self.assertIn("compatibility_not_promotable", gate["warnings"])
         self.assertFalse(gate["promotion_ready"])
+
+    def test_unsigned_tests_are_not_promotable(self):
+        gate = evaluate_code_proposal(
+            _proposal(), tests={"passed": True}, golden={"matched": True},
+        )
+        self.assertFalse(gate["tests"]["attested"])
+        self.assertIn("tests_not_attested", gate["warnings"])
+        self.assertIn("tests_attestation_required", gate["pending"])
+        self.assertFalse(gate["promotion_ready"])
+
+    def test_signed_sandbox_result_is_verified(self):
+        files = list(_proposal().files)
+        result = {
+            "status": "passed", "exit_code": 0, "duration_seconds": 0.1,
+            "test_module": "tests.test_core", "image": "scipal-app:latest",
+            "network": "none", "workspace": "read-only",
+            "provenance": {"proposal_sha256": attestation_sha256(files)},
+        }
+        result["attestation"] = sign_result(result, "test-secret")
+        gate = evaluate_code_proposal(
+            _proposal(), tests=result, golden={"matched": True},
+            attestation_secret="test-secret",
+        )
+        self.assertTrue(gate["tests"]["attested"])
+        self.assertTrue(gate["tests"]["passed"])
+        self.assertNotIn("tests_not_attested", gate["warnings"])
 
 
 if __name__ == "__main__":

@@ -92,6 +92,7 @@ def record_code_proposal_gate(
                 "bio_rules_status": str(bio_rules.get("status") or ""),
                 "compatibility_verdict": str(compatibility.get("verdict") or ""),
                 "tests_passed": bool((gate.get("tests") or {}).get("passed")),
+                "tests_attested": bool((gate.get("tests") or {}).get("attested")),
                 "golden_passed": bool((gate.get("golden") or {}).get("passed")),
             },
         )

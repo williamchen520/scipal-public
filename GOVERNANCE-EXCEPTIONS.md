@@ -4613,3 +4613,27 @@ Follow-up:
 ```text
 verify sandbox test attestations in the proposal gate
 ```
+
+
+## 2026-12-21 — PR #1928 sandbox attestation verification
+
+```text
+PR: #1928
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  unsigned test results no longer count for promotion
+  HMAC attestation and proposal digest binding verified
+  tests.test_code_proposal_gate tests.test_bio_code_worker: 11 tests, OK
+  full suite: 2810 tests, OK (skipped=70)
+  code budget 138187 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+apply verified test attestation to the created candidate derivation
+```
