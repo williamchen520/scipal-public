@@ -166,6 +166,7 @@ Wired and verified in the baseline:
   multi-language sandbox runners for Python, R and Nextflow,
   BioCodeRules v0 rules with PASS/FAIL/NA evidence and RefactorPlan gate,
   Package Workbench UI for graph, plan, compatibility and decision preview,
+  model-agnostic CodeAuthoringProvider adapter over Code Intelligence tools,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -409,7 +410,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2780 unit/integration tests (70 skipped)
+2782 unit/integration tests (70 skipped)
 ```
 
 ---
@@ -506,6 +507,7 @@ not for clinical or regulated decisions
 - [Multi-language Sandbox](docs/ops/multi-language-sandbox.md)
 - [BioCodeRules v0](docs/ops/bio-code-rules.md)
 - [Package Workbench UI](docs/ops/package-workbench.md)
+- [Code Provider Port](docs/ops/provider-port.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [ActionUnit Decision 2026-12-20](docs/architecture/ActionUnit-Decision-2026-12-20.md)
