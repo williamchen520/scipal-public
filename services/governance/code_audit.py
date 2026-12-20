@@ -287,6 +287,7 @@ def record_code_review_decision(
             "version": str(decision.get("version") or ""),
             "snapshot_id": str(decision.get("snapshot_id") or ""),
             "commit": str(decision.get("commit") or ""),
+            "bundle_digest": str(decision.get("bundle_digest") or ""),
             "persisted_to_audit_chain": True,
         },
         evidence_refs=evidence_refs, task_id=task_id, run_id=run_id,

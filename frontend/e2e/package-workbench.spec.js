@@ -10,6 +10,7 @@ test('package workbench renders graph plan compatibility and approval preview', 
     path.join(__dirname, 'package-workbench-fixture.json'),
   );
   await expect(page.locator('#package-summary')).toContainText('bio-demo');
+  await expect(page.locator('#package-summary')).toContainText('bundle_digest=sha256:fixture');
   await expect(page.locator('#rule-summary')).toContainText('rules=passed');
   await expect(page.locator('#package-graph')).toContainText('test_run');
   await expect(page.locator('#refactor-plan')).toContainText('operation=split');

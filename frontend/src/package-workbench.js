@@ -33,7 +33,8 @@ function renderSummary(bundle) {
   $("package-summary").textContent =
     `package=${profile.package_name || ""}; version=${profile.version || ""}; ` +
     `snapshot=${profile.snapshot_id || ""}; commit=${profile.commit || ""}; ` +
-    `language=${profile.language || ""}`;
+    `language=${profile.language || ""}; ` +
+    `bundle_digest=${bundle.bundle_digest || ""}`;
   const box = $("rule-summary");
   clear(box);
   const status = el("div", `rules=${ruleSet.status || "unknown"}; blocking=${(ruleSet.blocking || []).join(",") || "none"}`);
@@ -208,6 +209,7 @@ function makeDecision(bundle, decision) {
     version: profile.version || "",
     snapshot_id: profile.snapshot_id || "",
     commit: profile.commit || "",
+    bundle_digest: bundle.bundle_digest || "",
     decided_at: new Date().toISOString(),
     persisted_to_audit_chain: false,
   };

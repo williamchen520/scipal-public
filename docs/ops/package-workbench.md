@@ -56,7 +56,7 @@ Optional sections can be merged from artifacts with `--gate`, `--diagnostics`,
 `--plan` and `--compatibility`. A raw Archify `findings.json` passed to
 `--diagnostics` is normalized to the workbench diagnostics shape using the
 bundle snapshot/commit. The command only reads the package and writes the
-requested JSON bundle.
+requested JSON bundle, including `bundle_digest`.
 
 The page accepts either a local JSON file or a same-origin URL input.
 `package-workbench.html?bundle=/path/to/bundle.json` loads the bundle on open;
@@ -69,11 +69,14 @@ python scripts/record_workbench_decision.py `
   --decision artifacts/package-workbench-decision.json `
   --workspace-id ws_demo `
   --actor reviewer `
+  --bundle artifacts/package-workbench-bundle.json `
   --plan artifacts/refactor-plan.json `
   --json
 ```
 
 The command requires an approved/rejected decision and a human actor. It
 records `code.review.decided` (including package/version/snapshot/commit,
-reason and plan digest) into the audit chain. The workbench button still only
-produces the local decision JSON; this command is the explicit persistence step.
+reason, bundle digest and plan digest) into the audit chain. When `--bundle`
+is supplied, the decision `bundle_digest` must match the bundle content. The
+workbench button still only produces the local decision JSON; this command is
+the explicit persistence step.

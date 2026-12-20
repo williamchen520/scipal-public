@@ -223,5 +223,6 @@
         "where": "src/bio_demo/core.py"
       }
     ]
-  }
+  },
+  "bundle_digest": "sha256:fixture"
 }

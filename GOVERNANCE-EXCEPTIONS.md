@@ -4827,3 +4827,28 @@ Follow-up:
 ```text
 product development: bind workbench decision to the exact bundle digest
 ```
+
+
+## 2026-12-21 — PR #1937 workbench bundle digest binding
+
+```text
+PR: #1937
+base: dev
+approved_by: human (session user "批准合并。如果我们要做一个独立前端而不是用浏览器，怎么办")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  bundle builder emits bundle_digest
+  workbench decision includes bundle_digest
+  CLI verifies optional --bundle digest
+  Playwright: 5 passed
+  full suite: 2820 tests, OK (skipped=70)
+  code budget 138458 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+evaluate a standalone frontend/desktop shell architecture
+```
