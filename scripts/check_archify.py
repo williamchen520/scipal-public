@@ -23,6 +23,8 @@ def summarize(findings: dict[str, Any]) -> dict[str, Any]:
     diagnostics = findings.get("diagnostics") or []
     boundary = [item for item in diagnostics if item.get("code") == "architecture/boundary"]
     return {
+        "analysis": findings.get("analysis") or {},
+        "rules": findings.get("rules") or [],
         "summary": findings.get("summary") or {},
         "findings": len(diagnostics),
         "boundary_findings": len(boundary),
@@ -131,6 +133,16 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:  # noqa: BLE001 - caller opted into audit
             result["audit_error"] = str(exc)
             audit_failed = True
+    summary_path = out / "archify-summary.json"
+    result["summary_path"] = str(summary_path)
+    try:
+        summary_path.write_text(
+            json.dumps(result, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        print(f"ARCHIFY_SUMMARY_FAILED {exc}", file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
