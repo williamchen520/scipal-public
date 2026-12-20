@@ -129,6 +129,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   审计报告 UI 展示 BioRun 参数过期状态与 memory hint 数量、
   审计报告 UI 展开 BioRun memory hint 明细、
   审计报告 UI 展示参数 memory 原因与到期时间、
+  Audit Chain v2 实现状态记录在 design doc、
   approval 撤销 HTTP 路由与审计页操作、
   审计页撤销操作支持填写原因、
   审计报告展示 approval 撤销原因、

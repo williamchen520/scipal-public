@@ -3621,3 +3621,23 @@ Follow-up:
 ```text
 audit chain v2 implementation status documentation
 ```
+
+## 2026-12-20 — PR #1884 audit chain status doc
+
+```text
+PR: #1884
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  design doc records current implementation status and remaining boundaries
+  full suite not run (docs-only); validate_arch and generate_all --check pass
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+human.approval.expired event on expired use
+```
