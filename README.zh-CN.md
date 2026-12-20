@@ -179,6 +179,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   worker gate 输入：package profile、C4 兼容性与测试结果、
   candidate 创建前的 code.proposal_gate.evaluated 审计事件、
   gate 中 sandbox 测试签名 attestation 与 proposal digest 校验、
+  已验签测试 attestation 写入 candidate derivation、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -416,7 +417,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2810 unit/integration tests (70 skipped)
+2811 unit/integration tests (70 skipped)
 ```
 
 ---
