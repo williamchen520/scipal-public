@@ -20,6 +20,7 @@ from services.governance.approvals import (
 class FakeStore:
     def __init__(self):
         self.records = {}
+        self.denied = []
 
     def save(self, record):
         self.records[record.approval_id] = record
@@ -43,6 +44,15 @@ class FakeStore:
         updated = replace(record, state="revoked", revocation_reason=reason)
         self.records[approval_id] = updated
         return updated
+
+    def mark_expired(self, approval_id, actor):
+        record = self.records[approval_id]
+        updated = replace(record, state="expired")
+        self.records[approval_id] = updated
+        return updated
+
+    def record_denied(self, approval_id, actor, reason):
+        self.denied.append((approval_id, actor, reason))
 
 
 class HumanApprovalTests(unittest.TestCase):
@@ -208,6 +218,43 @@ class HumanApprovalTests(unittest.TestCase):
             record, expires_at="2000-01-01T00:00:00+00:00",
         )
         self.assertEqual(approval_effective_state(expired), "expired")
+
+    def test_use_expired_approval_marks_expired(self):
+        registry = self._registry()
+        record = self._create(registry)
+        registry.store.records[record.approval_id] = replace(
+            record, expires_at="2000-01-01T00:00:00+00:00",
+        )
+        with self.assertRaises(ApprovalError) as ctx:
+            registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+            )
+        self.assertEqual(ctx.exception.code, "approval_expired")
+        self.assertEqual(registry.store.records[record.approval_id].state, "expired")
+
+    def test_failed_use_records_denied_event(self):
+        registry = self._registry()
+        record = self._create(registry, scope="release-1")
+        with self.assertRaises(ApprovalError) as ctx:
+            registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+                scope="release-2",
+            )
+        self.assertEqual(ctx.exception.code, "approval_scope_mismatch")
+        self.assertEqual(
+            registry.store.denied[-1],
+            (record.approval_id, "system", "approval_scope_mismatch"),
+        )
 
     def test_approval_is_bound_to_target_digest(self):
         registry = self._registry()

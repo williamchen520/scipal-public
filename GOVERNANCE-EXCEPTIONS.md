@@ -3641,3 +3641,47 @@ Follow-up:
 ```text
 human.approval.expired event on expired use
 ```
+
+## 2026-12-20 — PR #1885 expired approval event
+
+```text
+PR: #1885
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  expired approval use persists state=expired and emits human.approval.expired
+  PostgreSQL E2E covers expired approval and event
+  full suite: 2751 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135298 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+human.approval.denied event
+```
+
+## 2026-12-20 — PR #1886 approval denied event
+
+```text
+PR: #1886
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  failed approval use writes human.approval.denied and exposes result=denied
+  PostgreSQL E2E covers wrong-target approval denial
+  full suite: 2752 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135343 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+complete approval lifecycle audit coverage
+```

@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import os
 import tempfile
+import time
 import unittest
 import uuid
 from unittest import mock
 
 from services.audit.chain import verify_workspace
 from services.db.pg_pool import core_connection
-from services.governance.approvals import ApprovalRegistry
+from services.governance.approvals import ApprovalError, ApprovalRegistry
 from services.runtime.code_attestation import proposal_sha256, sign_result
 from services.runtime.code_workspaces import CodeWorkspaceRegistry
 from services.runtime.tool_releases import ToolReleaseRegistry, tool_release_digest
@@ -119,6 +120,40 @@ class CodeCapabilityE2EPGTest(unittest.TestCase):
                 revocation.approval_id, "e2e-human", "e2e revocation",
             )
             self.assertEqual(revoked.state, "revoked")
+            expiring = approvals.create(
+                workspace_id, "e2e-human", "tool.release.approve",
+                target_type="tool_release",
+                target_id=f"{tool_id}@{version}",
+                target_digest=tool_release_digest(approved),
+                ttl_seconds=1,
+            )
+            time.sleep(1.1)
+            with self.assertRaises(ApprovalError) as ctx:
+                approvals.use(
+                    expiring.approval_id,
+                    workspace_id=workspace_id,
+                    action="tool.release.approve",
+                    target_type="tool_release",
+                    target_id=f"{tool_id}@{version}",
+                    target_digest=tool_release_digest(approved),
+                )
+            self.assertEqual(ctx.exception.code, "approval_expired")
+            denied = approvals.create(
+                workspace_id, "e2e-human", "tool.release.approve",
+                target_type="tool_release",
+                target_id=f"{tool_id}@{version}",
+                target_digest=tool_release_digest(approved),
+            )
+            with self.assertRaises(ApprovalError) as ctx:
+                approvals.use(
+                    denied.approval_id,
+                    workspace_id=workspace_id,
+                    action="tool.release.approve",
+                    target_type="tool_release",
+                    target_id=f"{tool_id}@{version}",
+                    target_digest="sha256:wrong",
+                )
+            self.assertEqual(ctx.exception.code, "approval_target_mismatch")
 
         with core_connection() as pg:
             chain = verify_workspace(pg, workspace_id)
@@ -136,6 +171,8 @@ class CodeCapabilityE2EPGTest(unittest.TestCase):
             "human.approval.issued",
             "human.approval.used",
             "human.approval.revoked",
+            "human.approval.expired",
+            "human.approval.denied",
             "code.derivation.frozen",
             "tool.release.draft_created",
             "tool.release.gate_evaluated",

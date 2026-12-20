@@ -197,6 +197,8 @@ class ApprovalRecord:
         if self.workspace_id != workspace_id:
             raise ApprovalError("approval workspace mismatch", "approval_workspace_mismatch")
         if self.state != "active":
+            if self.state == "expired":
+                raise ApprovalError("approval expired", "approval_expired")
             raise ApprovalError("approval is not active", "approval_not_active")
         if self.used_at and self.single_use:
             raise ApprovalError("approval already used", "approval_already_used")
@@ -223,6 +225,8 @@ class ApprovalStore(Protocol):
     def revoke(
         self, approval_id: str, actor: str, reason: str,
     ) -> ApprovalRecord: ...
+    def mark_expired(self, approval_id: str, actor: str) -> ApprovalRecord: ...
+    def record_denied(self, approval_id: str, actor: str, reason: str) -> None: ...
 
 
 class PostgresApprovalStore:
@@ -382,6 +386,83 @@ class PostgresApprovalStore:
             pg.commit()
         return ApprovalRecord.from_row(updated)
 
+    def mark_expired(self, approval_id: str, actor: str) -> ApprovalRecord:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM human_approvals WHERE approval_id=%s FOR UPDATE",
+                (approval_id,),
+            ).fetchone()
+            if row is None:
+                raise ApprovalError("approval not found", "approval_not_found")
+            record = ApprovalRecord.from_row(row)
+            if record.state == "expired":
+                return record
+            if record.state != "active":
+                raise ApprovalError("approval is not active", "approval_not_active")
+            updated = pg.execute(
+                "UPDATE human_approvals SET state='expired' "
+                "WHERE approval_id=%s RETURNING *",
+                (approval_id,),
+            ).fetchone()
+            event = new_event(
+                workspace_id=record.workspace_id,
+                aggregate_type="human_approval",
+                aggregate_id=record.approval_id,
+                action="human.approval.expired",
+                result="succeeded",
+                actor_id=actor,
+                actor_type="human" if actor_is_human(actor) else "worker",
+                auth_method="approval",
+                object_digest=record.target_digest,
+                approval_id=record.approval_id,
+                approval_scope=record.scope,
+                approval_expires=record.expires_at,
+                metadata={
+                    "action": record.action,
+                    "target_type": record.target_type,
+                    "target_id": record.target_id,
+                    "expires_at": record.expires_at,
+                    "personal_self_approval": is_self_approvable(record.action),
+                },
+            )
+            append_audit(pg, event)
+            pg.commit()
+        return ApprovalRecord.from_row(updated)
+
+    def record_denied(self, approval_id: str, actor: str, reason: str) -> None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM human_approvals WHERE approval_id=%s",
+                (approval_id,),
+            ).fetchone()
+            if row is None:
+                return
+            record = ApprovalRecord.from_row(row)
+            append_audit(pg, new_event(
+                workspace_id=record.workspace_id,
+                aggregate_type="human_approval",
+                aggregate_id=record.approval_id,
+                action="human.approval.denied",
+                result="denied",
+                actor_id=actor,
+                actor_type="human" if actor_is_human(actor) else "worker",
+                auth_method="approval",
+                object_digest=record.target_digest,
+                approval_id=record.approval_id,
+                approval_scope=record.scope,
+                approval_expires=record.expires_at,
+                metadata={
+                    "action": record.action,
+                    "target_type": record.target_type,
+                    "target_id": record.target_id,
+                    "reason": reason,
+                    "personal_self_approval": is_self_approvable(record.action),
+                },
+            ))
+            pg.commit()
+
 
 class ApprovalRegistry:
     def __init__(self, store: ApprovalStore | None = None) -> None:
@@ -445,15 +526,23 @@ class ApprovalRegistry:
         record = self.store.get(approval_id)
         if record is None:
             raise ApprovalError("approval not found", "approval_not_found")
-        self._verify_trust_root(record)
-        record.validate_use(
-            workspace_id=workspace_id,
-            action=action,
-            target_type=target_type,
-            target_id=target_id,
-            target_digest=target_digest,
-            scope=scope,
-        )
+        try:
+            self._verify_trust_root(record)
+            if approval_effective_state(record) == "expired":
+                self.store.mark_expired(approval_id, actor)
+                raise ApprovalError("approval expired", "approval_expired")
+            record.validate_use(
+                workspace_id=workspace_id,
+                action=action,
+                target_type=target_type,
+                target_id=target_id,
+                target_digest=target_digest,
+                scope=scope,
+            )
+        except ApprovalError as exc:
+            if exc.code != "approval_expired":
+                self._record_denied(approval_id, actor, exc.code)
+            raise
         return self.store.mark_used(
             approval_id, _now().isoformat(), actor,
         )
@@ -470,6 +559,9 @@ class ApprovalRegistry:
         if workspace_id and record.workspace_id != workspace_id:
             raise ApprovalError("approval workspace mismatch", "approval_workspace_mismatch")
         self._verify_trust_root(record)
+        if approval_effective_state(record) == "expired":
+            self.store.mark_expired(approval_id, actor)
+            raise ApprovalError("approval expired", "approval_expired")
         return self.store.revoke(approval_id, actor, str(reason or ""))
 
     def _verify_trust_root(self, record: ApprovalRecord) -> None:
@@ -478,3 +570,9 @@ class ApprovalRegistry:
             return
         if not any(_signature_valid(record, key) for key in keys):
             raise ApprovalError("approval signature invalid", "approval_signature_invalid")
+
+    def _record_denied(self, approval_id: str, actor: str, reason: str) -> None:
+        try:
+            self.store.record_denied(approval_id, actor, reason)
+        except Exception:  # noqa: BLE001 - denial audit must not hide the denial
+            pass
