@@ -4804,3 +4804,26 @@ Follow-up:
 ```text
 product development: workbench can load a generated bundle from a URL
 ```
+
+
+## 2026-12-21 — PR #1936 workbench URL loader
+
+```text
+PR: #1936
+base: dev
+approved_by: human (session user "批注合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Package Workbench supports same-origin bundle URL and ?bundle= loading
+  Playwright: 5 passed
+  full suite: 2819 tests, OK (skipped=70)
+  code budget 138454 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+product development: bind workbench decision to the exact bundle digest
+```

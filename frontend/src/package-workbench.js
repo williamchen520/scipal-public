@@ -227,6 +227,23 @@ function downloadJson(name, value) {
 
 let currentBundle = null;
 let currentDecision = null;
+
+async function loadBundleFromUrl(value) {
+  const target = new URL(value, window.location.href);
+  if (target.origin !== window.location.origin) {
+    throw new Error("bundle URL must be same-origin");
+  }
+  const response = await fetch(target.toString(), { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(`bundle request failed: HTTP ${response.status}`);
+  }
+  const bundle = await response.json();
+  currentBundle = bundle;
+  currentDecision = null;
+  $("workbench-error").textContent = "";
+  renderBundle(bundle);
+}
+
 $("bundle-file").addEventListener("change", async (event) => {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
@@ -239,6 +256,22 @@ $("bundle-file").addEventListener("change", async (event) => {
     $("workbench-error").textContent = `bundle parse failed: ${error.message}`;
   }
 });
+$("load-bundle").addEventListener("click", async () => {
+  const value = $("bundle-url").value.trim();
+  if (!value) return;
+  try {
+    await loadBundleFromUrl(value);
+  } catch (error) {
+    $("workbench-error").textContent = `bundle URL failed: ${error.message}`;
+  }
+});
+const initialBundle = new URLSearchParams(window.location.search).get("bundle");
+if (initialBundle) {
+  $("bundle-url").value = initialBundle;
+  loadBundleFromUrl(initialBundle).catch((error) => {
+    $("workbench-error").textContent = `bundle URL failed: ${error.message}`;
+  });
+}
 $("approve").addEventListener("click", () => {
   if (!currentBundle) return;
   currentDecision = makeDecision(currentBundle, "approved");

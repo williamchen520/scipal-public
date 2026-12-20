@@ -185,6 +185,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Package Workbench 展示 CodeProposalGate 证据与 Archify 诊断、
   CLI bundle builder：从真实包根生成 Package Workbench bundle、
   Package Workbench 决定 JSON 写入 code.review.decided 的 CLI bridge、
+  Package Workbench 支持同源 bundle URL 加载、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
