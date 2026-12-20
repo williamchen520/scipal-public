@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -114,6 +115,14 @@ def main(argv: list[str] | None = None) -> int:
         "baseline": str(baseline) if baseline else "",
         **summarize(findings),
     }
+    policy_path = Path(args.config).resolve()
+    result["policy_path"] = str(policy_path)
+    try:
+        result["policy_sha256"] = hashlib.sha256(
+            policy_path.read_bytes()
+        ).hexdigest()
+    except OSError:
+        result["policy_sha256"] = ""
     try:
         from scripts.check_import_boundaries import check as check_scipal
         scipal_violations = check_scipal(repo_root)

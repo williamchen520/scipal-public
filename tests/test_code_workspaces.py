@@ -245,6 +245,8 @@ class CodeWorkspaceTest(unittest.TestCase):
         self.assertEqual(row["test_status"], "passed")
         self.assertEqual(row["tests"][0]["kind"], "sandbox")
         self.assertEqual(row["tests"][0]["attestation"]["alg"], "hmac-sha256")
+        self.assertIn('"status":"passed"', row["tests"][0]["canonical_json"])
+        self.assertEqual(len(row["tests"][0]["canonical_sha256"]), 64)
 
     def test_record_test_attestation_rejects_bad_signature(self):
         workspace = self._workspace()

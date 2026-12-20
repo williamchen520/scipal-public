@@ -19,6 +19,8 @@ from services.db.tenant_pilot import set_search_path
 from services.governance.audit import append_audit, new_event
 from services.runtime.code_attestation import (
     attestation_secret,
+    canonical_result,
+    canonical_result_sha256,
     proposal_sha256_from_patch,
     verify_result,
 )
@@ -615,6 +617,8 @@ class CodeWorkspaceRegistry:
             "image": str(result.get("image") or ""),
             "provenance": result.get("provenance") or {},
             "attestation": result.get("attestation") or {},
+            "canonical_json": canonical_result(result),
+            "canonical_sha256": canonical_result_sha256(result),
         }]
         return self.store.update_derivation_test(
             workspace_id, derivation_id, test_status, tests, "sandbox"
