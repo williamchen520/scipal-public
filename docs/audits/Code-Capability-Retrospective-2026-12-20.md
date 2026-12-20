@@ -1,0 +1,85 @@
+# Code Capability Retrospective — 2026-12-20
+
+## 基线
+
+```text
+dev:        1c85ca42
+tests:      2753 passed / 70 skipped
+migrations: 145
+routes:     469 route+method
+code size:  135390 lines
+budget:     warning 150000 / limit 175000
+pending:    no open PR at the time of this retrospective
+```
+
+## 状态说明
+
+```text
+[x] 已完成
+[ ] 待执行
+[-] 暂不执行
+```
+
+## 复盘表
+
+| 编号 | 缺口 / 优化项 | 当前状态 | 影响 | 建议动作 | 优先级 | 执行决定 | 验收标准 |
+|---|---|---|---|---|---|---|---|
+| R-01 | 外部信任根达到生产级（KMS / HSM / 非对称签名 / key id） | 当前为 env 或文件 HMAC key | 无法提供硬件级或外部密钥托管和不可抵赖签名 | 保留现有 HMAC provider；在有外部设备或 KMS 后增加 provider 接口与 key id | P0 | [-] 暂不执行：当前没有外部设备 | 外部 KMS/HSM 签名及验证链路验证通过 |
+| R-02 | GitHub Actions 不可用 | billing/spending limit 阻断 CI | 合并门禁依赖本地证据与人工批准 | 恢复 GitHub billing；在此之前补本地 CI 入口并在发布说明中明确 | P0 | [ ] 待执行 | 远端 CI 能启动并覆盖测试、架构、迁移、预算检查 |
+| R-03 | PostgreSQL E2E 没有固定环境 | 70 skipped；关键 E2E 靠临时数据库手工启动 | 集成分支默认套件覆盖不足，容易回归 | 提供可重复的本地 PG16 E2E runner（容器、迁移、运行、清理） | P0 | [ ] 待执行 | 一条命令可启动临时 PG16 并跑通代码能力/ memory/审批 E2E |
+| R-04 | approval 到期没有后台扫描 | `human.approval.expired` 只在 use/revoke 时写入，报告用 effective_state 派生 | 到期后无人使用时数据库状态仍可能是 active | 增加定时/后台 expiry sweeper，主动持久化 expired 并写事件 | P0 | [ ] 待执行 | 超过 expires_at 的 active approval 被 sweeper 转为 expired 并写审计事件 |
+| R-05 | ActionUnit 没有独立表和生命周期 | 已实现 `action_units(contract)` adapter，unit_id/version 来自 contract hash | 多 Agent 自主编排需要独立 ActionUnit 版本与生命周期 | 评估独立 ActionUnit 表；保留 adapter 作为投影 | P1 | [ ] 待执行（先确认多 Agent 编排需求） | 有独立 ActionUnit 存储/版本模型或明确决定长期复用 workflow contract |
+| R-06 | 审计报告 UI 缺少筛选、分页、导出 | 当前一次加载最近 50 条，页面多表堆叠 | 数据量增长后定位问题成本高，页面变长 | 增加状态/动作筛选、分页和 CSV/JSON 导出 | P1 | [ ] 待执行 | 可按 approval/run/memory 状态筛选、分页并可导出 |
+| R-07 | 前端缺少回归测试 | UI 逻辑主要由 Python/route 测试间接覆盖 | 审计页和 Code Workbench 的 JS 回归可能漏检 | 增加轻量前端测试或浏览器脚本断言 | P1 | [ ] 待执行 | 审计页/工作台核心渲染有自动化回归用例 |
+| R-08 | memory hints 仍以展示为主 | 已记录并在 `planned_json` / 审计 UI 展示 | 尚未参与参数选择、排序或自动优化 | 增加 hint 排序、过滤、过期清理任务；明确是否允许影响生成 | P1 | [ ] 待执行 | memory hints 可过滤/排序，过期记录可批量清理，行为边界有文档 |
+| R-09 | `planned_json::jsonb` 查询需要性能验证 | 审计报告查询会解析 run planned_json | 数据量大时报告查询可能变慢 | 增加索引/查询拆分/缓存，或只在需要时加载明细 | P2 | [ ] 待执行 | 大数据量基准下审计报告延迟在目标范围内 |
+| R-10 | 文档计数容易漂移 | 已手工对齐 README/架构文档/codemap，仍可能再漂移 | 文档可信度下降 | 增加自动计数校验脚本或测试 | P2 | [ ] 待执行 | CI/本地检查能发现 README/codemap 计数不一致 |
+| R-11 | 治理例外文件依赖手工维护 | 已按 PR 编号排序，但仍需人工更新 | 审计记录格式和顺序可能再次失序 | 增加结构校验、日期/PR 唯一性校验 | P2 | [ ] 待执行 | 重复、乱序或缺失 PR 的治理记录能被自动发现 |
+| R-12 | 代码预算余量有限 | 135390，warning 150000 | 功能继续增长会接近 warning | 继续小步提交；优先重构重复查询和 UI 渲染，避免新增大块逻辑 | P2 | [ ] 待执行 | 后续改动保持在 warning 前并与行为变更同步测试 |
+
+## 建议执行顺序
+
+```text
+1. R-02 恢复 CI
+2. R-03 固定 PG16 E2E 环境
+3. R-04 approval expiry sweeper
+4. R-06 + R-07 审计报告筛选/分页/导出与前端回归
+5. R-08 memory hints 过滤与过期清理
+6. R-05 ActionUnit 独立模型（先确认多 Agent 编排需求）
+7. R-09 / R-10 / R-11 / R-12 性能和质量自动化
+```
+
+## 已闭环能力（截至本次复盘）
+
+```text
+Audit Chain v2
+  事件版本、hash chain、覆盖 profile、审计 UI
+
+Human approval
+  issued / used / expired / revoked / denied
+  scope / workspace / target digest / trust-root
+  撤销路由、撤销原因、effective_state
+
+Code capability
+  proposal / candidate / attestation / freeze / tool release / gate
+  parameter / code / environment / evidence digest
+  确定性参数提取 + docs / PDF / LLM inferred
+
+Parameter memory
+  record / query / hints / invalidate / expire
+  BioRun completion 写入
+  PostgreSQL E2E
+  审计报告和 BioRun hints UI
+
+ActionUnit / checkpoint / gate
+  contract-hash 版本 ActionUnit adapter
+  checkpoint / branch / human gate 审计事件
+```
+
+## 本次执行例外
+
+```text
+R-01（外部信任根生产级）暂不执行。
+原因：当前没有外部设备 / KMS / HSM，继续使用 env 或密钥文件 HMAC trust-root。
+其余条目按优先级待执行。
+```

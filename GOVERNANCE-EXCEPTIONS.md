@@ -3767,3 +3767,24 @@ Follow-up:
 ```text
 retrospective and remaining optimization list
 ```
+
+## 2026-12-20 — PR #1891 retrospective table
+
+```text
+PR: #1891
+base: dev
+approved_by: human (session user "批准合并。按顺序执行")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  retrospective table records R-01..R-12 with priorities and acceptance criteria
+  R-01 external KMS deferred; R-02..R-12 pending
+  git diff --check: OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute R-02..R-12 in order (R-01 deferred)
+```
