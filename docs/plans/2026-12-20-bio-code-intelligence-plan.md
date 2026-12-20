@@ -102,7 +102,7 @@ Code Workbench 还缺少包级图谱、影响面和 diff 视图
 | C6 | BioCodeRules v0 | 生信代码规则集：manifest、API、环境、测试、数据契约、可复现性、license、security | C0、C1、C5 | P1 | [x] 已完成 | 每条规则给出 PASS/FAIL/N/A + evidence；拆包前强制执行适用规则 |
 | C7 | Code Workbench UI | 包图谱、影响面、RefactorPlan、API diff、test report、approval 视图 | C1-C4 | P1 | [x] 已完成 | 人可以在 UI 中查看包结构、改动影响和验证结果并批准/驳回 |
 | C8 | Provider Port / Adapters | 统一 CodeAuthoringProvider；local、DSH ACP、tool_gateway、其他模型可选接入 | 现有 provider port | P1 | [x] 已完成 | 换 provider 不改工具、规则、sandbox 或审批链；provider 无生产写权限 |
-| C9 | 审计与治理扩展 | 分析、图查询、RefactorPlan、API diff、兼容性门禁进入审计链 | 现有 audit chain | P1 | [ ] 待执行 | 能追溯“谁看了什么证据、生成什么计划、用什么验证、谁批准” |
+| C9 | 审计与治理扩展 | 分析、图查询、RefactorPlan、API diff、兼容性门禁、人工决定进入审计链 | 现有 audit chain | P1 | [x] 已完成 | 能追溯“谁看了什么证据、生成什么计划、用什么验证、谁批准” |
 | C10 | Benchmark / Evaluation | 包理解、重写、拆包、API 升级的 golden tasks 和指标 | C0-C6 | P2 | [ ] 待执行 | 至少一套包级基准；记录 API 兼容率、测试通过率、token、时延和人工 review 时间 |
 | C11 | 增量索引与缓存 | snapshot 增量重建、图谱缓存、上下文缓存、失效策略 | C1、C2 | P2 | [ ] 待执行 | 包更新只重建受影响单元；缓存键包含 snapshot/version/hash；不返回过期证据 |
 
