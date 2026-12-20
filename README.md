@@ -184,6 +184,7 @@ Wired and verified in the baseline:
   human-approved sandbox execution feeding signed tests into the proposal gate,
   canonical JSON payload digests for attestations and policy snapshots,
   Package Workbench renders CodeProposalGate evidence and Archify diagnostics,
+  CLI bundle builder for real package roots feeding Package Workbench,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -427,7 +428,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2816 unit/integration tests (70 skipped)
+2817 unit/integration tests (70 skipped)
 ```
 
 ---

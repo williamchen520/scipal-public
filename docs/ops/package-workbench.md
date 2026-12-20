@@ -41,3 +41,19 @@ audit-chain persistence is a separate human-approved backend action
 
 `frontend/e2e/package-workbench-fixture.json` is used by the Playwright
 regression test.
+
+## Building a real bundle
+
+```powershell
+python scripts/build_package_workbench_bundle.py `
+  --root . `
+  --snapshot-id snap_demo `
+  --commit abc123 `
+  --out artifacts/package-workbench-bundle.json
+```
+
+Optional sections can be merged from artifacts with `--gate`, `--diagnostics`,
+`--plan` and `--compatibility`. A raw Archify `findings.json` passed to
+`--diagnostics` is normalized to the workbench diagnostics shape using the
+bundle snapshot/commit. The command only reads the package and writes the
+requested JSON bundle.
