@@ -186,6 +186,7 @@ Wired and verified in the baseline:
   Package Workbench renders CodeProposalGate evidence and Archify diagnostics,
   CLI bundle builder for real package roots feeding Package Workbench,
   CLI bridge from Package Workbench decision JSON to code.review.decided,
+  Package Workbench loads same-origin bundle URLs,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,

@@ -58,6 +58,10 @@ Optional sections can be merged from artifacts with `--gate`, `--diagnostics`,
 bundle snapshot/commit. The command only reads the package and writes the
 requested JSON bundle.
 
+The page accepts either a local JSON file or a same-origin URL input.
+`package-workbench.html?bundle=/path/to/bundle.json` loads the bundle on open;
+cross-origin bundle URLs are rejected.
+
 ## Recording a local decision
 
 ```powershell
