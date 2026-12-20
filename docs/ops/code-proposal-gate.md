@@ -78,3 +78,8 @@ provider.propose
 The gate is not a sandbox and does not replace human review, freeze or
 release. Archify diagnostics remain read-only evidence and are not a substitute
 for this gate.
+
+When a workspace is present, the worker records
+`code.proposal_gate.evaluated` with gate status, blocking/pending items,
+promotion_ready, BioCodeRules/compatibility status and test/golden flags.
+Rejected proposals are audited before the gate error is raised.

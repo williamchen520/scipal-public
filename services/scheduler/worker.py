@@ -30,6 +30,7 @@ from services.agents.contracts import AgentResult
 from services.governance.audit import append_audit
 from services.governance.code_audit import (
     record_bio_code_author_completed,
+    record_code_proposal_gate,
     record_code_proposal_created,
 )
 from services.governance.code_proposal_gate import evaluate_code_proposal
@@ -295,6 +296,14 @@ def execute_bio_code_author(
         proposal, target_paths=raw_paths, expected_snapshot=base_snapshot,
         **gate_inputs,
     )
+    workspace_id = str(payload.get("workspace_id") or "").strip()
+    actor = str(payload.get("actor") or "bio_code_author_worker").strip()
+    if workspace_id:
+        record_code_proposal_gate(
+            workspace_id=workspace_id, actor=actor,
+            proposal=asdict(proposal), gate=gate,
+            task_id=task_id, run_id=run_id,
+        )
     if gate["status"] == "failed":
         raise CodeAuthoringError(
             "code proposal gate failed: " + "; ".join(gate["blocking"]),
@@ -303,8 +312,6 @@ def execute_bio_code_author(
     proposal = replace(proposal, proposal_gate=gate)
     proposal_dict = asdict(proposal)
     derivation = None
-    workspace_id = str(payload.get("workspace_id") or "").strip()
-    actor = str(payload.get("actor") or "bio_code_author_worker").strip()
     code_workspace_id = str(payload.get("code_workspace_id") or "").strip()
     if code_workspace_id:
         if not workspace_id:

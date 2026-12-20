@@ -56,6 +56,50 @@ def record_code_proposal_created(
     return event.event_id
 
 
+def record_code_proposal_gate(
+    *, workspace_id: str, actor: str, proposal: dict[str, Any],
+    gate: dict[str, Any], task_id: str = "", run_id: str = "",
+) -> str:
+    if not str(workspace_id or "").strip():
+        return ""
+    proposal_id = str(proposal.get("proposal_id") or "")
+    if not proposal_id:
+        return ""
+    bio_rules = gate.get("bio_rules") or {}
+    compatibility = gate.get("compatibility") or {}
+    with core_connection() as pg:
+        event = new_event(
+            workspace_id=workspace_id,
+            aggregate_type="code_proposal",
+            aggregate_id=proposal_id,
+            action="code.proposal_gate.evaluated",
+            result="succeeded" if gate.get("status") == "passed" else "failed",
+            actor_id=actor,
+            task_id=task_id,
+            run_id=run_id,
+            object_digest=str(proposal.get("code_digest") or _proposal_digest(proposal)),
+            parameter_digest=str(proposal.get("parameter_digest") or ""),
+            gate_status=str(gate.get("status") or ""),
+            evidence_refs=tuple(str(item) for item in (proposal.get("citations") or [])),
+            metadata={
+                "provider": str(proposal.get("provider") or ""),
+                "model": str(proposal.get("model") or ""),
+                "snapshot": str(proposal.get("base_snapshot") or ""),
+                "promotion_ready": bool(gate.get("promotion_ready")),
+                "blocking": list(gate.get("blocking") or []),
+                "warnings": list(gate.get("warnings") or []),
+                "pending": list(gate.get("pending") or []),
+                "bio_rules_status": str(bio_rules.get("status") or ""),
+                "compatibility_verdict": str(compatibility.get("verdict") or ""),
+                "tests_passed": bool((gate.get("tests") or {}).get("passed")),
+                "golden_passed": bool((gate.get("golden") or {}).get("passed")),
+            },
+        )
+        append_audit(pg, event)
+        pg.commit()
+    return event.event_id
+
+
 def record_bio_code_author_completed(
     *,
     workspace_id: str,
