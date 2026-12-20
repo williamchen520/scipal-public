@@ -162,6 +162,7 @@ Wired and verified in the baseline:
   PackageGraph v0 resolves callers/callees/tests/public API with snapshot evidence,
   Code Intelligence tool gateway and bounded context composer,
   RefactorPlan v0 for split/move/rename/delete with shims and test impact,
+  Compatibility Gate v0 for API diff, tests, golden output and promotion verdict,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -405,7 +406,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2770 unit/integration tests (70 skipped)
+2774 unit/integration tests (70 skipped)
 ```
 
 ---
@@ -498,6 +499,7 @@ not for clinical or regulated decisions
 - [PackageGraph v0](docs/ops/package-graph.md)
 - [Code Intelligence Tools](docs/ops/code-intelligence-tools.md)
 - [RefactorPlan v0](docs/ops/refactor-plan.md)
+- [Compatibility Gate v0](docs/ops/compatibility-gate.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [ActionUnit Decision 2026-12-20](docs/architecture/ActionUnit-Decision-2026-12-20.md)
