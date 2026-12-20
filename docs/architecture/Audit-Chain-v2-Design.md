@@ -708,6 +708,7 @@ Human approval
     SCIPAL_APPROVAL_TRUST_ROOT_KEY_FILE
     SCIPAL_APPROVAL_TRUST_ROOT_PREVIOUS_KEYS
   effective_state 会派生 active / expired
+  scripts/sweep_approvals.py 主动扫描到期 approval
 
 Five-state gate
   五态结果持久化
@@ -750,10 +751,10 @@ Audit UI
   parameter memory reason / expires_at
 
 当前验证
-  2753 tests, OK (skipped=70)
+  2754 tests, OK (skipped=70)
   145 locked migrations
   469 route+method
-  code budget 135390 / warning 150000 / limit 175000
+  code budget 135422 / warning 150000 / limit 175000
 ```
 
 ### 尚未实现的边界

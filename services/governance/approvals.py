@@ -226,6 +226,9 @@ class ApprovalStore(Protocol):
         self, approval_id: str, actor: str, reason: str,
     ) -> ApprovalRecord: ...
     def mark_expired(self, approval_id: str, actor: str) -> ApprovalRecord: ...
+    def expire_due(
+        self, now: str, actor: str, limit: int = 100,
+    ) -> list[ApprovalRecord]: ...
     def record_denied(self, approval_id: str, actor: str, reason: str) -> None: ...
 
 
@@ -463,6 +466,27 @@ class PostgresApprovalStore:
             ))
             pg.commit()
 
+    def expire_due(
+        self, now: str, actor: str, limit: int = 100,
+    ) -> list[ApprovalRecord]:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            rows = pg.execute(
+                "SELECT approval_id FROM human_approvals "
+                "WHERE state='active' AND expires_at IS NOT NULL "
+                "AND expires_at <= %s::timestamptz "
+                "ORDER BY expires_at LIMIT %s",
+                (now, limit),
+            ).fetchall()
+        expired: list[ApprovalRecord] = []
+        for row in rows:
+            try:
+                expired.append(self.mark_expired(str(row["approval_id"]), actor))
+            except ApprovalError as exc:
+                if exc.code != "approval_not_active":
+                    raise
+        return expired
+
 
 class ApprovalRegistry:
     def __init__(self, store: ApprovalStore | None = None) -> None:
@@ -563,6 +587,14 @@ class ApprovalRegistry:
             self.store.mark_expired(approval_id, actor)
             raise ApprovalError("approval expired", "approval_expired")
         return self.store.revoke(approval_id, actor, str(reason or ""))
+
+    def sweep_expired(
+        self, now: datetime | None = None, *, actor: str = "approval-sweeper",
+        limit: int = 100,
+    ) -> list[ApprovalRecord]:
+        if limit < 1:
+            raise ApprovalError("limit must be positive", "invalid_request")
+        return self.store.expire_due((now or _now()).isoformat(), actor, limit)
 
     def _verify_trust_root(self, record: ApprovalRecord) -> None:
         keys = _trust_root_verification_keys()

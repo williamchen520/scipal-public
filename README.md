@@ -136,6 +136,7 @@ Wired and verified in the baseline:
   audit UI revoke action prompts for a reason,
   approval revocation reason in audit report,
   human.approval.expired event on expired use,
+  approval expiry sweeper and CLI,
   human.approval.denied event on failed use validation,
   Code Workbench proposal UI with parameter provenance,
   Code Workbench parameter details: nullable / return_type / unresolved_reason,
@@ -392,7 +393,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 145 locked migrations
 18 capability entries
-2753 unit/integration tests (70 skipped)
+2754 unit/integration tests (70 skipped)
 ```
 
 ---
@@ -479,6 +480,7 @@ not for clinical or regulated decisions
 - [Functional Map](docs/architecture/Functional-Map.md)
 - [Local CI](docs/ops/local-ci.md)
 - [Local PostgreSQL 16 E2E](docs/ops/local-pg-e2e.md)
+- [Approval Expiry Sweeper](docs/ops/approval-expiry.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [Bio Agent Code Boundary Table](docs/architecture/Bio-Agent-Code-Boundary-Table.md)
