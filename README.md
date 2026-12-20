@@ -134,6 +134,8 @@ Wired and verified in the baseline:
   approval revocation HTTP route and audit UI action,
   audit UI revoke action prompts for a reason,
   approval revocation reason in audit report,
+  human.approval.expired event on expired use,
+  human.approval.denied event on failed use validation,
   Code Workbench proposal UI with parameter provenance,
   Code Workbench parameter details: nullable / return_type / unresolved_reason,
   unresolved critical parameter freeze gate,
@@ -388,7 +390,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 145 locked migrations
 18 capability entries
-2750 unit/integration tests (70 skipped)
+2752 unit/integration tests (70 skipped)
 ```
 
 ---

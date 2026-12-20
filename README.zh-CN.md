@@ -133,6 +133,8 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   approval 撤销 HTTP 路由与审计页操作、
   审计页撤销操作支持填写原因、
   审计报告展示 approval 撤销原因、
+  过期 approval 被使用时写入 human.approval.expired 事件、
+  approval 使用校验失败时写入 human.approval.denied 事件、
   Code Workbench 提案 UI 展示参数来源信息、
   Code Workbench 显示 nullable / return_type / unresolved_reason、
   未解决 critical 参数的 freeze gate、
@@ -381,7 +383,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 145 locked migrations
 18 capability entries
-2750 unit/integration tests (70 skipped)
+2752 unit/integration tests (70 skipped)
 ```
 
 ---
