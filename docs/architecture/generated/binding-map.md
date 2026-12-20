@@ -8,7 +8,7 @@
 ```text
 bindings:          711
 unresolved target: 251
-unresolved dynamic: 17
+unresolved dynamic: 18
 source SHA-256:    b1ed817f30b84641932c6e52232f84e041f50404ea42cd4c2e192398ca5ae225
 ```
 
@@ -115,6 +115,7 @@ registry: 39
 | `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:47` | non-literal attribute name |
 | `getattr` | `build_db.explore_docling_structure` | `build_db\explore_docling_structure.py:162` | non-literal attribute name |
 | `getattr` | `build_db.test_image_export` | `build_db\test_image_export.py:34` | non-literal attribute name |
+| `getattr` | `code_rag.code_intelligence` | `code_rag\code_intelligence.py:235` | non-literal attribute name |
 | `getattr` | `code_rag.db` | `code_rag\db.py:41` | non-literal attribute name |
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:134` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:133` | non-literal module argument |

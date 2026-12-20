@@ -96,7 +96,7 @@ Code Workbench 还缺少包级图谱、影响面和 diff 视图
 | C0 | PackageProfile v0 | 包级 profile：manifest、version、entrypoint、public API、依赖、环境、测试、license、SBOM | 现有 CodeRAG / source metadata | P0 | [x] 已完成 | 能从 Python / R / Nextflow 包生成结构化 profile；结果绑定 snapshot/version；不调用 LLM |
 | C1 | PackageGraph v0 | package/module/file/symbol/import/call/API/test 静态图；动态补边由 C5 接入 | C0、现有 code graph | P0 | [x] 已完成 | 可按包/版本查询 callers、callees、tests、public API；每条边有 evidence 和 snapshot |
 | C2 | Tool Gateway + Context Composer | 只读工具集：package_profile、package_tree、symbol_search、symbol_context、callers、callees、public_api、test_map、dependency_graph、refactor_impact、package_diff | C0、C1 | P0 | [x] 已完成 | 模型只能拿到受限证据；禁止整包硬吃；每份输出带 unit/path/line/version/hash；超预算自动摘要 |
-| C3 | RefactorPlan v0 | 结构化计划：split / move / rename / delete / shim / import rewrite / manifest change / test plan | C1、C2 | P0 | [ ] 待执行 | 对样品包能生成拆包计划；列出影响面、兼容层和测试清单；不直接改生产文件 |
+| C3 | RefactorPlan v0 | 结构化计划：split / move / rename / delete / shim / import rewrite / manifest change / test plan | C1、C2 | P0 | [x] 已完成 | 对样品包能生成拆包计划；列出影响面、兼容层和测试清单；不直接改生产文件 |
 | C4 | Compatibility Gate v0 | API diff、行为测试、golden output、兼容性判定 | C3、sandbox | P0 | [ ] 待执行 | 能区分兼容/破坏性修改；测试和 API diff 结果可审计；失败不得晋升 |
 | C5 | 多语言 Sandbox | Python/R/Nextflow 测试命令、环境锁定、多版本矩阵、签名 attestation | 现有 sandbox | P0 | [ ] 待执行 | R testthat、Nextflow test 和 Python 测试可运行；结果绑定 snapshot/code digest |
 | C6 | BioCodeRules v0 | 生信代码规则集：manifest、API、环境、测试、数据契约、可复现性、license、security | C0、C1、C5 | P1 | [ ] 待执行 | 每条规则给出 PASS/FAIL/N/A + evidence；拆包前强制执行适用规则 |
