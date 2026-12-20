@@ -28,12 +28,12 @@ pending:    no open PR at the time of this retrospective
 | R-02 | GitHub Actions 不可用 | 本地 CI 入口已补；GitHub Actions 仍受 billing 阻断 | 合并门禁仍依赖本地证据与人工批准 | 恢复 GitHub billing；本地运行 `python scripts/local_ci.py` | P0 | [ ] 本地入口已补；远端待 billing 恢复 | 远端 CI 能启动并覆盖测试、架构、迁移、预算检查 |
 | R-03 | PostgreSQL E2E 没有固定环境 | 本地 PG16 E2E runner 已补；默认套件仍为 70 skipped | 集成分支默认套件覆盖不足，需要单独跑 runner | 运行 `python scripts/local_pg_e2e.py` | P0 | [x] 已完成 | 一条命令可启动临时 PG16 并跑通代码能力/ memory/审批 E2E |
 | R-04 | approval 到期没有后台扫描 | approval expiry sweeper 与 CLI 已补；到期状态可主动持久化 | 需部署调度器定时运行 sweeper | 运行 `python scripts/sweep_approvals.py` | P0 | [x] 已完成 | 超过 expires_at 的 active approval 被 sweeper 转为 expired 并写审计事件 |
-| R-05 | ActionUnit 没有独立表和生命周期 | 已实现 `action_units(contract)` adapter，unit_id/version 来自 contract hash | 多 Agent 自主编排需要独立 ActionUnit 版本与生命周期 | 评估独立 ActionUnit 表；保留 adapter 作为投影 | P1 | [ ] 待执行（先确认多 Agent 编排需求） | 有独立 ActionUnit 存储/版本模型或明确决定长期复用 workflow contract |
+| R-05 | ActionUnit 没有独立表和生命周期 | 已实现 `action_units(contract)` adapter；已作出长期复用 workflow contract 的决策 | 独立 ActionUnit 生命周期仍需多 Agent 编排需求触发 | 保留 adapter 作为投影；需要独立生命周期时再引入表 | P1 | [x] 已完成（决策：复用 workflow contract） | 有独立 ActionUnit 存储/版本模型或明确决定长期复用 workflow contract |
 | R-06 | 审计报告 UI 缺少筛选、分页、导出 | 审计报告 UI 已支持状态筛选、分页与 CSV/JSON 导出 | 仍受后端 limit=50 约束 | 继续按现有格式扩展 | P1 | [x] 已完成 | 可按 approval/run/memory 状态筛选、分页并可导出 |
 | R-07 | 前端缺少回归测试 | Playwright 已覆盖审计页、Code Workbench 与 Viewer | 浏览器测试需 Node/Playwright 环境 | 运行 `cd frontend/e2e && npm ci && npx playwright test` | P1 | [x] 已完成 | 审计页/工作台核心渲染有自动化回归用例 |
 | R-08 | memory hints 仍以展示为主 | hints 支持 outcome 过滤与 created_at/outcome 排序；过期 memory sweeper 已补 | hints 仍不建议自动覆盖生成参数 | 运行 `python scripts/sweep_parameter_memory.py`；行为边界写入文档 | P1 | [x] 已完成 | memory hints 可过滤/排序，过期记录可批量清理，行为边界有文档 |
-| R-09 | `planned_json::jsonb` 查询需要性能验证 | 审计报告查询会解析 run planned_json | 数据量大时报告查询可能变慢 | 增加索引/查询拆分/缓存，或只在需要时加载明细 | P2 | [ ] 待执行 | 大数据量基准下审计报告延迟在目标范围内 |
-| R-10 | 文档计数容易漂移 | 已手工对齐 README/架构文档/codemap，仍可能再漂移 | 文档可信度下降 | 增加自动计数校验脚本或测试 | P2 | [ ] 待执行 | CI/本地检查能发现 README/codemap 计数不一致 |
+| R-09 | `planned_json::jsonb` 查询需要性能验证 | recent runs 使用 MATERIALIZED CTE 先 LIMIT 再 cast；新增 report 索引 migration | 实际生产大数据量基准仍建议在部署后复测 | 迁移 `145_audit_report_indexes` 并观察报告延迟 | P2 | [x] 已完成（索引/CTE；部署后基准复测） | 大数据量基准下审计报告延迟在目标范围内 |
+| R-10 | 文档计数容易漂移 | `scripts/check_scale_counters.py` 已接入 local CI 与 PR workflow | test count 依赖 run_tests 汇总文件 | 修改计数后运行 `python scripts/check_scale_counters.py` | P2 | [x] 已完成 | CI/本地检查能发现 README/codemap 计数不一致 |
 | R-11 | 治理例外文件依赖手工维护 | 已按 PR 编号排序，但仍需人工更新 | 审计记录格式和顺序可能再次失序 | 增加结构校验、日期/PR 唯一性校验 | P2 | [ ] 待执行 | 重复、乱序或缺失 PR 的治理记录能被自动发现 |
 | R-12 | 代码预算余量有限 | 135390，warning 150000 | 功能继续增长会接近 warning | 继续小步提交；优先重构重复查询和 UI 渲染，避免新增大块逻辑 | P2 | [ ] 待执行 | 后续改动保持在 warning 前并与行为变更同步测试 |
 

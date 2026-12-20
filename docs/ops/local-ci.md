@@ -64,3 +64,5 @@ npm ci
 npx playwright install chromium
 npx playwright test
 ```
+
+The test run also writes `tests_run` / `tests_skipped`; `scripts/check_scale_counters.py` uses them to verify README/architecture counters.

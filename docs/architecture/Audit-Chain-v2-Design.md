@@ -754,9 +754,9 @@ Audit UI
 
 当前验证
   2756 tests, OK (skipped=70)
-  145 locked migrations
+  146 locked migrations
   469 route+method
-  code budget 135693 / warning 150000 / limit 175000
+  code budget 135697 / warning 150000 / limit 175000
 ```
 
 ### 尚未实现的边界
@@ -765,5 +765,5 @@ Audit UI
 1. 外部 KMS / 硬件密钥托管尚未接入；
    当前 trust-root 是环境变量或密钥文件中的 HMAC key。
 2. ActionUnit 通过 workflow contract adapter 提供 contract-hash 版本；
-   仍不引入独立 ActionUnit 表。
+   决定长期复用 workflow contract，不引入独立表（见 ActionUnit-Decision-2026-12-20）。
 ```

@@ -152,7 +152,10 @@ Wired and verified in the baseline:
   BioRun planning carries parameter memory hints,
   BioStep checkpoint and human approval audit events,
   ActionUnit adapter over workflow contracts with contract-hash version,
+  ActionUnit remains a workflow contract projection (decision record),
   audit report filters/pagination and CSV/JSON export,
+  audit report recent query uses materialized CTE and indexes,
+  README and architecture scale counters checked against generated sources,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -394,7 +397,7 @@ Current scale (2026-12-20):
 455 endpoint paths
 469 route+method
 42 blueprint groups
-145 locked migrations
+146 locked migrations
 18 capability entries
 2756 unit/integration tests (70 skipped)
 ```
@@ -487,6 +490,7 @@ not for clinical or regulated decisions
 - [Parameter Memory Hints and Expiry](docs/ops/parameter-memory-expiry.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
+- [ActionUnit Decision 2026-12-20](docs/architecture/ActionUnit-Decision-2026-12-20.md)
 - [Bio Agent Code Boundary Table](docs/architecture/Bio-Agent-Code-Boundary-Table.md)
 - [Code Capability Golden Tasks](docs/ops/Code-Capability-Golden-Tasks-2026-12-18.md)
 - [DSH ACP Provider Smoke](docs/ops/DSH-ACP-Provider-Smoke-2026-12-18.md)

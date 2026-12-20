@@ -78,12 +78,26 @@ def main() -> int:
         sys.stderr.write(proc.stderr)
     code = proc.returncode
     elapsed = round(time.perf_counter() - started, 3)
+    summary = (proc.stdout or "") + (proc.stderr or "")
+    ran = re.search(r"^Ran (\d+) tests? in ", summary, re.MULTILINE)
+    skipped = re.search(r"skipped=(\d+)", summary)
+    durations = {
+        "duration_seconds": elapsed,
+        "status": "pass" if code == 0 else "fail",
+        "pattern": args.pattern,
+        "exit_code": code,
+    }
+    if ran:
+        durations["tests_run"] = int(ran.group(1))
+    if skipped:
+        durations["tests_skipped"] = int(skipped.group(1))
+    elif ran:
+        durations["tests_skipped"] = 0
     output = ROOT / args.output
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(
-            {"duration_seconds": elapsed, "status": "pass" if code == 0 else "fail",
-             "pattern": args.pattern, "exit_code": code},
+            durations,
             ensure_ascii=False,
             indent=2,
         ) + "\n",
