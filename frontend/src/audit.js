@@ -18,6 +18,7 @@ function table(headers, rows) {
   const head = document.createElement("tr");
   for (const header of headers) head.appendChild(el("th", header));
   node.appendChild(head);
+  const body = document.createElement("tbody");
   for (const row of rows) {
     const tr = document.createElement("tr");
     for (const cell of row) {
@@ -26,8 +27,9 @@ function table(headers, rows) {
       else td.textContent = cell ?? "";
       tr.appendChild(td);
     }
-    node.appendChild(tr);
+    body.appendChild(tr);
   }
+  node.appendChild(body);
   return node;
 }
 
@@ -40,6 +42,104 @@ function runLink(multiRunId) {
 function shortDigest(value) {
   const text = String(value || "");
   return text.length > 18 ? `${text.slice(0, 18)}…` : text;
+}
+
+function downloadText(filename, text, type) {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function cellText(value) {
+  if (value instanceof Node) return value.textContent || "";
+  return String(value ?? "");
+}
+
+function csvCell(value) {
+  const text = cellText(value);
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function renderDataTable(node, options) {
+  const {
+    headers, items, mapRow, filterField = "", exportName = "",
+    pageSize = 5,
+  } = options;
+  let filterValue = "";
+  let page = 0;
+  const toolbar = el("div");
+  toolbar.className = "toolbar";
+  const filter = el("select");
+  filter.id = `${node.id}-filter`;
+  filter.setAttribute("aria-label", "筛选");
+  const all = el("option", "全部");
+  all.value = "";
+  filter.appendChild(all);
+  for (const value of [...new Set(items.map((item) => String(item[filterField] ?? "")))].sort()) {
+    const option = el("option", value || "(empty)");
+    option.value = value;
+    filter.appendChild(option);
+  }
+  filter.addEventListener("change", () => {
+    filterValue = filter.value;
+    page = 0;
+    draw();
+  });
+  toolbar.appendChild(filter);
+  const exportButton = el("button", "导出 CSV");
+  exportButton.id = `${node.id}-export`;
+  exportButton.addEventListener("click", () => {
+    const rows = filtered().map(mapRow);
+    const csv = [headers, ...rows]
+      .map((row) => row.map(csvCell).join(","))
+      .join("\n");
+    downloadText(exportName || `${node.id}.csv`, csv + "\n", "text/csv;charset=utf-8");
+  });
+  toolbar.appendChild(exportButton);
+  const info = el("span");
+  info.className = "hint";
+  toolbar.appendChild(info);
+  const prev = el("button", "上一页");
+  prev.id = `${node.id}-prev`;
+  const next = el("button", "下一页");
+  next.id = `${node.id}-next`;
+  prev.addEventListener("click", () => {
+    page = Math.max(0, page - 1);
+    draw();
+  });
+  next.addEventListener("click", () => {
+    page += 1;
+    draw();
+  });
+  toolbar.appendChild(prev);
+  toolbar.appendChild(next);
+
+  function filtered() {
+    return filterField && filterValue
+      ? items.filter((item) => String(item[filterField] ?? "") === filterValue)
+      : items;
+  }
+
+  function draw() {
+    const rows = filtered();
+    const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+    page = Math.min(page, pageCount - 1);
+    const visible = rows.slice(page * pageSize, (page + 1) * pageSize).map(mapRow);
+    info.textContent = `${rows.length} 条 · 第 ${page + 1}/${pageCount} 页`;
+    prev.disabled = page === 0;
+    next.disabled = page >= pageCount - 1;
+    node.replaceChildren(toolbar);
+    if (visible.length) node.appendChild(table(headers, visible));
+    else node.appendChild(el("div", "暂无数据。"));
+  }
+
+  draw();
 }
 
 function revokeButton(record) {
@@ -138,10 +238,18 @@ async function load() {
       `workspace=${bioReport.workspace_id || ""}; chain_ok=${chain.ok}; ` +
       `events=${(bioReport.recent?.audit_events || []).length}; ` +
       `gate_counts=${JSON.stringify(bioReport.gate_counts || {})}`;
-    renderRows(
-      document.getElementById("bio-runs"),
-      ["run_id", "status", "tool", "tier", "parameter_stale", "memory_hints", "created_at"],
-      (bioReport.recent?.runs || []).map((item) => {
+    const auditExport = document.getElementById("bio-audit-export");
+    if (auditExport) {
+      auditExport.onclick = () => downloadText(
+        "audit-report.json", JSON.stringify(bioReport, null, 2), "application/json",
+      );
+    }
+    renderDataTable(document.getElementById("bio-runs"), {
+      headers: ["run_id", "status", "tool", "tier", "parameter_stale", "memory_hints", "created_at"],
+      items: bioReport.recent?.runs || [],
+      filterField: "status",
+      exportName: "bio-runs.csv",
+      mapRow: (item) => {
         const hints = Array.isArray(item.parameter_memory) ? item.parameter_memory : [];
         const memories = hints.reduce(
           (total, hint) => total + (Array.isArray(hint.memories) ? hint.memories.length : 0),
@@ -156,8 +264,8 @@ async function load() {
           `${hints.length}/${memories}`,
           item.created_at,
         ];
-      }),
-    );
+      },
+    });
     renderRows(
       document.getElementById("bio-run-memory-hints"),
       ["run_id", "parameter", "memory_id", "value", "outcome", "dataset", "created_at"],
@@ -175,22 +283,24 @@ async function load() {
         ),
       ),
     );
-    renderRows(
-      document.getElementById("bio-approvals"),
-      ["approval_id", "actor", "action", "target", "scope", "signature_status", "effective_state", "revocation_reason", "expires_at", "操作"],
-      (bioReport.recent?.approvals || []).map((item) => [
-        item.approval_id,
-        item.actor_id,
-        item.action,
-        `${item.target_type}:${item.target_id}`,
-        item.scope,
-        item.signature_status,
-        item.effective_state,
-        item.revocation_reason,
-        item.expires_at,
-        revokeButton(item),
-      ]),
-    );
+    renderDataTable(document.getElementById("bio-approvals"), {
+      headers: ["approval_id", "actor", "action", "target", "scope", "signature_status", "effective_state", "revocation_reason", "expires_at", "操作"],
+      items: bioReport.recent?.approvals || [],
+      filterField: "effective_state",
+      exportName: "bio-approvals.csv",
+      mapRow: (item) => [
+          item.approval_id,
+          item.actor_id,
+          item.action,
+          `${item.target_type}:${item.target_id}`,
+          item.scope,
+          item.signature_status,
+          item.effective_state,
+          item.revocation_reason,
+          item.expires_at,
+          revokeButton(item),
+        ],
+    });
     renderRows(
       document.getElementById("bio-derivations"),
       ["derivation_id", "status", "test_status", "parameter_digest", "created_at"],
@@ -228,22 +338,24 @@ async function load() {
         item.checkpoint_id,
       ]),
     );
-    renderRows(
-      document.getElementById("bio-parameter-memory"),
-      ["memory_id", "tool", "parameter", "value", "dataset", "outcome", "status", "reason", "expires_at", "created_at"],
-      (bioReport.recent?.parameter_memories || []).map((item) => [
-        item.memory_id,
-        `${item.tool_id}@${item.tool_version}`,
-        item.parameter_name,
-        JSON.stringify(item.value),
-        item.dataset_id,
-        item.outcome,
-        item.status,
-        item.reason,
-        item.expires_at,
-        item.created_at,
-      ]),
-    );
+    renderDataTable(document.getElementById("bio-parameter-memory"), {
+      headers: ["memory_id", "tool", "parameter", "value", "dataset", "outcome", "status", "reason", "expires_at", "created_at"],
+      items: bioReport.recent?.parameter_memories || [],
+      filterField: "status",
+      exportName: "parameter-memory.csv",
+      mapRow: (item) => [
+          item.memory_id,
+          `${item.tool_id}@${item.tool_version}`,
+          item.parameter_name,
+          JSON.stringify(item.value),
+          item.dataset_id,
+          item.outcome,
+          item.status,
+          item.reason,
+          item.expires_at,
+          item.created_at,
+        ],
+    });
   } catch (error) {
     if (String(error.message).includes("401")) {
       window.location.replace("/login.html");
