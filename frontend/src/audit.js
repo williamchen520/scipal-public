@@ -47,11 +47,13 @@ function revokeButton(record) {
   const button = el("button", "撤销");
   button.addEventListener("click", async () => {
     if (!window.confirm(`撤销 approval ${record.approval_id}?`)) return;
+    const reason = window.prompt("撤销原因（可选）", "");
+    if (reason === null) return;
     try {
       await api(`/api/bio/approvals/${encodeURIComponent(record.approval_id)}/revoke`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason: "revoked from audit UI" }),
+        body: JSON.stringify({ reason }),
       });
       await load();
     } catch (error) {
@@ -228,7 +230,7 @@ async function load() {
     );
     renderRows(
       document.getElementById("bio-parameter-memory"),
-      ["memory_id", "tool", "parameter", "value", "dataset", "outcome", "status", "created_at"],
+      ["memory_id", "tool", "parameter", "value", "dataset", "outcome", "status", "reason", "expires_at", "created_at"],
       (bioReport.recent?.parameter_memories || []).map((item) => [
         item.memory_id,
         `${item.tool_id}@${item.tool_version}`,
@@ -237,6 +239,8 @@ async function load() {
         item.dataset_id,
         item.outcome,
         item.status,
+        item.reason,
+        item.expires_at,
         item.created_at,
       ]),
     );

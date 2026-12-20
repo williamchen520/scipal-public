@@ -101,7 +101,7 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
         ).fetchall()]
         memories = [dict(row) for row in pg.execute(
             "SELECT memory_id,tool_id,tool_version,parameter_name,"
-            "value_json AS value,dataset_id,outcome,status,expires_at,created_at "
+            "value_json AS value,dataset_id,outcome,status,reason,expires_at,created_at "
             "FROM parameter_memories WHERE workspace_id=%s "
             "ORDER BY created_at DESC LIMIT %s",
             (workspace_id, limit),
