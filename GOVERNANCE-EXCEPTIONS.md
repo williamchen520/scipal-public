@@ -4661,3 +4661,26 @@ Follow-up:
 ```text
 evaluate BioCodeRules on the candidate profile instead of the base profile
 ```
+
+
+## 2026-12-21 — PR #1930 candidate profile BioCodeRules
+
+```text
+PR: #1930
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  BioCodeRules now evaluates candidate profile when candidate_root is supplied
+  tests.test_bio_code_worker: 6 tests, OK
+  full suite: 2811 tests, OK (skipped=70)
+  code budget 138200 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+human-approved worker sandbox execution feeding the proposal gate
+```

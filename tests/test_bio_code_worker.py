@@ -131,8 +131,10 @@ class BioCodeWorkerTest(unittest.TestCase):
             root = Path(tmp)
             base = root / "base"
             self._package(base)
+            (base / "LICENSE").unlink()
             candidate = root / "candidate"
             shutil.copytree(base, candidate)
+            self._write(candidate, "LICENSE", "MIT License\nPermission is hereby granted, free of charge\n")
             self._write(candidate, "src/a.py", "def normalize(x):\n    return x\n")
             sandbox_result = {
                 "status": "passed", "exit_code": 0, "duration_seconds": 0.1,

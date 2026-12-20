@@ -224,23 +224,25 @@ def _bio_code_proposal_gate_inputs(
         base = Path(package_root)
         if not base.is_dir():
             raise ValueError("proposal_gate.package_root not found")
-        profile = build_package_profile(
+        base_profile = build_package_profile(
             base, snapshot_id=base_snapshot, commit=base_commit,
         )
+        profile = base_profile
+        if candidate_root:
+            candidate = Path(candidate_root)
+            if not candidate.is_dir():
+                raise ValueError("proposal_gate.candidate_root not found")
+            profile = build_package_profile(
+                candidate, snapshot_id=base_snapshot, commit=base_commit,
+            )
         inputs["profile"] = profile
         if compatibility is not None:
             if not isinstance(compatibility, dict):
                 raise ValueError("proposal_gate.compatibility must be an object")
             inputs["compatibility"] = compatibility
         elif candidate_root:
-            candidate = Path(candidate_root)
-            if not candidate.is_dir():
-                raise ValueError("proposal_gate.candidate_root not found")
-            after = build_package_profile(
-                candidate, snapshot_id=base_snapshot, commit=base_commit,
-            )
             inputs["compatibility"] = evaluate_compatibility(
-                profile, after, tests=tests, golden=golden,
+                base_profile, profile, tests=tests, golden=golden,
             )
     elif compatibility is not None:
         if not isinstance(compatibility, dict):
