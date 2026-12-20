@@ -4637,3 +4637,27 @@ Follow-up:
 ```text
 apply verified test attestation to the created candidate derivation
 ```
+
+
+## 2026-12-21 — PR #1929 candidate test attestation
+
+```text
+PR: #1929
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  verified test attestation applied through CodeWorkspaceRegistry
+  test_status updated on candidate; code.derivation.test_attested recorded
+  tests.test_bio_code_worker: 6 tests, OK
+  full suite: 2811 tests, OK (skipped=70)
+  code budget 138198 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+evaluate BioCodeRules on the candidate profile instead of the base profile
+```

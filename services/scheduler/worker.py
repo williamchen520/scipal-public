@@ -323,6 +323,17 @@ def execute_bio_code_author(
             proposal_dict,
             notes=str(payload.get("notes") or ""),
         )
+        tested = gate_inputs.get("tests")
+        if (
+            derivation and isinstance(tested, dict)
+            and bool((gate.get("tests") or {}).get("attested"))
+        ):
+            recorded = CodeWorkspaceRegistry().record_test_attestation(
+                workspace_id,
+                str(derivation.get("derivation_id") or ""),
+                tested,
+            )
+            derivation = recorded or derivation
     if workspace_id:
         record_code_proposal_created(
             workspace_id=workspace_id,

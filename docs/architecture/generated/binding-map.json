@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "edc439b4869669f1aac9e4ff6f4429a06b1a4864a520bb3a2a5be0d0543286b8"
+    "source_sha256": "298f4d21cc1eae5201720c9c71ae5003bb6c8e06d6b0fadd9c9c7de433313163"
   },
   "bindings": [
     {
@@ -7120,7 +7120,7 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "registry",
-      "line": 460,
+      "line": 471,
       "name": "register",
       "source_module": "services.scheduler.worker",
       "target_module": "",

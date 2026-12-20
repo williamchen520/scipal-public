@@ -179,6 +179,74 @@ class BioCodeWorkerTest(unittest.TestCase):
         self.assertEqual(gate["bio_rules"]["status"], "passed")
         self.assertEqual(gate["compatibility"]["verdict"], "compatible")
 
+    def test_bio_code_author_records_attested_tests_on_candidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "base"
+            self._package(base)
+            candidate = root / "candidate"
+            shutil.copytree(base, candidate)
+            self._write(candidate, "src/a.py", "def normalize(x):\n    return x\n")
+            sandbox_result = {
+                "status": "passed", "exit_code": 0, "duration_seconds": 0.1,
+                "test_module": "tests.test_core", "image": "scipal-app:latest",
+                "network": "none", "workspace": "read-only",
+                "provenance": {
+                    "proposal_sha256": proposal_sha256([{
+                        "path": "src/a.py",
+                        "content": "def normalize(x):\n    return x\n",
+                    }]),
+                },
+            }
+            sandbox_result["attestation"] = sign_result(sandbox_result, "test-secret")
+            with mock.patch.dict(os.environ, {
+                "SCIPAL_BIO_CODE_PROVIDER": "",
+                "SCIPAL_DSH_ACP_COMMAND": "",
+                "SCIPAL_SANDBOX_ATTESTATION_SECRET": "test-secret",
+            }), mock.patch(
+                "services.scheduler.worker.create_llm_client",
+                return_value=_FakeLLM(),
+            ), mock.patch(
+                "services.scheduler.worker._bio_code_search",
+                return_value=lambda query, top_k: HITS,
+            ), mock.patch(
+                "services.scheduler.worker.CodeWorkspaceRegistry",
+            ) as registry, mock.patch(
+                "services.scheduler.worker.record_code_proposal_gate",
+            ), mock.patch(
+                "services.scheduler.worker.record_code_proposal_created",
+            ), mock.patch(
+                "services.scheduler.worker.record_bio_code_author_completed",
+            ):
+                registry.return_value.create_candidate_from_proposal.return_value = {
+                    "derivation_id": "deriv_1", "status": "candidate",
+                }
+                registry.return_value.record_test_attestation.return_value = {
+                    "derivation_id": "deriv_1", "test_status": "passed",
+                }
+                result = worker.execute_bio_code_author(
+                    {
+                        "library_id": "lib_1",
+                        "task": "add normalize",
+                        "target_paths": ["src/a.py"],
+                        "base_snapshot": "snap_1",
+                        "workspace_id": "ws_1",
+                        "code_workspace_id": "cw_1",
+                        "proposal_gate": {
+                            "package_root": str(base),
+                            "candidate_root": str(candidate),
+                            "tests": sandbox_result,
+                            "golden": {"matched": True},
+                        },
+                    },
+                    task_id="task_1",
+                    run_id="run_1",
+                )
+        self.assertEqual(result["derivation"]["test_status"], "passed")
+        registry.return_value.record_test_attestation.assert_called_once_with(
+            "ws_1", "deriv_1", sandbox_result,
+        )
+
     def test_bio_code_author_can_create_workspace_candidate(self):
         with mock.patch.dict(os.environ, {
             "SCIPAL_BIO_CODE_PROVIDER": "",

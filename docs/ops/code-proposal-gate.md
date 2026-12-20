@@ -56,6 +56,11 @@ proposal digest through `provenance.proposal_sha256`, and report a passing
 status. Unsigned or mismatch results are listed as pending `tests_attestation_required`
 and do not promote. A signed failing result blocks the gate.
 
+If a workspace candidate is created and the gate verified a signed test result,
+the worker applies it through `CodeWorkspaceRegistry.record_test_attestation`.
+This updates the candidate `test_status` and emits the existing
+`code.derivation.test_attested` audit event.
+
 The result records:
 
 ```text
