@@ -1,9 +1,10 @@
 # 阶段计划
 
-> 共 71 篇 · 分类索引，文件原路径不变
+> 共 72 篇 · 分类索引，文件原路径不变
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|
+| 生信 Code Intelligence 工作台计划表 | SciPal 拥有、模型无关的代码分析/重写/治理工作台 | [2026-12-20-bio-code-intelligence-plan.md](2026-12-20-bio-code-intelligence-plan.md) |
 | GraphRAG 插件预设计计划书 | --- | [GraphRAG插件-预设计计划书.md](../GraphRAG插件-预设计计划书.md) |
 | P2：重建库 gold 与 before 基准 | --- | [P2-重建gold与before基准.md](../P2-重建gold与before基准.md) |
 | PG-only 彻底收尾计划表 | --- | [PG-only彻底收尾计划表.md](../PG-only彻底收尾计划表.md) |
