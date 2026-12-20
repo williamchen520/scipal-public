@@ -4708,3 +4708,28 @@ Follow-up:
 ```text
 proposal gate sandbox integration complete
 ```
+
+
+## 2026-12-21 — PR #1932 canonical evidence payloads
+
+```text
+PR: #1932
+base: dev
+approved_by: human (session user "批准合并，回到开发上")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  canonical JSON helper and payload_sha256 added
+  candidate tests persist canonical_json + canonical_sha256
+  Archify summary/audit includes policy_path + policy_sha256
+  tests.test_code_attestation tests.test_code_workspaces tests.test_audit_event: 30 tests, OK
+  full suite: 2816 tests, OK (skipped=70)
+  code budget 138330 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+return to product development: workbench gate/diagnostics visibility
+```

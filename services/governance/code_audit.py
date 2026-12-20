@@ -314,6 +314,8 @@ def record_archify_check(
             "summary": summary,
             "analysis": dict(result.get("analysis") or {}),
             "rules": list(result.get("rules") or []),
+            "policy_path": str(result.get("policy_path") or ""),
+            "policy_sha256": str(result.get("policy_sha256") or ""),
             "baseline": str(result.get("baseline") or ""),
             "exit_code": exit_code,
         },

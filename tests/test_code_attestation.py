@@ -29,11 +29,18 @@ class CodeAttestationTest(unittest.TestCase):
         result["attestation"] = sign_result(result, "secret")
         self.assertTrue(verify_result(result, "secret"))
         self.assertFalse(verify_result(result, "wrong"))
+        self.assertEqual(len(result["attestation"]["payload_sha256"]), 64)
 
     def test_tampering_invalidates_attestation(self):
         result = self._result()
         result["attestation"] = sign_result(result, "secret")
         result["exit_code"] = 1
+        self.assertFalse(verify_result(result, "secret"))
+
+    def test_payload_digest_tampering_invalidates_attestation(self):
+        result = self._result()
+        result["attestation"] = sign_result(result, "secret")
+        result["attestation"]["payload_sha256"] = "0" * 64
         self.assertFalse(verify_result(result, "secret"))
 
     def test_proposal_digest_matches_patch_bundle(self):

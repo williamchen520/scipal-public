@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from services.governance.audit import AuditEvent, GENESIS, append_audit, event_hash, new_event
@@ -113,6 +114,19 @@ class AuditEventTest(unittest.TestCase):
             action="accept", result="succeeded", actor_id="human",
             created_at="2026-12-19T00:00:00+00:00",
             object_digest="sha256:a",
+        )
+        self.assertEqual(event_hash(first, GENESIS), event_hash(second, GENESIS))
+
+    def test_event_hash_is_stable_across_mapping_order(self):
+        first = new_event(
+            workspace_id="ws_default", aggregate_type="task",
+            aggregate_id="t1", action="completed", result="succeeded",
+            actor_id="worker", before={"a": 1, "b": 2},
+            metadata={"nested": {"x": 1, "y": 2}},
+        )
+        second = replace(
+            first, before={"b": 2, "a": 1},
+            metadata={"nested": {"y": 2, "x": 1}},
         )
         self.assertEqual(event_hash(first, GENESIS), event_hash(second, GENESIS))
 
