@@ -1,0 +1,22 @@
+const path = require('path');
+const { test, expect } = require('@playwright/test');
+
+test('package workbench renders graph plan compatibility and approval preview', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.goto('/package-workbench.html');
+  await page.setInputFiles(
+    '#bundle-file',
+    path.join(__dirname, 'package-workbench-fixture.json'),
+  );
+  await expect(page.locator('#package-summary')).toContainText('bio-demo');
+  await expect(page.locator('#rule-summary')).toContainText('rules=passed');
+  await expect(page.locator('#package-graph')).toContainText('test_run');
+  await expect(page.locator('#refactor-plan')).toContainText('operation=split');
+  await expect(page.locator('#compatibility')).toContainText('verdict=compatible');
+  await page.fill('#decision-reason', 'reviewed');
+  await page.click('#approve');
+  await expect(page.locator('#decision')).toContainText('"decision": "approved"');
+  await expect(page.locator('#decision')).toContainText('"reason": "reviewed"');
+  expect(errors).toEqual([]);
+});

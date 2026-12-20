@@ -4183,3 +4183,25 @@ Follow-up:
 ```text
 C7 Code Workbench UI
 ```
+
+## 2026-12-20 — PR #1910 Package Workbench UI
+
+```text
+PR: #1910
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  C7 Package Workbench UI renders graph, plan, compatibility, test/golden and decision preview
+  Playwright: 4 tests passed
+  local_ci --skip-tests: LOCAL_CI_OK
+  code budget 137256 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C8 Provider Port / Adapters
+```

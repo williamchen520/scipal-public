@@ -164,6 +164,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Compatibility Gate v0 支持 API diff、测试、golden output 与晋升判定、
   多语言 sandbox runner：Python / R / Nextflow、
   BioCodeRules v0 规则与 RefactorPlan 规则门禁、
+  Package Workbench UI 展示包图谱、计划、兼容性与审批预览、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、

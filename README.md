@@ -165,6 +165,7 @@ Wired and verified in the baseline:
   Compatibility Gate v0 for API diff, tests, golden output and promotion verdict,
   multi-language sandbox runners for Python, R and Nextflow,
   BioCodeRules v0 rules with PASS/FAIL/NA evidence and RefactorPlan gate,
+  Package Workbench UI for graph, plan, compatibility and decision preview,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -504,6 +505,7 @@ not for clinical or regulated decisions
 - [Compatibility Gate v0](docs/ops/compatibility-gate.md)
 - [Multi-language Sandbox](docs/ops/multi-language-sandbox.md)
 - [BioCodeRules v0](docs/ops/bio-code-rules.md)
+- [Package Workbench UI](docs/ops/package-workbench.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [ActionUnit Decision 2026-12-20](docs/architecture/ActionUnit-Decision-2026-12-20.md)
