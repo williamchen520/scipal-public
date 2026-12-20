@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CHECKS = (
     ("migrations", ["scripts/migration_status.py", "--check"]),
+    ("governance exceptions", ["scripts/check_governance_exceptions.py"]),
     ("architecture", ["scripts/validate_arch.py"]),
     ("generated artifacts", ["scripts/generate_all.py", "--check"]),
     ("code graph", ["scripts/export_code_graph.py", "--check"]),

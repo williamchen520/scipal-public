@@ -66,3 +66,5 @@ npx playwright test
 ```
 
 The test run also writes `tests_run` / `tests_skipped`; `scripts/check_scale_counters.py` uses them to verify README/architecture counters.
+
+The fast checks also validate `GOVERNANCE-EXCEPTIONS.md` structure, required fields and PR ordering.

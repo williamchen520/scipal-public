@@ -27,6 +27,8 @@ jobs:
       - name: Architecture coupling guard
         if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
         run: python scripts/guard.py --base-ref origin/${{ github.base_ref || 'dev' }}
+      - name: Governance exception structure
+        run: python scripts/check_governance_exceptions.py
       - name: Import boundary guard
         if: steps.changes.outputs.code == 'true'
         run: python scripts/check_import_boundaries.py --strict
