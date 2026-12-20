@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+from code_rag.bio_rules import evaluate_bio_rules
 from code_rag.code_intelligence import CodeIntelligence
 
 OPERATIONS = {"split", "move", "rename", "delete"}
@@ -117,6 +118,7 @@ def _plan(
         risks.append("caller outside affected files")
     if not impacted_tests:
         risks.append("no test evidence for changed symbols")
+    rule_eval = evaluate_bio_rules(tools.profile)
     return {
         "operation": operation, "status": "planned",
         "source": source, "target": target if operation != "split" else "",
@@ -131,6 +133,10 @@ def _plan(
         "profile_digest": tools.profile.profile_digest,
         "evidence": [{"node": node.to_dict(), "symbol": node.name}
                      for node in symbol_nodes[:20]],
+        "rule_gate": {
+            "status": rule_eval["status"], "blocking": rule_eval["blocking"],
+        },
+        "rules": rule_eval["rules"],
     }
 
 

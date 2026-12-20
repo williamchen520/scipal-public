@@ -164,6 +164,7 @@ Wired and verified in the baseline:
   RefactorPlan v0 for split/move/rename/delete with shims and test impact,
   Compatibility Gate v0 for API diff, tests, golden output and promotion verdict,
   multi-language sandbox runners for Python, R and Nextflow,
+  BioCodeRules v0 rules with PASS/FAIL/NA evidence and RefactorPlan gate,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -407,7 +408,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2776 unit/integration tests (70 skipped)
+2780 unit/integration tests (70 skipped)
 ```
 
 ---
@@ -502,6 +503,7 @@ not for clinical or regulated decisions
 - [RefactorPlan v0](docs/ops/refactor-plan.md)
 - [Compatibility Gate v0](docs/ops/compatibility-gate.md)
 - [Multi-language Sandbox](docs/ops/multi-language-sandbox.md)
+- [BioCodeRules v0](docs/ops/bio-code-rules.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [ActionUnit Decision 2026-12-20](docs/architecture/ActionUnit-Decision-2026-12-20.md)
