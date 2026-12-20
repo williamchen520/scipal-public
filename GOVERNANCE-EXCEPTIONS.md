@@ -4397,3 +4397,27 @@ Follow-up:
 ```text
 provide pinned Archify checkout setup for the optional pilot
 ```
+
+
+## 2026-12-20 — PR #1919 pinned Archify checkout setup
+
+```text
+PR: #1919
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  setup_archify.py fetches and verifies pinned commit
+  third_party/archify ignored
+  setup smoke test: ARCHIFY_READY commit=fdca69ddb12499a0f1c9264f1857a8410bf3df49
+  full suite: 2792 tests, OK (skipped=70)
+  code budget 137635 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+carry Archify analysis metadata into pilot summary and audit
+```
