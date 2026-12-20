@@ -4273,3 +4273,26 @@ Follow-up:
 ```text
 C11 incremental index and cache
 ```
+
+
+## 2026-12-20 — PR #1914 Code Intelligence caches
+
+```text
+PR: #1914
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  content-addressed parse cache and snapshot-aware CodeIntelligence cache
+  tests.test_code_intelligence_cache: 2 tests, OK
+  full suite: 2788 tests, OK (skipped=70)
+  code budget 137579 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C0-C11 workbench plan complete
+```

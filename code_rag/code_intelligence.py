@@ -29,7 +29,7 @@ class CodeIntelligence:
 
     def __init__(
         self, root: str | Path, *, language: str = "auto",
-        snapshot_id: str = "", commit: str = "",
+        snapshot_id: str = "", commit: str = "", parse_cache: Any = None,
     ) -> None:
         self.root = Path(root).resolve()
         self.profile: PackageProfile = build_package_profile(
@@ -37,6 +37,7 @@ class CodeIntelligence:
         )
         self.graph: PackageGraph = build_package_graph(
             self.root, language=language, snapshot_id=snapshot_id, commit=commit,
+            parse_cache=parse_cache,
         )
 
     def _meta(self) -> dict[str, Any]:
