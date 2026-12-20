@@ -62,7 +62,7 @@ def _require(proc: subprocess.CompletedProcess[str], label: str) -> None:
 
 def _wait_for_postgres(container: str, attempts: int = 30) -> None:
     for _ in range(attempts):
-        proc = _docker("exec", container, "pg_isready", "-U", "postgres")
+        proc = _docker("exec", container, "pg_isready", "-h", "127.0.0.1", "-U", "postgres")
         if proc.returncode == 0:
             return
         time.sleep(2)

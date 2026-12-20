@@ -127,7 +127,19 @@ class CodeCapabilityE2EPGTest(unittest.TestCase):
                 target_digest=tool_release_digest(approved),
                 ttl_seconds=1,
             )
+            sweep_me = approvals.create(
+                workspace_id, "e2e-human", "tool.release.approve",
+                target_type="tool_release",
+                target_id=f"{tool_id}@{version}",
+                target_digest=tool_release_digest(approved),
+                ttl_seconds=1,
+            )
             time.sleep(1.1)
+            swept = approvals.sweep_expired(actor="approval-sweeper")
+            self.assertIn(
+                sweep_me.approval_id,
+                [record.approval_id for record in swept],
+            )
             with self.assertRaises(ApprovalError) as ctx:
                 approvals.use(
                     expiring.approval_id,

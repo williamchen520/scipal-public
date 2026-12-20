@@ -3830,3 +3830,25 @@ Follow-up:
 ```text
 R-04 approval expiry sweeper
 ```
+
+## 2026-12-20 — PR #1894 approval expiry sweeper
+
+```text
+PR: #1894
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  approval expiry sweeper and CLI added
+  local PG16 E2E: 2 tests, OK
+  full suite: 2754 tests, OK (skipped=70)
+  code budget 135422 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R-06 + R-07 audit UI filters/pagination/export and frontend regression
+```

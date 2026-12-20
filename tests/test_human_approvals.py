@@ -54,6 +54,16 @@ class FakeStore:
     def record_denied(self, approval_id, actor, reason):
         self.denied.append((approval_id, actor, reason))
 
+    def expire_due(self, now, actor, limit=100):
+        due = [
+            record
+            for record in self.records.values()
+            if record.state == "active" and record.expires_at
+            and record.expires_at <= now
+        ]
+        due.sort(key=lambda record: record.expires_at)
+        return [self.mark_expired(record.approval_id, actor) for record in due[:limit]]
+
 
 class HumanApprovalTests(unittest.TestCase):
     def _registry(self):
@@ -255,6 +265,18 @@ class HumanApprovalTests(unittest.TestCase):
             registry.store.denied[-1],
             (record.approval_id, "system", "approval_scope_mismatch"),
         )
+
+    def test_sweep_expired_marks_due_approvals(self):
+        registry = self._registry()
+        due = self._create(registry)
+        registry.store.records[due.approval_id] = replace(
+            due, expires_at="2000-01-01T00:00:00+00:00",
+        )
+        future = self._create(registry)
+        swept = registry.sweep_expired(actor="sweeper")
+        self.assertEqual([record.approval_id for record in swept], [due.approval_id])
+        self.assertEqual(registry.store.records[due.approval_id].state, "expired")
+        self.assertEqual(registry.store.records[future.approval_id].state, "active")
 
     def test_approval_is_bound_to_target_digest(self):
         registry = self._registry()
