@@ -149,6 +149,7 @@ Wired and verified in the baseline:
   BioRun completion writes parameter-level memory,
   BioRun planning carries parameter memory hints,
   BioStep checkpoint and human approval audit events,
+  ActionUnit adapter over workflow contracts with contract-hash version,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
@@ -391,7 +392,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 145 locked migrations
 18 capability entries
-2752 unit/integration tests (70 skipped)
+2753 unit/integration tests (70 skipped)
 ```
 
 ---
