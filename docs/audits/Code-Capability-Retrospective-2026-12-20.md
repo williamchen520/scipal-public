@@ -25,8 +25,8 @@ pending:    no open PR at the time of this retrospective
 | 编号 | 缺口 / 优化项 | 当前状态 | 影响 | 建议动作 | 优先级 | 执行决定 | 验收标准 |
 |---|---|---|---|---|---|---|---|
 | R-01 | 外部信任根达到生产级（KMS / HSM / 非对称签名 / key id） | 当前为 env 或文件 HMAC key | 无法提供硬件级或外部密钥托管和不可抵赖签名 | 保留现有 HMAC provider；在有外部设备或 KMS 后增加 provider 接口与 key id | P0 | [-] 暂不执行：当前没有外部设备 | 外部 KMS/HSM 签名及验证链路验证通过 |
-| R-02 | GitHub Actions 不可用 | billing/spending limit 阻断 CI | 合并门禁依赖本地证据与人工批准 | 恢复 GitHub billing；在此之前补本地 CI 入口并在发布说明中明确 | P0 | [ ] 待执行 | 远端 CI 能启动并覆盖测试、架构、迁移、预算检查 |
-| R-03 | PostgreSQL E2E 没有固定环境 | 70 skipped；关键 E2E 靠临时数据库手工启动 | 集成分支默认套件覆盖不足，容易回归 | 提供可重复的本地 PG16 E2E runner（容器、迁移、运行、清理） | P0 | [ ] 待执行 | 一条命令可启动临时 PG16 并跑通代码能力/ memory/审批 E2E |
+| R-02 | GitHub Actions 不可用 | 本地 CI 入口已补；GitHub Actions 仍受 billing 阻断 | 合并门禁仍依赖本地证据与人工批准 | 恢复 GitHub billing；本地运行 `python scripts/local_ci.py` | P0 | [ ] 本地入口已补；远端待 billing 恢复 | 远端 CI 能启动并覆盖测试、架构、迁移、预算检查 |
+| R-03 | PostgreSQL E2E 没有固定环境 | 本地 PG16 E2E runner 已补；默认套件仍为 70 skipped | 集成分支默认套件覆盖不足，需要单独跑 runner | 运行 `python scripts/local_pg_e2e.py` | P0 | [x] 已完成 | 一条命令可启动临时 PG16 并跑通代码能力/ memory/审批 E2E |
 | R-04 | approval 到期没有后台扫描 | `human.approval.expired` 只在 use/revoke 时写入，报告用 effective_state 派生 | 到期后无人使用时数据库状态仍可能是 active | 增加定时/后台 expiry sweeper，主动持久化 expired 并写事件 | P0 | [ ] 待执行 | 超过 expires_at 的 active approval 被 sweeper 转为 expired 并写审计事件 |
 | R-05 | ActionUnit 没有独立表和生命周期 | 已实现 `action_units(contract)` adapter，unit_id/version 来自 contract hash | 多 Agent 自主编排需要独立 ActionUnit 版本与生命周期 | 评估独立 ActionUnit 表；保留 adapter 作为投影 | P1 | [ ] 待执行（先确认多 Agent 编排需求） | 有独立 ActionUnit 存储/版本模型或明确决定长期复用 workflow contract |
 | R-06 | 审计报告 UI 缺少筛选、分页、导出 | 当前一次加载最近 50 条，页面多表堆叠 | 数据量增长后定位问题成本高，页面变长 | 增加状态/动作筛选、分页和 CSV/JSON 导出 | P1 | [ ] 待执行 | 可按 approval/run/memory 状态筛选、分页并可导出 |
