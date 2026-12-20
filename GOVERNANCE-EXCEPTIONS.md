@@ -4322,3 +4322,53 @@ Follow-up:
 ```text
 optional local CI and audit integration for the Archify pilot
 ```
+
+
+## 2026-12-20 — PR #1916 Archify optional CI and audit
+
+```text
+PR: #1916
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  optional local CI --with-archify added
+  optional code.architecture.checked audit event added
+  tests.test_code_audit tests.test_archify_pilot: 8 tests, OK
+  local_ci --with-archify: LOCAL_CI_OK
+  full suite: 2791 tests, OK (skipped=70)
+  code budget 137610 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+investigate Archify baseline coupling findings
+```
+
+
+## 2026-12-20 — PR #1917 break Archify baseline import cycles
+
+```text
+PR: #1917
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  review task helpers moved to task_common
+  pipeline builtin imports made lazy
+  Archify errors from 2 to 0; baseline accepted=0
+  tests.test_pipeline_adapters: 4 tests, OK
+  full suite: 2791 tests, OK (skipped=70)
+  code budget 137635 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+gate boundary findings explicitly in Archify pilot
+```

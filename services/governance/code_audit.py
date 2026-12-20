@@ -242,3 +242,34 @@ def record_code_review_decision(
         },
         evidence_refs=evidence_refs, task_id=task_id, run_id=run_id,
     )
+
+
+def record_archify_check(
+    *, workspace_id: str, actor: str, result: dict[str, Any],
+    task_id: str = "", run_id: str = "",
+) -> str:
+    commit = str(result.get("archify_commit") or "")
+    exit_code = int(result.get("exit_code") or 0)
+    summary = dict(result.get("summary") or {})
+    return _record_intelligence_event(
+        workspace_id=workspace_id, actor=actor,
+        action="code.architecture.checked",
+        aggregate_type="code_architecture",
+        aggregate_id=f"archify:{commit[:12]}" if commit else "archify",
+        object_digest=_digest(result),
+        result="succeeded" if "findings" in result else "failed",
+        gate_status="passed" if exit_code == 0 else "failed",
+        metadata={
+            "archify_commit": commit,
+            "pinned": bool(result.get("pinned")),
+            "boundary_findings": int(result.get("boundary_findings") or 0),
+            "scipal_violations": result.get("scipal_violations"),
+            "parity_ok": result.get("parity_ok"),
+            "findings": int(result.get("findings") or 0),
+            "summary": summary,
+            "baseline": str(result.get("baseline") or ""),
+            "exit_code": exit_code,
+        },
+        evidence_refs=[str(item) for item in result.get("boundary_ids") or []],
+        task_id=task_id, run_id=run_id,
+    )

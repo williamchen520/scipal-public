@@ -14,7 +14,7 @@ def _pg():
     pg = pg_connection()
     set_search_path(pg, "systematic")
     return pg
-from services.review.task_manager import (
+from services.review.task_common import (
     PERSISTED_TASK_TYPES,
     _SELECT_COLUMNS,
     _now,

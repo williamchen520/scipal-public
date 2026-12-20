@@ -49,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--language", default="py")
     parser.add_argument("--fail-on", default="error")
     parser.add_argument("--allow-unpinned", action="store_true")
+    parser.add_argument("--workspace-id", default="")
+    parser.add_argument("--actor", default="")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -109,6 +111,16 @@ def main(argv: list[str] | None = None) -> int:
         )
     except Exception as exc:  # noqa: BLE001 - parity is advisory in the pilot
         result["parity_error"] = str(exc)
+    audit_failed = False
+    if args.workspace_id and args.actor:
+        try:
+            from services.governance.code_audit import record_archify_check
+            result["audit_event_id"] = record_archify_check(
+                workspace_id=args.workspace_id, actor=args.actor, result=result,
+            )
+        except Exception as exc:  # noqa: BLE001 - caller opted into audit
+            result["audit_error"] = str(exc)
+            audit_failed = True
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
@@ -118,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
             f"scipal_violations={result.get('scipal_violations', '?')} "
             f"parity={result.get('parity_ok', '?')}"
         )
-    if proc.returncode not in {0, 1}:
+    if proc.returncode not in {0, 1} or audit_failed:
         return 2
     return proc.returncode if result.get("parity_ok", True) else 1
 
