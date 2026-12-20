@@ -53,6 +53,16 @@ class BioCodeContractTest(unittest.TestCase):
             capability.to_dict()["languages"], ["python", "r", "nextflow"]
         )
 
+    def test_capability_architecture_diagnostics_round_trip(self):
+        capability = BioCodeCapability.from_dict({
+            "can_check_architecture": True,
+            "diagnostic_providers": ["archify_artifact"],
+        })
+        self.assertTrue(capability.can_check_architecture)
+        self.assertEqual(
+            capability.to_dict()["diagnostic_providers"], ["archify_artifact"]
+        )
+
     def test_artifact_requires_review_before_freeze(self):
         with self.assertRaises(CodeAuthoringError):
             CodeArtifact(

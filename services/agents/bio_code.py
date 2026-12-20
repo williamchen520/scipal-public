@@ -44,6 +44,8 @@ class BioCodeCapability:
     package_managers: tuple[str, ...] = ()
     workflow_dsls: tuple[str, ...] = ()
     providers: tuple[str, ...] = ("local_model",)
+    can_check_architecture: bool = False
+    diagnostic_providers: tuple[str, ...] = ()
     sandbox_required: bool = True
     network_default: bool = False
     tests_required: bool = True
@@ -74,6 +76,10 @@ class BioCodeCapability:
             "package_managers": tuple(str(item) for item in (data.get("package_managers") or ())),
             "workflow_dsls": tuple(str(item) for item in (data.get("workflow_dsls") or ())),
             "providers": tuple(str(item) for item in (data.get("providers") or ("local_model",))),
+            "can_check_architecture": bool(data.get("can_check_architecture", False)),
+            "diagnostic_providers": tuple(
+                str(item) for item in (data.get("diagnostic_providers") or ())
+            ),
             "sandbox_required": bool(data.get("sandbox_required", True)),
             "network_default": bool(data.get("network_default", False)),
             "tests_required": bool(data.get("tests_required", True)),
@@ -91,6 +97,8 @@ class BioCodeCapability:
             "package_managers": list(self.package_managers),
             "workflow_dsls": list(self.workflow_dsls),
             "providers": list(self.providers),
+            "can_check_architecture": self.can_check_architecture,
+            "diagnostic_providers": list(self.diagnostic_providers),
             "sandbox_required": self.sandbox_required,
             "network_default": self.network_default,
             "tests_required": self.tests_required,
@@ -141,6 +149,7 @@ class CodeAnalysis:
     provider: str = ""
     model: str = ""
     notes: str = ""
+    architecture_diagnostics: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.target.strip():
@@ -173,6 +182,7 @@ class CodeProposal:
     model: str = ""
     status: str = "proposed"
     note: str = "proposal only; not written, not applied, not executed"
+    architecture_diagnostics: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.proposal_id or not self.task:
@@ -235,11 +245,21 @@ class LocalCodeAuthoringProvider:
         *,
         provider: str = "local_model",
         model: str = "",
+        architecture_diagnostics: Callable[[], dict[str, Any]] | None = None,
     ) -> None:
         self.search = search
         self.complete = complete
         self.provider = provider
         self.model = model
+        self.architecture_diagnostics = architecture_diagnostics
+
+    def _diagnostics(self) -> dict[str, Any]:
+        if not callable(self.architecture_diagnostics):
+            return {}
+        try:
+            return dict(self.architecture_diagnostics() or {})
+        except Exception:  # noqa: BLE001 - diagnostics must not break authoring
+            return {"available": False, "reason": "diagnostics_failed"}
 
     def _items(self, query: str, top_k: int) -> list[dict[str, Any]]:
         hits = list(self.search(query, max(1, int(top_k))))
@@ -270,6 +290,7 @@ class LocalCodeAuthoringProvider:
             provider=self.provider,
             model=self.model,
             notes=request.question,
+            architecture_diagnostics=self._diagnostics(),
         )
 
     def propose(self, request: CodeAuthoringRequest) -> CodeProposal:
@@ -331,6 +352,7 @@ class LocalCodeAuthoringProvider:
             model=self.model,
             status=str(raw.get("status") or "proposed"),
             note=str(raw.get("note") or ""),
+            architecture_diagnostics=self._diagnostics(),
         )
 
     def repair(self, request: CodeRepairRequest) -> CodeProposal:
