@@ -1,0 +1,56 @@
+# SciPal Desktop Shell POC
+
+A minimal PyWebView shell for running the existing SciPal frontend outside a
+browser tab. This is a POC, not a packaged desktop product.
+
+## Setup
+
+```powershell
+pip install -r requirements-desktop.txt
+python scripts/scipal_desktop.py
+python scripts/scipal_desktop.py --page /package-workbench.html
+```
+
+The shell:
+
+```text
+starts Flask on 127.0.0.1 with an ephemeral port
+generates a per-run desktop token
+sets SCIPAL_DESKTOP_TOKEN before creating the app
+opens a PyWebView window on the selected page
+shuts down the local server when the window closes
+```
+
+`--print-url` starts the server, prints the URL and exits; useful for smoke
+testing without installing PyWebView.
+
+## Local desktop auth
+
+The shell appends `?desktop_token=<random>` to the first page URL. The auth
+hook accepts that token only when `SCIPAL_DESKTOP_TOKEN` is configured, sets a
+session for the desktop user, and then the page continues using the normal
+Flask session cookie. A wrong or absent token still gets the normal auth
+failure.
+
+```text
+SCIPAL_DESKTOP_USER_ID       desktop OS user by default
+SCIPAL_DESKTOP_WORKSPACE_ID  SCIPAL_DEFAULT_WORKSPACE_ID / ws_default
+```
+
+The token is generated per process and is not written to the repository.
+
+## Boundaries
+
+```text
+no new route
+no package rewrite
+no SQLite fallback
+PostgreSQL remains external or configured on the host
+PyWebView uses the operating system WebView (WebView2 / WebKit)
+no installer, code signing, auto-update or Python sidecar packaging yet
+```
+
+## Next step
+
+Validate the shell with a real user session and then decide whether to move the
+production shell to Tauri 2 with the Python backend as a managed local sidecar.
