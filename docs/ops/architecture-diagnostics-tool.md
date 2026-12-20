@@ -84,8 +84,27 @@ A0 provider protocol / normalization / fake provider  done
 A1 CodeIntelligence read-only tool                  done
 A2 BioCodeCapability / provider exposure            done
 A2.1 explicit worker diagnostics artifact wiring    done
-A3 live Archify adapter                            not started
+A3 live Archify adapter (feature flag)              done
 ```
+
+## Live adapter
+
+```python
+from code_rag.architecture_diagnostics import live_archify_provider_from_env
+
+provider = live_archify_provider_from_env(
+    repo_root, archify_root, "config/archify.config.json",
+)
+```
+
+`SCIPAL_ARCHIFY_LIVE=1` is required; otherwise the factory returns `None`.
+`LiveArchifyDiagnosticsProvider` is also disabled by default when instantiated
+directly. It verifies the pinned Archify commit, optionally binds a source
+commit, uses a bounded 180s timeout, writes nothing into the source tree, and
+does not execute analyzed code. Node 18+ and a pinned checkout remain required.
+
+The `bio_code_author` default worker is still artifact-based; live provider
+wiring into the worker is not enabled automatically.
 
 The tool does not write code, execute tests, approve changes, or modify the
 Archify baseline. `baseline` is carried in the contract; review-based filtering

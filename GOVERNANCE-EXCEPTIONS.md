@@ -4516,3 +4516,28 @@ Follow-up:
 ```text
 A3 live Archify diagnostics adapter behind an explicit feature flag
 ```
+
+
+## 2026-12-21 — PR #1924 live Archify diagnostics adapter
+
+```text
+PR: #1924
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A3 LiveArchifyDiagnosticsProvider and SCIPAL_ARCHIFY_LIVE factory added
+  disabled by default; pinned commit and optional commit binding
+  live validation: available=true boundary=0 total=434
+  tests.test_architecture_diagnostics: 7 tests, OK
+  full suite: 2802 tests, OK (skipped=70)
+  code budget 137932 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A0-A3 architecture diagnostics integration complete
+```
