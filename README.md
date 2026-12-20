@@ -170,6 +170,7 @@ Wired and verified in the baseline:
   Code Intelligence audit events for analysis, graph queries, plans, gates and decisions,
   Code Intelligence benchmark with package understanding/split/API-upgrade golden tasks,
   content-addressed parse/graph/context caches with snapshot invalidation,
+  Archify Code Analysis pilot: boundary config, baseline and parity adapter,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -413,7 +414,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2788 unit/integration tests (70 skipped)
+2790 unit/integration tests (70 skipped)
 ```
 
 ---
@@ -514,6 +515,7 @@ not for clinical or regulated decisions
 - [Code Intelligence Audit](docs/ops/code-intelligence-audit.md)
 - [Code Intelligence Benchmark](docs/ops/code-intelligence-benchmark.md)
 - [Code Intelligence Cache](docs/ops/code-intelligence-cache.md)
+- [Archify Code Analysis Pilot](docs/ops/archify-pilot.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [ActionUnit Decision 2026-12-20](docs/architecture/ActionUnit-Decision-2026-12-20.md)
