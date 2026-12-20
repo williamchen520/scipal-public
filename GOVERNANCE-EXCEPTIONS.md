@@ -4421,3 +4421,26 @@ Follow-up:
 ```text
 carry Archify analysis metadata into pilot summary and audit
 ```
+
+
+## 2026-12-20 — PR #1920 Archify metadata in summary and audit
+
+```text
+PR: #1920
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Archify analysis/rules carried into archify-summary.json and audit metadata
+  tests.test_archify_pilot tests.test_code_audit: 9 tests, OK
+  full suite: 2792 tests, OK (skipped=70)
+  code budget 137637 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Archify pilot integration complete
+```

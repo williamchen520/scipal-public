@@ -25,6 +25,8 @@ class ArchifyPilotTest(unittest.TestCase):
 
     def test_summary_extracts_boundary_findings(self):
         result = summarize({
+            "analysis": {"configDigest": "sha256:cfg", "coverage": {"files": 3}},
+            "rules": ["architecture/boundary"],
             "summary": {"errors": 2, "warnings": 3},
             "diagnostics": [
                 {"id": "ARCH-1", "code": "architecture/boundary"},
@@ -34,6 +36,8 @@ class ArchifyPilotTest(unittest.TestCase):
         self.assertEqual(result["boundary_findings"], 1)
         self.assertEqual(result["boundary_ids"], ["ARCH-1"])
         self.assertEqual(result["summary"]["errors"], 2)
+        self.assertEqual(result["analysis"]["configDigest"], "sha256:cfg")
+        self.assertEqual(result["rules"], ["architecture/boundary"])
 
     def test_boundary_findings_fail_even_when_warning_gate_passes(self):
         self.assertEqual(pilot_exit_code(0, {

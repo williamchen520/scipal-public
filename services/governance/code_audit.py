@@ -267,6 +267,8 @@ def record_archify_check(
             "parity_ok": result.get("parity_ok"),
             "findings": int(result.get("findings") or 0),
             "summary": summary,
+            "analysis": dict(result.get("analysis") or {}),
+            "rules": list(result.get("rules") or []),
             "baseline": str(result.get("baseline") or ""),
             "exit_code": exit_code,
         },

@@ -128,4 +128,8 @@ python scripts/check_archify.py `
 ```
 
 The adapter records `code.architecture.checked` through the existing audit
-chain with boundary/parity/summary metadata.
+chain with boundary/parity/summary metadata plus Archify's analyzer version,
+config digest, rule versions and coverage.
+
+Every run also writes `<out>/archify-summary.json` with the same normalized
+result, including `analysis` metadata and the boundary finding ids.

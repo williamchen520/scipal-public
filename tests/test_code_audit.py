@@ -152,11 +152,14 @@ class CodeAuditTest(unittest.TestCase):
                 "pinned": True, "exit_code": 0, "findings": 1,
                 "boundary_findings": 0, "parity_ok": True,
                 "summary": {"errors": 0, "warnings": 1},
+                "analysis": {"configDigest": "sha256:cfg"},
+                "rules": ["architecture/boundary"],
             },
         ))
         self.assertEqual(event[4], "code.architecture.checked")
         self.assertEqual(event[5], "succeeded")
         self.assertEqual(event[31], "passed")
+        self.assertIn("configDigest", str(event[13]))
 
 
 if __name__ == "__main__":
