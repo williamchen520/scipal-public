@@ -738,6 +738,7 @@ Parameter memory
 
 Action Unit / checkpoint / gate
   workflow nodes 作为 Action Unit
+  ActionUnit adapter 输出 unit_id / version(contract hash)
   checkpoint / branch / human gate 已存在
   bio.steps.initialized / bio.step.approved /
   bio.checkpoint.created 已进入审计链
@@ -749,10 +750,10 @@ Audit UI
   parameter memory reason / expires_at
 
 当前验证
-  2752 tests, OK (skipped=70)
+  2753 tests, OK (skipped=70)
   145 locked migrations
   469 route+method
-  code budget 135343 / warning 150000 / limit 175000
+  code budget 135390 / warning 150000 / limit 175000
 ```
 
 ### 尚未实现的边界
@@ -760,6 +761,6 @@ Audit UI
 ```text
 1. 外部 KMS / 硬件密钥托管尚未接入；
    当前 trust-root 是环境变量或密钥文件中的 HMAC key。
-2. Action Unit 仍复用 workflow node + BioStep，
-   未引入独立的 ActionUnit 表或独立版本模型。
+2. ActionUnit 通过 workflow contract adapter 提供 contract-hash 版本；
+   仍不引入独立 ActionUnit 表。
 ```

@@ -6,6 +6,7 @@ import unittest
 
 from services.runtime.bio_workflow import (
     WorkflowContractError,
+    action_units,
     affected_nodes,
     contract_hash,
     validate_contract,
@@ -66,6 +67,19 @@ class BioWorkflowTest(unittest.TestCase):
 
     def test_unknown_parameter_has_no_impact(self):
         self.assertEqual(affected_nodes(contract(), {"unknown"}), [])
+
+    def test_action_units_are_contract_versioned(self):
+        units = action_units(contract())
+        self.assertEqual(
+            [unit.node_id for unit in units],
+            ["qc", "filter", "cluster", "markers", "report"],
+        )
+        self.assertEqual(units[0].version, contract_hash(contract()))
+        self.assertEqual(units[0].unit_id, f"{units[0].version}:qc")
+        self.assertTrue(units[0].checkpoint)
+        changed = contract()
+        changed["nodes"][0]["gate_policy"] = "none"
+        self.assertNotEqual(action_units(changed)[0].version, units[0].version)
 
 
 if __name__ == "__main__":

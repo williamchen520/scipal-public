@@ -3726,3 +3726,44 @@ Follow-up:
 ```text
 documentation consistency check
 ```
+
+## 2026-12-20 — PR #1889 Chinese docs scale count
+
+```text
+PR: #1889
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  docs/架构说明 test count synced to 2752
+  validate_arch and generate_all --check pass
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+ActionUnit adapter over workflow contract
+```
+
+## 2026-12-20 — PR #1890 ActionUnit adapter
+
+```text
+PR: #1890
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  workflow contract nodes expose contract-hash versioned ActionUnit adapter
+  full suite: 2753 tests, OK (skipped=70), PYTHON_EXIT=0
+  code budget 135390 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+retrospective and remaining optimization list
+```

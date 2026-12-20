@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from dataclasses import dataclass
 from typing import Any
 
 EXECUTION_MODES = {"straight_through", "stepwise", "staged"}
@@ -99,6 +100,52 @@ def contract_hash(contract: dict[str, Any]) -> str:
     body = {key: item for key, item in value.items() if key != "contract_hash"}
     raw = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return "sha256:" + hashlib.sha256(raw).hexdigest()
+
+
+@dataclass(frozen=True)
+class ActionUnit:
+    unit_id: str
+    version: str
+    node_id: str
+    code_release_id: str
+    code_digest: str
+    entrypoint: str
+    params_schema: dict[str, Any]
+    gate_policy: str
+    checkpoint: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "unit_id": self.unit_id,
+            "version": self.version,
+            "node_id": self.node_id,
+            "code_release_id": self.code_release_id,
+            "code_digest": self.code_digest,
+            "entrypoint": self.entrypoint,
+            "params_schema": copy.deepcopy(self.params_schema),
+            "gate_policy": self.gate_policy,
+            "checkpoint": self.checkpoint,
+        }
+
+
+def action_units(contract: dict[str, Any]) -> tuple[ActionUnit, ...]:
+    """Adapt workflow nodes to explicit, contract-versioned Action Units."""
+    value = validate_contract(contract)
+    version = contract_hash(value)
+    return tuple(
+        ActionUnit(
+            unit_id=f"{version}:{node['node_id']}",
+            version=version,
+            node_id=str(node["node_id"]),
+            code_release_id=str(node.get("code_release_id") or ""),
+            code_digest=str(node.get("code_digest") or ""),
+            entrypoint=str(node.get("entrypoint") or ""),
+            params_schema=copy.deepcopy(node.get("params_schema") or {}),
+            gate_policy=str(node.get("gate_policy") or "none"),
+            checkpoint=bool(node.get("checkpoint", False)),
+        )
+        for node in value["nodes"]
+    )
 
 
 def affected_nodes(contract: dict[str, Any], changed_params: set[str] | list[str] | tuple[str, ...]) -> list[str]:

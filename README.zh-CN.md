@@ -148,6 +148,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
  BioRun 完成时写入参数级 memory、
  BioRun 规划时携带参数 memory hints、
   BioStep checkpoint 与人工审批审计事件、
+  基于 workflow contract 的 ActionUnit adapter（contract hash 版本）、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、
@@ -384,7 +385,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 145 locked migrations
 18 capability entries
-2752 unit/integration tests (70 skipped)
+2753 unit/integration tests (70 skipped)
 ```
 
 ---
