@@ -50,6 +50,12 @@ with the supplied tests/golden. An explicit `compatibility` object can be
 provided instead. The worker still does not execute sandbox tests; `tests` and
 `golden` are caller-supplied results.
 
+Test results only count toward `promotion_ready` when they carry a valid
+sandbox HMAC attestation (`SCIPAL_SANDBOX_ATTESTATION_SECRET`), bind the
+proposal digest through `provenance.proposal_sha256`, and report a passing
+status. Unsigned or mismatch results are listed as pending `tests_attestation_required`
+and do not promote. A signed failing result blocks the gate.
+
 The result records:
 
 ```text

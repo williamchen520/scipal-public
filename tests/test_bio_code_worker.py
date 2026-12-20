@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from services.runtime.code_attestation import proposal_sha256, sign_result
 from services.scheduler import worker
 
 
@@ -133,9 +134,22 @@ class BioCodeWorkerTest(unittest.TestCase):
             candidate = root / "candidate"
             shutil.copytree(base, candidate)
             self._write(candidate, "src/a.py", "def normalize(x):\n    return x\n")
+            sandbox_result = {
+                "status": "passed", "exit_code": 0, "duration_seconds": 0.1,
+                "test_module": "tests.test_core", "image": "scipal-app:latest",
+                "network": "none", "workspace": "read-only",
+                "provenance": {
+                    "proposal_sha256": proposal_sha256([{
+                        "path": "src/a.py",
+                        "content": "def normalize(x):\n    return x\n",
+                    }]),
+                },
+            }
+            sandbox_result["attestation"] = sign_result(sandbox_result, "test-secret")
             with mock.patch.dict(os.environ, {
                 "SCIPAL_BIO_CODE_PROVIDER": "",
                 "SCIPAL_DSH_ACP_COMMAND": "",
+                "SCIPAL_SANDBOX_ATTESTATION_SECRET": "test-secret",
             }), mock.patch(
                 "services.scheduler.worker.create_llm_client",
                 return_value=_FakeLLM(),
@@ -152,7 +166,7 @@ class BioCodeWorkerTest(unittest.TestCase):
                         "proposal_gate": {
                             "package_root": str(base),
                             "candidate_root": str(candidate),
-                            "tests": {"passed": True},
+                            "tests": sandbox_result,
                             "golden": {"matched": True},
                         },
                     },
