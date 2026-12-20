@@ -4137,3 +4137,26 @@ Follow-up:
 ```text
 C5 multi-language sandbox
 ```
+
+## 2026-12-20 — PR #1908 multi-language sandbox
+
+```text
+PR: #1908
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Python/R/Nextflow sandbox runner commands added
+  sandbox matrix and language/runner attestation metadata added
+  tests.test_code_sandbox tests.test_code_attestation: 9 tests, OK
+  full suite: 2776 tests, OK (skipped=70)
+  code budget 136874 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C6 BioCodeRules v0
+```

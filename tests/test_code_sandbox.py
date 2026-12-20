@@ -2,8 +2,12 @@ from __future__ import annotations
 
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from scripts.code_sandbox import artifacts_sha256, docker_command, proposal_sha256
+from scripts.code_sandbox import (
+    artifacts_sha256, docker_command, proposal_sha256, run_sandbox_matrix,
+    validate_test_target,
+)
 
 
 class CodeSandboxTest(unittest.TestCase):
@@ -35,6 +39,35 @@ class CodeSandboxTest(unittest.TestCase):
         text = " ".join(command)
         self.assertIn("/artifacts:rw", text)
         self.assertIn("SCIPAL_ARTIFACT_DIR=/artifacts", text)
+
+    def test_multilanguage_runner_commands(self):
+        r_command, _ = docker_command(
+            Path("."), "r-image", "tests/testthat", 30, language="r",
+        )
+        self.assertIn("Rscript", " ".join(r_command))
+        self.assertIn("testthat::test_dir('tests/testthat')", " ".join(r_command))
+        nf_command, _ = docker_command(
+            Path("."), "nf-image", "tests", 30, language="nextflow",
+        )
+        self.assertIn("nf-test", " ".join(nf_command))
+        self.assertIn("test tests", " ".join(nf_command))
+        with self.assertRaises(ValueError):
+            validate_test_target("../escape", "r")
+
+    def test_sandbox_matrix_runs_each_image(self):
+        calls = []
+        def fake_sandbox(proposal, **kwargs):
+            calls.append(kwargs["image"])
+            return {"status": "passed", "image": kwargs["image"]}
+
+        with patch("scripts.code_sandbox.run_sandbox", side_effect=fake_sandbox):
+            result = run_sandbox_matrix(
+                Path("proposal.json"), images=["image-a", "image-b"],
+                test_module="test_x", timeout=30,
+            )
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(calls, ["image-a", "image-b"])
+        self.assertEqual(len(result["results"]), 2)
 
 
 if __name__ == "__main__":

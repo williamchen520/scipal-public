@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -23,6 +24,32 @@ if str(ROOT) not in os.sys.path:
     os.sys.path.insert(0, str(ROOT))
 
 from code_rag.implement import validate_files
+
+RUNNERS = ("python", "r", "nextflow")
+TEST_TARGET = re.compile(r"^[A-Za-z0-9_./-]+$")
+
+
+def validate_test_target(value: str, language: str = "python") -> str:
+    language = str(language or "python").lower()
+    text = str(value or "").strip()
+    if language not in RUNNERS:
+        raise ValueError(f"unsupported sandbox language: {language}")
+    if language == "python":
+        if not re.fullmatch(r"[A-Za-z0-9_.]+", text):
+            raise ValueError("invalid test target")
+    elif not text or ".." in text or text.startswith("/") or not TEST_TARGET.fullmatch(text):
+        raise ValueError("invalid test target")
+    return text
+
+
+def runner_spec(language: str, target: str) -> tuple[str, list[str], str]:
+    language = str(language or "python").lower()
+    target = validate_test_target(target, language)
+    if language == "python":
+        return "python", ["-m", "unittest", "-v", target], "unittest"
+    if language == "r":
+        return "Rscript", ["-e", f"testthat::test_dir('{target}')"], "testthat"
+    return "nf-test", ["test", target], "nf-test"
 
 
 def proposal_sha256(files: list[dict]) -> str:
@@ -60,8 +87,10 @@ def docker_command(
     test_module: str,
     timeout: int,
     artifact_dir: Path | None = None,
+    language: str = "python",
 ) -> tuple[list[str], str]:
     name = f"scipal-sandbox-{uuid.uuid4().hex[:10]}"
+    entrypoint, args, _runner = runner_spec(language, test_module)
     command = [
         "docker", "run", "--rm",
         "--name", name,
@@ -74,7 +103,7 @@ def docker_command(
         "--cap-drop", "ALL",
         "--security-opt", "no-new-privileges",
         "--user", "65534:65534",
-        "--entrypoint", "python",
+        "--entrypoint", entrypoint,
         "-e", "PYTHONDONTWRITEBYTECODE=1",
         "-e", f"SCIPAL_SANDBOX_TIMEOUT={timeout}",
         "-v", f"{workdir.resolve()}:/workspace:ro",
@@ -87,7 +116,7 @@ def docker_command(
         ])
     command.extend([
         image,
-        "-m", "unittest", "-v", test_module,
+        *args,
     ])
     return command, name
 
@@ -120,6 +149,7 @@ def run_sandbox(
     test_module: str,
     timeout: int,
     artifact_dir: Path | None = None,
+    language: str = "python",
 ) -> dict:
     data = json.loads(proposal.read_text(encoding="utf-8-sig"))
     files = data.get("files") or []
@@ -142,7 +172,10 @@ def run_sandbox(
                 path.chmod(0o755 if path.is_dir() else 0o644)
             except OSError:
                 pass
-        command, name = docker_command(workdir, image, test_module, timeout, artifact_dir)
+        command, name = docker_command(
+            workdir, image, test_module, timeout, artifact_dir, language,
+        )
+        runner = runner_spec(language, test_module)[2]
         started = time.perf_counter()
         try:
             process = subprocess.run(
@@ -157,6 +190,8 @@ def run_sandbox(
                 "stdout": process.stdout[-8000:],
                 "stderr": process.stderr[-8000:],
                 "test_module": test_module,
+                "language": language,
+                "runner": runner,
                 "image": image,
                 "network": "none",
                 "workspace": "read-only",
@@ -178,6 +213,8 @@ def run_sandbox(
                 "stdout": (exc.stdout or "")[-4000:] if isinstance(exc.stdout, str) else "",
                 "stderr": (exc.stderr or "")[-4000:] if isinstance(exc.stderr, str) else "",
                 "test_module": test_module,
+                "language": language,
+                "runner": runner,
                 "image": image,
                 "artifacts": _collect_artifacts(artifact_dir),
             }
@@ -187,16 +224,41 @@ def run_sandbox(
             shutil.rmtree(artifact_dir, ignore_errors=True)
 
 
+def run_sandbox_matrix(
+    proposal: Path,
+    *,
+    images: list[str],
+    test_module: str,
+    timeout: int,
+    language: str = "python",
+) -> dict:
+    if not images:
+        raise ValueError("at least one sandbox image is required")
+    results = []
+    for image in images:
+        result = run_sandbox(
+            proposal, image=image, test_module=test_module,
+            timeout=timeout, language=language,
+        )
+        results.append({"image": image, **result})
+    return {
+        "status": "passed" if all(item.get("status") == "passed" for item in results) else "failed",
+        "language": language, "test_module": test_module, "results": results,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--proposal", required=True)
     parser.add_argument("--image", default="scipal-app:latest")
     parser.add_argument("--test-module", default="test_proposal")
+    parser.add_argument("--language", default="python")
     parser.add_argument("--timeout", type=int, default=60)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     result = run_sandbox(
-        Path(args.proposal), image=args.image, test_module=args.test_module, timeout=args.timeout
+        Path(args.proposal), image=args.image, test_module=args.test_module,
+        timeout=args.timeout, language=args.language,
     )
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))

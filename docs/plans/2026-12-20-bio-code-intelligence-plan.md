@@ -98,7 +98,7 @@ Code Workbench 还缺少包级图谱、影响面和 diff 视图
 | C2 | Tool Gateway + Context Composer | 只读工具集：package_profile、package_tree、symbol_search、symbol_context、callers、callees、public_api、test_map、dependency_graph、refactor_impact、package_diff | C0、C1 | P0 | [x] 已完成 | 模型只能拿到受限证据；禁止整包硬吃；每份输出带 unit/path/line/version/hash；超预算自动摘要 |
 | C3 | RefactorPlan v0 | 结构化计划：split / move / rename / delete / shim / import rewrite / manifest change / test plan | C1、C2 | P0 | [x] 已完成 | 对样品包能生成拆包计划；列出影响面、兼容层和测试清单；不直接改生产文件 |
 | C4 | Compatibility Gate v0 | API diff、行为测试、golden output、兼容性判定 | C3、sandbox | P0 | [x] 已完成 | 能区分兼容/破坏性修改；测试和 API diff 结果可审计；失败不得晋升 |
-| C5 | 多语言 Sandbox | Python/R/Nextflow 测试命令、环境锁定、多版本矩阵、签名 attestation | 现有 sandbox | P0 | [ ] 待执行 | R testthat、Nextflow test 和 Python 测试可运行；结果绑定 snapshot/code digest |
+| C5 | 多语言 Sandbox | Python/R/Nextflow 测试命令、环境锁定、多版本矩阵、签名 attestation | 现有 sandbox | P0 | [x] 已完成 | R testthat、Nextflow test 和 Python 测试可运行；结果绑定 snapshot/code digest |
 | C6 | BioCodeRules v0 | 生信代码规则集：manifest、API、环境、测试、数据契约、可复现性、license、security | C0、C1、C5 | P1 | [ ] 待执行 | 每条规则给出 PASS/FAIL/N/A + evidence；拆包前强制执行适用规则 |
 | C7 | Code Workbench UI | 包图谱、影响面、RefactorPlan、API diff、test report、approval 视图 | C1-C4 | P1 | [ ] 待执行 | 人可以在 UI 中查看包结构、改动影响和验证结果并批准/驳回 |
 | C8 | Provider Port / Adapters | 统一 CodeAuthoringProvider；local、DSH ACP、其他模型可选接入 | 现有 provider port | P1 | [ ] 待执行 | 换 provider 不改工具、规则、sandbox 或审批链；provider 无生产写权限 |
