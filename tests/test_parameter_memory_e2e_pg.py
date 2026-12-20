@@ -62,13 +62,26 @@ class ParameterMemoryE2EPGTest(unittest.TestCase):
             workspace_id, expired_id, "ttl elapsed", "e2e-human",
         )
         self.assertEqual(expired["status"], "expired")
+        sweep_id = f"mem_sweep_{suffix}"
+        registry.record(workspace_id, "e2e-human", {
+            "memory_id": sweep_id,
+            "tool_id": "scanpy.qc",
+            "tool_version": "1.0.0",
+            "parameter_name": "min_genes",
+            "value": 400,
+            "dataset_id": "pbmc3k",
+            "outcome": "success",
+            "expires_at": "2000-01-01T00:00:00+00:00",
+        })
+        swept = registry.sweep_expired(actor="e2e-sweeper")
+        self.assertIn(sweep_id, [item["memory_id"] for item in swept])
 
         invalid = registry.invalidate(
             workspace_id, memory_id, "dataset changed", "e2e-human",
         )
         self.assertEqual(invalid["status"], "invalidated")
         self.assertEqual(registry.query(workspace_id), [])
-        self.assertEqual(len(registry.query(workspace_id, include_invalid=True)), 2)
+        self.assertEqual(len(registry.query(workspace_id, include_invalid=True)), 3)
 
         with core_connection() as pg:
             chain = verify_workspace(pg, workspace_id)

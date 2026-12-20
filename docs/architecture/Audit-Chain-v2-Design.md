@@ -732,6 +732,8 @@ Parameter facts
 
 Parameter memory
   record / query / hints / invalidate / expire
+  hints outcome filter / sort_by created_at|outcome
+  scripts/sweep_parameter_memory.py expiry sweeper
   active / invalidated / expired
   BioRun completion 写入
   BioRun planned_json 携带 hints
@@ -751,10 +753,10 @@ Audit UI
   parameter memory reason / expires_at
 
 当前验证
-  2754 tests, OK (skipped=70)
+  2756 tests, OK (skipped=70)
   145 locked migrations
   469 route+method
-  code budget 135642 / warning 150000 / limit 175000
+  code budget 135693 / warning 150000 / limit 175000
 ```
 
 ### 尚未实现的边界
