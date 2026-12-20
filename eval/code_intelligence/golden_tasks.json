@@ -1,0 +1,16 @@
+{
+  "understanding": {
+    "public_api": ["run"],
+    "callers": ["test_run"],
+    "tests": ["tests/test_core.py"]
+  },
+  "split": {
+    "operation": "split",
+    "shim_exports": ["helper", "run"],
+    "tests": ["tests/test_core.py"]
+  },
+  "api_upgrade": {
+    "breaking_verdict": "breaking",
+    "compatible_verdict": "compatible"
+  }
+}

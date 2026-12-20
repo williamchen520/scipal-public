@@ -4250,3 +4250,26 @@ Follow-up:
 ```text
 C10 Benchmark / Evaluation
 ```
+
+
+## 2026-12-20 — PR #1913 Code Intelligence benchmark
+
+```text
+PR: #1913
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  C10 golden tasks for package understanding, split refactor and API upgrade
+  tests.test_code_intelligence_benchmark: 1 test, OK
+  full suite: 2786 tests, OK (skipped=70)
+  code budget 137471 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C11 incremental index and cache
+```
