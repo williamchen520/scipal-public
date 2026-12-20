@@ -4071,3 +4071,25 @@ Follow-up:
 ```text
 C2 Tool Gateway + Context Composer
 ```
+
+## 2026-12-20 — PR #1905 Code Intelligence tool gateway
+
+```text
+PR: #1905
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  C2 read-only tool gateway and bounded context composer added
+  tests.test_code_intelligence: 4 tests, OK
+  full suite: 2767 tests, OK (skipped=70)
+  code budget 136600 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C3 RefactorPlan v0
+```
