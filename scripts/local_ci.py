@@ -30,6 +30,7 @@ def _run(name: str, command: list[str]) -> bool:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-tests", action="store_true")
+    parser.add_argument("--with-archify", action="store_true")
     parser.add_argument("--env-file", default="")
     parser.add_argument("--require-test-db", action="store_true")
     parser.add_argument("--output", default="artifacts/local-ci-tests.json")
@@ -40,6 +41,9 @@ def main(argv: list[str] | None = None) -> int:
     for name, command in CHECKS:
         if not _run(name, command):
             failed.append(name)
+    if args.with_archify:
+        if not _run("archify pilot", ["scripts/check_archify.py", "--json"]):
+            failed.append("archify pilot")
     if not args.skip_tests:
         test_command = [
             "scripts/run_tests.py",

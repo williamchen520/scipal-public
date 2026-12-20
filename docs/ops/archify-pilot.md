@@ -57,16 +57,17 @@ baseline: config/archify-baseline.json
 scope: current pilot boundary + coupling diagnostics
 ```
 
-The baseline currently records two pre-existing coupling errors for separate
-review:
+The baseline started with two pre-existing coupling errors and is now empty
+after the cycle-refactor follow-up:
 
 ```text
 COUP-42ed4a1b22a8  coupling/cycle
 COUP-28e2a3b1be3a  coupling/import-cycle
 ```
 
-They are accepted only as explicitly labeled pilot baselines; source evidence
-changes make them `accepted-changed` and require re-review.
+The refactor moved review-task helpers to `task_common` and made the pipeline
+builtin adapters import their import-lane implementations lazily. Both cycles
+are resolved; the pilot baseline remains in place for future reviewed entries.
 
 ## Pilot evidence observed
 
@@ -75,11 +76,11 @@ On the pinned run over 716 files:
 ```text
 boundary findings: 0
 SciPal check_import_boundaries violations: 0
-findings summary: errors=2, warnings=146, info=286
+findings summary: errors=0, warnings=147, info=286
 ```
 
-The two error findings are the recorded coupling cycles; they are not proof of
-runtime failure. Warnings are not promoted to a hard gate in this pilot.
+The previous two error findings were the resolved coupling cycles. Warnings are
+not promoted to a hard gate in this pilot.
 
 ## Boundaries
 
@@ -93,3 +94,24 @@ R / Nextflow are not covered by this pilot
 
 Do not replace SciPal's canonical import boundary checker until boundary parity
 is stable and the baseline has human review.
+
+## Optional local CI
+
+```powershell
+$env:ARCHIFY_ROOT = "D:\sciPal\third_party\archify"
+python scripts/local_ci.py --with-archify
+```
+
+This is explicitly opt-in; the default local CI gate does not require Node or an
+Archify checkout.
+
+## Optional audit event
+
+```powershell
+python scripts/check_archify.py `
+  --workspace-id ws_demo `
+  --actor maintainer
+```
+
+The adapter records `code.architecture.checked` through the existing audit
+chain with boundary/parity/summary metadata.

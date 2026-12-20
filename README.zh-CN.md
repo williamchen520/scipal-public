@@ -170,6 +170,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   Code Intelligence benchmark：包理解/拆包/API 升级 golden tasks、
   基于内容指纹的解析/图谱/上下文缓存与 snapshot 失效、
   Archify Code Analysis pilot：边界配置、baseline 与 parity adapter、
+  可选的 Archify 本地 CI 与审计事件接入、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -407,7 +408,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2790 unit/integration tests (70 skipped)
+2791 unit/integration tests (70 skipped)
 ```
 
 ---

@@ -4,6 +4,7 @@ import unittest
 from unittest import mock
 
 from services.governance.code_audit import (
+    record_archify_check,
     record_bio_code_author_completed,
     record_code_analysis,
     record_code_graph_query,
@@ -142,6 +143,20 @@ class CodeAuditTest(unittest.TestCase):
         self.assertEqual(decision[4], "code.review.decided")
         self.assertEqual(decision[6], "reviewer")
         self.assertEqual(decision[9], "checked")
+
+    def test_archify_check_event(self):
+        _, event = self._call(lambda: record_archify_check(
+            workspace_id="ws_1", actor="architect",
+            result={
+                "archify_commit": "fdca69ddb12499a0f1c9264f1857a8410bf3df49",
+                "pinned": True, "exit_code": 0, "findings": 1,
+                "boundary_findings": 0, "parity_ok": True,
+                "summary": {"errors": 0, "warnings": 1},
+            },
+        ))
+        self.assertEqual(event[4], "code.architecture.checked")
+        self.assertEqual(event[5], "succeeded")
+        self.assertEqual(event[31], "passed")
 
 
 if __name__ == "__main__":

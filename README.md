@@ -171,6 +171,7 @@ Wired and verified in the baseline:
   Code Intelligence benchmark with package understanding/split/API-upgrade golden tasks,
   content-addressed parse/graph/context caches with snapshot invalidation,
   Archify Code Analysis pilot: boundary config, baseline and parity adapter,
+  optional Archify local CI and audit event integration,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -414,7 +415,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2790 unit/integration tests (70 skipped)
+2791 unit/integration tests (70 skipped)
 ```
 
 ---

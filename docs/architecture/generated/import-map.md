@@ -7,10 +7,10 @@
 
 ```text
 modules:          701
-internal imports: 1317
-cycles:           7
+internal imports: 1316
+cycles:           6
 parse errors:     11
-source SHA-256:   81b5d59a9c8f01c749c622bf9c7665b650455508939be6e8e53abab66e789134
+source SHA-256:   a52e167dff48b81ca4f1dbcad25e57fa3971149ea6589560215f9e06145af6ec
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `build_db.parse_service` | `build_db.parsers.pipeline` |
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
-| … | 1257 more |
+| … | 1256 more |
 
 ## Parse errors
 
@@ -113,6 +113,5 @@ flowchart LR
 - `services.search.hybrid_search` ↔ `services.search.pg_paragraph_retriever` ↔ `services.search.reranker`
 - `services.search.agentic_search` ↔ `services.search.unified_retriever`
 - `services.imports.paper_lane` ↔ `services.pipeline.builtin` ↔ `services.pipeline.registry`
-- `services.review.pg_tasks` ↔ `services.review.task_manager`
 
 Full data: `import-map.json`.
