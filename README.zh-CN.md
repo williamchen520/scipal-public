@@ -150,6 +150,8 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
  BioRun 规划时携带参数 memory hints、
   BioStep checkpoint 与人工审批审计事件、
   基于 workflow contract 的 ActionUnit adapter（contract hash 版本）、
+  审计报告筛选/分页与 CSV/JSON 导出、
+  前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
   worker install schtasks.exe fallback 尝试、

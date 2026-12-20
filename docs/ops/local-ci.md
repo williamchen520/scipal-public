@@ -55,3 +55,12 @@ tests.
 ## PostgreSQL E2E
 
 Run `python scripts/local_pg_e2e.py` for the core code/memory PostgreSQL E2E tests.
+
+## Frontend E2E
+
+```powershell
+cd frontend/e2e
+npm ci
+npx playwright install chromium
+npx playwright test
+```

@@ -20,6 +20,9 @@
     td a { color: #7dd3fc; text-decoration: none; }
     .empty { color: #64748b; padding: 22px 0; text-align: center; }
     #error { color: #f87171; font-size: 13px; min-height: 20px; }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+    .toolbar select, .toolbar button { background: #0f1a2e; color: #e2e8f0; border: 1px solid #1e3a5f; border-radius: 6px; padding: 4px 8px; }
+    .toolbar button:disabled { opacity: 0.45; }
   </style>
 </head>
 <body>
@@ -42,6 +45,7 @@
     <div id="audit-queue"></div>
     <h2>Bio 平台审计</h2>
     <div id="bio-audit-summary" class="hint"></div>
+    <button id="bio-audit-export" style="background:#0f1a2e;color:#e2e8f0;border:1px solid #1e3a5f;border-radius:6px;padding:4px 8px;">导出 JSON</button>
     <h2>Bio runs</h2>
     <div id="bio-runs"></div>
     <h2>BioRun memory hints</h2>

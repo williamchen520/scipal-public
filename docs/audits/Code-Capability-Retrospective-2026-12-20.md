@@ -29,8 +29,8 @@ pending:    no open PR at the time of this retrospective
 | R-03 | PostgreSQL E2E 没有固定环境 | 本地 PG16 E2E runner 已补；默认套件仍为 70 skipped | 集成分支默认套件覆盖不足，需要单独跑 runner | 运行 `python scripts/local_pg_e2e.py` | P0 | [x] 已完成 | 一条命令可启动临时 PG16 并跑通代码能力/ memory/审批 E2E |
 | R-04 | approval 到期没有后台扫描 | approval expiry sweeper 与 CLI 已补；到期状态可主动持久化 | 需部署调度器定时运行 sweeper | 运行 `python scripts/sweep_approvals.py` | P0 | [x] 已完成 | 超过 expires_at 的 active approval 被 sweeper 转为 expired 并写审计事件 |
 | R-05 | ActionUnit 没有独立表和生命周期 | 已实现 `action_units(contract)` adapter，unit_id/version 来自 contract hash | 多 Agent 自主编排需要独立 ActionUnit 版本与生命周期 | 评估独立 ActionUnit 表；保留 adapter 作为投影 | P1 | [ ] 待执行（先确认多 Agent 编排需求） | 有独立 ActionUnit 存储/版本模型或明确决定长期复用 workflow contract |
-| R-06 | 审计报告 UI 缺少筛选、分页、导出 | 当前一次加载最近 50 条，页面多表堆叠 | 数据量增长后定位问题成本高，页面变长 | 增加状态/动作筛选、分页和 CSV/JSON 导出 | P1 | [ ] 待执行 | 可按 approval/run/memory 状态筛选、分页并可导出 |
-| R-07 | 前端缺少回归测试 | UI 逻辑主要由 Python/route 测试间接覆盖 | 审计页和 Code Workbench 的 JS 回归可能漏检 | 增加轻量前端测试或浏览器脚本断言 | P1 | [ ] 待执行 | 审计页/工作台核心渲染有自动化回归用例 |
+| R-06 | 审计报告 UI 缺少筛选、分页、导出 | 审计报告 UI 已支持状态筛选、分页与 CSV/JSON 导出 | 仍受后端 limit=50 约束 | 继续按现有格式扩展 | P1 | [x] 已完成 | 可按 approval/run/memory 状态筛选、分页并可导出 |
+| R-07 | 前端缺少回归测试 | Playwright 已覆盖审计页、Code Workbench 与 Viewer | 浏览器测试需 Node/Playwright 环境 | 运行 `cd frontend/e2e && npm ci && npx playwright test` | P1 | [x] 已完成 | 审计页/工作台核心渲染有自动化回归用例 |
 | R-08 | memory hints 仍以展示为主 | 已记录并在 `planned_json` / 审计 UI 展示 | 尚未参与参数选择、排序或自动优化 | 增加 hint 排序、过滤、过期清理任务；明确是否允许影响生成 | P1 | [ ] 待执行 | memory hints 可过滤/排序，过期记录可批量清理，行为边界有文档 |
 | R-09 | `planned_json::jsonb` 查询需要性能验证 | 审计报告查询会解析 run planned_json | 数据量大时报告查询可能变慢 | 增加索引/查询拆分/缓存，或只在需要时加载明细 | P2 | [ ] 待执行 | 大数据量基准下审计报告延迟在目标范围内 |
 | R-10 | 文档计数容易漂移 | 已手工对齐 README/架构文档/codemap，仍可能再漂移 | 文档可信度下降 | 增加自动计数校验脚本或测试 | P2 | [ ] 待执行 | CI/本地检查能发现 README/codemap 计数不一致 |

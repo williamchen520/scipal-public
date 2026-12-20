@@ -151,6 +151,8 @@ Wired and verified in the baseline:
   BioRun planning carries parameter memory hints,
   BioStep checkpoint and human approval audit events,
   ActionUnit adapter over workflow contracts with contract-hash version,
+  audit report filters/pagination and CSV/JSON export,
+  frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
   worker install schtasks.exe fallback attempt,
