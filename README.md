@@ -185,6 +185,7 @@ Wired and verified in the baseline:
   canonical JSON payload digests for attestations and policy snapshots,
   Package Workbench renders CodeProposalGate evidence and Archify diagnostics,
   CLI bundle builder for real package roots feeding Package Workbench,
+  CLI bridge from Package Workbench decision JSON to code.review.decided,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -428,7 +429,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2817 unit/integration tests (70 skipped)
+2819 unit/integration tests (70 skipped)
 ```
 
 ---

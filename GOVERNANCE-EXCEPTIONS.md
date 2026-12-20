@@ -4780,3 +4780,27 @@ Follow-up:
 ```text
 connect workbench decision JSON to code.review.decided audit event
 ```
+
+
+## 2026-12-21 — PR #1935 workbench decision audit bridge
+
+```text
+PR: #1935
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  CLI records human workbench decision JSON as code.review.decided
+  audit metadata includes package/version/snapshot/commit and persisted=true
+  tests.test_workbench_decision tests.test_code_audit: 9 tests, OK
+  full suite: 2819 tests, OK (skipped=70)
+  code budget 138409 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+product development: workbench can load a generated bundle from a URL
+```

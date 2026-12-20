@@ -57,3 +57,19 @@ Optional sections can be merged from artifacts with `--gate`, `--diagnostics`,
 `--diagnostics` is normalized to the workbench diagnostics shape using the
 bundle snapshot/commit. The command only reads the package and writes the
 requested JSON bundle.
+
+## Recording a local decision
+
+```powershell
+python scripts/record_workbench_decision.py `
+  --decision artifacts/package-workbench-decision.json `
+  --workspace-id ws_demo `
+  --actor reviewer `
+  --plan artifacts/refactor-plan.json `
+  --json
+```
+
+The command requires an approved/rejected decision and a human actor. It
+records `code.review.decided` (including package/version/snapshot/commit,
+reason and plan digest) into the audit chain. The workbench button still only
+produces the local decision JSON; this command is the explicit persistence step.
