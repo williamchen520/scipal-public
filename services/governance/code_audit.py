@@ -283,7 +283,11 @@ def record_code_review_decision(
             "decision": str(decision.get("decision") or ""),
             "reason": str(decision.get("reason") or ""),
             "plan_digest": plan_digest,
-            "persisted_to_audit_chain": False,
+            "package_name": str(decision.get("package_name") or ""),
+            "version": str(decision.get("version") or ""),
+            "snapshot_id": str(decision.get("snapshot_id") or ""),
+            "commit": str(decision.get("commit") or ""),
+            "persisted_to_audit_chain": True,
         },
         evidence_refs=evidence_refs, task_id=task_id, run_id=run_id,
     )

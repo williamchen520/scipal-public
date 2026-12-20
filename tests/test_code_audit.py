@@ -144,6 +144,7 @@ class CodeAuditTest(unittest.TestCase):
         self.assertEqual(decision[4], "code.review.decided")
         self.assertEqual(decision[6], "reviewer")
         self.assertEqual(decision[9], "checked")
+        self.assertIn('"persisted_to_audit_chain": true', str(decision[13]))
 
     def test_archify_check_event(self):
         _, event = self._call(lambda: record_archify_check(

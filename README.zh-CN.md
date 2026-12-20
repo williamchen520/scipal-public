@@ -184,6 +184,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   attestation 与 policy snapshot 的 canonical JSON digest、
   Package Workbench 展示 CodeProposalGate 证据与 Archify 诊断、
   CLI bundle builder：从真实包根生成 Package Workbench bundle、
+  Package Workbench 决定 JSON 写入 code.review.decided 的 CLI bridge、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -421,7 +422,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2817 unit/integration tests (70 skipped)
+2819 unit/integration tests (70 skipped)
 ```
 
 ---
