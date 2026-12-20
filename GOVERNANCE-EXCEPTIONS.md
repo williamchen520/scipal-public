@@ -4228,3 +4228,25 @@ Follow-up:
 ```text
 C9 audit and governance extension
 ```
+
+## 2026-12-20 — PR #1912 Code Intelligence audit events
+
+```text
+PR: #1912
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  C9 audit events for analysis, graph queries, plans, gates and review decisions
+  tests.test_code_audit: 5 tests, OK
+  full suite: 2785 tests, OK (skipped=70)
+  code budget 137471 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C10 Benchmark / Evaluation
+```

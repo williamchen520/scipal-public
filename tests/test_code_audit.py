@@ -5,7 +5,12 @@ from unittest import mock
 
 from services.governance.code_audit import (
     record_bio_code_author_completed,
+    record_code_analysis,
+    record_code_graph_query,
+    record_code_review_decision,
     record_code_proposal_created,
+    record_compatibility_gate,
+    record_refactor_plan,
 )
 
 
@@ -80,6 +85,63 @@ class CodeAuditTest(unittest.TestCase):
         self.assertTrue(event_id)
         self.assertEqual(params[4], "bio_code_author.completed")
         self.assertEqual(params[20], 2)
+
+    def test_analysis_and_graph_query_events(self):
+        _, analysis = self._call(lambda: record_code_analysis(
+            workspace_id="ws_1", actor="analyst",
+            profile={
+                "package_name": "bio-demo", "version": "1.0.0",
+                "profile_digest": "sha256:profile", "snapshot_id": "snap_1",
+            },
+            evidence_refs=["E1", "E2"],
+        ))
+        self.assertEqual(analysis[4], "code.analysis.completed")
+        self.assertEqual(analysis[5], "succeeded")
+        self.assertIn("bio-demo@1.0.0", str(analysis[3]))
+        _, query = self._call(lambda: record_code_graph_query(
+            workspace_id="ws_1", actor="analyst", package="bio-demo",
+            version="1.0.0", snapshot_id="snap_1", tool="symbol_search",
+            query="run", result_count=2,
+        ))
+        self.assertEqual(query[4], "code.graph.queried")
+        self.assertEqual(query[5], "succeeded")
+
+    def test_refactor_and_compatibility_events(self):
+        _, plan = self._call(lambda: record_refactor_plan(
+            workspace_id="ws_1", actor="planner",
+            plan={
+                "operation": "split", "source": "src/core.py",
+                "affected_files": ["tests/test_core.py"],
+                "tests": ["tests/test_core.py"],
+                "rule_gate": {"status": "passed", "blocking": []},
+            },
+        ))
+        self.assertEqual(plan[4], "code.refactor.plan.created")
+        self.assertEqual(plan[5], "succeeded")
+        _, gate = self._call(lambda: record_compatibility_gate(
+            workspace_id="ws_1", actor="gate",
+            result={
+                "before": {"package_name": "bio-demo", "version": "1.0.0"},
+                "after": {"package_name": "bio-demo", "version": "2.0.0"},
+                "verdict": "breaking", "promotable": False,
+                "reasons": ["public API removed: run"],
+                "api_diff": {"breaking": True},
+            },
+        ))
+        self.assertEqual(gate[4], "code.compatibility.evaluated")
+        self.assertEqual(gate[5], "failed")
+        self.assertEqual(gate[31], "breaking")
+
+    def test_review_decision_event_has_actor_and_reason(self):
+        _, decision = self._call(lambda: record_code_review_decision(
+            workspace_id="ws_1", actor="reviewer",
+            decision={"decision": "approved", "reason": "checked"},
+            plan={"operation": "split", "status": "planned"},
+            evidence_refs=["plan:1"],
+        ))
+        self.assertEqual(decision[4], "code.review.decided")
+        self.assertEqual(decision[6], "reviewer")
+        self.assertEqual(decision[9], "checked")
 
 
 if __name__ == "__main__":

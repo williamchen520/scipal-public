@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "ce978a51808ed9e9c27c2c65456e7cc5559b8296f43e0c16d2f9896bc54c4711"
+    "source_sha256": "a051000571341e8ed16bbd390a8aee6ba273f646fb6c05496c8a30697b08097f"
   },
   "cycles": [
     [
@@ -1649,6 +1649,14 @@
     {
       "from": "services.agents.registry",
       "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.tool_code",
+      "to": "code_rag.code_intelligence"
+    },
+    {
+      "from": "services.agents.tool_code",
+      "to": "services.agents.bio_code"
     },
     {
       "from": "services.arbitration",
@@ -5490,6 +5498,7 @@
     "services.agents.reference.scanpy_workflow",
     "services.agents.reference.sequence_qc",
     "services.agents.registry",
+    "services.agents.tool_code",
     "services.ai",
     "services.ai.envelope_builder",
     "services.ai.rag_validator",
@@ -6070,8 +6079,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1314,
-    "modules": 699,
+    "internal_imports": 1316,
+    "modules": 700,
     "parse_errors": 11
   }
 }

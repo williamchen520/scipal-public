@@ -92,3 +92,153 @@ def record_bio_code_author_completed(
         append_audit(pg, event)
         pg.commit()
     return event.event_id
+
+
+def _digest(value: Any) -> str:
+    raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _record_intelligence_event(
+    *, workspace_id: str, actor: str, action: str, aggregate_type: str,
+    aggregate_id: str, object_digest: str, metadata: dict[str, Any],
+    result: str = "succeeded", evidence_refs: list[str] | tuple[str, ...] = (),
+    gate_status: str = "", reason: str = "", task_id: str = "", run_id: str = "",
+) -> str:
+    if not str(workspace_id or "").strip() or not str(actor or "").strip():
+        return ""
+    with core_connection() as pg:
+        event = new_event(
+            workspace_id=workspace_id, aggregate_type=aggregate_type,
+            aggregate_id=aggregate_id, action=action, result=result,
+            actor_id=actor, task_id=task_id, run_id=run_id,
+            object_digest=object_digest,
+            evidence_refs=tuple(str(item) for item in evidence_refs),
+            gate_status=gate_status, reason=reason, metadata=metadata,
+        )
+        append_audit(pg, event)
+        pg.commit()
+    return event.event_id
+
+
+def record_code_analysis(
+    *, workspace_id: str, actor: str, profile: dict[str, Any],
+    evidence_refs: list[str] | tuple[str, ...] = (), tool: str = "package_profile",
+    task_id: str = "", run_id: str = "",
+) -> str:
+    package = str(profile.get("package_name") or "")
+    version = str(profile.get("version") or "")
+    digest = str(profile.get("profile_digest") or _digest(profile))
+    return _record_intelligence_event(
+        workspace_id=workspace_id, actor=actor,
+        action="code.analysis.completed", aggregate_type="code_analysis",
+        aggregate_id=f"{package}@{version}", object_digest=digest,
+        metadata={
+            "package_name": package, "version": version,
+            "snapshot_id": str(profile.get("snapshot_id") or ""),
+            "commit": str(profile.get("commit") or ""),
+            "language": str(profile.get("language") or ""),
+            "tool": tool, "evidence_count": len(evidence_refs),
+        },
+        evidence_refs=evidence_refs, task_id=task_id, run_id=run_id,
+    )
+
+
+def record_code_graph_query(
+    *, workspace_id: str, actor: str, package: str, version: str,
+    snapshot_id: str, tool: str, query: str, result_count: int,
+    evidence_refs: list[str] | tuple[str, ...] = (),
+    task_id: str = "", run_id: str = "",
+) -> str:
+    return _record_intelligence_event(
+        workspace_id=workspace_id, actor=actor,
+        action="code.graph.queried", aggregate_type="code_graph",
+        aggregate_id=f"{package}@{version}",
+        object_digest=_digest({"tool": tool, "query": query, "result_count": result_count}),
+        metadata={
+            "tool": tool, "query": query, "result_count": int(result_count),
+            "snapshot_id": snapshot_id,
+        },
+        evidence_refs=evidence_refs, task_id=task_id, run_id=run_id,
+    )
+
+
+def record_refactor_plan(
+    *, workspace_id: str, actor: str, plan: dict[str, Any],
+    evidence_refs: list[str] | tuple[str, ...] = (),
+    task_id: str = "", run_id: str = "",
+) -> str:
+    digest = _digest(plan)
+    return _record_intelligence_event(
+        workspace_id=workspace_id, actor=actor,
+        action="code.refactor.plan.created", aggregate_type="code_refactor_plan",
+        aggregate_id=f"plan:{digest[:16]}", object_digest=digest,
+        metadata={
+            "operation": str(plan.get("operation") or ""),
+            "source": str(plan.get("source") or ""),
+            "target": str(plan.get("target") or ""),
+            "status": str(plan.get("status") or ""),
+            "affected_files": list(plan.get("affected_files") or []),
+            "tests": list(plan.get("tests") or []),
+            "rule_gate": list((plan.get("rule_gate") or {}).get("blocking") or []),
+            "requires_approval": bool(plan.get("requires_approval")),
+        },
+        evidence_refs=evidence_refs, task_id=task_id, run_id=run_id,
+    )
+
+
+def record_compatibility_gate(
+    *, workspace_id: str, actor: str, result: dict[str, Any],
+    evidence_refs: list[str] | tuple[str, ...] = (),
+    task_id: str = "", run_id: str = "",
+) -> str:
+    before = result.get("before") or {}
+    after = result.get("after") or {}
+    digest = _digest(result)
+    return _record_intelligence_event(
+        workspace_id=workspace_id, actor=actor,
+        action="code.compatibility.evaluated", aggregate_type="code_compatibility",
+        aggregate_id=(
+            f"{before.get('package_name')}@{before.get('version')}"
+            f"->{after.get('package_name')}@{after.get('version')}"
+        ),
+        object_digest=digest,
+        metadata={
+            "verdict": str(result.get("verdict") or ""),
+            "promotable": bool(result.get("promotable")),
+            "reasons": list(result.get("reasons") or []),
+            "api_diff": dict(result.get("api_diff") or {}),
+            "tests": dict(result.get("tests") or {}),
+            "golden": dict(result.get("golden") or {}),
+            "plan": result.get("plan"),
+        },
+        result="succeeded" if result.get("promotable") else "failed",
+        gate_status=str(result.get("verdict") or ""),
+        evidence_refs=evidence_refs, task_id=task_id, run_id=run_id,
+    )
+
+
+def record_code_review_decision(
+    *, workspace_id: str, actor: str, decision: dict[str, Any],
+    plan: dict[str, Any] | None = None,
+    evidence_refs: list[str] | tuple[str, ...] = (),
+    task_id: str = "", run_id: str = "",
+) -> str:
+    if not str(decision.get("decision") or ""):
+        return ""
+    digest = _digest(decision)
+    plan_digest = _digest(plan) if plan else ""
+    return _record_intelligence_event(
+        workspace_id=workspace_id, actor=actor,
+        action="code.review.decided", aggregate_type="code_review",
+        aggregate_id=plan_digest[:24] if plan_digest else digest[:24],
+        object_digest=digest, result=str(decision.get("decision")),
+        reason=str(decision.get("reason") or ""),
+        metadata={
+            "decision": str(decision.get("decision") or ""),
+            "reason": str(decision.get("reason") or ""),
+            "plan_digest": plan_digest,
+            "persisted_to_audit_chain": False,
+        },
+        evidence_refs=evidence_refs, task_id=task_id, run_id=run_id,
+    )

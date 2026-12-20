@@ -166,6 +166,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   BioCodeRules v0 规则与 RefactorPlan 规则门禁、
   Package Workbench UI 展示包图谱、计划、兼容性与审批预览、
   基于 Code Intelligence 工具的模型无关 CodeAuthoringProvider adapter、
+  Code Intelligence 审计事件：分析/图查询/计划/门禁/决定、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -403,7 +404,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2782 unit/integration tests (70 skipped)
+2785 unit/integration tests (70 skipped)
 ```
 
 ---
