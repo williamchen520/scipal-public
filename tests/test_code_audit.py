@@ -10,6 +10,7 @@ from services.governance.code_audit import (
     record_code_graph_query,
     record_code_review_decision,
     record_code_proposal_created,
+    record_code_proposal_gate,
     record_compatibility_gate,
     record_refactor_plan,
 )
@@ -160,6 +161,27 @@ class CodeAuditTest(unittest.TestCase):
         self.assertEqual(event[5], "succeeded")
         self.assertEqual(event[31], "passed")
         self.assertIn("configDigest", str(event[13]))
+
+    def test_proposal_gate_event(self):
+        _, event = self._call(lambda: record_code_proposal_gate(
+            workspace_id="ws_1", actor="gate",
+            proposal={
+                "proposal_id": "prop_1", "code_digest": "sha256:code",
+                "citations": ["E1"], "provider": "local_model",
+                "base_snapshot": "snap_1",
+            },
+            gate={
+                "status": "failed", "promotion_ready": False,
+                "blocking": ["tests_failed"], "pending": [],
+                "bio_rules": {"status": "passed"},
+                "compatibility": {"verdict": "breaking"},
+                "tests": {"passed": False}, "golden": {"passed": True},
+            },
+        ))
+        self.assertEqual(event[4], "code.proposal_gate.evaluated")
+        self.assertEqual(event[5], "failed")
+        self.assertEqual(event[31], "failed")
+        self.assertIn("tests_failed", str(event[13]))
 
 
 if __name__ == "__main__":

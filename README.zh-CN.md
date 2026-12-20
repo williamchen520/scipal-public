@@ -177,6 +177,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   可选 live Archify 诊断 provider（SCIPAL_ARCHIFY_LIVE 开关）、
   bio_code_author 创建 candidate 前的强制 CodeProposalGate、
   worker gate 输入：package profile、C4 兼容性与测试结果、
+  candidate 创建前的 code.proposal_gate.evaluated 审计事件、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -414,7 +415,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2807 unit/integration tests (70 skipped)
+2808 unit/integration tests (70 skipped)
 ```
 
 ---

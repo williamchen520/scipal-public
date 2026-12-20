@@ -4589,3 +4589,27 @@ Follow-up:
 ```text
 optional worker sandbox execution feeding proposal gate tests
 ```
+
+
+## 2026-12-21 — PR #1927 proposal gate audit
+
+```text
+PR: #1927
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  code.proposal_gate.evaluated audit event added
+  failed gates audited before rejection
+  tests.test_code_audit tests.test_bio_code_worker: 12 tests, OK
+  full suite: 2808 tests, OK (skipped=70)
+  code budget 138151 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+verify sandbox test attestations in the proposal gate
+```

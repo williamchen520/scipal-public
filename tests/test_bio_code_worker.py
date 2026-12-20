@@ -179,6 +179,8 @@ class BioCodeWorkerTest(unittest.TestCase):
             "services.scheduler.worker.CodeWorkspaceRegistry",
         ) as registry:
             with mock.patch(
+                "services.scheduler.worker.record_code_proposal_gate",
+            ) as gate_audit, mock.patch(
                 "services.scheduler.worker.record_code_proposal_created",
             ) as proposal_audit, mock.patch(
                 "services.scheduler.worker.record_bio_code_author_completed",
@@ -200,6 +202,7 @@ class BioCodeWorkerTest(unittest.TestCase):
                 )
         self.assertEqual(result["derivation"]["derivation_id"], "deriv_1")
         registry.return_value.create_candidate_from_proposal.assert_called_once()
+        gate_audit.assert_called_once()
         proposal_audit.assert_called_once()
         worker_audit.assert_called_once()
 

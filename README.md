@@ -178,6 +178,7 @@ Wired and verified in the baseline:
   optional live Archify diagnostics provider behind SCIPAL_ARCHIFY_LIVE,
   mandatory CodeProposalGate before bio_code_author candidate creation,
   worker gate inputs for package profile, C4 compatibility and test results,
+  audited code.proposal_gate.evaluated events before candidate creation,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -421,7 +422,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2807 unit/integration tests (70 skipped)
+2808 unit/integration tests (70 skipped)
 ```
 
 ---
