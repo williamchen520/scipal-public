@@ -4160,3 +4160,26 @@ Follow-up:
 ```text
 C6 BioCodeRules v0
 ```
+
+## 2026-12-20 — PR #1909 BioCodeRules v0
+
+```text
+PR: #1909
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  C6 BioCodeRules v0 with PASS/FAIL/NA evidence
+  RefactorPlan includes rule_gate/rules
+  tests.test_bio_rules: 4 tests, OK
+  full suite: 2780 tests, OK (skipped=70)
+  code budget 136961 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C7 Code Workbench UI
+```
