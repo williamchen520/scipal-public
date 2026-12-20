@@ -726,6 +726,11 @@
       "version": "144_human_approval_revocation_reason",
       "file": "deploy/sql/144_human_approval_revocation_reason.sql",
       "sha256": "30d41115e432c2b9fb2bacd7b0732be90ac428f37ed3659948d3225ae9af5c05"
+    },
+    {
+      "version": "145_audit_report_indexes",
+      "file": "deploy/sql/145_audit_report_indexes.sql",
+      "sha256": "d0c6c92ae3e0ffa4e9c8e18f0e3412dd89280d2e911ddf8d65aab18021db9bcf"
     }
   ]
 }

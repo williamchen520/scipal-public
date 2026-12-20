@@ -3897,3 +3897,69 @@ Follow-up:
 ```text
 R-05 ActionUnit independent model decision
 ```
+
+## 2026-12-20 — PR #1897 ActionUnit decision
+
+```text
+PR: #1897
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  ActionUnit remains a workflow contract projection
+  no independent table or lifecycle; revisit trigger documented
+  validate_arch and generate_all --check pass
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R-09 audit report planned_json performance
+```
+
+## 2026-12-20 — PR #1898 audit report index optimization
+
+```text
+PR: #1898
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  recent runs query uses MATERIALIZED CTE before planned_json cast
+  report indexes added in migration 145
+  migrations=146 errors=0
+  local CI: LOCAL_CI_OK
+  full suite: 2756 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R-10 documentation scale counter check
+```
+
+## 2026-12-20 — PR #1899 scale counter check
+
+```text
+PR: #1899
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  README/architecture/codemap counters checked against generated sources
+  local CI: LOCAL_CI_OK
+  SCALE_COUNTERS_OK endpoints=455 routes=469 migrations=146 budget=135697
+  full suite: 2756 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R-11 governance exceptions structure check
+```

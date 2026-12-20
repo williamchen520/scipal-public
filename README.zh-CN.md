@@ -151,7 +151,10 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
  BioRun 规划时携带参数 memory hints、
   BioStep checkpoint 与人工审批审计事件、
   基于 workflow contract 的 ActionUnit adapter（contract hash 版本）、
+  ActionUnit 长期复用 workflow contract（决策记录）、
   审计报告筛选/分页与 CSV/JSON 导出、
+  审计报告 recent 查询使用 materialized CTE 与索引、
+  README/架构文档计数自动校验、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -387,7 +390,7 @@ docs/capabilities/        capability manifest
 455 endpoint paths
 469 route+method
 42 blueprint groups
-145 locked migrations
+146 locked migrations
 18 capability entries
 2756 unit/integration tests (70 skipped)
 ```

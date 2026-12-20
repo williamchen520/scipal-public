@@ -51,6 +51,13 @@ def main(argv: list[str] | None = None) -> int:
             test_command.append("--require-test-db")
         if not _run("unit tests", test_command):
             failed.append("unit tests")
+        if not _run(
+            "scale counters",
+            ["scripts/check_scale_counters.py", "--test-summary", args.output],
+        ):
+            failed.append("scale counters")
+    elif not _run("scale counters", ["scripts/check_scale_counters.py"]):
+        failed.append("scale counters")
 
     if failed:
         print("LOCAL_CI_FAILED " + ",".join(failed))

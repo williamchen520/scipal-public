@@ -67,10 +67,14 @@ def platform_audit_report(workspace_id: str, *, limit: int = 10) -> dict[str, An
             (workspace_id, limit),
         ).fetchall()]
         runs = [dict(row) for row in pg.execute(
+            "WITH recent_runs AS MATERIALIZED ("
             "SELECT run_id,status,tool_id,tool_version,validation_tier,"
+            "planned_json,created_at FROM experiment_runs "
+            "WHERE workspace_id=%s ORDER BY created_at DESC LIMIT %s"
+            ") SELECT run_id,status,tool_id,tool_version,validation_tier,"
             "planned_json::jsonb->'parameter_stale_check'->>'status' AS parameter_stale_status,"
             "planned_json::jsonb->'parameter_memory' AS parameter_memory,created_at "
-            "FROM experiment_runs WHERE workspace_id=%s ORDER BY created_at DESC LIMIT %s",
+            "FROM recent_runs ORDER BY created_at DESC",
             (workspace_id, limit),
         ).fetchall()]
         approvals = [dict(row) for row in pg.execute(
