@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "3a68939250a5251c78fcd59c5479c5b5f5a1b910dbad9c3f5c0af5f533d84399"
+    "source_sha256": "bb3fea1cf9eeb304542cd9fa8b2a786cf0b84b7a5e4af4e37aa076fbb1e48fdf"
   },
   "bindings": [
     {
@@ -1920,7 +1920,7 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "dynamic_getattr",
-      "line": 286,
+      "line": 318,
       "name": "model",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -5328,6 +5328,26 @@
     },
     {
       "confidence": "exact",
+      "file": "services\\runtime\\sandbox_client.py",
+      "kind": "env",
+      "line": 34,
+      "name": "SCIPAL_SANDBOX_TOKEN",
+      "source_module": "services.runtime.sandbox_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\runtime\\sandbox_client.py",
+      "kind": "env",
+      "line": 33,
+      "name": "SCIPAL_SANDBOX_URL",
+      "source_module": "services.runtime.sandbox_client",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
       "file": "services\\runtime\\scanpy_worker.py",
       "kind": "env",
       "line": 121,
@@ -7120,7 +7140,7 @@
       "confidence": "heuristic",
       "file": "services\\scheduler\\worker.py",
       "kind": "registry",
-      "line": 473,
+      "line": 507,
       "name": "register",
       "source_module": "services.scheduler.worker",
       "target_module": "",
@@ -7133,12 +7153,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 712,
+    "bindings": 714,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 88,
       "dynamic_import": 6,
-      "env": 461,
+      "env": 463,
       "registry": 39
     },
     "unresolved_dynamic": 19,

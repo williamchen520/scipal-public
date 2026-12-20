@@ -199,6 +199,7 @@ def _bio_code_architecture_diagnostics(payload: dict[str, Any], base_snapshot: s
 
 def _bio_code_proposal_gate_inputs(
     payload: dict[str, Any], base_snapshot: str, base_commit: str,
+    proposal: Any = None, workspace_id: str = "", actor: str = "",
 ) -> dict[str, Any]:
     raw = payload.get("proposal_gate")
     if raw is None:
@@ -215,6 +216,38 @@ def _bio_code_proposal_gate_inputs(
         inputs["tests"] = tests
     if golden is not None:
         inputs["golden"] = golden
+    sandbox = raw.get("sandbox")
+    if sandbox is not None:
+        if tests is not None:
+            raise ValueError("proposal_gate.tests and sandbox are mutually exclusive")
+        if not isinstance(sandbox, dict):
+            raise ValueError("proposal_gate.sandbox must be an object")
+        if proposal is None:
+            raise ValueError("proposal required for proposal_gate.sandbox")
+        if not workspace_id:
+            raise ValueError("workspace_id required for proposal_gate.sandbox")
+        approval_id = str(sandbox.get("approval_id") or "").strip()
+        if not approval_id:
+            raise ValueError("proposal_gate.sandbox.approval_id required")
+        proposal_dict = proposal if isinstance(proposal, dict) else asdict(proposal)
+        from services.governance.approvals import ApprovalRegistry
+        ApprovalRegistry().use(
+            approval_id, workspace_id=workspace_id,
+            action="code.proposal.sandbox_execute",
+            target_type="code_proposal",
+            target_id=str(proposal_dict.get("proposal_id") or ""),
+            target_digest=str(proposal_dict.get("code_digest") or ""),
+            actor=actor,
+        )
+        from services.runtime.sandbox_client import execute_proposal
+        tests = execute_proposal(
+            proposal_dict,
+            test_module=str(sandbox.get("test_module") or ""),
+            language=str(sandbox.get("language") or "python"),
+            image=str(sandbox.get("image") or "scipal-app:latest"),
+            timeout=int(sandbox.get("timeout") or 60),
+        )
+        inputs["tests"] = tests
     package_root = str(raw.get("package_root") or "").strip()
     candidate_root = str(raw.get("candidate_root") or "").strip()
     compatibility = raw.get("compatibility")
@@ -277,9 +310,8 @@ def execute_bio_code_author(
     client = create_llm_client()
     base_snapshot = str(payload.get("base_snapshot") or "")
     base_commit = str(payload.get("base_commit") or "")
-    gate_inputs = _bio_code_proposal_gate_inputs(
-        payload, base_snapshot, base_commit,
-    )
+    workspace_id = str(payload.get("workspace_id") or "").strip()
+    actor = str(payload.get("actor") or "bio_code_author_worker").strip()
     provider = build_code_authoring_provider(
         _bio_code_search(library_id),
         client.chat,
@@ -294,12 +326,14 @@ def execute_bio_code_author(
         base_snapshot=base_snapshot,
         top_k=top_k,
     ))
+    gate_inputs = _bio_code_proposal_gate_inputs(
+        payload, base_snapshot, base_commit,
+        proposal=proposal, workspace_id=workspace_id, actor=actor,
+    )
     gate = evaluate_code_proposal(
         proposal, target_paths=raw_paths, expected_snapshot=base_snapshot,
         **gate_inputs,
     )
-    workspace_id = str(payload.get("workspace_id") or "").strip()
-    actor = str(payload.get("actor") or "bio_code_author_worker").strip()
     if workspace_id:
         record_code_proposal_gate(
             workspace_id=workspace_id, actor=actor,

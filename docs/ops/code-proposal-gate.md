@@ -62,6 +62,37 @@ the worker applies it through `CodeWorkspaceRegistry.record_test_attestation`.
 This updates the candidate `test_status` and emits the existing
 `code.derivation.test_attested` audit event.
 
+## Human-approved sandbox execution
+
+```json
+{
+  "workspace_id": "ws_demo",
+  "proposal_gate": {
+    "sandbox": {
+      "approval_id": "appr_...",
+      "test_module": "tests.test_core",
+      "image": "scipal-app:latest",
+      "language": "python",
+      "timeout": 60
+    }
+  }
+}
+```
+
+The worker requires a human approval bound to:
+
+```text
+action:        code.proposal.sandbox_execute
+target_type:   code_proposal
+target_id:     proposal_id
+target_digest: proposal code_digest
+```
+
+It consumes the approval through `ApprovalRegistry.use`, calls the configured
+sandbox worker (`SCIPAL_SANDBOX_URL`, `SCIPAL_SANDBOX_TOKEN`), and feeds the
+signed result into the proposal gate as `tests`. `tests` and `sandbox` are
+mutually exclusive. Without a valid human approval, sandbox is not started.
+
 The result records:
 
 ```text
