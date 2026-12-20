@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from scripts.build_package_workbench_bundle import bundle_digest
 from scripts.record_workbench_decision import record_decision
 
 
@@ -48,6 +49,39 @@ class WorkbenchDecisionTest(unittest.TestCase):
             decision = self._decision(Path(tmp))
             with self.assertRaises(ValueError):
                 record_decision(decision, workspace_id="ws_1", actor="worker")
+
+    def test_binds_decision_to_bundle_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle = {"profile": {"package_name": "bio-demo"}}
+            digest = bundle_digest(bundle)
+            bundle_path = root / "bundle.json"
+            bundle_path.write_text(json.dumps(bundle), encoding="utf-8")
+            decision_path = root / "decision.json"
+            decision_path.write_text(json.dumps({
+                "decision": "approved", "reason": "reviewed",
+                "bundle_digest": digest,
+            }), encoding="utf-8")
+            with mock.patch(
+                "scripts.record_workbench_decision.record_code_review_decision",
+                return_value="evt_2",
+            ) as record:
+                self.assertEqual(record_decision(
+                    decision_path, workspace_id="ws_1", actor="reviewer",
+                    bundle_path=bundle_path,
+                ), "evt_2")
+            self.assertEqual(
+                record.call_args.kwargs["decision"]["bundle_digest"], digest,
+            )
+            decision_path.write_text(json.dumps({
+                "decision": "approved", "reason": "reviewed",
+                "bundle_digest": "sha256:bad",
+            }), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                record_decision(
+                    decision_path, workspace_id="ws_1", actor="reviewer",
+                    bundle_path=bundle_path,
+                )
 
 
 if __name__ == "__main__":

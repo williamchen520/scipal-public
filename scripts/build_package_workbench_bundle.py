@@ -14,10 +14,16 @@ if str(ROOT) not in sys.path:
 
 from code_rag.bio_rules import evaluate_bio_rules
 from code_rag.code_intelligence import CodeIntelligence
+from services.runtime.canonical_json import sha256_hex
 
 
 def _load(path: str | None) -> Any:
     return json.loads(Path(path).read_text(encoding="utf-8")) if path else None
+
+
+def bundle_digest(bundle: dict[str, Any]) -> str:
+    body = {key: value for key, value in bundle.items() if key != "bundle_digest"}
+    return "sha256:" + sha256_hex(body)
 
 
 def build_bundle(
@@ -48,6 +54,7 @@ def build_bundle(
         bundle["plan"] = plan
     if compatibility is not None:
         bundle["compatibility"] = compatibility
+    bundle["bundle_digest"] = bundle_digest(bundle)
     return bundle
 
 

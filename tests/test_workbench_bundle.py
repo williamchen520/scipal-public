@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.build_package_workbench_bundle import build_bundle
+from scripts.build_package_workbench_bundle import build_bundle, bundle_digest
 
 
 def _write(root: Path, rel: str, text: str) -> None:
@@ -46,6 +46,8 @@ class WorkbenchBundleTest(unittest.TestCase):
         self.assertEqual(bundle["architecture_diagnostics"]["boundary_findings"], 1)
         self.assertEqual(bundle["plan"]["operation"], "split")
         self.assertEqual(bundle["compatibility"]["verdict"], "compatible")
+        self.assertTrue(bundle["bundle_digest"].startswith("sha256:"))
+        self.assertEqual(bundle_digest(bundle), bundle["bundle_digest"])
 
 
 if __name__ == "__main__":
