@@ -4468,3 +4468,27 @@ Follow-up:
 ```text
 A2 BioCodeCapability and agent provider tool exposure
 ```
+
+
+## 2026-12-21 — PR #1922 BioCode architecture capability
+
+```text
+PR: #1922
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  BioCodeCapability flags and provider evidence propagation added
+  tests.test_bio_code_contracts tests.test_tool_code_provider
+  tests.test_architecture_diagnostics: 20 tests, OK
+  full suite: 2798 tests, OK (skipped=70)
+  code budget 137803 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A2.1 wire explicit architecture diagnostics artifact into bio_code_author worker
+```

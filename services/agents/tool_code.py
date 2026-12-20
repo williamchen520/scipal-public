@@ -27,6 +27,9 @@ class ToolCodeAuthoringProvider:
         self.model = model
         self._local = LocalCodeAuthoringProvider(
             self._search, complete, provider=provider, model=model,
+            architecture_diagnostics=lambda: self.tools.architecture_diagnostics(
+                scope="package", top_k=5,
+            ),
         )
 
     def _search(self, query: str, top_k: int) -> list[dict[str, Any]]:
@@ -63,3 +66,6 @@ class ToolCodeAuthoringProvider:
 
     def repair(self, request: CodeRepairRequest) -> CodeProposal:
         return self._local.repair(request)
+
+    def architecture_diagnostics(self, **kwargs: Any) -> dict[str, Any]:
+        return self.tools.architecture_diagnostics(**kwargs)

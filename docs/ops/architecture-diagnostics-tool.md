@@ -47,12 +47,31 @@ SnapshotArtifactDiagnosticsProvider  reads an Archify findings.json
 snapshot and commit. A mismatch returns `available: false` with
 `snapshot_mismatch` or `commit_mismatch`.
 
+## BioCode capability
+
+```python
+capability = BioCodeCapability.from_dict({
+    "can_check_architecture": True,
+    "diagnostic_providers": ["archify_artifact"],
+})
+```
+
+`ToolCodeAuthoringProvider` passes its `CodeIntelligence` diagnostics into
+`CodeAnalysis` and `CodeProposal` via the `architecture_diagnostics` field.
+The capability flags record that the agent may request architecture
+diagnostics; they do not grant write, test, approval, or execution rights.
+
+The default `bio_code_author` worker still uses `LocalCodeAuthoringProvider`
+and does not automatically receive a diagnostics provider; an agent runtime
+must supply one explicitly.
+
 ## Status
 
 ```text
 A0 provider protocol / normalization / fake provider  done
 A1 CodeIntelligence read-only tool                  done
-A2 BioCodeCapability / agent tool exposure          not started
+A2 BioCodeCapability / provider exposure            done
+A2.1 default worker tool-gateway wiring             not started
 A3 live Archify adapter                            not started
 ```
 
