@@ -130,6 +130,7 @@ Wired and verified in the baseline:
   audit report UI shows BioRun stale status and memory hint counts,
   audit report UI expands BioRun memory hint details,
   audit report UI shows parameter memory reason and expiry,
+  Audit Chain v2 implementation status in design doc,
   approval revocation HTTP route and audit UI action,
   audit UI revoke action prompts for a reason,
   approval revocation reason in audit report,

@@ -690,3 +690,78 @@ audit chain 回答“为什么变成这样”。
 ```
 
 四者必须分开，但必须能通过 digest / approval_id / event_id 连起来。
+
+## 14. 实现状态（2026-12-20）
+
+```text
+Audit Chain v2
+  event_version / actor / auth_method / digest / gate / approval /
+  checkpoint / correlation 字段已落库
+  verify_workspace hash chain 已覆盖代码能力与 memory E2E
+
+Human approval
+  object-bound + target_digest + scope + expires + single_use
+  issued / used / revoked 审计事件
+  approve create / revoke HTTP 路由
+  optional HMAC-SHA256 外部 trust-root：
+    SCIPAL_APPROVAL_TRUST_ROOT_KEY
+    SCIPAL_APPROVAL_TRUST_ROOT_KEY_FILE
+    SCIPAL_APPROVAL_TRUST_ROOT_PREVIOUS_KEYS
+  effective_state 会派生 active / expired
+
+Five-state gate
+  五态结果持久化
+  derivation freeze gate
+  tool release gate_evaluated
+  unresolved critical parameter freeze gate
+  Personal self-approval allowlist
+
+Parameter digest
+  parameter / critical / runtime digest
+  code / environment / evidence digest
+  stale / stale_warning / runtime_changed
+  CodeProposal -> candidate patch -> ToolRelease -> BioRun 传播
+
+Parameter facts
+  确定性 AST / CLI / YAML / Nextflow / Snakemake 优先
+  docs / PDF / LLM 进入 inferred 边界
+  记录 origin / confidence / evidence / nullable /
+  return_type / unresolved_reason
+  LLM duplicate 参数由确定性提取覆盖
+
+Parameter memory
+  record / query / hints / invalidate / expire
+  active / invalidated / expired
+  BioRun completion 写入
+  BioRun planned_json 携带 hints
+  审计报告展示 memory 明细、原因和过期时间
+
+Action Unit / checkpoint / gate
+  workflow nodes 作为 Action Unit
+  checkpoint / branch / human gate 已存在
+  bio.steps.initialized / bio.step.approved /
+  bio.checkpoint.created 已进入审计链
+
+Audit UI
+  approval scope / signature / signature_status /
+  effective_state / revocation_reason
+  BioRun stale status / memory hint counts / hint details
+  parameter memory reason / expires_at
+
+当前验证
+  2750 tests, OK (skipped=70)
+  145 locked migrations
+  469 route+method
+  code budget 135245 / warning 150000 / limit 175000
+```
+
+### 尚未实现的边界
+
+```text
+1. 外部 KMS / 硬件密钥托管尚未接入；
+   当前 trust-root 是环境变量或密钥文件中的 HMAC key。
+2. human.approval.expired / human.approval.denied 尚未单独写事件；
+   过期状态目前由 approval_effective_state 派生。
+3. Action Unit 仍复用 workflow node + BioStep，
+   未引入独立的 ActionUnit 表或独立版本模型。
+```
