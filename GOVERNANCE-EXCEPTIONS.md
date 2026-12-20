@@ -4027,3 +4027,25 @@ Follow-up:
 ```text
 C0 PackageProfile v0
 ```
+
+## 2026-12-20 — PR #1903 PackageProfile v0
+
+```text
+PR: #1903
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  PackageProfile v0 extracts Python/R/Nextflow facts without LLM
+  tests.test_package_profile: 4 tests, OK
+  full suite: 2760 tests, OK (skipped=70)
+  code budget 136118 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+C1 PackageGraph v0
+```

@@ -158,6 +158,7 @@ Wired and verified in the baseline:
   README and architecture scale counters checked against generated sources,
   governance exception structure and PR ordering checked,
   code budget baseline documented and strict gate enforced,
+  PackageProfile v0 extracts Python/R/Nextflow package facts without LLM,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -401,7 +402,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2756 unit/integration tests (70 skipped)
+2760 unit/integration tests (70 skipped)
 ```
 
 ---
@@ -490,6 +491,7 @@ not for clinical or regulated decisions
 - [Local PostgreSQL 16 E2E](docs/ops/local-pg-e2e.md)
 - [Approval Expiry Sweeper](docs/ops/approval-expiry.md)
 - [Parameter Memory Hints and Expiry](docs/ops/parameter-memory-expiry.md)
+- [PackageProfile v0](docs/ops/package-profile.md)
 - [Code Capability Retrospective 2026-12-20](docs/audits/Code-Capability-Retrospective-2026-12-20.md)
 - [Audit Chain v2 Design](docs/architecture/Audit-Chain-v2-Design.md)
 - [ActionUnit Decision 2026-12-20](docs/architecture/ActionUnit-Decision-2026-12-20.md)

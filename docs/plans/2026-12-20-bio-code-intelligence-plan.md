@@ -93,7 +93,7 @@ Code Workbench 还缺少包级图谱、影响面和 diff 视图
 
 | ID | 工作项 | 交付物 | 依赖 | 优先级 | 状态 | 验收标准 |
 |---|---|---|---|---|---|---|
-| C0 | PackageProfile v0 | 包级 profile：manifest、version、entrypoint、public API、依赖、环境、测试、license、SBOM | 现有 CodeRAG / source metadata | P0 | [ ] 待执行 | 能从 Python / R / Nextflow 包生成结构化 profile；结果绑定 snapshot/version；不调用 LLM |
+| C0 | PackageProfile v0 | 包级 profile：manifest、version、entrypoint、public API、依赖、环境、测试、license、SBOM | 现有 CodeRAG / source metadata | P0 | [x] 已完成 | 能从 Python / R / Nextflow 包生成结构化 profile；结果绑定 snapshot/version；不调用 LLM |
 | C1 | PackageGraph v0 | package/module/file/symbol/import/call/API/test 图；静态图 + sandbox 动态补边 | C0、现有 code graph | P0 | [ ] 待执行 | 可按包/版本查询 callers、callees、tests、public API；每条边有 evidence 和 snapshot |
 | C2 | Tool Gateway + Context Composer | 只读工具集：package_profile、package_tree、symbol_search、symbol_context、callers、callees、public_api、test_map、dependency_graph、refactor_impact、package_diff | C0、C1 | P0 | [ ] 待执行 | 模型只能拿到受限证据；禁止整包硬吃；每份输出带 unit/path/line/version/hash；超预算自动摘要 |
 | C3 | RefactorPlan v0 | 结构化计划：split / move / rename / delete / shim / import rewrite / manifest change / test plan | C1、C2 | P0 | [ ] 待执行 | 对样品包能生成拆包计划；列出影响面、兼容层和测试清单；不直接改生产文件 |
