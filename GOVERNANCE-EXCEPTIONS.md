@@ -3788,3 +3788,45 @@ Follow-up:
 ```text
 execute R-02..R-12 in order (R-01 deferred)
 ```
+
+## 2026-12-20 — PR #1892 local CI entry
+
+```text
+PR: #1892
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  scripts/local_ci.py runs architecture, migration, graph and full test gates locally
+  python scripts/local_ci.py returned LOCAL_CI_OK
+  local run: 2753 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R-03 fixed PostgreSQL 16 E2E runner
+```
+
+## 2026-12-20 — PR #1893 local PG E2E runner
+
+```text
+PR: #1893
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  scripts/local_pg_e2e.py starts PG16, applies base + E2E migrations, runs E2E, cleans up
+  local PG E2E: 2 tests, OK
+  local CI: 2753 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+R-04 approval expiry sweeper
+```
