@@ -218,6 +218,7 @@ Wired and verified in the baseline:
   provider handoff injects the same bounded BioContextPack for local/DSH/tool providers,
   Stage II feedback adds bounded feedback links and refines candidate skills only,
   offline evolution clusters episodes and reports replay metrics as human-gated candidates,
+  TS Agent provider boundary accepts BioContextPack and strips DB/human-action env,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -462,7 +463,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2870 unit/integration tests (70 skipped)
+2873 unit/integration tests (70 skipped)
 ```
 
 ---
