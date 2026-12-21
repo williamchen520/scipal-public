@@ -139,7 +139,7 @@ encode / store / retrieve / manage policy candidates
 | C3 | Context digest and audit | context_digest on context use | audit event can reference pack and evidence | P0 | DONE |
 | C4 | Provider handoff | same pack to local model/DSH/other | provider cannot bypass tools or read authority DB | P1 | DONE |
 | C5 | Stage II feedback refinement | feedback edges + bounded link edits | human/validation/incident feedback updates candidate memory only | P1 | DONE |
-| C6 | Stage III offline evolution | episode clustering + replay metrics | candidate playbook and context strategy need human approval | P2 | TODO |
+| C6 | Stage III offline evolution | episode clustering + replay metrics | candidate playbook and context strategy need human approval | P2 | DONE |
 
 ## 9. Non-goals / red lines
 
@@ -228,4 +228,14 @@ services/runtime/bio_context_feedback.py
   approved/semantic nodes unchanged
   max 2 rounds and one link per feedback
 tests/test_bio_context_feedback.py: 3 tests, OK
+```
+
+## 17. C6 evidence
+
+```text
+services/runtime/bio_context_evolution.py
+  cluster_episodes() -> candidate playbook, requires_human_approval=true
+  replay_context_policy() -> valid_rate / token / evidence / type coverage
+  no authority writes and no auto activation
+tests/test_bio_context_evolution.py: 2 tests, OK
 ```

@@ -217,6 +217,7 @@ Wired and verified in the baseline:
   bio.context.used audit events bind context_digest, evidence refs and trace keys,
   provider handoff injects the same bounded BioContextPack for local/DSH/tool providers,
   Stage II feedback adds bounded feedback links and refines candidate skills only,
+  offline evolution clusters episodes and reports replay metrics as human-gated candidates,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -461,7 +462,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2868 unit/integration tests (70 skipped)
+2870 unit/integration tests (70 skipped)
 ```
 
 ---
