@@ -137,7 +137,8 @@ web/
 ```text
 web_vue         primary   Vue 3 + TypeScript + Vite，API 只经 web/src/api/client.ts
 legacy_pages    legacy    frontend/*.html 与 frontend/src/*.js
-                          package-workbench 是迁移前的受治理例外
+                          package-workbench 面板已进入 Vue /bio/code；
+                          旧页面保留为受治理例外
 desktop_shell   poc       scripts/scipal_desktop.py，PyWebView 窗口
 ```
 
