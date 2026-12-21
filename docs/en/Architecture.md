@@ -84,10 +84,17 @@ approval authority chain.
 ### Interaction
 
 ```text
-frontend/        web workbench
+web/             primary Vue 3 + TypeScript + Vite SPA
+frontend/        legacy HTML/JS; workbench governed exception until migrated
+scripts/scipal_desktop.py   PyWebView desktop shell POC
 routes/          HTTP API
 mcp_server/      MCP stdio servers
 ```
+
+The SPA calls `/api` only through `web/src/api/client.ts`; the desktop shell
+uses a local 127.0.0.1 Flask API with a per-run desktop token that creates a
+normal session. `ARCHITECTURE.json` and the frontend boundary check own these
+surfaces.
 
 ### Research workbench
 

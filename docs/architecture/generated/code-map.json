@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_map.py",
     "source": "ARCHITECTURE.json",
-    "source_sha256": "ae78266ad37332496996994bf70b75fa92982c3f0919cf59c6fdc20669094208"
+    "source_sha256": "2764202ae8e81f2f3200a25634e1b7229b39becf46b4a3051179d39d1acafa82"
   },
   "api": {
     "blueprints": 31,
@@ -212,6 +212,9 @@
     {
       "components": [
         "browser",
+        "web/ Vue 3 SPA",
+        "frontend/ legacy pages",
+        "PyWebView desktop shell POC",
         "DSH/MCP"
       ],
       "name": "client"

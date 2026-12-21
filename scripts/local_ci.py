@@ -16,6 +16,7 @@ CHECKS = (
     ("generated artifacts", ["scripts/generate_all.py", "--check"]),
     ("code graph", ["scripts/export_code_graph.py", "--check"]),
     ("import boundaries", ["scripts/check_import_boundaries.py", "--strict"]),
+    ("frontend boundary", ["scripts/check_frontend_boundary.py"]),
     ("spec compile", ["scripts/spec_compile.py", "--check"]),
     ("code budget", ["scripts/code_budget.py", "--strict"]),
 )

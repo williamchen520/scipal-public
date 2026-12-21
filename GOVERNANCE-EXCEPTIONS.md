@@ -4877,3 +4877,28 @@ Follow-up:
 ```text
 frontend architecture governance: web/, legacy frontend/, desktop shell, ARCHITECTURE.json and CI check
 ```
+
+
+## 2026-12-21 — PR #1939 frontend architecture governance
+
+```text
+PR: #1939
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  ARCHITECTURE.json frontend surfaces/rules added
+  check_frontend_boundary validates surfaces, paths, token hook and AGENTS link
+  frontend boundary added to local CI
+  validate_arch.py: 469 routes OK
+  full suite: 2822 tests, OK (skipped=70)
+  code budget 138458 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+let the desktop shell load the governed Vue frontend
+```

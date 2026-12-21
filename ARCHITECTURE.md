@@ -69,6 +69,20 @@ The runtime path is `Browser / Web UI -> SciPal API`; MCP is an optional
 external boundary. DSH is replaceable and is not part of the evidence or
 approval authority chain.
 
+## Frontend surfaces
+
+```text
+web/                 primary Vue 3 + TypeScript + Vite SPA
+frontend/            legacy HTML/JS; package-workbench is a governed exception
+scripts/scipal_desktop.py   PyWebView desktop shell POC
+```
+
+The SPA calls `/api` only through `web/src/api/client.ts`. The desktop shell
+starts a local Flask API on `127.0.0.1` with a per-run desktop token that
+establishes a normal Flask session; it never connects to PostgreSQL or holds
+model credentials. `ARCHITECTURE.json` and
+`scripts/check_frontend_boundary.py` own this contract.
+
 ## Bounded contexts
 
 | Context | Responsibility | Schema |

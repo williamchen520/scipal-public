@@ -36,7 +36,7 @@
     "reranker": "BAAI/bge-reranker-base",
     "parsing": "PyMuPDF, Docling, GROBID, MinerU, JATS XML",
     "generation": "OpenAI-compatible cloud API, Ollama local fallback, DSH optional",
-    "frontend": "Vue 3 + TypeScript + Vite (web/), PDF.js",
+    "frontend": "Vue 3 + TypeScript + Vite (web/), legacy frontend/ pages, PyWebView desktop POC, PDF.js",
     "deployment": "Docker Compose: app + watch-cron + Caddy + PostgreSQL"
   },
   "models": [
@@ -90,6 +90,9 @@
         "name": "client",
         "components": [
           "browser",
+          "web/ Vue 3 SPA",
+          "frontend/ legacy pages",
+          "PyWebView desktop shell POC",
           "DSH/MCP"
         ]
       },
@@ -133,6 +136,41 @@
         ]
       }
     ],
+    "frontend": {
+      "surfaces": [
+        {
+          "id": "web_vue",
+          "path": "web",
+          "status": "primary",
+          "framework": "Vue 3 + TypeScript + Vite",
+          "api_boundary": "web/src/api/client.ts",
+          "governance": "OpenAPI-generated types; only client fetches /api"
+        },
+        {
+          "id": "legacy_pages",
+          "path": "frontend",
+          "status": "legacy",
+          "framework": "static HTML/JS",
+          "governance": "new product pages go to web/; package-workbench is a governed exception until migrated"
+        },
+        {
+          "id": "desktop_shell",
+          "path": "scripts/scipal_desktop.py",
+          "status": "poc",
+          "framework": "PyWebView",
+          "backend": "local Flask 127.0.0.1 ephemeral port",
+          "auth": "per-run desktop token creates normal Flask session",
+          "governance": "connects through SciPal API only; no database or model credentials"
+        }
+      ],
+      "rules": [
+        "web/ is the primary frontend",
+        "only web/src/api/client.ts may fetch /api in the Vue app",
+        "frontend/ legacy changes require a governed exception",
+        "desktop shell connects through SciPal API only",
+        "session cookie plus CSRF; no long-lived frontend token"
+      ]
+    },
     "retrieval_pipeline": [
       "query normalization + entity extraction",
       "pgvector paragraph recall",
