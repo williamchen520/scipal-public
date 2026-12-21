@@ -5428,3 +5428,26 @@ Follow-up:
 ```text
 derive plan from bundle when recording review decision
 ```
+
+
+## 2026-12-21 — PR #1962 review plan digest derived from bundle
+
+```text
+PR: #1962
+base: dev
+approved_by: human (session user "批准合并，继续。我们到哪个阶段了")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  explicit plan wins; bundle.plan used when plan omitted
+  tests.test_code_libraries_routes: 10 tests, OK
+  full suite: 2846 tests, OK (skipped=70)
+  code budget 130315 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+report current backend, frontend and desktop stage
+```
