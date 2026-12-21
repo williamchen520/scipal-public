@@ -195,6 +195,7 @@ Wired and verified in the baseline:
   Package Workbench panel available in the Vue /bio/code page,
   desktop shell resolves the local tenancy owner for the desktop session,
   PyInstaller desktop packaging POC command (dry-run plus bundle inputs),
+  PyInstaller desktop POC build validated; output heavy because ML stack is bundled,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),

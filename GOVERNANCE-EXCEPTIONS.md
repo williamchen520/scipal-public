@@ -5117,3 +5117,28 @@ Follow-up:
 ```text
 attempt actual PyInstaller build validation
 ```
+
+
+## 2026-12-21 — PR #1949 desktop PyInstaller build validation
+
+```text
+PR: #1949
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Windows PyInstaller build succeeded with pywebview included
+  packaged exe --print-url exit 0
+  total bundle about 4.7 GB; ML stack is heavy
+  build prerequisites now check pywebview
+  full suite: 2831 tests, OK (skipped=70)
+  code budget 130184 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+thin remote desktop client build to avoid bundling the Python/ML stack
+```

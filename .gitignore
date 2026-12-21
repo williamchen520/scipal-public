@@ -103,3 +103,7 @@ deploy/.env.test
 
 .env.llm.local
 third_party/archify/
+
+# Desktop POC packaging artifacts
+build-desktop/
+dist-desktop/

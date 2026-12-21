@@ -53,6 +53,9 @@ def main(argv: list[str] | None = None) -> int:
     if importlib.util.find_spec("PyInstaller") is None:
         print("PyInstaller is not installed; run: pip install -r requirements-desktop.txt", file=sys.stderr)
         return 2
+    if importlib.util.find_spec("webview") is None:
+        print("pywebview is not installed; run: pip install -r requirements-desktop.txt", file=sys.stderr)
+        return 2
     return subprocess.run(command, cwd=ROOT, check=False).returncode
 
 
