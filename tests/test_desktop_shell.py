@@ -11,7 +11,13 @@ from unittest import mock
 from flask import Flask, jsonify, session
 
 from api_server_factory import _install_auth_hook, _install_static_routes
-from scripts.scipal_desktop import build_url, desktop_identity, desktop_page, remote_target
+from scripts.scipal_desktop import (
+    build_url,
+    desktop_identity,
+    desktop_page,
+    remote_target,
+    resolve_surface,
+)
 
 
 class DesktopShellTest(unittest.TestCase):
@@ -29,6 +35,21 @@ class DesktopShellTest(unittest.TestCase):
         self.assertEqual(desktop_page("", False), "/package-workbench.html")
         self.assertEqual(desktop_page("", True), "/")
         self.assertEqual(desktop_page("/papers", True), "/papers")
+
+    def test_desktop_surface_prefers_built_vue_and_keeps_legacy_override(self):
+        self.assertEqual(resolve_surface("", False, False, True), ("/", True))
+        self.assertEqual(
+            resolve_surface("", False, False, False),
+            ("/package-workbench.html", False),
+        )
+        self.assertEqual(
+            resolve_surface("", False, True, True),
+            ("/package-workbench.html", False),
+        )
+        self.assertEqual(resolve_surface("", True, False, False), ("/", True))
+        self.assertEqual(resolve_surface("/papers", False, False, True), ("/papers", False))
+        with self.assertRaises(ValueError):
+            resolve_surface("", True, True, True)
 
     def test_remote_target_requires_http_host(self):
         self.assertEqual(remote_target("https://scipal.example"), "https://scipal.example")
