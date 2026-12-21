@@ -1,4 +1,4 @@
-﻿"""Delete audit is written in the same transaction as the delete."""
+"""Delete audit is written in the same transaction as the delete."""
 
 import unittest
 from unittest import mock
@@ -104,6 +104,31 @@ class DeleteAuditTest(unittest.TestCase):
             pg.params,
             ("ws1", "2026-12-11T00:00:00+00:00", "00000000-0000-0000-0000-000000000001", 51),
         )
+
+    def test_audit_query_can_read_code_review_events(self):
+        class QueryPg:
+            def __init__(self):
+                self.sql = ""
+                self.params = None
+
+            def execute(self, sql, params=None):
+                self.sql = sql
+                self.params = params
+                return self
+
+            def fetchall(self):
+                return []
+
+            def close(self):
+                pass
+
+        pg = QueryPg()
+        with mock.patch("services.papers.paper_store.main_read_connection", return_value=pg):
+            PaperStore().audit_query(
+                "ws1", action="code.review.decided", aggregate_type="code_review",
+            )
+        self.assertIn("aggregate_type = %s", pg.sql)
+        self.assertEqual(pg.params[:2], ("ws1", "code_review"))
 
     def test_audit_stats(self):
         class StatsPg:

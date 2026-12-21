@@ -209,6 +209,7 @@ Wired and verified in the baseline:
   task detail supports ?trace=1 for reconstructed task trace,
   review-decision API verifies bundle_digest when a bundle is supplied,
   review-decision API derives plan_digest from the supplied bundle,
+  audit query supports aggregate_type=code_review for review decisions,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -453,7 +454,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2846 unit/integration tests (70 skipped)
+2847 unit/integration tests (70 skipped)
 ```
 
 ---

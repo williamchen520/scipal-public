@@ -5497,3 +5497,27 @@ Follow-up:
 ```text
 B3 audit query can read code_review aggregate events
 ```
+
+
+## 2026-12-21 — PR #1965 audit aggregate filter
+
+```text
+PR: #1965
+base: dev
+approved_by: human (session user "批准合并，继续。完成B4的时候，我们暂停讨论一个事")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  /api/audit supports aggregate_type filter
+  default paper behavior preserved
+  code_review decisions queryable
+  full suite: 2847 tests, OK (skipped=70)
+  code budget 130338 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+complete B4 deployment isolation checks, then pause for discussion
+```
