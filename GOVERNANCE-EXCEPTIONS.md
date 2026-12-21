@@ -5661,3 +5661,27 @@ Follow-up:
 ```text
 execute C4 provider context handoff
 ```
+
+
+## 2026-12-21 — PR #1972 BioContextPack provider handoff
+
+```text
+PR: #1972
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  provider_handoff() enforces authority_access=false and tool_gateway_required=true
+  CodeAuthoringRequest/CodeRepairRequest context_pack injection
+  same bounded pack for local_model/dsh/tool_gateway
+  tests.test_bio_context_handoff: 4 tests, OK
+  full suite: 2865 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute C5 Stage II feedback refinement
+```

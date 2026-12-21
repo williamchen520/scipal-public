@@ -137,7 +137,7 @@ encode / store / retrieve / manage policy candidates
 | C1 | Context adapters | readers for case/data/tool/evidence/run/audit | pack assembled from real services, no raw data | P0 | DONE |
 | C2 | Stage policies and budgets | plan/qc/run/interpret/review/code policies | deterministic selection, token cap, redaction tests | P0 | DONE |
 | C3 | Context digest and audit | context_digest on context use | audit event can reference pack and evidence | P0 | DONE |
-| C4 | Provider handoff | same pack to local model/DSH/other | provider cannot bypass tools or read authority DB | P1 | TODO |
+| C4 | Provider handoff | same pack to local model/DSH/other | provider cannot bypass tools or read authority DB | P1 | DONE |
 | C5 | Stage II feedback refinement | feedback edges + bounded link edits | human/validation/incident feedback updates candidate memory only | P1 | TODO |
 | C6 | Stage III offline evolution | episode clustering + replay metrics | candidate playbook and context strategy need human approval | P2 | TODO |
 
@@ -203,4 +203,16 @@ services/governance/bio_context_audit.py
   metadata includes context_id/stage/case/token counts
   evidence_refs preserved
 tests/test_bio_context_audit.py: 3 tests, OK
+```
+
+## 15. C4 evidence
+
+```text
+services/agents/bio_context_handoff.py
+  provider_handoff(): authority_access=false, tool_gateway_required=true
+  same bounded context for local_model / dsh / tool_gateway
+services/agents/bio_code.py
+  CodeAuthoringRequest context_pack injection into provider prompt
+  CodeRepairRequest preserves context_pack
+tests/test_bio_context_handoff.py: 4 tests, OK
 ```

@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "dbad067d876749e408a222ebb382675389379a81de87a2b2cae04a6a5a42e894"
+    "source_sha256": "b02b0c6dcc4270f3db62f96b149b7a3b62e44c313c3a374e2523fc8b0d79c34f"
   },
   "cycles": [
     [
@@ -1557,6 +1557,10 @@
     },
     {
       "from": "services.agents.bio_code",
+      "to": "services.runtime.bio_context"
+    },
+    {
+      "from": "services.agents.bio_code",
       "to": "services.runtime.code_parameters"
     },
     {
@@ -2290,6 +2294,18 @@
     {
       "from": "services.governance.approvals",
       "to": "services.governance.personal_approval"
+    },
+    {
+      "from": "services.governance.bio_context_audit",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.governance.bio_context_audit",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.governance.bio_context_audit",
+      "to": "services.runtime.bio_context"
     },
     {
       "from": "services.governance.code_audit",
@@ -5700,6 +5716,7 @@
     "services.governance",
     "services.governance.approvals",
     "services.governance.audit",
+    "services.governance.bio_context_audit",
     "services.governance.code_audit",
     "services.governance.code_proposal_gate",
     "services.governance.gates",
@@ -6193,8 +6210,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1342,
-    "modules": 709,
+    "internal_imports": 1346,
+    "modules": 710,
     "parse_errors": 11
   }
 }

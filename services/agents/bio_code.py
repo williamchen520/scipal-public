@@ -7,12 +7,15 @@ dependency of this module.
 """
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Protocol, Sequence
 
 from code_rag.answer import evidence
 from code_rag.implement import build_prompt, build_proposal, parse_response
+from services.agents.bio_context_handoff import provider_handoff
+from services.runtime.bio_context import ContextPackError
 from services.runtime.code_parameters import (
     environment_code_digest,
     evidence_refs_digest,
@@ -121,6 +124,7 @@ class CodeAuthoringRequest:
     base_snapshot: str = ""
     top_k: int = 5
     allowed_languages: tuple[str, ...] = ()
+    context_pack: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -131,6 +135,7 @@ class CodeRepairRequest:
     target_paths: tuple[str, ...] = ()
     base_snapshot: str = ""
     top_k: int = 5
+    context_pack: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -298,6 +303,18 @@ class LocalCodeAuthoringProvider:
         target_paths = [str(path) for path in request.target_paths if str(path).strip()]
         items = self._items(request.task, request.top_k)
         system, user = build_prompt(request.task, target_paths, items)
+        if request.context_pack is not None:
+            try:
+                handoff = provider_handoff(
+                    request.context_pack, provider=self.provider,
+                )
+            except ContextPackError as exc:
+                raise CodeAuthoringError(str(exc), "invalid_context_pack") from exc
+            user += (
+                "\n\nBioContextPack (bounded provider view; use SciPal tools for "
+                "more evidence):\n"
+                + json.dumps(handoff, ensure_ascii=False, sort_keys=True)
+            )
         parsed = parse_response(self.complete(system, user))
         raw = build_proposal(
             task=request.task,
@@ -368,6 +385,7 @@ class LocalCodeAuthoringProvider:
             ),
             base_snapshot=request.base_snapshot,
             top_k=request.top_k,
+            context_pack=request.context_pack,
         )
         return self.propose(repair_request)
 
@@ -382,6 +400,7 @@ class LocalCodeAuthoringProvider:
             base_snapshot=request.base_snapshot,
             top_k=request.top_k,
             allowed_languages=request.allowed_languages,
+            context_pack=request.context_pack,
         )
         proposal = self.propose(test_request)
         if not any(_is_test_path(str(item.get("path") or "")) for item in proposal.files):
