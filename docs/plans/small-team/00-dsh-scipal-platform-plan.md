@@ -1,6 +1,6 @@
 # Small-Team DSH × SciPal Platform Plan
 
-> Status: planning, to execute after current ingestion work is closed.
+> Status: implemented; status reconciled with code evidence 2026-12-21.
 > Audience: independent developer / small team.
 > Scope: single-user, public-network, code-heavy phase.
 > Companion: `docs/research/DSH-SciPal-boundary-pre-study.md`.
@@ -30,16 +30,30 @@ DEFERRED   intentionally postponed
 
 | ID | Work item | Output | Acceptance | Priority | Status |
 |---|---|---|---|---|---|
-| S0 | Boundary and decision record | This document + pre-study | decisions and non-goals are explicit | P0 | DOING |
-| S1 | Task envelope | `task_id/run_id/evidence_id/snapshot_id` | one task can be traced end-to-end | P0 | TODO |
-| S2 | DSH plugin for SciPal tools | plugin calls SciPal APIs | task can be submitted and polled from DSH | P0 | TODO |
-| S3 | Durable task table | `tasks` row per run | `queued/running/waiting_human/completed/failed` visible | P0 | TODO |
-| S4 | Single worker | one background worker | tasks >30s do not block HTTP; restart does not lose queued work | P0 | TODO |
-| S5 | Code execution sandbox | isolated runner | timeout, memory cap, no secrets, artifacts saved | P0 | TODO |
-| S6 | One HITL checkpoint | approval/adjudication record | decision has actor, timestamp, target, reason | P1 | TODO |
-| S7 | Structured logs | task/tool/model/duration/error | one run can be reconstructed from logs | P1 | TODO |
+| S0 | Boundary and decision record | This document + pre-study | decisions and non-goals are explicit | P0 | DONE |
+| S1 | Task envelope | `task_id/run_id/evidence_id/snapshot_id` | one task can be traced end-to-end | P0 | DONE |
+| S2 | DSH plugin for SciPal tools | plugin calls SciPal APIs | task can be submitted and polled from DSH | P0 | DONE |
+| S3 | Durable task table | `tasks` row per run | `queued/running/waiting_human/completed/failed` visible | P0 | DONE |
+| S4 | Single worker | one background worker | tasks >30s do not block HTTP; restart does not lose queued work | P0 | DONE |
+| S5 | Code execution sandbox | isolated runner | timeout, memory cap, no secrets, artifacts saved | P0 | DONE |
+| S6 | One HITL checkpoint | approval/adjudication record | decision has actor, timestamp, target, reason | P1 | DONE |
+| S7 | Structured logs | task/tool/model/duration/error | one run can be reconstructed from logs | P1 | DONE |
 | S8 | Fallback-lite review | decision memo | revisit only when triggers fire | P2 | DEFERRED |
 | S9 | Multi-user control plane | auth/tenant/quota | only after multi-user trigger | P2 | DEFERRED |
+
+## 4. Reconciliation evidence (2026-12-21)
+
+```text
+S1  routes/agent_tasks.py, services/scheduler/task_trace.py,
+    tests/test_agent_tasks.py, tests/test_runtime_correlation.py
+S2  packages/dsh-scipal/bridge-contract.json,
+    tests/test_dsh_boundary_governance.py
+S3  deploy/sql/058_agent_tasks.sql, deploy/sql/135_agent_async_jobs.sql
+S4  services/scheduler/worker.py, tests/test_scheduler_worker.py
+S5  services/runtime/sandbox_client.py, tests/test_code_sandbox.py
+S6  services/scheduler/hitl.py, tests/test_scheduler_hitl.py
+S7  services/scheduler/task_trace.py, task detail ?trace=1
+```
 
 ## 3. Execution order
 

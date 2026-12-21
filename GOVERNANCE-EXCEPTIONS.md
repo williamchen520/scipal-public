@@ -5474,3 +5474,26 @@ Follow-up:
 ```text
 B2 backend plan status reconciliation
 ```
+
+
+## 2026-12-21 — PR #1964 backend plan status reconciliation
+
+```text
+PR: #1964
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  B2 marked DONE
+  small-team S0-S7 reconciled with code evidence
+  codegraph P1-P3 marked implemented
+  local_ci.py --skip-tests: LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+B3 audit query can read code_review aggregate events
+```
