@@ -7,10 +7,10 @@
 
 ```text
 modules:          706
-internal imports: 1334
-cycles:           6
+internal imports: 1335
+cycles:           7
 parse errors:     11
-source SHA-256:   caf6306fa2bc2f58ede82fb2fa7ea15225b8bfc9ccde011967ee227e1d7f4b33
+source SHA-256:   a020c03330c44cd7e799429fd8ba0f5552bada847dfacbe496e6fa8f0712f5b7
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `build_db.parse_service` | `build_db.parsers.pipeline` |
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
-| … | 1274 more |
+| … | 1275 more |
 
 ## Parse errors
 
@@ -107,6 +107,7 @@ flowchart LR
 
 ## Cycles
 
+- `services.db.pg_pool` ↔ `services.observability.trace_store` ↔ `services.observability.tracing`
 - `services.claims.pg_write` ↔ `services.claims.service`
 - `services.runtime.bio_incidents` ↔ `services.runtime.bio_steps`
 - `services.agents.bio_code` ↔ `services.agents.dsh_acp`

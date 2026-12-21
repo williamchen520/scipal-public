@@ -5304,3 +5304,32 @@ local_evidence:
   code budget 130231 / warning 150000 / limit 175000
 accepted_by_human: true
 ```
+
+Follow-up:
+
+```text
+backend runtime SQL statement spans
+```
+
+
+## 2026-12-21 — PR #1957 SQL statement runtime spans
+
+```text
+PR: #1957
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  pooled connection/cursor execute and executemany emit db.sql spans
+  full suite: 2841 tests, OK (skipped=70)
+  LOCAL_CI_OK
+  code budget 130282 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+add runtime_call edges with observed_count to runtime map
+```

@@ -13,6 +13,8 @@ import os
 import threading
 from typing import Any, Dict, Optional
 
+from services.observability import tracing
+
 _POOLS: Dict[str, Any] = {}
 _LOCK = threading.Lock()
 
@@ -88,6 +90,19 @@ class PooledConnection:
     def __getattr__(self, name: str):
         return getattr(self._conn, name)
 
+    def execute(self, query, params=None, **kwargs):
+        with tracing.span("db.sql", "db", _sql_attributes(query)):
+            if params is None:
+                return self._conn.execute(query, **kwargs)
+            return self._conn.execute(query, params, **kwargs)
+
+    def executemany(self, query, params_seq, **kwargs):
+        with tracing.span("db.sql", "db", _sql_attributes(query)):
+            return self._conn.executemany(query, params_seq, **kwargs)
+
+    def cursor(self, *args, **kwargs):
+        return PooledCursor(self._conn.cursor(*args, **kwargs))
+
     def __enter__(self):
         return self
 
@@ -110,6 +125,42 @@ class PooledConnection:
     def close(self) -> None:
         """Return the lease; never commit uncommitted work."""
         self._finish(commit=False)
+
+
+def _sql_attributes(query) -> dict[str, Any]:
+    text = str(query or "").strip()
+    operation = text.split(None, 1)[0].upper() if text else ""
+    return {"operation": operation, "statement": text[:300]}
+
+
+class PooledCursor:
+    """Cursor wrapper that traces each SQL statement."""
+
+    def __init__(self, cursor):
+        self._cursor = cursor
+
+    def __getattr__(self, name: str):
+        return getattr(self._cursor, name)
+
+    def __enter__(self):
+        self._cursor.__enter__()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        return self._cursor.__exit__(exc_type, exc, tb)
+
+    def __iter__(self):
+        return iter(self._cursor)
+
+    def execute(self, query, params=None, **kwargs):
+        with tracing.span("db.sql", "db", _sql_attributes(query)):
+            if params is None:
+                return self._cursor.execute(query, **kwargs)
+            return self._cursor.execute(query, params, **kwargs)
+
+    def executemany(self, query, params_seq, **kwargs):
+        with tracing.span("db.sql", "db", _sql_attributes(query)):
+            return self._cursor.executemany(query, params_seq, **kwargs)
 
 
 def pg_connection(dsn: Optional[str] = None):
