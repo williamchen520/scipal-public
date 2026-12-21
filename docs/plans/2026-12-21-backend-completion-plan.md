@@ -21,7 +21,7 @@ frontend/desktop portable POC
 | ID | Work item | Output | Acceptance | Priority | Status |
 |---|---|---|---|---|---|
 | B1 | Boundary and credential guards in local CI | local CI runs boundary-map and DSH secret-exposure checks | local_ci passes and blocks regressions | P0 | DONE |
-| B2 | Backend plan status reconciliation | refresh stale status tables in `docs/plans/` with code evidence | open items match actual tests/code | P0 | TODO |
+| B2 | Backend plan status reconciliation | refresh stale status tables in `docs/plans/` with code evidence | open items match actual tests/code | P0 | DONE |
 | B3 | Code workbench read/audit consistency | read model or query surface for review decisions and audit events | decision, bundle, plan, event can be traced together | P1 | TODO |
 | B4 | Remaining credential/isolation checks | documented and automated deployment-level checks | no unreviewed credential exposure in bundle/config | P1 | DEFERRED |
 | B5 | Desktop release engineering | signed installer schedule, update policy | release checklist executable | P2 | DEFERRED |
@@ -34,4 +34,13 @@ scripts/local_ci.py
   check_dsh_secret_exposure.py
 boundary-map: 0 errors, 0 warnings
 DSH secret exposure guard: OK
+```
+
+## B2 evidence
+
+```text
+docs/plans/small-team/00-dsh-scipal-platform-plan.md
+  S0-S7 marked DONE with implementation/test references
+docs/plans/codegraph/00-binding-runtime-plan.md
+  P1-P3 marked implemented
 ```

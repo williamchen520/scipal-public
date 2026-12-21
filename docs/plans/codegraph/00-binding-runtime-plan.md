@@ -1,6 +1,6 @@
 # Codegraph Binding Plan
 
-> Status: P1 implemented; P2 runtime trace implemented; P3 deferred.
+> Status: P1-P3 implemented; runtime trace and dynamic dispatch evidence reconciled 2026-12-21.
 > Scope: static declared bindings, not runtime calls.
 
 | Phase | Scope | Status |
