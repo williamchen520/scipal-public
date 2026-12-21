@@ -53,6 +53,17 @@ uses `--windowed` by default. `--dry-run` prints the command without requiring
 PyInstaller. This is a packaging POC; installer signing and auto-update are not
 included.
 
+Validated on Windows on 2026-12-21 with PyInstaller 6.22.3:
+
+```text
+dist-desktop/SciPalWorkbench/SciPalWorkbench.exe: exit 0 on --print-url
+pywebview included
+total output about 4.7 GB because the ML stack is bundled
+```
+
+The size is a productization warning, not a release-quality bundle. A Tauri
+shell connecting to a remote SciPal service avoids bundling Python/ML.
+
 `--print-url` starts the server, prints the URL and exits; useful for smoke
 testing without installing PyWebView.
 
