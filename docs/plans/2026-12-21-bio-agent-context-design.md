@@ -133,7 +133,7 @@ encode / store / retrieve / manage policy candidates
 
 | ID | Work item | Output | Acceptance | Priority | Status |
 |---|---|---|---|---|---|
-| C0 | BioContextPack contract | schema + validation tests + fixtures | one pack validates all required IDs/refs/budget | P0 | TODO |
+| C0 | BioContextPack contract | schema + validation tests + fixtures | one pack validates all required IDs/refs/budget | P0 | DONE |
 | C1 | Context adapters | readers for case/data/tool/evidence/run/audit | pack assembled from real services, no raw data | P0 | TODO |
 | C2 | Stage policies and budgets | plan/qc/run/interpret/review/code policies | deterministic selection, token cap, redaction tests | P0 | TODO |
 | C3 | Context digest and audit | context_digest on context use | audit event can reference pack and evidence | P0 | TODO |
@@ -161,3 +161,14 @@ no provider-specific context logic in SciPal services
 - [A-MEM](https://arxiv.org/abs/2502.12110)
 - [Mem0](https://arxiv.org/abs/2504.19413)
 - [Local FluxMem plan](2026-12-16-fluxmem-inspector-arbitration-plan.md)
+
+## 11. C0 evidence
+
+```text
+services/runtime/bio_context.py
+  BioContextPack builder
+  STAGES / LAYERS / EDGE_RELATIONS validation
+  tokens_used <= token_budget
+  canonical context_digest
+tests/test_bio_context.py: 3 tests, OK
+```

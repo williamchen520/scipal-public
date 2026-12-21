@@ -5568,3 +5568,26 @@ Follow-up:
 ```text
 execute C0 BioContextPack contract
 ```
+
+
+## 2026-12-21 — PR #1968 BioContextPack contract
+
+```text
+PR: #1968
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  BioContextPack contract with validation and canonical digest
+  tests.test_bio_context: 3 tests, OK
+  full suite: 2853 tests, OK (skipped=70)
+  code budget 130453 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute C1 context adapters from BioCase / inspection records
+```

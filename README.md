@@ -211,6 +211,7 @@ Wired and verified in the baseline:
   review-decision API derives plan_digest from the supplied bundle,
   audit query supports aggregate_type=code_review for review decisions,
   DSH deployment isolation doctor checks inherited DB DSNs and token exposure,
+  BioContextPack contract with bounded tokens, layers, edges and canonical digest,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -455,7 +456,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2850 unit/integration tests (70 skipped)
+2853 unit/integration tests (70 skipped)
 ```
 
 ---
