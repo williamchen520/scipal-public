@@ -5287,3 +5287,20 @@ Follow-up:
 ```text
 centralize backend version in health and startup metadata
 ```
+
+
+## 2026-12-21 — PR #1956 backend version metadata
+
+```text
+PR: #1956
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  APP_VERSION centralized in config.settings
+  /api/health and startup log use APP_VERSION
+  full suite: 2839 tests, OK (skipped=70)
+  code budget 130231 / warning 150000 / limit 175000
+accepted_by_human: true
+```

@@ -7,6 +7,8 @@ from typing import Any, Callable, Dict, Optional
 
 from flask import Blueprint, jsonify, request
 
+from config.settings import APP_VERSION
+
 
 def _parse_filters(source) -> Optional[Dict]:
     """Parse V24.2 metadata filters from request args or JSON body."""
@@ -44,7 +46,7 @@ def build_core_blueprint(*, db_path: Path, get_retriever: Callable[[], Any]) -> 
             {
                 "status": "ok",
                 "service": "sci-pal",
-        "version": "V33.97",
+        "version": APP_VERSION,
                 "db_exists": Path(db_path).exists(),
                 "pg_pool": pool_status(),
                 "pg_fallbacks": fallback_snapshot(),

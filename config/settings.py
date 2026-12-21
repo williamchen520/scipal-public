@@ -6,6 +6,7 @@ from pathlib import Path
 
 # Project root directory
 BASE_DIR = Path(__file__).parent.parent
+APP_VERSION = os.getenv("SCIPAL_VERSION", "V33.97")
 
 # Database config
 DATABASE_PATH = os.path.join(BASE_DIR, "data", "research.db")

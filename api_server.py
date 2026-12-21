@@ -23,6 +23,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from services.db.sqlite_guard import install_sqlite_guard
 
 install_sqlite_guard()
+from config.settings import APP_VERSION
 
 # V26.3: 导入任务管理器
 from services.review.task_manager import task_manager
@@ -493,7 +494,7 @@ if __name__ == "__main__":
     host = os.environ.get("SCIPAL_HOST", "0.0.0.0")
     port = int(os.environ.get("SCIPAL_PORT", "5000"))
     debug = os.environ.get("SCIPAL_DEBUG", "0") == "1"
-    print(f"🧪 Sci-Pal API V33.97 — http://{host}:{port}")
+    print(f"🧪 Sci-Pal API {APP_VERSION} — http://{host}:{port}")
     print(f"   DB: {DB_PATH}")
     print(f"   Frontend: {FRONTEND_DIR}")
     run_db_migrations()
