@@ -1,0 +1,37 @@
+# Backend Completion Plan
+
+> Date: 2026-12-21  
+> Status: active  
+> Scope: backend hardening, boundary checks, code workbench consistency, desktop release follow-up  
+> Principle: one small PR per item; no new route without architecture approval
+
+## Completed foundation
+
+```text
+POST /api/code/review-decisions
+bundle_digest verification and plan_digest derivation
+SQL statement spans and parent_span_id chains
+runtime_call edges and task trace query
+centralized APP_VERSION
+frontend/desktop portable POC
+```
+
+## Work plan
+
+| ID | Work item | Output | Acceptance | Priority | Status |
+|---|---|---|---|---|---|
+| B1 | Boundary and credential guards in local CI | local CI runs boundary-map and DSH secret-exposure checks | local_ci passes and blocks regressions | P0 | DONE |
+| B2 | Backend plan status reconciliation | refresh stale status tables in `docs/plans/` with code evidence | open items match actual tests/code | P0 | TODO |
+| B3 | Code workbench read/audit consistency | read model or query surface for review decisions and audit events | decision, bundle, plan, event can be traced together | P1 | TODO |
+| B4 | Remaining credential/isolation checks | documented and automated deployment-level checks | no unreviewed credential exposure in bundle/config | P1 | DEFERRED |
+| B5 | Desktop release engineering | signed installer schedule, update policy | release checklist executable | P2 | DEFERRED |
+
+## B1 evidence
+
+```text
+scripts/local_ci.py
+  check_boundaries.py --strict
+  check_dsh_secret_exposure.py
+boundary-map: 0 errors, 0 warnings
+DSH secret exposure guard: OK
+```
