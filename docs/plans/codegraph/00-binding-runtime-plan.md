@@ -75,7 +75,9 @@ route / tool / service
 duration / error
 ```
 
-Then add `runtime_call` edges with `observed_count`.
+`runtime_call` edges are aggregated by `trace_id` with `observed_count`;
+route-to-service/db edges are emitted in `runtime-map.json` and rendered in
+`runtime-map.md`.
 
 ## P3 — dynamic dispatch (DONE)
 

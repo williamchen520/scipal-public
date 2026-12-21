@@ -5333,3 +5333,27 @@ Follow-up:
 ```text
 add runtime_call edges with observed_count to runtime map
 ```
+
+
+## 2026-12-21 — PR #1958 runtime_call edges
+
+```text
+PR: #1958
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  runtime map joins route and service/db spans by trace_id
+  runtime_call edges with observed_count
+  tests.test_runtime_map: 3 tests, OK
+  full suite: 2842 tests, OK (skipped=70)
+  code budget 130282 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+add parent_span_id chain to route/service/db tracing
+```

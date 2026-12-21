@@ -30,6 +30,24 @@ class RuntimeMapTests(unittest.TestCase):
         self.assertEqual(model["stats"]["routes_unobserved"], 1)
         self.assertEqual(model["unobserved_route_sample"][0]["rule"], "/never")
 
+    def test_runtime_call_edges_join_route_and_span_by_trace(self) -> None:
+        events = [
+            {"kind": "route", "trace_id": "t1", "route": "/api/health", "method": "GET", "status": 200},
+            {"kind": "service", "trace_id": "t1", "name": "papers.build_paper", "status": "ok"},
+            {
+                "kind": "db", "trace_id": "t1", "name": "db.sql", "status": "ok",
+                "attributes": {"operation": "SELECT", "statement": "SELECT 1"},
+            },
+            {"kind": "route", "trace_id": "t2", "route": "/api/health", "method": "GET", "status": 200},
+        ]
+        model = aggregate(events, {}, {})
+        calls = model["runtime_calls"]
+        self.assertEqual(model["stats"]["runtime_calls"], 2)
+        self.assertEqual(calls[0]["from"]["rule"], "/api/health")
+        self.assertEqual(calls[0]["to"]["kind"], "db")
+        self.assertEqual(calls[0]["to"]["operation"], "SELECT")
+        self.assertEqual(calls[0]["observed_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
