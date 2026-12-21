@@ -138,7 +138,7 @@ encode / store / retrieve / manage policy candidates
 | C2 | Stage policies and budgets | plan/qc/run/interpret/review/code policies | deterministic selection, token cap, redaction tests | P0 | DONE |
 | C3 | Context digest and audit | context_digest on context use | audit event can reference pack and evidence | P0 | DONE |
 | C4 | Provider handoff | same pack to local model/DSH/other | provider cannot bypass tools or read authority DB | P1 | DONE |
-| C5 | Stage II feedback refinement | feedback edges + bounded link edits | human/validation/incident feedback updates candidate memory only | P1 | TODO |
+| C5 | Stage II feedback refinement | feedback edges + bounded link edits | human/validation/incident feedback updates candidate memory only | P1 | DONE |
 | C6 | Stage III offline evolution | episode clustering + replay metrics | candidate playbook and context strategy need human approval | P2 | TODO |
 
 ## 9. Non-goals / red lines
@@ -215,4 +215,17 @@ services/agents/bio_code.py
   CodeAuthoringRequest context_pack injection into provider prompt
   CodeRepairRequest preserves context_pack
 tests/test_bio_context_handoff.py: 4 tests, OK
+```
+
+## 16. C5 evidence
+
+```text
+services/runtime/bio_context_feedback.py
+  refine_context_pack()
+  human_acceptance / human_rejection / validation_failure / incident
+  adds feedback_event node and feedback edge
+  mutates candidate procedural skill only
+  approved/semantic nodes unchanged
+  max 2 rounds and one link per feedback
+tests/test_bio_context_feedback.py: 3 tests, OK
 ```

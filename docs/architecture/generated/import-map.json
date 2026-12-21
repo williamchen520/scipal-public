@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "b02b0c6dcc4270f3db62f96b149b7a3b62e44c313c3a374e2523fc8b0d79c34f"
+    "source_sha256": "ad4568bdb819a1db63721a03f343ccfe7a561941a07804996b605f6129584bca"
   },
   "cycles": [
     [
@@ -1553,6 +1553,10 @@
     },
     {
       "from": "services.agents.bio_code",
+      "to": "services.agents.bio_context_handoff"
+    },
+    {
+      "from": "services.agents.bio_code",
       "to": "services.agents.dsh_acp"
     },
     {
@@ -1562,6 +1566,10 @@
     {
       "from": "services.agents.bio_code",
       "to": "services.runtime.code_parameters"
+    },
+    {
+      "from": "services.agents.bio_context_handoff",
+      "to": "services.runtime.bio_context"
     },
     {
       "from": "services.agents.builtin",
@@ -5608,6 +5616,7 @@
     "services",
     "services.agents",
     "services.agents.bio_code",
+    "services.agents.bio_context_handoff",
     "services.agents.builtin",
     "services.agents.contracts",
     "services.agents.dsh_acp",
@@ -6210,8 +6219,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1346,
-    "modules": 710,
+    "internal_imports": 1348,
+    "modules": 711,
     "parse_errors": 11
   }
 }

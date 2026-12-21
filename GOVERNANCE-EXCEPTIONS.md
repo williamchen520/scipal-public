@@ -5685,3 +5685,26 @@ Follow-up:
 ```text
 execute C5 Stage II feedback refinement
 ```
+
+
+## 2026-12-21 — PR #1973 BioContextPack feedback refinement
+
+```text
+PR: #1973
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  refine_context_pack() adds bounded feedback edges
+  candidate procedural skills refined; approved nodes unchanged
+  tests.test_bio_context_feedback: 3 tests, OK
+  full suite: 2868 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute C6 Stage III offline evolution
+```
