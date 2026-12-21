@@ -202,6 +202,7 @@ Wired and verified in the baseline:
   POST /api/code/review-decisions records human workbench decisions in audit,
   Vue Package Workbench submits decisions through the review-decisions API,
   review decision service requires approved/rejected and a human actor,
+  backend health/startup version comes from config.settings.APP_VERSION,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),

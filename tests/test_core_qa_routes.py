@@ -12,6 +12,7 @@ from flask import Flask
 
 from routes.core import build_core_blueprint
 from routes.qa import build_qa_blueprint
+from config.settings import APP_VERSION
 
 
 class FakeRetriever:
@@ -76,6 +77,7 @@ class CoreAndQaRouteTests(unittest.TestCase):
     def test_health(self) -> None:
         body = self.client.get("/api/health").get_json()
         self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["version"], APP_VERSION)
         self.assertIn("db_exists", body)
 
     def test_retrieve_requires_q(self) -> None:

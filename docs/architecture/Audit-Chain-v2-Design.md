@@ -756,7 +756,7 @@ Audit UI
   2839 tests, OK (skipped=70)
   146 locked migrations
   470 route+method
-  code budget 130227 / warning 150000 / limit 175000
+  code budget 130231 / warning 150000 / limit 175000
 ```
 
 ### 尚未实现的边界
