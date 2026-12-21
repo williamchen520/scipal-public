@@ -23,6 +23,17 @@ class DesktopPackagingTest(unittest.TestCase):
         ))
         self.assertEqual(command[-1], str(ROOT / "scripts" / "scipal_desktop.py"))
 
+    def test_remote_command_omits_frontend_and_backend_collection(self):
+        command = build_command(name="SciPalRemote", remote=True)
+        joined = " ".join(command)
+        self.assertIn("--windowed", command)
+        self.assertNotIn("--add-data", command)
+        self.assertNotIn("--collect-submodules", command)
+        self.assertNotIn("frontend", joined)
+        self.assertEqual(
+            command[-1], str(ROOT / "scripts" / "scipal_desktop_remote.py"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

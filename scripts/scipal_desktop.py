@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.desktop_common import remote_target
+
 
 def build_url(base_url: str, page: str, token: str) -> str:
     page = page if page.startswith("/") else "/" + page
@@ -36,13 +38,6 @@ def resolve_surface(page: str, web: bool, legacy: bool, dist_available: bool) ->
         raise ValueError("--web and --legacy are mutually exclusive")
     use_web = web or (not legacy and not page and dist_available)
     return desktop_page(page, use_web), use_web
-
-
-def remote_target(url: str) -> str:
-    parsed = urllib.parse.urlsplit(str(url or "").strip())
-    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        raise ValueError("remote URL must be http(s) with a host")
-    return url
 
 
 def desktop_identity(configured_user: str = "", configured_workspace: str = "") -> tuple[str, str]:

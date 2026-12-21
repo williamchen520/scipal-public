@@ -195,6 +195,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   桌面壳为桌面 session 解析本地 tenancy owner、
   PyInstaller 桌面打包 POC 命令（dry-run 与 bundle 输入）、
   PyInstaller 桌面 POC 构建已验证；因捆绑 ML 栈产物较重、
+  轻量远程 PyInstaller 客户端已验证，约 35 MB、
   桌面壳默认加载已构建 Vue SPA，并支持 --legacy 回退、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
@@ -433,7 +434,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2831 unit/integration tests (70 skipped)
+2832 unit/integration tests (70 skipped)
 ```
 
 ---

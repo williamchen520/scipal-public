@@ -5142,3 +5142,27 @@ Follow-up:
 ```text
 thin remote desktop client build to avoid bundling the Python/ML stack
 ```
+
+
+## 2026-12-21 — PR #1950 thin remote desktop client
+
+```text
+PR: #1950
+base: dev
+approved_by: human (session user "批准合并。前端是在什么阶段")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  thin PyWebView remote entry without local backend imports
+  build_desktop.py --remote validated on Windows
+  dist-desktop/SciPalRemote about 35 MB; --help exit 0
+  tests.test_desktop_packaging tests.test_desktop_shell: 11 tests, OK
+  full suite: 2832 tests, OK (skipped=70)
+  code budget 130184 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+report frontend product-readiness stage

@@ -196,6 +196,7 @@ Wired and verified in the baseline:
   desktop shell resolves the local tenancy owner for the desktop session,
   PyInstaller desktop packaging POC command (dry-run plus bundle inputs),
   PyInstaller desktop POC build validated; output heavy because ML stack is bundled,
+  thin remote PyInstaller client validated at about 35 MB,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -440,7 +441,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2831 unit/integration tests (70 skipped)
+2832 unit/integration tests (70 skipped)
 ```
 
 ---
