@@ -201,6 +201,7 @@ Wired and verified in the baseline:
   remote desktop checksum and PowerShell portable installer, validated,
   POST /api/code/review-decisions records human workbench decisions in audit,
   Vue Package Workbench submits decisions through the review-decisions API,
+  review decision service requires approved/rejected and a human actor,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -445,7 +446,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2837 unit/integration tests (70 skipped)
+2839 unit/integration tests (70 skipped)
 ```
 
 ---
