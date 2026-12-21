@@ -5545,3 +5545,26 @@ Follow-up:
 ```text
 pause desktop/backend work for user discussion
 ```
+
+
+## 2026-12-21 — PR #1967 BioAgent context design table
+
+```text
+PR: #1967
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  BioAgent context design table added
+  FluxMem / MemEvolve / ReasoningBank / A-MEM / Mem0 mapping documented
+  C0-C6 implementation plan added
+  docs-only
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute C0 BioContextPack contract
+```
