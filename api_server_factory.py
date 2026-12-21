@@ -33,6 +33,7 @@ class AppConfig:
     strict_env: bool = True
     bootstrap_tenancy: bool = True
     load_plugins: bool = True
+    spa_fallback: bool = False
 
 
 def _api(name: str) -> Callable[..., Any]:
@@ -173,13 +174,21 @@ def _install_auth_hook(app: Flask) -> None:
 
 
 def _install_static_routes(app: Flask) -> None:
+    static_folder = str(app.static_folder or FRONTEND_DIR)
+
     @app.route("/")
     def index():
-        return send_from_directory(str(FRONTEND_DIR), "index.html")
+        return send_from_directory(static_folder, "index.html")
 
     @app.route("/<path:path>")
     def static_files(path):
-        return send_from_directory(str(FRONTEND_DIR), path)
+        if (
+            app.config.get("SCIPAL_SPA_FALLBACK")
+            and not path.startswith("api/")
+            and not (Path(static_folder) / path).is_file()
+        ):
+            return send_from_directory(static_folder, "index.html")
+        return send_from_directory(static_folder, path)
 
 
 def _register_blueprints(app: Flask) -> None:
@@ -414,6 +423,7 @@ def create_app(config: AppConfig | None = None) -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("SCIPAL_SESSION_COOKIE_SECURE", "0") == "1",
+        SCIPAL_SPA_FALLBACK=bool(config.spa_fallback),
     )
 
     if config.bootstrap_tenancy:

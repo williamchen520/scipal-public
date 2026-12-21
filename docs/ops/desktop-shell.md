@@ -9,6 +9,8 @@ browser tab. This is a POC, not a packaged desktop product.
 pip install -r requirements-desktop.txt
 python scripts/scipal_desktop.py
 python scripts/scipal_desktop.py --page /package-workbench.html
+cd web; npm run build
+python scripts/scipal_desktop.py --web
 ```
 
 The shell:
@@ -20,6 +22,11 @@ sets SCIPAL_DESKTOP_TOKEN before creating the app
 opens a PyWebView window on the selected page
 shuts down the local server when the window closes
 ```
+
+`--web` serves the built Vue SPA from `web/dist` with SPA fallback for
+non-API history routes. Build it first with `npm run build` in `web/`.
+Without `--web`, the default remains the legacy
+`/package-workbench.html` surface.
 
 `--print-url` starts the server, prints the URL and exits; useful for smoke
 testing without installing PyWebView.

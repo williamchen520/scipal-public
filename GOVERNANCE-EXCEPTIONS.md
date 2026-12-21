@@ -4902,3 +4902,27 @@ Follow-up:
 ```text
 let the desktop shell load the governed Vue frontend
 ```
+
+
+## 2026-12-21 — PR #1940 desktop shell Vue SPA
+
+```text
+PR: #1940
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  desktop --web serves web/dist with SPA fallback
+  AppConfig static_folder and spa_fallback added
+  tests.test_desktop_shell: 4 tests, OK
+  full suite: 2824 tests, OK (skipped=70)
+  code budget 138458 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+independent desktop frontend: remote backend mode and Tauri sidecar readiness
+```

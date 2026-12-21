@@ -2,14 +2,16 @@
 from __future__ import annotations
 
 import os
+import tempfile
 import unittest
 import urllib.parse
+from pathlib import Path
 from unittest import mock
 
 from flask import Flask, jsonify, session
 
-from api_server_factory import _install_auth_hook
-from scripts.scipal_desktop import build_url
+from api_server_factory import _install_auth_hook, _install_static_routes
+from scripts.scipal_desktop import build_url, desktop_page
 
 
 class DesktopShellTest(unittest.TestCase):
@@ -22,6 +24,28 @@ class DesktopShellTest(unittest.TestCase):
         self.assertEqual(
             urllib.parse.parse_qs(parsed.query)["desktop_token"], ["token"],
         )
+
+    def test_desktop_page_defaults_to_web_spa_when_requested(self):
+        self.assertEqual(desktop_page("", False), "/package-workbench.html")
+        self.assertEqual(desktop_page("", True), "/")
+        self.assertEqual(desktop_page("/papers", True), "/papers")
+
+    def test_spa_fallback_serves_index_for_unknown_non_api_route(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text("<html>spa</html>", encoding="utf-8")
+            app = Flask(__name__)
+            app.static_folder = str(root)
+            app.config["SCIPAL_SPA_FALLBACK"] = True
+            _install_static_routes(app)
+            client = app.test_client()
+            response = client.get("/papers")
+            try:
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("spa", response.get_data(as_text=True))
+            finally:
+                response.close()
+            self.assertEqual(client.get("/api/not-real").status_code, 404)
 
     def test_desktop_token_establishes_session_for_api(self):
         with mock.patch.dict(os.environ, {
