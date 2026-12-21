@@ -5239,3 +5239,27 @@ Follow-up:
 ```text
 wire Vue Package Workbench panel to POST /api/code/review-decisions
 ```
+
+
+## 2026-12-21 — PR #1954 Vue workbench decision API integration
+
+```text
+PR: #1954
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Vue Package Workbench submits local decision to POST /api/code/review-decisions
+  web npm test: 9 passed
+  web npm run test:e2e: 18 passed
+  full suite: 2837 tests, OK (skipped=70)
+  code budget 130223 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+backend hardening: validate review decision and human actor in the service layer
+```

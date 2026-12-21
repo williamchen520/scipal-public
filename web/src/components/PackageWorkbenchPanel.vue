@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { bioApi } from '../api/bio';
 import { isSameOriginBundleUrl, makeDecision, type Bundle } from '../packageWorkbench';
 
 const bundle = ref<Bundle | null>(null);
@@ -8,6 +9,8 @@ const error = ref('');
 const decisionReason = ref('');
 const decisionPayload = ref<Record<string, any> | null>(null);
 const loading = ref(false);
+const submitting = ref(false);
+const recordedEventId = ref('');
 
 const profile = computed<Record<string, any>>(() => bundle.value?.profile || {});
 const rules = computed<Record<string, any>>(() => bundle.value?.rules || {});
@@ -23,6 +26,7 @@ function acceptBundle(value: unknown) {
   }
   bundle.value = value as Bundle;
   decisionPayload.value = null;
+  recordedEventId.value = '';
   error.value = '';
 }
 
@@ -58,6 +62,7 @@ function decide(kind: 'approved' | 'rejected') {
   if (!bundle.value) return;
   const payload = makeDecision(bundle.value, kind, decisionReason.value);
   decisionPayload.value = payload;
+  recordedEventId.value = '';
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -68,6 +73,26 @@ function decide(kind: 'approved' | 'rejected') {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+async function recordDecision() {
+  if (!decisionPayload.value || submitting.value) return;
+  submitting.value = true;
+  error.value = '';
+  try {
+    const result = await bioApi.recordCodeReviewDecision({
+      decision: decisionPayload.value,
+    });
+    recordedEventId.value = result.event_id;
+    decisionPayload.value = {
+      ...decisionPayload.value,
+      persisted_to_audit_chain: true,
+    };
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : String(err);
+  } finally {
+    submitting.value = false;
+  }
+}
 </script>
 
 <template>
@@ -75,7 +100,7 @@ function decide(kind: 'approved' | 'rejected') {
     <div class="work-head">
       <div>
         <h2>Package Workbench</h2>
-        <p class="muted">读取 package bundle 查看 profile / graph / rules / gate；决定只生成本地 JSON。</p>
+        <p class="muted">读取 package bundle 查看 profile / graph / rules / gate；决定可先本地预览，再写入审计链。</p>
       </div>
     </div>
     <div class="loader">
@@ -134,8 +159,14 @@ function decide(kind: 'approved' | 'rejected') {
         <div class="decision-actions">
           <button class="btn" @click="decide('approved')">Approve preview</button>
           <button class="btn" @click="decide('rejected')">Reject preview</button>
+          <button class="btn" :disabled="!decisionPayload || submitting" @click="recordDecision">
+            {{ submitting ? '提交中…' : 'Submit to audit' }}
+          </button>
         </div>
-        <p v-if="decisionPayload" class="muted">本地决定 JSON 已生成；尚未写入审计链。</p>
+        <p v-if="decisionPayload" class="muted">
+          <template v-if="recordedEventId">已写入审计链：{{ recordedEventId }}</template>
+          <template v-else>本地决定 JSON 已生成；尚未写入审计链。</template>
+        </p>
         <pre v-if="decisionPayload">{{ JSON.stringify(decisionPayload, null, 2) }}</pre>
       </div>
     </template>
