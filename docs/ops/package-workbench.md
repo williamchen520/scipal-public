@@ -62,6 +62,11 @@ The page accepts either a local JSON file or a same-origin URL input.
 `package-workbench.html?bundle=/path/to/bundle.json` loads the bundle on open;
 cross-origin bundle URLs are rejected.
 
+The primary Vue frontend also renders `PackageWorkbenchPanel` on `/bio/code`.
+It accepts the same bundle schema, shows profile / graph / rules / gate /
+diagnostics, and downloads the same local decision JSON. The legacy
+`frontend/package-workbench.html` remains available as a governed exception.
+
 ## Recording a local decision
 
 ```powershell

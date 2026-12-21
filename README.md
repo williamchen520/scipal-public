@@ -192,6 +192,7 @@ Wired and verified in the baseline:
   desktop shell can serve the built Vue SPA from web/dist with SPA fallback,
   desktop shell remote-backend mode and headless --serve sidecar mode,
   production code budget excludes frontend/ and web/,
+  Package Workbench panel available in the Vue /bio/code page,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,

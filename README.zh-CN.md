@@ -191,6 +191,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   桌面壳可从 web/dist 加载已构建 Vue SPA 并支持 SPA fallback、
   桌面壳 remote backend 模式与 headless --serve sidecar 模式、
   生产代码预算排除 frontend/ 与 web/、
+  Package Workbench 面板已进入 Vue 的 /bio/code 页面、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
