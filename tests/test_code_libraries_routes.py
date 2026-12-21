@@ -11,6 +11,7 @@ from flask import Flask
 from werkzeug.exceptions import Forbidden
 
 from routes.code_libraries import build_code_libraries_blueprint
+from services.runtime.canonical_json import sha256_hex
 
 
 class _Response:
@@ -212,6 +213,41 @@ class CodeLibraryProxyTests(unittest.TestCase):
                 json={"decision": {"decision": "maybe"}},
             )
         self.assertEqual(response.status_code, 400)
+
+    def test_review_decision_verifies_bundle_digest(self) -> None:
+        bundle = {"profile": {"package_name": "bio-demo"}}
+        digest = "sha256:" + sha256_hex(bundle)
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.require_human_action"), \
+             mock.patch(
+                 "routes.code_libraries.record_code_review_decision",
+                 return_value="evt_1",
+             ) as record:
+            response = self.client.post(
+                "/api/code/review-decisions",
+                json={
+                    "decision": {"decision": "approved", "bundle_digest": digest},
+                    "bundle": bundle,
+                },
+            )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            record.call_args.kwargs["decision"]["bundle_digest"], digest,
+        )
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.require_human_action"):
+            mismatch = self.client.post(
+                "/api/code/review-decisions",
+                json={
+                    "decision": {
+                        "decision": "approved", "bundle_digest": "sha256:bad",
+                    },
+                    "bundle": bundle,
+                },
+            )
+        self.assertEqual(mismatch.status_code, 409)
 
 
 if __name__ == "__main__":

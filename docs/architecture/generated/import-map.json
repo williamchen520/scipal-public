@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "40db5f36799dd1c98677a7795f6c404389b61f3de8ab84245388e17cccebe62e"
+    "source_sha256": "68ebd720dd4983aa2fb78b65c84d8523406fad7740d4d69a324e02ac7134a383"
   },
   "cycles": [
     [
@@ -810,6 +810,10 @@
     {
       "from": "routes.code_libraries",
       "to": "services.platform.libraries"
+    },
+    {
+      "from": "routes.code_libraries",
+      "to": "services.runtime.canonical_json"
     },
     {
       "from": "routes.code_libraries",
@@ -6162,7 +6166,7 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1335,
+    "internal_imports": 1336,
     "modules": 706,
     "parse_errors": 11
   }
