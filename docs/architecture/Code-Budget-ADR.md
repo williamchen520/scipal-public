@@ -1,7 +1,7 @@
 # ADR：生产代码预算 175k
 
 > 日期：2026-11-17  
-> 更新：2026-12-20（当前基线同步；上限 175k；警告线 150k）
+> 更新：2026-12-21（前端不计入生产代码；当前基线同步；上限 175k；警告线 150k）
 > 状态：生效  
 > 适用：Solo Lite，单人维护  
 > 工具：`scripts/code_budget.py`
@@ -16,7 +16,7 @@
 硬门禁    175,000 行
 ```
 
-测试代码不计入生产预算。
+测试代码和前端代码不计入生产预算。
 
 ---
 
@@ -29,7 +29,6 @@ api_server / contracts / config
 mcp_server / plugins / docs_rag / bio_viz
 data / database
 根目录下载、fetch、import、batch、build_abstracts
-frontend（不含 vendor）
 ```
 
 ## 3. 什么不算
@@ -39,18 +38,19 @@ tests
 eval
 scripts（运维/开发工具）
 self_check.py
+frontend / web（前端不计入生产代码）
 vendor / generated / migrations
 venv / site-packages / node_modules
 ```
 
 ---
 
-## 4. 当前基线（2026-12-20）
+## 4. 当前基线（2026-12-21）
 
 ```text
-生产代码 138,458 行
-警告线   150,000，余量 11,542
-上限     175,000，余量 36,542
+生产代码 130,184 行
+警告线   150,000，余量 19,816
+上限     175,000，余量 44,816
 ```
 
 关键分项：
@@ -59,11 +59,13 @@ venv / site-packages / node_modules
 services       81,181
 build_db       16,614
 routes         10,677
-frontend        8,274
 code_rag        5,840
 data            3,855
 mcp_server      2,807
 ```
+
+前端 `frontend/` 与 `web/` 由前端架构治理单独检查，不计入
+`production_lines`。
 
 ---
 

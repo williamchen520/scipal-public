@@ -4950,3 +4950,26 @@ Follow-up:
 ```text
 production code budget excludes frontend
 ```
+
+
+## 2026-12-21 — PR #1942 exclude frontend from production code
+
+```text
+PR: #1942
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  production budget excludes frontend/ and web/
+  production_lines 130184 (was 138458)
+  tests.test_code_budget: 3 tests, OK
+  full suite: 2826 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+primary Vue frontend: show Package Workbench bundle panel on /bio/code
+```
