@@ -1,4 +1,4 @@
-# SciPal — Human-in-the-Loop Research Agent Workbench
+﻿# SciPal — Human-in-the-Loop Research Agent Workbench
 
 > **Status: architecture stable; Personal Edition baseline tagged 2026-12-18; DSH is an optional external agent runtime, mainly for SciPal maintenance/development; BioAgent code capability defaults to the local provider; features are added through Agent plugins.**
 > SciPal is a local-first research workbench: literature/code RAG, claims and evidence,
@@ -213,6 +213,7 @@ Wired and verified in the baseline:
   DSH deployment isolation doctor checks inherited DB DSNs and token exposure,
   BioContextPack contract with bounded tokens, layers, edges and canonical digest,
   BioContextAssembler reads case/tool/evidence/run/audit records without raw payloads,
+  BioContextPolicies apply stage budgets, deterministic priority and redaction,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -457,7 +458,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2855 unit/integration tests (70 skipped)
+2858 unit/integration tests (70 skipped)
 ```
 
 ---

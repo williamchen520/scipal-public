@@ -5615,3 +5615,27 @@ Follow-up:
 ```text
 execute C2 stage policies and context budgets
 ```
+
+
+## 2026-12-21 — PR #1970 BioContextPack stage policies
+
+```text
+PR: #1970
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  stage policies for plan/qc/run/interpret/review/code
+  deterministic selection and token budget cap
+  raw payload redaction test
+  tests.test_bio_context_policies: 3 tests, OK
+  full suite: 2858 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute C3 context_digest audit binding
+```

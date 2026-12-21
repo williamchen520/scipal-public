@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "e63303f80ddbc2fa686772754f4879b97f5681e5ea6d5497218e2b3de01c7b8c"
+    "source_sha256": "2ca5a6b613b25799df62de6cfe53e2e0eaee28c12b1432c42cfe71c8545b120f"
   },
   "cycles": [
     [
@@ -3864,6 +3864,18 @@
       "to": "services.runtime.canonical_json"
     },
     {
+      "from": "services.runtime.bio_context_adapters",
+      "to": "services.runtime.bio_cases"
+    },
+    {
+      "from": "services.runtime.bio_context_adapters",
+      "to": "services.runtime.bio_context"
+    },
+    {
+      "from": "services.runtime.bio_context_adapters",
+      "to": "services.runtime.tool_inspection_memory"
+    },
+    {
       "from": "services.runtime.bio_evidence",
       "to": "services.claims.pg_write"
     },
@@ -5915,6 +5927,7 @@
     "services.runtime.async_tasks",
     "services.runtime.bio_cases",
     "services.runtime.bio_context",
+    "services.runtime.bio_context_adapters",
     "services.runtime.bio_evidence",
     "services.runtime.bio_incidents",
     "services.runtime.bio_modes",
@@ -6171,8 +6184,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1337,
-    "modules": 707,
+    "internal_imports": 1340,
+    "modules": 708,
     "parse_errors": 11
   }
 }
