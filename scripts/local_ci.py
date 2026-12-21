@@ -17,6 +17,8 @@ CHECKS = (
     ("code graph", ["scripts/export_code_graph.py", "--check"]),
     ("import boundaries", ["scripts/check_import_boundaries.py", "--strict"]),
     ("frontend boundary", ["scripts/check_frontend_boundary.py"]),
+    ("boundary map", ["scripts/check_boundaries.py", "--strict"]),
+    ("dsh secret exposure", ["scripts/check_dsh_secret_exposure.py"]),
     ("spec compile", ["scripts/spec_compile.py", "--check"]),
     ("code budget", ["scripts/code_budget.py", "--strict"]),
 )

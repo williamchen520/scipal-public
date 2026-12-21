@@ -5451,3 +5451,26 @@ Follow-up:
 ```text
 report current backend, frontend and desktop stage
 ```
+
+
+## 2026-12-21 — PR #1963 backend completion plan and boundary guards
+
+```text
+PR: #1963
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  backend completion plan table added
+  local CI runs boundary-map and DSH secret-exposure guards
+  full suite: 2846 tests, OK (skipped=70)
+  LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+B2 backend plan status reconciliation
+```
