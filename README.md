@@ -208,6 +208,7 @@ Wired and verified in the baseline:
   route/service/db spans carry parent_span_id chains for trace trees,
   task detail supports ?trace=1 for reconstructed task trace,
   review-decision API verifies bundle_digest when a bundle is supplied,
+  review-decision API derives plan_digest from the supplied bundle,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),

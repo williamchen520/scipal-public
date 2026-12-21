@@ -68,7 +68,8 @@ diagnostics, and downloads the same local decision JSON. After a preview, the
 panel can submit the decision to `POST /api/code/review-decisions`, which writes
 `code.review.decided` through the human-action gate. The panel also sends the
 bundle; when `bundle` is present the API recomputes its canonical digest and
-rejects a mismatching decision digest. The legacy
+rejects a mismatching decision digest. If no separate `plan` is supplied, the
+API derives `plan_digest` from `bundle.plan`. The legacy
 `frontend/package-workbench.html` remains available as a governed exception.
 
 ## Recording a local decision

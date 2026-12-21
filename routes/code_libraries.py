@@ -481,6 +481,8 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
             if declared_digest and declared_digest != computed_digest:
                 return jsonify({"error": "decision bundle_digest does not match bundle"}), 409
             decision = {**decision, "bundle_digest": computed_digest}
+            if plan is None and isinstance(bundle.get("plan"), dict):
+                plan = bundle["plan"]
         event_id = record_code_review_decision(
             workspace_id=workspace,
             actor=actor,

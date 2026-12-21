@@ -215,7 +215,10 @@ class CodeLibraryProxyTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_review_decision_verifies_bundle_digest(self) -> None:
-        bundle = {"profile": {"package_name": "bio-demo"}}
+        bundle = {
+            "profile": {"package_name": "bio-demo"},
+            "plan": {"operation": "split"},
+        }
         digest = "sha256:" + sha256_hex(bundle)
         with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
              mock.patch("routes.code_libraries.authorize", return_value=True), \
@@ -235,6 +238,7 @@ class CodeLibraryProxyTests(unittest.TestCase):
         self.assertEqual(
             record.call_args.kwargs["decision"]["bundle_digest"], digest,
         )
+        self.assertEqual(record.call_args.kwargs["plan"], {"operation": "split"})
         with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
              mock.patch("routes.code_libraries.authorize", return_value=True), \
              mock.patch("routes.code_libraries.require_human_action"):
