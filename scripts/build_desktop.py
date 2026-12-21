@@ -6,6 +6,7 @@ import argparse
 import importlib.util
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -59,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="build the thin remote-only client instead of a full backend")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-window", action="store_true")
+    parser.add_argument("--zip", action="store_true", dest="zip_output")
     args = parser.parse_args(argv)
 
     name = args.name or ("SciPalRemote" if args.remote else "SciPalWorkbench")
@@ -75,7 +77,14 @@ def main(argv: list[str] | None = None) -> int:
     if importlib.util.find_spec("webview") is None:
         print("pywebview is not installed; run: pip install -r requirements-desktop.txt", file=sys.stderr)
         return 2
-    return subprocess.run(command, cwd=ROOT, check=False).returncode
+    result = subprocess.run(command, cwd=ROOT, check=False)
+    if result.returncode == 0 and args.zip_output:
+        archive = shutil.make_archive(
+            str(ROOT / "dist-desktop" / name), "zip",
+            root_dir=str(ROOT / "dist-desktop"), base_dir=name,
+        )
+        print(f"SCIPAL_DESKTOP zip={archive}")
+    return result.returncode
 
 
 if __name__ == "__main__":
