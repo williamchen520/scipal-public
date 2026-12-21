@@ -11,7 +11,7 @@ from unittest import mock
 from flask import Flask, jsonify, session
 
 from api_server_factory import _install_auth_hook, _install_static_routes
-from scripts.scipal_desktop import build_url, desktop_page
+from scripts.scipal_desktop import build_url, desktop_page, remote_target
 
 
 class DesktopShellTest(unittest.TestCase):
@@ -29,6 +29,11 @@ class DesktopShellTest(unittest.TestCase):
         self.assertEqual(desktop_page("", False), "/package-workbench.html")
         self.assertEqual(desktop_page("", True), "/")
         self.assertEqual(desktop_page("/papers", True), "/papers")
+
+    def test_remote_target_requires_http_host(self):
+        self.assertEqual(remote_target("https://scipal.example"), "https://scipal.example")
+        with self.assertRaises(ValueError):
+            remote_target("file:///tmp/index.html")
 
     def test_spa_fallback_serves_index_for_unknown_non_api_route(self):
         with tempfile.TemporaryDirectory() as tmp:

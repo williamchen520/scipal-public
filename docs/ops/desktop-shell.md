@@ -28,6 +28,14 @@ non-API history routes. Build it first with `npm run build` in `web/`.
 Without `--web`, the default remains the legacy
 `/package-workbench.html` surface.
 
+`--url http(s)://host` loads a remote SciPal frontend without starting local
+Flask; this is the mode for a desktop client connected to an existing
+PostgreSQL-backed SciPal service. It is incompatible with `--web/--page/--serve`.
+
+`--serve` starts the local backend and keeps it running without a PyWebView
+window. It prints `SCIPAL_DESKTOP_SERVING` after the URL line and is intended
+as a sidecar entry point for Tauri or another desktop host.
+
 `--print-url` starts the server, prints the URL and exits; useful for smoke
 testing without installing PyWebView.
 

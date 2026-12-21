@@ -190,6 +190,7 @@ Wired and verified in the baseline:
   bundle_digest binding between workbench decisions and bundle content,
   PyWebView desktop-shell POC with per-run local desktop token,
   desktop shell can serve the built Vue SPA from web/dist with SPA fallback,
+  desktop shell remote-backend mode and headless --serve sidecar mode,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -433,7 +434,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2824 unit/integration tests (70 skipped)
+2825 unit/integration tests (70 skipped)
 ```
 
 ---
