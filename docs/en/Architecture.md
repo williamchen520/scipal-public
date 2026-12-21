@@ -280,11 +280,11 @@ Harness MCP does not expose all 35+ workbench tools
 ## 7. Current scale
 
 ```text
-469 route+method
+470 route+method
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2835 unit/integration tests (70 skipped)
+2837 unit/integration tests (70 skipped)
 ```
 
 ## 8. Non-goals

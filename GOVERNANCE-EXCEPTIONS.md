@@ -5214,3 +5214,28 @@ Follow-up:
 ```text
 desktop work is at portable POC release; return to backend development
 ```
+
+
+## 2026-12-21 — PR #1953 workbench review decision API
+
+```text
+PR: #1953
+base: dev
+approved_by: human (session user selected "Workbench decision API")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  POST /api/code/review-decisions records human decision
+  require_human_action and actor_is_human enforced
+  code.review.decided audit event
+  architecture endpoint and generated artifacts synced
+  full suite: 2837 tests, OK (skipped=70)
+  code budget 130223 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+wire Vue Package Workbench panel to POST /api/code/review-decisions
+```

@@ -2741,6 +2741,14 @@
         "status": "implemented"
       },
       {
+        "rule": "/api/code/review-decisions",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "code_libraries.record_review_decision",
+        "status": "implemented"
+      },
+      {
         "rule": "/api/rag/providers",
         "methods": [
           "GET"

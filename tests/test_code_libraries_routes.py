@@ -176,6 +176,43 @@ class CodeLibraryProxyTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         registry.return_value.record_test_attestation.assert_called_once()
 
+    def test_records_human_review_decision_in_audit_chain(self) -> None:
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.require_human_action"), \
+             mock.patch(
+                 "routes.code_libraries.record_code_review_decision",
+                 return_value="evt_1",
+             ) as record:
+            response = self.client.post(
+                "/api/code/review-decisions",
+                json={
+                    "decision": {
+                        "decision": "approved",
+                        "reason": "reviewed",
+                        "bundle_digest": "sha256:demo",
+                    },
+                    "plan": {"operation": "split"},
+                },
+            )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.get_json()["event_id"], "evt_1")
+        record.assert_called_once()
+        call = record.call_args.kwargs
+        self.assertEqual(call["workspace_id"], "ws1")
+        self.assertEqual(call["actor"], "u1")
+        self.assertEqual(call["plan"], {"operation": "split"})
+
+    def test_review_decision_rejects_invalid_decision(self) -> None:
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.require_human_action"):
+            response = self.client.post(
+                "/api/code/review-decisions",
+                json={"decision": {"decision": "maybe"}},
+            )
+        self.assertEqual(response.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

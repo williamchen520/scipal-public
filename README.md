@@ -199,6 +199,7 @@ Wired and verified in the baseline:
   thin remote PyInstaller client validated at about 35 MB,
   remote client first-run URL config, version, and 17 MB release zip,
   remote desktop checksum and PowerShell portable installer, validated,
+  POST /api/code/review-decisions records human workbench decisions in audit,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -438,12 +439,12 @@ docs/capabilities/        capability manifest
 Current scale (2026-12-20):
 
 ```text
-455 endpoint paths
-469 route+method
+456 endpoint paths
+470 route+method
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2835 unit/integration tests (70 skipped)
+2837 unit/integration tests (70 skipped)
 ```
 
 ---
