@@ -16,9 +16,13 @@ Run the repository gate:
 
 ```powershell
 .\venv_sciPal_py312\Scripts\python.exe scripts\check_dsh_secret_exposure.py
+.\venv_sciPal_py312\Scripts\python.exe scripts\check_dsh_deployment_isolation.py
 ```
 
 It checks the DSH bundle config, bridge contract, and mounted MCP scripts for direct DB DSNs or code-rag imports. CI runs the same gate for code changes.
+`check_dsh_deployment_isolation.py` is a deployment doctor to run inside the
+DSH/MCP process environment: it rejects inherited DB DSNs, the human-action
+token, and forbidden keys in `SCIPAL_API_ENV_FILE`.
 
 ## 2. What is not enforced by this repository
 

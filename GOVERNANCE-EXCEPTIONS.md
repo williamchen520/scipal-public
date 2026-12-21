@@ -5521,3 +5521,27 @@ Follow-up:
 ```text
 complete B4 deployment isolation checks, then pause for discussion
 ```
+
+
+## 2026-12-21 — PR #1966 DSH deployment isolation doctor
+
+```text
+PR: #1966
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  deployment isolation doctor checks inherited DSNs and human-action token
+  SCIPAL_API_ENV_FILE forbidden key scan
+  tests.test_dsh_deployment_isolation: 3 tests, OK
+  full suite: 2850 tests, OK (skipped=70)
+  code budget 130338 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+pause desktop/backend work for user discussion
+```
