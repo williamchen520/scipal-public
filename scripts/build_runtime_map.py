@@ -65,13 +65,46 @@ def aggregate(
     route_stats: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     tool_stats: dict[str, list[dict[str, Any]]] = defaultdict(list)
     span_stats: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    trace_routes: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    trace_spans: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for event in events:
-        if event.get("kind") == "route":
+        kind = str(event.get("kind") or "")
+        trace_id = str(event.get("trace_id") or "").strip()
+        if kind == "route":
             route_stats[(str(event.get("route")), str(event.get("method")))].append(event)
-        elif event.get("kind") == "tool":
+            if trace_id:
+                trace_routes[trace_id].append(event)
+        elif kind == "tool":
             tool_stats[str(event.get("route") or event.get("tool"))].append(event)
-        elif event.get("kind") in {"service", "db"}:
-            span_stats[(str(event.get("kind")), str(event.get("name")))].append(event)
+        elif kind in {"service", "db"}:
+            span_stats[(kind, str(event.get("name")))].append(event)
+            if trace_id:
+                trace_spans[trace_id].append(event)
+
+    edge_counts: dict[tuple[str, str, str, str, str], int] = defaultdict(int)
+    for trace_id, trace_route_rows in trace_routes.items():
+        spans = trace_spans.get(trace_id, [])
+        for route in trace_route_rows:
+            for span in spans:
+                attributes = span.get("attributes") or {}
+                edge_counts[(
+                    str(route.get("route") or ""),
+                    str(route.get("method") or ""),
+                    str(span.get("kind") or ""),
+                    str(span.get("name") or ""),
+                    str(attributes.get("operation") or ""),
+                )] += 1
+    runtime_calls = []
+    for (rule, method, kind, name, operation), count in sorted(edge_counts.items()):
+        target: dict[str, Any] = {"kind": kind, "name": name}
+        if operation:
+            target["operation"] = operation
+        runtime_calls.append({
+            "from": {"kind": "route", "rule": rule, "method": method},
+            "to": target,
+            "relation": "runtime_call",
+            "observed_count": count,
+        })
 
     route_rows = []
     for (rule, method), rows in sorted(route_stats.items()):
@@ -128,6 +161,7 @@ def aggregate(
         "routes": route_rows,
         "tools": tool_rows,
         "spans": span_rows,
+        "runtime_calls": runtime_calls,
         "stats": {
             "events": len(events),
             "routes_observed": len(route_rows),
@@ -135,6 +169,7 @@ def aggregate(
             "routes_unobserved": len(unobserved),
             "tools_observed": len(tool_rows),
             "service_db_spans": len(span_rows),
+            "runtime_calls": len(runtime_calls),
             "static_bindings": (bindings.get("stats") or {}).get("bindings", 0),
         },
         "unobserved_route_sample": [
@@ -182,6 +217,13 @@ def render_md(model: dict[str, Any]) -> str:
     lines += ["", "## Service / DB spans", "", "| kind | name | observed | errors | p50 ms | p95 ms |", "|---|---|---|---|---|---|"]
     for row in model.get("spans", [])[:40]:
         lines.append(f"| {row['kind']} | `{row['name']}` | {row['observed']} | {row['errors']} | {row['p50_ms']} | {row['p95_ms']} |")
+    lines += ["", "## Runtime calls", "", "| from | to | relation | observed |", "|---|---|---|---|"]
+    for row in model.get("runtime_calls", [])[:80]:
+        source = f"{row['from']['method']} `{row['from']['rule']}`"
+        target = f"{row['to']['kind']} `{row['to']['name']}`"
+        if row["to"].get("operation"):
+            target += f" ({row['to']['operation']})"
+        lines.append(f"| {source} | {target} | {row['relation']} | {row['observed_count']} |")
     lines += ["", "## Limits", ""]
     for limit in model["limits"]:
         lines.append(f"- {limit}")

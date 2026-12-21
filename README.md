@@ -204,6 +204,7 @@ Wired and verified in the baseline:
   review decision service requires approved/rejected and a human actor,
   backend health/startup version comes from config.settings.APP_VERSION,
   pooled PostgreSQL execute/executemany emit db.sql runtime spans,
+  runtime map joins route events to service/db spans as observed runtime_call edges,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -448,7 +449,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2841 unit/integration tests (70 skipped)
+2842 unit/integration tests (70 skipped)
 ```
 
 ---
