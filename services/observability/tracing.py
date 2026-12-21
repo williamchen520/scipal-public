@@ -21,6 +21,7 @@ from typing import Any
 
 _LOCK = threading.Lock()
 _CURRENT_TRACE: contextvars.ContextVar[str] = contextvars.ContextVar("codegraph_trace", default="")
+_CURRENT_SPAN: contextvars.ContextVar[str] = contextvars.ContextVar("codegraph_span", default="")
 
 
 def trace_path() -> Path:
@@ -41,7 +42,9 @@ def span(name: str, kind: str = "service", attributes: dict[str, Any] | None = N
         yield
         return
     trace_id = _CURRENT_TRACE.get() or uuid.uuid4().hex
+    parent_span_id = _CURRENT_SPAN.get()
     span_id = uuid.uuid4().hex[:16]
+    span_token = _CURRENT_SPAN.set(span_id)
     started = time.perf_counter()
     status = "ok"
     error = ""
@@ -57,6 +60,7 @@ def span(name: str, kind: str = "service", attributes: dict[str, Any] | None = N
             "kind": kind,
             "trace_id": trace_id,
             "span_id": span_id,
+            "parent_span_id": parent_span_id or None,
             "name": name,
             "status": status,
             "duration_ms": round((time.perf_counter() - started) * 1000, 3),
@@ -66,6 +70,7 @@ def span(name: str, kind: str = "service", attributes: dict[str, Any] | None = N
         if error:
             event["error"] = error
         emit(event)
+        _CURRENT_SPAN.reset(span_token)
 
 
 def emit(event: dict[str, Any]) -> None:
@@ -95,6 +100,8 @@ def register_tracing(app) -> None:
             return None
         g.codegraph_trace_id = request.headers.get("X-Trace-Id") or uuid.uuid4().hex
         _CURRENT_TRACE.set(g.codegraph_trace_id)
+        g.codegraph_span_id = uuid.uuid4().hex[:16]
+        g.codegraph_span_token = _CURRENT_SPAN.set(g.codegraph_span_id)
         g.codegraph_start = time.perf_counter()
         return None
 
@@ -106,11 +113,16 @@ def register_tracing(app) -> None:
         trace_id = getattr(g, "codegraph_trace_id", "")
         if start is None:
             return response
+        token = getattr(g, "codegraph_span_token", None)
+        if token is not None:
+            _CURRENT_SPAN.reset(token)
         emit(
             {
                 "ts": datetime.now(timezone.utc).isoformat(),
                 "kind": "route",
                 "trace_id": trace_id,
+                "span_id": getattr(g, "codegraph_span_id", ""),
+                "parent_span_id": None,
                 "route": str(request.url_rule.rule) if request.url_rule else request.path,
                 "endpoint": request.endpoint or "",
                 "method": request.method,
