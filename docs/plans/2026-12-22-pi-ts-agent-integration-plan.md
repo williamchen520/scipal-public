@@ -1,7 +1,7 @@
 # Pi / TS Agent Integration Plan
 
 > Date: 2026-12-22  
-> Status: active; T0/T1 DONE, T2-T5 TODO  
+> Status: active; T0/T1 DONE, T2/T3 DESIGN, T4/T5 TODO  
 > Scope: use Pi Agent / TS Agent as a provider runtime, not as SciPal authority  
 > SAG2 literature experiment is paused and is not part of this plan
 
@@ -70,8 +70,8 @@ SciPal retains proposal validation, citations and gates
 |---|---|---|---|---|---|
 | T0 | Freeze integration plan | this plan + boundaries | scope and non-goals explicit | P0 | DONE |
 | T1 | TS Agent provider boundary | `TsAgentCodeAuthoringProvider` JSON-stdio adapter + factory branch | configured command runs; same BioContextPack prompt; no DSN env; tests pass | P0 | DONE |
-| T2 | Pi Agent runtime bridge | external bridge command using Pi Agent session/compaction | real Pi TS Agent command consumes protocol | P0 | TODO |
-| T3 | Tool gateway and session policy | SciPal-only tool surface, allowlist, sandbox, no DB credentials | provider cannot reach authority DB or bypass approval | P0 | TODO |
+| T2 | Pi Agent runtime bridge | external bridge command using Pi Agent session/compaction | real Pi TS Agent command consumes protocol | P0 | DESIGN |
+| T3 | Tool gateway and session policy | SciPal-only tool surface, allowlist, sandbox, no DB credentials | provider cannot reach authority DB or bypass approval | P0 | DESIGN |
 | T4 | Session/audit binding | session_id / agent_version / context_digest in trace | one provider run can be reconstructed | P1 | TODO |
 | T5 | Evaluation | golden code tasks comparing local/DSH/TS Agent | quality, latency, tool safety and cost reported | P1 | TODO |
 
@@ -94,6 +94,8 @@ tests/test_ts_agent_provider.py
   missing command disabled
   factory selection
 ```
+
+T2/T3 design table: [2026-12-22-ts-agent-t2-t3-design.md](2026-12-22-ts-agent-t2-t3-design.md).
 
 ## 6. Hard boundaries for T2/T3
 
