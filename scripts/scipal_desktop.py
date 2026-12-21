@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import getpass
 import os
 import secrets
 import sys
@@ -28,20 +27,6 @@ def build_url(base_url: str, page: str, token: str) -> str:
     ))
 
 
-def _prepare_environment() -> str:
-    token = secrets.token_urlsafe(32)
-    os.environ["SCIPAL_DESKTOP_TOKEN"] = token
-    os.environ.setdefault(
-        "SCIPAL_DESKTOP_USER_ID", getpass.getuser() or "desktop",
-    )
-    os.environ.setdefault(
-        "SCIPAL_DESKTOP_WORKSPACE_ID",
-        os.environ.get("SCIPAL_DEFAULT_WORKSPACE_ID", "ws_default"),
-    )
-    os.environ.setdefault("SCIPAL_SECRET_KEY", secrets.token_urlsafe(48))
-    return token
-
-
 def desktop_page(page: str, web: bool) -> str:
     return page or ("/" if web else "/package-workbench.html")
 
@@ -51,6 +36,43 @@ def remote_target(url: str) -> str:
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         raise ValueError("remote URL must be http(s) with a host")
     return url
+
+
+def desktop_identity(configured_user: str = "", configured_workspace: str = "") -> tuple[str, str]:
+    default_workspace = (
+        os.environ.get("SCIPAL_DEFAULT_WORKSPACE_ID", "").strip() or "ws_default"
+    )
+    if configured_user.strip():
+        return (
+            configured_user.strip(),
+            configured_workspace.strip() or default_workspace,
+        )
+    try:
+        from services.tenancy import bootstrap_default_workspace
+
+        result = bootstrap_default_workspace() or {}
+        return (
+            str(result.get("owner_user_id") or "user_local"),
+            str(result.get("workspace_id") or configured_workspace or default_workspace),
+        )
+    except Exception:
+        return (
+            "user_local",
+            configured_workspace.strip() or default_workspace,
+        )
+
+
+def _prepare_environment() -> str:
+    token = secrets.token_urlsafe(32)
+    os.environ["SCIPAL_DESKTOP_TOKEN"] = token
+    user_id, workspace_id = desktop_identity(
+        os.environ.get("SCIPAL_DESKTOP_USER_ID", ""),
+        os.environ.get("SCIPAL_DESKTOP_WORKSPACE_ID", ""),
+    )
+    os.environ["SCIPAL_DESKTOP_USER_ID"] = user_id
+    os.environ["SCIPAL_DESKTOP_WORKSPACE_ID"] = workspace_id
+    os.environ.setdefault("SCIPAL_SECRET_KEY", secrets.token_urlsafe(48))
+    return token
 
 
 def _load_app(web: bool = False):

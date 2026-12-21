@@ -11,7 +11,7 @@ from unittest import mock
 from flask import Flask, jsonify, session
 
 from api_server_factory import _install_auth_hook, _install_static_routes
-from scripts.scipal_desktop import build_url, desktop_page, remote_target
+from scripts.scipal_desktop import build_url, desktop_identity, desktop_page, remote_target
 
 
 class DesktopShellTest(unittest.TestCase):
@@ -34,6 +34,26 @@ class DesktopShellTest(unittest.TestCase):
         self.assertEqual(remote_target("https://scipal.example"), "https://scipal.example")
         with self.assertRaises(ValueError):
             remote_target("file:///tmp/index.html")
+
+    def test_desktop_identity_prefers_configured_user_and_workspace(self):
+        self.assertEqual(
+            desktop_identity("alice", "ws_team"),
+            ("alice", "ws_team"),
+        )
+
+    def test_desktop_identity_uses_default_workspace_owner(self):
+        with mock.patch(
+            "services.tenancy.bootstrap_default_workspace",
+            return_value={"owner_user_id": "owner_1", "workspace_id": "ws_default"},
+        ):
+            self.assertEqual(desktop_identity(), ("owner_1", "ws_default"))
+
+    def test_desktop_identity_falls_back_when_tenancy_unavailable(self):
+        with mock.patch(
+            "services.tenancy.bootstrap_default_workspace",
+            side_effect=RuntimeError("postgres unavailable"),
+        ):
+            self.assertEqual(desktop_identity(), ("user_local", "ws_default"))
 
     def test_spa_fallback_serves_index_for_unknown_non_api_route(self):
         with tempfile.TemporaryDirectory() as tmp:

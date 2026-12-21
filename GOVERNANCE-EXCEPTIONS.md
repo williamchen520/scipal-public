@@ -5044,3 +5044,28 @@ Follow-up:
 ```text
 report frontend progress and remaining packaging/API gaps
 ```
+
+
+## 2026-12-21 — PR #1946 desktop tenancy owner identity
+
+```text
+PR: #1946
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  desktop_identity resolves default workspace owner or explicit env override
+  fallback user_local when tenancy unavailable
+  tests.test_desktop_shell: 8 tests, OK
+  desktop --web --print-url: exit 0
+  full suite: 2829 tests, OK (skipped=70)
+  code budget 130184 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+desktop packaging readiness and PyInstaller POC script
+```
