@@ -5591,3 +5591,27 @@ Follow-up:
 ```text
 execute C1 context adapters from BioCase / inspection records
 ```
+
+
+## 2026-12-21 — PR #1969 BioContextPack adapters
+
+```text
+PR: #1969
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  BioContextAssembler reads BioCaseRegistry / ToolInspectionMemoryStore
+  projects IDs/statuses/versions/refs only
+  raw payload exclusion test
+  tests.test_bio_context_adapters tests.test_bio_context: 5 tests, OK
+  full suite: 2855 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute C2 stage policies and context budgets
+```

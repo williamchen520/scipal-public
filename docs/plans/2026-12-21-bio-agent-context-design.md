@@ -134,7 +134,7 @@ encode / store / retrieve / manage policy candidates
 | ID | Work item | Output | Acceptance | Priority | Status |
 |---|---|---|---|---|---|
 | C0 | BioContextPack contract | schema + validation tests + fixtures | one pack validates all required IDs/refs/budget | P0 | DONE |
-| C1 | Context adapters | readers for case/data/tool/evidence/run/audit | pack assembled from real services, no raw data | P0 | TODO |
+| C1 | Context adapters | readers for case/data/tool/evidence/run/audit | pack assembled from real services, no raw data | P0 | DONE |
 | C2 | Stage policies and budgets | plan/qc/run/interpret/review/code policies | deterministic selection, token cap, redaction tests | P0 | TODO |
 | C3 | Context digest and audit | context_digest on context use | audit event can reference pack and evidence | P0 | TODO |
 | C4 | Provider handoff | same pack to local model/DSH/other | provider cannot bypass tools or read authority DB | P1 | TODO |
@@ -171,4 +171,14 @@ services/runtime/bio_context.py
   tokens_used <= token_budget
   canonical context_digest
 tests/test_bio_context.py: 3 tests, OK
+```
+
+## 12. C1 evidence
+
+```text
+services/runtime/bio_context_adapters.py
+  BioContextAssembler reads BioCaseRegistry / ToolInspectionMemoryStore
+  projects IDs/statuses/versions/evidence/audit refs only
+  excludes raw payloads and case context_json
+tests/test_bio_context_adapters.py: 2 tests, OK
 ```
