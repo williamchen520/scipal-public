@@ -4997,3 +4997,27 @@ Follow-up:
 ```text
 refresh C0-C11 plan status and next frontend governance step
 ```
+
+
+## 2026-12-21 — PR #1944 code intelligence plan completion
+
+```text
+PR: #1944
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  C0-C11 plan marked complete
+  legacy page links to Vue /bio/code workbench panel
+  Playwright: 5 passed
+  full suite: 2826 tests, OK (skipped=70)
+  code budget 130184 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+web e2e coverage for the Vue Package Workbench panel
+```

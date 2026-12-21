@@ -1,7 +1,7 @@
 # 生信 Code Intelligence 工作台计划表
 
 > 日期：2026-12-20  
-> 状态：计划中，待执行  
+> 状态：已完成（C0-C11，2026-12-21）  
 > 目标：SciPal 拥有独立于具体大模型的生信代码分析、重写和治理工作台  
 > 关系：复用现有 CodeRAG / CodeAuthoring / CodeWorkspace / Sandbox / Audit；不重复建设索引和审批链
 
@@ -204,4 +204,13 @@ C0 + C1 + C2
 修改经过兼容性、测试、sandbox 和人工审批
 全过程可审计
 provider 可以替换，工作台能力不被某个模型绑定
+```
+
+## 10. 完成记录（2026-12-21）
+
+```text
+C0-C11 已全部完成
+Vue /bio/code 已包含 Package Workbench 面板
+legacy frontend/package-workbench.html 保留为受治理例外
+验证：2826 tests OK；web build OK；frontend boundary OK
 ```
