@@ -41,15 +41,26 @@ def _prepare_environment() -> str:
     return token
 
 
-def _load_app():
-    from api_server_factory import create_app
+def desktop_page(page: str, web: bool) -> str:
+    return page or ("/" if web else "/package-workbench.html")
 
+
+def _load_app(web: bool = False):
+    from api_server_factory import AppConfig, create_app
+
+    if web:
+        dist = ROOT / "web" / "dist"
+        if not (dist / "index.html").is_file():
+            raise FileNotFoundError("web/dist/index.html missing; run npm run build in web/")
+        return create_app(AppConfig(static_folder=dist, spa_fallback=True))
     return create_app()
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--page", default="/package-workbench.html")
+    parser.add_argument("--page", default="")
+    parser.add_argument("--web", action="store_true",
+                        help="serve the built Vue SPA from web/dist")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=900)
@@ -59,11 +70,18 @@ def main(argv: list[str] | None = None) -> int:
     token = _prepare_environment()
     from werkzeug.serving import make_server
 
-    app = _load_app()
+    try:
+        app = _load_app(web=args.web)
+    except FileNotFoundError as exc:
+        print(f"SCIPAL_DESKTOP {exc}", file=sys.stderr)
+        return 2
     server = make_server("127.0.0.1", args.port, app, threaded=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    url = build_url(f"http://127.0.0.1:{server.server_port}", args.page, token)
+    url = build_url(
+        f"http://127.0.0.1:{server.server_port}",
+        desktop_page(args.page, args.web), token,
+    )
     print(f"SCIPAL_DESKTOP url={url}", flush=True)
     if args.print_url:
         server.shutdown()
