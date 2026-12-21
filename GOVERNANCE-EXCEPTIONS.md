@@ -5752,3 +5752,27 @@ Follow-up:
 ```text
 do not start L1-L6 yet; discuss PI Agent based TSagent first
 ```
+
+
+## 2026-12-22 — PR #1976 TS Agent provider boundary
+
+```text
+PR: #1976
+base: dev
+approved_by: human (session user "批合并，TS Agent 的 context compaction ...")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Pi/TS Agent integration plan and T1 provider boundary
+  JSON stdio provider with BioContextPack handoff
+  DB/human-action env stripping
+  tests.test_ts_agent_provider: 3 tests, OK
+  full suite: 2873 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+analyze T2 context compaction alignment and T3 tool permission / sandbox / human gate before implementation
+```

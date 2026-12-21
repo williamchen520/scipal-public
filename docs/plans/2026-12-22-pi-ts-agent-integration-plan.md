@@ -1,0 +1,113 @@
+# Pi / TS Agent Integration Plan
+
+> Date: 2026-12-22  
+> Status: active; T0/T1 DONE, T2-T5 TODO  
+> Scope: use Pi Agent / TS Agent as a provider runtime, not as SciPal authority  
+> SAG2 literature experiment is paused and is not part of this plan
+
+## 1. Position
+
+```text
+TS Agent = agent runtime/provider
+SciPal = authority, BioContextPack, evidence, tool gateway, approval and audit
+```
+
+Pi/TS Agent may own:
+
+```text
+turn / step / tool loop
+provider session
+provider-side compaction
+streaming and events
+extensions / skills
+```
+
+SciPal continues to own:
+
+```text
+BioContextPack and context_digest
+case / run / task state
+evidence refs and claim state
+ToolContract / ToolRelease / critical parameters
+human gate and approval
+sandbox, tests and audit chain
+```
+
+## 2. Non-goals
+
+```text
+no authority DB access for TS Agent
+no raw patient data in provider session
+no automatic claim/evidence approval
+no direct ToolContract mutation
+no replacement of SciPal scheduler/worker for durable jobs
+no SAG2 execution in this plan
+```
+
+## 3. Integration shape
+
+```text
+SciPal CodeAuthoringRequest
+  -> Local provider path or external TS Agent provider
+  -> provider_handoff(BioContextPack)
+  -> TS Agent command over JSON stdio
+  -> provider final text/proposal
+  -> SciPal proposal gate / sandbox / tests / review
+```
+
+The first provider contract is deliberately narrow:
+
+```text
+Python Python provider command receives one JSON request on stdin
+it returns one JSON object on stdout with a "text" field
+the text is parsed by the existing proposal parser
+SciPal retains proposal validation, citations and gates
+```
+
+## 4. Work plan
+
+| ID | Work item | Output | Acceptance | Priority | Status |
+|---|---|---|---|---|---|
+| T0 | Freeze integration plan | this plan + boundaries | scope and non-goals explicit | P0 | DONE |
+| T1 | TS Agent provider boundary | `TsAgentCodeAuthoringProvider` JSON-stdio adapter + factory branch | configured command runs; same BioContextPack prompt; no DSN env; tests pass | P0 | DONE |
+| T2 | Pi Agent runtime bridge | external bridge command using Pi Agent session/compaction | real Pi TS Agent command consumes protocol | P0 | TODO |
+| T3 | Tool gateway and session policy | SciPal-only tool surface, allowlist, sandbox, no DB credentials | provider cannot reach authority DB or bypass approval | P0 | TODO |
+| T4 | Session/audit binding | session_id / agent_version / context_digest in trace | one provider run can be reconstructed | P1 | TODO |
+| T5 | Evaluation | golden code tasks comparing local/DSH/TS Agent | quality, latency, tool safety and cost reported | P1 | TODO |
+
+## 5. T1 implementation evidence
+
+```text
+services/agents/ts_agent.py
+  TsAgentCodeAuthoringProvider
+  SCIPAL_TS_AGENT_COMMAND
+  JSON stdin/stdout protocol: scipal.ts-agent.v1
+  strips DB/human-action env keys before subprocess
+  reuses LocalCodeAuthoringProvider proposal/context path
+
+services/agents/bio_code.py
+  build_code_authoring_provider(provider="ts_agent", ts_agent_command=...)
+
+tests/test_ts_agent_provider.py
+  fake TS Agent command over stdio
+  context pack presence in prompt
+  missing command disabled
+  factory selection
+```
+
+## 6. Hard boundaries for T2/T3
+
+```text
+TS Agent must not receive SCIPAL_*_DSN or SCIPAL_HUMAN_ACTION_TOKEN
+TS Agent must use SciPal tool gateway for CodeRAG/evidence/workspace access
+TS Agent must return proposals/answers, not perform approval
+provider compaction must preserve context_digest and evidence_refs
+session persistence must be redacted and retention-bounded
+extensions/skills require allowlist and version pinning
+```
+
+## 7. References
+
+- [Pi Agent](https://pi.dev)
+- [pi-agent-core](https://www.npmjs.com/package/@earendil-works/pi-agent-core/v/0.82.0)
+- [BioAgent context design](2026-12-21-bio-agent-context-design.md)
