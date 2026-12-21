@@ -4973,3 +4973,27 @@ Follow-up:
 ```text
 primary Vue frontend: show Package Workbench bundle panel on /bio/code
 ```
+
+
+## 2026-12-21 — PR #1943 Vue Package Workbench panel
+
+```text
+PR: #1943
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Vue /bio/code includes Package Workbench panel
+  web npm test: 8 tests passed
+  web npm run build: passed
+  full suite: 2826 tests, OK (skipped=70)
+  code budget 130184 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+refresh C0-C11 plan status and next frontend governance step
+```

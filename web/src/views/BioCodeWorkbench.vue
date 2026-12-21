@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { bioApi, type BioCodeWorkspace, type BioDerivation, type BioToolRelease } from '../api/bio';
+import PackageWorkbenchPanel from '../components/PackageWorkbenchPanel.vue';
 
 const workspaces = ref<BioCodeWorkspace[]>([]);
 const selectedWorkspaceId = ref('');
@@ -256,6 +257,8 @@ onMounted(load);
             <span v-else-if="release.release_status === 'approved'" class="muted">由 {{ release.approved_by || 'human' }} 批准</span>
           </div>
         </section>
+
+        <PackageWorkbenchPanel />
       </main>
     </div>
   </section>
