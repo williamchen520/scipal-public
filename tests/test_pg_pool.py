@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from services.db.pg_pool import PooledConnection, pg_connection, pool_settings
@@ -12,6 +15,8 @@ class FakeConnection:
         self.commits = 0
         self.rollbacks = 0
         self.closed = False
+        self.executed = []
+        self.cursor_instance = FakeCursor()
 
     def commit(self):
         self.commits += 1
@@ -21,6 +26,34 @@ class FakeConnection:
 
     def close(self):
         self.closed = True
+
+    def execute(self, query, params=None, **kwargs):
+        self.executed.append((query, params))
+        return self.cursor_instance
+
+    def cursor(self, *args, **kwargs):
+        return self.cursor_instance
+
+
+class FakeCursor:
+    def __init__(self):
+        self.executed = []
+        self.closed = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.closed = True
+        return False
+
+    def execute(self, query, params=None, **kwargs):
+        self.executed.append((query, params))
+        return self
+
+    def executemany(self, query, params_seq, **kwargs):
+        self.executed.append((query, params_seq))
+        return self
 
 
 class FakePool:
@@ -76,6 +109,31 @@ class PgPoolTests(unittest.TestCase):
         with patch.dict(os.environ, {"SCIPAL_PG_DSN": ""}, clear=False):
             with self.assertRaises(RuntimeError):
                 pg_connection()
+
+    def test_execute_emits_sql_statement_span(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "runtime.jsonl"
+            lease = PooledConnection(FakePool(), FakeConnection())
+            with patch.dict(os.environ, {"SCIPAL_CODEGRAPH_TRACE": str(target)}):
+                lease.execute("SELECT * FROM papers WHERE id = %s", ("p1",))
+            rows = [json.loads(line) for line in target.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(rows[0]["kind"], "db")
+        self.assertEqual(rows[0]["name"], "db.sql")
+        self.assertEqual(rows[0]["attributes"]["operation"], "SELECT")
+        self.assertIn("FROM papers", rows[0]["attributes"]["statement"])
+
+    def test_cursor_execute_emits_sql_statement_span(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "runtime.jsonl"
+            conn = FakeConnection()
+            lease = PooledConnection(FakePool(), conn)
+            with patch.dict(os.environ, {"SCIPAL_CODEGRAPH_TRACE": str(target)}):
+                with lease.cursor() as cursor:
+                    cursor.execute("UPDATE papers SET title = %s", ("new",))
+            rows = [json.loads(line) for line in target.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(rows[0]["kind"], "db")
+        self.assertEqual(rows[0]["attributes"]["operation"], "UPDATE")
+        self.assertEqual(conn.cursor_instance.executed[0][0], "UPDATE papers SET title = %s")
 
 
 if __name__ == "__main__":

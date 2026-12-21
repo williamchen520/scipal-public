@@ -8,8 +8,8 @@
 ```text
 bindings:          714
 unresolved target: 251
-unresolved dynamic: 19
-source SHA-256:    83e0c182dea7aa6ee46254b5a0c20cf048333ae884d2b2ac6e690cb5ee965797
+unresolved dynamic: 20
+source SHA-256:    4304e109f6352632ff148de2b4cf4da928ea52917ba336d8a0b25934ebe66592
 ```
 
 ## By kind
@@ -119,7 +119,8 @@ registry: 39
 | `getattr` | `code_rag.db` | `code_rag\db.py:41` | non-literal attribute name |
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:134` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:133` | non-literal module argument |
-| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:89` | non-literal attribute name |
+| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:91` | non-literal attribute name |
+| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:143` | non-literal attribute name |
 | `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:82` | non-literal attribute name |
 | `getattr` | `services.governance.code_proposal_gate` | `services\governance\code_proposal_gate.py:21` | non-literal attribute name |
 | `getattr` | `services.llm.model_gateway` | `services\llm\model_gateway.py:107` | non-literal attribute name |

@@ -1,6 +1,6 @@
 # Codegraph Binding Plan
 
-> Status: P1 implemented; P2/P3 deferred.
+> Status: P1 implemented; P2 runtime trace implemented; P3 deferred.
 > Scope: static declared bindings, not runtime calls.
 
 | Phase | Scope | Status |
@@ -8,7 +8,7 @@
 | P1 | config / registry / decorator / env bindings | DONE |
 | P2.1 | HTTP route + MCP tool trace | DONE |
 | P2.2 | runtime-map aggregation | DONE |
-| P2.3 | service / DB spans | DONE: import service + papers DB connect |
+| P2.3 | service / DB spans | DONE: import service + papers DB connect + SQL statement spans |
 | P3 | dynamic dispatch resolution | DONE: importlib/getattr resolved, entry_points unresolved |
 
 ## Current codegraph
@@ -64,11 +64,8 @@ papers.build_paper service span
 db.papers.connect span
 ```
 
-Still TODO:
-
-```text
-individual SQL statement spans
-```
+SQL statement spans are emitted by the pooled connection and cursor for
+`execute` and `executemany`, with operation and truncated statement attributes.
 
 Emit:
 
