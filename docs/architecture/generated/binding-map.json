@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "4304e109f6352632ff148de2b4cf4da928ea52917ba336d8a0b25934ebe66592"
+    "source_sha256": "21fea2f05dbc8d6f578270f1c4211e46a55e516fe7d84cc43375beaa1c96bb14"
   },
   "bindings": [
     {
@@ -1590,7 +1590,27 @@
       "confidence": "heuristic",
       "file": "services\\observability\\tracing.py",
       "kind": "dynamic_getattr",
-      "line": 105,
+      "line": 124,
+      "name": "codegraph_span_id",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": "codegraph_span_id"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\tracing.py",
+      "kind": "dynamic_getattr",
+      "line": 116,
+      "name": "codegraph_span_token",
+      "source_module": "services.observability.tracing",
+      "target_module": "",
+      "target_symbol": "codegraph_span_token"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\observability\\tracing.py",
+      "kind": "dynamic_getattr",
+      "line": 112,
       "name": "codegraph_start",
       "source_module": "services.observability.tracing",
       "target_module": "",
@@ -1600,7 +1620,7 @@
       "confidence": "heuristic",
       "file": "services\\observability\\tracing.py",
       "kind": "dynamic_getattr",
-      "line": 106,
+      "line": 113,
       "name": "codegraph_trace_id",
       "source_module": "services.observability.tracing",
       "target_module": "",
@@ -4270,7 +4290,7 @@
       "confidence": "exact",
       "file": "services\\observability\\tracing.py",
       "kind": "env",
-      "line": 27,
+      "line": 28,
       "name": "SCIPAL_CODEGRAPH_TRACE",
       "source_module": "services.observability.tracing",
       "target_module": "",
@@ -4280,7 +4300,7 @@
       "confidence": "exact",
       "file": "services\\observability\\tracing.py",
       "kind": "env",
-      "line": 34,
+      "line": 35,
       "name": "SCIPAL_CODEGRAPH_TRACE",
       "source_module": "services.observability.tracing",
       "target_module": "",
@@ -4290,7 +4310,7 @@
       "confidence": "exact",
       "file": "services\\observability\\tracing.py",
       "kind": "env",
-      "line": 94,
+      "line": 99,
       "name": "SCIPAL_CODEGRAPH_TRACE",
       "source_module": "services.observability.tracing",
       "target_module": "",
@@ -4300,7 +4320,7 @@
       "confidence": "exact",
       "file": "services\\observability\\tracing.py",
       "kind": "env",
-      "line": 103,
+      "line": 110,
       "name": "SCIPAL_CODEGRAPH_TRACE",
       "source_module": "services.observability.tracing",
       "target_module": "",
@@ -7153,16 +7173,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 714,
+    "bindings": 716,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 88,
+      "dynamic_getattr": 90,
       "dynamic_import": 6,
       "env": 463,
       "registry": 39
     },
     "unresolved_dynamic": 20,
-    "unresolved_target": 251
+    "unresolved_target": 253
   },
   "unresolved_dynamic": [
     {

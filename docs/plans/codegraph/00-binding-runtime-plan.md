@@ -67,6 +67,9 @@ db.papers.connect span
 SQL statement spans are emitted by the pooled connection and cursor for
 `execute` and `executemany`, with operation and truncated statement attributes.
 
+Route and nested spans emit `trace_id`, `span_id` and `parent_span_id`; the
+route span is the parent of request-scoped service/db spans.
+
 Emit:
 
 ```text

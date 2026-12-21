@@ -5357,3 +5357,27 @@ Follow-up:
 ```text
 add parent_span_id chain to route/service/db tracing
 ```
+
+
+## 2026-12-21 — PR #1959 trace parent spans
+
+```text
+PR: #1959
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  nested spans emit parent_span_id
+  route span becomes request-scope parent
+  tests.test_tracing: 4 tests, OK
+  full suite: 2844 tests, OK (skipped=70)
+  code budget 130294 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+task trace query API and audit query closure
+```
