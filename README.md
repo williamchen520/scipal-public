@@ -198,6 +198,7 @@ Wired and verified in the baseline:
   PyInstaller desktop POC build validated; output heavy because ML stack is bundled,
   thin remote PyInstaller client validated at about 35 MB,
   remote client first-run URL config, version, and 17 MB release zip,
+  remote desktop checksum and PowerShell portable installer, validated,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),

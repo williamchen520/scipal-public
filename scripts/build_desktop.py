@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import os
 import shlex
@@ -83,7 +84,11 @@ def main(argv: list[str] | None = None) -> int:
             str(ROOT / "dist-desktop" / name), "zip",
             root_dir=str(ROOT / "dist-desktop"), base_dir=name,
         )
+        digest = hashlib.sha256(Path(archive).read_bytes()).hexdigest()
+        checksum = Path(archive + ".sha256")
+        checksum.write_text(f"{digest}  {Path(archive).name}\n", encoding="utf-8")
         print(f"SCIPAL_DESKTOP zip={archive}")
+        print(f"SCIPAL_DESKTOP sha256={digest}")
     return result.returncode
 
 
