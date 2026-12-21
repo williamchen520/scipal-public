@@ -5708,3 +5708,26 @@ Follow-up:
 ```text
 execute C6 Stage III offline evolution
 ```
+
+
+## 2026-12-21 — PR #1974 BioContextPack offline evolution
+
+```text
+PR: #1974
+base: dev
+approved_by: human (session user "批准合并。我们再讨论一个问题。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  cluster_episodes and replay_context_policy
+  candidate playbooks require human approval
+  tests.test_bio_context_evolution: 2 tests, OK
+  full suite: 2870 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+pause for user discussion
+```

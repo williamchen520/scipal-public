@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "ad4568bdb819a1db63721a03f343ccfe7a561941a07804996b605f6129584bca"
+    "source_sha256": "11155a54227be7da0e9390d09d4330215d92aed0a7f83b362bb1d66328f3b294"
   },
   "cycles": [
     [
@@ -3900,6 +3900,10 @@
       "to": "services.runtime.tool_inspection_memory"
     },
     {
+      "from": "services.runtime.bio_context_feedback",
+      "to": "services.runtime.bio_context"
+    },
+    {
       "from": "services.runtime.bio_context_policies",
       "to": "services.runtime.bio_context"
     },
@@ -5962,6 +5966,7 @@
     "services.runtime.bio_cases",
     "services.runtime.bio_context",
     "services.runtime.bio_context_adapters",
+    "services.runtime.bio_context_feedback",
     "services.runtime.bio_context_policies",
     "services.runtime.bio_evidence",
     "services.runtime.bio_incidents",
@@ -6219,8 +6224,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1348,
-    "modules": 711,
+    "internal_imports": 1349,
+    "modules": 712,
     "parse_errors": 11
   }
 }
