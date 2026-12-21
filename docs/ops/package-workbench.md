@@ -66,7 +66,9 @@ The primary Vue frontend also renders `PackageWorkbenchPanel` on `/bio/code`.
 It accepts the same bundle schema, shows profile / graph / rules / gate /
 diagnostics, and downloads the same local decision JSON. After a preview, the
 panel can submit the decision to `POST /api/code/review-decisions`, which writes
-`code.review.decided` through the human-action gate. The legacy
+`code.review.decided` through the human-action gate. The panel also sends the
+bundle; when `bundle` is present the API recomputes its canonical digest and
+rejects a mismatching decision digest. The legacy
 `frontend/package-workbench.html` remains available as a governed exception.
 
 ## Recording a local decision

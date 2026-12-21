@@ -81,6 +81,7 @@ async function recordDecision() {
   try {
     const result = await bioApi.recordCodeReviewDecision({
       decision: decisionPayload.value,
+      bundle: bundle.value,
     });
     recordedEventId.value = result.event_id;
     decisionPayload.value = {

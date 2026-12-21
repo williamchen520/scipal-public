@@ -22,6 +22,7 @@ from services.governance.code_audit import (
     record_code_review_decision,
 )
 from services.governance.personal_approval import actor_is_human
+from services.runtime.canonical_json import sha256_hex
 from services.security.human_action import require_human_action
 from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
@@ -468,6 +469,18 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         evidence_refs = body.get("evidence_refs") or []
         if not isinstance(evidence_refs, list) or any(not isinstance(item, str) for item in evidence_refs):
             return jsonify({"error": "evidence_refs must be a string list"}), 400
+        bundle = body.get("bundle")
+        if bundle is not None:
+            if not isinstance(bundle, dict):
+                return jsonify({"error": "bundle must be an object"}), 400
+            body_without_digest = {
+                key: value for key, value in bundle.items() if key != "bundle_digest"
+            }
+            computed_digest = "sha256:" + sha256_hex(body_without_digest)
+            declared_digest = str(decision.get("bundle_digest") or "")
+            if declared_digest and declared_digest != computed_digest:
+                return jsonify({"error": "decision bundle_digest does not match bundle"}), 409
+            decision = {**decision, "bundle_digest": computed_digest}
         event_id = record_code_review_decision(
             workspace_id=workspace,
             actor=actor,

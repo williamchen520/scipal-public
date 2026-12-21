@@ -5404,3 +5404,27 @@ Follow-up:
 ```text
 verify decision bundle_digest server-side when bundle is supplied
 ```
+
+
+## 2026-12-21 — PR #1961 review decision bundle verification
+
+```text
+PR: #1961
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  review decision API recomputes bundle digest when bundle supplied
+  mismatch returns 409
+  Vue panel sends bundle with decision
+  full suite: 2846 tests, OK (skipped=70)
+  web tests: 9; web e2e: 18
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+derive plan from bundle when recording review decision
+```
