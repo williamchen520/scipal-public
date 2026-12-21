@@ -297,6 +297,8 @@ export const bioApi = {
     api.post<BioToolRelease>('/bio/tool-releases', payload),
   approveToolRelease: (toolId: string, version: string) =>
     api.post<BioToolRelease>(`/bio/tool-releases/${encodeURIComponent(toolId)}/${encodeURIComponent(version)}/approve`, {}),
+  recordCodeReviewDecision: (payload: Record<string, unknown>) =>
+    api.post<{ event_id: string; persisted_to_audit_chain: boolean }>('/code/review-decisions', payload),
   listIncidents: (status = '') =>
     api.get<{ incidents: BioIncident[] }>(`/bio/incidents${status ? `?status=${encodeURIComponent(status)}` : ''}`),
   getIncident: (incidentId: string) =>

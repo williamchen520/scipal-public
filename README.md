@@ -200,6 +200,7 @@ Wired and verified in the baseline:
   remote client first-run URL config, version, and 17 MB release zip,
   remote desktop checksum and PowerShell portable installer, validated,
   POST /api/code/review-decisions records human workbench decisions in audit,
+  Vue Package Workbench submits decisions through the review-decisions API,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),

@@ -342,9 +342,19 @@ test('loads the package workbench panel from a same-origin bundle URL', async ({
     contentType: 'application/json',
     body: JSON.stringify(bundle),
   }));
+  await page.route('**/api/code/review-decisions', (route) => route.fulfill({
+    status: 201,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      event_id: 'evt_1', persisted_to_audit_chain: true,
+    }),
+  }));
   await page.goto('/bio/code');
   await page.getByPlaceholder('/path/to/bundle.json').fill('/bundle.json');
   await page.getByRole('button', { name: '加载 URL' }).click();
   await expect(page.locator('.summary')).toContainText('package=bio-demo');
   await expect(page.locator('.pills')).toContainText('rules=passed');
+  await page.getByRole('button', { name: 'Approve preview' }).click();
+  await page.getByRole('button', { name: 'Submit to audit' }).click();
+  await expect(page.getByText('已写入审计链：evt_1')).toBeVisible();
 });

@@ -44,4 +44,17 @@ describe('bio api', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('/api/bio/cases/case_1/mode');
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ mode: 'regulated', rationale: 'review' });
   });
+
+  it('records a workbench review decision', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(mockJson({
+      event_id: 'evt_1', persisted_to_audit_chain: true,
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await bioApi.recordCodeReviewDecision({
+      decision: { decision: 'approved', bundle_digest: 'sha256:demo' },
+    });
+    expect(result.event_id).toBe('evt_1');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/code/review-decisions');
+    expect(fetchMock.mock.calls[0][1].method).toBe('POST');
+  });
 });

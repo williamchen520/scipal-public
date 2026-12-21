@@ -64,7 +64,9 @@ cross-origin bundle URLs are rejected.
 
 The primary Vue frontend also renders `PackageWorkbenchPanel` on `/bio/code`.
 It accepts the same bundle schema, shows profile / graph / rules / gate /
-diagnostics, and downloads the same local decision JSON. The legacy
+diagnostics, and downloads the same local decision JSON. After a preview, the
+panel can submit the decision to `POST /api/code/review-decisions`, which writes
+`code.review.decided` through the human-action gate. The legacy
 `frontend/package-workbench.html` remains available as a governed exception.
 
 ## Recording a local decision
