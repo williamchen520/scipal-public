@@ -212,6 +212,7 @@ Wired and verified in the baseline:
   audit query supports aggregate_type=code_review for review decisions,
   DSH deployment isolation doctor checks inherited DB DSNs and token exposure,
   BioContextPack contract with bounded tokens, layers, edges and canonical digest,
+  BioContextAssembler reads case/tool/evidence/run/audit records without raw payloads,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -456,7 +457,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2853 unit/integration tests (70 skipped)
+2855 unit/integration tests (70 skipped)
 ```
 
 ---
