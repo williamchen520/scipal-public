@@ -5166,3 +5166,27 @@ Follow-up:
 
 ```text
 report frontend product-readiness stage
+
+
+## 2026-12-21 — PR #1951 desktop first-run config and zip
+
+```text
+PR: #1951
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  remote client first-run URL config and version
+  SciPalRemote.zip about 17 MB
+  tests.test_desktop_config: 3 tests, OK
+  full suite: 2835 tests, OK (skipped=70)
+  code budget 130184 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+finish desktop release packaging: install script, checksum, release checklist
+```

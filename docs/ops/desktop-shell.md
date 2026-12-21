@@ -41,19 +41,30 @@ Python/ML services:
 
 ```powershell
 python scripts/scipal_desktop_remote.py --url https://scipal.example
+python scripts/scipal_desktop_remote.py --setup
+python scripts/scipal_desktop_remote.py --version
 python scripts/build_desktop.py --remote --dry-run
-python scripts/build_desktop.py --remote
+python scripts/build_desktop.py --remote --zip
 ```
 
-The remote client defaults to `SCIPAL_DESKTOP_URL` if `--url` is omitted.
+The remote client reads its saved URL from the platform config directory
+(`%APPDATA%/SciPal/desktop.json` on Windows). `--setup` opens the first-run
+connection window; `--config` selects another file;
+`SCIPAL_DESKTOP_CONFIG_DIR` overrides the directory. `--url` and
+`SCIPAL_DESKTOP_URL` take precedence and do not require setup. `--zip` creates
+`dist-desktop/<name>.zip` after a successful build.
 
 Validated thin remote build on 2026-12-21:
 
 ```text
 dist-desktop/SciPalRemote/SciPalRemote.exe --help: exit 0
 total output about 35 MB
+SciPalRemote.zip about 17 MB compressed
 no frontend, routes, services, code_rag or plugins are bundled
 ```
+
+Still missing for release: installer, code signing, auto-update and a
+first-run network error/retry UX. The current zip is an unsigned POC artifact.
 
 `--serve` starts the local backend and keeps it running without a PyWebView
 window. It prints `SCIPAL_DESKTOP_SERVING` after the URL line and is intended
