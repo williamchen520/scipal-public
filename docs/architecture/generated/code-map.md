@@ -12,14 +12,14 @@ blueprints:          31
 architecture routes: 243
 endpoints:           455
 retrieval stages:    7
-source SHA-256:      ae78266ad37332496996994bf70b75fa92982c3f0919cf59c6fdc20669094208
+source SHA-256:      2764202ae8e81f2f3200a25634e1b7229b39becf46b4a3051179d39d1acafa82
 ```
 
 ## Layers
 
 ```mermaid
 flowchart LR
-  client["client<br/>browser · DSH/MCP"]
+  client["client<br/>browser · web/ Vue 3 SPA · frontend/ legacy pages · PyWebView desktop shell POC · DSH/MCP"]
   api["api<br/>Flask blueprints · session/tenancy · task API"]
   services["services<br/>search · evidence · review · claims · watch · projects · experiments · ingest · guard"]
   build["build<br/>parsers · JATS import · structure rebuild · embedding backfill"]

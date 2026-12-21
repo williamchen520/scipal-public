@@ -130,6 +130,21 @@ web/
 5. 不在 web/ 里写 Flask 模板或内联数据库逻辑
 ```
 
+### 3.1 当前受治理的前端表面
+
+`ARCHITECTURE.json` 的 `architecture.frontend` 登记当前表面：
+
+```text
+web_vue         primary   Vue 3 + TypeScript + Vite，API 只经 web/src/api/client.ts
+legacy_pages    legacy    frontend/*.html 与 frontend/src/*.js
+                          package-workbench 是迁移前的受治理例外
+desktop_shell   poc       scripts/scipal_desktop.py，PyWebView 窗口
+```
+
+桌面壳只连接本地 SciPal API，不直接访问 PostgreSQL，不持有模型密钥；
+每次运行生成 `SCIPAL_DESKTOP_TOKEN`，首个页面请求用它建立普通 Flask
+session。`scripts/check_frontend_boundary.py` 校验这些声明、路径和边界。
+
 ---
 
 ## 4. 后端需要补的契约
