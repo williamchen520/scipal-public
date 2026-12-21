@@ -69,6 +69,7 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
             "action": str(request.args.get("action") or ""),
             "since": since,
             "until": until,
+            "aggregate_type": str(request.args.get("aggregate_type") or "paper"),
         }
         output_format = str(request.args.get("format") or "")
         is_csv = output_format == "csv"

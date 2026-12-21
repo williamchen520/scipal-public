@@ -144,9 +144,15 @@ class PaperStore:
         action: str,
         since: str,
         until: str,
+        aggregate_type: str = "paper",
     ) -> tuple[str, list[object]]:
-        clauses = ["workspace_id = %s", "aggregate_type = 'paper'"]
+        clauses = ["workspace_id = %s"]
         params: list[object] = [workspace_id]
+        if aggregate_type == "paper":
+            clauses.append("aggregate_type = 'paper'")
+        elif aggregate_type:
+            clauses.append("aggregate_type = %s")
+            params.append(aggregate_type)
         if actor:
             clauses.append("actor_id = %s")
             params.append(actor)
@@ -169,10 +175,14 @@ class PaperStore:
         action: str = "",
         since: str = "",
         until: str = "",
+        aggregate_type: str = "paper",
         limit: int = 50,
         offset: int = 0,
     ) -> list[dict]:
-        where, params = self._audit_where(workspace_id, actor=actor, action=action, since=since, until=until)
+        where, params = self._audit_where(
+            workspace_id, actor=actor, action=action, since=since, until=until,
+            aggregate_type=aggregate_type,
+        )
         params.extend([max(1, min(limit, 200)), max(0, offset)])
         pg = main_read_connection()
         try:
@@ -194,11 +204,15 @@ class PaperStore:
         action: str = "",
         since: str = "",
         until: str = "",
+        aggregate_type: str = "paper",
         cursor_created: str = "",
         cursor_id: str = "",
         limit: int = 50,
     ) -> tuple[list[dict], bool]:
-        where, params = self._audit_where(workspace_id, actor=actor, action=action, since=since, until=until)
+        where, params = self._audit_where(
+            workspace_id, actor=actor, action=action, since=since, until=until,
+            aggregate_type=aggregate_type,
+        )
         if cursor_created and cursor_id:
             where += " AND (created_at, event_id) < (%s::timestamptz, %s::uuid)"
             params.extend([cursor_created, cursor_id])
@@ -224,8 +238,12 @@ class PaperStore:
         action: str = "",
         since: str = "",
         until: str = "",
+        aggregate_type: str = "paper",
     ) -> dict:
-        where, params = self._audit_where(workspace_id, actor=actor, action=action, since=since, until=until)
+        where, params = self._audit_where(
+            workspace_id, actor=actor, action=action, since=since, until=until,
+            aggregate_type=aggregate_type,
+        )
         pg = main_read_connection()
         try:
             total = pg.execute(
@@ -265,9 +283,13 @@ class PaperStore:
         action: str = "",
         since: str = "",
         until: str = "",
+        aggregate_type: str = "paper",
         max_rows: int = 10000,
     ) -> list[dict]:
-        where, params = self._audit_where(workspace_id, actor=actor, action=action, since=since, until=until)
+        where, params = self._audit_where(
+            workspace_id, actor=actor, action=action, since=since, until=until,
+            aggregate_type=aggregate_type,
+        )
         params.append(max(1, min(max_rows, 10000)))
         pg = main_read_connection()
         try:

@@ -72,6 +72,12 @@ rejects a mismatching decision digest. If no separate `plan` is supplied, the
 API derives `plan_digest` from `bundle.plan`. The legacy
 `frontend/package-workbench.html` remains available as a governed exception.
 
+Recorded decisions can be read through the audit query:
+
+```text
+GET /api/audit?aggregate_type=code_review&action=code.review.decided
+```
+
 ## Recording a local decision
 
 ```powershell
