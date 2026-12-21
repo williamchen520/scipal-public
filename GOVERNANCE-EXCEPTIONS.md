@@ -5731,3 +5731,24 @@ Follow-up:
 ```text
 pause for user discussion
 ```
+
+
+## 2026-12-22 — PR #1975 SAG2 literature RAG experiment plan
+
+```text
+PR: #1975
+base: dev
+approved_by: human (session user "批准合并，不着急执行，我们还要讨论基于PI AGENT 的TSagent的问题")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SAG2 literature RAG plan and L0-L6 table added
+  docs-only; SCALE_COUNTERS_OK; PRECHECK_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+do not start L1-L6 yet; discuss PI Agent based TSagent first
+```
