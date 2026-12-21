@@ -5021,3 +5021,26 @@ Follow-up:
 ```text
 web e2e coverage for the Vue Package Workbench panel
 ```
+
+
+## 2026-12-21 — PR #1945 Vue Package Workbench e2e
+
+```text
+PR: #1945
+base: dev
+approved_by: human (session user "批准合并，我们的前端进展到哪了")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  web/e2e loads Vue Package Workbench panel from same-origin bundle URL
+  web npm run test:e2e: 18 passed
+  full suite: 2826 tests, OK (skipped=70)
+  code budget 130184 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+report frontend progress and remaining packaging/API gaps
+```
