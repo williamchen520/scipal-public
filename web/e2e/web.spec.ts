@@ -321,3 +321,30 @@ test('applies a human arbitration action', async ({ page }) => {
   await page.getByRole('button', { name: '采纳主立场' }).click();
   await expect(page.locator('.ticket.active')).toContainText('c1');
 });
+
+test('loads the package workbench panel from a same-origin bundle URL', async ({ page }) => {
+  const bundle = JSON.parse(readFileSync(
+    new URL('../../frontend/e2e/package-workbench-fixture.json', import.meta.url),
+    'utf8',
+  ));
+  await page.route('**/api/bio/code-workspaces', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ code_workspaces: [] }),
+  }));
+  await page.route('**/api/bio/tool-releases', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ tool_releases: [] }),
+  }));
+  await page.route((url) => url.pathname === '/bundle.json', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(bundle),
+  }));
+  await page.goto('/bio/code');
+  await page.getByPlaceholder('/path/to/bundle.json').fill('/bundle.json');
+  await page.getByRole('button', { name: '加载 URL' }).click();
+  await expect(page.locator('.summary')).toContainText('package=bio-demo');
+  await expect(page.locator('.pills')).toContainText('rules=passed');
+});
