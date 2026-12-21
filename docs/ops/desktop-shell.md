@@ -48,9 +48,16 @@ Flask session cookie. A wrong or absent token still gets the normal auth
 failure.
 
 ```text
-SCIPAL_DESKTOP_USER_ID       desktop OS user by default
-SCIPAL_DESKTOP_WORKSPACE_ID  SCIPAL_DEFAULT_WORKSPACE_ID / ws_default
+SCIPAL_DESKTOP_USER_ID       default workspace owner from tenancy bootstrap;
+                             fallback user_local
+SCIPAL_DESKTOP_WORKSPACE_ID  bootstrap workspace / SCIPAL_DEFAULT_WORKSPACE_ID
+                             / ws_default
 ```
+
+On startup the shell asks tenancy for the default workspace owner and uses that
+local user for the desktop session. An explicit `SCIPAL_DESKTOP_USER_ID` still
+overrides it. If tenancy is unavailable, the shell falls back to `user_local`
+and the normal tenancy error path remains.
 
 The token is generated per process and is not written to the repository.
 

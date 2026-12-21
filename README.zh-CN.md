@@ -192,6 +192,7 @@ release note: docs/releases/Personal-Baseline-2026-12-18.md
   桌面壳 remote backend 模式与 headless --serve sidecar 模式、
   生产代码预算排除 frontend/ 与 web/、
   Package Workbench 面板已进入 Vue 的 /bio/code 页面、
+  桌面壳为桌面 session 解析本地 tenancy owner、
   前端 Playwright 审计页/工作台回归、
   DSH ACP 传输 smoke（initialize/session/prompt 已到达；模型鉴权缺失）、
   worker install HKCU Run fallback smoke、
@@ -429,7 +430,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2826 unit/integration tests (70 skipped)
+2829 unit/integration tests (70 skipped)
 ```
 
 ---
