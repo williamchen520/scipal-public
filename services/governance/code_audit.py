@@ -7,6 +7,7 @@ from typing import Any
 
 from services.db.pg_pool import core_connection
 from services.governance.audit import append_audit, new_event
+from services.governance.personal_approval import actor_is_human
 
 
 def _proposal_digest(proposal: dict[str, Any]) -> str:
@@ -269,7 +270,10 @@ def record_code_review_decision(
     evidence_refs: list[str] | tuple[str, ...] = (),
     task_id: str = "", run_id: str = "",
 ) -> str:
-    if not str(decision.get("decision") or ""):
+    decision_value = str(decision.get("decision") or "").strip()
+    if decision_value not in {"approved", "rejected"}:
+        return ""
+    if not actor_is_human(actor):
         return ""
     digest = _digest(decision)
     plan_digest = _digest(plan) if plan else ""
@@ -277,10 +281,10 @@ def record_code_review_decision(
         workspace_id=workspace_id, actor=actor,
         action="code.review.decided", aggregate_type="code_review",
         aggregate_id=plan_digest[:24] if plan_digest else digest[:24],
-        object_digest=digest, result=str(decision.get("decision")),
+        object_digest=digest, result=decision_value,
         reason=str(decision.get("reason") or ""),
         metadata={
-            "decision": str(decision.get("decision") or ""),
+            "decision": decision_value,
             "reason": str(decision.get("reason") or ""),
             "plan_digest": plan_digest,
             "package_name": str(decision.get("package_name") or ""),

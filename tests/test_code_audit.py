@@ -146,6 +146,18 @@ class CodeAuditTest(unittest.TestCase):
         self.assertEqual(decision[9], "checked")
         self.assertIn('"persisted_to_audit_chain": true', str(decision[13]))
 
+    def test_review_decision_requires_known_decision(self):
+        self.assertEqual(record_code_review_decision(
+            workspace_id="ws_1", actor="reviewer",
+            decision={"decision": "maybe", "reason": "invalid"},
+        ), "")
+
+    def test_review_decision_requires_human_actor(self):
+        self.assertEqual(record_code_review_decision(
+            workspace_id="ws_1", actor="system",
+            decision={"decision": "approved", "reason": "automated"},
+        ), "")
+
     def test_archify_check_event(self):
         _, event = self._call(lambda: record_archify_check(
             workspace_id="ws_1", actor="architect",

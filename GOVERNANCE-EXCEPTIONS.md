@@ -5263,3 +5263,27 @@ Follow-up:
 ```text
 backend hardening: validate review decision and human actor in the service layer
 ```
+
+
+## 2026-12-21 — PR #1955 review decision audit hardening
+
+```text
+PR: #1955
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  service rejects unknown decision and non-human actor
+  code.review.decided metadata normalized
+  tests.test_code_audit tests.test_code_libraries_routes: 18 tests, OK
+  full suite: 2839 tests, OK (skipped=70)
+  code budget 130227 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+centralize backend version in health and startup metadata
+```
