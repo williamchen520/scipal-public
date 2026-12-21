@@ -4926,3 +4926,27 @@ Follow-up:
 ```text
 independent desktop frontend: remote backend mode and Tauri sidecar readiness
 ```
+
+
+## 2026-12-21 — PR #1941 desktop remote and sidecar modes
+
+```text
+PR: #1941
+base: dev
+approved_by: human (session user "批准合并，继续，注意前端不计入生产代码")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  desktop --url loads remote http(s) SciPal without local Flask
+  desktop --serve headless sidecar mode
+  tests.test_desktop_shell: 5 tests, OK
+  full suite: 2825 tests, OK (skipped=70)
+  code budget 138458 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+production code budget excludes frontend
+```

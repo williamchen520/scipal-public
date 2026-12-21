@@ -8,6 +8,7 @@ import os
 import secrets
 import sys
 import threading
+import time
 import urllib.parse
 from pathlib import Path
 
@@ -45,6 +46,13 @@ def desktop_page(page: str, web: bool) -> str:
     return page or ("/" if web else "/package-workbench.html")
 
 
+def remote_target(url: str) -> str:
+    parsed = urllib.parse.urlsplit(str(url or "").strip())
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError("remote URL must be http(s) with a host")
+    return url
+
+
 def _load_app(web: bool = False):
     from api_server_factory import AppConfig, create_app
 
@@ -61,11 +69,39 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--page", default="")
     parser.add_argument("--web", action="store_true",
                         help="serve the built Vue SPA from web/dist")
+    parser.add_argument("--url", default="",
+                        help="load a remote SciPal URL without starting local Flask")
+    parser.add_argument("--serve", action="store_true",
+                        help="run the local backend without a window (sidecar mode)")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=900)
     parser.add_argument("--print-url", action="store_true")
     args = parser.parse_args(argv)
+
+    if args.url:
+        if args.serve or args.web or args.page:
+            parser.error("--url cannot be combined with --serve/--web/--page")
+        try:
+            target = remote_target(args.url)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"SCIPAL_DESKTOP remote={target}", flush=True)
+        if args.print_url:
+            return 0
+        try:
+            import webview
+        except ImportError:
+            print(
+                "pywebview is not installed; run: pip install -r requirements-desktop.txt",
+                file=sys.stderr,
+            )
+            return 2
+        webview.create_window(
+            "SciPal Workbench", target, width=args.width, height=args.height,
+        )
+        webview.start()
+        return 0
 
     token = _prepare_environment()
     from werkzeug.serving import make_server
@@ -86,6 +122,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.print_url:
         server.shutdown()
         server.server_close()
+        return 0
+    if args.serve:
+        print("SCIPAL_DESKTOP_SERVING", flush=True)
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.shutdown()
+            server.server_close()
         return 0
     try:
         try:
