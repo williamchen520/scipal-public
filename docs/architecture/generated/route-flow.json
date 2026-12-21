@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "37d4a9a16fddad05a50c451f5e727a983807394db709b4ceb38af0c8f29d5b6e"
+    "source_sha256": "09c43c52e8f1d044402f85fbc7bdaabadf13b3d1d50a21478f975af20d6b9817"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -4872,6 +4872,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4890,6 +4891,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4908,6 +4910,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4926,6 +4929,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4944,6 +4948,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4962,6 +4967,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4980,6 +4986,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -4998,6 +5005,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5016,6 +5024,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5034,6 +5043,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5052,6 +5062,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5070,6 +5081,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5088,6 +5100,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5106,6 +5119,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5124,6 +5138,7 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -5142,6 +5157,26 @@
       "service_modules": [
         "services.agents.bio_code",
         "services.governance.code_audit",
+        "services.governance.personal_approval",
+        "services.platform.libraries",
+        "services.runtime.code_workspaces",
+        "services.security.human_action",
+        "services.tenancy.service",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.code_libraries",
+      "tables": []
+    },
+    {
+      "blueprint": "code_libraries",
+      "confidence": "direct-import",
+      "endpoint": "code_libraries.record_review_decision",
+      "method": "POST",
+      "rule": "/api/code/review-decisions",
+      "service_modules": [
+        "services.agents.bio_code",
+        "services.governance.code_audit",
+        "services.governance.personal_approval",
         "services.platform.libraries",
         "services.runtime.code_workspaces",
         "services.security.human_action",
@@ -11085,13 +11120,13 @@
   ],
   "stats": {
     "by_confidence": {
-      "direct-import": 154,
+      "direct-import": 155,
       "direct-import+sql-literal": 298,
       "route-only": 17
     },
-    "mapped_to_module": 454,
-    "routes": 469,
-    "with_service": 452,
+    "mapped_to_module": 455,
+    "routes": 470,
+    "with_service": 453,
     "with_table": 298
   }
 }

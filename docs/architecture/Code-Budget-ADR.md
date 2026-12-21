@@ -48,9 +48,9 @@ venv / site-packages / node_modules
 ## 4. 当前基线（2026-12-21）
 
 ```text
-生产代码 130,184 行
-警告线   150,000，余量 19,816
-上限     175,000，余量 44,816
+生产代码 130,223 行
+警告线   150,000，余量 19,777
+上限     175,000，余量 44,777
 ```
 
 关键分项：
@@ -58,7 +58,7 @@ venv / site-packages / node_modules
 ```text
 services       81,181
 build_db       16,614
-routes         10,677
+routes         10,716
 code_rag        5,840
 data            3,855
 mcp_server      2,807

@@ -430,12 +430,12 @@ docs/capabilities/        capability manifest
 当前规模（2026-12-20）：
 
 ```text
-455 endpoint paths
-469 route+method
+456 endpoint paths
+470 route+method
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2835 unit/integration tests (70 skipped)
+2837 unit/integration tests (70 skipped)
 ```
 
 ---

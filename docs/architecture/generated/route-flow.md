@@ -6,16 +6,16 @@
 ## Snapshot
 
 ```text
-routes:            469
-mapped to module:  454
-with services:     452
+routes:            470
+mapped to module:  455
+with services:     453
 with tables:       298
 ```
 
 ## Confidence
 
 ```text
-direct-import: 154
+direct-import: 155
 direct-import+sql-literal: 298
 route-only: 17
 ```

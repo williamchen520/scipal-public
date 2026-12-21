@@ -17,7 +17,11 @@ from config.settings import DATABASE_PATH
 from services.platform.libraries import get_library, set_status
 from services.agents.bio_code import CodeAuthoringRequest, build_code_authoring_provider
 from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
-from services.governance.code_audit import record_code_proposal_created
+from services.governance.code_audit import (
+    record_code_proposal_created,
+    record_code_review_decision,
+)
+from services.governance.personal_approval import actor_is_human
 from services.security.human_action import require_human_action
 from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
@@ -444,5 +448,40 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
             }
         )
         return _call("GET", f"/libraries/{urllib.parse.quote(library_id)}/trace?{params}")
+
+    @bp.post("/api/code/review-decisions")
+    def record_review_decision():
+        workspace = _workspace()
+        if not workspace or not _can(workspace):
+            return jsonify({"error": "workspace access denied"}), 403
+        require_human_action()
+        actor = str(session.get("user_id") or "")
+        if not actor_is_human(actor):
+            return jsonify({"error": "human actor required"}), 403
+        body = request.get_json(silent=True) or {}
+        decision = body.get("decision")
+        if not isinstance(decision, dict) or decision.get("decision") not in {"approved", "rejected"}:
+            return jsonify({"error": "decision must be approved or rejected"}), 400
+        plan = body.get("plan")
+        if plan is not None and not isinstance(plan, dict):
+            return jsonify({"error": "plan must be an object"}), 400
+        evidence_refs = body.get("evidence_refs") or []
+        if not isinstance(evidence_refs, list) or any(not isinstance(item, str) for item in evidence_refs):
+            return jsonify({"error": "evidence_refs must be a string list"}), 400
+        event_id = record_code_review_decision(
+            workspace_id=workspace,
+            actor=actor,
+            decision=decision,
+            plan=plan,
+            evidence_refs=evidence_refs,
+            task_id=str(body.get("task_id") or ""),
+            run_id=str(body.get("run_id") or ""),
+        )
+        if not event_id:
+            return jsonify({"error": "decision was not recorded"}), 422
+        return jsonify({
+            "event_id": event_id,
+            "persisted_to_audit_chain": True,
+        }), 201
 
     return bp

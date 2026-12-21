@@ -7,7 +7,7 @@
   },
   "architecture": "ARCHITECTURE.json",
   "duplicate_routes": [],
-  "endpoint_count": 455,
+  "endpoint_count": 456,
   "endpoints": [
     {
       "methods": [
@@ -1600,6 +1600,13 @@
         "GET"
       ],
       "rule": "/api/code/libraries/<library_id>/trace",
+      "status": "implemented"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "rule": "/api/code/review-decisions",
       "status": "implemented"
     },
     {

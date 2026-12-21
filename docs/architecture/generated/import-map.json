@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "37d4a9a16fddad05a50c451f5e727a983807394db709b4ceb38af0c8f29d5b6e"
+    "source_sha256": "09c43c52e8f1d044402f85fbc7bdaabadf13b3d1d50a21478f975af20d6b9817"
   },
   "cycles": [
     [
@@ -797,6 +797,10 @@
     {
       "from": "routes.code_libraries",
       "to": "services.governance.code_audit"
+    },
+    {
+      "from": "routes.code_libraries",
+      "to": "services.governance.personal_approval"
     },
     {
       "from": "routes.code_libraries",
@@ -6145,7 +6149,7 @@
   ],
   "stats": {
     "cycles": 6,
-    "internal_imports": 1332,
+    "internal_imports": 1333,
     "modules": 706,
     "parse_errors": 11
   }
