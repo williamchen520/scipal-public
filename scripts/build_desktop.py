@@ -13,7 +13,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def build_command(*, name: str = "SciPalWorkbench", windowed: bool = True) -> list[str]:
+def build_command(
+    *, name: str = "SciPalWorkbench", windowed: bool = True, remote: bool = False,
+) -> list[str]:
+    if remote:
+        command = [
+            sys.executable, "-m", "PyInstaller",
+            "--noconfirm", "--clean",
+            "--name", name,
+            "--distpath", str(ROOT / "dist-desktop"),
+            "--workpath", str(ROOT / "build-desktop"),
+            "--specpath", str(ROOT / "build-desktop"),
+            "--paths", str(ROOT),
+        ]
+        if windowed:
+            command.insert(3, "--windowed")
+        command.append(str(ROOT / "scripts" / "scipal_desktop_remote.py"))
+        return command
     sep = os.pathsep
     command = [
         sys.executable, "-m", "PyInstaller",
@@ -38,15 +54,18 @@ def build_command(*, name: str = "SciPalWorkbench", windowed: bool = True) -> li
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--name", default="SciPalWorkbench")
+    parser.add_argument("--name", default="")
+    parser.add_argument("--remote", action="store_true",
+                        help="build the thin remote-only client instead of a full backend")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-window", action="store_true")
     args = parser.parse_args(argv)
 
-    if not (ROOT / "web" / "dist" / "index.html").is_file():
+    name = args.name or ("SciPalRemote" if args.remote else "SciPalWorkbench")
+    if not args.remote and not (ROOT / "web" / "dist" / "index.html").is_file():
         print("web/dist/index.html missing; run npm run build in web/", file=sys.stderr)
         return 2
-    command = build_command(name=args.name, windowed=not args.no_window)
+    command = build_command(name=name, windowed=not args.no_window, remote=args.remote)
     if args.dry_run:
         print(" ".join(shlex.quote(part) for part in command))
         return 0

@@ -35,6 +35,26 @@ Flask; this is the mode for a desktop client connected to an existing
 PostgreSQL-backed SciPal service. It is incompatible with
 `--web/--legacy/--page/--serve`.
 
+`scripts/scipal_desktop_remote.py` is the thin remote-only entry point. It
+contains no local backend imports and can be packaged without bundling
+Python/ML services:
+
+```powershell
+python scripts/scipal_desktop_remote.py --url https://scipal.example
+python scripts/build_desktop.py --remote --dry-run
+python scripts/build_desktop.py --remote
+```
+
+The remote client defaults to `SCIPAL_DESKTOP_URL` if `--url` is omitted.
+
+Validated thin remote build on 2026-12-21:
+
+```text
+dist-desktop/SciPalRemote/SciPalRemote.exe --help: exit 0
+total output about 35 MB
+no frontend, routes, services, code_rag or plugins are bundled
+```
+
 `--serve` starts the local backend and keeps it running without a PyWebView
 window. It prints `SCIPAL_DESKTOP_SERVING` after the URL line and is intended
 as a sidecar entry point for Tauri or another desktop host.
