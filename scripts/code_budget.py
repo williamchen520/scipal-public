@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Count production code against the Solo Lite budget.
 
-Production excludes tests, eval, scripts, self-check, vendor and generated files.
+Production excludes tests, eval, scripts, self-check, frontend, vendor and generated files.
 """
 
 from __future__ import annotations

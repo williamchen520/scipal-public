@@ -23,8 +23,8 @@
     "batch_*.py",
     "build_abstracts_db.py"
   ],
-  "frontend_roots": ["frontend"],
-  "frontend_extensions": [".js", ".jsx", ".ts", ".tsx", ".html", ".css"],
+  "frontend_roots": [],
+  "frontend_extensions": [],
   "exclude_parts": [
     "__pycache__",
     "vendor",

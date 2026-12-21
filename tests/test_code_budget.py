@@ -38,6 +38,11 @@ class CodeBudgetTest(unittest.TestCase):
         self.assertEqual(config["warning"], 150000)
         self.assertLess(config["warning"], config["limit"])
 
+    def test_repo_budget_excludes_frontend(self):
+        config = json.loads(Path("docs/architecture/code-budget.json").read_text(encoding="utf-8"))
+        self.assertEqual(config.get("frontend_roots", []), [])
+        self.assertEqual(config.get("frontend_extensions", []), [])
+
 
 if __name__ == "__main__":
     unittest.main()
