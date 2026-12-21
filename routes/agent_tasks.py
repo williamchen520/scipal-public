@@ -9,7 +9,7 @@ from typing import Any
 from flask import Blueprint, jsonify, request
 
 from services.db.pg_pool import core_connection
-from services.scheduler.task_trace import trace_event
+from services.scheduler.task_trace import reconstruct, trace_event
 from services.security.human_action import require_human_action
 from services.security.principal import current
 
@@ -120,7 +120,13 @@ def build_agent_tasks_blueprint() -> Blueprint:
             row = pg.execute("SELECT * FROM agent_tasks WHERE task_id=%s", (task_id,)).fetchone()
         if not row:
             return _error("task not found", 404)
-        return jsonify(_row(row))
+        result = _row(row)
+        include_trace = str(request.args.get("trace") or "").strip().lower() in {
+            "1", "true", "yes", "on",
+        }
+        if include_trace:
+            result["trace"] = reconstruct(task_id)
+        return jsonify(result)
 
     @bp.post("/<task_id>/cancel")
     def cancel(task_id: str):
