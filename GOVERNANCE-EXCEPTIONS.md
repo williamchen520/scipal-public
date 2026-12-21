@@ -5776,3 +5776,26 @@ Follow-up:
 ```text
 analyze T2 context compaction alignment and T3 tool permission / sandbox / human gate before implementation
 ```
+
+
+## 2026-12-22 — PR #1977 TS Agent T2/T3 design tables
+
+```text
+PR: #1977
+base: dev
+approved_by: human (session user "批准合并。分析一下Q1-Q8的取舍和优缺点")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T2 context compaction alignment design tables
+  T3 tool permission / sandbox / human gate design tables
+  Q1-Q8 open decisions documented
+  docs-only; SCALE_COUNTERS_OK; PRECHECK_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+analyze Q1-Q8 tradeoffs before T2/T3 implementation
+```
