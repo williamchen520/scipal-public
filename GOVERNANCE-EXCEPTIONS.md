@@ -5639,3 +5639,25 @@ Follow-up:
 ```text
 execute C3 context_digest audit binding
 ```
+
+
+## 2026-12-21 — PR #1971 BioContextPack audit binding
+
+```text
+PR: #1971
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  bio.context.used audit event with context_digest/evidence_refs
+  tests.test_bio_context_audit: 3 tests, OK
+  full suite: 2861 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute C4 provider context handoff
+```

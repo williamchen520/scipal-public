@@ -214,6 +214,7 @@ Wired and verified in the baseline:
   BioContextPack contract with bounded tokens, layers, edges and canonical digest,
   BioContextAssembler reads case/tool/evidence/run/audit records without raw payloads,
   BioContextPolicies apply stage budgets, deterministic priority and redaction,
+  bio.context.used audit events bind context_digest, evidence refs and trace keys,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -458,7 +459,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2858 unit/integration tests (70 skipped)
+2861 unit/integration tests (70 skipped)
 ```
 
 ---
