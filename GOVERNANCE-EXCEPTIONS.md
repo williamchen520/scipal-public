@@ -5190,3 +5190,27 @@ Follow-up:
 ```text
 finish desktop release packaging: install script, checksum, release checklist
 ```
+
+
+## 2026-12-21 — PR #1952 desktop checksum and portable installer
+
+```text
+PR: #1952
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  remote zip checksum generated
+  install_desktop.ps1 extracts, checks exe and creates shortcut
+  installed SciPalRemote.exe --version exit 0
+  full suite: 2835 tests, OK (skipped=70)
+  code budget 130184 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+desktop work is at portable POC release; return to backend development
+```

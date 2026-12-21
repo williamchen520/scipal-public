@@ -53,6 +53,8 @@ connection window; `--config` selects another file;
 `SCIPAL_DESKTOP_CONFIG_DIR` overrides the directory. `--url` and
 `SCIPAL_DESKTOP_URL` take precedence and do not require setup. `--zip` creates
 `dist-desktop/<name>.zip` after a successful build.
+It also writes `dist-desktop/<name>.zip.sha256`. A portable install helper is
+available in `scripts/install_desktop.ps1`; see `docs/ops/desktop-release.md`.
 
 Validated thin remote build on 2026-12-21:
 
