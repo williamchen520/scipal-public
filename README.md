@@ -194,6 +194,7 @@ Wired and verified in the baseline:
   production code budget excludes frontend/ and web/,
   Package Workbench panel available in the Vue /bio/code page,
   desktop shell resolves the local tenancy owner for the desktop session,
+  PyInstaller desktop packaging POC command (dry-run plus bundle inputs),
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
   worker install HKCU Run fallback smoke,
@@ -437,7 +438,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 146 locked migrations
 18 capability entries
-2829 unit/integration tests (70 skipped)
+2830 unit/integration tests (70 skipped)
 ```
 
 ---

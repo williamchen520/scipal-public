@@ -5069,3 +5069,26 @@ Follow-up:
 ```text
 desktop packaging readiness and PyInstaller POC script
 ```
+
+
+## 2026-12-21 — PR #1947 desktop packaging POC
+
+```text
+PR: #1947
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  build_desktop.py emits PyInstaller command and bundles frontend/web dist
+  dry-run command exit 0
+  tests.test_desktop_packaging: 1 test, OK
+  full suite: 2830 tests, OK (skipped=70)
+  code budget 130184 / warning 150000 / limit 175000
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+desktop shell defaults to built Vue SPA with legacy fallback

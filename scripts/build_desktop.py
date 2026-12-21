@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Build a PyInstaller POC for the PyWebView desktop shell."""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import os
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def build_command(*, name: str = "SciPalWorkbench", windowed: bool = True) -> list[str]:
+    sep = os.pathsep
+    command = [
+        sys.executable, "-m", "PyInstaller",
+        "--noconfirm", "--clean",
+        "--name", name,
+        "--distpath", str(ROOT / "dist-desktop"),
+        "--workpath", str(ROOT / "build-desktop"),
+        "--specpath", str(ROOT / "build-desktop"),
+        "--paths", str(ROOT),
+        "--add-data", f"{ROOT / 'frontend'}{sep}frontend",
+        "--add-data", f"{ROOT / 'web' / 'dist'}{sep}web/dist",
+        "--collect-submodules", "routes",
+        "--collect-submodules", "services",
+        "--collect-submodules", "code_rag",
+        "--collect-submodules", "plugins",
+    ]
+    if windowed:
+        command.insert(3, "--windowed")
+    command.append(str(ROOT / "scripts" / "scipal_desktop.py"))
+    return command
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--name", default="SciPalWorkbench")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--no-window", action="store_true")
+    args = parser.parse_args(argv)
+
+    if not (ROOT / "web" / "dist" / "index.html").is_file():
+        print("web/dist/index.html missing; run npm run build in web/", file=sys.stderr)
+        return 2
+    command = build_command(name=args.name, windowed=not args.no_window)
+    if args.dry_run:
+        print(" ".join(shlex.quote(part) for part in command))
+        return 0
+    if importlib.util.find_spec("PyInstaller") is None:
+        print("PyInstaller is not installed; run: pip install -r requirements-desktop.txt", file=sys.stderr)
+        return 2
+    return subprocess.run(command, cwd=ROOT, check=False).returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

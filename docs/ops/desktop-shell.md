@@ -36,6 +36,20 @@ PostgreSQL-backed SciPal service. It is incompatible with `--web/--page/--serve`
 window. It prints `SCIPAL_DESKTOP_SERVING` after the URL line and is intended
 as a sidecar entry point for Tauri or another desktop host.
 
+## Packaging POC
+
+```powershell
+python scripts/build_desktop.py --dry-run
+pip install -r requirements-desktop.txt
+python scripts/build_desktop.py
+```
+
+The build command bundles `frontend/`, `web/dist/`, routes, services,
+code_rag and plugins with PyInstaller. It outputs under `dist-desktop/` and
+uses `--windowed` by default. `--dry-run` prints the command without requiring
+PyInstaller. This is a packaging POC; installer signing and auto-update are not
+included.
+
 `--print-url` starts the server, prints the URL and exits; useful for smoke
 testing without installing PyWebView.
 
