@@ -25,12 +25,15 @@ shuts down the local server when the window closes
 
 `--web` serves the built Vue SPA from `web/dist` with SPA fallback for
 non-API history routes. Build it first with `npm run build` in `web/`.
-Without `--web`, the default remains the legacy
-`/package-workbench.html` surface.
+When `web/dist/index.html` exists, the shell defaults to that Vue SPA; if it is
+missing, it falls back to the legacy `/package-workbench.html` surface.
+`--legacy` forces the legacy surface, and `--page` selects a legacy page unless
+`--web` is also given.
 
 `--url http(s)://host` loads a remote SciPal frontend without starting local
 Flask; this is the mode for a desktop client connected to an existing
-PostgreSQL-backed SciPal service. It is incompatible with `--web/--page/--serve`.
+PostgreSQL-backed SciPal service. It is incompatible with
+`--web/--legacy/--page/--serve`.
 
 `--serve` starts the local backend and keeps it running without a PyWebView
 window. It prints `SCIPAL_DESKTOP_SERVING` after the URL line and is intended

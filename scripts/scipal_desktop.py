@@ -31,6 +31,13 @@ def desktop_page(page: str, web: bool) -> str:
     return page or ("/" if web else "/package-workbench.html")
 
 
+def resolve_surface(page: str, web: bool, legacy: bool, dist_available: bool) -> tuple[str, bool]:
+    if web and legacy:
+        raise ValueError("--web and --legacy are mutually exclusive")
+    use_web = web or (not legacy and not page and dist_available)
+    return desktop_page(page, use_web), use_web
+
+
 def remote_target(url: str) -> str:
     parsed = urllib.parse.urlsplit(str(url or "").strip())
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
@@ -91,6 +98,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--page", default="")
     parser.add_argument("--web", action="store_true",
                         help="serve the built Vue SPA from web/dist")
+    parser.add_argument("--legacy", action="store_true",
+                        help="force the legacy frontend page")
     parser.add_argument("--url", default="",
                         help="load a remote SciPal URL without starting local Flask")
     parser.add_argument("--serve", action="store_true",
@@ -102,8 +111,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.url:
-        if args.serve or args.web or args.page:
-            parser.error("--url cannot be combined with --serve/--web/--page")
+        if args.serve or args.web or args.legacy or args.page:
+            parser.error("--url cannot be combined with --serve/--web/--legacy/--page")
         try:
             target = remote_target(args.url)
         except ValueError as exc:
@@ -128,8 +137,15 @@ def main(argv: list[str] | None = None) -> int:
     token = _prepare_environment()
     from werkzeug.serving import make_server
 
+    dist_available = (ROOT / "web" / "dist" / "index.html").is_file()
     try:
-        app = _load_app(web=args.web)
+        target_page, use_web = resolve_surface(
+            args.page, args.web, args.legacy, dist_available,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    try:
+        app = _load_app(web=use_web)
     except FileNotFoundError as exc:
         print(f"SCIPAL_DESKTOP {exc}", file=sys.stderr)
         return 2
@@ -138,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     thread.start()
     url = build_url(
         f"http://127.0.0.1:{server.server_port}",
-        desktop_page(args.page, args.web), token,
+        target_page, token,
     )
     print(f"SCIPAL_DESKTOP url={url}", flush=True)
     if args.print_url:
