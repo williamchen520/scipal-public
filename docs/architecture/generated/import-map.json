@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "4914e201c2fd71c9806d217f84ab61d334e4daf398099cf4f6a4cd3a11e76cd9"
+    "source_sha256": "8a6c94ac42f5a7107813b4bf8d5f271dbeca2c722086babe33b0334f001e5225"
   },
   "cycles": [
     [
@@ -5744,6 +5744,7 @@
     "services.agents.ts_agent_grant",
     "services.agents.ts_agent_human_gate",
     "services.agents.ts_agent_policy",
+    "services.agents.ts_agent_session_policy",
     "services.ai",
     "services.ai.envelope_builder",
     "services.ai.rag_validator",
@@ -6339,7 +6340,7 @@
   "stats": {
     "cycles": 7,
     "internal_imports": 1375,
-    "modules": 721,
+    "modules": 722,
     "parse_errors": 11
   }
 }

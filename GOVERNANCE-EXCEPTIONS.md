@@ -5964,3 +5964,26 @@ Follow-up:
 ```text
 execute T3.3 sandbox runtime policy
 ```
+
+
+## 2026-12-22 — PR #1985 TS Agent sandbox profile
+
+```text
+PR: #1985
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  hardened sandbox spec and docker args
+  network none, read-only, cap-drop, non-root, resource limits
+  tests.test_ts_agent_sandbox: 3 tests, OK
+  full suite: 2904 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute T3.6 threat-model tests
+```
