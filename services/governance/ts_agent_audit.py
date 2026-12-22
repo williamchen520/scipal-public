@@ -5,7 +5,9 @@ from typing import Any
 
 from services.db.pg_pool import core_connection
 from services.governance.audit import append_audit, new_event
+from services.runtime.bio_context import ContextPackError
 from services.runtime.canonical_json import sha256_hex
+from services.runtime.ts_agent_context import validate_context_anchor
 
 
 def record_ts_agent_tool_call(
@@ -50,6 +52,63 @@ def record_ts_agent_tool_call(
                 "stage": str(stage or ""),
                 "context_digest": str(context_digest or ""),
                 "arguments_digest": arguments_digest,
+            },
+        )
+        append_audit(pg, event)
+        pg.commit()
+    return event.event_id
+
+
+def record_ts_agent_compaction(
+    *,
+    workspace_id: str,
+    actor: str,
+    anchor: dict[str, Any],
+    provider: str = "ts_agent",
+    agent_version: str = "",
+    session_id: str = "",
+    before_tokens: int = 0,
+    after_tokens: int = 0,
+    summary_hash: str = "",
+    kept_entries: int = 0,
+    evidence_refs_present: bool = True,
+    approval_state_preserved: bool = True,
+    result: str = "succeeded",
+    failure_reason: str = "",
+) -> str:
+    if not str(workspace_id or "").strip() or not str(actor or "").strip():
+        return ""
+    errors = validate_context_anchor(anchor)
+    if errors:
+        raise ContextPackError("; ".join(errors))
+    if not str(session_id or "").strip() or not str(summary_hash or "").strip():
+        raise ContextPackError("compaction requires session_id and summary_hash")
+    with core_connection() as pg:
+        event = new_event(
+            workspace_id=workspace_id,
+            aggregate_type="ts_agent_context",
+            aggregate_id=str(anchor.get("context_id") or ""),
+            action="provider.context.compacted",
+            result=result,
+            actor_id=actor,
+            task_id=str(anchor.get("task_id") or ""),
+            run_id=str(anchor.get("run_id") or ""),
+            object_digest=str(summary_hash),
+            evidence_refs=tuple(str(item) for item in anchor.get("evidence_refs") or []),
+            metadata={
+                "provider": str(provider or ""),
+                "agent_version": str(agent_version or ""),
+                "session_id": str(session_id or ""),
+                "context_id": str(anchor.get("context_id") or ""),
+                "context_digest": str(anchor.get("context_digest") or ""),
+                "anchor_digest": str(anchor.get("anchor_digest") or ""),
+                "before_tokens": int(before_tokens),
+                "after_tokens": int(after_tokens),
+                "summary_hash": str(summary_hash),
+                "kept_entries": int(kept_entries),
+                "evidence_refs_present": bool(evidence_refs_present),
+                "approval_state_preserved": bool(approval_state_preserved),
+                "failure_reason": str(failure_reason or ""),
             },
         )
         append_audit(pg, event)

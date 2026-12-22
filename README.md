@@ -222,6 +222,7 @@ Wired and verified in the baseline:
   TS Agent Context Anchor and stage capability policy are defined,
   TS Agent gateway grants are short-lived scoped HMAC grants with tool audit,
   TS Agent context snapshots are TTL/data_class-bound and re-handoff ready,
+  provider.context.compacted audit records anchor and summary digest metadata,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -466,7 +467,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 147 locked migrations
 18 capability entries
-2889 unit/integration tests (70 skipped)
+2891 unit/integration tests (70 skipped)
 ```
 
 ---

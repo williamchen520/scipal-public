@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "07dfa17c58ba9d624d576ace079d24c74164e50a75f690d80cd11d4db40d0eea"
+    "source_sha256": "81087ad754ebb8973746b7b7406d0f3b8d20f392b15d6ff9d3f28b078ab294f2"
   },
   "cycles": [
     [
@@ -2390,7 +2390,15 @@
     },
     {
       "from": "services.governance.ts_agent_audit",
+      "to": "services.runtime.bio_context"
+    },
+    {
+      "from": "services.governance.ts_agent_audit",
       "to": "services.runtime.canonical_json"
+    },
+    {
+      "from": "services.governance.ts_agent_audit",
+      "to": "services.runtime.ts_agent_context"
     },
     {
       "from": "services.harness",
@@ -4425,6 +4433,22 @@
       "to": "services.runtime.canonical_json"
     },
     {
+      "from": "services.runtime.ts_agent_snapshot",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.ts_agent_snapshot",
+      "to": "services.runtime.bio_context"
+    },
+    {
+      "from": "services.runtime.ts_agent_snapshot",
+      "to": "services.runtime.canonical_json"
+    },
+    {
+      "from": "services.runtime.ts_agent_snapshot",
+      "to": "services.runtime.ts_agent_context"
+    },
+    {
       "from": "services.scheduler.hitl",
       "to": "services.db.pg_pool"
     },
@@ -6077,6 +6101,7 @@
     "services.runtime.tool_inspector",
     "services.runtime.tool_releases",
     "services.runtime.ts_agent_context",
+    "services.runtime.ts_agent_snapshot",
     "services.runtime.validation_policy",
     "services.runtime.validation_sensitivity",
     "services.scheduler",
@@ -6287,8 +6312,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1363,
-    "modules": 718,
+    "internal_imports": 1369,
+    "modules": 719,
     "parse_errors": 11
   }
 }
