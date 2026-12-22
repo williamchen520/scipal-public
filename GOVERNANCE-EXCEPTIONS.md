@@ -5895,3 +5895,26 @@ Follow-up:
 ```text
 execute T2.5 failure/re-handoff flow
 ```
+
+
+## 2026-12-22 — PR #1982 TS Agent re-handoff flow
+
+```text
+PR: #1982
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  explicit rehandoff_from_snapshot
+  snapshot/anchor validation and digest binding
+  tests.test_ts_agent_rehandoff: 3 tests, OK
+  full suite: 2894 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute T3.4 human gate integration
+```
