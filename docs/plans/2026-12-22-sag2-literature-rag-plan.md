@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1/L3.2/L3.3 DONE, L4-L6 TODO  
+> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1/L3.2/L3.3/L4 (pilot) DONE, L5-L6 TODO  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -171,7 +171,7 @@ latency and decision-model cost reported before production decision
 | L3.1 | Expansion core | pure SAG2-style candidate expansion module | deterministic 1-hop and 2-hop runs | P0 | DONE |
 | L3.2 | Literature adapter | adapter to existing literature evidence schema | paper/paragraph/evidence provenance preserved | P0 | DONE |
 | L3.3 | Retrieval integration | disabled-by-default `hybrid_sag2` path | no production default; compare against baseline | P1 | DONE |
-| L4 | Decision model ablation | local-model vs no-model comparison | quality, call count, latency, token estimate reported | P1 | TODO |
+| L4 | Decision model ablation | local-model vs no-model comparison | quality, call count, latency, token estimate reported | P1 | DONE (pilot) |
 | L5 | Bio entity/provenance validation | alias/ambiguous entity and citation checks | no provenance loss; guard tests | P1 | TODO |
 | L6 | Go/no-go report | recommendation: defer, keep experiment, or integrate | human approval before any production change | P1 | TODO |
 
@@ -310,6 +310,27 @@ eval/results/sag2_compare_pilot.json
 
 The 3-query pilot shows no difference; it is only a runner smoke result. A
 larger run is still required before interpreting expansion quality.
+
+### 7.10 L4 pilot evidence
+
+```text
+services/search/sag2_decision.py
+  LocalLLMDecisionModel through ModelGateway
+  candidate-text scores constrained to candidate IDs
+
+eval/results/sag2_compare_decision_pilot.json
+eval/results/sag2_compare_no_decision_pilot.json
+
+first 2 compatible queries:
+  baseline recall@10 0.5
+  1-hop recall@10 0.5
+  2-hop recall@10 0.5
+  with decision model: 6 calls (1-hop), 8 calls (2-hop)
+  without decision model: same recall
+```
+
+The pilot shows no quality gain and no latency/token accounting. It is a
+decision-model ablation smoke result, not evidence for or against SAG2.
 
 ## 8. Implementation boundary if L6 passes
 

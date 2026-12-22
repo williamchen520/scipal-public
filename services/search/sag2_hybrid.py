@@ -35,12 +35,14 @@ class HybridSag2Retriever:
         config: Sag2Config | None = None,
         enabled: bool | None = None,
         environ: Mapping[str, str] | None = None,
+        score_fn: Callable[[str, list[str], list[Any]], Mapping[str, float]] | None = None,
     ) -> None:
         self.search_fn = search_fn
         self.config = config
         self.enabled = (
             sag2_literature_enabled(environ) if enabled is None else bool(enabled)
         )
+        self.score_fn = score_fn
 
     def retrieve(self, query: str, top_k: int = 10) -> dict[str, Any]:
         if not self.enabled:
@@ -52,7 +54,7 @@ class HybridSag2Retriever:
         initial_pool = max(top_k, int((self.config or Sag2Config()).initial_pool))
         initial = list(self.search_fn(query, initial_pool))
         result, evidence = expand_literature(
-            query, initial, self.search_fn, config=self.config,
+            query, initial, self.search_fn, config=self.config, score_fn=self.score_fn,
         )
         return {
             "query": query,

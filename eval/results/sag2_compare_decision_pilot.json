@@ -1,0 +1,111 @@
+{
+  "config": {
+    "top_k": 10,
+    "initial_pool": 10,
+    "rounds": [
+      1,
+      2
+    ],
+    "decision_model": true
+  },
+  "systems": {
+    "hybrid_baseline": {
+      "summary": {
+        "questions": 2,
+        "recall@10": 0.5,
+        "mrr": 0.5,
+        "ndcg@10": 0.5,
+        "refusal_total": 0,
+        "refusal_accuracy": 0.0
+      },
+      "rows": [
+        {
+          "id": "q009",
+          "question": "What are the main global challenges in colorectal cancer burden despite screening?",
+          "recall": 0.0,
+          "mrr": 0.0,
+          "ndcg": 0.0,
+          "hit_rank": null,
+          "returned": 10,
+          "gold": 1
+        },
+        {
+          "id": "q010",
+          "question": "What is the central paradox of immune checkpoint blockade described in the ICI position article?",
+          "recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "hit_rank": 1,
+          "returned": 10,
+          "gold": 1
+        }
+      ]
+    },
+    "hybrid_sag2_1hop": {
+      "summary": {
+        "questions": 2,
+        "recall@10": 0.5,
+        "mrr": 0.5,
+        "ndcg@10": 0.5,
+        "refusal_total": 0,
+        "refusal_accuracy": 0.0
+      },
+      "rows": [
+        {
+          "id": "q009",
+          "question": "What are the main global challenges in colorectal cancer burden despite screening?",
+          "recall": 0.0,
+          "mrr": 0.0,
+          "ndcg": 0.0,
+          "hit_rank": null,
+          "returned": 10,
+          "gold": 1
+        },
+        {
+          "id": "q010",
+          "question": "What is the central paradox of immune checkpoint blockade described in the ICI position article?",
+          "recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "hit_rank": 1,
+          "returned": 10,
+          "gold": 1
+        }
+      ],
+      "decision_calls": 6
+    },
+    "hybrid_sag2_2hop": {
+      "summary": {
+        "questions": 2,
+        "recall@10": 0.5,
+        "mrr": 0.5,
+        "ndcg@10": 0.5,
+        "refusal_total": 0,
+        "refusal_accuracy": 0.0
+      },
+      "rows": [
+        {
+          "id": "q009",
+          "question": "What are the main global challenges in colorectal cancer burden despite screening?",
+          "recall": 0.0,
+          "mrr": 0.0,
+          "ndcg": 0.0,
+          "hit_rank": null,
+          "returned": 10,
+          "gold": 1
+        },
+        {
+          "id": "q010",
+          "question": "What is the central paradox of immune checkpoint blockade described in the ICI position article?",
+          "recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "hit_rank": 1,
+          "returned": 10,
+          "gold": 1
+        }
+      ],
+      "decision_calls": 8
+    }
+  }
+}

@@ -6429,3 +6429,26 @@ Follow-up:
 ```text
 implement L4 decision-model ablation
 ```
+
+
+## 2026-12-22 — PR #2006 SAG2 decision-model ablation
+
+```text
+PR: #2006
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  LocalLLMDecisionModel and comparison runner decision option
+  2-query pilot: no quality gain, 6/8 decision calls
+  tests.test_sag2_decision: 2 tests, OK
+  full suite: 2939 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+implement L5 SAG2 provenance/entity guard
+```
