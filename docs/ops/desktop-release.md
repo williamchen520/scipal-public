@@ -26,6 +26,10 @@ dist-desktop/SciPalRemote.zip.sha256
 dist-desktop\SciPalRemote\SciPalRemote.exe --version
 dist-desktop\SciPalRemote\SciPalRemote.exe --url https://scipal.example --print-url
 Get-FileHash dist-desktop\SciPalRemote.zip -Algorithm SHA256
+
+# release verification gate (currently reports NotSigned)
+python scripts\check_desktop_release.py --artifact-dir dist-desktop
+python scripts\check_desktop_release.py --artifact-dir dist-desktop --require-signature
 ```
 
 Manual checks:
@@ -69,6 +73,10 @@ publish release notes and the remote URL requirement
 test a clean Windows profile
 test upgrade from the previous version
 ```
+
+`scripts/check_desktop_release.py` verifies the zip checksum, exe presence,
+and Authenticode signature status. `--require-signature` is a release gate and
+will fail until a signing certificate is configured.
 
 Validated on Windows on 2026-12-21:
 

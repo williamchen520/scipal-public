@@ -6208,3 +6208,25 @@ Follow-up:
 ```text
 select next deferred work item
 ```
+
+
+## 2026-12-22 — PR #1996 desktop release verification gate
+
+```text
+PR: #1996
+base: dev
+approved_by: human (session user "批准合并。现在是什么状态")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  desktop release checksum/signature verification gate
+  tests.test_desktop_release_check: 3 tests, OK
+  full suite: 2920 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+report current project status; B5 signing/installer/auto-update remain
+```
