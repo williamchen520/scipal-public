@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "e2a9c86f758c1474ff2770dde5dbecb73fc086ddebe009515bd933a3d68ac12f"
+    "source_sha256": "1de922a9c422cc87879074a30f339002cc512497e4b4d22c435a55b617085e30"
   },
   "bindings": [
     {
@@ -1925,6 +1925,16 @@
       "source_module": "services.runtime.tool_inspector",
       "target_module": "",
       "target_symbol": "lineno"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\runtime\\ts_agent_snapshot.py",
+      "kind": "dynamic_getattr",
+      "line": 150,
+      "name": "rowcount",
+      "source_module": "services.runtime.ts_agent_snapshot",
+      "target_module": "",
+      "target_symbol": "rowcount"
     },
     {
       "confidence": "heuristic",
@@ -7183,16 +7193,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 717,
+    "bindings": 718,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 90,
+      "dynamic_getattr": 91,
       "dynamic_import": 6,
       "env": 464,
       "registry": 39
     },
     "unresolved_dynamic": 20,
-    "unresolved_target": 253
+    "unresolved_target": 254
   },
   "unresolved_dynamic": [
     {
