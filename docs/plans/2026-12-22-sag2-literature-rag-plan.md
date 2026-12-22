@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1/L3.2/L3.3/L4/L5 DONE, L6 TODO  
+> Status: COMPLETE; L0-L5 DONE, L6 DONE — keep experiment, defer production integration  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -173,7 +173,7 @@ latency and decision-model cost reported before production decision
 | L3.3 | Retrieval integration | disabled-by-default `hybrid_sag2` path | no production default; compare against baseline | P1 | DONE |
 | L4 | Decision model ablation | local-model vs no-model comparison | quality, call count, latency, token estimate reported | P1 | DONE (pilot) |
 | L5 | Bio entity/provenance validation | alias/ambiguous entity and citation checks | no provenance loss; guard tests | P1 | DONE |
-| L6 | Go/no-go report | recommendation: defer, keep experiment, or integrate | human approval before any production change | P1 | TODO |
+| L6 | Go/no-go report | recommendation: defer, keep experiment, or integrate | human approval before any production change | P1 | DONE |
 
 ### 7.1 Existing assets and boundaries
 
@@ -342,6 +342,18 @@ services/search/sag2_provenance.py
   sag2 round / expanded_from / activated_terms checks
   optional guard_fn ambiguous / unknown_ratio checks
 tests/test_sag2_provenance.py: 4 tests, OK
+```
+
+### 7.12 L6 go/no-go
+
+```text
+docs/ops/SAG2-Literature-GoNoGo-2026-12-22.md
+decision: keep experiment, defer production integration
+production default: no
+experiment flag: SCIPAL_SAG2_LITERATURE_MODE (default off)
+
+The decision is based on the L2 baseline no-gain pilots, the mostly
+auto-candidate compatible set, and the missing latency/token accounting.
 ```
 
 ## 8. Implementation boundary if L6 passes
