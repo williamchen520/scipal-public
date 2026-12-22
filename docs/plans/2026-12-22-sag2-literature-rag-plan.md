@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: active execution plan; L0/L1.1/L1.2 DONE, L2-L6 TODO  
+> Status: active execution plan; L0/L1.1/L1.2/L2 DONE (baseline caveat), L3-L6 TODO  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -166,8 +166,8 @@ latency and decision-model cost reported before production decision
 | L0 | Freeze this plan | plan table + boundaries | approved scope and metrics | P0 | DONE |
 | L1.1 | Select source query pool | candidate pool from existing `eval/gold/` literature questions | source IDs and paper/paragraph refs retained | P0 | DONE |
 | L1.2 | Curate multi-hop queries | reviewed query file with expected evidence IDs | 50-100 queries across single-hop/multi-hop/negative | P0 | DONE |
-| L2.1 | BM25 baseline | PG/BM25 literature baseline report | Recall@10, nDCG@10, MRR, latency recorded | P0 | TODO |
-| L2.2 | Hybrid baseline | current vector/hybrid literature report | same metrics, per category breakdown | P0 | TODO |
+| L2.1 | Lexical baseline | PostgreSQL FTS literature baseline report | Recall@10, nDCG@10, MRR recorded | P0 | DONE |
+| L2.2 | Hybrid baseline | current vector/hybrid literature report | same metrics, recorded | P0 | DONE |
 | L3.1 | Expansion core | pure SAG2-style candidate expansion module | deterministic 1-hop and 2-hop runs | P0 | TODO |
 | L3.2 | Literature adapter | adapter to existing literature evidence schema | paper/paragraph/evidence provenance preserved | P0 | TODO |
 | L3.3 | Retrieval integration | disabled-by-default `hybrid_sag2` path | no production default; compare against baseline | P1 | TODO |
@@ -232,6 +232,28 @@ no_answer: 4
 The reviewed pilot set reaches 50 queries. The multi-hop subset is still only
 4 queries; L2 scores should report that subset separately rather than treating
 it as evidence of general multi-hop superiority.
+
+### 7.5 L2 evidence
+
+```text
+eval/gold/sag2_literature_compatible.jsonl
+  legacy -> current corpus mapping
+  80 compatible rows / 76 answerable rows / 4 refusal rows
+
+eval/results/sag2_baseline_fts.json
+  PostgreSQL FTS: Recall@10 0.1316, MRR 0.1250, nDCG@10 0.1267
+eval/results/sag2_baseline_hybrid.json
+  current hybrid: Recall@10 0.5592, MRR 0.4213, nDCG@10 0.4498
+  refusal accuracy 0.0
+
+docs/ops/SAG2-Literature-Baseline-2026-12-22.md
+```
+
+Caveat: the L1.2 reviewed 50-query set uses legacy corpus IDs and is not
+compatible with `scipal_rebuild`. L2 ran on the provisional compatible mapping
+(14 legacy-curated + 66 auto-candidate queries, only 1 multi-hop query). This
+is enough to establish a baseline gap, not enough to make a SAG2 production
+decision. L3 must preserve the same set and L6 must re-check the gold set.
 
 ## 8. Implementation boundary if L6 passes
 
