@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: active execution plan; L0 DONE, L1-L6 TODO  
+> Status: active execution plan; L0/L1.1 DONE, L1.2 IN PROGRESS, L2-L6 TODO  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -164,8 +164,8 @@ latency and decision-model cost reported before production decision
 | ID | Work item | Output | Acceptance | Priority | Status |
 |---|---|---|---|---|---|
 | L0 | Freeze this plan | plan table + boundaries | approved scope and metrics | P0 | DONE |
-| L1.1 | Select source query pool | candidate pool from existing `eval/gold/` literature questions | source IDs and paper/paragraph refs retained | P0 | TODO |
-| L1.2 | Curate multi-hop queries | reviewed query file with expected evidence IDs | 50-100 queries across single-hop/multi-hop/negative | P0 | TODO |
+| L1.1 | Select source query pool | candidate pool from existing `eval/gold/` literature questions | source IDs and paper/paragraph refs retained | P0 | DONE |
+| L1.2 | Curate multi-hop queries | reviewed query file with expected evidence IDs | 50-100 queries across single-hop/multi-hop/negative | P0 | IN PROGRESS |
 | L2.1 | BM25 baseline | PG/BM25 literature baseline report | Recall@10, nDCG@10, MRR, latency recorded | P0 | TODO |
 | L2.2 | Hybrid baseline | current vector/hybrid literature report | same metrics, per category breakdown | P0 | TODO |
 | L3.1 | Expansion core | pure SAG2-style candidate expansion module | deterministic 1-hop and 2-hop runs | P0 | TODO |
@@ -198,6 +198,25 @@ no production default until L6 human approval
 no docs/literature score merging
 no raw/restricted data sent to external models
 ```
+
+### 7.3 L1.1 evidence
+
+```text
+scripts/build_sag2_literature_pool.py
+eval/gold/sag2_literature_pool.jsonl
+eval/gold/sag2_literature_pool.summary.json
+
+queries: 100
+curated: 31
+auto_candidate: 69
+multi_hop: 4
+no_answer: 4
+single_hop: 23
+```
+
+L1.2 remains open: the 69 auto-candidate queries still need human review, and
+the multi-hop subset is only 4 queries. Do not treat L2 scores as final until
+that review is complete.
 
 ## 8. Implementation boundary if L6 passes
 
