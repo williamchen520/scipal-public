@@ -6518,3 +6518,25 @@ Follow-up:
 ```text
 report merged desktop B5 status; signing / installer / auto-update remain
 ```
+
+
+## 2026-12-23 — PR #2011 PG-only HybridSearch license guard
+
+```text
+PR: #2011
+base: dev
+approved_by: human (session user "批准，按建议合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  HybridSearch._attach_licenses skips optional license lookup when self.conn is None
+  tests.test_retrieval_license: 4 tests, OK
+  full suite: 2944 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+merge removable SAG2 plugin PR #2010 after this fix
+```

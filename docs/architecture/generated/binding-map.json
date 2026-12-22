@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "03df9acb2c0d31200d9c924c1dd8e273e1ccf6ee2ae368737858d80aeee3e565"
+    "source_sha256": "b805745d1fb0fb32e775d5195f589412490c522780136689d98ec4576970ad25"
   },
   "bindings": [
     {
@@ -5610,7 +5610,7 @@
       "confidence": "exact",
       "file": "services\\search\\hybrid_search.py",
       "kind": "env",
-      "line": 755,
+      "line": 759,
       "name": "SCIPAL_NEAR_DUP_THRESHOLD",
       "source_module": "services.search.hybrid_search",
       "target_module": "",
@@ -5640,7 +5640,7 @@
       "confidence": "exact",
       "file": "services\\search\\hybrid_search.py",
       "kind": "env",
-      "line": 871,
+      "line": 875,
       "name": "SCIPAL_SEARCH_META_BACKEND",
       "source_module": "services.search.hybrid_search",
       "target_module": "",
@@ -5670,7 +5670,7 @@
       "confidence": "exact",
       "file": "services\\search\\hybrid_search.py",
       "kind": "env",
-      "line": 872,
+      "line": 876,
       "name": "SCIPAL_VECTOR_BACKEND",
       "source_module": "services.search.hybrid_search",
       "target_module": "",
