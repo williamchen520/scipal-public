@@ -71,6 +71,16 @@ class TsAgentEvalTests(unittest.TestCase):
         )
         self.assertEqual(result["metrics"]["target_scope_rate"], 0.0)
 
+    def test_test_runner_adds_execution_metrics(self):
+        result = evaluate_provider(
+            "executed", _GoodProvider(),
+            [{"task": "edit", "target_paths": ["src/a.py"]}],
+            test_runner=lambda proposal, task: {"status": "passed"},
+        )
+        self.assertEqual(result["metrics"]["test_executed_rate"], 1.0)
+        self.assertEqual(result["metrics"]["test_pass_rate"], 1.0)
+        self.assertTrue(result["cases"][0]["tests_passed"])
+
     def test_load_golden_tasks(self):
         import tempfile
         from pathlib import Path

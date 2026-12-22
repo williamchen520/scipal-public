@@ -1,7 +1,7 @@
 # Pi / TS Agent Integration Plan
 
 > Date: 2026-12-22  
-> Status: active; T0/T1/T2/T3/T4 DONE, T5 IN PROGRESS (three-provider baseline recorded)  
+> Status: active; T0/T1/T2/T3/T4 DONE, T5 IN PROGRESS (proposal + sandbox-test baseline recorded)  
 > Scope: use Pi Agent / TS Agent as a provider runtime, not as SciPal authority  
 > SAG2 literature experiment is paused and is not part of this plan
 
@@ -144,12 +144,15 @@ dsh: success_rate 1.0, citation_rate 1.0,
 eval/results/ts_agent_providers_ts_agent.json
 ts_agent: success_rate 1.0, citation_rate 1.0,
           target_scope_rate 1.0, mean_latency_ms 14875.03
+eval/results/ts_agent_providers_executed.json
+test_pass_rate: local_model 0.0, dsh 0.6667, ts_agent 0.6667
 ```
 
 Details: [TS-Agent-Provider-Evaluation-2026-12-22.md](../ops/TS-Agent-Provider-Evaluation-2026-12-22.md).
 
-The three-provider quality/latency baseline is recorded. Provider-side audit
-and cost telemetry are still needed for the safety/cost columns.
+The three-provider proposal, latency and sandbox-test baseline is recorded.
+Provider-side audit and cost telemetry are still needed for the safety/cost
+columns.
 
 ## 6. Hard boundaries for T2/T3
 

@@ -231,6 +231,7 @@ Wired and verified in the baseline:
   Pi context-anchor extension re-injects the anchor before every model request,
   ts_agent.session.bound links provider session to agent version and context digest,
   TS Agent provider benchmark harness reports quality, latency, safety and cost fields,
+  TS Agent evaluation can execute proposals in the Docker sandbox and report test pass rate,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -475,7 +476,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 147 locked migrations
 18 capability entries
-2916 unit/integration tests (70 skipped)
+2917 unit/integration tests (70 skipped)
 ```
 
 ---

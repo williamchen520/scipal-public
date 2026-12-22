@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "96e02342e4f06d48113ecb6760f3a06b94650e6e1d7f0ec97441033a7aaeb00c"
+    "source_sha256": "03df9acb2c0d31200d9c924c1dd8e273e1ccf6ee2ae368737858d80aeee3e565"
   },
   "bindings": [
     {
@@ -1490,7 +1490,7 @@
       "confidence": "heuristic",
       "file": "services\\agents\\ts_agent_eval.py",
       "kind": "dynamic_getattr",
-      "line": 76,
+      "line": 77,
       "name": "citations",
       "source_module": "services.agents.ts_agent_eval",
       "target_module": "",
@@ -1500,7 +1500,7 @@
       "confidence": "heuristic",
       "file": "services\\agents\\ts_agent_eval.py",
       "kind": "dynamic_getattr",
-      "line": 75,
+      "line": 76,
       "name": "files",
       "source_module": "services.agents.ts_agent_eval",
       "target_module": "",
@@ -1510,7 +1510,7 @@
       "confidence": "heuristic",
       "file": "services\\agents\\ts_agent_eval.py",
       "kind": "dynamic_getattr",
-      "line": 87,
+      "line": 88,
       "name": "summary",
       "source_module": "services.agents.ts_agent_eval",
       "target_module": "",
