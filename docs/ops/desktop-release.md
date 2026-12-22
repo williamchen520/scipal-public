@@ -36,6 +36,7 @@ python scripts\check_desktop_release.py --artifact-dir dist-desktop --output dis
 ```
 
 Update policy: [desktop-update-policy.md](desktop-update-policy.md).
+Signing schedule: [desktop-signing-schedule.md](desktop-signing-schedule.md).
 
 Manual checks:
 
@@ -87,6 +88,16 @@ test upgrade from the previous version
 `scripts/check_desktop_release.py` verifies the zip checksum, exe presence,
 and Authenticode signature status. `--require-signature` is a release gate and
 will fail until a signing certificate is configured.
+
+Installer build (Inno Setup):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_desktop_installer.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File scripts\build_desktop_installer.ps1 -RequireSignature
+```
+
+The Inno Setup script is `deploy/desktop/scipalremote.iss`; `iscc.exe` is not
+installed in the current workspace, so an EXE installer has not been built.
 
 Validated on Windows on 2026-12-21:
 
