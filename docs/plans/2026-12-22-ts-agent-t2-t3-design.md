@@ -1,7 +1,7 @@
 # TS Agent T2/T3 Design Tables
 
 > Date: 2026-12-22  
-> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T2.2/T2.4/T2.5/T3.1/T3.2 DONE  
+> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T2.2/T2.4/T2.5/T3.1/T3.2/T3.4 DONE  
 > Scope: T2 context compaction alignment, T3 tool permission / sandbox / human gate  
 > SAG2 is paused and is not part of this design
 
@@ -274,7 +274,7 @@ kill switch and turn/token/time limits are tested
 | T3.1 | capability matrix implementation | allowlist + policy tests | approved design | DONE |
 | T3.2 | gateway token/audit | scoped token + per-call audit | T3.1 | DONE |
 | T3.3 | sandbox runtime | dedicated user/container + limits | T3.1 | TODO |
-| T3.4 | human gate integration | approval checks and structured denial | T3.1 | TODO |
+| T3.4 | human gate integration | approval checks and structured denial | T3.1 | DONE |
 | T3.5 | session/extension policy | retention, redaction, allowlist tests | T3.1 | TODO |
 | T3.6 | threat-model test suite | abuse/negative tests | T3.2-T3.5 | TODO |
 
@@ -368,6 +368,18 @@ services/runtime/ts_agent_rehandoff.py
   anchor + provider_handoff preserved
   expired snapshot raises snapshot_unavailable
 tests/test_ts_agent_rehandoff.py: 3 tests, OK
+```
+
+T3.4 foundation:
+
+```text
+services/agents/ts_agent_human_gate.py
+  authorize_gateway_action()
+  L0-L2 allowed by policy
+  L3/L4 require server-side approval_id
+  missing/invalid approval returns requires_human
+  approval consumption goes through ApprovalRegistry
+tests/test_ts_agent_human_gate.py: 4 tests, OK
 ```
 
 ## 4. Decision rule
