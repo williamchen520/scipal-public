@@ -6294,3 +6294,25 @@ Follow-up:
 ```text
 complete L1.2 with reviewed 50-query pilot set
 ```
+
+
+## 2026-12-22 — PR #2000 reviewed SAG2 literature pilot set
+
+```text
+PR: #2000
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SAG2 L1.2 50 curated queries
+  tests.test_sag2_query_pool: 3 tests, OK
+  full suite: 2923 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+run L2 BM25 / hybrid literature baseline
+```

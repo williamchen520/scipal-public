@@ -31,6 +31,16 @@ class Sag2QueryPoolTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_pool([rows[0], rows[0]])
 
+    def test_source_prefix_preserves_original_id(self):
+        pool, _ = build_pool(
+            [{"id": "q1", "question": "Q?", "evidence": ["e1"], "category": "factual"}],
+            source_file="eval/gold/seed.jsonl",
+            id_prefix="seed:",
+        )
+        self.assertEqual(pool[0]["id"], "seed:q1")
+        self.assertEqual(pool[0]["source_id"], "q1")
+        self.assertEqual(pool[0]["source_file"], "eval/gold/seed.jsonl")
+
 
 if __name__ == "__main__":
     unittest.main()

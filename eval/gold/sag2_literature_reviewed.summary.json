@@ -1,0 +1,23 @@
+{
+  "queries": 50,
+  "sources": [
+    "eval/gold/seed.jsonl",
+    "eval/gold/regression_20.jsonl"
+  ],
+  "categories": {
+    "comparison": 10,
+    "factual": 20,
+    "methods": 8,
+    "multi_hop": 4,
+    "qualifier": 4,
+    "refusal": 4
+  },
+  "query_classes": {
+    "multi_hop": 4,
+    "no_answer": 4,
+    "single_hop": 42
+  },
+  "review_statuses": {
+    "curated": 50
+  }
+}
