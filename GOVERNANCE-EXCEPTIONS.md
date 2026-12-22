@@ -6564,3 +6564,24 @@ Follow-up:
 ```text
 expand the plugin comparison beyond the 5-query saturated pilot
 ```
+
+
+## 2026-12-23 — PR #2012 SAG2 plugin counter sync
+
+```text
+PR: #2012
+base: dev
+approved_by: human (session user "批准，按建议合并。" / mainline cleanup)
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  docs-only counter sync after plugin merge
+  SCALE_COUNTERS_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+return to B5 desktop release mainline
+```
