@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.retrieval_eval import http_search
+from services.search.sag2_decision import LocalLLMDecisionModel
 from services.search.sag2_expansion import Sag2Config
 from services.search.sag2_hybrid import HybridSag2Retriever
 
@@ -102,6 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--top-k", type=int, default=10)
     parser.add_argument("--initial-pool", type=int, default=20)
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--decision-model", action="store_true")
     parser.add_argument("--output", default=str(ROOT / "eval" / "results" / "sag2_compare.json"))
     args = parser.parse_args(argv)
     gold = [
@@ -124,6 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     systems["hybrid_baseline"] = baseline
     for rounds in (1, 2):
+        decision_model = LocalLLMDecisionModel() if args.decision_model else None
         retriever = HybridSag2Retriever(
             search_fn,
             enabled=True,
@@ -135,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
                 rounds=rounds,
                 final_pool=args.initial_pool,
             ),
+            score_fn=decision_model,
         )
         results = evaluate_system(
             gold,
@@ -144,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
             top_k=args.top_k,
         )
         systems[f"hybrid_sag2_{rounds}hop"] = results
+        if decision_model is not None:
+            results["decision_calls"] = decision_model.calls
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
@@ -152,6 +158,7 @@ def main(argv: list[str] | None = None) -> int:
                 "top_k": args.top_k,
                 "initial_pool": args.initial_pool,
                 "rounds": [1, 2],
+                "decision_model": bool(args.decision_model),
             },
             "systems": systems,
         }, ensure_ascii=False, indent=2),
