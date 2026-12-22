@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: active execution plan; L0/L1.1/L1.2/L2 DONE (baseline caveat), L3-L6 TODO  
+> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1 DONE, L3.2-L6 TODO  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -168,7 +168,7 @@ latency and decision-model cost reported before production decision
 | L1.2 | Curate multi-hop queries | reviewed query file with expected evidence IDs | 50-100 queries across single-hop/multi-hop/negative | P0 | DONE |
 | L2.1 | Lexical baseline | PostgreSQL FTS literature baseline report | Recall@10, nDCG@10, MRR recorded | P0 | DONE |
 | L2.2 | Hybrid baseline | current vector/hybrid literature report | same metrics, recorded | P0 | DONE |
-| L3.1 | Expansion core | pure SAG2-style candidate expansion module | deterministic 1-hop and 2-hop runs | P0 | TODO |
+| L3.1 | Expansion core | pure SAG2-style candidate expansion module | deterministic 1-hop and 2-hop runs | P0 | DONE |
 | L3.2 | Literature adapter | adapter to existing literature evidence schema | paper/paragraph/evidence provenance preserved | P0 | TODO |
 | L3.3 | Retrieval integration | disabled-by-default `hybrid_sag2` path | no production default; compare against baseline | P1 | TODO |
 | L4 | Decision model ablation | local-model vs no-model comparison | quality, call count, latency, token estimate reported | P1 | TODO |
@@ -254,6 +254,18 @@ compatible with `scipal_rebuild`. L2 ran on the provisional compatible mapping
 (14 legacy-curated + 66 auto-candidate queries, only 1 multi-hop query). This
 is enough to establish a baseline gap, not enough to make a SAG2 production
 decision. L3 must preserve the same set and L6 must re-check the gold set.
+
+### 7.6 L3.1 evidence
+
+```text
+services/search/sag2_expansion.py
+  Sag2Config / Sag2Candidate / Sag2Result
+  bounded 1-hop and 2-hop expansion
+  protected top-F candidates
+  activated terms and expanded-from provenance
+  optional score_fn decision boundary
+tests/test_sag2_expansion.py: 3 tests, OK
+```
 
 ## 8. Implementation boundary if L6 passes
 

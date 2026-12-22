@@ -6340,3 +6340,25 @@ Follow-up:
 ```text
 implement L3 SAG2-style bounded expansion prototype
 ```
+
+
+## 2026-12-22 — PR #2002 SAG2 bounded expansion core
+
+```text
+PR: #2002
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SAG2 expansion core with bounded rounds and provenance
+  tests.test_sag2_expansion: 3 tests, OK
+  full suite: 2930 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+implement L3.2 literature evidence adapter
+```
