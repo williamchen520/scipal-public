@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1/L3.2 DONE, L3.3-L6 TODO  
+> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1/L3.2/L3.3 DONE, L4-L6 TODO  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -170,7 +170,7 @@ latency and decision-model cost reported before production decision
 | L2.2 | Hybrid baseline | current vector/hybrid literature report | same metrics, recorded | P0 | DONE |
 | L3.1 | Expansion core | pure SAG2-style candidate expansion module | deterministic 1-hop and 2-hop runs | P0 | DONE |
 | L3.2 | Literature adapter | adapter to existing literature evidence schema | paper/paragraph/evidence provenance preserved | P0 | DONE |
-| L3.3 | Retrieval integration | disabled-by-default `hybrid_sag2` path | no production default; compare against baseline | P1 | TODO |
+| L3.3 | Retrieval integration | disabled-by-default `hybrid_sag2` path | no production default; compare against baseline | P1 | DONE |
 | L4 | Decision model ablation | local-model vs no-model comparison | quality, call count, latency, token estimate reported | P1 | TODO |
 | L5 | Bio entity/provenance validation | alias/ambiguous entity and citation checks | no provenance loss; guard tests | P1 | TODO |
 | L6 | Go/no-go report | recommendation: defer, keep experiment, or integrate | human approval before any production change | P1 | TODO |
@@ -277,6 +277,21 @@ services/search/sag2_literature_adapter.py
   preserves paper_id / para_id / sentence_ids / section_path
   adds sag2 round / expanded_from / activated_terms provenance
 tests/test_sag2_literature_adapter.py: 2 tests, OK
+```
+
+### 7.8 L3.3 evidence
+
+```text
+services/search/sag2_hybrid.py
+  SCIPAL_SAG2_LITERATURE_MODE flag
+  HybridSag2Retriever
+  disabled path calls base search only
+  enabled path returns backend=hybrid_sag2
+tests/test_sag2_hybrid.py: 3 tests, OK
+
+The production route is unchanged; this is an opt-in experimental composition.
+Actual 1-hop/2-hop comparison against the L2 baselines still needs an
+experiment runner.
 ```
 
 ## 8. Implementation boundary if L6 passes

@@ -6384,3 +6384,25 @@ Follow-up:
 ```text
 implement L3.3 disabled-by-default hybrid_sag2 path
 ```
+
+
+## 2026-12-22 — PR #2004 SAG2 disabled-by-default hybrid path
+
+```text
+PR: #2004
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SCIPAL_SAG2_LITERATURE_MODE flag and HybridSag2Retriever
+  tests.test_sag2_hybrid: 3 tests, OK
+  full suite: 2935 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+run actual SAG2 1-hop/2-hop comparison and decision-model ablation
+```
