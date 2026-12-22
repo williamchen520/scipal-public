@@ -6474,3 +6474,25 @@ Follow-up:
 ```text
 write SAG2 L6 go/no-go report
 ```
+
+
+## 2026-12-22 — PR #2008 SAG2 literature go/no-go decision
+
+```text
+PR: #2008
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SAG2 L6 go/no-go report
+  decision: keep experiment, defer production integration
+  docs-only; SCALE_COUNTERS_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue deferred B5 desktop release engineering
+```
