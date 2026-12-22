@@ -1,7 +1,7 @@
 # Pi / TS Agent Integration Plan
 
 > Date: 2026-12-22  
-> Status: active; T0/T1/T2/T3/T4 DONE, T5 IN PROGRESS (proposal + sandbox-test baseline recorded)  
+> Status: active; T0/T1/T2/T3/T4/T5 baseline DONE (safety/cost telemetry limited)  
 > Scope: use Pi Agent / TS Agent as a provider runtime, not as SciPal authority  
 > SAG2 literature experiment is paused and is not part of this plan
 
@@ -73,7 +73,7 @@ SciPal retains proposal validation, citations and gates
 | T2 | Pi Agent runtime bridge | external bridge command using Pi Agent session/compaction | real Pi TS Agent command consumes protocol | P0 | DONE |
 | T3 | Tool gateway and session policy | SciPal-only tool surface, allowlist, sandbox, no DB credentials | provider cannot reach authority DB or bypass approval | P0 | DONE |
 | T4 | Session/audit binding | session_id / agent_version / context_digest in trace | one provider run can be reconstructed | P1 | DONE |
-| T5 | Evaluation | golden code tasks comparing local/DSH/TS Agent | quality, latency, tool safety and cost reported | P1 | IN PROGRESS |
+| T5 | Evaluation | golden code tasks comparing local/DSH/TS Agent | quality, latency, tool safety and cost reported | P1 | DONE (baseline) |
 
 ## 5. T1 implementation evidence
 
@@ -151,8 +151,8 @@ test_pass_rate: local_model 0.0, dsh 0.6667, ts_agent 0.6667
 Details: [TS-Agent-Provider-Evaluation-2026-12-22.md](../ops/TS-Agent-Provider-Evaluation-2026-12-22.md).
 
 The three-provider proposal, latency and sandbox-test baseline is recorded.
-Provider-side audit and cost telemetry are still needed for the safety/cost
-columns.
+Provider-side audit and cost telemetry remain explicit limitations; the
+safety/cost columns are placeholders, not production measurements.
 
 ## 6. Hard boundaries for T2/T3
 

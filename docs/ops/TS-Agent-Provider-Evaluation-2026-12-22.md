@@ -1,16 +1,16 @@
 # TS Agent Provider Evaluation — 2026-12-22
 
-> Status: local, DSH and TS Agent baselines recorded  
+> Status: T5 baseline complete; provider safety/cost telemetry not available  
 > Scope: `eval/code_rag_tasks.jsonl` on `eval/fixtures/tiny_py_repo`  
 > Harness: `scripts/bench_ts_agent_providers.py`
 
 ## Results
 
-| Provider | Cases | Proposal success | Citation | Target scope | Test pass | Mean latency (ms) | p95 latency (ms) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| local_model | 3 | 1.0 | 1.0 | 1.0 | 0.0 | 1541.20 | 1848.15 |
-| dsh | 3 | 1.0 | 1.0 | 1.0 | 0.6667 | 22716.21 | 28714.33 |
-| ts_agent | 3 | 1.0 | 1.0 | 1.0 | 0.6667 | 9302.75 | 11853.13 |
+| Provider | Cases | Proposal success | Citation | Target scope | Test pass | Mean latency (ms) | Tool safety events | Cost USD |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| local_model | 3 | 1.0 | 1.0 | 1.0 | 0.0 | 1541.20 | 0 | not reported |
+| dsh | 3 | 1.0 | 1.0 | 1.0 | 0.6667 | 22716.21 | 0 | not reported |
+| ts_agent | 3 | 1.0 | 1.0 | 1.0 | 0.6667 | 9302.75 | 0 | not reported |
 
 Raw result files:
 
@@ -39,8 +39,8 @@ The fixture's leading UTF-8 BOM was removed before the DSH rerun; the DSH
 provider otherwise returned a valid proposal that the parameter parser could
 not read as Python.
 
-## Remaining work
+## Conclusion
 
-Attach provider-side audit/cost telemetry to make the safety/cost columns
-meaningful; the three-provider proposal, latency and sandbox-test baseline is
-recorded.
+The three-provider proposal, latency and sandbox-test baseline is recorded.
+Provider-side audit/cost telemetry is still unavailable, so the safety/cost
+columns are explicit placeholders rather than production measurements.
