@@ -1,9 +1,11 @@
-﻿# SciPal — Human-in-the-Loop Research Agent Workbench
+# SciPal — Human-in-the-Loop Research Agent Workbench
 
 > **Status: architecture stable; Personal Edition baseline tagged 2026-12-18; DSH is an optional external agent runtime, mainly for SciPal maintenance/development; BioAgent code capability defaults to the local provider; features are added through Agent plugins.**
 > SciPal is a local-first research workbench: literature/code RAG, claims and evidence,
 > review and artifacts, an independent arbitration loop, and a Harness test bench.
 > Not a clinical or regulated decision system.
+>
+> Positioning: [Scientific Evidence, Execution and Governance Substrate](docs/architecture/SciPal-Positioning.md) — SciPal is governance-first, not a model-first agent framework.
 
 [简体中文](README.zh-CN.md) | **English**
 
