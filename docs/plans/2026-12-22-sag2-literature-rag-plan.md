@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1 DONE, L3.2-L6 TODO  
+> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1/L3.2 DONE, L3.3-L6 TODO  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -169,7 +169,7 @@ latency and decision-model cost reported before production decision
 | L2.1 | Lexical baseline | PostgreSQL FTS literature baseline report | Recall@10, nDCG@10, MRR recorded | P0 | DONE |
 | L2.2 | Hybrid baseline | current vector/hybrid literature report | same metrics, recorded | P0 | DONE |
 | L3.1 | Expansion core | pure SAG2-style candidate expansion module | deterministic 1-hop and 2-hop runs | P0 | DONE |
-| L3.2 | Literature adapter | adapter to existing literature evidence schema | paper/paragraph/evidence provenance preserved | P0 | TODO |
+| L3.2 | Literature adapter | adapter to existing literature evidence schema | paper/paragraph/evidence provenance preserved | P0 | DONE |
 | L3.3 | Retrieval integration | disabled-by-default `hybrid_sag2` path | no production default; compare against baseline | P1 | TODO |
 | L4 | Decision model ablation | local-model vs no-model comparison | quality, call count, latency, token estimate reported | P1 | TODO |
 | L5 | Bio entity/provenance validation | alias/ambiguous entity and citation checks | no provenance loss; guard tests | P1 | TODO |
@@ -265,6 +265,18 @@ services/search/sag2_expansion.py
   activated terms and expanded-from provenance
   optional score_fn decision boundary
 tests/test_sag2_expansion.py: 3 tests, OK
+```
+
+### 7.7 L3.2 evidence
+
+```text
+services/search/sag2_literature_adapter.py
+  candidate_from_evidence()
+  evidence_from_candidate()
+  expand_literature()
+  preserves paper_id / para_id / sentence_ids / section_path
+  adds sag2 round / expanded_from / activated_terms provenance
+tests/test_sag2_literature_adapter.py: 2 tests, OK
 ```
 
 ## 8. Implementation boundary if L6 passes
