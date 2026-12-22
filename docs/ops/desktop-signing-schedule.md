@@ -11,7 +11,8 @@ release artifact: dist-desktop/SciPalRemote.zip
 exe:              dist-desktop/SciPalRemote/SciPalRemote.exe
 Authenticode:     NotSigned
 release gate:     scripts/check_desktop_release.py --require-signature
-installer:        Inno Setup script prepared, compiler not yet installed
+installer:        unsigned SciPalRemoteSetup.exe built with Inno Setup 6
+installer gate:   scripts/build_desktop_installer.ps1 -RequireSignature
 ```
 
 ## Certificate plan
@@ -26,7 +27,7 @@ revocation:    immediate, followed by release withdrawal and incident notes
 ```
 
 The certificate is not present in this workspace. Do not create a self-signed
-artifact and call it a public release.
+artifact and call it a public release. The unsigned installer is local-only.
 
 ## Signing schedule
 

@@ -6631,3 +6631,27 @@ Follow-up:
 ```text
 continue B5 desktop release engineering; certificate and iscc still pending
 ```
+
+
+## 2026-12-23 — PR #2015 unsigned desktop installer build
+
+```text
+PR: #2015
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Inno Setup installer built and checksummed
+  silent install exit 0
+  installed SciPalRemote.exe --version: SciPalRemote 0.1.0
+  installer and exe remain NotSigned
+  full suite: 2946 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+B5 remains in progress: signing certificate, signed installer and auto-update
+```

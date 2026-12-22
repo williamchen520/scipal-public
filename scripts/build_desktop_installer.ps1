@@ -37,4 +37,17 @@ if (-not (Get-Command $IsccPath -ErrorAction SilentlyContinue)) {
 if ($LASTEXITCODE -ne 0) {
     throw "Inno Setup failed with exit code $LASTEXITCODE"
 }
+$installer = Join-Path $root "dist-desktop\SciPalRemoteSetup.exe"
+if (-not (Test-Path -LiteralPath $installer)) {
+    throw "Installer was not produced: $installer"
+}
+if ($RequireSignature) {
+    $installerSignature = Get-AuthenticodeSignature -LiteralPath $installer
+    if ($installerSignature.Status -ne "Valid") {
+        throw "SciPalRemoteSetup.exe is not Authenticode-signed: $($installerSignature.Status)"
+    }
+}
+$digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -LiteralPath "$installer.sha256" -Value "$digest  SciPalRemoteSetup.exe" -Encoding ASCII
 Write-Output "SCIPAL_DESKTOP installer=dist-desktop\\SciPalRemoteSetup.exe"
+Write-Output "SCIPAL_DESKTOP installer_sha256=$digest"

@@ -2,7 +2,7 @@
 
 > Date: 2026-12-22  
 > Scope: `SciPalRemote` portable desktop client  
-> Status: policy defined; signing certificate and installer are still required
+> Status: policy defined; unsigned installer built; signing certificate still required
 
 ## Current policy
 
@@ -75,7 +75,7 @@ no automatic rollback until an installer/update service is implemented
 
 ```text
 no Authenticode signing certificate yet
-no installer EXE/MSI yet
+unsigned Inno Setup installer built locally; signed installer still required
 no auto-update service yet
 clean Windows profile and previous-version upgrade tests still required
 ```
