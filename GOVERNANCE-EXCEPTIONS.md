@@ -6540,3 +6540,27 @@ Follow-up:
 ```text
 merge removable SAG2 plugin PR #2010 after this fix
 ```
+
+
+## 2026-12-23 — PR #2010 removable SAG2 retriever plugin
+
+```text
+PR: #2010
+base: dev
+approved_by: human (session user "批准，按建议合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  removable retriever-sag2-hybrid plugin
+  no main route or default retrieval change
+  no SQLite dependency and no shim after PR #2011
+  tests.test_sag2_plugin: 2 tests, OK
+  full suite: 2946 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+expand the plugin comparison beyond the 5-query saturated pilot
+```

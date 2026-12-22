@@ -1,0 +1,26 @@
+id: retriever-sag2-hybrid
+port: retriever
+version: 0.1.0
+entrypoint: plugins.adapters.retriever_sag2_hybrid:SAG2HybridRetriever
+license: AGPL-3.0-only
+description: Removable experimental hybrid + SAG2-style expansion retriever.
+kind: rag
+data_scopes: [public, workspace]
+health:
+  mode: local
+audit:
+  required: true
+  evidence_required: true
+capabilities:
+  streaming: false
+  network: false
+runtime:
+  timeout_seconds: 300
+  memory_mb: 2048
+effect_class: read_only
+idempotency_support: none
+idempotency_key_required: false
+receipt_schema: {}
+cancel_semantics: unsupported
+compensation_supported: false
+external_operation_id_field: ""
