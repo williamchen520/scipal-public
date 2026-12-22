@@ -730,6 +730,10 @@ class HybridSearch:
         """Attach papers.license when the column exists; never fail retrieval."""
         if not hits:
             return hits
+        if self.conn is None:
+            # PG-only deployments have no SQLite connection; license
+            # attachment is an optional enhancement, not a retrieval failure.
+            return hits
         ids = sorted({str(hit.get("paper_id") or "") for hit in hits if hit.get("paper_id")})
         if not ids:
             return hits
