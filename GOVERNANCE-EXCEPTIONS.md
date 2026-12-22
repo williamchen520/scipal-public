@@ -6655,3 +6655,25 @@ Follow-up:
 ```text
 B5 remains in progress: signing certificate, signed installer and auto-update
 ```
+
+
+## 2026-12-23 — PR #2016 desktop update manifest gate
+
+```text
+PR: #2016
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  update manifest channel/version/signature gate
+  tests.test_desktop_update_check: 3 tests, OK
+  full suite: 2949 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue B5 or move to code workbench hero case if certificate remains unavailable
+```

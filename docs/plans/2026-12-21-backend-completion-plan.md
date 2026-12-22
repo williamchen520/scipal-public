@@ -116,3 +116,11 @@ dist-desktop/SciPalRemoteSetup.exe
   silent install exit 0
   installed SciPalRemote.exe --version: SciPalRemote 0.1.0
 ```
+
+Update-manifest gate:
+
+```text
+scripts/check_desktop_update.py
+  - channel / newer-version / signed-target gates
+tests.test_desktop_update_check: 3 tests, OK
+```
