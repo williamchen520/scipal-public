@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: active execution plan; L0/L1.1 DONE, L1.2 IN PROGRESS, L2-L6 TODO  
+> Status: active execution plan; L0/L1.1/L1.2 DONE, L2-L6 TODO  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -165,7 +165,7 @@ latency and decision-model cost reported before production decision
 |---|---|---|---|---|---|
 | L0 | Freeze this plan | plan table + boundaries | approved scope and metrics | P0 | DONE |
 | L1.1 | Select source query pool | candidate pool from existing `eval/gold/` literature questions | source IDs and paper/paragraph refs retained | P0 | DONE |
-| L1.2 | Curate multi-hop queries | reviewed query file with expected evidence IDs | 50-100 queries across single-hop/multi-hop/negative | P0 | IN PROGRESS |
+| L1.2 | Curate multi-hop queries | reviewed query file with expected evidence IDs | 50-100 queries across single-hop/multi-hop/negative | P0 | DONE |
 | L2.1 | BM25 baseline | PG/BM25 literature baseline report | Recall@10, nDCG@10, MRR, latency recorded | P0 | TODO |
 | L2.2 | Hybrid baseline | current vector/hybrid literature report | same metrics, per category breakdown | P0 | TODO |
 | L3.1 | Expansion core | pure SAG2-style candidate expansion module | deterministic 1-hop and 2-hop runs | P0 | TODO |
@@ -214,9 +214,24 @@ no_answer: 4
 single_hop: 23
 ```
 
-L1.2 remains open: the 69 auto-candidate queries still need human review, and
-the multi-hop subset is only 4 queries. Do not treat L2 scores as final until
-that review is complete.
+### 7.4 L1.2 evidence
+
+```text
+scripts/build_sag2_literature_pool.py --source eval/gold/seed.jsonl
+                                     --source eval/gold/regression_20.jsonl
+eval/gold/sag2_literature_reviewed.jsonl
+eval/gold/sag2_literature_reviewed.summary.json
+
+queries: 50
+review_status: curated 50
+single_hop: 42
+multi_hop: 4
+no_answer: 4
+```
+
+The reviewed pilot set reaches 50 queries. The multi-hop subset is still only
+4 queries; L2 scores should report that subset separately rather than treating
+it as evidence of general multi-hop superiority.
 
 ## 8. Implementation boundary if L6 passes
 

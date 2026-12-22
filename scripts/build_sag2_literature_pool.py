@@ -28,11 +28,24 @@ def review_status(category: str) -> str:
     return "auto_candidate" if str(category or "").strip().lower() == "auto" else "curated"
 
 
-def build_pool(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def source_label(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def build_pool(
+    rows: list[dict[str, Any]],
+    *,
+    source_file: str = "eval/gold/seed_100.jsonl",
+    id_prefix: str = "",
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     seen: set[str] = set()
     pool: list[dict[str, Any]] = []
     for row in rows:
-        query_id = str(row.get("id") or "").strip()
+        raw_id = str(row.get("id") or "").strip()
+        query_id = f"{id_prefix}{raw_id}" if raw_id else ""
         question = str(row.get("question") or "").strip()
         evidence = [str(item) for item in row.get("evidence") or [] if str(item).strip()]
         category = str(row.get("category") or "").strip()
@@ -46,11 +59,12 @@ def build_pool(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[s
         pool.append({
             **row,
             "id": query_id,
+            "source_id": raw_id,
             "question": question,
             "evidence": evidence,
             "query_class": query_class(category),
             "review_status": review_status(category),
-            "source_file": "eval/gold/seed_100.jsonl",
+            "source_file": source_file,
         })
     summary = {
         "queries": len(pool),
@@ -63,17 +77,31 @@ def build_pool(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[s
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", default=str(DEFAULT_SOURCE))
+    parser.add_argument("--source", action="append")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     parser.add_argument("--summary", default="")
     args = parser.parse_args(argv)
-    source = Path(args.source)
-    rows = [
-        json.loads(line)
-        for line in source.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
-    pool, summary = build_pool(rows)
+    sources = [Path(item) for item in (args.source or [str(DEFAULT_SOURCE)])]
+    pool: list[dict[str, Any]] = []
+    for source in sources:
+        loaded = [
+            json.loads(line)
+            for line in source.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        part, _ = build_pool(
+            loaded,
+            source_file=source_label(source),
+            id_prefix=f"{source.stem}:" if len(sources) > 1 else "",
+        )
+        pool.extend(part)
+    summary = {
+        "queries": len(pool),
+        "sources": [source.as_posix() for source in sources],
+        "categories": dict(sorted(Counter(str(row.get("category") or "") for row in pool).items())),
+        "query_classes": dict(sorted(Counter(row["query_class"] for row in pool).items())),
+        "review_statuses": dict(sorted(Counter(row["review_status"] for row in pool).items())),
+    }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
