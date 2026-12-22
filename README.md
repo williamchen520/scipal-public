@@ -227,6 +227,7 @@ Wired and verified in the baseline:
   TS Agent L3/L4 gateway actions require server-side human approval,
   TS Agent session policy enforces TTL, recursive redaction and first-party extension allowlist,
   TS Agent sandbox spec enforces network none, read-only, cap-drop and resource limits,
+  TS Agent threat-model tests cover grants, human gate, sandbox, session and anchor abuse,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -471,7 +472,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 147 locked migrations
 18 capability entries
-2904 unit/integration tests (70 skipped)
+2911 unit/integration tests (70 skipped)
 ```
 
 ---
