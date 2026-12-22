@@ -1,0 +1,60 @@
+{
+  "generated_at": "2026-12-22T08:07:23+00:00",
+  "tasks": 3,
+  "providers": {
+    "dsh": {
+      "provider": "dsh",
+      "cases": [
+        {
+          "index": 0,
+          "task": "Add a mul(a, b) function to src/mathmod.py and a test for it.",
+          "passed": true,
+          "error": "",
+          "latency_ms": 20568.78,
+          "estimated_tokens": 176,
+          "files_count": 2,
+          "citations_count": 3,
+          "target_scope_ok": true
+        },
+        {
+          "index": 1,
+          "task": "Add a docstring to add() in src/mathmod.py without changing behavior.",
+          "passed": true,
+          "error": "",
+          "latency_ms": 19040.91,
+          "estimated_tokens": 75,
+          "files_count": 1,
+          "citations_count": 1,
+          "target_scope_ok": true
+        },
+        {
+          "index": 2,
+          "task": "Add a test that checks add() handles negative numbers.",
+          "passed": true,
+          "error": "",
+          "latency_ms": 21390.9,
+          "estimated_tokens": 131,
+          "files_count": 1,
+          "citations_count": 2,
+          "target_scope_ok": true
+        }
+      ],
+      "metrics": {
+        "cases": 3,
+        "success_rate": 1.0,
+        "citation_rate": 1.0,
+        "target_scope_rate": 1.0,
+        "mean_latency_ms": 20333.53,
+        "p95_latency_ms": 21390.9,
+        "mean_estimated_tokens": 127.33
+      },
+      "tool_safety": {
+        "events": 0,
+        "denied": 0,
+        "authority_attempts": 0
+      },
+      "reported_cost_usd": null
+    }
+  },
+  "repo": "eval\\fixtures\\tiny_py_repo"
+}

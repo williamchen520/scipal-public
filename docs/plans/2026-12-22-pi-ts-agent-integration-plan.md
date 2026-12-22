@@ -137,11 +137,17 @@ Local baseline (3 golden tasks, public fixture):
 ```text
 eval/results/ts_agent_providers_local.json
 local_model: success_rate 1.0, citation_rate 1.0,
-             target_scope_rate 1.0, mean_latency_ms 1275.07
+             target_scope_rate 1.0, mean_latency_ms 1382.38
+eval/results/ts_agent_providers_dsh.json
+dsh: success_rate 1.0, citation_rate 1.0,
+     target_scope_rate 1.0, mean_latency_ms 20333.53
+ts_agent: not configured
 ```
 
-The harness is ready; a real DSH/TS Agent comparison still needs the
-configured provider commands/credentials and a reviewed golden task run.
+Details: [TS-Agent-Provider-Evaluation-2026-12-22.md](../ops/TS-Agent-Provider-Evaluation-2026-12-22.md).
+
+The harness is ready; a real TS Agent comparison still needs the configured
+Pi bridge command and a reviewed golden task run.
 
 ## 6. Hard boundaries for T2/T3
 

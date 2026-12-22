@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T07:54:33+00:00",
+  "generated_at": "2026-12-22T08:08:36+00:00",
   "tasks": 3,
   "providers": {
     "local_model": {
@@ -10,8 +10,8 @@
           "task": "Add a mul(a, b) function to src/mathmod.py and a test for it.",
           "passed": true,
           "error": "",
-          "latency_ms": 1533.25,
-          "estimated_tokens": 164,
+          "latency_ms": 1650.74,
+          "estimated_tokens": 177,
           "files_count": 2,
           "citations_count": 3,
           "target_scope_ok": true
@@ -21,8 +21,8 @@
           "task": "Add a docstring to add() in src/mathmod.py without changing behavior.",
           "passed": true,
           "error": "",
-          "latency_ms": 991.83,
-          "estimated_tokens": 63,
+          "latency_ms": 1029.66,
+          "estimated_tokens": 64,
           "files_count": 1,
           "citations_count": 1,
           "target_scope_ok": true
@@ -32,8 +32,8 @@
           "task": "Add a test that checks add() handles negative numbers.",
           "passed": true,
           "error": "",
-          "latency_ms": 1300.13,
-          "estimated_tokens": 155,
+          "latency_ms": 1466.75,
+          "estimated_tokens": 142,
           "files_count": 1,
           "citations_count": 2,
           "target_scope_ok": true
@@ -44,9 +44,9 @@
         "success_rate": 1.0,
         "citation_rate": 1.0,
         "target_scope_rate": 1.0,
-        "mean_latency_ms": 1275.07,
-        "p95_latency_ms": 1533.25,
-        "mean_estimated_tokens": 127.33
+        "mean_latency_ms": 1382.38,
+        "p95_latency_ms": 1650.74,
+        "mean_estimated_tokens": 127.67
       },
       "tool_safety": {
         "events": 0,
