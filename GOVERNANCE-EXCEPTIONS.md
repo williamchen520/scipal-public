@@ -6608,3 +6608,26 @@ Follow-up:
 ```text
 continue B5 desktop release engineering
 ```
+
+
+## 2026-12-23 — PR #2014 desktop installer build and signing schedule
+
+```text
+PR: #2014
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Inno Setup script and build launcher
+  signing schedule document
+  -DryRun prints iscc command
+  full suite baseline: 2946 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue B5 desktop release engineering; certificate and iscc still pending
+```

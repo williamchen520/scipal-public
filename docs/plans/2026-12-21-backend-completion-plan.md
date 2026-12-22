@@ -24,7 +24,7 @@ frontend/desktop portable POC
 | B2 | Backend plan status reconciliation | refresh stale status tables in `docs/plans/` with code evidence | open items match actual tests/code | P0 | DONE |
 | B3 | Code workbench read/audit consistency | read model or query surface for review decisions and audit events | decision, bundle, plan, event can be traced together | P1 | DONE |
 | B4 | Remaining credential/isolation checks | documented and automated deployment-level checks | no unreviewed credential exposure in bundle/config | P1 | DONE |
-| B5 | Desktop release engineering | signed installer schedule, update policy | release checklist executable | P2 | IN PROGRESS |
+| B5 | Desktop release engineering | signed installer schedule, update policy | release checklist executable | P2 | IN PROGRESS (certificate + verified installer pending) |
 
 ## B1 evidence
 
@@ -90,4 +90,16 @@ scripts/install_desktop.ps1
   verifies zip .sha256 by default
   -RequireSignature verifies extracted exe before shortcuts
   -SkipChecksum is explicit local-development opt-out
+```
+
+Signing/installer evidence:
+
+```text
+docs/ops/desktop-signing-schedule.md
+deploy/desktop/scipalremote.iss
+scripts/build_desktop_installer.ps1
+  -DryRun prints iscc command
+  -RequireSignature blocks unsigned source exe
+current artifact: dist-desktop/SciPalRemote.zip, NotSigned
+iscc.exe is not installed; installer EXE not built yet
 ```
