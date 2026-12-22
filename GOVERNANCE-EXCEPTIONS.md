@@ -6496,3 +6496,25 @@ Follow-up:
 ```text
 continue deferred B5 desktop release engineering
 ```
+
+
+## 2026-12-22 — PR #2009 desktop update policy and release manifest
+
+```text
+PR: #2009
+base: dev
+approved_by: human (session user "批准你合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  desktop update policy and release manifest fields
+  tests.test_desktop_release_check: 3 tests, OK
+  full suite: 2943 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+report merged desktop B5 status; signing / installer / auto-update remain
+```

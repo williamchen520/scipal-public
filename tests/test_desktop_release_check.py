@@ -34,6 +34,8 @@ class DesktopReleaseCheckTests(unittest.TestCase):
         self.assertTrue(report["signed"])
         self.assertEqual(report["signature_status"], "Valid")
         self.assertEqual(len(report["zip_sha256"]), 64)
+        self.assertEqual(report["channel"], "stable")
+        self.assertEqual(report["update_policy"], "manual-verified-portable")
 
     def test_checksum_mismatch_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

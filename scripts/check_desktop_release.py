@@ -69,6 +69,8 @@ def verify_release(
     artifact_dir: str | Path,
     *,
     name: str = "SciPalRemote",
+    channel: str = "stable",
+    min_supported_version: str = "",
     require_signature: bool = False,
     signature_checker: Callable[[Path], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
@@ -92,6 +94,8 @@ def verify_release(
         "schema_version": 1,
         "name": name,
         "version": APP_VERSION,
+        "channel": channel,
+        "min_supported_version": min_supported_version,
         "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "zip": str(zip_path),
         "exe": str(exe_path),
@@ -99,6 +103,8 @@ def verify_release(
         "exe_sha256": _sha256(exe_path),
         "signed": signed,
         "signature_status": str(signature.get("status") or "unknown"),
+        "signature_required": bool(require_signature),
+        "update_policy": "manual-verified-portable",
     }
 
 
@@ -106,12 +112,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact-dir", default=str(ROOT / "dist-desktop"))
     parser.add_argument("--name", default="SciPalRemote")
+    parser.add_argument("--channel", default="stable")
+    parser.add_argument("--min-supported-version", default="")
     parser.add_argument("--require-signature", action="store_true")
     parser.add_argument("--output", default="")
     args = parser.parse_args(argv)
     try:
         report = verify_release(
             args.artifact_dir, name=args.name,
+            channel=args.channel,
+            min_supported_version=args.min_supported_version,
             require_signature=args.require_signature,
         )
     except ReleaseCheckError as exc:

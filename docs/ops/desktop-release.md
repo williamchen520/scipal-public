@@ -30,7 +30,12 @@ Get-FileHash dist-desktop\SciPalRemote.zip -Algorithm SHA256
 # release verification gate (currently reports NotSigned)
 python scripts\check_desktop_release.py --artifact-dir dist-desktop
 python scripts\check_desktop_release.py --artifact-dir dist-desktop --require-signature
+
+# release manifest for the manual update policy
+python scripts\check_desktop_release.py --artifact-dir dist-desktop --output dist-desktop\release.json
 ```
+
+Update policy: [desktop-update-policy.md](desktop-update-policy.md).
 
 Manual checks:
 
@@ -61,6 +66,7 @@ no Authenticode signing yet (requires a certificate)
 no installer EXE/MSI yet
 no auto-update yet
 manual upgrade: run install_desktop.ps1 with the new zip
+update policy: manual-verified-portable
 never commit dist-desktop/ or build-desktop/
 ```
 
