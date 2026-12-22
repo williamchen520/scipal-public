@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "8ed85fe59f6dd24f4fd3c5cb108b5a7793d111b7dbbc3566ce779390ed2e6ea7"
+    "source_sha256": "936890077dc1e42c290ad4cf0923d31b9b6d0aad3b781523b50097d1cb17d67e"
   },
   "cycles": [
     [
@@ -6206,6 +6206,7 @@
     "services.search.retrieval_nodes",
     "services.search.retrieval_observability",
     "services.search.retrieval_trace",
+    "services.search.sag2_expansion",
     "services.search.section_types",
     "services.search.sentence_fts",
     "services.search.sentence_hybrid",
@@ -6358,7 +6359,7 @@
   "stats": {
     "cycles": 7,
     "internal_imports": 1379,
-    "modules": 724,
+    "modules": 725,
     "parse_errors": 11
   }
 }

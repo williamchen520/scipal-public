@@ -6362,3 +6362,25 @@ Follow-up:
 ```text
 implement L3.2 literature evidence adapter
 ```
+
+
+## 2026-12-22 — PR #2003 SAG2 literature evidence adapter
+
+```text
+PR: #2003
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SAG2 literature evidence adapter with provenance
+  tests.test_sag2_literature_adapter: 2 tests, OK
+  full suite: 2932 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+implement L3.3 disabled-by-default hybrid_sag2 path
+```
