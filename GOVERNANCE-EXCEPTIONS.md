@@ -6120,3 +6120,24 @@ Follow-up:
 ```text
 run DSH / TS Agent provider comparison when commands are configured
 ```
+
+
+## 2026-12-22 — PR #1992 local and DSH provider evaluation
+
+```text
+PR: #1992
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  local_model 3/3 and dsh 3/3 baseline results
+  fixture BOM removed; full suite 2916 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+configure TS Agent bridge and run the third provider comparison
+```
