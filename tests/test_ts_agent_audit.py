@@ -6,6 +6,7 @@ from unittest import mock
 
 from services.governance.ts_agent_audit import (
     record_ts_agent_compaction,
+    record_ts_agent_session_bound,
     record_ts_agent_tool_call,
 )
 from services.runtime.bio_context import ContextPackError, build_context_pack
@@ -83,6 +84,35 @@ class TsAgentAuditTests(unittest.TestCase):
         self.assertEqual(record_ts_agent_tool_call(
             workspace_id="", actor="ts_agent", provider="ts_agent",
             tool_id="code.search", stage="code", result="succeeded",
+        ), "")
+
+    def test_binds_session_agent_version_and_context(self):
+        conn = _Conn()
+        with mock.patch(
+            "services.governance.ts_agent_audit.core_connection",
+            return_value=_Context(conn),
+        ):
+            event_id = record_ts_agent_session_bound(
+                workspace_id="ws_1", actor="ts_agent", provider="ts_agent",
+                session_id="sess_1", context_id="ctx_1",
+                context_digest="sha256:ctx", agent_version="1.0.0",
+                task_id="task_1", run_id="run_1",
+            )
+        self.assertTrue(event_id)
+        insert_index = next(
+            i for i, sql in enumerate(conn.sql)
+            if "INSERT INTO public.audit_events" in sql
+        )
+        params = conn.params[insert_index]
+        self.assertEqual(params[4], "ts_agent.session.bound")
+        self.assertEqual(params[23], "sha256:ctx")
+        self.assertIn('"agent_version": "1.0.0"', str(params[13]))
+        self.assertIn('"session_id": "sess_1"', str(params[13]))
+
+    def test_session_binding_requires_context_and_session(self):
+        self.assertEqual(record_ts_agent_session_bound(
+            workspace_id="ws_1", actor="ts_agent", provider="ts_agent",
+            session_id="", context_id="ctx_1", context_digest="sha256:ctx",
         ), "")
 
     def test_records_compaction_metadata(self):

@@ -6032,3 +6032,26 @@ Follow-up:
 ```text
 execute T4 session/audit binding
 ```
+
+
+## 2026-12-22 — PR #1988 TS Agent session audit binding
+
+```text
+PR: #1988
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  ts_agent.session.bound audit event
+  agent_version / session_id / context_digest metadata
+  tests.test_ts_agent_audit: 6 tests, OK
+  full suite: 2913 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute T5 provider evaluation harness
+```

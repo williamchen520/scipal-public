@@ -1,7 +1,7 @@
 # Pi / TS Agent Integration Plan
 
 > Date: 2026-12-22  
-> Status: active; T0/T1/T2/T3 DONE, T4/T5 TODO  
+> Status: active; T0/T1/T2/T3/T4 DONE, T5 TODO  
 > Scope: use Pi Agent / TS Agent as a provider runtime, not as SciPal authority  
 > SAG2 literature experiment is paused and is not part of this plan
 
@@ -72,7 +72,7 @@ SciPal retains proposal validation, citations and gates
 | T1 | TS Agent provider boundary | `TsAgentCodeAuthoringProvider` JSON-stdio adapter + factory branch | configured command runs; same BioContextPack prompt; no DSN env; tests pass | P0 | DONE |
 | T2 | Pi Agent runtime bridge | external bridge command using Pi Agent session/compaction | real Pi TS Agent command consumes protocol | P0 | DONE |
 | T3 | Tool gateway and session policy | SciPal-only tool surface, allowlist, sandbox, no DB credentials | provider cannot reach authority DB or bypass approval | P0 | DONE |
-| T4 | Session/audit binding | session_id / agent_version / context_digest in trace | one provider run can be reconstructed | P1 | TODO |
+| T4 | Session/audit binding | session_id / agent_version / context_digest in trace | one provider run can be reconstructed | P1 | DONE |
 | T5 | Evaluation | golden code tasks comparing local/DSH/TS Agent | quality, latency, tool safety and cost reported | P1 | TODO |
 
 ## 5. T1 implementation evidence
@@ -96,6 +96,17 @@ tests/test_ts_agent_provider.py
 ```
 
 T2/T3 design table: [2026-12-22-ts-agent-t2-t3-design.md](2026-12-22-ts-agent-t2-t3-design.md).
+
+## 5.1 T4 implementation evidence
+
+```text
+services/governance/ts_agent_audit.py
+  record_ts_agent_session_bound()
+  action=ts_agent.session.bound
+  metadata: provider / agent_version / session_id / context_id / context_digest
+  task_id / run_id / object_digest binding
+tests/test_ts_agent_audit.py: 6 tests, OK
+```
 
 ## 6. Hard boundaries for T2/T3
 

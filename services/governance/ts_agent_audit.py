@@ -59,6 +59,48 @@ def record_ts_agent_tool_call(
     return event.event_id
 
 
+def record_ts_agent_session_bound(
+    *,
+    workspace_id: str,
+    actor: str,
+    provider: str,
+    session_id: str,
+    context_id: str,
+    context_digest: str,
+    agent_version: str = "",
+    task_id: str = "",
+    run_id: str = "",
+    result: str = "succeeded",
+) -> str:
+    """Bind a provider session to one SciPal context and task/run."""
+    if not all(str(value or "").strip() for value in (
+        workspace_id, actor, session_id, context_id, context_digest,
+    )):
+        return ""
+    with core_connection() as pg:
+        event = new_event(
+            workspace_id=workspace_id,
+            aggregate_type="ts_agent_session",
+            aggregate_id=str(session_id),
+            action="ts_agent.session.bound",
+            result=result,
+            actor_id=actor,
+            task_id=task_id,
+            run_id=run_id,
+            object_digest=str(context_digest),
+            metadata={
+                "provider": str(provider or ""),
+                "agent_version": str(agent_version or ""),
+                "session_id": str(session_id),
+                "context_id": str(context_id),
+                "context_digest": str(context_digest),
+            },
+        )
+        append_audit(pg, event)
+        pg.commit()
+    return event.event_id
+
+
 def record_ts_agent_compaction(
     *,
     workspace_id: str,
