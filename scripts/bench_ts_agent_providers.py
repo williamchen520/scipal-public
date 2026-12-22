@@ -15,6 +15,7 @@ import json
 import os
 import shlex
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -64,6 +65,44 @@ def _local_completion(system_prompt: str, user_prompt: str) -> str:
     )
 
 
+def _sandbox_test_runner(proposal: Any, task: dict[str, Any]) -> dict[str, Any]:
+    from scripts.code_sandbox import run_sandbox
+
+    repo = Path(str(task.get("repo") or "eval/fixtures/tiny_py_repo"))
+    if not repo.is_absolute():
+        repo = ROOT / repo
+    files: dict[str, str] = {}
+    if repo.is_dir():
+        for path in repo.rglob("*"):
+            if path.is_file():
+                files[path.relative_to(repo).as_posix()] = path.read_text(encoding="utf-8-sig")
+    for item in getattr(proposal, "files", ()) or ():
+        files[str(item.get("path") or "")] = str(item.get("content") or "")
+    files = {path: content for path, content in files.items() if path}
+    if not files:
+        return {"status": "skipped"}
+    with tempfile.TemporaryDirectory(prefix="scipal-ts-eval-") as tmp:
+        proposal_path = Path(tmp) / "proposal.json"
+        proposal_path.write_text(
+            json.dumps({"files": [
+                {"path": path, "content": content}
+                for path, content in sorted(files.items())
+            ]}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        result = run_sandbox(
+            proposal_path,
+            image="scipal-app:latest",
+            test_module=str(task.get("test_module") or "test_mathmod"),
+            timeout=60,
+        )
+    return {
+        "status": str(result.get("status") or "failed"),
+        "exit_code": result.get("exit_code"),
+        "duration_seconds": result.get("duration_seconds"),
+    }
+
+
 def build_providers(
     providers: list[str],
     search: Any,
@@ -102,6 +141,8 @@ def main() -> int:
     parser.add_argument("--ts-agent-command", default="")
     parser.add_argument("--allow-cloud", action="store_true",
                         help="allow the configured cloud model for the public fixture")
+    parser.add_argument("--execute", action="store_true",
+                        help="run generated proposals in the SciPal Docker sandbox")
     parser.add_argument("--output", default="")
     args = parser.parse_args()
     if args.allow_cloud:
@@ -119,7 +160,10 @@ def main() -> int:
     if not providers:
         print("no providers configured", file=sys.stderr)
         return 2
-    report = run_provider_benchmark(providers, tasks)
+    report = run_provider_benchmark(
+        providers, tasks,
+        test_runner=_sandbox_test_runner if args.execute else None,
+    )
     report["repo"] = str(repo)
     text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.output:

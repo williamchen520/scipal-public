@@ -6164,3 +6164,26 @@ Follow-up:
 ```text
 summarize provider evaluation conclusion
 ```
+
+
+## 2026-12-22 — PR #1994 provider sandbox test execution
+
+```text
+PR: #1994
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  proposal test execution in SciPal Docker sandbox
+  test_pass_rate local 0.0, dsh 0.6667, ts_agent 0.6667
+  tests.test_ts_agent_eval: 4 tests, OK
+  full suite: 2917 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+record T5 baseline conclusion and remaining telemetry gap
+```

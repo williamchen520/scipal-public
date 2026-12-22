@@ -55,6 +55,7 @@ def evaluate_provider(
     tasks: list[dict[str, Any]],
     *,
     clock: Clock | None = None,
+    test_runner: Callable[[Any, dict[str, Any]], dict[str, Any]] | None = None,
     safety_events: list[dict[str, Any]] | None = None,
     reported_cost_usd: float | None = None,
 ) -> dict[str, Any]:
@@ -93,6 +94,12 @@ def evaluate_provider(
         )
         latencies.append(latency)
         token_estimates.append(tokens)
+        test_result: dict[str, Any] = {}
+        if proposal is not None and test_runner is not None:
+            try:
+                test_result = dict(test_runner(proposal, task) or {})
+            except Exception as exc:  # noqa: BLE001 - evaluation records failures
+                test_result = {"status": "error", "error": str(exc)}
         cases.append({
             "index": index,
             "task": request.task,
@@ -103,6 +110,8 @@ def evaluate_provider(
             "files_count": len(files),
             "citations_count": len(citations),
             "target_scope_ok": target_scope,
+            "test_status": str(test_result.get("status") or "not_run"),
+            "tests_passed": str(test_result.get("status") or "") == "passed",
         })
     total = len(cases)
     return {
@@ -116,6 +125,12 @@ def evaluate_provider(
             "mean_latency_ms": round(sum(latencies) / max(1, total), 2),
             "p95_latency_ms": round(sorted(latencies)[max(0, math.ceil(total * 0.95) - 1)] if latencies else 0.0, 2),
             "mean_estimated_tokens": round(sum(token_estimates) / max(1, total), 2),
+            "test_executed_rate": round(
+                sum(1 for item in cases if item["test_status"] != "not_run") / max(1, total), 4,
+            ),
+            "test_pass_rate": round(
+                sum(1 for item in cases if item["tests_passed"]) / max(1, total), 4,
+            ),
         },
         "tool_safety": _tool_safety(safety_events),
         "reported_cost_usd": reported_cost_usd,
@@ -126,6 +141,7 @@ def run_provider_benchmark(
     providers: dict[str, Any],
     tasks: list[dict[str, Any]],
     *,
+    test_runner: Callable[[Any, dict[str, Any]], dict[str, Any]] | None = None,
     safety_events: dict[str, list[dict[str, Any]]] | None = None,
     reported_costs_usd: dict[str, float] | None = None,
     clock: Clock | None = None,
@@ -141,6 +157,7 @@ def run_provider_benchmark(
             provider,
             tasks,
             clock=clock,
+            test_runner=test_runner,
             safety_events=(safety_events or {}).get(name),
             reported_cost_usd=(reported_costs_usd or {}).get(name),
         )
