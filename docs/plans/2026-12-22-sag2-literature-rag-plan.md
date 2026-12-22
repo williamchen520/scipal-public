@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: planning, waiting for approval  
+> Status: active execution plan; L0 DONE, L1-L6 TODO  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -164,12 +164,40 @@ latency and decision-model cost reported before production decision
 | ID | Work item | Output | Acceptance | Priority | Status |
 |---|---|---|---|---|---|
 | L0 | Freeze this plan | plan table + boundaries | approved scope and metrics | P0 | DONE |
-| L1 | Build literature evaluation set | reviewed multi-hop query set with evidence IDs | at least 50 queries with labels | P0 | TODO |
-| L2 | Baseline retrieval | BM25 / hybrid baseline report | Recall@10, nDCG@10, latency recorded | P0 | TODO |
-| L3 | SAG2-style expansion prototype | isolated retrieval module, no production default | 1-hop and 2-hop runs complete | P0 | TODO |
-| L4 | Decision model ablation | local-model vs no-model comparison | cost and quality reported | P1 | TODO |
+| L1.1 | Select source query pool | candidate pool from existing `eval/gold/` literature questions | source IDs and paper/paragraph refs retained | P0 | TODO |
+| L1.2 | Curate multi-hop queries | reviewed query file with expected evidence IDs | 50-100 queries across single-hop/multi-hop/negative | P0 | TODO |
+| L2.1 | BM25 baseline | PG/BM25 literature baseline report | Recall@10, nDCG@10, MRR, latency recorded | P0 | TODO |
+| L2.2 | Hybrid baseline | current vector/hybrid literature report | same metrics, per category breakdown | P0 | TODO |
+| L3.1 | Expansion core | pure SAG2-style candidate expansion module | deterministic 1-hop and 2-hop runs | P0 | TODO |
+| L3.2 | Literature adapter | adapter to existing literature evidence schema | paper/paragraph/evidence provenance preserved | P0 | TODO |
+| L3.3 | Retrieval integration | disabled-by-default `hybrid_sag2` path | no production default; compare against baseline | P1 | TODO |
+| L4 | Decision model ablation | local-model vs no-model comparison | quality, call count, latency, token estimate reported | P1 | TODO |
 | L5 | Bio entity/provenance validation | alias/ambiguous entity and citation checks | no provenance loss; guard tests | P1 | TODO |
 | L6 | Go/no-go report | recommendation: defer, keep experiment, or integrate | human approval before any production change | P1 | TODO |
+
+### 7.1 Existing assets and boundaries
+
+| Asset | Role in experiment |
+|---|---|
+| `eval/gold/seed_100.jsonl` | existing reviewed literature questions and evidence IDs |
+| `eval/gold/seed_auto.jsonl` | candidate questions for missing categories; must be reviewed |
+| `services/search/hybrid_search.py` | current vector/BM25/hybrid retrieval surface |
+| `services/search/pg_fts.py` | PostgreSQL lexical retrieval surface |
+| `services/search/pg_paragraph_retriever.py` | paragraph-level evidence retrieval |
+| `services/guard` / scipal-guard | entity alias and ambiguity checks |
+| `BioContextPack` / evidence refs | downstream provenance requirements |
+
+### 7.2 Execution guardrails
+
+```text
+L1 query labels must be human-reviewed before L2 scores are trusted
+L2/L3/L4 must keep the same gold set and same candidate budget
+1-hop and 2-hop runs must be reported separately
+decision-model calls must be ablatable
+no production default until L6 human approval
+no docs/literature score merging
+no raw/restricted data sent to external models
+```
 
 ## 8. Implementation boundary if L6 passes
 
