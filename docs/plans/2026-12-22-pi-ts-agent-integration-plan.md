@@ -121,6 +121,16 @@ services/agents/ts_agent_eval.py
 tests/test_ts_agent_eval.py: 3 tests, OK
 ```
 
+CLI runner:
+
+```text
+scripts/bench_ts_agent_providers.py
+  --provider local_model|dsh|ts_agent
+  --tasks eval/code_rag_tasks.jsonl
+  --dsh-command / --ts-agent-command
+  uses CodeIntelligence fixture search
+```
+
 The harness is ready; a real local/DSH/TS Agent comparison still needs the
 configured provider commands/credentials and a reviewed golden task run.
 

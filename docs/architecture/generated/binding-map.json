@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "ac51121a12d31fdfe6f1be1ede4a70b5b64aa152edff84d641ddf4453a1ca325"
+    "source_sha256": "96e02342e4f06d48113ecb6760f3a06b94650e6e1d7f0ec97441033a7aaeb00c"
   },
   "bindings": [
     {
@@ -1485,6 +1485,36 @@
       "source_module": "routes.watch",
       "target_module": "",
       "target_symbol": "owner"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\agents\\ts_agent_eval.py",
+      "kind": "dynamic_getattr",
+      "line": 76,
+      "name": "citations",
+      "source_module": "services.agents.ts_agent_eval",
+      "target_module": "",
+      "target_symbol": "citations"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\agents\\ts_agent_eval.py",
+      "kind": "dynamic_getattr",
+      "line": 75,
+      "name": "files",
+      "source_module": "services.agents.ts_agent_eval",
+      "target_module": "",
+      "target_symbol": "files"
+    },
+    {
+      "confidence": "heuristic",
+      "file": "services\\agents\\ts_agent_eval.py",
+      "kind": "dynamic_getattr",
+      "line": 87,
+      "name": "summary",
+      "source_module": "services.agents.ts_agent_eval",
+      "target_module": "",
+      "target_symbol": "summary"
     },
     {
       "confidence": "heuristic",
@@ -7193,16 +7223,16 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 718,
+    "bindings": 721,
     "by_kind": {
       "decorator": 118,
-      "dynamic_getattr": 91,
+      "dynamic_getattr": 94,
       "dynamic_import": 6,
       "env": 464,
       "registry": 39
     },
     "unresolved_dynamic": 20,
-    "unresolved_target": 254
+    "unresolved_target": 257
   },
   "unresolved_dynamic": [
     {
