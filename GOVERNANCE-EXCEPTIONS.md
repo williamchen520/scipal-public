@@ -6272,3 +6272,25 @@ Follow-up:
 ```text
 execute L1.1 literature query pool selection
 ```
+
+
+## 2026-12-22 — PR #1999 SAG2 literature query pool
+
+```text
+PR: #1999
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SAG2 L1.1 query pool normalization
+  tests.test_sag2_query_pool: 2 tests, OK
+  full suite: 2922 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+complete L1.2 with reviewed 50-query pilot set
+```

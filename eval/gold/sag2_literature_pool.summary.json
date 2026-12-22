@@ -1,0 +1,22 @@
+{
+  "queries": 100,
+  "categories": {
+    "auto": 69,
+    "comparison": 5,
+    "factual": 11,
+    "methods": 4,
+    "multi_hop": 4,
+    "qualifier": 3,
+    "refusal": 4
+  },
+  "query_classes": {
+    "auto_candidate": 69,
+    "multi_hop": 4,
+    "no_answer": 4,
+    "single_hop": 23
+  },
+  "review_statuses": {
+    "auto_candidate": 69,
+    "curated": 31
+  }
+}
