@@ -6452,3 +6452,25 @@ Follow-up:
 ```text
 implement L5 SAG2 provenance/entity guard
 ```
+
+
+## 2026-12-22 — PR #2007 SAG2 provenance and entity guard
+
+```text
+PR: #2007
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  validate_sag2_evidence provenance/entity guard
+  tests.test_sag2_provenance: 4 tests, OK
+  full suite: 2943 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+write SAG2 L6 go/no-go report
+```

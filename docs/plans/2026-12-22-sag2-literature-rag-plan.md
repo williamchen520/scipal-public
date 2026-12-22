@@ -1,7 +1,7 @@
 # SAG2 Literature RAG Supplement Plan
 
 > Date: 2026-12-22  
-> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1/L3.2/L3.3/L4 (pilot) DONE, L5-L6 TODO  
+> Status: active execution plan; L0/L1.1/L1.2/L2/L3.1/L3.2/L3.3/L4/L5 DONE, L6 TODO  
 > Scope: evaluate SAG2-style lexical multi-hop expansion as a supplemental literature retrieval channel  
 > Decision: borrow the algorithm, not SQLite/Jev dependencies; no production default before offline evidence
 
@@ -172,7 +172,7 @@ latency and decision-model cost reported before production decision
 | L3.2 | Literature adapter | adapter to existing literature evidence schema | paper/paragraph/evidence provenance preserved | P0 | DONE |
 | L3.3 | Retrieval integration | disabled-by-default `hybrid_sag2` path | no production default; compare against baseline | P1 | DONE |
 | L4 | Decision model ablation | local-model vs no-model comparison | quality, call count, latency, token estimate reported | P1 | DONE (pilot) |
-| L5 | Bio entity/provenance validation | alias/ambiguous entity and citation checks | no provenance loss; guard tests | P1 | TODO |
+| L5 | Bio entity/provenance validation | alias/ambiguous entity and citation checks | no provenance loss; guard tests | P1 | DONE |
 | L6 | Go/no-go report | recommendation: defer, keep experiment, or integrate | human approval before any production change | P1 | TODO |
 
 ### 7.1 Existing assets and boundaries
@@ -331,6 +331,18 @@ first 2 compatible queries:
 
 The pilot shows no quality gain and no latency/token accounting. It is a
 decision-model ablation smoke result, not evidence for or against SAG2.
+
+### 7.11 L5 evidence
+
+```text
+services/search/sag2_provenance.py
+  validate_sag2_evidence()
+  paper_id / para_id / source_kind checks
+  sentence citation ownership checks
+  sag2 round / expanded_from / activated_terms checks
+  optional guard_fn ambiguous / unknown_ratio checks
+tests/test_sag2_provenance.py: 4 tests, OK
+```
 
 ## 8. Implementation boundary if L6 passes
 
