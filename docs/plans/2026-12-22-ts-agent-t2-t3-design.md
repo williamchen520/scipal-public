@@ -1,7 +1,7 @@
 # TS Agent T2/T3 Design Tables
 
 > Date: 2026-12-22  
-> Status: design, waiting for human approval before implementation  
+> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T3.1 DONE  
 > Scope: T2 context compaction alignment, T3 tool permission / sandbox / human gate  
 > SAG2 is paused and is not part of this design
 
@@ -136,7 +136,7 @@ provider summary is never promoted to evidence or authority
 
 | ID | Work item | Output | Depends | Status |
 |---|---|---|---|---|
-| T2.1 | Context Anchor contract | schema + tests + fixtures | approved design | TODO |
+| T2.1 | Context Anchor contract | schema + tests + fixtures | approved design | DONE |
 | T2.2 | Context Snapshot store | derived snapshot with TTL/data_class | T2.1 | TODO |
 | T2.3 | Pi compaction hook bridge | verified hook/event adapter | pinned Pi SDK | TODO |
 | T2.4 | Compaction audit | provider.context.compacted event | T2.1/T2.3 | TODO |
@@ -271,7 +271,7 @@ kill switch and turn/token/time limits are tested
 
 | ID | Work item | Output | Depends | Status |
 |---|---|---|---|---|
-| T3.1 | capability matrix implementation | allowlist + policy tests | approved design | TODO |
+| T3.1 | capability matrix implementation | allowlist + policy tests | approved design | DONE |
 | T3.2 | gateway token/audit | scoped token + per-call audit | T3.1 | TODO |
 | T3.3 | sandbox runtime | dedicated user/container + limits | T3.1 | TODO |
 | T3.4 | human gate integration | approval checks and structured denial | T3.1 | TODO |
@@ -290,6 +290,36 @@ kill switch and turn/token/time limits are tested
 | Q6 | Where are provider session files stored and cleaned? | outside repo; redacted; TTL |
 | Q7 | Which gateway auth mechanism is used? | short-lived scoped token |
 | Q8 | What is the kill-switch owner? | SciPal scheduler / operator |
+
+### 3.1 Accepted defaults
+
+```text
+Q1 production: container or dedicated OS account; sidecar allowed only for dev/PoC
+Q2 snapshot TTL: 7 days default; tier by data_class
+Q3 Pi SDK: exact pin + compaction hook + post-compaction anchor verification
+Q4 tools: code stage L0-L2; all other stages L0 only; L3/L4 never provider
+Q5 extensions: no third-party; first-party allowlist + version pin
+Q6 session: local encrypted/redacted, outside repo, short TTL
+Q7 gateway auth: short-lived scoped grant per task/run; mTLS for remote
+Q8 kill switch: scheduler automatic + operator break-glass + gateway revoke
+```
+
+### 3.2 Implemented foundation
+
+```text
+services/runtime/ts_agent_context.py
+  build_context_anchor()
+  validate_context_anchor()
+  anchor_digest()
+
+services/agents/ts_agent_policy.py
+  TOOL_LEVELS / PROVIDER_STAGE_TOOLS
+  allowed_tools(stage)
+  authorize_tool_call(stage, tool_id)
+
+tests/test_ts_agent_context.py: 3 tests, OK
+tests/test_ts_agent_policy.py: 3 tests, OK
+```
 
 ## 4. Decision rule
 

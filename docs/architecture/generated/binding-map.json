@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/code_graph_bindings.py",
     "source": "AST decorators/register calls, pyproject entry points, JSON config, SCIPAL_* env",
-    "source_sha256": "446e294382116d2c45ce3653e9fe8e6397143362c5ea896ce2ec510e712d532c"
+    "source_sha256": "e2a9c86f758c1474ff2770dde5dbecb73fc086ddebe009515bd933a3d68ac12f"
   },
   "bindings": [
     {
@@ -3353,6 +3353,16 @@
       "line": 120,
       "name": "SCIPAL_SEQUENCE_QC_ROOT",
       "source_module": "services.agents.reference.sequence_qc",
+      "target_module": "",
+      "target_symbol": ""
+    },
+    {
+      "confidence": "exact",
+      "file": "services\\agents\\ts_agent.py",
+      "kind": "env",
+      "line": 52,
+      "name": "SCIPAL_TS_AGENT_COMMAND",
+      "source_module": "services.agents.ts_agent",
       "target_module": "",
       "target_symbol": ""
     },
@@ -7173,12 +7183,12 @@
     "JSON/TOML only; YAML config is not parsed yet."
   ],
   "stats": {
-    "bindings": 716,
+    "bindings": 717,
     "by_kind": {
       "decorator": 118,
       "dynamic_getattr": 90,
       "dynamic_import": 6,
-      "env": 463,
+      "env": 464,
       "registry": 39
     },
     "unresolved_dynamic": 20,
