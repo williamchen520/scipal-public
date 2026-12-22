@@ -6251,3 +6251,24 @@ Follow-up:
 ```text
 develop a product narrative and hero proof
 ```
+
+
+## 2026-12-22 — PR #1998 SAG2 literature RAG execution plan
+
+```text
+PR: #1998
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  L1.1-L6 detailed execution table
+  docs-only; SCALE_COUNTERS_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute L1.1 literature query pool selection
+```
