@@ -6406,3 +6406,26 @@ Follow-up:
 ```text
 run actual SAG2 1-hop/2-hop comparison and decision-model ablation
 ```
+
+
+## 2026-12-22 — PR #2005 SAG2 comparison runner
+
+```text
+PR: #2005
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SAG2 comparison runner
+  3-query pilot baseline / 1-hop / 2-hop all Recall@10 0.3333
+  tests.test_sag2_compare: 2 tests, OK
+  full suite: 2937 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+implement L4 decision-model ablation
+```
