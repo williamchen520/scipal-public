@@ -5942,3 +5942,25 @@ Follow-up:
 ```text
 execute T3.5 session/extension policy
 ```
+
+
+## 2026-12-22 — PR #1984 TS Agent session policy
+
+```text
+PR: #1984
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  TTL tiers, recursive redaction, extension allowlist
+  tests.test_ts_agent_session_policy: 3 tests, OK
+  full suite: 2901 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute T3.3 sandbox runtime policy
+```
