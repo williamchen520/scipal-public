@@ -1,0 +1,20 @@
+{
+  "source": "eval\\gold\\seed_100.jsonl",
+  "rows": 100,
+  "mapped": 100,
+  "kept": 80,
+  "dropped": 20,
+  "categories": {
+    "auto": 66,
+    "comparison": 2,
+    "factual": 2,
+    "methods": 4,
+    "multi_hop": 1,
+    "qualifier": 1,
+    "refusal": 4
+  },
+  "review_statuses": {
+    "auto_candidate": 66,
+    "legacy_curated": 14
+  }
+}

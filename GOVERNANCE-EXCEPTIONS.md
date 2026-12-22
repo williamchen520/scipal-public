@@ -6316,3 +6316,27 @@ Follow-up:
 ```text
 run L2 BM25 / hybrid literature baseline
 ```
+
+
+## 2026-12-22 — PR #2001 SAG2 literature retrieval baselines
+
+```text
+PR: #2001
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  PostgreSQL FTS baseline Recall@10 0.1316
+  hybrid baseline Recall@10 0.5592
+  compatible legacy mapping to current corpus
+  tests.test_sag2_gold_remap and tests.test_sag2_fts_eval: 4 tests, OK
+  full suite: 2927 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+implement L3 SAG2-style bounded expansion prototype
+```

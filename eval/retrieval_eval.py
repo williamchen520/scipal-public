@@ -14,6 +14,7 @@ import math
 import time
 import urllib.error
 import urllib.request
+import os
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
@@ -39,10 +40,15 @@ def _sentences_from_response(payload: Dict[str, Any]) -> List[str]:
 
 def http_search(query: str, top_k: int, base_url: str) -> Dict[str, Any]:
     body = json.dumps({"query": query, "top_k": top_k}, ensure_ascii=False).encode("utf-8")
+    headers = {"Content-Type": "application/json; charset=utf-8"}
+    if os.environ.get("SCIPAL_API_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['SCIPAL_API_TOKEN']}"
+    elif os.environ.get("SCIPAL_INTERNAL_TOKEN"):
+        headers["X-SCIPAL-Internal-Token"] = os.environ["SCIPAL_INTERNAL_TOKEN"]
     request = urllib.request.Request(
         base_url.rstrip("/") + "/api/evidence/search",
         data=body,
-        headers={"Content-Type": "application/json; charset=utf-8"},
+        headers=headers,
         method="POST",
     )
     for attempt in range(3):
