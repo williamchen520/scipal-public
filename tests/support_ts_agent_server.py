@@ -28,4 +28,16 @@ for line in sys.stdin:
     if "BioContextPack (bounded provider view" not in str(request.get("user") or ""):
         print(json.dumps({"error": "context handoff missing"}), flush=True)
         continue
+    anchor = str(os.environ.get("SCIPAL_TS_AGENT_CONTEXT_ANCHOR") or "").strip()
+    if not anchor:
+        print(json.dumps({"error": "context anchor env missing"}), flush=True)
+        continue
+    try:
+        anchor_json = json.loads(anchor)
+    except json.JSONDecodeError:
+        print(json.dumps({"error": "context anchor env invalid"}), flush=True)
+        continue
+    if not anchor_json.get("context_digest"):
+        print(json.dumps({"error": "context anchor digest missing"}), flush=True)
+        continue
     print(json.dumps({"text": json.dumps(proposal)}, ensure_ascii=False), flush=True)

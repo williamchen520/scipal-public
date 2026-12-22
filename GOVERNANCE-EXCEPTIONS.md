@@ -6009,3 +6009,26 @@ Follow-up:
 ```text
 execute T2.3 Pi compaction hook bridge
 ```
+
+
+## 2026-12-22 — PR #1987 Pi compaction context anchor bridge
+
+```text
+PR: #1987
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Pi context-anchor extension pinned to pi-coding-agent 1.11.0
+  anchor env injection from TS Agent provider
+  tests.test_ts_agent_provider: 3 tests, OK
+  full suite: 2911 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute T4 session/audit binding
+```
