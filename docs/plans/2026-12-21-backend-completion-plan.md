@@ -82,3 +82,12 @@ docs/ops/desktop-update-policy.md
   no silent executable download
 scripts/check_desktop_release.py --output release.json
 ```
+
+Installer guard evidence:
+
+```text
+scripts/install_desktop.ps1
+  verifies zip .sha256 by default
+  -RequireSignature verifies extracted exe before shortcuts
+  -SkipChecksum is explicit local-development opt-out
+```

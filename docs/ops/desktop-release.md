@@ -52,12 +52,16 @@ close/reopen reuses the saved URL
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\install_desktop.ps1 `
   -ZipPath dist-desktop\SciPalRemote.zip `
-  -InstallRoot "$env:LOCALAPPDATA\SciPal"
+  -InstallRoot "$env:LOCALAPPDATA\SciPal" `
+  -RequireSignature
 ```
 
 The script extracts to `%LOCALAPPDATA%\SciPal\SciPalRemote` and creates a
 Start Menu shortcut. `-DesktopShortcut` also creates a desktop shortcut;
-`-NoShortcut` skips shortcuts for CI or portable setups.
+`-NoShortcut` skips shortcuts for CI or portable setups. The zip checksum is
+verified by default; `-SkipChecksum` is only for local development.
+`-RequireSignature` verifies the extracted executable's Authenticode status
+and currently fails for the unsigned POC artifact.
 
 ## Release boundaries
 

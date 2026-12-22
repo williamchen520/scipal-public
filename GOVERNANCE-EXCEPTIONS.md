@@ -6520,28 +6520,6 @@ report merged desktop B5 status; signing / installer / auto-update remain
 ```
 
 
-## 2026-12-23 — PR #2011 PG-only HybridSearch license guard
-
-```text
-PR: #2011
-base: dev
-approved_by: human (session user "批准，按建议合并。")
-merge_method: squash
-reason: GitHub Actions billing/spending limit prevented checks from starting.
-local_evidence:
-  HybridSearch._attach_licenses skips optional license lookup when self.conn is None
-  tests.test_retrieval_license: 4 tests, OK
-  full suite: 2944 tests, OK (skipped=70)
-accepted_by_human: true
-```
-
-Follow-up:
-
-```text
-merge removable SAG2 plugin PR #2010 after this fix
-```
-
-
 ## 2026-12-23 — PR #2010 removable SAG2 retriever plugin
 
 ```text
@@ -6566,6 +6544,28 @@ expand the plugin comparison beyond the 5-query saturated pilot
 ```
 
 
+## 2026-12-23 — PR #2011 PG-only HybridSearch license guard
+
+```text
+PR: #2011
+base: dev
+approved_by: human (session user "批准，按建议合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  HybridSearch._attach_licenses skips optional license lookup when self.conn is None
+  tests.test_retrieval_license: 4 tests, OK
+  full suite: 2944 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+merge removable SAG2 plugin PR #2010 after this fix
+```
+
+
 ## 2026-12-23 — PR #2012 SAG2 plugin counter sync
 
 ```text
@@ -6584,4 +6584,27 @@ Follow-up:
 
 ```text
 return to B5 desktop release mainline
+```
+
+
+## 2026-12-23 — PR #2013 desktop installer checksum and signature guard
+
+```text
+PR: #2013
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  installer verifies zip.sha256 by default
+  -RequireSignature verifies extracted exe
+  checksum install smoke OK; unsigned signature gate fails as expected
+  full suite: 2946 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue B5 desktop release engineering
 ```
