@@ -18,6 +18,18 @@ Authenticode status, then running `scripts/install_desktop.ps1` against the new
 zip. The existing URL configuration is preserved; the user must re-run the
 installer explicitly.
 
+Before downloading an update, the update policy gate can compare a release
+manifest with the installed version:
+
+```powershell
+python scripts\check_desktop_update.py `
+  --current-version 0.1.0 `
+  --manifest dist-desktop\release.json
+```
+
+The gate rejects a different channel, a non-newer version, and an unsigned
+target by default. It never downloads or executes an installer.
+
 ## Release manifest
 
 `scripts/check_desktop_release.py --output release.json` emits the release
