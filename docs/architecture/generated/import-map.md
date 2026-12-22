@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          713
-internal imports: 1352
+modules:          714
+internal imports: 1355
 cycles:           7
 parse errors:     11
-source SHA-256:   c79c7c56bb273d1030c4d7664c46413e957094da7de4531ce5db41f32e8692ac
+source SHA-256:   07cf121d88f123998b32dd782ccbf4da4616f0de2355e9ca5775b69147517370
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `build_db.parse_service` | `build_db.parsers.pipeline` |
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
-| … | 1292 more |
+| … | 1295 more |
 
 ## Parse errors
 
@@ -110,7 +110,7 @@ flowchart LR
 - `services.db.pg_pool` ↔ `services.observability.trace_store` ↔ `services.observability.tracing`
 - `services.claims.pg_write` ↔ `services.claims.service`
 - `services.runtime.bio_incidents` ↔ `services.runtime.bio_steps`
-- `services.agents.bio_code` ↔ `services.agents.dsh_acp`
+- `services.agents.bio_code` ↔ `services.agents.dsh_acp` ↔ `services.agents.ts_agent`
 - `services.search.hybrid_search` ↔ `services.search.pg_paragraph_retriever` ↔ `services.search.reranker`
 - `services.search.agentic_search` ↔ `services.search.unified_retriever`
 - `services.imports.paper_lane` ↔ `services.pipeline.builtin` ↔ `services.pipeline.registry`

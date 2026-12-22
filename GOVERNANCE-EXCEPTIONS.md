@@ -5799,3 +5799,28 @@ Follow-up:
 ```text
 analyze Q1-Q8 tradeoffs before T2/T3 implementation
 ```
+
+
+## 2026-12-22 — PR #1978 TS Agent anchor and capability policy
+
+```text
+PR: #1978
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Q1-Q8 defaults recorded
+  T2.1 Context Anchor contract
+  T3.1 stage capability policy
+  tests.test_ts_agent_context: 3 tests, OK
+  tests.test_ts_agent_policy: 3 tests, OK
+  full suite: 2879 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute T3.2 gateway token/audit
+```
