@@ -6098,3 +6098,25 @@ Follow-up:
 ```text
 run configured provider evaluation
 ```
+
+
+## 2026-12-22 — PR #1991 local provider evaluation baseline
+
+```text
+PR: #1991
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  local_model 3-task baseline recorded
+  public data_class and explicit allow-cloud path
+  tests unchanged; full suite 2916 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+run DSH / TS Agent provider comparison when commands are configured
+```

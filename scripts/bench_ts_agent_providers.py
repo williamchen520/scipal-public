@@ -55,7 +55,13 @@ def search_from_intelligence(tools: CodeIntelligence, query: str, top_k: int) ->
 def _local_completion(system_prompt: str, user_prompt: str) -> str:
     from services.review.llm_client import create_llm_client
 
-    return create_llm_client(data_class="metadata_only").chat(system_prompt, user_prompt)
+    return create_llm_client(data_class="public").chat(
+        system_prompt,
+        user_prompt,
+        license_value="public",
+        source="public",
+        confirmed=True,
+    )
 
 
 def build_providers(
@@ -94,8 +100,12 @@ def main() -> int:
                         choices=("local_model", "dsh", "ts_agent", "tsagent", "pi"))
     parser.add_argument("--dsh-command", default="")
     parser.add_argument("--ts-agent-command", default="")
+    parser.add_argument("--allow-cloud", action="store_true",
+                        help="allow the configured cloud model for the public fixture")
     parser.add_argument("--output", default="")
     args = parser.parse_args()
+    if args.allow_cloud:
+        os.environ["SCIPAL_MODEL_GATEWAY_LOCAL_ONLY"] = "0"
     tasks = load_golden_tasks(args.tasks)
     repo = args.repo or str(ROOT / str(tasks[0].get("repo") or "eval/fixtures/tiny_py_repo"))
     tools = CodeIntelligence(Path(repo), snapshot_id="ts-agent-eval", commit="ts-agent-eval")

@@ -128,10 +128,19 @@ scripts/bench_ts_agent_providers.py
   --provider local_model|dsh|ts_agent
   --tasks eval/code_rag_tasks.jsonl
   --dsh-command / --ts-agent-command
+  --allow-cloud (public fixture only)
   uses CodeIntelligence fixture search
 ```
 
-The harness is ready; a real local/DSH/TS Agent comparison still needs the
+Local baseline (3 golden tasks, public fixture):
+
+```text
+eval/results/ts_agent_providers_local.json
+local_model: success_rate 1.0, citation_rate 1.0,
+             target_scope_rate 1.0, mean_latency_ms 1275.07
+```
+
+The harness is ready; a real DSH/TS Agent comparison still needs the
 configured provider commands/credentials and a reviewed golden task run.
 
 ## 6. Hard boundaries for T2/T3
