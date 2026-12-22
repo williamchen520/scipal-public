@@ -24,7 +24,7 @@ frontend/desktop portable POC
 | B2 | Backend plan status reconciliation | refresh stale status tables in `docs/plans/` with code evidence | open items match actual tests/code | P0 | DONE |
 | B3 | Code workbench read/audit consistency | read model or query surface for review decisions and audit events | decision, bundle, plan, event can be traced together | P1 | DONE |
 | B4 | Remaining credential/isolation checks | documented and automated deployment-level checks | no unreviewed credential exposure in bundle/config | P1 | DONE |
-| B5 | Desktop release engineering | signed installer schedule, update policy | release checklist executable | P2 | DEFERRED |
+| B5 | Desktop release engineering | signed installer schedule, update policy | release checklist executable | P2 | IN PROGRESS |
 
 ## B1 evidence
 
@@ -61,4 +61,14 @@ scripts/check_dsh_deployment_isolation.py
   checks SCIPAL_API_ENV_FILE for forbidden keys
 tests.test_dsh_deployment_isolation: 3 tests, OK
 docs/ops/DSH-Credential-Isolation.md documents the deployment doctor
+```
+
+## B5 evidence
+
+```text
+scripts/check_desktop_release.py
+  verifies zip checksum + exe presence
+  reports Authenticode signature status
+  --require-signature gate
+tests.test_desktop_release_check: 3 tests, OK
 ```
