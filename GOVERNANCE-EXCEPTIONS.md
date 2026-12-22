@@ -6077,3 +6077,24 @@ Follow-up:
 ```text
 add configured provider benchmark CLI
 ```
+
+
+## 2026-12-22 — PR #1990 TS Agent benchmark CLI
+
+```text
+PR: #1990
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  provider benchmark CLI with CodeIntelligence fixture search
+  tests unchanged; full suite 2916 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+run configured provider evaluation
+```
