@@ -1,0 +1,75 @@
+"""TS Agent gateway audit tests."""
+from __future__ import annotations
+
+import unittest
+from unittest import mock
+
+from services.governance.ts_agent_audit import record_ts_agent_tool_call
+
+
+class _Cursor:
+    def fetchone(self):
+        return None
+
+
+class _Conn:
+    def __init__(self):
+        self.sql = []
+        self.params = []
+
+    def execute(self, sql, params=None):
+        self.sql.append(sql)
+        self.params.append(params)
+        return _Cursor()
+
+    def commit(self):
+        return None
+
+
+class _Context:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def __enter__(self):
+        return self.conn
+
+    def __exit__(self, exc_type, exc, tb):
+        return False
+
+
+class TsAgentAuditTests(unittest.TestCase):
+    def test_records_digest_and_trace_fields(self):
+        conn = _Conn()
+        with mock.patch(
+            "services.governance.ts_agent_audit.core_connection",
+            return_value=_Context(conn),
+        ):
+            event_id = record_ts_agent_tool_call(
+                workspace_id="ws_1", actor="ts_agent", provider="ts_agent",
+                tool_id="code.search", stage="code", result="succeeded",
+                task_id="task_1", run_id="run_1", session_id="sess_1",
+                context_digest="sha256:ctx", arguments={"query": "normalize"},
+                approval_id="appr_1",
+            )
+        self.assertTrue(event_id)
+        insert_index = next(
+            i for i, sql in enumerate(conn.sql)
+            if "INSERT INTO public.audit_events" in sql
+        )
+        params = conn.params[insert_index]
+        self.assertEqual(params[4], "ts_agent.tool.called")
+        self.assertEqual(params[5], "succeeded")
+        self.assertEqual(params[12], "task_1")
+        self.assertTrue(str(params[23]).startswith("sha256:"))
+        self.assertIn("sha256:ctx", str(params[13]))
+        self.assertEqual(params[32], "appr_1")
+
+    def test_missing_workspace_returns_empty(self):
+        self.assertEqual(record_ts_agent_tool_call(
+            workspace_id="", actor="ts_agent", provider="ts_agent",
+            tool_id="code.search", stage="code", result="succeeded",
+        ), "")
+
+
+if __name__ == "__main__":
+    unittest.main()

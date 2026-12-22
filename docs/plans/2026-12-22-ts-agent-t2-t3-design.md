@@ -1,7 +1,7 @@
 # TS Agent T2/T3 Design Tables
 
 > Date: 2026-12-22  
-> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T3.1 DONE  
+> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T3.1/T3.2 DONE  
 > Scope: T2 context compaction alignment, T3 tool permission / sandbox / human gate  
 > SAG2 is paused and is not part of this design
 
@@ -272,7 +272,7 @@ kill switch and turn/token/time limits are tested
 | ID | Work item | Output | Depends | Status |
 |---|---|---|---|---|
 | T3.1 | capability matrix implementation | allowlist + policy tests | approved design | DONE |
-| T3.2 | gateway token/audit | scoped token + per-call audit | T3.1 | TODO |
+| T3.2 | gateway token/audit | scoped token + per-call audit | T3.1 | DONE |
 | T3.3 | sandbox runtime | dedicated user/container + limits | T3.1 | TODO |
 | T3.4 | human gate integration | approval checks and structured denial | T3.1 | TODO |
 | T3.5 | session/extension policy | retention, redaction, allowlist tests | T3.1 | TODO |
@@ -319,6 +319,21 @@ services/agents/ts_agent_policy.py
 
 tests/test_ts_agent_context.py: 3 tests, OK
 tests/test_ts_agent_policy.py: 3 tests, OK
+```
+
+T3.2 foundation:
+
+```text
+services/agents/ts_agent_grant.py
+  short-lived HMAC-signed scoped grant
+  workspace/task/run/context_digest/stage/allowed_tools/exp
+  authorize_grant_tool()
+services/governance/ts_agent_audit.py
+  ts_agent.tool.called event
+  metadata includes provider/session/context/tool/stage
+  arguments are digested, not copied
+tests/test_ts_agent_grant.py: 4 tests, OK
+tests/test_ts_agent_audit.py: 2 tests, OK
 ```
 
 ## 4. Decision rule
