@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "81087ad754ebb8973746b7b7406d0f3b8d20f392b15d6ff9d3f28b078ab294f2"
+    "source_sha256": "e06b5b0fa0034a585c861b55fe4897cca65eedefc99eab51a343fbdb4eb3d98e"
   },
   "cycles": [
     [
@@ -4433,6 +4433,22 @@
       "to": "services.runtime.canonical_json"
     },
     {
+      "from": "services.runtime.ts_agent_rehandoff",
+      "to": "services.agents.bio_context_handoff"
+    },
+    {
+      "from": "services.runtime.ts_agent_rehandoff",
+      "to": "services.runtime.bio_context"
+    },
+    {
+      "from": "services.runtime.ts_agent_rehandoff",
+      "to": "services.runtime.ts_agent_context"
+    },
+    {
+      "from": "services.runtime.ts_agent_rehandoff",
+      "to": "services.runtime.ts_agent_snapshot"
+    },
+    {
       "from": "services.runtime.ts_agent_snapshot",
       "to": "services.db.pg_pool"
     },
@@ -6101,6 +6117,7 @@
     "services.runtime.tool_inspector",
     "services.runtime.tool_releases",
     "services.runtime.ts_agent_context",
+    "services.runtime.ts_agent_rehandoff",
     "services.runtime.ts_agent_snapshot",
     "services.runtime.validation_policy",
     "services.runtime.validation_sensitivity",
@@ -6312,8 +6329,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1369,
-    "modules": 719,
+    "internal_imports": 1373,
+    "modules": 720,
     "parse_errors": 11
   }
 }

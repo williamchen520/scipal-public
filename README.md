@@ -224,6 +224,7 @@ Wired and verified in the baseline:
   TS Agent context snapshots are TTL/data_class-bound and re-handoff ready,
   provider.context.compacted audit records anchor and summary digest metadata,
   failed compaction can re-handoff the exact snapshot and anchor,
+  TS Agent L3/L4 gateway actions require server-side human approval,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),
@@ -468,7 +469,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 147 locked migrations
 18 capability entries
-2894 unit/integration tests (70 skipped)
+2898 unit/integration tests (70 skipped)
 ```
 
 ---

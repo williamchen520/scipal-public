@@ -5918,3 +5918,27 @@ Follow-up:
 ```text
 execute T3.4 human gate integration
 ```
+
+
+## 2026-12-22 — PR #1983 TS Agent human gate integration
+
+```text
+PR: #1983
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  authorize_gateway_action()
+  L3/L4 require server-side approval
+  structured requires_human denial
+  tests.test_ts_agent_human_gate: 4 tests, OK
+  full suite: 2898 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute T3.5 session/extension policy
+```
