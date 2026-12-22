@@ -5987,3 +5987,25 @@ Follow-up:
 ```text
 execute T3.6 threat-model tests
 ```
+
+
+## 2026-12-22 — PR #1986 TS Agent threat-model tests
+
+```text
+PR: #1986
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  threat-model negative tests
+  tests.test_ts_agent_threat_model: 7 tests, OK
+  full suite: 2911 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute T2.3 Pi compaction hook bridge
+```
