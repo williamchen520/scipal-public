@@ -731,6 +731,11 @@
       "version": "145_audit_report_indexes",
       "file": "deploy/sql/145_audit_report_indexes.sql",
       "sha256": "d0c6c92ae3e0ffa4e9c8e18f0e3412dd89280d2e911ddf8d65aab18021db9bcf"
+    },
+    {
+      "version": "146_ts_agent_context_snapshots",
+      "file": "deploy/sql/146_ts_agent_context_snapshots.sql",
+      "sha256": "ad8db2960eb1d737f4ca1e6b95f1c1ea277dbb5264d4bae93f526f51be3af45e"
     }
   ]
 }

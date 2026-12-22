@@ -5848,3 +5848,27 @@ Follow-up:
 ```text
 execute T2.2 Context Snapshot store
 ```
+
+
+## 2026-12-22 — PR #1980 TS Agent context snapshot store
+
+```text
+PR: #1980
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  TTL/data_class-bound context snapshot store
+  migration 146_ts_agent_context_snapshots
+  raw data rejected
+  tests.test_ts_agent_snapshot: 4 tests, OK
+  full suite: 2889 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute T2.4 compaction audit
+```
