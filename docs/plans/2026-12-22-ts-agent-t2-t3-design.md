@@ -1,7 +1,7 @@
 # TS Agent T2/T3 Design Tables
 
 > Date: 2026-12-22  
-> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T2.2/T2.4/T3.1/T3.2 DONE  
+> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T2.2/T2.4/T2.5/T3.1/T3.2 DONE  
 > Scope: T2 context compaction alignment, T3 tool permission / sandbox / human gate  
 > SAG2 is paused and is not part of this design
 
@@ -140,7 +140,7 @@ provider summary is never promoted to evidence or authority
 | T2.2 | Context Snapshot store | derived snapshot with TTL/data_class | T2.1 | DONE |
 | T2.3 | Pi compaction hook bridge | verified hook/event adapter | pinned Pi SDK | TODO |
 | T2.4 | Compaction audit | provider.context.compacted event | T2.1/T2.3 | DONE |
-| T2.5 | Failure/re-handoff flow | abort + explicit re-handoff | T2.2/T2.4 | TODO |
+| T2.5 | Failure/re-handoff flow | abort + explicit re-handoff | T2.2/T2.4 | DONE |
 
 ## 2. T3 — Tool permissions, sandbox and human gate
 
@@ -357,6 +357,17 @@ services/governance/ts_agent_audit.py
   metadata: provider/agent_version/session_id/context_digest/anchor_digest
   summary_hash and evidence refs
 tests/test_ts_agent_audit.py: 4 tests, OK
+```
+
+T2.5 foundation:
+
+```text
+services/runtime/ts_agent_rehandoff.py
+  rehandoff_from_snapshot()
+  explicit rehandoff reason after compaction failure
+  anchor + provider_handoff preserved
+  expired snapshot raises snapshot_unavailable
+tests/test_ts_agent_rehandoff.py: 3 tests, OK
 ```
 
 ## 4. Decision rule
