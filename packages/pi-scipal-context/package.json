@@ -1,0 +1,14 @@
+{
+  "name": "@scipal/pi-context-anchor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.11.0"
+  }
+}

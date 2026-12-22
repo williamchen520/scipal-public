@@ -228,6 +228,7 @@ Wired and verified in the baseline:
   TS Agent session policy enforces TTL, recursive redaction and first-party extension allowlist,
   TS Agent sandbox spec enforces network none, read-only, cap-drop and resource limits,
   TS Agent threat-model tests cover grants, human gate, sandbox, session and anchor abuse,
+  Pi context-anchor extension re-injects the anchor before every model request,
   desktop shell defaults to built Vue SPA and supports --legacy fallback,
   frontend Playwright audit and workbench regression,
   DSH ACP transport smoke (initialize/session/prompt reached; model auth missing),

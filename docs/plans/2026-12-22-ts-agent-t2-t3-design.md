@@ -1,7 +1,7 @@
 # TS Agent T2/T3 Design Tables
 
 > Date: 2026-12-22  
-> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T2.2/T2.4/T2.5/T3.1-T3.6 DONE  
+> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2/T3 DONE  
 > Scope: T2 context compaction alignment, T3 tool permission / sandbox / human gate  
 > SAG2 is paused and is not part of this design
 
@@ -138,7 +138,7 @@ provider summary is never promoted to evidence or authority
 |---|---|---|---|---|
 | T2.1 | Context Anchor contract | schema + tests + fixtures | approved design | DONE |
 | T2.2 | Context Snapshot store | derived snapshot with TTL/data_class | T2.1 | DONE |
-| T2.3 | Pi compaction hook bridge | verified hook/event adapter | pinned Pi SDK | TODO |
+| T2.3 | Pi compaction hook bridge | verified hook/event adapter | pinned Pi SDK | DONE |
 | T2.4 | Compaction audit | provider.context.compacted event | T2.1/T2.3 | DONE |
 | T2.5 | Failure/re-handoff flow | abort + explicit re-handoff | T2.2/T2.4 | DONE |
 
@@ -346,6 +346,20 @@ services/runtime/ts_agent_snapshot.py
   TTL tiers: public/metadata 30d, schema 7d, approved/restricted 1d
   raw data rejected
 tests/test_ts_agent_snapshot.py: 4 tests, OK
+```
+
+T2.3 foundation:
+
+```text
+packages/pi-scipal-context
+  package.json pins @earendil-works/pi-coding-agent 1.11.0
+  context hook re-injects SCIPAL_TS_AGENT_CONTEXT_ANCHOR
+  custom message customType=scipal-context-anchor, display=false
+services/agents/ts_agent.py
+  builds Context Anchor from request.context_pack
+  passes anchor through SCIPAL_TS_AGENT_CONTEXT_ANCHOR
+Node mock hook smoke: PASS
+tests.test_ts_agent_provider: 3 tests, OK
 ```
 
 T2.4 foundation:

@@ -10,13 +10,23 @@ import json
 import os
 import shlex
 import subprocess
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Callable, Iterable, Sequence
 
 from code_rag.implement import parse_response
 from services.agents.bio_code import (
     CodeAuthoringError,
+    CodeAuthoringRequest,
+    CodeProposal,
     LocalCodeAuthoringProvider,
+)
+from services.agents.ts_agent_policy import allowed_tools
+from services.runtime.bio_context import ContextPackError
+from services.runtime.ts_agent_context import build_context_anchor
+
+_ACTIVE_CONTEXT_ANCHOR: ContextVar[str] = ContextVar(
+    "scipal_ts_agent_context_anchor", default="",
 )
 
 FORBIDDEN_ENV_KEYS = frozenset({
@@ -56,7 +66,32 @@ class TsAgentCodeAuthoringProvider(LocalCodeAuthoringProvider):
         env = os.environ.copy()
         for key in FORBIDDEN_ENV_KEYS:
             env.pop(key, None)
+        anchor = _ACTIVE_CONTEXT_ANCHOR.get()
+        if anchor:
+            env["SCIPAL_TS_AGENT_CONTEXT_ANCHOR"] = anchor
         return env
+
+    def propose(self, request: CodeAuthoringRequest) -> CodeProposal:
+        anchor = ""
+        if request.context_pack is not None:
+            try:
+                anchor = json.dumps(
+                    build_context_anchor(
+                        request.context_pack,
+                        allowed_tools=allowed_tools(
+                            str(request.context_pack.get("stage") or ""),
+                        ),
+                    ),
+                    ensure_ascii=False,
+                    sort_keys=True,
+                )
+            except ContextPackError as exc:
+                raise CodeAuthoringError(str(exc), "invalid_context_pack") from exc
+        token = _ACTIVE_CONTEXT_ANCHOR.set(anchor)
+        try:
+            return super().propose(request)
+        finally:
+            _ACTIVE_CONTEXT_ANCHOR.reset(token)
 
     def complete(self, system_prompt: str, user_prompt: str) -> str:
         if not self.command:
