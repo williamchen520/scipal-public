@@ -294,6 +294,23 @@ Actual 1-hop/2-hop comparison against the L2 baselines still needs an
 experiment runner.
 ```
 
+### 7.9 L3.3 comparison runner evidence
+
+```text
+eval/sag2_compare.py
+  compares hybrid baseline / 1-hop / 2-hop on the compatible gold set
+  uses the running local literature API through authenticated HTTP
+
+eval/results/sag2_compare_pilot.json
+  pilot on the first 3 compatible queries:
+  baseline recall@10 0.3333
+  1-hop recall@10 0.3333
+  2-hop recall@10 0.3333
+```
+
+The 3-query pilot shows no difference; it is only a runner smoke result. A
+larger run is still required before interpreting expansion quality.
+
 ## 8. Implementation boundary if L6 passes
 
 If the experiment passes, the first production step is behind a disabled-by-default retrieval mode:
