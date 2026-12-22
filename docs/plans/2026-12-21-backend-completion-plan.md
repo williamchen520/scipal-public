@@ -72,3 +72,13 @@ scripts/check_desktop_release.py
   --require-signature gate
 tests.test_desktop_release_check: 3 tests, OK
 ```
+
+Update-policy evidence:
+
+```text
+docs/ops/desktop-update-policy.md
+  stable channel, manual-verified-portable policy
+  required release-manifest fields
+  no silent executable download
+scripts/check_desktop_release.py --output release.json
+```
