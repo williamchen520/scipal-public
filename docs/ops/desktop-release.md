@@ -96,8 +96,9 @@ powershell -ExecutionPolicy Bypass -File scripts\build_desktop_installer.ps1 -Dr
 powershell -ExecutionPolicy Bypass -File scripts\build_desktop_installer.ps1 -RequireSignature
 ```
 
-The Inno Setup script is `deploy/desktop/scipalremote.iss`; `iscc.exe` is not
-installed in the current workspace, so an EXE installer has not been built.
+The Inno Setup script is `deploy/desktop/scipalremote.iss`. An unsigned
+`dist-desktop/SciPalRemoteSetup.exe` plus `.sha256` was built locally with
+Inno Setup 6; the installer is not yet signed.
 
 Validated on Windows on 2026-12-21:
 
@@ -105,4 +106,13 @@ Validated on Windows on 2026-12-21:
 SciPalRemote.zip + .sha256 generated
 install_desktop.ps1 extracted to a temp profile
 installed SciPalRemote.exe --version: exit 0
+```
+
+Unsigned installer smoke on 2026-12-23:
+
+```text
+SciPalRemoteSetup.exe built and checksum generated
+silent install exit 0
+installed SciPalRemote.exe --version: SciPalRemote 0.1.0
+installer and exe remain NotSigned
 ```

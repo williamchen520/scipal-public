@@ -24,7 +24,7 @@ frontend/desktop portable POC
 | B2 | Backend plan status reconciliation | refresh stale status tables in `docs/plans/` with code evidence | open items match actual tests/code | P0 | DONE |
 | B3 | Code workbench read/audit consistency | read model or query surface for review decisions and audit events | decision, bundle, plan, event can be traced together | P1 | DONE |
 | B4 | Remaining credential/isolation checks | documented and automated deployment-level checks | no unreviewed credential exposure in bundle/config | P1 | DONE |
-| B5 | Desktop release engineering | signed installer schedule, update policy | release checklist executable | P2 | IN PROGRESS (certificate + verified installer pending) |
+| B5 | Desktop release engineering | signed installer schedule, update policy | release checklist executable | P2 | IN PROGRESS (unsigned installer built; certificate pending) |
 
 ## B1 evidence
 
@@ -101,5 +101,18 @@ scripts/build_desktop_installer.ps1
   -DryRun prints iscc command
   -RequireSignature blocks unsigned source exe
 current artifact: dist-desktop/SciPalRemote.zip, NotSigned
-iscc.exe is not installed; installer EXE not built yet
+Inno Setup 6 is installed in the user profile
+unsigned installer EXE is built locally
+```
+
+Unsigned installer evidence:
+
+```text
+scripts/build_desktop_installer.ps1
+  builds SciPalRemoteSetup.exe and .sha256
+  -RequireSignature checks source exe and final installer
+dist-desktop/SciPalRemoteSetup.exe
+  local-only unsigned installer
+  silent install exit 0
+  installed SciPalRemote.exe --version: SciPalRemote 0.1.0
 ```
