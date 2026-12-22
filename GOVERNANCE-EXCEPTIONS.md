@@ -6230,3 +6230,24 @@ Follow-up:
 ```text
 report current project status; B5 signing/installer/auto-update remain
 ```
+
+
+## 2026-12-22 — PR #1997 SciPal positioning
+
+```text
+PR: #1997
+base: dev
+approved_by: human (session user "批注合并，继续，我们这个项目似乎没有什么好讲的故事")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SciPal positioning document and README links
+  docs-only; SCALE_COUNTERS_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+develop a product narrative and hero proof
+```

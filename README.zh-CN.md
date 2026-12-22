@@ -3,6 +3,8 @@
 > **状态：架构已稳定；Personal Edition baseline 已于 2026-12-18 打 tag；DSH 是可选外部 agent runtime，主要服务 SciPal 自身维护/开发；BioAgent 代码能力默认走本地 provider；后续主要通过 Agent 插件增加功能。**
 > SciPal 是可本地部署的科研工作台：文献/代码 RAG、Claims 与证据、综述与 artifact、
 > 独立仲裁回路、Harness 试验台。不是临床或受监管决策系统。
+>
+> 定位说明：[科研证据、执行与治理基座](docs/architecture/SciPal-Positioning.md) — SciPal 是治理优先，不是模型优先的 agent 框架。
 
 **简体中文** | [English](README.md)
 
