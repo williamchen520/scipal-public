@@ -9,3 +9,12 @@ event, including after Pi compaction. It reads the anchor from
 
 The Context Anchor is derived from `BioContextPack`; it is not authority and
 does not replace SciPal's approval, evidence or audit state.
+
+`bridge.mjs` is the JSON-stdio bridge used by the SciPal benchmark provider:
+
+```text
+node packages/pi-scipal-context/bridge.mjs
+```
+
+It creates an in-memory Pi session, loads only this extension, and returns
+`{"text": ...}` for one `scipal.ts-agent.v1` request.

@@ -6141,3 +6141,26 @@ Follow-up:
 ```text
 configure TS Agent bridge and run the third provider comparison
 ```
+
+
+## 2026-12-22 — PR #1993 Pi SDK bridge and TS Agent evaluation
+
+```text
+PR: #1993
+base: dev
+approved_by: human (session user "批准合并。所以结论是什么？")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Pi SDK JSON-stdio bridge
+  local / DSH / TS Agent three-task baseline
+  all three providers 3/3 success
+  full suite 2916 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+summarize provider evaluation conclusion
+```
