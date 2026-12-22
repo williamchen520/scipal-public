@@ -753,10 +753,10 @@ Audit UI
   parameter memory reason / expires_at
 
 当前验证
-  2927 tests, OK (skipped=70)
+  2930 tests, OK (skipped=70)
   147 locked migrations
   470 route+method
-  code budget 132452 / warning 150000 / limit 175000
+  code budget 132660 / warning 150000 / limit 175000
 ```
 
 ### 尚未实现的边界
