@@ -1,7 +1,7 @@
 # TS Agent T2/T3 Design Tables
 
 > Date: 2026-12-22  
-> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T3.1/T3.2 DONE  
+> Status: approved; Q1-Q8 defaults accepted 2026-12-22; T2.1/T2.2/T3.1/T3.2 DONE  
 > Scope: T2 context compaction alignment, T3 tool permission / sandbox / human gate  
 > SAG2 is paused and is not part of this design
 
@@ -137,7 +137,7 @@ provider summary is never promoted to evidence or authority
 | ID | Work item | Output | Depends | Status |
 |---|---|---|---|---|
 | T2.1 | Context Anchor contract | schema + tests + fixtures | approved design | DONE |
-| T2.2 | Context Snapshot store | derived snapshot with TTL/data_class | T2.1 | TODO |
+| T2.2 | Context Snapshot store | derived snapshot with TTL/data_class | T2.1 | DONE |
 | T2.3 | Pi compaction hook bridge | verified hook/event adapter | pinned Pi SDK | TODO |
 | T2.4 | Compaction audit | provider.context.compacted event | T2.1/T2.3 | TODO |
 | T2.5 | Failure/re-handoff flow | abort + explicit re-handoff | T2.2/T2.4 | TODO |
@@ -334,6 +334,18 @@ services/governance/ts_agent_audit.py
   arguments are digested, not copied
 tests/test_ts_agent_grant.py: 4 tests, OK
 tests/test_ts_agent_audit.py: 2 tests, OK
+```
+
+T2.2 foundation:
+
+```text
+deploy/sql/146_ts_agent_context_snapshots.sql
+  public.ts_agent_context_snapshots with expires_at/data_class
+services/runtime/ts_agent_snapshot.py
+  build_snapshot() / save_snapshot() / get_snapshot() / purge_expired()
+  TTL tiers: public/metadata 30d, schema 7d, approved/restricted 1d
+  raw data rejected
+tests/test_ts_agent_snapshot.py: 4 tests, OK
 ```
 
 ## 4. Decision rule

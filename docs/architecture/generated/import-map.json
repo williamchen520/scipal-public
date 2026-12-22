@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "1563280a9532b06ccdb0d975e639af8d144c3ec3a2d141004c586ff0df1ff8ef"
+    "source_sha256": "07dfa17c58ba9d624d576ace079d24c74164e50a75f690d80cd11d4db40d0eea"
   },
   "cycles": [
     [
@@ -1701,6 +1701,14 @@
       "to": "services.agents.bio_code"
     },
     {
+      "from": "services.agents.ts_agent_grant",
+      "to": "services.agents.ts_agent_policy"
+    },
+    {
+      "from": "services.agents.ts_agent_grant",
+      "to": "services.runtime.bio_context"
+    },
+    {
       "from": "services.agents.ts_agent_policy",
       "to": "services.runtime.bio_context"
     },
@@ -2371,6 +2379,18 @@
     {
       "from": "services.governance.personal_approval",
       "to": "services.governance.audit"
+    },
+    {
+      "from": "services.governance.ts_agent_audit",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.governance.ts_agent_audit",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.governance.ts_agent_audit",
+      "to": "services.runtime.canonical_json"
     },
     {
       "from": "services.harness",
@@ -5673,6 +5693,7 @@
     "services.agents.registry",
     "services.agents.tool_code",
     "services.agents.ts_agent",
+    "services.agents.ts_agent_grant",
     "services.agents.ts_agent_policy",
     "services.ai",
     "services.ai.envelope_builder",
@@ -5773,6 +5794,7 @@
     "services.governance.code_proposal_gate",
     "services.governance.gates",
     "services.governance.personal_approval",
+    "services.governance.ts_agent_audit",
     "services.h5_webhook",
     "services.harness",
     "services.harness.adapters",
@@ -6265,8 +6287,8 @@
   ],
   "stats": {
     "cycles": 7,
-    "internal_imports": 1358,
-    "modules": 716,
+    "internal_imports": 1363,
+    "modules": 718,
     "parse_errors": 11
   }
 }
