@@ -7026,3 +7026,25 @@ Follow-up:
 ```text
 execute L2 literature end-to-end workflow
 ```
+
+
+## 2026-12-23 — PR #2033 literature topic retrieval evidence flow
+
+```text
+PR: #2033
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  current-corpus hybrid search to evidence bundle
+  source tests: 2 tests, OK
+  full suite: 2957 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue L2 claim/review/artifact stages
+```
