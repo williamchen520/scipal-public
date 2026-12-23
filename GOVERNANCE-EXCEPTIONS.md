@@ -6743,3 +6743,24 @@ Follow-up:
 ```text
 continue mainline work after hero case visibility
 ```
+
+
+## 2026-12-23 — PR #2020 SciPal project retrospective
+
+```text
+PR: #2020
+base: dev
+approved_by: human (session user "批准合并，接下来，按你的建议执行")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  full project retrospective document
+  docs-only; SCALE_COUNTERS_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute P0 hero-case/product story recommendations; B5 remains certificate-blocked
+```
