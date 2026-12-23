@@ -197,6 +197,9 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
         except ValidationPolicyError as exc:
             raise BioRunError(str(exc)) from exc
     planned: dict[str, Any] = {"parameters": request.parameters}
+    data_path = str(payload.get("data_path") or "").strip()
+    if data_path:
+        planned["data_path"] = data_path
     planned["parameter_stale_check"] = {"status": parameter_stale_status}
     planned["parameter_digests"] = {
         "parameter_digest": str(tool.get("parameter_digest") or ""),

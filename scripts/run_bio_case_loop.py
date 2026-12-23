@@ -21,6 +21,8 @@ def run_case_loop(
     actor: str = "human",
     tool_id: str = "scanpy-pbmc3k",
     tool_version: str = "0.1.1",
+    execution_mode: str = "straight_through",
+    data_path: str = "",
 ) -> dict[str, Any]:
     from services.experiments.bio_runs import create_bio_run
     from services.runtime.bio_cases import BioCaseRegistry
@@ -67,7 +69,10 @@ def run_case_loop(
         "title": "B2 BioAgent run",
         "parameters": {},
         "data_class": "public",
+        "execution_mode": execution_mode,
     }
+    if data_path:
+        run_payload["data_path"] = data_path
     run = create_bio_run(workspace_id, actor, run_payload)
     return {
         "ok": bool(case_id and task_graph_id and run.get("run_id")),
@@ -94,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--actor", default="human")
     parser.add_argument("--tool-id", default="scanpy-pbmc3k")
     parser.add_argument("--tool-version", default="0.1.1")
+    parser.add_argument("--execution-mode", default="straight_through")
+    parser.add_argument("--data-path", default="")
     parser.add_argument(
         "--output",
         default=str(ROOT / "eval" / "results" / "bio_case_loop_2026-12-23.json"),
@@ -104,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
         actor=args.actor,
         tool_id=args.tool_id,
         tool_version=args.tool_version,
+        execution_mode=args.execution_mode,
+        data_path=args.data_path,
     )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

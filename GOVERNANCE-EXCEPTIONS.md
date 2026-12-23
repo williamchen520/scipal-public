@@ -7154,3 +7154,24 @@ Follow-up:
 ```text
 continue B2 run execution and computed evidence
 ```
+
+
+## 2026-12-23 — PR #2039 stepwise BioRun execution preparation
+
+```text
+PR: #2039
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  stepwise run with planned data_path
+  local CI --skip-tests: LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute queued stepwise BioRun and attach computed evidence
+```
