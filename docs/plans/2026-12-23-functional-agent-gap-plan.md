@@ -26,7 +26,7 @@ Bio Agent:
 | ID | Work item | Output | Acceptance | Priority | Status |
 |---|---|---|---|---|---|
 | L1 | Current-corpus literature evaluation | audit report + candidate review worksheet | 50 human-reviewed current-corpus queries, at least 20 multi-hop / entity-bridge / no-answer | P0 | IN PROGRESS: audit + worksheet done; human review pending |
-| L2 | Literature end-to-end workflow | one topic -> search -> evidence -> claim -> review/artifact flow | user can run one topic end-to-end without manual stitching | P0 | IN PROGRESS: retrieval/evidence, claim, review draft artifact done; single-command orchestration pending |
+| L2 | Literature end-to-end workflow | one topic -> search -> evidence -> claim -> review/artifact flow | user can run one topic end-to-end without manual stitching | P0 | DONE (deterministic single-command E2E; review draft is not LLM-written) |
 | B1 | Hero Case formal Bio flow | hero case through CodeWorkspace -> CodeDerivation -> signed test -> ToolRelease | same result is persisted and auditable, not only a demo script | P0 | DONE (local DB demo; production attestation-secret deployment still pending) |
 | B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | PENDING |
 | E1 | Provider evaluation expansion | more golden tasks + safety/cost telemetry | at least 10-20 tasks; unsupported tools and cost reported | P1 | PENDING |
@@ -165,3 +165,28 @@ source_claim: claim_2467a400548f
 The artifact is a deterministic review draft, not an LLM-written final
 review and not an approved claim. The next L2 slice should provide a
 single-command orchestrator for all four stages.
+
+### L2.4 single-command end-to-end
+
+```text
+scripts/run_literature_end_to_end.py
+eval/results/literature_end_to_end_2026-12-23.json
+
+topic: CRC burden
+retrieval evidence: 5
+claim: claim_2467a400548f
+review artifact: art_31f7be98871142c6
+artifact_state: draft
+```
+
+One command now runs:
+
+```text
+HybridSearch retrieval
+  -> claim + evidence
+  -> review draft markdown
+  -> publication artifact
+```
+
+The review is deterministic and remains a draft; it is not an LLM-generated
+final review and cannot be treated as an approved claim.

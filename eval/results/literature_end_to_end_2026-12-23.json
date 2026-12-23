@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "stage": "end_to_end",
+  "topic": "What are the main global challenges in colorectal cancer burden despite screening?",
+  "top_k": 5,
+  "retrieval": {
+    "evidence_count": 5
+  },
+  "claim": {
+    "claim_id": "claim_2467a400548f",
+    "evidence_count": 5
+  },
+  "review": {
+    "artifact_id": "art_31f7be98871142c6",
+    "artifact_state": "draft",
+    "artifact_scope": "working",
+    "markdown_path": "D:\\sciPal\\eval\\results\\literature_review_draft_2026-12-23.md"
+  }
+}
