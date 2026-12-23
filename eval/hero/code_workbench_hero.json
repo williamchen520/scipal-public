@@ -1,0 +1,25 @@
+{
+  "id": "code_workbench_hero_docstring_regression",
+  "title": "A plausible local-model proposal removed an existing function",
+  "repo": "eval/fixtures/tiny_py_repo",
+  "task": "Add a docstring to add() in src/mathmod.py without changing behavior.",
+  "test_module": "test_mathmod",
+  "captured_from": "eval/results/ts_agent_providers_executed.json",
+  "captured_provider": "local_model",
+  "bad_proposal": {
+    "files": [
+      {
+        "path": "src/mathmod.py",
+        "content": "def add(a, b):\n    \"\"\"Return the sum of a and b.\"\"\"\n    return a + b\n"
+      }
+    ]
+  },
+  "good_proposal": {
+    "files": [
+      {
+        "path": "src/mathmod.py",
+        "content": "def add(a, b):\n    \"\"\"Return the sum of a and b.\"\"\"\n    return a + b\n\n\ndef sub(a, b):\n    return a - b\n"
+      }
+    ]
+  }
+}
