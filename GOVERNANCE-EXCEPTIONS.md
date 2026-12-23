@@ -6677,3 +6677,26 @@ Follow-up:
 ```text
 continue B5 or move to code workbench hero case if certificate remains unavailable
 ```
+
+
+## 2026-12-23 — PR #2017 code workbench hero case
+
+```text
+PR: #2017
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  deterministic bad/good code workbench sandbox case
+  bad proposal failed with missing sub(), good proposal passed
+  tests.test_code_workbench_hero_case: 2 tests, OK
+  full suite: 2951 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+make the hero case visible and continue the mainline story
+```

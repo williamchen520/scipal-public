@@ -1,0 +1,19 @@
+{
+  "case_id": "code_workbench_hero_docstring_regression",
+  "task": "Add a docstring to add() in src/mathmod.py without changing behavior.",
+  "test_module": "test_mathmod",
+  "results": {
+    "bad_proposal": {
+      "status": "failed",
+      "exit_code": 1,
+      "duration_seconds": 3.11,
+      "stderr_tail": "=========================================\nERROR: test_sub (test_mathmod.MathTest.test_sub)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/test_mathmod.py\", line 13, in test_sub\n    self.assertEqual(mathmod.sub(5, 3), 2)\n                     ^^^^^^^^^^^\nAttributeError: module 'mathmod' has no attribute 'sub'\n\n----------------------------------------------------------------------\nRan 2 tests in 0.005s\n\nFAILED (errors=1)\n"
+    },
+    "good_proposal": {
+      "status": "passed",
+      "exit_code": 0,
+      "duration_seconds": 2.9,
+      "stderr_tail": "test_add (test_mathmod.MathTest.test_add) ... ok\ntest_sub (test_mathmod.MathTest.test_sub) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.004s\n\nOK\n"
+    }
+  }
+}
