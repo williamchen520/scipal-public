@@ -8,6 +8,23 @@
 
 **简体中文** | [English](README.md)
 
+## Hero Case：看起来合法，不等于真的能工作
+
+一个 agent 给 `src/mathmod.py` 加 docstring 时，交出了结构合法但会重写整个文件的
+proposal，悄悄删掉了已有的 `sub()` 函数。SciPal 在真实 sandbox 中运行测试并捕获：
+
+```text
+AttributeError: module 'mathmod' has no attribute 'sub'
+```
+
+保留 `sub()` 后，同样的测试通过。SciPal 的卖点不是“agent 更聪明”，而是
+agent 的科研行为可以被检查、记录、审阅，然后再决定是否接受。
+
+- [Hero Case 报告](docs/ops/Code-Workbench-Hero-Case-2026-12-23.md)
+- [演示稿](docs/ops/Code-Workbench-Hero-Case-Demo-Script.md)
+- 浏览器页面：`/hero-case.html`
+- 复现：`python scripts/run_code_workbench_hero_case.py`
+
 ## 功能图（非软件工程视角）
 
 ![SciPal 功能图](docs/architecture/assets/scipal-functional-map-zh.png)
