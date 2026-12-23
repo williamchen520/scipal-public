@@ -28,7 +28,7 @@ Bio Agent:
 | L1 | Current-corpus literature evaluation | audit report + candidate review worksheet | 50 human-reviewed current-corpus queries, at least 20 multi-hop / entity-bridge / no-answer | P0 | IN PROGRESS: audit + worksheet done; human review pending |
 | L2 | Literature end-to-end workflow | one topic -> search -> evidence -> claim -> review/artifact flow | user can run one topic end-to-end without manual stitching | P0 | DONE (deterministic single-command E2E; review draft is not LLM-written) |
 | B1 | Hero Case formal Bio flow | hero case through CodeWorkspace -> CodeDerivation -> signed test -> ToolRelease | same result is persisted and auditable, not only a demo script | P0 | DONE (local DB demo; production attestation-secret deployment still pending) |
-| B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | PENDING |
+| B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | IN PROGRESS: case -> approved task graph -> queued run; execution/inspection/evidence pending |
 | E1 | Provider evaluation expansion | more golden tasks + safety/cost telemetry | at least 10-20 tasks; unsupported tools and cost reported | P1 | PENDING |
 | U1 | Single-user run/review UX | recovery and gate visibility | user can see current gate, failed reason, checkpoint and next action | P1 | PENDING |
 
@@ -190,3 +190,18 @@ HybridSearch retrieval
 
 The review is deterministic and remains a draft; it is not an LLM-generated
 final review and cannot be treated as an approved claim.
+
+### B2.1 BioCase -> approved task graph -> queued BioRun
+
+```text
+scripts/run_bio_case_loop.py
+eval/results/bio_case_loop_2026-12-23.json
+
+case:        case_79d39ada4b1e4d3b
+task graph:  tg_9e9df4a8e18f4c26, approved
+run:         bio_95ec6a9885ed4537, queued
+tool:        scanpy-pbmc3k@0.1.1
+```
+
+The run is queued and linked to an approved task graph. Execution, inspection
+and computed-evidence attachment are still pending under B2.
