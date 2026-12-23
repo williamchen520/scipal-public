@@ -6849,3 +6849,25 @@ Follow-up:
 ```text
 add hidden critical-parameter example as a third trust axis
 ```
+
+
+## 2026-12-23 — PR #2025 hidden critical parameter hero case
+
+```text
+PR: #2025
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  hidden THRESHOLD parameter extraction case
+  tests.test_code_workbench_parameter_case: 1 test, OK
+  full suite: 2952 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue validation work; B5 still certificate-blocked
+```

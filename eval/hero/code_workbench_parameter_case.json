@@ -1,0 +1,20 @@
+{
+  "id": "code_workbench_hidden_parameter",
+  "title": "A valid-looking QC script hides a critical threshold in a constant",
+  "files": [
+    {
+      "path": "scripts/qc.py",
+      "content": "import argparse\n\nTHRESHOLD = 0.05\nparser = argparse.ArgumentParser()\nparser.add_argument('--min-genes', type=int, default=200, help='minimum genes')\nparser.add_argument('--seed', type=int, default=0)\nparser.add_argument('--output', default='out.txt')\n"
+    }
+  ],
+  "expected": {
+    "critical_parameters": ["min_genes", "seed", "THRESHOLD"],
+    "hidden_critical": ["THRESHOLD"],
+    "parameters": {
+      "cli:min_genes": {"critical": true, "hidden": false, "default": 200},
+      "cli:seed": {"critical": true, "hidden": false, "default": 0},
+      "cli:output": {"critical": false, "hidden": false, "default": "out.txt"},
+      "constant:THRESHOLD": {"critical": true, "hidden": true, "default": 0.05}
+    }
+  }
+}

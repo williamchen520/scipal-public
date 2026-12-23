@@ -26,6 +26,7 @@ reviewed before it becomes scientific work.
 - [Hero case report](docs/ops/Code-Workbench-Hero-Case-2026-12-23.md)
 - [Demo script](docs/ops/Code-Workbench-Hero-Case-Demo-Script.md)
 - [Real-data companion](docs/ops/Scanpy-PBMC3K-Case-2026-12-23.md)
+- [Hidden parameter case](docs/ops/Code-Workbench-Parameter-Case-2026-12-23.md)
 - Browser page: `/hero-case.html`
 - Reproduce: `python scripts/run_code_workbench_hero_case.py`
 
@@ -499,7 +500,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 147 locked migrations
 18 capability entries
-2951 unit/integration tests (70 skipped)
+2952 unit/integration tests (70 skipped)
 ```
 
 ---
