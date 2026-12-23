@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "stage": "execution",
+  "run_id": "bio_7bbffa99d6f041e9",
+  "status": "completed",
+  "approved_steps": [
+    "step_qc_2c62ea37e8",
+    "step_cluster_78aca78429",
+    "step_markers_36f3df1766"
+  ],
+  "steps": 9,
+  "checkpoints": 9,
+  "next": "run metrics/artifacts and computed evidence still pending under B2"
+}

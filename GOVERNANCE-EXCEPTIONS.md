@@ -7175,3 +7175,24 @@ Follow-up:
 ```text
 execute queued stepwise BioRun and attach computed evidence
 ```
+
+
+## 2026-12-23 — PR #2040 actual stepwise BioRun execution
+
+```text
+PR: #2040
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  real Scanpy PBMC3K stepwise run completed
+  9 steps, 9 checkpoints, 3 human gate approvals
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+hydrate run metrics/artifacts and attach computed evidence
+```
