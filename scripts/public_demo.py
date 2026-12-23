@@ -13,9 +13,12 @@ if str(ROOT) not in sys.path:
 
 from services.plugins import PluginRegistry, PluginRunner  # noqa: E402
 from services.runtime.scanpy_workflow import pbmc3k_contract  # noqa: E402
+from scripts.run_code_workbench_parameter_case import run_case as run_parameter_case  # noqa: E402
 
 DEMO_CASES = ROOT / "eval" / "plugins" / "demo_cases.json"
 PBMC3K_STEP = ROOT / "scripts" / "scanpy_pbmc3k_step.py"
+HERO_RESULT = ROOT / "eval" / "results" / "code_workbench_hero.json"
+PARAMETER_CASE = ROOT / "eval" / "hero" / "code_workbench_parameter_case.json"
 
 
 def run_demo() -> dict[str, Any]:
@@ -32,10 +35,24 @@ def run_demo() -> dict[str, Any]:
         ]
     contract = pbmc3k_contract()
     nodes = contract.get("nodes") or []
+    hero = json.loads(HERO_RESULT.read_text(encoding="utf-8")) if HERO_RESULT.is_file() else {}
+    hero_results = hero.get("results") or {}
+    hero_ok = (
+        (hero_results.get("bad_proposal") or {}).get("status") == "failed"
+        and (hero_results.get("good_proposal") or {}).get("status") == "passed"
+    )
+    parameter = (
+        run_parameter_case(json.loads(PARAMETER_CASE.read_text(encoding="utf-8")))
+        if PARAMETER_CASE.is_file()
+        else {}
+    )
+    parameter_ok = bool(parameter.get("matches")) and all(parameter["matches"].values())
     checks = {
         "public_demo_cases": len(runs) == len(cases) and bool(cases),
         "pbmc3k_workflow_contract": bool(nodes) and bool(contract.get("edges")),
         "pbmc3k_step_script": PBMC3K_STEP.is_file(),
+        "code_workbench_hero_recorded": hero_ok,
+        "hidden_parameter_case": parameter_ok,
     }
     return {
         "ok": all(checks.values()),
@@ -43,6 +60,15 @@ def run_demo() -> dict[str, Any]:
         "private_data_required": False,
         "demo_cases": [case["case_id"] for case in cases],
         "plugin_runs": [run.run_id for run in runs],
+        "code_workbench_hero": {
+            "case_id": hero.get("case_id"),
+            "bad_proposal": (hero_results.get("bad_proposal") or {}).get("status"),
+            "good_proposal": (hero_results.get("good_proposal") or {}).get("status"),
+        },
+        "hidden_parameter": {
+            "case_id": parameter.get("case_id"),
+            "hidden_critical": (parameter.get("actual") or {}).get("hidden_critical") or [],
+        },
         "pbmc3k_tool": (
             str(nodes[0].get("code_release_id") or "") if nodes else ""
         ),
