@@ -7003,3 +7003,26 @@ Follow-up:
 ```text
 execute B1 Hero Case formal CodeWorkspace/Derivation/ToolRelease flow
 ```
+
+
+## 2026-12-23 — PR #2032 formal Hero Case code workflow
+
+```text
+PR: #2032
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Hero Case through CodeWorkspace -> CodeDerivation -> signed test -> ToolRelease
+  bad derivation failed/candidate; good derivation passed/approved
+  tool release approved and audited
+  local CI --skip-tests: LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute L2 literature end-to-end workflow
+```

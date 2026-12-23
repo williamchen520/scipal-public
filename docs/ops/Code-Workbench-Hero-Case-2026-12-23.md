@@ -52,6 +52,10 @@ good_proposal:
 The story page is available at `/hero-case.html` in the browser workbench.
 Presentation script: [Code-Workbench-Hero-Case-Demo-Script.md](Code-Workbench-Hero-Case-Demo-Script.md).
 
+Formal workflow evidence: [hero_formal_workflow_2026-12-23.json](../../eval/results/hero_formal_workflow_2026-12-23.json)
+records the same Hero Case through CodeWorkspace -> CodeDerivation -> signed
+test -> approved ToolRelease.
+
 ## What SciPal contributes
 
 ```text
