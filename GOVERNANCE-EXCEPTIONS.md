@@ -6916,3 +6916,25 @@ Follow-up:
 ```text
 include the real-data Scanpy case in the public demo
 ```
+
+
+## 2026-12-23 — PR #2028 public demo Scanpy case
+
+```text
+PR: #2028
+base: dev
+approved_by: human (session user "批准合并。我们现在是什么阶段？")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  public_demo check for recorded Scanpy PBMC3K result
+  public demo passes; local CI --skip-tests OK
+  full suite baseline: 2952 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+report current project stage and next gating decisions
+```

@@ -22,6 +22,7 @@ pbmc3k_workflow_contract
 pbmc3k_step_script
 code_workbench_hero_recorded
 hidden_parameter_case
+scanpy_pbmc3k_recorded
 private_data_required = false
 optional_backends:
   bm25     sqlite FTS5 / optional backend
@@ -37,5 +38,6 @@ sc.datasets.pbmc3k()
 当前主 SciPal venv 不要求安装 Scanpy；demo 初始化只验证公开工作流合同与脚本存在。
 
 The public demo now also replays the recorded Code Workbench Hero Case result
-and runs the deterministic hidden-parameter extraction case. It does not run
-the Docker sandbox inside this offline demo.
+and the recorded PBMC3K result, and runs the deterministic hidden-parameter
+extraction case. It does not run the Docker sandbox or Scanpy itself inside
+this offline demo.

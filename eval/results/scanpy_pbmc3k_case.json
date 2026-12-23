@@ -1,0 +1,17 @@
+{
+  "case_id": "scanpy_pbmc3k_real_data",
+  "run_id": "scanpy_pbmc3k_fresh_20261223",
+  "status": "completed",
+  "input": "data/pbmc3k_raw.h5ad",
+  "final_shape": {
+    "n_obs": 2638,
+    "n_vars": 1838
+  },
+  "artifact_count": 9,
+  "output_sha256": "e487290012688429e0d61bdf9b64ec3d63d14ce53f175fdd3278d24a467724a4",
+  "markers": {
+    "0": ["LTB", "IL32", "CD2", "GIMAP7", "HINT1"],
+    "2": ["CD79A", "CD79B", "HLA-DPB1", "HLA-DQA1", "MS4A1"],
+    "8": ["PPBP", "NRGN", "GPX1", "PF4", "SDPR"]
+  }
+}

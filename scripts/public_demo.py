@@ -18,6 +18,7 @@ from scripts.run_code_workbench_parameter_case import run_case as run_parameter_
 DEMO_CASES = ROOT / "eval" / "plugins" / "demo_cases.json"
 PBMC3K_STEP = ROOT / "scripts" / "scanpy_pbmc3k_step.py"
 HERO_RESULT = ROOT / "eval" / "results" / "code_workbench_hero.json"
+SCANPY_RESULT = ROOT / "eval" / "results" / "scanpy_pbmc3k_case.json"
 PARAMETER_CASE = ROOT / "eval" / "hero" / "code_workbench_parameter_case.json"
 
 
@@ -47,12 +48,20 @@ def run_demo() -> dict[str, Any]:
         else {}
     )
     parameter_ok = bool(parameter.get("matches")) and all(parameter["matches"].values())
+    scanpy = json.loads(SCANPY_RESULT.read_text(encoding="utf-8")) if SCANPY_RESULT.is_file() else {}
+    scanpy_ok = (
+        scanpy.get("status") == "completed"
+        and (scanpy.get("final_shape") or {}).get("n_obs") == 2638
+        and (scanpy.get("final_shape") or {}).get("n_vars") == 1838
+        and scanpy.get("artifact_count") == 9
+    )
     checks = {
         "public_demo_cases": len(runs) == len(cases) and bool(cases),
         "pbmc3k_workflow_contract": bool(nodes) and bool(contract.get("edges")),
         "pbmc3k_step_script": PBMC3K_STEP.is_file(),
         "code_workbench_hero_recorded": hero_ok,
         "hidden_parameter_case": parameter_ok,
+        "scanpy_pbmc3k_recorded": scanpy_ok,
     }
     return {
         "ok": all(checks.values()),
@@ -68,6 +77,12 @@ def run_demo() -> dict[str, Any]:
         "hidden_parameter": {
             "case_id": parameter.get("case_id"),
             "hidden_critical": (parameter.get("actual") or {}).get("hidden_critical") or [],
+        },
+        "scanpy_pbmc3k": {
+            "case_id": scanpy.get("case_id"),
+            "status": scanpy.get("status"),
+            "final_shape": scanpy.get("final_shape"),
+            "artifact_count": scanpy.get("artifact_count"),
         },
         "pbmc3k_tool": (
             str(nodes[0].get("code_release_id") or "") if nodes else ""
