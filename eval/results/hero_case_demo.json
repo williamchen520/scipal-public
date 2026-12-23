@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "mode": "live",
+  "checks": {
+    "code_bad_failed": true,
+    "code_good_passed": true,
+    "parameter_matches": true,
+    "scanpy_completed": true,
+    "scanpy_shape": true,
+    "scanpy_artifacts": true
+  },
+  "story": [
+    "Does the code work? -> sandbox test catches a hidden regression.",
+    "Is the process trustworthy? -> PBMC3K workflow with human gates and 9 artifacts.",
+    "Are critical parameters visible? -> hidden THRESHOLD is critical + hidden."
+  ],
+  "code_workbench": {
+    "case_id": "code_workbench_hero_docstring_regression",
+    "bad_proposal": "failed",
+    "good_proposal": "passed"
+  },
+  "hidden_parameter": {
+    "case_id": "code_workbench_hidden_parameter",
+    "hidden_critical": [
+      "THRESHOLD"
+    ],
+    "matches": {
+      "critical_parameters": true,
+      "hidden_critical": true,
+      "parameters": true
+    }
+  },
+  "scanpy_pbmc3k": {
+    "case_id": "scanpy_pbmc3k_real_data",
+    "status": "completed",
+    "final_shape": {
+      "n_obs": 2638,
+      "n_vars": 1838
+    },
+    "artifact_count": 9
+  }
+}

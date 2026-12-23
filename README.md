@@ -29,6 +29,7 @@ reviewed before it becomes scientific work.
 - [Hidden parameter case](docs/ops/Code-Workbench-Parameter-Case-2026-12-23.md)
 - Browser page: `/hero-case.html`
 - Reproduce: `python scripts/run_code_workbench_hero_case.py`
+- One-command demo: `python scripts/run_hero_case_demo.py`
 
 ## Functional map (for non-engineers)
 
@@ -500,7 +501,7 @@ Current scale (2026-12-20):
 42 blueprint groups
 147 locked migrations
 18 capability entries
-2952 unit/integration tests (70 skipped)
+2953 unit/integration tests (70 skipped)
 ```
 
 ---

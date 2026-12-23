@@ -4,6 +4,32 @@
 > Audience: 科研团队 / 技术合作方 / 投资或产品评审  
 > 目标: 用 2-3 分钟讲清 SciPal 的价值，不把它说成“更聪明的 agent”
 
+## 一条命令跑完三层证据
+
+```powershell
+python scripts\run_hero_case_demo.py
+```
+
+默认模式回放已记录证据，并现场运行隐藏参数提取。要同时重跑代码
+sandbox：
+
+```powershell
+python scripts\run_hero_case_demo.py --live
+```
+
+输出：
+
+```text
+eval/results/hero_case_demo.json
+
+code_bad_failed
+code_good_passed
+parameter_matches
+scanpy_completed
+scanpy_shape
+scanpy_artifacts
+```
+
 ## 30 秒版本
 
 > AI 已经能写科研代码，但“看起来合理”不等于“真的能工作”。  
