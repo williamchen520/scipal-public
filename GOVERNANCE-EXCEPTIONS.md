@@ -6721,3 +6721,25 @@ Follow-up:
 ```text
 expose the hero case from the modern Vue code workbench
 ```
+
+
+## 2026-12-23 — PR #2019 Vue Code Workbench hero case link
+
+```text
+PR: #2019
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  modern Vue Code Workbench header link and public hero-case page
+  npm run build: OK
+  full suite baseline: 2951 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue mainline work after hero case visibility
+```

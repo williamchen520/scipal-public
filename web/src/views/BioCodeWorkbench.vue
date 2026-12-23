@@ -168,7 +168,10 @@ onMounted(load);
         <h1>Code Workbench</h1>
         <p class="muted">CodeWorkspace → CodeDerivation → ToolRelease；DSH 负责编辑与测试，浏览器不直接改生产代码。</p>
       </div>
-      <button class="btn btn-primary" @click="showWorkspace = !showWorkspace">新建 CodeWorkspace</button>
+      <div class="work-actions">
+        <a class="btn" href="/hero-case.html">Hero Case</a>
+        <button class="btn btn-primary" @click="showWorkspace = !showWorkspace">新建 CodeWorkspace</button>
+      </div>
     </div>
 
     <p v-if="loading" class="muted" aria-live="polite">加载 Code Workbench…</p>
@@ -266,6 +269,7 @@ onMounted(load);
 
 <style scoped>
 .work-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.work-actions { display: flex; gap: 8px; align-items: center; }
 .work-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 12px; align-items: start; }
 .work-main { display: grid; gap: 12px; }
 .bio-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
