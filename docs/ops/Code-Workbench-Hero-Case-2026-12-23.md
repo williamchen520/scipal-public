@@ -50,6 +50,7 @@ good_proposal:
 ```
 
 The story page is available at `/hero-case.html` in the browser workbench.
+Presentation script: [Code-Workbench-Hero-Case-Demo-Script.md](Code-Workbench-Hero-Case-Demo-Script.md).
 
 ## What SciPal contributes
 
