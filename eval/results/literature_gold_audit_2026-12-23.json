@@ -1,0 +1,101 @@
+{
+  "audit_date": "2026-12-23",
+  "sources": {
+    "rebuild_20.jsonl": {
+      "rows": 20,
+      "review_status": {
+        "unlabeled": 20
+      },
+      "query_class": {
+        "unlabeled": 20
+      },
+      "category": {
+        "auto": 13,
+        "comparison": 1,
+        "factual": 2,
+        "methods": 4
+      },
+      "multi_hop": 0
+    },
+    "sag2_literature_compatible.jsonl": {
+      "rows": 80,
+      "review_status": {
+        "auto_candidate": 66,
+        "legacy_curated": 14
+      },
+      "query_class": {
+        "unlabeled": 80
+      },
+      "category": {
+        "auto": 66,
+        "comparison": 2,
+        "factual": 2,
+        "methods": 4,
+        "multi_hop": 1,
+        "qualifier": 1,
+        "refusal": 4
+      },
+      "multi_hop": 1
+    },
+    "sag2_literature_pool.jsonl": {
+      "rows": 100,
+      "review_status": {
+        "auto_candidate": 69,
+        "curated": 31
+      },
+      "query_class": {
+        "auto_candidate": 69,
+        "multi_hop": 4,
+        "no_answer": 4,
+        "single_hop": 23
+      },
+      "category": {
+        "auto": 69,
+        "comparison": 5,
+        "factual": 11,
+        "methods": 4,
+        "multi_hop": 4,
+        "qualifier": 3,
+        "refusal": 4
+      },
+      "multi_hop": 4
+    },
+    "sag2_literature_reviewed.jsonl": {
+      "rows": 50,
+      "review_status": {
+        "curated": 50
+      },
+      "query_class": {
+        "multi_hop": 4,
+        "no_answer": 4,
+        "single_hop": 42
+      },
+      "category": {
+        "comparison": 10,
+        "factual": 20,
+        "methods": 8,
+        "multi_hop": 4,
+        "qualifier": 4,
+        "refusal": 4
+      },
+      "multi_hop": 4
+    }
+  },
+  "current_corpus": {
+    "source": "sag2_literature_compatible.jsonl",
+    "rows": 80,
+    "human_reviewed": 14,
+    "multi_hop": 1,
+    "auto_candidate": 66
+  },
+  "targets": {
+    "human_reviewed_current_corpus": 50,
+    "multi_hop_current_corpus": 20
+  },
+  "gaps": {
+    "human_reviewed": 36,
+    "multi_hop": 19
+  },
+  "human_review_required": true,
+  "note": "Counts are a coverage audit, not a quality score. The next step is human review of current-corpus candidates."
+}

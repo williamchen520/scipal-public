@@ -6959,3 +6959,25 @@ Follow-up:
 ```text
 review capability gaps of the two functional agents
 ```
+
+
+## 2026-12-23 — PR #2030 functional agent gap plan and literature gold audit
+
+```text
+PR: #2030
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  two-agent gap plan table
+  L1.1 current-corpus literature gold audit
+  full suite: 2954 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute L1.2 current-corpus review worksheet
+```
