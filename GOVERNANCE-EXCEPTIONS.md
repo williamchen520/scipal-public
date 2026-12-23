@@ -6827,3 +6827,25 @@ Follow-up:
 ```text
 continue mainline validation work after README story
 ```
+
+
+## 2026-12-23 — PR #2024 Scanpy PBMC3K real-data companion case
+
+```text
+PR: #2024
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Scanpy PBMC3K real-data companion report and hero page section
+  based on 2026-12-18 validated run; no fresh download
+  docs/frontend-only; SCALE_COUNTERS_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+add hidden critical-parameter example as a third trust axis
+```

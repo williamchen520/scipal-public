@@ -80,6 +80,12 @@ ts_agent:    proposal 3/3, sandbox test 2/3
 Those are small golden-task results, not a production benchmark. This hero
 case uses one captured failure to make the trust-layer story concrete.
 
+## Real-data companion
+
+The fixed Scanpy PBMC3K workflow provides the next validation layer: a real
+public dataset executed through human-gated steps with recorded artifacts.
+See [Scanpy-PBMC3K-Case-2026-12-23.md](Scanpy-PBMC3K-Case-2026-12-23.md).
+
 ## Story line
 
 > AI can produce a plausible code change. SciPal checks whether it actually

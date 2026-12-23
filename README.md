@@ -25,6 +25,7 @@ reviewed before it becomes scientific work.
 
 - [Hero case report](docs/ops/Code-Workbench-Hero-Case-2026-12-23.md)
 - [Demo script](docs/ops/Code-Workbench-Hero-Case-Demo-Script.md)
+- [Real-data companion](docs/ops/Scanpy-PBMC3K-Case-2026-12-23.md)
 - Browser page: `/hero-case.html`
 - Reproduce: `python scripts/run_code_workbench_hero_case.py`
 
