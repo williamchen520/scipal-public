@@ -6871,3 +6871,25 @@ Follow-up:
 ```text
 continue validation work; B5 still certificate-blocked
 ```
+
+
+## 2026-12-23 — PR #2026 fresh Scanpy PBMC3K revalidation
+
+```text
+PR: #2026
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  fresh container revalidation of fixed Scanpy PBMC3K workflow
+  cached input; 9 artifacts; output hash matched
+  docs-only; SCALE_COUNTERS_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+surface hero case evidence in the public offline demo
+```

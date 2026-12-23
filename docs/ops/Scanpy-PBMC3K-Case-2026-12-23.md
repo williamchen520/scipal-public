@@ -2,7 +2,7 @@
 
 > Date: 2026-12-23  
 > Scope: real public PBMC3K dataset through the fixed Scanpy workflow  
-> Status: existing validation evidence; not a new production benchmark  
+> Status: original validation + fresh container revalidation  
 > Source: `docs/ops/Scanpy-Workflow-Smoke-2026-12-18.md`
 
 ## Why this case matters
@@ -59,6 +59,24 @@ leidenalg
 scripts/scanpy_pbmc3k_step.py
 pbmc3k_contract()
 ```
+
+## Fresh container revalidation
+
+On 2026-12-23 the fixed workflow was rerun in a throwaway `scipal-app:latest`
+container with `scanpy==1.12.6` and `leidenalg`. The input was the cached
+`data/pbmc3k_raw.h5ad` (5,855,727 bytes), so this is a fresh execution, not a
+fresh dataset download.
+
+```text
+container exit: 0
+status: completed
+final shape: 2,638 cells x 1,838 genes
+artifact count: 9
+output_sha256: e487290012688429e0d61bdf9b64ec3d63d14ce53f175fdd3278d24a467724a4
+```
+
+The same marker groups were produced. This repeats the previous result and
+confirms that the fixed contract is deterministic with the cached input.
 
 ## Boundary
 
