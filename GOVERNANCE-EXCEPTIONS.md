@@ -7112,3 +7112,24 @@ Follow-up:
 ```text
 execute B2 unified BioAgent case loop
 ```
+
+
+## 2026-12-23 — PR #2037 BioCase task graph and run queue loop
+
+```text
+PR: #2037
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  BioCase -> approved task graph -> queued BioRun
+  local CI --skip-tests: LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+inspect the queued BioRun; execution and computed evidence remain pending
+```
