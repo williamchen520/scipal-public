@@ -23,6 +23,7 @@ agent 的科研行为可以被检查、记录、审阅，然后再决定是否�
 - [Hero Case 报告](docs/ops/Code-Workbench-Hero-Case-2026-12-23.md)
 - [演示稿](docs/ops/Code-Workbench-Hero-Case-Demo-Script.md)
 - [真实数据验证](docs/ops/Scanpy-PBMC3K-Case-2026-12-23.md)
+- [隐藏关键参数案例](docs/ops/Code-Workbench-Parameter-Case-2026-12-23.md)
 - 浏览器页面：`/hero-case.html`
 - 复现：`python scripts/run_code_workbench_hero_case.py`
 
@@ -455,7 +456,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 147 locked migrations
 18 capability entries
-2951 unit/integration tests (70 skipped)
+2952 unit/integration tests (70 skipped)
 ```
 
 ---

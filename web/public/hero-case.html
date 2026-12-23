@@ -103,6 +103,27 @@ markers:
   </section>
 
   <section class="card">
+    <h2>隐藏关键参数：THRESHOLD</h2>
+    <p class="muted">
+      proposal 看起来正常，但关键的 0.05 阈值藏在常量里，不在 CLI 参数中。
+      SciPal 的参数提取把它标为 critical + hidden。
+    </p>
+    <pre>critical_parameters:
+  THRESHOLD, min_genes, seed
+
+hidden_critical:
+  THRESHOLD
+
+THRESHOLD:
+  critical: true
+  hidden:   true
+  default:  0.05</pre>
+    <p class="muted">
+      代码可能跑通，测试可能通过；但关键科学参数必须让人看见。
+    </p>
+  </section>
+
+  <section class="card">
     <h2>这个 case 说明了什么</h2>
     <pre>proposal 合法
   != 代码真实工作
