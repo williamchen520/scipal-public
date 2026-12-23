@@ -1,0 +1,24 @@
+{
+  "stage": "inspect_run",
+  "run_id": "bio_95ec6a9885ed4537",
+  "status": "queued",
+  "workspace_id": "ws_default",
+  "case_id": "case_79d39ada4b1e4d3b",
+  "task_graph_id": "tg_9e9df4a8e18f4c26",
+  "tool": {
+    "tool_id": "scanpy-pbmc3k",
+    "tool_version": "0.1.1"
+  },
+  "planned_keys": [
+    "parameter_digests",
+    "parameter_stale_check",
+    "parameters",
+    "release_digests",
+    "tool_contract"
+  ],
+  "parameter_stale_check": "unknown",
+  "metrics": [],
+  "artifact_count": 0,
+  "events": [],
+  "next": "execution / computed evidence still pending under B2"
+}

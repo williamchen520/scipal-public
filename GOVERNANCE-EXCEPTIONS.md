@@ -7133,3 +7133,24 @@ Follow-up:
 ```text
 inspect the queued BioRun; execution and computed evidence remain pending
 ```
+
+
+## 2026-12-23 — PR #2038 queued BioRun inspection
+
+```text
+PR: #2038
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  inspect stale/queued BioRun status, link, planned digests
+  full suite baseline: 2959 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue B2 run execution and computed evidence
+```
