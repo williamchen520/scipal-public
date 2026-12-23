@@ -7196,3 +7196,66 @@ Follow-up:
 ```text
 hydrate run metrics/artifacts and attach computed evidence
 ```
+
+
+## 2026-12-23 — PR #2041 BioRun evidence hydration
+
+```text
+PR: #2041
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  run metrics/artifacts hydrated from checkpoints
+  computed evidence attached to a draft claim
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute E1 provider evaluation expansion
+```
+
+
+## 2026-12-23 — PR #2042 provider evaluation task expansion
+
+```text
+PR: #2042
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  10 unique provider evaluation tasks
+  local CI --skip-tests: LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+rerun provider benchmark and report safety/cost telemetry
+```
+
+
+## 2026-12-23 — PR #2043 provider rerun blocker and stdout fix
+
+```text
+PR: #2043
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  recorded 10-task local provider rerun attempt blocked by Ollama 404
+  stdout UTF-8 fix for provider benchmark
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+resolve local provider runtime and rerun E1 benchmark
+```

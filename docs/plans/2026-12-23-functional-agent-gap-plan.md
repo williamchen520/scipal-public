@@ -28,8 +28,8 @@ Bio Agent:
 | L1 | Current-corpus literature evaluation | audit report + candidate review worksheet | 50 human-reviewed current-corpus queries, at least 20 multi-hop / entity-bridge / no-answer | P0 | IN PROGRESS: audit + worksheet done; human review pending |
 | L2 | Literature end-to-end workflow | one topic -> search -> evidence -> claim -> review/artifact flow | user can run one topic end-to-end without manual stitching | P0 | DONE (deterministic single-command E2E; review draft is not LLM-written) |
 | B1 | Hero Case formal Bio flow | hero case through CodeWorkspace -> CodeDerivation -> signed test -> ToolRelease | same result is persisted and auditable, not only a demo script | P0 | DONE (local DB demo; production attestation-secret deployment still pending) |
-| B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | IN PROGRESS: run executed and 9 checkpoints created; metrics/artifacts/computed evidence pending |
-| E1 | Provider evaluation expansion | more golden tasks + safety/cost telemetry | at least 10-20 tasks; unsupported tools and cost reported | P1 | PENDING |
+| B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | DONE (local demo: run completed, metrics/artifacts hydrated, draft claim evidence attached; human decision pending) |
+| E1 | Provider evaluation expansion | more golden tasks + safety/cost telemetry | at least 10-20 tasks; unsupported tools and cost reported | P1 | IN PROGRESS: 10 golden tasks; local rerun blocked by unavailable Ollama endpoint; safety/cost telemetry pending |
 | U1 | Single-user run/review UX | recovery and gate visibility | user can see current gate, failed reason, checkpoint and next action | P1 | PENDING |
 
 ## Non-goals for this iteration
@@ -256,3 +256,48 @@ gates were approved through the BioStepRegistry human loop.
 The `experiment_runs` row is completed, but its run-level metrics and artifact
 refs still need to be hydrated from the checkpoints before computed evidence
 can be attached.
+
+### B2.4 hydrated metrics/artifacts and computed evidence
+
+```text
+scripts/hydrate_bio_run_evidence.py
+eval/results/bio_case_evidence_2026-12-23.json
+
+run:        bio_7bbffa99d6f041e9
+claim:      claim_5f6ee3efd915
+metric:     n_clusters = 9
+artifact:   step_markers_36f3df1766
+evidence:   1 computed evidence item
+```
+
+The run-level metrics and artifact reference were hydrated from the completed
+checkpoints. A draft claim now has computed evidence pointing to the final
+PBMC3K checkpoint artifact. Human review/decision on that draft claim remains
+pending.
+
+### E1.1 provider task expansion
+
+```text
+eval/code_rag_tasks.jsonl
+  before: 3 tasks
+  after:  10 unique tasks
+```
+
+The added tasks cover docstrings, type hints, new functions, negative and
+division edge cases. The provider benchmark has not yet been rerun on this
+larger set; safety and cost reporting remains the next E1 slice.
+
+### E1.2 local provider rerun attempt
+
+```text
+eval/results/ts_agent_providers_10_local.json
+
+tasks: 10
+provider: local_model
+result: 0 proposals
+error: LLM 404 at http://localhost:11434/api/chat
+```
+
+The expanded benchmark could not run because the configured local Ollama
+endpoint was unavailable. This is an environment blocker, not a provider
+quality result. DSH/TS Agent re-run and cost/safety telemetry remain pending.

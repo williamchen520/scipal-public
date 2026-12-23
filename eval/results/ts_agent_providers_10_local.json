@@ -1,0 +1,159 @@
+{
+  "generated_at": "2026-12-23T13:57:06+00:00",
+  "tasks": 10,
+  "providers": {
+    "local_model": {
+      "provider": "local_model",
+      "cases": [
+        {
+          "index": 0,
+          "task": "Add a mul(a, b) function to src/mathmod.py and a test for it.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 458.9,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        },
+        {
+          "index": 1,
+          "task": "Add a docstring to add() in src/mathmod.py without changing behavior.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 124.52,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        },
+        {
+          "index": 2,
+          "task": "Add a test that checks add() handles negative numbers.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 123.1,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        },
+        {
+          "index": 3,
+          "task": "Add a docstring to sub() in src/mathmod.py without changing behavior.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 125.08,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        },
+        {
+          "index": 4,
+          "task": "Add a sub_negative test for sub() handling negative values.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 107.81,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        },
+        {
+          "index": 5,
+          "task": "Add a div(a, b) function and a test for normal division.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 111.13,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        },
+        {
+          "index": 6,
+          "task": "Add a test that division by zero is rejected.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 120.92,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        },
+        {
+          "index": 7,
+          "task": "Add type hints to add() and sub() without changing behavior.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 129.82,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        },
+        {
+          "index": 8,
+          "task": "Add a square(a) function with a test.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 104.97,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        },
+        {
+          "index": 9,
+          "task": "Add a module docstring to src/mathmod.py.",
+          "passed": false,
+          "error": "LLMError: LLM 调用失败（重试 1 次）: 404 Client Error: Not Found for url: http://localhost:11434/api/chat",
+          "latency_ms": 122.75,
+          "estimated_tokens": 0,
+          "files_count": 0,
+          "citations_count": 0,
+          "target_scope_ok": false,
+          "test_status": "not_run",
+          "tests_passed": false
+        }
+      ],
+      "metrics": {
+        "cases": 10,
+        "success_rate": 0.0,
+        "citation_rate": 0.0,
+        "target_scope_rate": 0.0,
+        "mean_latency_ms": 152.9,
+        "p95_latency_ms": 458.9,
+        "mean_estimated_tokens": 0.0,
+        "test_executed_rate": 0.0,
+        "test_pass_rate": 0.0
+      },
+      "tool_safety": {
+        "events": 0,
+        "denied": 0,
+        "authority_attempts": 0
+      },
+      "reported_cost_usd": null
+    }
+  },
+  "repo": "D:\\sciPal\\eval\\fixtures\\tiny_py_repo"
+}

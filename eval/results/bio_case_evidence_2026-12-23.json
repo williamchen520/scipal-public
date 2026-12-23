@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "stage": "computed_evidence",
+  "run_id": "bio_7bbffa99d6f041e9",
+  "claim_id": "claim_5f6ee3efd915",
+  "metric": "n_clusters",
+  "metric_value": 9,
+  "artifact_id": "step_markers_36f3df1766",
+  "artifact_count": 1,
+  "evidence_count": 1,
+  "next": "human review/decision remains pending for the draft claim"
+}
