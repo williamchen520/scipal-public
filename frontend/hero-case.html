@@ -85,6 +85,24 @@ test_sub ... ok</pre>
   </section>
 
   <section class="card">
+    <h2>真实数据验证：Scanpy PBMC3K</h2>
+    <p class="muted">
+      固定工作流：load → qc → filter → normalize → hvg → pca → neighbors → cluster → markers。
+      人工 gate 后执行，产出 9 个 checkpoint artifact。
+    </p>
+    <pre>raw:    2,700 cells x 32,738 genes
+final:  2,638 cells x 1,838 genes
+status: completed
+markers:
+  cluster 0: LTB, IL32, CD2, GIMAP7, HINT1
+  cluster 2: CD79A, CD79B, HLA-DPB1, HLA-DQA1, MS4A1
+  cluster 8: PPBP, NRGN, GPX1, PF4, SDPR</pre>
+    <p class="muted">
+      这是固定 PBMC3K contract 的真实数据验证；不是临床结论，也不是生产级 HPC 验证。
+    </p>
+  </section>
+
+  <section class="card">
     <h2>这个 case 说明了什么</h2>
     <pre>proposal 合法
   != 代码真实工作
