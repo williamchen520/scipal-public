@@ -43,6 +43,7 @@ onBeforeUnmount(() => window.removeEventListener('scipal:unauthorized', onUnauth
       <RouterLink class="nav" to="/papers">文献</RouterLink>
       <RouterLink class="nav" to="/bio/cases">Bio</RouterLink>
       <RouterLink class="nav" to="/bio/code">Code</RouterLink>
+      <a class="nav" href="/hero-case.html">Hero Case</a>
       <RouterLink class="nav" to="/bio/sites">Sites</RouterLink>
       <RouterLink class="nav" to="/bio/platform">平台</RouterLink>
       <RouterLink class="nav" to="/search">检索</RouterLink>
