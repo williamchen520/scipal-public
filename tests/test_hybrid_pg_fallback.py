@@ -10,18 +10,12 @@ from services.search.hybrid_search import HybridSearch
 
 
 class HybridPgFallbackTests(unittest.TestCase):
-    def test_missing_chroma_switches_to_pgvector(self) -> None:
+    def test_missing_pgvector_backend_fails_fast(self) -> None:
         with mock.patch.dict(
             os.environ, {"SCIPAL_VECTOR_BACKEND": ""}, clear=False
-        ), mock.patch(
-            "chromadb.PersistentClient", side_effect=RuntimeError("no chroma")
-        ), mock.patch(
-            "sentence_transformers.SentenceTransformer"
         ):
-            searcher = HybridSearch()
-            self.assertIsNone(searcher.client)
-            self.assertIsNone(searcher.para_collection)
-            self.assertEqual(os.environ.get("SCIPAL_VECTOR_BACKEND"), "pgvector")
+            with self.assertRaises(RuntimeError):
+                HybridSearch()
 
 
 if __name__ == "__main__":

@@ -24,6 +24,22 @@ def _read_allowlist(path: Path) -> set[str]:
     }
 
 
+def _read_tiered_allowlist(path: Path) -> dict[str, set[str]]:
+    tiers: dict[str, set[str]] = {}
+    current = "unclassified"
+    if not path.exists():
+        return tiers
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            current = line[1:-1].strip()
+            continue
+        tiers.setdefault(current, set()).add(line)
+    return tiers
+
+
 def _app_files() -> list[Path]:
     files: list[Path] = []
     for base in APP_ROOTS:
@@ -51,7 +67,8 @@ def _imports(path: Path) -> set[str]:
 
 def main() -> int:
     app_allow = _read_allowlist(APP_IMPORT_ALLOWLIST)
-    sqlite_allow = _read_allowlist(SQLITE_ALLOWLIST)
+    sqlite_tiers = _read_tiered_allowlist(SQLITE_ALLOWLIST)
+    sqlite_allow = {item for values in sqlite_tiers.values() for item in values}
     failures: list[str] = []
 
     for path in _app_files():
@@ -76,7 +93,13 @@ def main() -> int:
             print(item)
         print("update allowlists only after an explicit boundary review")
         return 1
-    print(f"SCRIPTS_BOUNDARY_OK app_imports={len(app_allow)} script_sqlite={len(sqlite_files)}")
+    tier_summary = ",".join(
+        f"{tier}:{len(values)}" for tier, values in sorted(sqlite_tiers.items())
+    )
+    print(
+        f"SCRIPTS_BOUNDARY_OK app_imports={len(app_allow)} "
+        f"script_sqlite={len(sqlite_files)} tiers={tier_summary}"
+    )
     return 0
 
 

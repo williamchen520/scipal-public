@@ -88,33 +88,10 @@ class HybridSearch:
         self.table_collection = None
         self.chunk_collection = None
         if backend not in {"pgvector", "pg_vec", "postgres"}:
-            try:
-                self.conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
-                self.conn.row_factory = sqlite3.Row
-                import chromadb
-
-                self.client = chromadb.PersistentClient(path=str(CHROMA_PATH))
-                collection_name = os.environ.get("SCIPAL_PARAGRAPH_COLLECTION", "paragraphs")
-                self.para_collection = self.client.get_collection(collection_name)
-                self.contextual_collection = self._get_collection("paragraphs_contextual")
-                self.paper_collection = self._get_collection("papers")
-                self.fig_collection = self._get_collection("figures")
-                self.table_collection = self._get_collection("tables")
-                self.chunk_collection = self._get_collection("chunks")  # V24.1
-            except Exception:
-                # PG-only deployments do not ship Chroma collections. Fall back
-                # to the PG vector/FTS backend instead of failing the whole app.
-                if self.conn is not None:
-                    self.conn.close()
-                self.conn = None
-                self.client = None
-                self.para_collection = None
-                self.contextual_collection = None
-                self.paper_collection = None
-                self.fig_collection = None
-                self.table_collection = None
-                self.chunk_collection = None
-                os.environ["SCIPAL_VECTOR_BACKEND"] = "pgvector"
+            raise RuntimeError(
+                "SCIPAL_VECTOR_BACKEND=pgvector is required; "
+                "the SQLite/Chroma fallback has been removed"
+            )
 
         from sentence_transformers import SentenceTransformer
         self.model = SentenceTransformer(
