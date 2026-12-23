@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "stage": "queue_run",
+  "case": {
+    "case_id": "case_8cc918f20000498a",
+    "status": "draft"
+  },
+  "task_graph": {
+    "task_graph_id": "tg_1260ff698c4f4061",
+    "status": "approved",
+    "plan_hash": "sha256:91c6adc1971a07716c055caf1a26b3fa20ebb302f5c951fc5b4e5d51a29bbf5c"
+  },
+  "run": {
+    "run_id": "bio_7bbffa99d6f041e9",
+    "status": "queued",
+    "tool_id": "scanpy-pbmc3k",
+    "tool_version": "0.1.1"
+  },
+  "next": "run execution, inspection and computed evidence still pending under B2"
+}
