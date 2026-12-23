@@ -11,15 +11,26 @@ from services.db.pg_pool import pg_connection
 
 
 def _sentence(sentence_id: str):
-    pg = pg_connection()
-    try:
-        row = pg.execute(
-            "SELECT sentence_id, para_id, paper_id, text FROM sentences WHERE sentence_id = %s",
-            (sentence_id,),
-        ).fetchone()
-        return dict(row) if row else None
-    finally:
-        pg.close()
+    from services.db.pg_pool import corpus_connection
+
+    # Sentences live in the corpus database; older single-DB deployments may
+    # keep them in the core database. Try corpus first, then core.
+    for connection in (corpus_connection, pg_connection):
+        pg = None
+        try:
+            pg = connection()
+            row = pg.execute(
+                "SELECT sentence_id, para_id, paper_id, text FROM sentences WHERE sentence_id = %s",
+                (sentence_id,),
+            ).fetchone()
+            if row:
+                return dict(row)
+        except Exception:  # noqa: BLE001 - table/DSN may not exist in this deployment
+            continue
+        finally:
+            if pg is not None:
+                pg.close()
+    return None
 
 
 def add_evidence(

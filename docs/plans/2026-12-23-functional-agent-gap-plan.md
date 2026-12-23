@@ -26,7 +26,7 @@ Bio Agent:
 | ID | Work item | Output | Acceptance | Priority | Status |
 |---|---|---|---|---|---|
 | L1 | Current-corpus literature evaluation | audit report + candidate review worksheet | 50 human-reviewed current-corpus queries, at least 20 multi-hop / entity-bridge / no-answer | P0 | IN PROGRESS: audit + worksheet done; human review pending |
-| L2 | Literature end-to-end workflow | one topic -> search -> evidence -> claim -> review/artifact flow | user can run one topic end-to-end without manual stitching | P0 | IN PROGRESS: retrieval/evidence slice done; claim/review/artifact next |
+| L2 | Literature end-to-end workflow | one topic -> search -> evidence -> claim -> review/artifact flow | user can run one topic end-to-end without manual stitching | P0 | IN PROGRESS: retrieval/evidence + claim/evidence done; review/artifact next |
 | B1 | Hero Case formal Bio flow | hero case through CodeWorkspace -> CodeDerivation -> signed test -> ToolRelease | same result is persisted and auditable, not only a demo script | P0 | DONE (local DB demo; production attestation-secret deployment still pending) |
 | B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | PENDING |
 | E1 | Provider evaluation expansion | more golden tasks + safety/cost telemetry | at least 10-20 tasks; unsupported tools and cost reported | P1 | PENDING |
@@ -132,3 +132,19 @@ The script used the current corpus through the pgvector hybrid path and
 preserved paper/paragraph provenance. The claim, review and artifact stages
 remain pending; this slice does not claim an end-to-end literature workflow
 yet.
+
+### L2.2 literature claim/evidence slice
+
+```text
+scripts/run_literature_claim_stage.py
+eval/results/literature_claim_stage_2026-12-23.json
+
+claim_id:      claim_2467a400548f
+paper evidence: 5
+```
+
+The claim is a working draft. Each retrieved paragraph was mapped to a corpus
+sentence and attached to the claim with `add_evidence`. The sentence lookup
+now falls back from the corpus database to the core database.
+
+The review and artifact stages are still pending.

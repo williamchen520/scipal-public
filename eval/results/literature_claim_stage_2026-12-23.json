@@ -1,0 +1,40 @@
+{
+  "stage": "claim",
+  "topic": "What are the main global challenges in colorectal cancer burden despite screening?",
+  "claim_id": "claim_2467a400548f",
+  "claim_text": "Current literature links colorectal cancer burden to aging, health-system access gaps, and modifiable risk factors.",
+  "evidence_count": 5,
+  "evidence": [
+    {
+      "sentence_id": "paper_PMC13657844_para_00000_sent_001",
+      "paper_id": "paper_PMC13657844",
+      "para_id": "paper_PMC13657844_para_00000",
+      "evidence_count": 1
+    },
+    {
+      "sentence_id": "paper_PMC13581885_para_00000_sent_001",
+      "paper_id": "paper_PMC13581885",
+      "para_id": "paper_PMC13581885_para_00000",
+      "evidence_count": 2
+    },
+    {
+      "sentence_id": "paper_PMC13719305_para_00000_sent_001",
+      "paper_id": "paper_PMC13719305",
+      "para_id": "paper_PMC13719305_para_00000",
+      "evidence_count": 3
+    },
+    {
+      "sentence_id": "paper_PMC13631563_para_00148_sent_001",
+      "paper_id": "paper_PMC13631563",
+      "para_id": "paper_PMC13631563_para_00148",
+      "evidence_count": 4
+    },
+    {
+      "sentence_id": "paper_PMC13719324_para_00000_sent_001",
+      "paper_id": "paper_PMC13719324",
+      "para_id": "paper_PMC13719324_para_00000",
+      "evidence_count": 5
+    }
+  ],
+  "next": "review/artifact stages still pending under L2"
+}
