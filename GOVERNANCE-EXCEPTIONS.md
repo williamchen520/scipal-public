@@ -7091,3 +7091,24 @@ Follow-up:
 ```text
 add single-command L2 literature orchestration
 ```
+
+
+## 2026-12-23 — PR #2036 literature end-to-end orchestration
+
+```text
+PR: #2036
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  single-command literature retrieval -> claim -> review draft artifact
+  full suite: 2959 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute B2 unified BioAgent case loop
+```
