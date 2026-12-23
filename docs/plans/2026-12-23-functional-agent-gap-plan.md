@@ -28,7 +28,7 @@ Bio Agent:
 | L1 | Current-corpus literature evaluation | audit report + candidate review worksheet | 50 human-reviewed current-corpus queries, at least 20 multi-hop / entity-bridge / no-answer | P0 | IN PROGRESS: audit + worksheet done; human review pending |
 | L2 | Literature end-to-end workflow | one topic -> search -> evidence -> claim -> review/artifact flow | user can run one topic end-to-end without manual stitching | P0 | DONE (deterministic single-command E2E; review draft is not LLM-written) |
 | B1 | Hero Case formal Bio flow | hero case through CodeWorkspace -> CodeDerivation -> signed test -> ToolRelease | same result is persisted and auditable, not only a demo script | P0 | DONE (local DB demo; production attestation-secret deployment still pending) |
-| B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | IN PROGRESS: stepwise run with data_path prepared; execution/evidence pending |
+| B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | IN PROGRESS: run executed and 9 checkpoints created; metrics/artifacts/computed evidence pending |
 | E1 | Provider evaluation expansion | more golden tasks + safety/cost telemetry | at least 10-20 tasks; unsupported tools and cost reported | P1 | PENDING |
 | U1 | Single-user run/review UX | recovery and gate visibility | user can see current gate, failed reason, checkpoint and next action | P1 | PENDING |
 
@@ -235,3 +235,24 @@ run:    bio_7bbffa99d6f041e9, queued
 `create_bio_run` now carries `data_path` into `planned_json`; the queued run is
 stepwise and addressable by the Scanpy worker. Execution still requires a
 Scanpy environment and the human approval loop.
+
+### B2.3 execution result
+
+```text
+scripts/run_bio_case_execution.py
+eval/results/bio_case_execution_2026-12-23.json
+
+run:            bio_7bbffa99d6f041e9
+status:         completed
+steps:          9
+checkpoints:    9
+approved gates: qc, cluster, markers
+```
+
+The run was executed with the real Scanpy PBMC3K workflow inside a
+throwaway container with `scanpy==1.12.6` and `leidenalg`. The three review
+gates were approved through the BioStepRegistry human loop.
+
+The `experiment_runs` row is completed, but its run-level metrics and artifact
+refs still need to be hydrated from the checkpoints before computed evidence
+can be attached.
