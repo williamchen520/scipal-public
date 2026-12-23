@@ -6764,3 +6764,24 @@ Follow-up:
 ```text
 execute P0 hero-case/product story recommendations; B5 remains certificate-blocked
 ```
+
+
+## 2026-12-23 — PR #2021 hero case demo script
+
+```text
+PR: #2021
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  hero case 30s/2m/5m demo narrative and demo steps
+  docs-only; SCALE_COUNTERS_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+make hero case visible in the main Vue navigation
+```
