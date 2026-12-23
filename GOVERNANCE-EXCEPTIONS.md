@@ -6893,3 +6893,26 @@ Follow-up:
 ```text
 surface hero case evidence in the public offline demo
 ```
+
+
+## 2026-12-23 — PR #2027 public demo hero case
+
+```text
+PR: #2027
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  public_demo replays recorded hero case and runs hidden parameter case
+  public demo checks passed
+  local CI --skip-tests: LOCAL_CI_OK
+  full suite baseline: 2952 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+include the real-data Scanpy case in the public demo
+```
