@@ -9,6 +9,25 @@
 
 [简体中文](README.zh-CN.md) | **English**
 
+## Hero case: a plausible proposal is not working code
+
+An agent proposed a valid-looking change to add a docstring to `src/mathmod.py`,
+but it replaced the file and silently removed the existing `sub()` function.
+SciPal ran the real sandbox test and caught it:
+
+```text
+AttributeError: module 'mathmod' has no attribute 'sub'
+```
+
+After restoring `sub()`, the same test passed. SciPal's claim is not that the
+agent is smarter; it is that the agent's work can be checked, recorded and
+reviewed before it becomes scientific work.
+
+- [Hero case report](docs/ops/Code-Workbench-Hero-Case-2026-12-23.md)
+- [Demo script](docs/ops/Code-Workbench-Hero-Case-Demo-Script.md)
+- Browser page: `/hero-case.html`
+- Reproduce: `python scripts/run_code_workbench_hero_case.py`
+
 ## Functional map (for non-engineers)
 
 ![SciPal functional map](docs/architecture/assets/scipal-functional-map-en.png)

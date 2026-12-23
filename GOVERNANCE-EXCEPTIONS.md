@@ -6806,3 +6806,24 @@ Follow-up:
 ```text
 put hero-case proof at the README/product front stage
 ```
+
+
+## 2026-12-23 — PR #2023 README hero case front stage
+
+```text
+PR: #2023
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  README and README.zh-CN hero case story and links
+  docs-only; SCALE_COUNTERS_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue mainline validation work after README story
+```
