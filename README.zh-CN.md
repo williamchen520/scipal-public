@@ -26,6 +26,7 @@ agent 的科研行为可以被检查、记录、审阅，然后再决定是否�
 - [隐藏关键参数案例](docs/ops/Code-Workbench-Parameter-Case-2026-12-23.md)
 - 浏览器页面：`/hero-case.html`
 - 复现：`python scripts/run_code_workbench_hero_case.py`
+- 一条命令 demo：`python scripts/run_hero_case_demo.py`
 
 ## 功能图（非软件工程视角）
 
@@ -456,7 +457,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 147 locked migrations
 18 capability entries
-2952 unit/integration tests (70 skipped)
+2953 unit/integration tests (70 skipped)
 ```
 
 ---

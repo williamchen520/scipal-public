@@ -6938,3 +6938,24 @@ Follow-up:
 ```text
 report current project stage and next gating decisions
 ```
+
+
+## 2026-12-23 — PR #2029 one-command hero case end-to-end demo
+
+```text
+PR: #2029
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  one-command hero case demo offline and live modes
+  full suite: 2953 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+review capability gaps of the two functional agents
+```
