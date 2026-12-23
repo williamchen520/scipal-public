@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "workspace_id": "ws_default",
+  "code_workspace_id": "codews_299b237ff9794de9",
+  "workspace_path": "C:\\Users\\chenwei\\.scipal\\code-workspaces\\codews_299b237ff9794de9",
+  "results": {
+    "bad_proposal": {
+      "derivation_id": "deriv_4ae97ce117d9488e",
+      "test_status": "failed",
+      "sandbox_status": "failed",
+      "patch_hash": "sha256:7e5d7ef27b2da63252e973700bb965155820e142e4493ea7dd3ab43f71da763d"
+    },
+    "good_proposal": {
+      "derivation_id": "deriv_02ba77dcf0c84836",
+      "test_status": "passed",
+      "sandbox_status": "passed",
+      "patch_hash": "sha256:491b16a2c1673ddc015e9bbccc32d10030f82a2beaaf8075beba2a0cac1ab6e3"
+    }
+  },
+  "tool_release": {
+    "tool_id": "hero.code_workbench",
+    "version": "1.0.0",
+    "release_status": "approved",
+    "derivation_id": "deriv_02ba77dcf0c84836",
+    "approval_id": "appr_9b34a74d9c0649bf"
+  }
+}

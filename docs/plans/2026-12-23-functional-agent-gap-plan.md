@@ -27,7 +27,7 @@ Bio Agent:
 |---|---|---|---|---|---|
 | L1 | Current-corpus literature evaluation | audit report + candidate review worksheet | 50 human-reviewed current-corpus queries, at least 20 multi-hop / entity-bridge / no-answer | P0 | IN PROGRESS: audit + worksheet done; human review pending |
 | L2 | Literature end-to-end workflow | one topic -> search -> evidence -> claim -> review/artifact flow | user can run one topic end-to-end without manual stitching | P0 | PENDING |
-| B1 | Hero Case formal Bio flow | hero case through CodeWorkspace -> CodeDerivation -> signed test -> ToolRelease | same result is persisted and auditable, not only a demo script | P0 | PENDING |
+| B1 | Hero Case formal Bio flow | hero case through CodeWorkspace -> CodeDerivation -> signed test -> ToolRelease | same result is persisted and auditable, not only a demo script | P0 | DONE (local DB demo; production attestation-secret deployment still pending) |
 | B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | PENDING |
 | E1 | Provider evaluation expansion | more golden tasks + safety/cost telemetry | at least 10-20 tasks; unsupported tools and cost reported | P1 | PENDING |
 | U1 | Single-user run/review UX | recovery and gate visibility | user can see current gate, failed reason, checkpoint and next action | P1 | PENDING |
@@ -94,3 +94,23 @@ human_reviewed:        0
 
 The review fields are intentionally blank. This is a review queue, not a
 claim that the rows are human-reviewed.
+
+### B1 formal Hero Case workflow
+
+```text
+scripts/run_code_workbench_hero_workflow.py
+
+workspace:       codews_299b237ff9794de9
+bad derivation:  deriv_4ae97ce117d9488e, failed, candidate
+good derivation: deriv_02ba77dcf0c84836, passed, approved
+tool release:    hero.code_workbench@1.0.0, approved
+```
+
+The run wrote the formal CodeWorkspace, derivations, signed test
+attestations, approvals and tool release rows to the local PostgreSQL
+database. Audit events include workspace creation, candidate creation, test
+attestation and tool release approval.
+
+This used a local demo attestation secret via
+`SCIPAL_SANDBOX_ATTESTATION_SECRET`. A production deployment must configure
+the real secret; the secret is not stored in the repository.
