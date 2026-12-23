@@ -7048,3 +7048,25 @@ Follow-up:
 ```text
 continue L2 claim/review/artifact stages
 ```
+
+
+## 2026-12-23 — PR #2034 literature claim evidence stage
+
+```text
+PR: #2034
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  L2 claim/evidence stage with corpus sentence lookup
+  tests.test_claims_pg_write: 5 tests, OK
+  full suite: 2958 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue L2 review/artifact stage
+```

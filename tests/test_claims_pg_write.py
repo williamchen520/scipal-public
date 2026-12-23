@@ -51,6 +51,33 @@ class ClaimsPGWriteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pg_write.add_evidence("c1", "s1", "bad")
 
+    def test_sentence_falls_back_to_core(self):
+        class Connection:
+            def __init__(self, row):
+                self.row = row
+                self.closed = False
+
+            def execute(self, *args, **kwargs):
+                return self
+
+            def fetchone(self):
+                return self.row
+
+            def close(self):
+                self.closed = True
+
+        with mock.patch(
+            "services.db.pg_pool.corpus_connection",
+            return_value=Connection(None),
+        ), mock.patch(
+            "services.claims.pg_write.pg_connection",
+            return_value=Connection(
+                {"sentence_id": "s1", "paper_id": "p1", "text": "quote"}
+            ),
+        ):
+            row = pg_write._sentence("s1")
+        self.assertEqual(row["paper_id"], "p1")
+
 
 if __name__ == "__main__":
     unittest.main()
