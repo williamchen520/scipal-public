@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Workbench Hero Case · SciPal</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f5f6f8; color: #202124; }
+    header { padding: 18px 24px; background: #fff; border-bottom: 1px solid #e3e5e8; }
+    header a { color: #1a5fb4; text-decoration: none; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 18px; }
+    .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    h2 { font-size: 17px; margin: 0 0 10px; }
+    .muted { color: #6b7280; font-size: 13px; line-height: 1.6; }
+    .pill { background: #eef2f8; color: #1a5fb4; border-radius: 99px; padding: 2px 8px; font-size: 12px; }
+    .fail { color: #b42318; font-weight: 600; }
+    .pass { color: #067647; font-weight: 600; }
+    pre { white-space: pre-wrap; background: #f7f8fa; padding: 12px; border-radius: 8px; font-size: 12px; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-top: 1px solid #eef0f3; vertical-align: top; }
+    th { color: #6b7280; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header><a href="/index.html">← SciPal</a> <strong>Code Workbench Hero Case</strong></header>
+<main>
+  <section class="card">
+    <h1>“看起来合法”的代码，真的能工作吗？</h1>
+    <p class="muted">
+      一个 local-model proposal 通过了结构校验，但在真实 sandbox 测试中失败。
+      SciPal 捕获了失败，并保留了可追溯的证据。
+    </p>
+    <p><span class="pill">deterministic case</span> <span class="pill">no model call</span> <span class="pill">SciPal Docker sandbox</span></p>
+  </section>
+
+  <section class="card">
+    <h2>任务</h2>
+    <pre>Add a docstring to add() in src/mathmod.py without changing behavior.
+
+fixture: eval/fixtures/tiny_py_repo
+test:    test_mathmod</pre>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>被捕获的 proposal</h2>
+      <pre>def add(a, b):
+    """Return the sum of a and b."""
+    return a + b</pre>
+      <p class="fail">sandbox: failed</p>
+      <pre>AttributeError: module 'mathmod' has no attribute 'sub'</pre>
+      <p class="muted">proposal 看起来合法，但重写文件时丢失了已有函数。</p>
+    </section>
+
+    <section class="card">
+      <h2>修正后的 proposal</h2>
+      <pre>def add(a, b):
+    """Return the sum of a and b."""
+    return a + b
+
+
+def sub(a, b):
+    return a - b</pre>
+      <p class="pass">sandbox: passed</p>
+      <pre>test_add ... ok
+test_sub ... ok</pre>
+      <p class="muted">保留已有行为，测试通过。</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>同一组 provider 的结果</h2>
+    <table>
+      <thead><tr><th>Provider</th><th>Proposal</th><th>Sandbox test</th></tr></thead>
+      <tbody>
+        <tr><td>local_model</td><td>3/3</td><td class="fail">0/3</td></tr>
+        <tr><td>DSH</td><td>3/3</td><td>2/3</td></tr>
+        <tr><td>TS Agent</td><td>3/3</td><td>2/3</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">小样本结果，仅用于证明 proposal 合法性与真实测试结果的差距。</p>
+  </section>
+
+  <section class="card">
+    <h2>这个 case 说明了什么</h2>
+    <pre>proposal 合法
+  != 代码真实工作
+
+SciPal 做的是：
+  proposal 校验
+  sandbox 执行
+  测试结果记录
+  失败证据保留
+  人类审阅边界
+  可追溯 audit</pre>
+    <p class="muted">
+      复现：<code>python scripts/run_code_workbench_hero_case.py</code>
+    </p>
+  </section>
+</main>
+</body>
+</html>
