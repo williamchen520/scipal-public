@@ -49,6 +49,8 @@ good_proposal:
   duration: 2.90 s
 ```
 
+The story page is available at `/hero-case.html` in the browser workbench.
+
 ## What SciPal contributes
 
 ```text

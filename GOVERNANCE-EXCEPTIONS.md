@@ -6700,3 +6700,24 @@ Follow-up:
 ```text
 make the hero case visible and continue the mainline story
 ```
+
+
+## 2026-12-23 — PR #2018 hero case frontend page
+
+```text
+PR: #2018
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  static code workbench hero case page and workbench links
+  docs-only/frontend-only
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+expose the hero case from the modern Vue code workbench
+```
