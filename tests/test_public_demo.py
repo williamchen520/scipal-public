@@ -15,7 +15,9 @@ class PublicDemoTest(unittest.TestCase):
         self.assertTrue(report["checks"]["pbmc3k_workflow_contract"])
         self.assertTrue(report["checks"]["code_workbench_hero_recorded"])
         self.assertTrue(report["checks"]["hidden_parameter_case"])
+        self.assertTrue(report["checks"]["scanpy_pbmc3k_recorded"])
         self.assertEqual(report["hidden_parameter"]["hidden_critical"], ["THRESHOLD"])
+        self.assertEqual(report["scanpy_pbmc3k"]["final_shape"]["n_obs"], 2638)
 
 
 if __name__ == "__main__":
