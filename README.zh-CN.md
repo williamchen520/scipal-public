@@ -458,7 +458,7 @@ docs/capabilities/        capability manifest
 42 blueprint groups
 147 locked migrations
 18 capability entries
-2959 unit/integration tests (70 skipped)
+2961 unit/integration tests (70 skipped)
 ```
 
 ---

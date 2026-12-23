@@ -7259,3 +7259,67 @@ Follow-up:
 ```text
 resolve local provider runtime and rerun E1 benchmark
 ```
+
+
+## 2026-12-23 — PR #2044 authoritative local merge gate
+
+```text
+PR: #2044
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  full local merge gate passed
+  2961 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+remove SQLite dependency and tier the SQLite script allowlist
+```
+
+
+## 2026-12-23 — PR #2045 SQLite removal plan and tiered allowlist
+
+```text
+PR: #2045
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SQLite removal plan S0-S5
+  tiered 35-script allowlist
+  local CI --skip-tests: LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute S1 core runtime SQLite fallback removal
+```
+
+
+## 2026-12-23 — PR #2046 remove HybridSearch SQLite fallback
+
+```text
+PR: #2046
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  HybridSearch now requires pgvector; SQLite/Chroma fallback removed
+  core sqlite connect allowlist = 0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute S1.2 search ingest SQLite writer removal
+```
