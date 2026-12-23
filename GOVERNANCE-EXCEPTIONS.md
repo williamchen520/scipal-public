@@ -6785,3 +6785,24 @@ Follow-up:
 ```text
 make hero case visible in the main Vue navigation
 ```
+
+
+## 2026-12-23 — PR #2022 hero case main navigation
+
+```text
+PR: #2022
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  Vue main navigation Hero Case link
+  npm run build: OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+put hero-case proof at the README/product front stage
+```
