@@ -25,7 +25,7 @@ Bio Agent:
 
 | ID | Work item | Output | Acceptance | Priority | Status |
 |---|---|---|---|---|---|
-| L1 | Current-corpus literature evaluation | audit report + candidate review worksheet | 50 human-reviewed current-corpus queries, at least 20 multi-hop / entity-bridge / no-answer | P0 | IN PROGRESS: audit done; review worksheet next |
+| L1 | Current-corpus literature evaluation | audit report + candidate review worksheet | 50 human-reviewed current-corpus queries, at least 20 multi-hop / entity-bridge / no-answer | P0 | IN PROGRESS: audit + worksheet done; human review pending |
 | L2 | Literature end-to-end workflow | one topic -> search -> evidence -> claim -> review/artifact flow | user can run one topic end-to-end without manual stitching | P0 | PENDING |
 | B1 | Hero Case formal Bio flow | hero case through CodeWorkspace -> CodeDerivation -> signed test -> ToolRelease | same result is persisted and auditable, not only a demo script | P0 | PENDING |
 | B2 | Unified BioAgent loop | one BioCase -> tool/code -> run -> inspect -> evidence flow | one run can be followed from goal to human review | P1 | PENDING |
@@ -78,3 +78,19 @@ target gaps:
 
 This confirms that L1 is a data/review task, not a new retrieval algorithm
 task.
+
+### L1.2 review worksheet
+
+```text
+eval/gold/current_corpus_review_worksheet.jsonl
+eval/results/literature_review_worksheet_2026-12-23.json
+
+rows:                 80
+needs_review:         66
+needs_confirmation:   14
+multi_hop:             1
+human_reviewed:        0
+```
+
+The review fields are intentionally blank. This is a review queue, not a
+claim that the rows are human-reviewed.

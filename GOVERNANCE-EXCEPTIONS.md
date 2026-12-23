@@ -6981,3 +6981,25 @@ Follow-up:
 ```text
 execute L1.2 current-corpus review worksheet
 ```
+
+
+## 2026-12-23 — PR #2031 current-corpus literature review worksheet
+
+```text
+PR: #2031
+base: dev
+approved_by: human (session user "批准合并，先继续执行 B1")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  current-corpus review worksheet with blank review fields
+  tests.test_literature_review_worksheet: 1 test, OK
+  full suite: 2955 tests, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute B1 Hero Case formal CodeWorkspace/Derivation/ToolRelease flow
+```

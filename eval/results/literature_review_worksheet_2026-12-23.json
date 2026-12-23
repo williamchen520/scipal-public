@@ -1,0 +1,12 @@
+{
+  "worksheet_date": "2026-12-23",
+  "source": "eval/gold/sag2_literature_compatible.jsonl",
+  "rows": 80,
+  "review_status": {
+    "needs_confirmation": 14,
+    "needs_review": 66
+  },
+  "multi_hop": 1,
+  "human_reviewed": 0,
+  "note": "Blank review fields are intentional. This file does not create human labels or claim that any row is reviewed."
+}
