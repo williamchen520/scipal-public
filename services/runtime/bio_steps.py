@@ -1,6 +1,7 @@
 """S1.1: resumable bio run steps, checkpoints and branch creation."""
 
 from __future__ import annotations
+from services.security.enforcement import require_service_authorization
 
 import hashlib
 import json
@@ -11,6 +12,7 @@ from typing import Any
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 from services.governance.audit import append_audit, new_event
+from services.provenance.analysis_manifest import finalize_analysis_manifest
 from services.runtime.bio_cases import BioCaseRegistry
 from services.runtime.bio_workflow import EXECUTION_MODES, WorkflowContractError, contract_hash, validate_contract
 
@@ -45,6 +47,43 @@ def _json_obj(value: Any) -> dict[str, Any]:
         except ValueError:
             return {}
     return {}
+
+
+def _json_list(value: Any) -> list[Any]:
+    if isinstance(value, list):
+        return value
+    if isinstance(value, str) and value.strip():
+        try:
+            parsed = json.loads(value)
+            return parsed if isinstance(parsed, list) else []
+        except ValueError:
+            return []
+    return []
+
+
+def _merge_step_results(
+    step_rows: list[dict[str, Any]],
+    checkpoint_rows: list[dict[str, Any]],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Aggregate completed-step metrics and output artifacts for a run."""
+    metrics: dict[str, Any] = {}
+    for row in step_rows:
+        metrics.update(_json_obj(row.get("metrics_json")))
+    refs: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for row in checkpoint_rows:
+        for item in _json_list(row.get("artifact_refs")):
+            if not isinstance(item, dict):
+                continue
+            if str(item.get("role") or "") not in {"output", "result"}:
+                continue
+            artifact_id = str(item.get("artifact_id") or "").strip()
+            key = artifact_id or json.dumps(item, ensure_ascii=False, sort_keys=True)
+            if key in seen:
+                continue
+            seen.add(key)
+            refs.append(dict(item))
+    return metrics, refs
 
 
 def _run(workspace_id: str, run_id: str) -> dict[str, Any] | None:
@@ -85,16 +124,76 @@ def _finalize_run_if_complete(pg, workspace_id: str, run_id: str) -> bool:
     ).fetchone()
     if current is None or str(current["status"] or "") in {"completed", "failed", "cancelled"}:
         return False
-    pg.execute(
-        "UPDATE experiment_runs SET status='completed', "
-        "ended_at=COALESCE(ended_at,%s), updated_at=now() "
-        "WHERE workspace_id=%s AND run_id=%s",
-        (time.strftime("%Y-%m-%dT%H:%M:%S"), workspace_id, run_id),
+    step_rows = pg.execute(
+        "SELECT metrics_json FROM bio_run_steps "
+        "WHERE workspace_id=%s AND run_id=%s AND status='completed' "
+        "ORDER BY sequence, created_at",
+        (workspace_id, run_id),
+    ).fetchall()
+    checkpoint_rows = pg.execute(
+        "SELECT artifact_refs FROM bio_run_checkpoints "
+        "WHERE workspace_id=%s AND run_id=%s ORDER BY created_at",
+        (workspace_id, run_id),
+    ).fetchall()
+    metrics, artifact_refs = _merge_step_results(
+        [dict(row) for row in step_rows],
+        [dict(row) for row in checkpoint_rows],
     )
+    planned_row = pg.execute(
+        "SELECT planned_json FROM experiment_runs WHERE workspace_id=%s AND run_id=%s",
+        (workspace_id, run_id),
+    ).fetchone()
+    planned = {}
+    if planned_row:
+        try:
+            planned = json.loads(planned_row["planned_json"] or "{}")
+        except (TypeError, ValueError):
+            planned = {}
+    manifest_hash_value = ""
+    manifest = planned.get("analysis_manifest") if isinstance(planned, dict) else None
+    if isinstance(manifest, dict):
+        updated_manifest = finalize_analysis_manifest(
+            manifest,
+            output_artifact_refs=artifact_refs,
+        )
+        planned["analysis_manifest"] = updated_manifest
+        manifest_hash_value = str(updated_manifest.get("manifest_hash") or "")
+        pg.execute(
+            "UPDATE experiment_runs SET status='completed', "
+            "metrics_json=%s::jsonb, artifact_refs=%s::jsonb, planned_json=%s::jsonb, "
+            "ended_at=COALESCE(ended_at,%s), updated_at=now() "
+            "WHERE workspace_id=%s AND run_id=%s",
+            (
+                json.dumps(metrics, ensure_ascii=False),
+                json.dumps(artifact_refs, ensure_ascii=False),
+                json.dumps(planned, ensure_ascii=False),
+                time.strftime("%Y-%m-%dT%H:%M:%S"),
+                workspace_id,
+                run_id,
+            ),
+        )
+    else:
+        pg.execute(
+            "UPDATE experiment_runs SET status='completed', "
+            "metrics_json=%s::jsonb, artifact_refs=%s::jsonb, "
+            "ended_at=COALESCE(ended_at,%s), updated_at=now() "
+            "WHERE workspace_id=%s AND run_id=%s",
+            (
+                json.dumps(metrics, ensure_ascii=False),
+                json.dumps(artifact_refs, ensure_ascii=False),
+                time.strftime("%Y-%m-%dT%H:%M:%S"),
+                workspace_id,
+                run_id,
+            ),
+        )
     pg.execute(
         "INSERT INTO experiment_run_events (run_id, kind, payload_json, idempotency_key) "
         "VALUES (%s,%s,%s::jsonb,%s) ON CONFLICT (run_id, idempotency_key) DO NOTHING",
-        (run_id, "completed", json.dumps({"status": "completed", "source": "steps"}, ensure_ascii=False),
+        (run_id, "completed", json.dumps({
+            "status": "completed",
+            "source": "steps",
+            **({"analysis_manifest_hash": manifest_hash_value} if manifest_hash_value else {}),
+        }, ensure_ascii=False),
          "steps:completed"),
     )
     return True
@@ -136,6 +235,7 @@ class BioStepRegistry:
         return [_row(row) for row in rows if row]
 
     def initialize_steps(self, workspace_id: str, run_id: str, contract: dict[str, Any]) -> list[dict[str, Any]]:
+        require_service_authorization("write")
         try:
             value = validate_contract(contract)
             digest = contract_hash(value)
@@ -184,6 +284,7 @@ class BioStepRegistry:
         return self.list_steps(workspace_id, run_id)
 
     def approve_step(self, workspace_id: str, actor: str, run_id: str, step_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        require_service_authorization("write")
         step = self.get_step(workspace_id, run_id, step_id)
         if step is None:
             raise BioStepError("step not found", "step_not_found")
@@ -253,6 +354,7 @@ class BioStepRegistry:
         return {"step": self.get_step(workspace_id, run_id, step_id), "review": review, "decision_trace": trace}
 
     def start_step(self, workspace_id: str, run_id: str, step_id: str) -> dict[str, Any]:
+        require_service_authorization("write")
         step = self.get_step(workspace_id, run_id, step_id)
         if step is None:
             raise BioStepError("step not found", "step_not_found")
@@ -271,6 +373,7 @@ class BioStepRegistry:
         return _row(row) or {}
 
     def record_checkpoint(self, workspace_id: str, run_id: str, step_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         step = self.get_step(workspace_id, run_id, step_id)
         if step is None:
             raise BioStepError("step not found", "step_not_found")
@@ -319,6 +422,7 @@ class BioStepRegistry:
         return _row(row) or {}
 
     def fail_step(self, workspace_id: str, run_id: str, step_id: str, error_code: str, error_message: str) -> dict[str, Any]:
+        require_service_authorization("write")
         with core_connection() as pg:
             set_search_path(pg, "public")
             row = pg.execute(
@@ -341,6 +445,7 @@ class BioStepRegistry:
         return _row(row) or {}
 
     def create_branch(self, workspace_id: str, user_id: str, source_run_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         from services.experiments.bio_runs import create_bio_run, get_bio_run
 
         source = get_bio_run(source_run_id, workspace_id, user_id)
@@ -399,3 +504,8 @@ class BioStepRegistry:
             return create_bio_run(workspace_id, user_id, merged)
         except Exception as exc:
             raise BioStepError(str(exc), "branch_create_failed") from exc
+
+
+from services.runtime.bio_incidents import configure_step_registry_factory
+
+configure_step_registry_factory(BioStepRegistry)

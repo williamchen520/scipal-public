@@ -23,6 +23,17 @@ from services.review.task_common import (
 
 
 class PGTaskManager:
+    def count_running(self, task_type: str) -> int:
+        pg = _pg()
+        try:
+            row = pg.execute(
+                "SELECT COUNT(*) AS n FROM tasks WHERE type=%s AND status='running'",
+                (task_type,),
+            ).fetchone()
+            return int(row["n"] if row else 0)
+        finally:
+            pg.close()
+
     def create_task(self, task_type: str, params: Optional[dict] = None) -> str:
         task_id = str(uuid.uuid4())
         now = _now()

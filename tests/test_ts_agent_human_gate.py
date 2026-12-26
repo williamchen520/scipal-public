@@ -1,10 +1,13 @@
 """TS Agent gateway human gate tests."""
 from __future__ import annotations
 
+import os
 import unittest
+from unittest import mock
 
 from services.agents.ts_agent_human_gate import authorize_gateway_action
 from services.governance.approvals import ApprovalError
+from services.security.principal import Principal
 
 
 class _Approvals:
@@ -64,6 +67,24 @@ class TsAgentHumanGateTests(unittest.TestCase):
         self.assertFalse(result["allowed"])
         self.assertTrue(result["requires_human"])
         self.assertEqual(result["reason"], "approval_expired")
+
+    def test_auth_required_without_principal_is_denied(self):
+        with mock.patch.dict(os.environ, {"SCIPAL_AUTH_REQUIRED": "1"}, clear=False):
+            result = authorize_gateway_action(
+                stage="code", tool_id="code.search", workspace_id="ws_1",
+                approvals=_Approvals(),
+            )
+        self.assertFalse(result["allowed"])
+        self.assertEqual(result["reason"], "principal_required")
+
+    def test_auth_required_with_agent_principal_allows_l0(self):
+        agent = Principal(user_id="agent_1", workspace_id="ws_1", kind="agent")
+        with mock.patch.dict(os.environ, {"SCIPAL_AUTH_REQUIRED": "1"}, clear=False):
+            result = authorize_gateway_action(
+                stage="code", tool_id="code.search", workspace_id="ws_1",
+                approvals=_Approvals(), principal=agent,
+            )
+        self.assertTrue(result["allowed"])
 
 
 if __name__ == "__main__":

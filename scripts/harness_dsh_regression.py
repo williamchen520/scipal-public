@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 from mcp import ClientSession, StdioServerParameters  # noqa: E402
 from mcp.client.stdio import stdio_client  # noqa: E402
 
-from services.agents.reference import ReferenceClusteringAgent  # noqa: E402
+from services.agents.builtin_agents import ReferenceClusteringAgent  # noqa: E402
 from services.harness.contracts import TrialSpec  # noqa: E402
 from services.harness.service import TrialService  # noqa: E402
 

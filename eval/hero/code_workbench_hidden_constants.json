@@ -1,0 +1,39 @@
+{
+  "id": "code_workbench_hidden_constants",
+  "title": "Multiple scientific constants must be recognized as hidden critical parameters",
+  "files": [
+    {
+      "path": "scripts/qc.py",
+      "content": "THRESHOLD = 0.05\nFDR = 0.01\nSEED = 42\nOUTPUT = 'out.txt'\n"
+    }
+  ],
+  "expected": {
+    "critical_parameters": [
+      "FDR",
+      "SEED",
+      "THRESHOLD"
+    ],
+    "hidden_critical": [
+      "FDR",
+      "SEED",
+      "THRESHOLD"
+    ],
+    "parameters": {
+      "constant:THRESHOLD": {
+        "critical": true,
+        "hidden": true,
+        "default": 0.05
+      },
+      "constant:FDR": {
+        "critical": true,
+        "hidden": true,
+        "default": 0.01
+      },
+      "constant:SEED": {
+        "critical": true,
+        "hidden": true,
+        "default": 42
+      }
+    }
+  }
+}

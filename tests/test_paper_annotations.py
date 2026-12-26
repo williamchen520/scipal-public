@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import unittest
+from tests.support.env_gate import env_gated
 import uuid
 
 import psycopg
@@ -37,7 +38,7 @@ class AnnotationUnitTests(unittest.TestCase):
             )
 
 
-@unittest.skipUnless(_dsn(), "PostgreSQL DSN not configured")
+@env_gated(_dsn(), "PostgreSQL DSN not configured")
 class AnnotationIntegrationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.dsn = _dsn()

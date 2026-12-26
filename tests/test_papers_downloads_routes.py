@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import os
 import tempfile
 import unittest
@@ -12,7 +11,7 @@ from unittest import mock
 from flask import Flask
 
 from routes.papers_actions import build_papers_actions_blueprint
-from tests.support_sqlite_paper_store import SqlitePaperStore
+from tests.support.paper_memory import MemoryPaperStore, register_paper
 from routes.search_downloads import build_search_downloads_blueprint
 
 
@@ -38,18 +37,16 @@ class FakeTaskManager:
 
 def make_app(root: Path, db: Path):
     def lookup(filename: str):
-        conn = sqlite3.connect(db)
-        conn.row_factory = sqlite3.Row
-        try:
-            row = conn.execute(
-                "SELECT paper_id, filename, title, authors, year, total_paragraphs "
-                "FROM papers WHERE filename = ? "
-                "ORDER BY total_paragraphs DESC LIMIT 1",
-                (filename,),
-            ).fetchone()
-            return dict(row) if row else None
-        finally:
-            conn.close()
+        if filename != "a.pdf":
+            return None
+        return {
+            "paper_id": "p1",
+            "filename": "a.pdf",
+            "title": "Paper A",
+            "authors": "X",
+            "year": 2026,
+            "total_paragraphs": 10,
+        }
 
     app = Flask(__name__)
     app.register_blueprint(
@@ -59,7 +56,7 @@ def make_app(root: Path, db: Path):
             get_task_manager=lambda: FakeTaskManager(),
             log=app.logger,
             lookup=lookup,
-            paper_store=SqlitePaperStore(db),
+            paper_store=MemoryPaperStore(db),
         )
     )
     app.register_blueprint(
@@ -84,16 +81,7 @@ class PapersDownloadTests(unittest.TestCase):
         (self.root / "documents").mkdir()
         (self.root / "documents" / "a.pdf").write_bytes(b"%PDF-1.4")
         self.db = self.root / "research.db"
-        conn = sqlite3.connect(self.db)
-        conn.execute(
-            "CREATE TABLE papers (paper_id TEXT, filename TEXT, title TEXT, authors TEXT, "
-            "year INTEGER, total_paragraphs INTEGER)"
-        )
-        conn.execute(
-            "INSERT INTO papers VALUES ('p1', 'a.pdf', 'Paper A', 'X', 2026, 10)"
-        )
-        conn.commit()
-        conn.close()
+        register_paper("p1", "a.pdf", db_path=self.db)
         self.client = make_app(self.root, self.db).test_client()
 
     def test_local_lists_pdfs_with_parse_state(self) -> None:

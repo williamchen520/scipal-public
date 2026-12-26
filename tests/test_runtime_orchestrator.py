@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 import time
 import unittest
@@ -13,6 +14,9 @@ from services.runtime.orchestrator import (
     OrchestrationError,
     Orchestrator,
     PluginInvocation,
+    RetryPolicy,
+    dump_dag,
+    load_dag,
     topological_order,
 )
 
@@ -100,6 +104,99 @@ class RuntimeOrchestratorTest(unittest.TestCase):
             topological_order([
                 PluginInvocation("a", "echo", {}, depends_on=("missing",)),
             ])
+
+    def test_retry_policy_retries_until_success_or_exhaustion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orchestrator = self._orchestrator(Path(tmp))
+            original = orchestrator.runner.run
+            calls = []
+
+            def flaky(plugin_id, payload, **kwargs):
+                calls.append(payload.get("text"))
+                if len(calls) < 3:
+                    raise RuntimeError("transient")
+                return original(plugin_id, payload, **kwargs)
+
+            with mock.patch.object(orchestrator.runner, "run", side_effect=flaky):
+                result = orchestrator.run_dag([
+                    PluginInvocation(
+                        "retry", "echo", {"text": "x"},
+                        retry_policy=RetryPolicy(max_attempts=3, backoff_seconds=0),
+                    ),
+                ])
+            self.assertTrue(result["ok"], result)
+            self.assertEqual(result["results"][0].attempts, 3)
+
+            with mock.patch.object(
+                orchestrator.runner, "run", side_effect=RuntimeError("permanent"),
+            ):
+                failed = orchestrator.run_dag([
+                    PluginInvocation(
+                        "exhausted", "echo", {"text": "y"},
+                        retry_policy=RetryPolicy(max_attempts=2, backoff_seconds=0),
+                    ),
+                ])
+            self.assertFalse(failed["ok"])
+            self.assertEqual(failed["results"][0].status, "failed")
+            self.assertEqual(failed["results"][0].attempts, 2)
+
+    def test_cache_key_reuses_successful_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orchestrator = self._orchestrator(Path(tmp))
+            original = orchestrator.runner.run
+            calls = []
+
+            def counted(plugin_id, payload, **kwargs):
+                calls.append(payload.get("text"))
+                return original(plugin_id, payload, **kwargs)
+
+            with mock.patch.object(orchestrator.runner, "run", side_effect=counted):
+                result = orchestrator.run_dag([
+                    PluginInvocation("a", "echo", {"text": "same"}, cache_key="k1"),
+                    PluginInvocation("b", "echo", {"text": "same"}, cache_key="k1"),
+                ])
+        self.assertTrue(result["ok"])
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(result["results"][0].cached)
+        self.assertTrue(result["results"][1].cached)
+
+    def test_idempotency_key_reuses_successful_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orchestrator = self._orchestrator(Path(tmp))
+            original = orchestrator.runner.run
+            calls = []
+
+            def counted(plugin_id, payload, **kwargs):
+                calls.append(payload.get("text"))
+                return original(plugin_id, payload, **kwargs)
+
+            with mock.patch.object(orchestrator.runner, "run", side_effect=counted):
+                result = orchestrator.run_dag([
+                    PluginInvocation("a", "echo", {"text": "same"}, idempotency_key="i1"),
+                    PluginInvocation("b", "echo", {"text": "same"}, idempotency_key="i1"),
+                ])
+        self.assertTrue(result["ok"])
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(result["results"][1].status, "succeeded")
+        self.assertTrue(result["results"][1].cached)
+
+    def test_dag_json_roundtrip_preserves_retry_and_dependency_fields(self):
+        invocations = [
+            PluginInvocation(
+                "a", "echo", {"text": "a"},
+                execution_backend="local",
+                retry_policy=RetryPolicy(max_attempts=3, backoff_seconds=0.5),
+                cache_key="cache-a",
+                idempotency_key="idem-a",
+            ),
+            PluginInvocation("b", "echo", {"text": "b"}, depends_on=("a",)),
+        ]
+        loaded = load_dag(json.loads(json.dumps(dump_dag(invocations))))
+        self.assertEqual(loaded[0].retry_policy.max_attempts, 3)
+        self.assertEqual(loaded[0].execution_backend, "local")
+        self.assertEqual(loaded[0].cache_key, "cache-a")
+        self.assertEqual(loaded[0].idempotency_key, "idem-a")
+        self.assertEqual(loaded[1].depends_on, ("a",))
 
 
 if __name__ == "__main__":

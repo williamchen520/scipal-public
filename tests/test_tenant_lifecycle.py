@@ -11,6 +11,14 @@ from services.tenancy.lifecycle import (
     TenantQuota,
     quota_allows,
 )
+from services.scheduler.project_quota import (
+    ProjectQuota,
+    ProjectQuotaError,
+    ProjectQuotaRegistry,
+    admit,
+    order_queue,
+    parse_priority,
+)
 
 
 class FakeStore:
@@ -78,6 +86,67 @@ class TenantLifecycleTest(unittest.TestCase):
         text = Path("deploy/sql/113_tenant_lifecycle.sql").read_text(encoding="utf-8")
         for field in ("tenant_quotas", "tenant_lifecycle_plans", "max_artifacts", "migrate"):
             self.assertIn(field, text)
+
+
+class ProjectQuotaTest(unittest.TestCase):
+    def test_priority_parsing_orders_high_first_then_arrival(self):
+        self.assertEqual(parse_priority("high"), 0)
+        self.assertEqual(parse_priority("low"), 9)
+        self.assertEqual(parse_priority(3), 3)
+        with self.assertRaises(ProjectQuotaError):
+            parse_priority(99)
+        ordered = order_queue([
+            {"task_id": "low", "project_id": "p1", "priority": 9, "created_at": 1},
+            {"task_id": "normal", "project_id": "p1", "priority": 5, "created_at": 1},
+            {"task_id": "high", "project_id": "p1", "priority": 0, "created_at": 2},
+        ])
+        self.assertEqual([item["task_id"] for item in ordered], ["high", "normal", "low"])
+
+    def test_project_queue_and_running_limits_produce_reject_or_queue(self):
+        quota = ProjectQuota(
+            "p1", max_queued=2, max_running=1,
+            task_type_limits={"paper_analysis": 1},
+        )
+        rejected = admit(quota, queued=2, running=0, priority="high")
+        self.assertEqual(rejected.action, "reject")
+        self.assertEqual(rejected.reason, "project_queue_quota_exceeded")
+        queued = admit(quota, queued=1, running=1)
+        self.assertEqual(queued.action, "queue")
+        self.assertEqual(queued.reason, "project_running_quota_exceeded")
+        by_type = admit(
+            quota, queued=0, running=0, task_type="paper_analysis",
+            running_by_type={"paper_analysis": 1},
+        )
+        self.assertEqual(by_type.action, "queue")
+        self.assertEqual(by_type.reason, "task_type_running_quota_exceeded")
+        admitted = admit(quota, queued=0, running=0, task_type="paper_analysis")
+        self.assertTrue(admitted.allowed)
+
+    def test_registry_audits_quota_updates_and_admission_decisions(self):
+        events = []
+        registry = ProjectQuotaRegistry(events.append)
+        quota = registry.set_quota(
+            ProjectQuota("p1", max_queued=1, max_running=0, priority=3),
+            actor="root",
+        )
+        self.assertEqual(quota.priority, 3)
+        decision = registry.decide(
+            "p1", queued=1, running=0, priority="low", task_id="t1", actor="u1",
+        )
+        self.assertEqual(decision.action, "reject")
+        self.assertEqual(events[0]["action"], "project.quota.set")
+        self.assertEqual(events[1]["action"], "project.admission")
+        self.assertEqual(events[1]["actor"], "u1")
+
+    def test_registry_orders_by_configured_project_priority(self):
+        registry = ProjectQuotaRegistry()
+        registry.set_quota(ProjectQuota("high-project", priority=0))
+        registry.set_quota(ProjectQuota("low-project", priority=9))
+        ordered = registry.order_queue([
+            {"task_id": "low", "project_id": "low-project", "created_at": 1},
+            {"task_id": "high", "project_id": "high-project", "created_at": 2},
+        ])
+        self.assertEqual([item["task_id"] for item in ordered], ["high", "low"])
 
 
 if __name__ == "__main__":

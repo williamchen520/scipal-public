@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 
 from services.agents.builtin import build_agent_registry
-from services.agents.reference.bio_fixture import BioFixtureAgent
+from services.agents.builtin_agents.bio_fixture import BioFixtureAgent
 
 
 class BioFixtureAgentTest(unittest.TestCase):

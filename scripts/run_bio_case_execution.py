@@ -23,9 +23,9 @@ def execute_run(
     actor: str = "human",
 ) -> dict[str, Any]:
     from services.experiments.bio_runs import get_bio_run
+    from services.runtime.bio_workflow import resolve_planned_workflow_contract
     from services.runtime.bio_steps import BioStepRegistry
     from services.runtime.scanpy_runner import ScanpyLocalRunner, ScanpyRunCoordinator
-    from services.runtime.scanpy_workflow import pbmc3k_contract
 
     run = get_bio_run(run_id, workspace_id, actor)
     if run is None:
@@ -36,6 +36,10 @@ def execute_run(
     data_path = str(planned.get("data_path") or "").strip()
     if not data_path:
         raise RuntimeError("planned_json.data_path is required")
+    workflow_contract = resolve_planned_workflow_contract(
+        planned,
+        str(run.get("workflow_contract_hash") or ""),
+    )
     runner = ScanpyLocalRunner(
         os.environ.get("SCIPAL_SCANPY_PYTHON", "python"),
         ROOT / "scripts" / "scanpy_pbmc3k_step.py",
@@ -48,7 +52,7 @@ def execute_run(
         result = coordinator.advance(
             workspace_id,
             run_id,
-            pbmc3k_contract(),
+            workflow_contract,
             data_path,
         )
         status = str(result.get("status") or "")

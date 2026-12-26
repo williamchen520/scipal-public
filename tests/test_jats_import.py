@@ -1,15 +1,10 @@
-"""JATS parser + structured importer (temp DB, no network)."""
+"""JATS parser tests (no network)."""
 
 from __future__ import annotations
 
-import sqlite3
-import tempfile
 import unittest
-from pathlib import Path
 
-from build_db.import_jats import import_file
 from build_db.jats_parser import parse_jats
-from build_db.structure_v2 import migrate
 
 SAMPLE = """<?xml version="1.0"?>
 <article xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -46,60 +41,7 @@ SAMPLE = """<?xml version="1.0"?>
 """
 
 
-def make_db(path: Path) -> sqlite3.Connection:
-    conn = sqlite3.connect(path)
-    conn.executescript(
-        """
-        CREATE TABLE papers (
-            paper_id TEXT PRIMARY KEY, filename TEXT, title TEXT, authors TEXT,
-            abstract TEXT, journal TEXT, year TEXT, doi TEXT, keywords TEXT,
-            parse_status TEXT, parse_engine TEXT, total_paragraphs INTEGER,
-            total_figures INTEGER, total_tables INTEGER, total_citations INTEGER,
-            updated_at TEXT
-        );
-        CREATE TABLE paragraphs (
-            para_id TEXT PRIMARY KEY, paper_id TEXT, section_level1 TEXT,
-            section_level2 TEXT, section_level3 TEXT, text TEXT, sequence INTEGER,
-            page INTEGER, bbox TEXT
-        );
-        CREATE TABLE citations (
-            citation_id TEXT PRIMARY KEY, paper_id TEXT, ref_number TEXT,
-            raw_text TEXT, doi TEXT, title TEXT, authors TEXT, journal TEXT, year TEXT
-        );
-        CREATE TABLE figures (
-            fig_id TEXT PRIMARY KEY, paper_id TEXT, fig_number TEXT, caption TEXT,
-            file_path TEXT, page INTEGER, bbox TEXT
-        );
-        CREATE TABLE tables (
-            table_id TEXT PRIMARY KEY, paper_id TEXT, table_number TEXT,
-            caption TEXT, markdown TEXT
-        );
-        CREATE TABLE sentences (
-            sentence_id TEXT PRIMARY KEY, para_id TEXT, paper_id TEXT,
-            text TEXT, sequence INTEGER
-        );
-        CREATE TABLE sentence_links (
-            link_id TEXT PRIMARY KEY, sentence_id TEXT, para_id TEXT, paper_id TEXT,
-            source_type TEXT, target_type TEXT, target_id TEXT, relation TEXT
-        );
-        CREATE TABLE cross_paper_index (link_id TEXT, source_paper_id TEXT,
-            target_paper_id TEXT, relation TEXT, confidence REAL);
-        CREATE TABLE paper_index (index_id TEXT);
-        CREATE TABLE full_citation_edges (id INTEGER);
-        """
-    )
-    migrate(path)
-    return conn
-
-
 class JatsTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.dir = Path(self.tmp.name)
-        self.xml = self.dir / "PMC1.xml"
-        self.xml.write_text(SAMPLE, encoding="utf-8")
-
     def test_parser_structure(self) -> None:
         data = parse_jats(SAMPLE)
         self.assertEqual(data["metadata"]["title"], "A test article")
@@ -114,38 +56,11 @@ class JatsTests(unittest.TestCase):
         xrefs = [x for p in data["paragraphs"] for x in p["xrefs"]]
         self.assertEqual({x["ref_type"] for x in xrefs}, {"bibr", "fig"})
 
-    def test_import_writes_structured_rows(self) -> None:
-        db = self.dir / "t.db"
-        conn = make_db(db)
-        stats = import_file(conn, self.xml, paper_id="paper1")
-        conn.commit()
-        self.assertEqual(stats["sections"], 3)
-        self.assertEqual(stats["citations"], 1)
-        self.assertEqual(stats["figures"], 1)
-        self.assertEqual(stats["tables"], 1)
-        self.assertGreater(stats["sentences"], 0)
-        self.assertEqual(stats["links"], 2)
-
-        levels = [r[0] for r in conn.execute("SELECT level FROM sections ORDER BY seq")]
-        self.assertEqual(levels, [1, 2, 1])
-        parent = conn.execute(
-            "SELECT parent_id FROM sections WHERE title='Background'"
-        ).fetchone()[0]
-        self.assertTrue(parent.startswith("paper1_sec_"))
-        links = conn.execute(
-            "SELECT source, confidence, target_type FROM sentence_links ORDER BY target_type"
-        ).fetchall()
-        self.assertEqual(len(links), 2)
-        self.assertTrue(all(row[0] == "jats" and row[1] == 1.0 for row in links))
-        self.assertEqual({row[2] for row in links}, {"citation", "figure"})
-        conn.close()
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
 class JatsDoiParenthesesTest(unittest.TestCase):
     def test_parentheses_doi_is_not_truncated(self):
         xml = '''<article><body><ref-list><ref id="R1"><mixed-citation>Mol Cell 2002. 10.1016/S1097-2765(02)00470-7</mixed-citation></ref></ref-list></body></article>'''
         self.assertEqual(parse_jats(xml)["references"][0]["doi"], "10.1016/s1097-2765(02)00470-7")
+
+
+if __name__ == "__main__":
+    unittest.main()

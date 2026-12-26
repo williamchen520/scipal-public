@@ -30,7 +30,7 @@ from services.search.context_expander import (
     HIT_START,
     HIT_END,
 )
-from services.search.graph_traverser import GraphTraverser
+from services.search.graph_traverser_pg import PGGraphTraverser
 from services.search.retrieval_diagnostics import RetrievalDiagnostics
 from services.search.abstract_search import AbstractSearch  # V30.0: 摘要库检索
 from services.qa.sufficiency import evaluate as evaluate_sufficiency
@@ -66,7 +66,7 @@ class UnifiedRetriever:
         self.domain_router = None
         self.summary_searcher = SummarySearch()
         if graph_expand:
-            self.graph = GraphTraverser()
+            self.graph = PGGraphTraverser()
         # V30.0: 摘要库检索
         if use_abstracts:
             candidate = AbstractSearch()
@@ -174,7 +174,7 @@ class UnifiedRetriever:
 
                 # V27.5: 实体精确检索 - 确保包含关键实体的段落一定被召回
                 _entity_started = time.time()
-                from services.search.agentic_search import extract_key_entities
+                from services.search.entity_extraction import extract_key_entities
                 _ner_started = time.time()
                 key_entities = extract_key_entities(query)
                 self.diagnostics.mark("entity_ner", (time.time() - _ner_started) * 1000)
@@ -710,19 +710,19 @@ class UnifiedRetriever:
                         p for p in env.get("parent_contexts") or []
                         if p.get("paper_id") not in dup
                     ]
-            from services.db.pg_sqlite_compat import PGReadCompat
+            from services.db.pg_pool import main_read_connection
 
-            conn = PGReadCompat()
+            conn = main_read_connection()
         else:
-            from services.db.pg_sqlite_compat import PGReadCompat
+            from services.db.pg_pool import main_read_connection
 
-            conn = PGReadCompat()
+            conn = main_read_connection()
         meta_cache: Dict[str, Dict] = {}
         try:
             def paper_meta(pid: str) -> Dict:
                 if pid not in meta_cache:
                     row = conn.execute(
-                        "SELECT title, journal, year, doi FROM papers WHERE paper_id = ?",
+                        "SELECT title, journal, year, doi FROM papers WHERE paper_id = %s",
                         (pid,),
                     ).fetchone()
                     meta_cache[pid] = dict(row) if row else {}
@@ -732,7 +732,7 @@ class UnifiedRetriever:
                 ids = sorted({sid for sid in sentence_ids if sid})
                 if not ids:
                     return []
-                marks = ",".join("?" * len(ids))
+                marks = ",".join("%s" * len(ids))
                 rows = conn.execute(
                     "SELECT target_type, target_id, relation, source, confidence, intent "
                     f"FROM sentence_links WHERE sentence_id IN ({marks})",
@@ -743,17 +743,17 @@ class UnifiedRetriever:
                     item = dict(row)
                     if item["target_type"] == "citation":
                         detail = conn.execute(
-                            "SELECT raw_text, doi, title FROM citations WHERE citation_id = ?",
+                            "SELECT raw_text, doi, title FROM citations WHERE citation_id = %s",
                             (item["target_id"],),
                         ).fetchone()
                     elif item["target_type"] == "figure":
                         detail = conn.execute(
-                            "SELECT fig_number, caption FROM figures WHERE fig_id = ?",
+                            "SELECT fig_number, caption FROM figures WHERE fig_id = %s",
                             (item["target_id"],),
                         ).fetchone()
                     elif item["target_type"] == "table":
                         detail = conn.execute(
-                            "SELECT table_number, caption FROM tables WHERE table_id = ?",
+                            "SELECT table_number, caption FROM tables WHERE table_id = %s",
                             (item["target_id"],),
                         ).fetchone()
                     else:
@@ -766,7 +766,7 @@ class UnifiedRetriever:
                 para_ids = [p.get("para_id") for p in paragraphs if p.get("para_id")]
                 sent_map: Dict[str, List[str]] = {}
                 if para_ids:
-                    marks = ",".join("?" * len(para_ids))
+                    marks = ",".join("%s" * len(para_ids))
                     for row in conn.execute(
                         "SELECT para_id, sentence_id FROM sentences "
                         f"WHERE para_id IN ({marks}) ORDER BY sequence",
@@ -812,7 +812,7 @@ class UnifiedRetriever:
                             select_paragraph_windows,
                         )
 
-                        marks = ",".join("?" * len(para_ids))
+                        marks = ",".join("%s" * len(para_ids))
                         rows = conn.execute(
                             "SELECT sentence_id, para_id, text, sequence "
                             f"FROM sentences WHERE para_id IN ({marks}) ORDER BY sequence",
@@ -915,7 +915,7 @@ class UnifiedRetriever:
                     try:
                         from services.search.anchor_sentences import expand_existing_window
 
-                        marks = ",".join("?" * len(para_ids))
+                        marks = ",".join("%s" * len(para_ids))
                         rows = conn.execute(
                             "SELECT sentence_id, para_id, text, sequence "
                             f"FROM sentences WHERE para_id IN ({marks}) ORDER BY sequence",

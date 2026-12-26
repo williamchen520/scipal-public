@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +19,7 @@ from services.workflow.stages import (
     sanitize_references,
 )
 from services.workflow.types import StageContext
-from tests.support_sqlite_review_repository import SqliteReviewRepository
+from tests.support.review_memory import MemoryReviewRepository
 
 
 _MODULE_PATCH = None
@@ -30,11 +29,11 @@ def setUpModule() -> None:
     global _MODULE_PATCH
     from unittest.mock import patch
 
-    from tests.support_sqlite_review_repository import SqliteReviewRepository
+    from tests.support.review_memory import MemoryReviewRepository
 
     _MODULE_PATCH = patch(
         "services.review.review_repository.ReviewRepository",
-        SqliteReviewRepository,
+        MemoryReviewRepository,
     )
     _MODULE_PATCH.start()
 
@@ -45,14 +44,14 @@ def tearDownModule() -> None:
 
 
 def context(run_dir: Path, spec: WorkflowSpec, run_id: str = "r1") -> StageContext:
-    from tests.support_sqlite_review_repository import SqliteReviewRepository
+    from tests.support.review_memory import MemoryReviewRepository
 
     run_dir.mkdir(parents=True, exist_ok=True)
     return StageContext(
         run_id=run_id,
         run_dir=run_dir,
         spec=spec,
-        services={"review_repository_factory": SqliteReviewRepository},
+        services={"review_repository_factory": MemoryReviewRepository},
         logger=None,
     )
 
@@ -97,14 +96,14 @@ class StoreStageTests(unittest.TestCase):
     def setUp(self) -> None:
         from unittest.mock import patch
 
-        from tests.support_sqlite_review_repository import SqliteReviewRepository
+        from tests.support.review_memory import MemoryReviewRepository
 
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
         patcher = patch(
             "services.review.review_repository.ReviewRepository",
-            SqliteReviewRepository,
+            MemoryReviewRepository,
         )
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -119,7 +118,7 @@ class StoreStageTests(unittest.TestCase):
         spec = WorkflowSpec(topic="demo", stages=("plan", "store", "export"))
         (self.dir / "review.json").write_text('{"topic": "demo", "sections": []}', encoding="utf-8")
         ctx = context(self.dir, spec)
-        ctx.services = {"db_path": self.dir / "reviews.db", "review_repository_factory": SqliteReviewRepository}
+        ctx.services = {"db_path": self.dir / "reviews.db", "review_repository_factory": MemoryReviewRepository}
         result = build_store_stage()(ctx)
         self.assertEqual(result.status, "ok")
         record = json.loads((self.dir / "store.json").read_text(encoding="utf-8"))
@@ -156,7 +155,7 @@ class StoreStageTests(unittest.TestCase):
             encoding="utf-8",
         )
         ctx = context(self.dir, spec)
-        ctx.services = {"db_path": self.dir / "reviews.db", "review_repository_factory": SqliteReviewRepository}
+        ctx.services = {"db_path": self.dir / "reviews.db", "review_repository_factory": MemoryReviewRepository}
         with patch("services.review.review_store.get_review_store", return_value=FakeStore()):
             result = build_store_stage()(ctx)
 
@@ -166,7 +165,7 @@ class StoreStageTests(unittest.TestCase):
         self.assertEqual(len(captured["draft"].sentences), 1)
         self.assertEqual(len(captured["cards"]), 1)
 
-        from tests.support_sqlite_review_repository import SqliteReviewRepository as ReviewRepository
+        from tests.support.review_memory import MemoryReviewRepository as ReviewRepository
 
         record = ReviewRepository(self.dir / "reviews.db").get("rev_fake")
         self.assertIsNotNone(record)
@@ -197,7 +196,7 @@ class StoreStageTests(unittest.TestCase):
             encoding="utf-8",
         )
         ctx = context(self.dir, spec)
-        ctx.services = {"db_path": self.dir / "reviews.db", "review_repository_factory": SqliteReviewRepository}
+        ctx.services = {"db_path": self.dir / "reviews.db", "review_repository_factory": MemoryReviewRepository}
         with patch("services.review.review_store.get_review_store", return_value=FakeStore()):
             result = build_store_stage()(ctx)
 
@@ -229,7 +228,7 @@ class StoreStageTests(unittest.TestCase):
             encoding="utf-8",
         )
         ctx = context(self.dir, spec)
-        ctx.services = {"db_path": self.dir / "reviews.db", "review_repository_factory": SqliteReviewRepository}
+        ctx.services = {"db_path": self.dir / "reviews.db", "review_repository_factory": MemoryReviewRepository}
         with patch("services.review.review_store.get_review_store", return_value=FakeStore()):
             result = build_store_stage()(ctx)
 
@@ -719,7 +718,7 @@ class DraftStageTests(unittest.TestCase):
             "paper_metadata": {
                 "p1": {"title": "Real Title", "authors": "A, B", "journal": "Nature", "year": 2024, "doi": "10.1/x"}
             },
-            "review_repository_factory": SqliteReviewRepository,
+            "review_repository_factory": MemoryReviewRepository,
         }
         result = build_draft_stage(writer)(ctx)
         self.assertEqual(result.status, "ok", result.errors)

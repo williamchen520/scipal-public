@@ -21,11 +21,25 @@ Manifest 是仓库内的事实源；索引和检索是派生物。
 | `name` | 是 | 人类可读名称 |
 | `status` | 是 | `draft/active/deprecated/refactor` |
 | `summary` | 是 | 业务目标，不是函数名 |
-| `sdd` | 建议 | SDD 文件/条目 |
+| `sdd` | 是 | SDD 文件/条目；当前 active capability 必须非空且路径可解析 |
 | `contract` | 是 | 输入、输出、副作用、不变量 |
 | `code.entrypoints` | 是 | 路由或文件 |
 | `tests` | 建议 | 测试文件 |
 | `falsify` | 建议 | Falsify 规则 |
+
+## Falsify schema
+
+Each falsification entry must point to an executable test case:
+
+```yaml
+falsify:
+  - test: tests/test_example.py
+    case: test_invariant_fails
+    expectation: the invariant must reject this input
+```
+
+`capability_guard.py` verifies that the test file exists and the named case is
+present. A capability without a falsify case gets an advisory warning.
 
 ## 校验
 

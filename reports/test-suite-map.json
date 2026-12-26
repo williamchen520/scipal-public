@@ -1,0 +1,527 @@
+{
+  "schema": "scipal.test_suite_map.v1",
+  "default_suite": "unit-default",
+  "default_tests": 2892,
+  "env_gated_decorated": 64,
+  "env_gated_hidden": 62,
+  "families": {
+    "env-pg": 59,
+    "env-runtime": 3,
+    "e2e": 1,
+    "env-os": 1
+  },
+  "env_gated": [
+    {
+      "id": "test_arbitration_atomicity_pg.ArbitrationAtomicityPGTests.test_event_failure_rolls_back_new_case",
+      "file": "tests/test_arbitration_atomicity_pg.py",
+      "class": "ArbitrationAtomicityPGTests",
+      "test": "test_event_failure_rolls_back_new_case",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_arbitration_atomicity_pg.ArbitrationAtomicityPGTests.test_event_failure_rolls_back_state",
+      "file": "tests/test_arbitration_atomicity_pg.py",
+      "class": "ArbitrationAtomicityPGTests",
+      "test": "test_event_failure_rolls_back_state",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_audit_contract_domains_pg.AuditContractDomainsPGTests.test_artifact_event_audits_actor",
+      "file": "tests/test_audit_contract_domains_pg.py",
+      "class": "AuditContractDomainsPGTests",
+      "test": "test_artifact_event_audits_actor",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_audit_contract_domains_pg.AuditContractDomainsPGTests.test_proposal_success_and_blocked_are_audited_with_actor",
+      "file": "tests/test_audit_contract_domains_pg.py",
+      "class": "AuditContractDomainsPGTests",
+      "test": "test_proposal_success_and_blocked_are_audited_with_actor",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_audit_contract_pg.AuditContractPGTests.test_arbitration_success_audits_actor",
+      "file": "tests/test_audit_contract_pg.py",
+      "class": "AuditContractPGTests",
+      "test": "test_arbitration_success_audits_actor",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_audit_contract_pg.AuditContractPGTests.test_claim_success_and_denied_are_audited_with_actor",
+      "file": "tests/test_audit_contract_pg.py",
+      "class": "AuditContractPGTests",
+      "test": "test_claim_success_and_denied_are_audited_with_actor",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_code_capability_e2e_pg.CodeCapabilityE2EPGTest.test_proposal_to_approved_release_audit_sequence",
+      "file": "tests/test_code_capability_e2e_pg.py",
+      "class": "CodeCapabilityE2EPGTest",
+      "test": "test_proposal_to_approved_release_audit_sequence",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_data_routes.DataRouteTests.test_aggregate_endpoint",
+      "file": "tests/test_data_routes.py",
+      "class": "DataRouteTests",
+      "test": "test_aggregate_endpoint",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data routes require PostgreSQL sandbox')"
+    },
+    {
+      "id": "test_data_routes.DataRouteTests.test_classify",
+      "file": "tests/test_data_routes.py",
+      "class": "DataRouteTests",
+      "test": "test_classify",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data routes require PostgreSQL sandbox')"
+    },
+    {
+      "id": "test_data_routes.DataRouteTests.test_profile_and_artifacts",
+      "file": "tests/test_data_routes.py",
+      "class": "DataRouteTests",
+      "test": "test_profile_and_artifacts",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data routes require PostgreSQL sandbox')"
+    },
+    {
+      "id": "test_data_routes.DataRouteTests.test_session_endpoint",
+      "file": "tests/test_data_routes.py",
+      "class": "DataRouteTests",
+      "test": "test_session_endpoint",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data routes require PostgreSQL sandbox')"
+    },
+    {
+      "id": "test_data_sandbox.DataSandboxTests.test_aggregate_suppression",
+      "file": "tests/test_data_sandbox.py",
+      "class": "DataSandboxTests",
+      "test": "test_aggregate_suppression",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')"
+    },
+    {
+      "id": "test_data_sandbox.DataSandboxTests.test_artifacts_and_gate",
+      "file": "tests/test_data_sandbox.py",
+      "class": "DataSandboxTests",
+      "test": "test_artifacts_and_gate",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')"
+    },
+    {
+      "id": "test_data_sandbox.DataSandboxTests.test_classify_and_sensitive",
+      "file": "tests/test_data_sandbox.py",
+      "class": "DataSandboxTests",
+      "test": "test_classify_and_sensitive",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')"
+    },
+    {
+      "id": "test_data_sandbox.DataSandboxTests.test_profile_suppresses_small_counts",
+      "file": "tests/test_data_sandbox.py",
+      "class": "DataSandboxTests",
+      "test": "test_profile_suppresses_small_counts",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')"
+    },
+    {
+      "id": "test_data_sandbox.DataSandboxTests.test_provider_allowlist",
+      "file": "tests/test_data_sandbox.py",
+      "class": "DataSandboxTests",
+      "test": "test_provider_allowlist",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')"
+    },
+    {
+      "id": "test_data_sandbox.DataSandboxTests.test_sample_drops_sensitive",
+      "file": "tests/test_data_sandbox.py",
+      "class": "DataSandboxTests",
+      "test": "test_sample_drops_sensitive",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')"
+    },
+    {
+      "id": "test_data_sandbox.DataSandboxTests.test_session_templates",
+      "file": "tests/test_data_sandbox.py",
+      "class": "DataSandboxTests",
+      "test": "test_session_templates",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')"
+    },
+    {
+      "id": "test_data_sandbox.DataSandboxTests.test_update_creates_new_version",
+      "file": "tests/test_data_sandbox.py",
+      "class": "DataSandboxTests",
+      "test": "test_update_creates_new_version",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')"
+    },
+    {
+      "id": "test_data_sandbox.DataSandboxTests.test_validate_catches_small_n",
+      "file": "tests/test_data_sandbox.py",
+      "class": "DataSandboxTests",
+      "test": "test_validate_catches_small_n",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')"
+    },
+    {
+      "id": "test_docling_minimal_pdf.DoclingMinimalPdfTest.test_minimal_pdf_text",
+      "file": "tests/test_docling_minimal_pdf.py",
+      "class": "DoclingMinimalPdfTest",
+      "test": "test_minimal_pdf_text",
+      "suite": "env-runtime",
+      "condition": "env_gated(os.environ.get('SCIPAL_DOCLING_TEST') == '1', 'set SCIPAL_DOCLING_TEST=1 to run docling integration')"
+    },
+    {
+      "id": "test_journal_optimizer.JournalOptimizerTests.test_real_pdf_title_extraction",
+      "file": "tests/test_journal_optimizer.py",
+      "class": "JournalOptimizerTests",
+      "test": "test_real_pdf_title_extraction",
+      "suite": "env-runtime",
+      "condition": "env_gated(Path('D:/sciPal/documents/s41598-026-72616-6.pdf').exists() and Path('G:/PIIS0092867426012869.pdf').exists(), 'local PDF fixtures are not shipped in the repo')"
+    },
+    {
+      "id": "test_nextflow_e2e.NextflowE2ETest.test_minimal_pipeline_through_launcher",
+      "file": "tests/test_nextflow_e2e.py",
+      "class": "NextflowE2ETest",
+      "test": "test_minimal_pipeline_through_launcher",
+      "suite": "e2e",
+      "condition": "env_gated(os.environ.get('SCIPAL_NEXTFLOW_E2E') == '1' and shutil.which('docker'), 'set SCIPAL_NEXTFLOW_E2E=1 and install Docker to run the real Nextflow E2E')"
+    },
+    {
+      "id": "test_online_abstract.AbstractPaperTests.test_abstract_then_fulltext_upgrade",
+      "file": "tests/test_online_abstract.py",
+      "class": "AbstractPaperTests",
+      "test": "test_abstract_then_fulltext_upgrade",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_online_candidates.CandidateIntegrationTests.test_ingest_status_rejects_unknown",
+      "file": "tests/test_online_candidates.py",
+      "class": "CandidateIntegrationTests",
+      "test": "test_ingest_status_rejects_unknown",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'SCIPAL_CORE_DSN not configured')"
+    },
+    {
+      "id": "test_online_candidates.CandidateIntegrationTests.test_upsert_idempotent_and_status_preserved",
+      "file": "tests/test_online_candidates.py",
+      "class": "CandidateIntegrationTests",
+      "test": "test_upsert_idempotent_and_status_preserved",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'SCIPAL_CORE_DSN not configured')"
+    },
+    {
+      "id": "test_paper_annotations.AnnotationIntegrationTests.test_canonical_counts_unchanged",
+      "file": "tests/test_paper_annotations.py",
+      "class": "AnnotationIntegrationTests",
+      "test": "test_canonical_counts_unchanged",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_paper_annotations.AnnotationIntegrationTests.test_cross_paper_target_rejected",
+      "file": "tests/test_paper_annotations.py",
+      "class": "AnnotationIntegrationTests",
+      "test": "test_cross_paper_target_rejected",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_paper_annotations.AnnotationIntegrationTests.test_sentence_and_paragraph_and_note",
+      "file": "tests/test_paper_annotations.py",
+      "class": "AnnotationIntegrationTests",
+      "test": "test_sentence_and_paragraph_and_note",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_paper_annotations.AnnotationIntegrationTests.test_soft_delete_and_tag_filter",
+      "file": "tests/test_paper_annotations.py",
+      "class": "AnnotationIntegrationTests",
+      "test": "test_soft_delete_and_tag_filter",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_paper_annotations.AnnotationIntegrationTests.test_update_is_paper_scoped",
+      "file": "tests/test_paper_annotations.py",
+      "class": "AnnotationIntegrationTests",
+      "test": "test_update_is_paper_scoped",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_paper_citations.CitationIntegrationTests.test_enrich_edges_and_queries",
+      "file": "tests/test_paper_citations.py",
+      "class": "CitationIntegrationTests",
+      "test": "test_enrich_edges_and_queries",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_paper_citations.CitationIntegrationTests.test_enrich_idempotent",
+      "file": "tests/test_paper_citations.py",
+      "class": "CitationIntegrationTests",
+      "test": "test_enrich_idempotent",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_paper_citations.CitationIntegrationTests.test_external_id_idempotent",
+      "file": "tests/test_paper_citations.py",
+      "class": "CitationIntegrationTests",
+      "test": "test_external_id_idempotent",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_paper_citations.CitationIntegrationTests.test_network_failure_does_not_raise",
+      "file": "tests/test_paper_citations.py",
+      "class": "CitationIntegrationTests",
+      "test": "test_network_failure_does_not_raise",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_parameter_memory_e2e_pg.ParameterMemoryE2EPGTest.test_memory_record_query_invalidate_and_audit",
+      "file": "tests/test_parameter_memory_e2e_pg.py",
+      "class": "ParameterMemoryE2EPGTest",
+      "test": "test_memory_record_query_invalidate_and_audit",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_path_guard.PathGuardTest.test_symlink_escape_rejected",
+      "file": "tests/test_path_guard.py",
+      "class": "PathGuardTest",
+      "test": "test_symlink_escape_rejected",
+      "suite": "env-os",
+      "condition": "env_gated(_symlink_available())"
+    },
+    {
+      "id": "test_proposal_submit.ProposalSubmitTest.test_submit_is_idempotent_in_transaction",
+      "file": "tests/test_proposal_submit.py",
+      "class": "ProposalSubmitTest",
+      "test": "test_submit_is_idempotent_in_transaction",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PROPOSAL_TEST_DB'), 'explicit proposal test DB not configured')"
+    },
+    {
+      "id": "test_raw_store_integration.RawStoreIntegrationTest.test_save_is_idempotent_and_links",
+      "file": "tests/test_raw_store_integration.py",
+      "class": "RawStoreIntegrationTest",
+      "test": "test_save_is_idempotent_and_links",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN and SAMPLE.exists(), 'PG DSN or sample JATS missing')"
+    },
+    {
+      "id": "test_real_pg_channel.RealPGChannelTest.test_core_select_one",
+      "file": "tests/test_real_pg_channel.py",
+      "class": "RealPGChannelTest",
+      "test": "test_core_select_one",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_CORE_DSN') or os.environ.get('SCIPAL_PG_DSN'), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_regeneration_worker.RegenerationWorkerDbTest.test_run_once_creates_one_draft_in_transaction",
+      "file": "tests/test_regeneration_worker.py",
+      "class": "RegenerationWorkerDbTest",
+      "test": "test_run_once_creates_one_draft_in_transaction",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PROPOSAL_TEST_DB'), 'explicit proposal test DB not configured')"
+    },
+    {
+      "id": "test_retriever_plugins.RetrieverPluginTests.test_bm25_respects_corpus_and_ranks",
+      "file": "tests/test_retriever_plugins.py",
+      "class": "RetrieverPluginTests",
+      "test": "test_bm25_respects_corpus_and_ranks",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'retriever plugin tests require PostgreSQL')"
+    },
+    {
+      "id": "test_retriever_plugins.RetrieverPluginTests.test_hybrid_reads_paper_id_from_metadata",
+      "file": "tests/test_retriever_plugins.py",
+      "class": "RetrieverPluginTests",
+      "test": "test_hybrid_reads_paper_id_from_metadata",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'retriever plugin tests require PostgreSQL')"
+    },
+    {
+      "id": "test_retriever_plugins.RetrieverPluginTests.test_retriever_plugins_are_registered",
+      "file": "tests/test_retriever_plugins.py",
+      "class": "RetrieverPluginTests",
+      "test": "test_retriever_plugins_are_registered",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'retriever plugin tests require PostgreSQL')"
+    },
+    {
+      "id": "test_retriever_plugins.RetrieverPluginTests.test_runner_validates_retriever_output",
+      "file": "tests/test_retriever_plugins.py",
+      "class": "RetrieverPluginTests",
+      "test": "test_runner_validates_retriever_output",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'retriever plugin tests require PostgreSQL')"
+    },
+    {
+      "id": "test_review_systematic_pg.SystematicReviewPGTests.test_conflicts_and_events",
+      "file": "tests/test_review_systematic_pg.py",
+      "class": "SystematicReviewPGTests",
+      "test": "test_conflicts_and_events",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_review_systematic_pg.SystematicReviewPGTests.test_evidence_roundtrip",
+      "file": "tests/test_review_systematic_pg.py",
+      "class": "SystematicReviewPGTests",
+      "test": "test_evidence_roundtrip",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_review_systematic_pg.SystematicReviewPGTests.test_project_members_and_access",
+      "file": "tests/test_review_systematic_pg.py",
+      "class": "SystematicReviewPGTests",
+      "test": "test_project_members_and_access",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_review_systematic_pg.SystematicReviewPGTests.test_reports_render",
+      "file": "tests/test_review_systematic_pg.py",
+      "class": "SystematicReviewPGTests",
+      "test": "test_reports_render",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_review_systematic_pg.SystematicReviewPGTests.test_screening_prisma_and_adjudication",
+      "file": "tests/test_review_systematic_pg.py",
+      "class": "SystematicReviewPGTests",
+      "test": "test_screening_prisma_and_adjudication",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_route_contract_pg.RouteContractPGTest.test_health_200",
+      "file": "tests/test_route_contract_pg.py",
+      "class": "RouteContractPGTest",
+      "test": "test_health_200",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_route_contract_pg.RouteContractPGTest.test_missing_paper_requires_auth_401",
+      "file": "tests/test_route_contract_pg.py",
+      "class": "RouteContractPGTest",
+      "test": "test_missing_paper_requires_auth_401",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_route_contract_pg.RouteContractPGTest.test_pdf_requires_auth_401",
+      "file": "tests/test_route_contract_pg.py",
+      "class": "RouteContractPGTest",
+      "test": "test_pdf_requires_auth_401",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_route_contract_pg.RouteContractPGTest.test_qa_empty_payload_400",
+      "file": "tests/test_route_contract_pg.py",
+      "class": "RouteContractPGTest",
+      "test": "test_qa_empty_payload_400",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_route_matrix_pg.RouteMatrixPGTest.test_health_200",
+      "file": "tests/test_route_matrix_pg.py",
+      "class": "RouteMatrixPGTest",
+      "test": "test_health_200",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_route_matrix_pg.RouteMatrixPGTest.test_missing_paper_404",
+      "file": "tests/test_route_matrix_pg.py",
+      "class": "RouteMatrixPGTest",
+      "test": "test_missing_paper_404",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_route_matrix_pg.RouteMatrixPGTest.test_pdf_without_signed_url_403",
+      "file": "tests/test_route_matrix_pg.py",
+      "class": "RouteMatrixPGTest",
+      "test": "test_pdf_without_signed_url_403",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_route_matrix_pg.RouteMatrixPGTest.test_qa_empty_payload_400",
+      "file": "tests/test_route_matrix_pg.py",
+      "class": "RouteMatrixPGTest",
+      "test": "test_qa_empty_payload_400",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_route_matrix_pg.RouteMatrixPGTest.test_unauthenticated_401",
+      "file": "tests/test_route_matrix_pg.py",
+      "class": "RouteMatrixPGTest",
+      "test": "test_unauthenticated_401",
+      "suite": "env-pg",
+      "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_s1_questions.QuestionSetTests.test_gold_sentences_exist_and_belong",
+      "file": "tests/test_s1_questions.py",
+      "class": "QuestionSetTests",
+      "test": "test_gold_sentences_exist_and_belong",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_s1_questions_v11.V11QuestionTests.test_acceptable_ids_exist",
+      "file": "tests/test_s1_questions_v11.py",
+      "class": "V11QuestionTests",
+      "test": "test_acceptable_ids_exist",
+      "suite": "env-pg",
+      "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_security_config.SecurityConfigTests.test_body_limit_and_cookie_flags",
+      "file": "tests/test_security_config.py",
+      "class": "SecurityConfigTests",
+      "test": "test_body_limit_and_cookie_flags",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'security config requires app env')"
+    },
+    {
+      "id": "test_source_phase3.Phase3Test.test_quarantine_store",
+      "file": "tests/test_source_phase3.py",
+      "class": "Phase3Test",
+      "test": "test_quarantine_store",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_PG_OWNER_DSN'), 'PG DSN missing')"
+    },
+    {
+      "id": "test_source_records.SourceRecordTests.test_pmc_adapter",
+      "file": "tests/test_source_records.py",
+      "class": "SourceRecordTests",
+      "test": "test_pmc_adapter",
+      "suite": "env-runtime",
+      "condition": "env_gated(SAMPLE.exists(), 'sample JATS missing')"
+    }
+  ]
+}

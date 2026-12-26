@@ -12,8 +12,9 @@ from services.arbitration.service import ArbitrationService, positions_for_claim
 from services.claims import pg_read
 from services.review import tickets
 from services.security.human_action import require_human_action
+from services.security.object_acl import ObjectRef, authorize_object
 from services.evidence.ref import EvidenceRef
-from services.security.principal import current
+from services.security.principal import actor_for_write, current
 
 
 def _case_json(case, state: str) -> dict:
@@ -65,17 +66,36 @@ def build_arbitration_blueprint() -> Blueprint:
         claim = pg_read.get_claim(claim_id)
         if not claim:
             return False
-        workspace = str(claim.get("workspace_id") or "")
-        return not workspace or not principal.workspace_id or workspace == principal.workspace_id
+        return authorize_object(
+            principal,
+            "read",
+            ObjectRef(
+                "claim",
+                claim_id,
+                str(claim.get("workspace_id") or ""),
+                str(claim.get("owner_id") or ""),
+                "workspace",
+            ),
+        ).allowed
 
     def _visible_case(case_id: str) -> bool:
         principal = current()
         case = ArbitrationService().get_case(case_id)
         if case is None:
             return False
-        if principal is None or not principal.workspace_id:
+        if principal is None:
             return True
-        return not case.subject.workspace_id or case.subject.workspace_id == principal.workspace_id
+        return authorize_object(
+            principal,
+            "read",
+            ObjectRef(
+                "arbitration_case",
+                case_id,
+                case.subject.workspace_id,
+                "",
+                "workspace",
+            ),
+        ).allowed
 
     @bp.before_request
     def _arbitration_owner():
@@ -176,7 +196,7 @@ def build_arbitration_blueprint() -> Blueprint:
         name = str(data.get("action") or "").strip()
         reason = str(data.get("reason") or "").strip()
         principal = current()
-        actor = principal.user_id if principal is not None else "human"
+        actor = actor_for_write("human")
         try:
             service = ArbitrationService()
             if name == "open":
@@ -235,7 +255,7 @@ def build_arbitration_blueprint() -> Blueprint:
         name = str(data.get("action") or "").strip()
         reason = str(data.get("reason") or "").strip()
         principal = current()
-        actor = principal.user_id if principal is not None else "human"
+        actor = actor_for_write("human")
         try:
             decision = ArbitrationService().transition_case(
                 case_id, name, actor=actor, reason=reason,

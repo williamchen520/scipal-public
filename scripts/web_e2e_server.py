@@ -1,4 +1,4 @@
-﻿"""Serve built web + real Flask API for Playwright integration tests."""
+"""Serve built web + real Flask API for Playwright integration tests."""
 
 from __future__ import annotations
 

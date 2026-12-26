@@ -39,7 +39,7 @@ class JatsParserAdapter:
     source_kind = "jats"
 
     def parse(self, source: SourceRef) -> dict[str, Any]:
-        from services.imports.paper_lane import parse_jats
+        from services.imports.jats_parser import parse_jats
 
         return parse_jats(source.path)
 

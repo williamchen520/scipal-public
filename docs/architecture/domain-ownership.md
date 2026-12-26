@@ -118,7 +118,6 @@ GET  /api/search
 tests.test_papers_routes
 tests.test_paper_reader
 tests.test_paper_evidence
-tests.test_build_database_characterization
 ```
 
 失败模式：

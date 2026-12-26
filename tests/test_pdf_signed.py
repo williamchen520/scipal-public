@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +10,7 @@ from pathlib import Path
 from flask import Flask
 
 from routes.papers_actions import build_papers_actions_blueprint
-from tests.support_sqlite_paper_store import SqlitePaperStore
+from tests.support.paper_memory import MemoryPaperStore, register_paper
 import os
 
 os.environ.setdefault("SCIPAL_URL_SECRET", "test-signed-url-secret")
@@ -55,11 +54,7 @@ class PdfServeTests(unittest.TestCase):
         docs.mkdir()
         (docs / "a.pdf").write_bytes(b"%PDF-1.4\n" + b"x" * 2000)
         self.db = root / "t.db"
-        conn = sqlite3.connect(self.db)
-        conn.execute("CREATE TABLE papers (paper_id TEXT, filename TEXT, title TEXT)")
-        conn.execute("INSERT INTO papers VALUES ('p1','a.pdf','T')")
-        conn.commit()
-        conn.close()
+        register_paper("p1", "a.pdf", db_path=self.db)
         app = Flask(__name__)
         app.register_blueprint(
             build_papers_actions_blueprint(
@@ -67,7 +62,7 @@ class PdfServeTests(unittest.TestCase):
                 project_root=root,
                 get_task_manager=lambda: None,
                 log=app.logger,
-                paper_store=SqlitePaperStore(self.db),
+                paper_store=MemoryPaperStore(self.db),
             )
         )
         self.client = app.test_client()

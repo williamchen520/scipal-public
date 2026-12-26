@@ -4,10 +4,12 @@
 
 - `scripts/run_tests.py --results artifacts/test-results.json` records every
   test's `id` and `status` (`pass` / `fail` / `skip`).
-- `.github/workflows/pr.yml` restores `reports/test-history.jsonl` from the
-  Actions cache, appends the current run, and saves it back.
+- `scripts/test_observability.py --write-history` writes commit-bound history,
+  slow-test reports, and flaky-candidate reports.
+- `scripts/local_ci.py` and `.github/workflows/pr.yml` call the observability
+  step and upload the reports; no automatic quarantine/retry is performed.
 - `scripts/flaky_report.py` flags a test when its last 3 results contain both
-  `pass` and `fail`, and prints `FLAKY <id> recent=[...]`.
+  `pass` and `fail`; `test_observability.py` calls the same detector.
 
 ## What does not exist yet
 

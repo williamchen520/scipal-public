@@ -1,9 +1,9 @@
 """PDF report for a systematic review project (ReportLab + CJK font)."""
 
 from __future__ import annotations
+from typing import Any
 
 import io
-import sqlite3
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -28,7 +28,7 @@ def _p(text: str, style) -> Paragraph:
     return Paragraph(escape(str(text or "")), style)
 
 
-def render_pdf(conn: sqlite3.Connection, project_id: str, *, data=None) -> bytes:
+def render_pdf(conn: Any, project_id: str, *, data=None) -> bytes:
     _register()
     if data is None:
         project = systematic.get_project(conn, project_id)

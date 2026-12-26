@@ -1,9 +1,9 @@
 """Standalone HTML report for a systematic review project."""
 
 from __future__ import annotations
+from typing import Any
 
 import html
-import sqlite3
 
 from services.review import prisma_svg, risk_of_bias, rob_svg, systematic
 
@@ -12,7 +12,7 @@ def _cell(value: str) -> str:
     return html.escape(str(value or ""))
 
 
-def render_html(conn: sqlite3.Connection, project_id: str) -> str:
+def render_html(conn: Any, project_id: str) -> str:
     project = systematic.get_project(conn, project_id)
     if not project:
         raise KeyError("project not found")

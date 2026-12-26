@@ -5016,7 +5016,6 @@
     "architecture_change": "requires human 批准修改"
   },
   "quality_guards": {
-    "id_vector_contract": "scripts/audit_id_vector_contract.py",
     "smoke": "scripts/smoke_http.py, scripts/smoke_group_b.py, scripts/smoke_group_c.py",
     "dedup": "scripts/soft_dedup_doi.py",
     "query_only": "SCIPAL_SQLITE_QUERY_ONLY=1",

@@ -26,7 +26,7 @@ class ClaimsPGWriteTests(unittest.TestCase):
         card = {"claim_id": "c1", "claim_text": "x", "scope": "formal", "evidence": [{"relation": "supports"}]}
         with mock.patch.object(pg_write.pg_read, "get_claim", return_value=card):
             with mock.patch(
-                "services.claims.service.formal_gate",
+                "services.claims.pg_write.formal_gate",
                 return_value={"ok": True, "checks": {}, "arbitration_state": "none"},
             ):
                 with mock.patch.object(pg_write.pg_writes, "update_claim") as write:
@@ -37,7 +37,7 @@ class ClaimsPGWriteTests(unittest.TestCase):
         card = {"claim_id": "c1", "claim_text": "x", "scope": "formal", "evidence": [{"relation": "supports"}, {"relation": "opposes"}]}
         with mock.patch.object(pg_write.pg_read, "get_claim", return_value=card):
             with mock.patch(
-                "services.claims.service.formal_gate",
+                "services.claims.pg_write.formal_gate",
                 return_value={"ok": False, "arbitration_required": True, "checks": {}, "arbitration_state": "none"},
             ):
                 with mock.patch(

@@ -31,8 +31,8 @@ their licenses.
 
 ## Documentation assets
 
-- `images/` (376 PNG) — project documentation screenshots and diagrams,
-  covered by the project license unless a file states otherwise.
+- Paper figure extraction outputs are local runtime data under `data/images/`
+  and are not distributed with the source tree.
 
 ## Third-party documentation
 

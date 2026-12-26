@@ -53,7 +53,7 @@ python -m build_db.import_jats --dir documents_xml --resume   # 跳过已导入
 | Unpaywall | JSON | OA 链接 | ❌ | 同上（需 email） |
 | CORE | JSON | ✅ | ❌ | 同上（需 API key） |
 | DOAJ | JSON | ❌ | 元数据 | 同上 |
-| Zotero | SQLite/JSON | 元数据 | ❌ | 已有 `import_zotero_metadata.py` |
+| Zotero | SQLite/JSON | 元数据 | ❌ | 旧 SQLite importer 已随 SQLite 清理移除 |
 | protocols.io | JSON | 方法 | ✅ | 已接 |
 | ResearchGate / Sci-Hub | — | — | — | 无合法 API，不接 |
 

@@ -52,10 +52,10 @@ class ArchGuardNegativeTests(unittest.TestCase):
         }
         self.assertEqual(len(self._run(guard.check_deadline, rule)), 1)
 
-    def test_forbid_pattern_reports_new_sqlite(self) -> None:
+    def test_forbid_pattern_reports_new_forbidden_import(self) -> None:
         path = self.root / "services" / "x.py"
-        path.write_text("import sqlite3\nsqlite3.connect('x')\n", encoding="utf-8")
-        rule = {"params": {"scope": "services/**/*.py", "pattern": r"sqlite3\.connect\("}}
+        path.write_text("import forbidden_pkg\nforbidden_pkg.connect('x')\n", encoding="utf-8")
+        rule = {"params": {"scope": "services/**/*.py", "pattern": r"forbidden_pkg\.connect\("}}
         self.assertEqual(len(self._run(guard.check_forbid_pattern, rule)), 1)
 
     def test_forbid_import_reports_module(self) -> None:

@@ -15,7 +15,6 @@ GROBID endpoint selection
 from __future__ import annotations
 
 import os
-import sqlite3
 import threading
 from pathlib import Path
 from typing import Any, Callable, Dict
@@ -52,13 +51,9 @@ class ParseCancelled(RuntimeError):
 
 def parse_running_count(db_path: Path) -> int:
     """当前处于 running 的解析任务数。"""
-    conn = sqlite3.connect(str(db_path), timeout=5)
-    try:
-        return conn.execute(
-            "SELECT COUNT(*) FROM tasks WHERE type = 'parse_paper' AND status = 'running'"
-        ).fetchone()[0]
-    finally:
-        conn.close()
+    from services.review.pg_tasks import PGTaskManager
+
+    return PGTaskManager().count_running("parse_paper")
 
 
 def parse_and_store(

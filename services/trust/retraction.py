@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import sqlite3
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -60,92 +59,54 @@ def check_doi(doi: str, get_json: Optional[Callable[[str], Dict[str, Any]]] = No
     return flags
 
 
-def _pg_enabled() -> bool:
-    return os.environ.get("SCIPAL_SEARCH_META_BACKEND", "").strip().lower() in {
-        "postgres", "postgresql", "pg", "1", "true"
-    }
-
-
 def flag_paper(
-    conn: sqlite3.Connection,
+    conn: Any | None,
     paper_id: str,
     flags: List[Dict],
 ) -> int:
-    if _pg_enabled():
-        from services.db.pg_pool import ingest_connection
-
-        pg = ingest_connection()
-        try:
-            for flag in flags:
+    from services.db.pg_pool import ingest_connection
+    pg = ingest_connection()
+    try:
+        for flag in flags:
+            pg.execute(
+                "INSERT INTO paper_flags (paper_id,flag_type,source,detail,checked_at) "
+                "VALUES (%s,%s,%s,%s,%s)",
+                (
+                    paper_id,
+                    flag["flag_type"],
+                    flag["source"],
+                    flag.get("detail", ""),
+                    datetime.now(timezone.utc).isoformat(),
+                ),
+            )
+            if flag.get("flag_type") == "retracted":
                 pg.execute(
-                    "INSERT INTO paper_flags (paper_id,flag_type,source,detail,checked_at) "
-                    "VALUES (%s,%s,%s,%s,%s)",
-                    (
-                        paper_id,
-                        flag["flag_type"],
-                        flag["source"],
-                        flag.get("detail", ""),
-                        datetime.now(timezone.utc).isoformat(),
-                    ),
+                    "UPDATE papers SET retracted=true, retraction_source=%s "
+                    "WHERE paper_id=%s",
+                    (flag.get("source", ""), paper_id),
                 )
-                if flag.get("flag_type") == "retracted":
-                    pg.execute(
-                        "UPDATE papers SET retracted=true, retraction_source=%s "
-                        "WHERE paper_id=%s",
-                        (flag.get("source", ""), paper_id),
-                    )
-            pg.commit()
-        finally:
-            pg.close()
-        return len(flags)
-    inserted = 0
-    for flag in flags:
-        conn.execute(
-            "INSERT OR REPLACE INTO paper_flags "
-            "(paper_id, flag_type, source, detail, checked_at) VALUES (?, ?, ?, ?, ?)",
-            (
-                paper_id,
-                flag["flag_type"],
-                flag["source"],
-                flag.get("detail", ""),
-                datetime.now(timezone.utc).isoformat(),
-            ),
-        )
-        inserted += 1
-    conn.commit()
-    return inserted
+        pg.commit()
+    finally:
+        pg.close()
+    return len(flags)
 
 
-def flags_for_papers(conn: sqlite3.Connection, paper_ids: List[str]) -> Dict[str, List[Dict]]:
+def flags_for_papers(conn: Any | None, paper_ids: List[str]) -> Dict[str, List[Dict]]:
     if not paper_ids:
         return {}
-    if _pg_enabled():
-        from services.db.pg_pool import ingest_connection
-
-        pg = ingest_connection()
-        try:
-            rows = pg.execute(
-                "SELECT paper_id, flag_type, source, detail FROM paper_flags "
-                "WHERE paper_id = ANY(%s)",
-                (paper_ids,),
-            ).fetchall()
-        finally:
-            pg.close()
-        out = {}
-        for row in rows:
-            out.setdefault(row["paper_id"], []).append(
-                {"flag_type": row["flag_type"], "source": row["source"], "detail": row["detail"]}
-            )
-        return out
-    marks = ",".join("?" * len(paper_ids))
-    rows = conn.execute(
-        f"SELECT paper_id, flag_type, source, detail FROM paper_flags "
-        f"WHERE paper_id IN ({marks})",
-        paper_ids,
-    ).fetchall()
+    from services.db.pg_pool import ingest_connection
+    pg = ingest_connection()
+    try:
+        rows = pg.execute(
+            "SELECT paper_id, flag_type, source, detail FROM paper_flags "
+            "WHERE paper_id = ANY(%s)",
+            (paper_ids,),
+        ).fetchall()
+    finally:
+        pg.close()
     out: Dict[str, List[Dict]] = {}
-    for paper_id, flag_type, source, detail in rows:
-        out.setdefault(paper_id, []).append(
-            {"flag_type": flag_type, "source": source, "detail": detail}
+    for row in rows:
+        out.setdefault(row["paper_id"], []).append(
+            {"flag_type": row["flag_type"], "source": row["source"], "detail": row["detail"]}
         )
     return out

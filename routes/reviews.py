@@ -18,6 +18,7 @@ from flask import Blueprint, jsonify, request
 from contracts import InternalError, NotFound, fail, ok
 from services.review.review_repository import ReviewRepository
 from services.security.principal import current
+from services.security.object_acl import ObjectRef, authorize_object
 
 
 def build_reviews_blueprint(
@@ -35,6 +36,22 @@ def build_reviews_blueprint(
         principal = current()
         return principal.workspace_id if principal is not None else ""
 
+    def _visible(review_id: str, row: dict[str, Any]) -> bool:
+        principal = current()
+        if principal is None:
+            return True
+        return authorize_object(
+            principal,
+            "read",
+            ObjectRef(
+                "review",
+                review_id,
+                str(row.get("workspace_id") or _workspace()),
+                str(row.get("owner_id") or ""),
+                "workspace",
+            ),
+        ).allowed
+
     @bp.get("/reviews")
     def list_reviews():
         limit = _int_arg("limit", 20, minimum=1, maximum=100)
@@ -45,6 +62,7 @@ def build_reviews_blueprint(
             error = InternalError("Failed to list reviews")
             return jsonify(fail(error)), error.status
 
+        records = [record for record in records if _visible(str(record.get("review_id") or ""), record)]
         summaries = [
             {key: value for key, value in record.items() if key != "markdown"}
             for record in records
@@ -61,6 +79,9 @@ def build_reviews_blueprint(
             return jsonify(fail(error)), error.status
 
         if record is None:
+            error = NotFound(f"Review not found: {review_id}")
+            return jsonify(fail(error)), error.status
+        if not _visible(review_id, record):
             error = NotFound(f"Review not found: {review_id}")
             return jsonify(fail(error)), error.status
         return jsonify(ok(record))

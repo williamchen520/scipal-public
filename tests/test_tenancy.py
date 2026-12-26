@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,7 +14,6 @@ from services.tenancy import (
     bootstrap_default_workspace,
     create_user,
     create_workspace,
-    ensure_schema,
     get_membership,
     list_members,
 )
@@ -43,21 +41,6 @@ class TenancyTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         self.db = Path(self.tmp.name) / "research.db"
-
-    def test_schema_is_idempotent_and_adds_user_columns(self) -> None:
-        conn = sqlite3.connect(self.db)
-        conn.execute(
-            "CREATE TABLE users (user_id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, "
-            "email TEXT UNIQUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
-        )
-        conn.execute("INSERT INTO users (user_id, username) VALUES ('legacy', 'legacy')")
-        conn.commit()
-        ensure_schema(conn)
-        ensure_schema(conn)
-        columns = {row[1] for row in conn.execute("PRAGMA table_info(users)")}
-        self.assertTrue({"password_hash", "display_name", "status", "is_admin"} <= columns)
-        self.assertEqual(conn.execute("SELECT COUNT(*) FROM users").fetchone()[0], 1)
-        conn.close()
 
     def test_create_and_authenticate(self) -> None:
         user = create_user("alice", "long-enough-password", email="a@example.org", db_path=self.db)

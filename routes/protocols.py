@@ -7,6 +7,7 @@ from typing import Any, Callable
 from flask import Blueprint, Response, jsonify, request
 
 from contracts.limits import clamp_int
+from services.security.principal import current
 
 
 def build_protocols_blueprint(
@@ -18,6 +19,9 @@ def build_protocols_blueprint(
     bp = Blueprint("protocols", __name__, url_prefix="/api")
 
     def workspace_id() -> str:
+        principal = current()
+        if principal is not None and principal.workspace_id:
+            return principal.workspace_id
         return request.headers.get("X-SCIPAL-Workspace-Id", "").strip() or "ws_default"
 
     @bp.post("/protocols/import")

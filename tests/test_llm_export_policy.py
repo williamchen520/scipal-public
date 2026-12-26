@@ -1,4 +1,4 @@
-﻿"""ETH-05: cloud LLM export policy."""
+"""ETH-05: cloud LLM export policy."""
 
 import unittest
 

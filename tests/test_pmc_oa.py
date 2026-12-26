@@ -1,4 +1,4 @@
-﻿"""ETH-08: PMC OA links and Unpaywall whitelist."""
+"""ETH-08: PMC OA links and Unpaywall whitelist."""
 
 import unittest
 

@@ -9,10 +9,11 @@ from __future__ import annotations
 import os
 import tempfile
 import unittest
+from tests.support.env_gate import env_gated
 from pathlib import Path
 
 
-@unittest.skipUnless(
+@env_gated(
     os.environ.get("SCIPAL_DOCLING_TEST") == "1",
     "set SCIPAL_DOCLING_TEST=1 to run docling integration",
 )

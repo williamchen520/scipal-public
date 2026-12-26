@@ -8,6 +8,8 @@ from services.agents.ts_agent_policy import (
     allowed_tools,
     authorize_tool_call,
 )
+from services.security.agent_authorization import authorize_actor_action
+from services.security.principal import Principal
 
 
 class TsAgentPolicyTests(unittest.TestCase):
@@ -33,6 +35,36 @@ class TsAgentPolicyTests(unittest.TestCase):
         self.assertFalse(authorize_tool_call("code", "unknown.tool")["allowed"])
         self.assertFalse(authorize_tool_call("unknown", "code.search")["allowed"])
         self.assertFalse(authorize_tool_call("plan", "workspace.write")["allowed"])
+
+
+class AgentAuthorizationTests(unittest.TestCase):
+    def test_agent_cannot_perform_human_only_actions(self):
+        agent = Principal(user_id="agent_1", workspace_id="ws_1", kind="agent")
+        human = Principal(user_id="human_1", workspace_id="ws_1", kind="user")
+        for action in ("tool.release.approve", "tool_contract.release", "publish", "manage_members"):
+            denied = authorize_actor_action(agent, action)
+            self.assertFalse(denied["allowed"], action)
+            self.assertEqual(denied["reason"], "human_only_action")
+        self.assertTrue(authorize_actor_action(human, "tool.release.approve")["allowed"])
+
+    def test_agent_allowed_reads_but_unknown_actions_are_denied(self):
+        agent = Principal(user_id="agent_1", workspace_id="ws_1", kind="agent")
+        self.assertTrue(authorize_actor_action(agent, "read")["allowed"])
+        self.assertTrue(authorize_actor_action(agent, "code.search")["allowed"])
+        self.assertFalse(authorize_actor_action(agent, "unknown.action")["allowed"])
+
+    def test_authority_tools_never_escalate_agent(self):
+        agent = Principal(user_id="agent_1", workspace_id="ws_1", kind="agent")
+        denied = authorize_actor_action(
+            agent, "tool.call", stage="code", tool_id="tool_contract.release",
+        )
+        self.assertFalse(denied["allowed"])
+        self.assertEqual(denied["reason"], "authority_level_forbidden")
+        self.assertTrue(denied["requires_human"])
+        allowed = authorize_actor_action(
+            agent, "tool.call", stage="plan", tool_id="code.search",
+        )
+        self.assertTrue(allowed["allowed"])
 
 
 if __name__ == "__main__":

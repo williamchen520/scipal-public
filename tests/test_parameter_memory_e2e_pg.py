@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import unittest
+from tests.support.env_gate import env_gated
 import uuid
 
 from services.audit.chain import verify_workspace
@@ -17,7 +18,7 @@ def _pg_configured() -> bool:
     return bool(os.environ.get("SCIPAL_CORE_DSN") or os.environ.get("SCIPAL_PG_DSN"))
 
 
-@unittest.skipUnless(_pg_configured(), "PostgreSQL DSN not configured")
+@env_gated(_pg_configured(), "PostgreSQL DSN not configured")
 class ParameterMemoryE2EPGTest(unittest.TestCase):
     def test_memory_record_query_invalidate_and_audit(self) -> None:
         suffix = uuid.uuid4().hex[:8]

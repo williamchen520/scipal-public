@@ -10,6 +10,11 @@ import time
 from typing import Any
 
 from services.agents.ts_agent_policy import allowed_tools, authorize_tool_call
+from services.security.agent_authorization import (
+    auth_required,
+    authorize_actor_action,
+    resolve_principal,
+)
 from services.runtime.bio_context import STAGES
 
 KEY_ENV = "SCIPAL_TS_AGENT_GATEWAY_KEY"
@@ -110,8 +115,30 @@ def verify_gateway_grant(
     return payload
 
 
-def authorize_grant_tool(grant: dict[str, Any], tool_id: str) -> dict[str, Any]:
+def authorize_grant_tool(grant: dict[str, Any], tool_id: str, *, principal=None) -> dict[str, Any]:
     decision = authorize_tool_call(str(grant.get("stage") or ""), tool_id)
+    resolved_principal = resolve_principal(principal)
+    if resolved_principal is None and auth_required():
+        return {
+            **decision,
+            "allowed": False,
+            "reason": "principal_required",
+            "actor_kind": "",
+        }
+    if resolved_principal is not None:
+        actor_decision = authorize_actor_action(
+            resolved_principal,
+            "tool.call",
+            stage=str(grant.get("stage") or ""),
+            tool_id=tool_id,
+        )
+        if not actor_decision.get("allowed"):
+            return {
+                **decision,
+                "allowed": False,
+                "reason": actor_decision["reason"],
+                "actor_kind": actor_decision.get("actor_kind", ""),
+            }
     if not decision.get("allowed"):
         return decision
     allowed = {str(item) for item in grant.get("allowed_tools") or []}

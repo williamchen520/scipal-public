@@ -32,15 +32,35 @@ HIT_END = "◄"
 _TOKEN_RE = re.compile(r"[A-Za-z0-9]+|[\u4e00-\u9fff]")
 
 
+class _LazyPGRead:
+    """Open the PostgreSQL read connection only on first use."""
+
+    def __init__(self):
+        self._pg = None
+
+    def _connection(self):
+        if self._pg is None:
+            from services.db.pg_pool import main_read_connection
+
+            self._pg = main_read_connection()
+        return self._pg
+
+    def execute(self, sql, params=()):
+        return self._connection().execute(sql, params)
+
+    def close(self):
+        if self._pg is not None:
+            self._pg.close()
+            self._pg = None
+
+
 class ContextExpander:
     def __init__(self, db_path: Path = DB_PATH, conn=None):
         # conn is for tests; production uses the PG compatibility reader.
         if conn is not None:
             self.conn = conn
         else:
-            from services.db.pg_sqlite_compat import PGReadCompat
-
-            self.conn = PGReadCompat()
+            self.conn = _LazyPGRead()
 
     @staticmethod
     def _row_dict(r) -> Dict:
@@ -53,7 +73,7 @@ class ContextExpander:
         r = self.conn.execute(
             """SELECT para_id, paper_id, section_id, section_level1, section_level2,
                       section_level3, text, sequence, page
-               FROM paragraphs WHERE para_id = ?""",
+               FROM paragraphs WHERE para_id = %s""",
             (para_id,),
         ).fetchone()
         return self._row_dict(r) if r else None
@@ -65,7 +85,7 @@ class ContextExpander:
             """
             WITH RECURSIVE anc(section_id, parent_id, title, depth) AS (
                 SELECT section_id, parent_id, title, 1
-                FROM sections WHERE section_id = ?
+                FROM sections WHERE section_id = %s
                 UNION ALL
                 SELECT s.section_id, s.parent_id, s.title, anc.depth + 1
                 FROM sections s JOIN anc ON s.section_id = anc.parent_id
@@ -91,7 +111,7 @@ class ContextExpander:
                 """SELECT para_id, paper_id, section_id, section_level1, section_level2,
                           section_level3, text, sequence, page
                    FROM paragraphs
-                   WHERE paper_id = ? AND section_id = ?
+                   WHERE paper_id = %s AND section_id = %s
                    ORDER BY sequence""",
                 (paper_id, value),
             ).fetchall()
@@ -101,7 +121,7 @@ class ContextExpander:
                 f"""SELECT para_id, paper_id, section_id, section_level1, section_level2,
                            section_level3, text, sequence, page
                     FROM paragraphs
-                    WHERE paper_id = ? AND {col} = ?
+                    WHERE paper_id = %s AND {col} = %s
                     ORDER BY sequence""",
                 (paper_id, value),
             ).fetchall()
@@ -112,7 +132,7 @@ class ContextExpander:
             """SELECT para_id, paper_id, section_id, section_level1, section_level2,
                       section_level3, text, sequence, page
                FROM paragraphs
-               WHERE paper_id = ? AND sequence BETWEEN ? AND ?
+               WHERE paper_id = %s AND sequence BETWEEN %s AND %s
                ORDER BY sequence""",
             (loc["paper_id"], loc["sequence"] - before, loc["sequence"] + after),
         ).fetchall()
@@ -121,7 +141,7 @@ class ContextExpander:
     def _fetch_sentences(self, para_id: str) -> List[Dict]:
         rows = self.conn.execute(
             """SELECT sentence_id, text, sequence, page, bbox, char_start, char_end
-               FROM sentences WHERE para_id = ? ORDER BY sequence""",
+               FROM sentences WHERE para_id = %s ORDER BY sequence""",
             (para_id,),
         ).fetchall()
         return [dict(r) for r in rows]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from tests.support.env_gate import env_gated
 from pathlib import Path
 
 from build_db.parsers.journal_optimizer import (
@@ -38,7 +39,7 @@ class JournalOptimizerTests(unittest.TestCase):
         self.assertEqual(out["paragraphs"][0]["section_type"], "body")
         self.assertEqual(out["metadata"]["journal_family"], "nature")
 
-    @unittest.skipUnless(
+    @env_gated(
         Path("D:/sciPal/documents/s41598-026-72616-6.pdf").exists()
         and Path("G:/PIIS0092867426012869.pdf").exists(),
         "local PDF fixtures are not shipped in the repo",

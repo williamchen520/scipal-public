@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from services.agents.builtin import build_agent_registry
-from services.agents.reference.bed_stats import BedStatsAgent
+from services.agents.builtin_agents.bed_stats import BedStatsAgent
 
 
 class BedStatsAgentTest(unittest.TestCase):

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import unittest
 
 from services.search.hybrid_search import HybridSearch
@@ -10,15 +9,11 @@ from services.search.hybrid_search import HybridSearch
 
 def make_search():
     search = object.__new__(HybridSearch)
-    conn = sqlite3.connect(":memory:")
-    conn.row_factory = sqlite3.Row
-    conn.execute(
-        "CREATE TABLE papers (paper_id TEXT PRIMARY KEY, title TEXT, authors TEXT, journal TEXT, year TEXT)"
-    )
-    conn.execute("INSERT INTO papers VALUES ('p1', 'Paper one', 'A', 'J', '2026')")
-    conn.execute("INSERT INTO papers VALUES ('p2', 'Paper two', 'B', 'J', '2025')")
-    search.conn = conn
     search.paper_collection = None
+    search._paper_row = lambda paper_id: {
+        "p1": {"paper_id": "p1", "title": "Paper one", "authors": "A", "journal": "J", "year": "2026"},
+        "p2": {"paper_id": "p2", "title": "Paper two", "authors": "B", "journal": "J", "year": "2025"},
+    }[paper_id]
     search.vector_search = lambda query, top_k=10: [{"paper_id": "p1", "score": 0.8}]
     search.fts_search = lambda query, top_k=10: [
         {"paper_id": "p1", "score": 0.6},

@@ -1,4 +1,4 @@
-﻿"""Frontend governance boundary."""
+"""Frontend governance boundary."""
 
 import unittest
 from pathlib import Path

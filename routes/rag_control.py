@@ -386,7 +386,7 @@ def build_rag_control_blueprint() -> Blueprint:
         multi = get_multi(multi_run_id)
         if not multi:
             return jsonify({"error": "multi run not found"}), 404
-        if not authorize(user_id, multi["workspace_id"], "review_evidence"):
+        if not authorize(user_id, multi["workspace_id"], "review"):
             return jsonify({"error": "reviewer permission required"}), 403
         body = request.get_json(silent=True) or {}
         try:
@@ -426,7 +426,7 @@ def build_rag_control_blueprint() -> Blueprint:
         multi = get_multi(multi_run_id)
         if not multi:
             return jsonify({"error": "multi run not found"}), 404
-        if not authorize(user_id, multi["workspace_id"], "review_evidence"):
+        if not authorize(user_id, multi["workspace_id"], "review"):
             return jsonify({"error": "reviewer permission required"}), 403
         body = request.get_json(silent=True) or {}
         try:
@@ -550,7 +550,7 @@ def build_rag_control_blueprint() -> Blueprint:
         multi = get_multi(multi_run_id)
         if not multi:
             return jsonify({"error": "multi run not found"}), 404
-        if not authorize(user_id, multi["workspace_id"], "finalize_review"):
+        if not authorize(user_id, multi["workspace_id"], "finalize"):
             return jsonify({"error": "finalizer permission required"}), 403
         body = request.get_json(silent=True) or {}
         try:

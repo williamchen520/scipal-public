@@ -18,8 +18,6 @@ class SchemaSourcesTest(unittest.TestCase):
     def test_archived_files_are_marked(self) -> None:
         for path in (
             ROOT / "build_db/postgres_schema_v2.sql",
-            ROOT / "database/init_db.py",
-            ROOT / "build_db/claim_pilot_schema.py",
         ):
             head = path.read_text(encoding="utf-8")[:300]
             self.assertIn("ARCHIVED", head, path)

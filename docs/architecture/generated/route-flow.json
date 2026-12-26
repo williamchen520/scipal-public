@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "9781a0180a57ab694fa525242a364f28cac582baf038f4d50cd45a3c60594caf"
+    "source_sha256": "317d5e799b8516655e6aa9251878c89fcfb0dff1f92da4fba598b2e351d13490"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -64,6 +64,7 @@
       "service_modules": [
         "services.db.pg_pool",
         "services.scheduler.hitl",
+        "services.scheduler.project_quota",
         "services.scheduler.task_trace",
         "services.security.human_action",
         "services.security.principal"
@@ -80,6 +81,7 @@
       "service_modules": [
         "services.db.pg_pool",
         "services.scheduler.hitl",
+        "services.scheduler.project_quota",
         "services.scheduler.task_trace",
         "services.security.human_action",
         "services.security.principal"
@@ -96,6 +98,7 @@
       "service_modules": [
         "services.db.pg_pool",
         "services.scheduler.hitl",
+        "services.scheduler.project_quota",
         "services.scheduler.task_trace",
         "services.security.human_action",
         "services.security.principal"
@@ -112,6 +115,7 @@
       "service_modules": [
         "services.db.pg_pool",
         "services.scheduler.hitl",
+        "services.scheduler.project_quota",
         "services.scheduler.task_trace",
         "services.security.human_action",
         "services.security.principal"
@@ -186,6 +190,7 @@
         "services.evidence.ref",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.arbitration",
@@ -208,6 +213,7 @@
         "services.evidence.ref",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.arbitration",
@@ -230,6 +236,7 @@
         "services.evidence.ref",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.arbitration",
@@ -252,6 +259,7 @@
         "services.evidence.ref",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.arbitration",
@@ -274,6 +282,7 @@
         "services.evidence.ref",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.arbitration",
@@ -296,6 +305,7 @@
         "services.evidence.ref",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.arbitration",
@@ -318,6 +328,7 @@
         "services.evidence.ref",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.arbitration",
@@ -340,6 +351,7 @@
         "services.evidence.ref",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.arbitration",
@@ -365,6 +377,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -387,6 +400,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -409,6 +423,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -431,6 +446,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -453,6 +469,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -475,6 +492,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -497,6 +515,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -519,6 +538,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -541,6 +561,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -563,6 +584,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -585,6 +607,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -607,6 +630,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -629,6 +653,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -651,6 +676,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -673,6 +699,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -695,6 +722,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -717,6 +745,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -739,6 +768,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -761,6 +791,7 @@
         "services.artifacts.store",
         "services.projections.artifacts",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal",
         "services.security.signed_url"
       ],
@@ -1005,6 +1036,7 @@
       "method": "POST",
       "rule": "/api/auth/login",
       "service_modules": [
+        "services.security.authorization",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -1019,6 +1051,7 @@
       "method": "POST",
       "rule": "/api/auth/logout",
       "service_modules": [
+        "services.security.authorization",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -1033,6 +1066,7 @@
       "method": "GET",
       "rule": "/api/auth/me",
       "service_modules": [
+        "services.security.authorization",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -1047,6 +1081,7 @@
       "method": "POST",
       "rule": "/api/auth/workspace",
       "service_modules": [
+        "services.security.authorization",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -4390,7 +4425,8 @@
         "services.projections.proposals",
         "services.proposals.drafts",
         "services.proposals.review",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.proposals",
       "tables": []
@@ -4406,7 +4442,8 @@
         "services.projections.proposals",
         "services.proposals.drafts",
         "services.proposals.review",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.proposals",
       "tables": []
@@ -4422,7 +4459,8 @@
         "services.projections.proposals",
         "services.proposals.drafts",
         "services.proposals.review",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.proposals",
       "tables": []
@@ -4438,7 +4476,8 @@
         "services.projections.proposals",
         "services.proposals.drafts",
         "services.proposals.review",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.proposals",
       "tables": []
@@ -4460,6 +4499,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4488,6 +4528,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4516,6 +4557,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4544,6 +4586,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4572,6 +4615,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4600,6 +4644,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4628,6 +4673,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4656,6 +4702,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4684,6 +4731,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4712,6 +4760,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4740,6 +4789,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4768,6 +4818,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4796,6 +4847,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4824,6 +4876,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -4852,6 +4905,7 @@
         "services.projections.claim_evidence",
         "services.projections.claims",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.claims",
@@ -5393,20 +5447,17 @@
     },
     {
       "blueprint": "ingest",
-      "confidence": "direct-import+sql-literal",
+      "confidence": "direct-import",
       "endpoint": "ingest.embed",
       "method": "POST",
       "rule": "/api/embed",
       "service_modules": [
         "services.search.ingest",
-        "services.security.path_guard"
+        "services.security.path_guard",
+        "services.security.principal"
       ],
       "source_module": "routes.ingest",
-      "tables": [
-        "papers",
-        "paragraphs",
-        "sentences"
-      ]
+      "tables": []
     },
     {
       "blueprint": "evidence",
@@ -5481,6 +5532,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5497,7 +5550,8 @@
       "method": "GET",
       "rule": "/api/experiments",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -5512,6 +5566,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5531,6 +5587,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5550,6 +5608,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5569,6 +5629,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5588,6 +5650,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5607,6 +5671,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5626,6 +5692,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5679,6 +5747,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5698,6 +5768,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -5714,7 +5786,8 @@
       "method": "DELETE",
       "rule": "/api/experiments/<run_id>",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -5726,7 +5799,8 @@
       "method": "PATCH",
       "rule": "/api/experiments/<run_id>",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -5738,7 +5812,8 @@
       "method": "GET",
       "rule": "/api/experiments/<run_id>/attachments",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -5750,7 +5825,8 @@
       "method": "POST",
       "rule": "/api/experiments/<run_id>/attachments",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -5762,7 +5838,8 @@
       "method": "DELETE",
       "rule": "/api/experiments/<run_id>/attachments/<file_id>",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -5774,7 +5851,8 @@
       "method": "GET",
       "rule": "/api/experiments/<run_id>/attachments/<file_id>",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -5849,6 +5927,7 @@
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5868,6 +5947,7 @@
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5887,6 +5967,7 @@
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5906,6 +5987,7 @@
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5925,6 +6007,7 @@
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5944,6 +6027,7 @@
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5963,6 +6047,7 @@
         "services.hypothesis.evidence",
         "services.hypothesis.registry",
         "services.security.human_action",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.hypotheses",
@@ -5984,6 +6069,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.object_acl",
         "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
@@ -6004,6 +6090,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.object_acl",
         "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
@@ -6024,6 +6111,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.object_acl",
         "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
@@ -6044,6 +6132,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.object_acl",
         "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
@@ -6064,6 +6153,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.object_acl",
         "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
@@ -6084,6 +6174,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.object_acl",
         "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
@@ -6104,6 +6195,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.object_acl",
         "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
@@ -6124,6 +6216,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.object_acl",
         "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
@@ -6144,6 +6237,7 @@
         "services.imports.queue",
         "services.imports.session",
         "services.imports.upload",
+        "services.security.object_acl",
         "services.security.principal",
         "services.tenancy.context",
         "services.tenancy.web"
@@ -6153,54 +6247,45 @@
     },
     {
       "blueprint": "ingest",
-      "confidence": "direct-import+sql-literal",
+      "confidence": "direct-import",
       "endpoint": "ingest.start_ingest",
       "method": "POST",
       "rule": "/api/ingest",
       "service_modules": [
         "services.search.ingest",
-        "services.security.path_guard"
+        "services.security.path_guard",
+        "services.security.principal"
       ],
       "source_module": "routes.ingest",
-      "tables": [
-        "papers",
-        "paragraphs",
-        "sentences"
-      ]
+      "tables": []
     },
     {
       "blueprint": "ingest",
-      "confidence": "direct-import+sql-literal",
+      "confidence": "direct-import",
       "endpoint": "ingest.ingest_status",
       "method": "GET",
       "rule": "/api/ingest/<task_id>",
       "service_modules": [
         "services.search.ingest",
-        "services.security.path_guard"
+        "services.security.path_guard",
+        "services.security.principal"
       ],
       "source_module": "routes.ingest",
-      "tables": [
-        "papers",
-        "paragraphs",
-        "sentences"
-      ]
+      "tables": []
     },
     {
       "blueprint": "ingest",
-      "confidence": "direct-import+sql-literal",
+      "confidence": "direct-import",
       "endpoint": "ingest.cancel_ingest",
       "method": "POST",
       "rule": "/api/ingest/<task_id>/cancel",
       "service_modules": [
         "services.search.ingest",
-        "services.security.path_guard"
+        "services.security.path_guard",
+        "services.security.principal"
       ],
       "source_module": "routes.ingest",
-      "tables": [
-        "papers",
-        "paragraphs",
-        "sentences"
-      ]
+      "tables": []
     },
     {
       "blueprint": "libraries",
@@ -7213,6 +7298,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7239,6 +7326,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7265,6 +7354,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7291,6 +7382,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7317,6 +7410,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7343,6 +7438,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7367,6 +7464,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -7386,6 +7485,8 @@
         "services.experiments",
         "services.experiments.pg_read",
         "services.experiments.pg_write",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy.web"
       ],
       "source_module": "routes.experiments",
@@ -7407,6 +7508,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7433,6 +7536,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7459,6 +7564,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7485,6 +7592,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7511,6 +7620,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7537,6 +7648,8 @@
         "services.projects.pg_service",
         "services.review.tickets",
         "services.security.human_action",
+        "services.security.object_acl",
+        "services.security.principal",
         "services.tenancy",
         "services.tenancy.permissions",
         "services.tenancy.web"
@@ -7558,7 +7671,8 @@
       "method": "GET",
       "rule": "/api/protocols",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -7570,7 +7684,8 @@
       "method": "GET",
       "rule": "/api/protocols/<protocol_id>",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -7582,7 +7697,8 @@
       "method": "GET",
       "rule": "/api/protocols/<protocol_id>/export",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -7594,7 +7710,8 @@
       "method": "GET",
       "rule": "/api/protocols/<protocol_id>/runs",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -7606,7 +7723,8 @@
       "method": "POST",
       "rule": "/api/protocols/<protocol_id>/runs",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -7618,7 +7736,8 @@
       "method": "POST",
       "rule": "/api/protocols/import",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -9969,6 +10088,7 @@
       "rule": "/api/review/<review_id>",
       "service_modules": [
         "services.review.review_repository",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.reviews",
@@ -9984,6 +10104,7 @@
       "rule": "/api/review/<review_id>/sentence/<sentence_id>",
       "service_modules": [
         "services.review.review_repository",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.reviews",
@@ -10016,6 +10137,7 @@
       "rule": "/api/review/cancel/<task_id>",
       "service_modules": [
         "services.review.review_repository",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.reviews",
@@ -10082,6 +10204,7 @@
       "rule": "/api/review/llm_status",
       "service_modules": [
         "services.review.review_repository",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.reviews",
@@ -10199,6 +10322,7 @@
       "rule": "/api/review/running_task",
       "service_modules": [
         "services.review.review_repository",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.reviews",
@@ -10231,6 +10355,7 @@
       "rule": "/api/review/task/<task_id>",
       "service_modules": [
         "services.review.review_repository",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.reviews",
@@ -10246,6 +10371,7 @@
       "rule": "/api/reviews",
       "service_modules": [
         "services.review.review_repository",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.reviews",
@@ -10261,6 +10387,7 @@
       "rule": "/api/reviews/<review_id>",
       "service_modules": [
         "services.review.review_repository",
+        "services.security.object_acl",
         "services.security.principal"
       ],
       "source_module": "routes.reviews",
@@ -10275,7 +10402,8 @@
       "method": "POST",
       "rule": "/api/reviews/<review_id>/to-protocol",
       "service_modules": [
-        "services.protocols.from_review"
+        "services.protocols.from_review",
+        "services.security.principal"
       ],
       "source_module": "routes.protocols",
       "tables": []
@@ -11071,6 +11199,7 @@
       "method": "GET",
       "rule": "/api/workspaces",
       "service_modules": [
+        "services.security.authorization",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11085,6 +11214,7 @@
       "method": "POST",
       "rule": "/api/workspaces",
       "service_modules": [
+        "services.security.authorization",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11099,6 +11229,7 @@
       "method": "GET",
       "rule": "/api/workspaces/<workspace_id>/members",
       "service_modules": [
+        "services.security.authorization",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11113,6 +11244,7 @@
       "method": "POST",
       "rule": "/api/workspaces/<workspace_id>/members",
       "service_modules": [
+        "services.security.authorization",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11127,6 +11259,7 @@
       "method": "GET",
       "rule": "/api/workspaces/<workspace_id>/role",
       "service_modules": [
+        "services.security.authorization",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11137,13 +11270,13 @@
   ],
   "stats": {
     "by_confidence": {
-      "direct-import": 155,
-      "direct-import+sql-literal": 298,
+      "direct-import": 159,
+      "direct-import+sql-literal": 294,
       "route-only": 17
     },
     "mapped_to_module": 455,
     "routes": 470,
     "with_service": 453,
-    "with_table": 298
+    "with_table": 294
   }
 }

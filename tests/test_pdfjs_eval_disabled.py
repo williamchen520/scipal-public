@@ -1,4 +1,4 @@
-﻿"""CVE-2024-4367: viewer must disable pdf.js eval and scripting."""
+"""CVE-2024-4367: viewer must disable pdf.js eval and scripting."""
 
 import unittest
 from pathlib import Path

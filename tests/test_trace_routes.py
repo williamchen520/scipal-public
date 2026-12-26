@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,7 +9,7 @@ from pathlib import Path
 from flask import Flask
 
 from routes.papers_actions import build_papers_actions_blueprint
-from tests.support_sqlite_paper_store import SqlitePaperStore
+from tests.support.paper_memory import MemoryPaperStore, register_paper
 
 
 class TraceRouteTests(unittest.TestCase):
@@ -20,39 +19,7 @@ class TraceRouteTests(unittest.TestCase):
         root = Path(self.tmp.name)
         (root / "documents").mkdir()
         self.db = root / "research.db"
-        conn = sqlite3.connect(self.db)
-        conn.executescript(
-            """
-            CREATE TABLE papers (paper_id TEXT, filename TEXT, title TEXT);
-            CREATE TABLE sections (section_id TEXT PRIMARY KEY, paper_id TEXT,
-                parent_id TEXT, level INTEGER, title TEXT, seq INTEGER);
-            CREATE TABLE sentences (sentence_id TEXT PRIMARY KEY, para_id TEXT,
-                paper_id TEXT, text TEXT, sequence INTEGER, page INTEGER, bbox TEXT,
-                section_id TEXT);
-            CREATE TABLE sentence_links (link_id TEXT PRIMARY KEY, sentence_id TEXT,
-                para_id TEXT, paper_id TEXT, source_type TEXT, target_type TEXT,
-                target_id TEXT, relation TEXT, page INTEGER, bbox TEXT,
-                source TEXT, confidence REAL);
-            CREATE TABLE citations (citation_id TEXT PRIMARY KEY, raw_text TEXT,
-                doi TEXT, title TEXT);
-            CREATE TABLE figures (fig_id TEXT PRIMARY KEY, fig_number TEXT,
-                caption TEXT, page INTEGER, bbox TEXT);
-            CREATE TABLE tables (table_id TEXT PRIMARY KEY, table_number TEXT, caption TEXT);
-            """
-        )
-        conn.execute("INSERT INTO papers VALUES ('p1','a.pdf','T')")
-        conn.execute("INSERT INTO sections VALUES ('s1','p1',NULL,1,'Intro',1)")
-        conn.execute(
-            "INSERT INTO sentences VALUES ('sent1','para1','p1','See Fig. 1.',1,2,"
-            "'10,20,100,40','s1')"
-        )
-        conn.execute(
-            "INSERT INTO sentence_links VALUES ('l1','sent1','para1','p1','sentence',"
-            "'figure','f1','mentions',2,'10,20,100,40','regex',0.6)"
-        )
-        conn.execute("INSERT INTO figures VALUES ('f1','Fig 1','Cap',2,'10,20,100,40')")
-        conn.commit()
-        conn.close()
+        register_paper("p1", "a.pdf", db_path=self.db)
 
         def fake_trace(paper_id, sentence_id):
             if sentence_id != "sent1":
@@ -76,7 +43,7 @@ class TraceRouteTests(unittest.TestCase):
                 project_root=root,
                 get_task_manager=lambda: None,
                 log=app.logger,
-                paper_store=SqlitePaperStore(self.db),
+                paper_store=MemoryPaperStore(self.db),
                 trace_payload=fake_trace,
             )
         )

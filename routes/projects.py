@@ -14,6 +14,8 @@ from services.tenancy import get_membership
 from services.tenancy.permissions import audit
 from services.tenancy.web import resolve_workspace
 from services.security.human_action import require_human_action
+from services.security.object_acl import ObjectRef, authorize_object, visible_rows
+from services.security.principal import current
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 
@@ -36,7 +38,15 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             return jsonify({"error": "authentication required"}), 401
         if not workspace_id:
             return jsonify({"error": "workspace access denied"}), 403
-        return jsonify({"projects": service.list_projects(workspace_id, user_id)})
+        rows = service.list_projects(workspace_id, user_id)
+        rows = visible_rows(
+            current(),
+            rows,
+            resource_type="project",
+            owner_key="owner_user_id",
+            default_visibility="workspace",
+        )
+        return jsonify({"projects": rows})
 
     @bp.post("/api/projects")
     def projects_create():
@@ -69,6 +79,18 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             return jsonify({"error": "workspace access denied"}), 403
         project = service.get_project(project_id, workspace_id, user_id)
         if not project:
+            return jsonify({"error": "Project not found"}), 404
+        if current() is not None and not authorize_object(
+            current(),
+            "read",
+            ObjectRef(
+                "project",
+                project_id,
+                str(project.get("workspace_id") or workspace_id),
+                str(project.get("owner_user_id") or ""),
+                "workspace",
+            ),
+        ).allowed:
             return jsonify({"error": "Project not found"}), 404
         membership = get_membership(workspace_id, user_id, db_path=db)
         if membership and membership.role == "pi":
@@ -156,7 +178,20 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
     }
 
     def _project(project_id: str, user_id: str, workspace_id: str):
-        return service.get_project(project_id, workspace_id, user_id)
+        project = service.get_project(project_id, workspace_id, user_id)
+        if project is None or current() is None:
+            return project
+        return project if authorize_object(
+            current(),
+            "read",
+            ObjectRef(
+                "project",
+                project_id,
+                str(project.get("workspace_id") or workspace_id),
+                str(project.get("owner_user_id") or ""),
+                "workspace",
+            ),
+        ).allowed else None
 
     @bp.get("/api/projects/<project_id>/links")
     def project_links(project_id: str):

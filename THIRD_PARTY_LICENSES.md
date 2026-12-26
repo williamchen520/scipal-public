@@ -62,7 +62,6 @@ Generated inventory for SciPal. Versions follow `requirements.txt` and
 | Asset | License | Source |
 |---|---|---|
 | docs/DSH官方参考/ | MIT | https://github.com/deepseek-ai/deepseek-harness |
-| images/ (376 PNG) | Project AGPL-3.0-only | SciPal |
 
 ## Unresolved
 

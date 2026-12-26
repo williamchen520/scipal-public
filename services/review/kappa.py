@@ -1,13 +1,13 @@
 """Double-screening agreement (Cohen's kappa)."""
 
 from __future__ import annotations
+from typing import Any
 
 import os
-import sqlite3
 from typing import Dict, List
 
 
-def kappa(conn: sqlite3.Connection, project_id: str, stage: str = "title_abstract") -> Dict:
+def kappa(conn: Any, project_id: str, stage: str = "title_abstract") -> Dict:
     rows = conn.execute(
         "SELECT paper_id, reviewer, decision FROM screening_decisions "
         "WHERE project_id = ? AND stage = ? AND reviewer != '' "

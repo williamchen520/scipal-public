@@ -7,8 +7,9 @@ from flask import Blueprint, jsonify, request
 import os
 
 from services.claims import service as default_service
+from services.security.object_acl import ObjectRef, authorize_object, visible_rows
 from services.security.human_action import require_human_action
-from services.security.principal import current
+from services.security.principal import actor_for_write, current
 
 
 def _pg_read() -> bool:
@@ -34,11 +35,18 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             return None
         if not claim:
             return jsonify({"error": "claim not found"}), 404
-        workspace = str(claim.get("workspace_id") or "")
-        if workspace and principal.workspace_id and workspace != principal.workspace_id:
-            return jsonify({"error": "claim not found"}), 404
-        owner = str(claim.get("owner_id") or "")
-        if owner and principal.kind == "user" and owner != principal.user_id:
+        decision = authorize_object(
+            principal,
+            "read",
+            ObjectRef(
+                "claim",
+                str(claim_id),
+                str(claim.get("workspace_id") or ""),
+                str(claim.get("owner_id") or ""),
+                str(claim.get("visibility") or "private"),
+            ),
+        )
+        if not decision.allowed:
             return jsonify({"error": "claim not found"}), 404
         return None
     service = service or default_service
@@ -57,9 +65,7 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
                 rows = service.list_claims(conn)
             finally:
                 conn.close()
-        principal = current()
-        if principal is not None:
-            rows = [row for row in rows if str(row.get("workspace_id") or "") in {"", principal.workspace_id}]
+        rows = visible_rows(current(), rows, resource_type="claim")
         return jsonify({"claims": rows})
 
     def _with_anchors(claim: dict) -> dict:
@@ -250,7 +256,7 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
             return jsonify({"error": "invalid decision"}), 400
         require_human_action()
         principal = current()
-        actor = principal.user_id if principal is not None else "human"
+        actor = actor_for_write("human")
         if _pg_read():
             from services.claims import pg_write
 
@@ -293,7 +299,7 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
         from services.claims import service as claims_service
 
         principal = current()
-        actor = principal.user_id if principal is not None else "human"
+        actor = actor_for_write("human")
         try:
             return jsonify(
                 claims_service.set_scope(
@@ -354,7 +360,7 @@ def build_claims_blueprint(*, db_path, log=None, get_llm=None, get_retriever=Non
 
         data = request.get_json(silent=True) or {}
         principal = current()
-        actor = principal.user_id if principal is not None else "human"
+        actor = actor_for_write("human")
         try:
             result = set_disposition(
                 claim_id,

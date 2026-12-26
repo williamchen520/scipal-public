@@ -2,6 +2,7 @@
 
 import os
 import unittest
+from tests.support.env_gate import env_gated
 from pathlib import Path
 
 from services.sources.pmc_jats import PMCJatsAdapter
@@ -12,7 +13,7 @@ DSN = os.environ.get("SCIPAL_PG_OWNER_DSN", "")
 
 
 class RawStoreIntegrationTest(unittest.TestCase):
-    @unittest.skipUnless(DSN and SAMPLE.exists(), "PG DSN or sample JATS missing")
+    @env_gated(DSN and SAMPLE.exists(), "PG DSN or sample JATS missing")
     def test_save_is_idempotent_and_links(self) -> None:
         import psycopg
 

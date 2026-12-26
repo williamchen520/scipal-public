@@ -152,7 +152,7 @@ BioAgent 代码路径仍然完整可用。
 | B10 | 审批与自审 | 代码晋升必须有人类可追溯的 review；生成者不能自批 | Personal Edition 可按配置使用显式 self-approval；institution 建议独立 reviewer | 代码作者自审即冻结；Agent 修改自己的审批逻辑或权限 |
 | B11 | 审计边界 | 审计链记录代码生成和执行全链路；代码本身不是证据 | provider/model/version、prompt/evidence refs、diff、code/env digest、测试、参数、审批、run | 只记“agent 已完成”；用 audit 代替 evidence；用生成代码代替验证结果 |
 | B12 | 运行边界 | 生成代码必须作为 BioRun/step 的受控版本执行 | code digest、effective parameters、gates、checkpoint、incident、artifact refs | 生成代码绕过 BioStep/BioRun；跳过 gate；修改旧 run 以覆盖历史 |
-| B13 | 平台表面 | 收敛 `services/agents/reference` 和 `agent_plugins/bio` 的 Bio 边界 | 一个 BioAgent/插件注册面；一套 capability contract | 新 BioAgent 在两个表面各自生长协议；同一能力双写 |
+| B13 | 平台表面 | 收敛 `services/agents/builtin_agents` 和 `agent_plugins/bio` 的 Bio 边界 | 一个 BioAgent/插件注册面；一套 capability contract | 新 BioAgent 在两个表面各自生长协议；同一能力双写 |
 | B14 | 评估边界 | 代码能力必须有 golden task 和回归 | fixture、预期输出范围、smoke、复现、跨版本回归、Harness assertion | 只凭一次成功运行或单次 PBMC3K smoke 称为可信能力 |
 | B15 | DSH 边界 | DSH 是可选外部 coding provider，不是 runtime 依赖 | 版本化 provider adapter；无 DSH 时本地 provider/模板降级；DSH 不可用时核心仍运行 | 把 DSH 行为当 SciPal 事实；让 DSH 持有数据/DB/审批权；让 DSH 成为不可替换依赖 |
 
@@ -305,7 +305,7 @@ Harness
 没有统一的 BioAgent CodeAuthoring capability 和 provider port
 没有把 CodeRAG -> CodeWorkspace -> sandbox -> ToolContract -> ToolRelease 串成闭环
 生成代码的 effective parameter 抽取和 critical parameter 审计不完整
-services/agents/reference 与 agent_plugins/bio 两个 Bio 表面未收敛
+services/agents/builtin_agents 已作为 production builtin adapter surface；agent_plugins/bio 保持插件表面
 没有 code capability 的 golden tasks / 回归标准
 ```
 

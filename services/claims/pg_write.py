@@ -6,7 +6,8 @@ import hashlib
 from typing import Any, Dict
 
 from services.claims import pg_read, pg_writes
-from services.claims.service import DECISIONS, RELATIONS, _event_row, _now
+from services.claims.common import DECISIONS, RELATIONS, _event_row, _now
+from services.claims.formal_gate import formal_gate
 from services.db.pg_pool import pg_connection
 
 
@@ -148,8 +149,6 @@ def decide(
     if not card:
         raise ValueError("claim not found")
     if decision == "accept":
-        from services.claims.service import formal_gate
-
         gate = formal_gate(claim_id)
         if gate.get("arbitration_required"):
             from services.arbitration.service import ArbitrationService, positions_for_claim

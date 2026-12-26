@@ -2,6 +2,7 @@
 
 import os
 import unittest
+from tests.support.env_gate import env_gated
 
 from services.sources.gate import evaluate, evaluate_watch, is_license_allowed
 from services.sources.html_schema import PublisherHTMLAdapter
@@ -66,7 +67,7 @@ class Phase3Test(unittest.TestCase):
             "quarantine",
         )
 
-    @unittest.skipUnless(os.environ.get("SCIPAL_PG_OWNER_DSN"), "PG DSN missing")
+    @env_gated(os.environ.get("SCIPAL_PG_OWNER_DSN"), "PG DSN missing")
     def test_quarantine_store(self) -> None:
         import psycopg
 

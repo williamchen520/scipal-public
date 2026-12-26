@@ -1,6 +1,7 @@
 """Phase 1 multi-source ingestion contract tests."""
 
 import unittest
+from tests.support.env_gate import env_gated
 from pathlib import Path
 
 from services.sources.pmc_jats import PMCJatsAdapter
@@ -22,7 +23,7 @@ class SourceRecordTests(unittest.TestCase):
                 title="x", raw_hash="h", full_text_level="snippet",
             )
 
-    @unittest.skipUnless(SAMPLE.exists(), "sample JATS missing")
+    @env_gated(SAMPLE.exists(), "sample JATS missing")
     def test_pmc_adapter(self) -> None:
         raw, record = PMCJatsAdapter().load_file(SAMPLE)
         self.assertEqual(raw.source, "pmc")

@@ -1,4 +1,4 @@
-﻿"""ETH-03: retention window for cached full text."""
+"""ETH-03: retention window for cached full text."""
 
 from __future__ import annotations
 

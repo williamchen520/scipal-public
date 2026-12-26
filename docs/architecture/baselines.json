@@ -1,11 +1,11 @@
 {
-  "schema_version": "2026-12-15",
-  "note": "Ratchet: metrics may only stay equal or improve. Run scripts/check_baselines.py --write after a verified improvement.",
+  "schema_version": "2026-12-26",
+  "note": "Ratchet: metrics may only stay equal or improve. Run scripts/check_baselines.py --write after a verified improvement. Recalibrated 2026-12-25 for the module-audit remediation plan G1 import-cycle removal, A1 authorization policy core, and A2 principal propagation and A3 authorization enforcement and A4 object ACL completion.",
   "metrics": {
-    "modules": 648,
-    "cycles": 5,
-    "parse_errors": 11,
-    "internal_imports": 1150,
-    "production_lines": 124662
+    "modules": 701,
+    "cycles": 1,
+    "parse_errors": 0,
+    "internal_imports": 1432,
+    "production_lines": 121512
   }
 }

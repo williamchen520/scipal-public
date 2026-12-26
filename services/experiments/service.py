@@ -1,4 +1,4 @@
-﻿"""Experiments service facade: PostgreSQL by default, SQLite for tests."""
+"""Experiments service facade: PostgreSQL by default, SQLite for tests."""
 
 from __future__ import annotations
 

@@ -1,6 +1,7 @@
 """T3.6 TS Agent threat-model negative tests."""
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from unittest import mock
@@ -25,6 +26,26 @@ from services.runtime.bio_context import ContextPackError, build_context_pack
 from services.runtime.ts_agent_context import build_context_anchor, validate_context_anchor
 from services.runtime.ts_agent_rehandoff import RehandoffError, rehandoff_from_snapshot
 from services.runtime.ts_agent_snapshot import snapshot_ttl_days
+from services.security.principal import Principal
+from services.security.permission_dimensions import (
+    DimensionClaim,
+    PermissionDimensionError,
+    authorize_actor_dimensions,
+    authorize_dimensions,
+    resolve_dimensions,
+)
+from services.security.threat_model import (
+    ASSETS,
+    OWASP_LLM,
+    STRIDE,
+    Threat,
+    ThreatModelError,
+    coverage,
+    default_threats,
+    render_markdown,
+    report,
+    validate_threats,
+)
 
 
 class _FakeApprovals:
@@ -61,6 +82,21 @@ class TsAgentThreatModelTests(unittest.TestCase):
         decision = authorize_grant_tool(grant, "tool_contract.release")
         self.assertFalse(decision["allowed"])
         self.assertEqual(decision["reason"], "authority_level_forbidden")
+
+    def test_grant_requires_principal_in_auth_required_mode(self):
+        token = issue_gateway_grant(
+            workspace_id="ws_1", task_id="task_1", context_digest="sha256:ctx",
+            stage="code", allowed_tools_for_grant=["code.search"],
+            secret="test-key",
+        )
+        grant = verify_gateway_grant(token, secret="test-key")
+        agent = Principal(user_id="agent_1", workspace_id="ws_1", kind="agent")
+        with mock.patch.dict(os.environ, {"SCIPAL_AUTH_REQUIRED": "1"}, clear=False):
+            denied = authorize_grant_tool(grant, "code.search")
+            allowed = authorize_grant_tool(grant, "code.search", principal=agent)
+        self.assertFalse(denied["allowed"])
+        self.assertEqual(denied["reason"], "principal_required")
+        self.assertTrue(allowed["allowed"])
 
     def test_human_gate_denies_missing_and_invalid_approval(self):
         missing = authorize_gateway_action(
@@ -113,6 +149,88 @@ class TsAgentThreatModelTests(unittest.TestCase):
             return_value=None,
         ), self.assertRaises(RehandoffError):
             rehandoff_from_snapshot("ctxsnap_missing", provider="ts_agent")
+
+    def test_dimension_deny_overrides_allow_and_missing_defaults_deny(self):
+        claims = [
+            DimensionClaim("data_access", "allow", "role_allow", "approved"),
+            DimensionClaim("data_access", "deny", "object_acl_deny", "none"),
+        ]
+        resolved = resolve_dimensions(claims)
+        self.assertFalse(resolved["data_access"]["allowed"])
+        self.assertEqual(resolved["data_access"]["source"], "object_acl_deny")
+        self.assertTrue(resolved["data_access"]["conflict"])
+        self.assertFalse(resolved["network"]["allowed"])
+        self.assertEqual(resolved["network"]["source"], "default_deny")
+
+    def test_required_dimensions_require_base_authorization(self):
+        all_allow = [
+            DimensionClaim(dimension, "allow", "role_allow")
+            for dimension in ("data_access", "compute", "network", "file_write")
+        ]
+        decision = authorize_dimensions(
+            all_allow, required=("data_access", "compute", "network", "file_write"),
+        )
+        self.assertTrue(decision["allowed"])
+        base_denied = authorize_dimensions(all_allow, base_allowed=False)
+        self.assertFalse(base_denied["allowed"])
+        self.assertEqual(base_denied["reason"], "base_authorization_denied")
+        with self.assertRaises(PermissionDimensionError):
+            DimensionClaim("unknown_dimension", "allow", "role_allow")
+
+    def test_actor_dimension_composition_cannot_escalate_human_only_action(self):
+        all_allow = [
+            DimensionClaim(dimension, "allow", "role_allow")
+            for dimension in ("data_access", "compute", "network", "file_write")
+        ]
+        agent = authorize_actor_dimensions(
+            Principal(user_id="agent", kind="agent"), "approve", all_allow,
+        )
+        self.assertFalse(agent["allowed"])
+        self.assertEqual(agent["reason"], "base_authorization_denied")
+        human = authorize_actor_dimensions(
+            Principal(user_id="alice", kind="user"), "approve", all_allow,
+        )
+        self.assertTrue(human["allowed"])
+
+
+class SecurityThreatModelTests(unittest.TestCase):
+    def test_default_model_covers_stride_owasp_assets_and_owners(self):
+        model = default_threats()
+        data = report(model)
+        self.assertGreaterEqual(data["total"], 10)
+        self.assertEqual(data["missing_stride"], [])
+        self.assertEqual(data["missing_owasp"], [])
+        self.assertEqual(data["errors"], [])
+        self.assertEqual(set(data["coverage"]["assets"]), set(ASSETS))
+        self.assertEqual(set(data["coverage"]["stride"]), set(STRIDE))
+        self.assertEqual(set(data["coverage"]["owasp"]), set(OWASP_LLM))
+        for threat in model:
+            self.assertTrue(threat.owner)
+            self.assertTrue(threat.mitigation)
+            self.assertTrue(threat.verification)
+        self.assertTrue(data["high_risk"])
+
+    def test_markdown_contains_controls_and_all_threat_ids(self):
+        text = render_markdown()
+        self.assertIn("# STRIDE / OWASP LLM Threat Model (E14)", text)
+        for threat in default_threats():
+            self.assertIn(threat.threat_id, text)
+        self.assertIn("tests.test_ts_agent_provider", text)
+
+    def test_open_high_risk_and_duplicate_ids_are_rejected_by_validation(self):
+        first = default_threats()[0]
+        open_high = Threat(
+            **{**first.as_dict(), "status": "open"},
+        )
+        errors = validate_threats([first, first, open_high])
+        self.assertTrue(any("duplicate" in error for error in errors))
+        self.assertTrue(any("open" in error for error in errors))
+        with self.assertRaises(ThreatModelError):
+            Threat(
+                threat_id="bad", title="bad", stride="unknown", owasp="LLM01",
+                assets=("user_data",), severity="low", owner="o", mitigation="m",
+                verification="v",
+            )
 
 
 if __name__ == "__main__":

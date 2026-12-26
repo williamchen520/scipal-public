@@ -1,4 +1,4 @@
-﻿"""ETH-08: PMC OA package lookup and Unpaywall license whitelist."""
+"""ETH-08: PMC OA package lookup and Unpaywall license whitelist."""
 
 from __future__ import annotations
 

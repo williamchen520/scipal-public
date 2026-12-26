@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 from services.agents.builtin import build_agent_registry
-from services.agents.reference.scanpy_step import ScanpyStepAgent
+from services.agents.builtin_agents.scanpy_step import ScanpyStepAgent
 
 
 class ScanpyStepAgentTest(unittest.TestCase):
@@ -31,7 +31,7 @@ class ScanpyStepAgentTest(unittest.TestCase):
             }],
         }
         with mock.patch(
-            "services.agents.reference.scanpy_step.ScanpyLocalRunner"
+            "services.agents.builtin_agents.scanpy_step.ScanpyLocalRunner"
         ) as runner_cls:
             runner_cls.return_value.execute_step.return_value = runner_result
             result = ScanpyStepAgent().execute({

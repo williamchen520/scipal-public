@@ -30,6 +30,7 @@ from services.runtime.bio_incidents import IncidentRegistry, incident_id_for
 from services.runtime.operation_worker import requeue_retried_runs, requeue_retried_site_jobs
 from services.runtime.parameter_memory import ParameterMemoryRegistry
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
+from services.runtime.error_taxonomy import classify_exception
 
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 60
@@ -264,6 +265,7 @@ def record_run_parameter_memory(
 
 def retry_or_fail(run_id: str, attempts: int, error: Exception) -> str:
     error_class = classify_task_error(error)
+    taxonomy = classify_exception(error)
     if not should_retry(attempts, error_class, MAX_ATTEMPTS):
         status = "failed"
         error_code = failure_error_code(error_class)
@@ -280,7 +282,12 @@ def retry_or_fail(run_id: str, attempts: int, error: Exception) -> str:
             )
             _event(
                 pg, run_id, "failed",
-                {"error": str(error)[:500], "error_class": error_class},
+                {
+                    "error": str(error)[:500],
+                    "error_class": error_class,
+                    "error_category": taxonomy.category,
+                    "recovery_action": taxonomy.recovery_action,
+                },
                 f"worker_fail:{attempts}",
             )
             pg.commit()
@@ -313,7 +320,12 @@ def retry_or_fail(run_id: str, attempts: int, error: Exception) -> str:
         )
         _event(
             pg, run_id, "retry",
-            {"error": str(error)[:500], "error_class": error_class},
+            {
+                "error": str(error)[:500],
+                "error_class": error_class,
+                "error_category": taxonomy.category,
+                "recovery_action": taxonomy.recovery_action,
+            },
             f"worker_retry:{attempts}",
         )
         pg.commit()

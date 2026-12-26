@@ -15,7 +15,6 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
     @bp.route("/api/papers/<paper_id>/pdf", methods=["GET"])
     def serve_pdf(paper_id):
         """Serve the original PDF file for a paper (for built-in PDF reader)."""
-        import sqlite3
         from services.security.signed_url import verify_path
 
         path = f"/api/papers/{paper_id}/pdf"

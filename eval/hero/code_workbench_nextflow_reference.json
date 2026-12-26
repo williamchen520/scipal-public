@@ -1,0 +1,40 @@
+{
+  "id": "code_workbench_nextflow_reference",
+  "title": "Nextflow model and reference parameters must remain critical",
+  "files": [
+    {
+      "path": "workflow/main.nf",
+      "content": "params.n_comps = 50\nparams.random_state = 0\nparams.reference = 'hg38'\nparams.threads = 4\n"
+    }
+  ],
+  "expected": {
+    "critical_parameters": [
+      "n_comps",
+      "random_state",
+      "reference"
+    ],
+    "hidden_critical": [],
+    "parameters": {
+      "nextflow:n_comps": {
+        "critical": true,
+        "hidden": false,
+        "default": 50
+      },
+      "nextflow:random_state": {
+        "critical": true,
+        "hidden": false,
+        "default": 0
+      },
+      "nextflow:reference": {
+        "critical": true,
+        "hidden": false,
+        "default": "hg38"
+      },
+      "nextflow:threads": {
+        "critical": false,
+        "hidden": false,
+        "default": 4
+      }
+    }
+  }
+}

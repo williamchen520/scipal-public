@@ -6,6 +6,7 @@ import csv
 import os
 import tempfile
 import unittest
+from tests.support.env_gate import env_gated
 from pathlib import Path
 
 from flask import Flask
@@ -13,7 +14,7 @@ from flask import Flask
 from plugins.data_sandbox.routes import build_data_blueprint
 
 
-@unittest.skipUnless(os.environ.get("SCIPAL_PG_DSN"), "data routes require PostgreSQL sandbox")
+@env_gated(os.environ.get("SCIPAL_PG_DSN"), "data routes require PostgreSQL sandbox")
 class DataRouteTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)

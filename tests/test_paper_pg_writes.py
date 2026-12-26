@@ -105,13 +105,9 @@ class MetadataPGOnlyTests(unittest.TestCase):
             },
         ):
             with mock.patch.object(pg_writes, "_ingest_connection", return_value=pg):
-                with mock.patch(
-                    "services.papers.pg_writes.sqlite3.connect",
-                    side_effect=AssertionError("sqlite should not be touched"),
-                ):
-                    self.assertTrue(
-                        pg_writes.update_workspace("p1", "ws1", db_path="unused.db")
-                    )
+                self.assertTrue(
+                    pg_writes.update_workspace("p1", "ws1", db_path="unused.db")
+                )
 
     def test_metadata_skips_sqlite(self):
         pg = _PGConn()
@@ -124,12 +120,8 @@ class MetadataPGOnlyTests(unittest.TestCase):
             },
         ):
             with mock.patch.object(pg_writes, "_ingest_connection", return_value=pg):
-                with mock.patch(
-                    "services.papers.pg_writes.sqlite3.connect",
-                    side_effect=AssertionError("sqlite should not be touched"),
-                ):
-                    self.assertTrue(
-                        pg_writes.update_metadata_if_exists(
-                            "p1", journal="J", year=2026, doi="10/x", db_path="unused.db"
-                        )
+                self.assertTrue(
+                    pg_writes.update_metadata_if_exists(
+                        "p1", journal="J", year=2026, doi="10/x", db_path="unused.db"
                     )
+                )

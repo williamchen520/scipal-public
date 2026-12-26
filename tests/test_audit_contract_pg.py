@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import unittest
+from tests.support.env_gate import env_gated
 import uuid
 from datetime import datetime, timezone
 
@@ -16,7 +17,7 @@ def _pg_configured() -> bool:
     return bool(os.environ.get("SCIPAL_CORE_DSN") or os.environ.get("SCIPAL_PG_DSN"))
 
 
-@unittest.skipUnless(_pg_configured(), "PostgreSQL DSN not configured")
+@env_gated(_pg_configured(), "PostgreSQL DSN not configured")
 class AuditContractPGTests(unittest.TestCase):
     def _claim(self, actor: str) -> str:
         claim_id = f"claim_contract_{uuid.uuid4().hex[:12]}"

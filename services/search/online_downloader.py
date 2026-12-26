@@ -3,7 +3,7 @@ Online Downloader: 在线文献下载+增量导入+增量建索引
 V1.0 - 混合检索系统 P1 模块
 
 接收用户勾选的在线文献（PMCID 列表），后台异步执行：
-  1. 下载 PMC XML 全文（复用 download_pmc_xml.py，自动过滤只有摘要的）
+  1. 下载 PMC XML 全文（复用 scripts/data_collection/download_pmc_xml.py，自动过滤只有摘要的）
   2. 增量导入到 research.db（只导入新的，不清空旧数据）
   3. 增量建向量索引（只对新论文的段落做 embedding，追加到 chroma）
 

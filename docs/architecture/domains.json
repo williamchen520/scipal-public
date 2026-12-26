@@ -41,8 +41,7 @@
       ],
       "tests": [
         "tests/test_papers_routes.py",
-        "tests/test_paper_reader.py",
-        "tests/test_build_database_characterization.py"
+          "tests/test_paper_reader.py"
       ]
     },
     {

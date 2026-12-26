@@ -102,3 +102,12 @@ class PGGraphTraverser:
                     discovered.append(neighbor)
                     queue.append((neighbor["paper_id"], depth + 1))
         return discovered
+
+    def expand(
+        self,
+        seed_papers: List[str],
+        max_neighbors: int = 5,
+        relation: str = "all",
+    ) -> List[Dict]:
+        """One-hop expansion used by UnifiedRetriever."""
+        return self.get_neighbors(seed_papers, relation=relation)[:max_neighbors]

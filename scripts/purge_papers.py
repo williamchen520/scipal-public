@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Delete cached papers older than the retention window (ETH-03)."""
 
 from __future__ import annotations

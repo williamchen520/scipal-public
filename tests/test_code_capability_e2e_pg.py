@@ -5,6 +5,7 @@ import os
 import tempfile
 import time
 import unittest
+from tests.support.env_gate import env_gated
 import uuid
 from unittest import mock
 
@@ -20,7 +21,7 @@ def _pg_configured() -> bool:
     return bool(os.environ.get("SCIPAL_CORE_DSN") or os.environ.get("SCIPAL_PG_DSN"))
 
 
-@unittest.skipUnless(_pg_configured(), "PostgreSQL DSN not configured")
+@env_gated(_pg_configured(), "PostgreSQL DSN not configured")
 class CodeCapabilityE2EPGTest(unittest.TestCase):
     def test_proposal_to_approved_release_audit_sequence(self) -> None:
         trust_root = mock.patch.dict(

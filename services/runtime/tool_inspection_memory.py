@@ -268,6 +268,16 @@ class ToolInspectionMemoryStore:
             ).fetchall()
         return [_row(row) for row in rows if row]
 
+    def get_skill(self, workspace_id: str, skill_id: str, version: int) -> dict[str, Any] | None:
+        with core_connection() as pg:
+            set_search_path(pg, "public")
+            row = pg.execute(
+                "SELECT * FROM bio_tool_inspection_skills "
+                "WHERE workspace_id=%s AND skill_id=%s AND version=%s",
+                (workspace_id, str(skill_id), int(version)),
+            ).fetchone()
+        return _row(row) if row else None
+
     def consolidate_candidates(
         self, workspace_id: str, actor: str, *, tool_id: str = "", min_support: int = 1,
     ) -> list[dict[str, Any]]:

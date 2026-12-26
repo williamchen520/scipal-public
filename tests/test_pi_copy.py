@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +10,8 @@ from flask import Flask
 
 from routes.projects import build_projects_blueprint
 from routes import projects as projects_module
-from tests.support.projects_sqlite import SqliteProjects
+from tests.support import projects_memory
+from tests.support.projects_memory import MemoryProjects
 from services.tenancy import add_member, create_user, create_workspace
 
 
@@ -27,24 +27,19 @@ class PICopyTests(unittest.TestCase):
         add_member(self.ws, self.pi["user_id"], "pi", db_path=self.db)
         add_member(self.ws, self.member["user_id"], "member", db_path=self.db)
         original_audit = projects_module.audit
+        original_support_audit = projects_memory.audit
+        self.audit_actions = []
 
         def audit(workspace_id, actor_user_id, action, *, target=None, detail=None, db_path=None):
-            conn = sqlite3.connect(self.db)
-            try:
-                conn.execute(
-                    "INSERT INTO tenancy_audit (workspace_id, actor_user_id, action, target, detail) "
-                    "VALUES (?, ?, ?, ?, ?)",
-                    (workspace_id, actor_user_id, action, target, detail),
-                )
-                conn.commit()
-            finally:
-                conn.close()
+            self.audit_actions.append(action)
 
         projects_module.audit = audit
         self.addCleanup(setattr, projects_module, "audit", original_audit)
+        projects_memory.audit = audit
+        self.addCleanup(setattr, projects_memory, "audit", original_support_audit)
         app = Flask(__name__)
         app.secret_key = "test"
-        app.register_blueprint(build_projects_blueprint(db_path=self.db, backend=SqliteProjects(self.db)))
+        app.register_blueprint(build_projects_blueprint(db_path=self.db, backend=MemoryProjects(self.db)))
         self.client = app.test_client()
 
     def login(self, user: dict) -> None:
@@ -55,10 +50,7 @@ class PICopyTests(unittest.TestCase):
     def create_member_project(self, data_class: str = "internal") -> str:
         self.login(self.member)
         project_id = self.client.post("/api/projects", json={"name": "Member project"}).get_json()["project_id"]
-        conn = sqlite3.connect(self.db)
-        conn.execute("UPDATE projects SET data_class = ? WHERE project_id = ?", (data_class, project_id))
-        conn.commit()
-        conn.close()
+        projects_memory.set_data_class(project_id, data_class, db_path=self.db)
         return project_id
 
     def test_pi_can_read_and_copy_internal_project(self) -> None:
@@ -70,11 +62,8 @@ class PICopyTests(unittest.TestCase):
         copy = copied.get_json()
         self.assertEqual(copy["owner_user_id"], self.pi["user_id"])
         self.assertEqual(copy["copied_from"], project_id)
-        conn = sqlite3.connect(self.db)
-        actions = [row[0] for row in conn.execute("SELECT action FROM tenancy_audit")]
-        conn.close()
-        self.assertIn("pi.read", actions)
-        self.assertIn("pi.copy", actions)
+        self.assertIn("pi.read", self.audit_actions)
+        self.assertIn("pi.copy", self.audit_actions)
 
     def test_pi_cannot_copy_private_project(self) -> None:
         project_id = self.create_member_project(data_class="private")

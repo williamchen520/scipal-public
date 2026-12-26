@@ -13,8 +13,8 @@ class SearchLogSafetyTests(unittest.TestCase):
         for name in (
             "services/search/hybrid_retriever.py",
             "services/search/online_downloader.py",
-            "download_pmc_xml.py",
-            "download_protocols.py",
+            "scripts/data_collection/download_pmc_xml.py",
+            "scripts/data_collection/download_protocols.py",
         ):
             text = (ROOT / name).read_text(encoding="utf-8")
             self.assertNotIn("verbose: bool = True", text, name)

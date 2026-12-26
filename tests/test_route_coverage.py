@@ -1,4 +1,4 @@
-﻿"""DOC-05: route coverage gate is wired and above threshold."""
+"""DOC-05: route coverage gate is wired and above threshold."""
 
 import unittest
 

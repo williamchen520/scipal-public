@@ -10,7 +10,7 @@ from flask import Flask
 
 from routes.protocols import build_protocols_blueprint
 from services.protocols.from_review import build_protocol_payload
-from tests.support_sqlite_protocol_service import ProtocolService
+from tests.support.protocol_service_memory import ProtocolService
 
 REVIEW = {
     "review_id": "rev_demo",

@@ -1,5 +1,6 @@
 """B8: BioCase, TaskGraph/plan hash, report, review, observation and decision trace."""
 from __future__ import annotations
+from services.security.enforcement import require_service_authorization
 
 import hashlib
 import json
@@ -70,6 +71,7 @@ def _row(row) -> dict[str, Any] | None:
 
 class BioCaseRegistry:
     def create_case(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         if not str(workspace_id or "").strip():
             raise BioCaseError("workspace_id is required", "invalid_request")
         case_id = str(payload.get("case_id") or ("case_" + uuid.uuid4().hex[:16]))
@@ -99,6 +101,7 @@ class BioCaseRegistry:
         return {"case_id": case_id, **policy_for(case.get("mode") or "research")}
 
     def set_case_mode(self, workspace_id: str, actor: str, case_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         case = self.get_case(workspace_id, case_id)
         if case is None:
             raise BioCaseError("case not found", "case_not_found")
@@ -141,6 +144,7 @@ class BioCaseRegistry:
         return [_row(row) for row in rows if row]
 
     def create_task_graph(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         case_id = str(payload.get("case_id") or "").strip()
         if not case_id or self.get_case(workspace_id, case_id) is None:
             raise BioCaseError("case not found", "case_not_found")
@@ -175,6 +179,7 @@ class BioCaseRegistry:
         return _row(row)
 
     def approve_task_graph(self, workspace_id: str, actor: str, task_graph_id: str) -> dict[str, Any]:
+        require_service_authorization("write")
         with core_connection() as pg:
             set_search_path(pg, "public")
             row = pg.execute(
@@ -188,6 +193,7 @@ class BioCaseRegistry:
         return _row(row) or {}
 
     def create_report(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         case_id = str(payload.get("case_id") or "").strip()
         if not case_id or self.get_case(workspace_id, case_id) is None:
             raise BioCaseError("case not found", "case_not_found")
@@ -250,6 +256,7 @@ class BioCaseRegistry:
         return _row(row)
 
     def review_report(self, workspace_id: str, actor: str, report_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         report = self.get_report(workspace_id, report_id)
         if report is None:
             raise BioCaseError("report not found", "report_not_found")
@@ -275,6 +282,7 @@ class BioCaseRegistry:
         return {"report": self.get_report(workspace_id, report_id), "review": review}
 
     def signoff_report(self, workspace_id: str, actor: str, report_id: str) -> dict[str, Any]:
+        require_service_authorization("write")
         report = self.get_report(workspace_id, report_id)
         if report is None:
             raise BioCaseError("report not found", "report_not_found")
@@ -333,6 +341,7 @@ class BioCaseRegistry:
         return [_row(row) for row in rows if row]
 
     def add_review(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         subject_type = str(payload.get("subject_type") or "")
         verdict = str(payload.get("verdict") or "")
         if not subject_type or not str(payload.get("subject_id") or "").strip():
@@ -355,6 +364,7 @@ class BioCaseRegistry:
         return _row(row) or {}
 
     def add_decision_trace(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         case_id = str(payload.get("case_id") or "").strip()
         if not case_id or self.get_case(workspace_id, case_id) is None:
             raise BioCaseError("case not found", "case_not_found")
@@ -375,6 +385,7 @@ class BioCaseRegistry:
         return _row(row) or {}
 
     def add_observation(self, workspace_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         run_id = str(payload.get("run_id") or "").strip()
         if not run_id:
             raise BioCaseError("run_id is required", "invalid_request")

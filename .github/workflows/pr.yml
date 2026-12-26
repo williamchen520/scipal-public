@@ -3,6 +3,9 @@ name: tests
 on:
   workflow_dispatch:
   pull_request:
+  push:
+    tags:
+      - "v*"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -21,6 +24,10 @@ jobs:
         id: changes
         shell: powershell
         run: python scripts/classify_changes.py --base "origin/${{ github.base_ref || 'dev' }}" --github-output
+      - name: Plan test layers
+        id: layers
+        shell: powershell
+        run: python scripts/plan_test_layers.py --base "origin/${{ github.base_ref || 'dev' }}" --github-output
       - name: SQL guard
         if: steps.changes.outputs.code == 'true' || steps.changes.outputs.schema == 'true'
         run: python scripts/sql_guard.py --changed --forbid-schema public --allow-destructive
@@ -66,27 +73,34 @@ jobs:
       - name: Route coverage
         if: steps.changes.outputs.code == 'true'
         run: python scripts/check_route_coverage.py --min 0.90
+      - name: Test layer manifest
+        if: steps.changes.outputs.code == 'true'
+        run: python scripts/check_test_layers.py --check
 
       - name: Unit tests (timed)
-        if: steps.changes.outputs.tests_required == 'true'
-        run: python scripts/run_tests.py --output artifacts/test-duration.json --results artifacts/test-results.json
+        if: steps.layers.outputs.run_tests == 'true'
+        run: python scripts/run_tests.py --layer "${{ steps.layers.outputs.layers }}" --output artifacts/test-duration.json --results artifacts/test-results.json --lock --log artifacts/test-run.log
       - name: Scale counters
-        if: steps.changes.outputs.tests_required == 'true'
+        if: steps.layers.outputs.run_tests == 'true'
         run: python scripts/check_scale_counters.py --test-summary artifacts/test-duration.json
       - name: Audit event gate
-        if: steps.changes.outputs.tests_required == 'true'
+        if: steps.layers.outputs.run_tests == 'true'
         run: python scripts/check_audit_coverage.py --min-rows 1 --required-domains claim,arbitration_case,proposal,artifact
 
-      - name: Flaky report
-        if: always() && steps.changes.outputs.tests_required == 'true'
-        run: python scripts/flaky_report.py --results artifacts/test-results.json --commit "${{ github.sha }}"
+      - name: Test observability
+        if: always() && steps.layers.outputs.run_tests == 'true'
+        run: python scripts/test_observability.py --results artifacts/test-results.json --duration artifacts/test-duration.json --write-history
 
       - name: Upload test artifacts
-        if: always() && steps.changes.outputs.tests_required == 'true'
+        if: always() && steps.layers.outputs.run_tests == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: test-duration
           path: |
             artifacts/test-duration.json
             artifacts/test-results.json
+            artifacts/test-run.log
+            reports/slow-tests.json
+            reports/flaky-tests.json
+            reports/test-history.jsonl
           if-no-files-found: warn

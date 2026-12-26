@@ -193,6 +193,10 @@ class ApprovalRecord:
         target_id: str,
         target_digest: str,
         scope: str = "",
+        actor_id: str = "",
+        nonce: str = "",
+        require_actor: bool = False,
+        require_nonce: bool = False,
     ) -> None:
         if self.workspace_id != workspace_id:
             raise ApprovalError("approval workspace mismatch", "approval_workspace_mismatch")
@@ -204,6 +208,12 @@ class ApprovalRecord:
             raise ApprovalError("approval already used", "approval_already_used")
         if self.expires_at and datetime.fromisoformat(self.expires_at) <= _now():
             raise ApprovalError("approval expired", "approval_expired")
+        if require_actor and self.actor_id != actor_id:
+            raise ApprovalError("approval actor mismatch", "approval_actor_mismatch")
+        if require_nonce and not nonce:
+            raise ApprovalError("approval nonce required", "approval_nonce_required")
+        if nonce and self.nonce and not hmac.compare_digest(self.nonce, nonce):
+            raise ApprovalError("approval nonce mismatch", "approval_nonce_mismatch")
         if self.action != action:
             raise ApprovalError("approval action mismatch", "approval_action_mismatch")
         if self.scope and self.scope != scope:
@@ -546,6 +556,10 @@ class ApprovalRegistry:
         target_digest: str,
         scope: str = "",
         actor: str = "system",
+        actor_id: str = "",
+        nonce: str = "",
+        require_actor: bool = False,
+        require_nonce: bool = False,
     ) -> ApprovalRecord:
         record = self.store.get(approval_id)
         if record is None:
@@ -562,6 +576,10 @@ class ApprovalRegistry:
                 target_id=target_id,
                 target_digest=target_digest,
                 scope=scope,
+                actor_id=actor_id,
+                nonce=nonce,
+                require_actor=require_actor,
+                require_nonce=require_nonce,
             )
         except ApprovalError as exc:
             if exc.code != "approval_expired":

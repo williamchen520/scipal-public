@@ -5,7 +5,6 @@ V22.1 - Multi-query expansion + optional HyDE
 V25.19 - Enhanced FTS query + dynamic RRF weights + MMR diversification + diagnostics
 """
 import os
-import sqlite3
 from pathlib import Path
 from typing import List, Dict, Tuple, Optional, Callable
 
@@ -79,7 +78,6 @@ class HybridSearch:
     def __init__(self, hyde_generate: Optional[Callable[[str], str]] = None,
                  diagnostics: bool = False):
         backend = os.environ.get("SCIPAL_VECTOR_BACKEND", "").strip().lower()
-        self.conn = None
         self.client = None
         self.para_collection = None
         self.contextual_collection = None
@@ -169,23 +167,7 @@ class HybridSearch:
             finally:
                 pg.close()
         else:
-            clauses = []
-            params = []
-            if year_min is not None:
-                clauses.append("year >= ?")
-                params.append(year_min)
-            if year_max is not None:
-                clauses.append("year <= ?")
-                params.append(year_max)
-            if journal:
-                clauses.append("journal LIKE ?")
-                params.append(f"%{journal}%")
-
-            where = " AND ".join(clauses)
-            rows = self.conn.execute(
-                f"SELECT paper_id FROM papers WHERE {where}", params
-            ).fetchall()
-            result = [r["paper_id"] for r in rows]
+            result = []
         if paper_ids is not None:
             result = [pid for pid in result if pid in set(paper_ids)]
         return result
@@ -414,135 +396,7 @@ class HybridSearch:
             pg_results = self._pg_fts_search(query, top_k, paper_id, filters)
             if pg_results is not None:
                 return pg_results
-        if self.conn is None:
-            return []
-        if os.environ.get("SCIPAL_FTS_SQLITE_FALLBACK", "1").strip().lower() in {
-            "0", "false", "off", "no"
-        }:
-            return []
-        # V25.19: use enhanced FTS query builder or fall back to simple
-        if ENHANCED_FTS and hasattr(self, "fts_builder"):
-            fts_query = self.fts_builder.build(query)
-            # Log diagnostics
-            if self.diagnostics.enabled:
-                info = self.fts_builder.explain(query)
-                self.diagnostics.log("fts_query", "fts_query", info["fts_query"])
-                self.diagnostics.log("fts_query", "entities", info["entities"])
-                self.diagnostics.log("fts_query", "phrases", info["phrases"])
-        else:
-            import re
-            stop_words = {"how", "does", "do", "is", "are", "the", "a", "an",
-                          "and", "or", "of", "to", "in", "on", "for", "with",
-                          "what", "which", "when", "where", "why", "can", "could",
-                          "we", "you", "it", "this", "that", "these", "those"}
-            raw_terms = re.findall(r'[a-zA-Z0-9]+', query.lower())
-            terms = [t for t in raw_terms if t not in stop_words and len(t) > 1]
-            if not terms:
-                return []
-            fts_query = " OR ".join(terms)
-
-        # V24.2: determine if we need a JOIN with papers for year/journal
-        need_paper_join = bool(filters and (
-            filters.get("year_min") or filters.get("year_max") or
-            filters.get("journal")
-        ))
-        section_filter = (filters or {}).get("section_l1")
-
-        if need_paper_join:
-            sql = """
-                SELECT f.para_id, f.paper_id, f.section_l1, f.section_l2,
-                       f.text, bm25(paragraphs_fts) as score
-                FROM paragraphs_fts f
-                JOIN papers p ON f.paper_id = p.paper_id
-                WHERE paragraphs_fts MATCH ?
-            """
-        else:
-            sql = """
-                SELECT para_id, paper_id, section_l1, section_l2, text,
-                       bm25(paragraphs_fts) as score
-                FROM paragraphs_fts
-                WHERE paragraphs_fts MATCH ?
-            """
-        params = [fts_query]
-
-        if paper_id:
-            sql += " AND paper_id = ?"
-            params.append(paper_id)
-
-        paper_ids = (filters or {}).get("paper_ids")
-        if paper_ids is not None:
-            paper_ids = list(paper_ids)
-            if not paper_ids:
-                return []
-            column = "f.paper_id" if need_paper_join else "paper_id"
-            marks = ",".join("?" * len(paper_ids))
-            sql += f" AND {column} IN ({marks})"
-            params.extend(paper_ids)
-
-        # V24.2: section filter
-        if section_filter:
-            sql += " AND section_l1 = ?"
-            params.append(section_filter)
-
-        # V24.2: year/journal filters (only when JOIN is active)
-        if need_paper_join:
-            if filters.get("year_min") is not None:
-                sql += " AND p.year >= ?"
-                params.append(filters["year_min"])
-            if filters.get("year_max") is not None:
-                sql += " AND p.year <= ?"
-                params.append(filters["year_max"])
-            if filters.get("journal"):
-                sql += " AND lower(p.journal) LIKE lower(?)"
-                params.append(f"%{filters['journal']}%")
-
-        sql += " ORDER BY score LIMIT ?"
-        fetch_k = min(top_k * 3, 200) if EXCLUDE_REFERENCE_ENTRIES else top_k
-        params.append(fetch_k)
-
-        try:
-            rows = self.conn.execute(sql, params).fetchall()
-        except sqlite3.OperationalError:
-            # V25.19: enhanced query may have syntax issues; fall back to simple
-            if ENHANCED_FTS and hasattr(self, "fts_builder"):
-                fts_query = self.fts_builder.build_simple(query)
-                params[0] = fts_query
-                try:
-                    rows = self.conn.execute(sql, params).fetchall()
-                except sqlite3.OperationalError:
-                    return []
-            else:
-                try:
-                    params2 = [terms[0]]
-                    if paper_id:
-                        params2.append(paper_id)
-                    if section_filter:
-                        params2.append(section_filter)
-                    params2.append(fetch_k)
-                    rows = self.conn.execute(sql, params2).fetchall()
-                except sqlite3.OperationalError:
-                    return []
-
-        hits = []
-        for r in rows:
-            if EXCLUDE_REFERENCE_ENTRIES and is_reference_entry(
-                r["text"], r["section_l1"], r["section_l2"]
-            ):
-                continue
-            hit_text = clean_boilerplate(r["text"]) if CLEAN_BOILERPLATE else r["text"]
-            if not hit_text:
-                continue
-            hits.append({
-                "para_id": r["para_id"],
-                "paper_id": r["paper_id"],
-                "section_l1": r["section_l1"],
-                "section_l2": r["section_l2"],
-                "text": hit_text,
-                "score": -r["score"],  # FTS bm25 is negative, negate
-            })
-            if len(hits) >= top_k:
-                break
-        return hits
+        return []
 
     def _compute_dynamic_weights(self, query: str) -> Tuple[float, float]:
         """
@@ -707,21 +561,21 @@ class HybridSearch:
         """Attach papers.license when the column exists; never fail retrieval."""
         if not hits:
             return hits
-        if self.conn is None:
-            # PG-only deployments have no SQLite connection; license
-            # attachment is an optional enhancement, not a retrieval failure.
-            return hits
         ids = sorted({str(hit.get("paper_id") or "") for hit in hits if hit.get("paper_id")})
         if not ids:
             return hits
+        from services.db.pg_pool import corpus_connection
+
+        pg = corpus_connection()
         try:
-            marks = ",".join("?" * len(ids))
-            rows = self.conn.execute(
-                f"SELECT paper_id, license FROM papers WHERE paper_id IN ({marks})",
-                ids,
+            rows = pg.execute(
+                "SELECT paper_id, license FROM papers WHERE paper_id = ANY(%s)",
+                (ids,),
             ).fetchall()
-        except sqlite3.OperationalError:
+        except Exception:  # noqa: BLE001 - license attachment is best-effort
             return hits
+        finally:
+            pg.close()
         licenses = {str(row["paper_id"]): (row["license"] or "") for row in rows}
         for hit in hits:
             hit["license"] = licenses.get(str(hit.get("paper_id") or ""), "")
@@ -863,11 +717,7 @@ class HybridSearch:
                 ).fetchone()
             finally:
                 pg.close()
-        if self.conn is None:
-            return None
-        return self.conn.execute(
-            "SELECT * FROM papers WHERE paper_id = ?", (paper_id,)
-        ).fetchone()
+        return None
 
     def search_papers(self, query: str, top_k: int = 5) -> List[Dict]:
         """Search across papers by title/abstract."""
@@ -989,25 +839,6 @@ class HybridSearch:
             chunk_id = results["ids"][0][i]
             # Look up source paragraph IDs from SQLite
             para_ids = []
-            if self.conn is None:
-                continue
-            try:
-                row = self.conn.execute(
-                    "SELECT start_para_id, end_para_id FROM chunks WHERE chunk_id = ?",
-                    (chunk_id,)
-                ).fetchone()
-                if row:
-                    # Fetch all paragraphs between start and end sequence
-                    paras = self.conn.execute("""
-                        SELECT para_id FROM paragraphs
-                        WHERE paper_id = ? AND sequence >= ? AND sequence <= ?
-                        ORDER BY sequence
-                    """, (meta.get("paper_id"),
-                          meta.get("start_sequence", 0),
-                          meta.get("end_sequence", 0))).fetchall()
-                    para_ids = [p["para_id"] for p in paras]
-            except Exception:
-                pass
             hits.append({
                 "chunk_id": chunk_id,
                 "text": results["documents"][0][i],

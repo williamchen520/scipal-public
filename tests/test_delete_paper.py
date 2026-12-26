@@ -1,4 +1,4 @@
-﻿"""ETH-03: delete endpoint and retention window."""
+"""ETH-03: delete endpoint and retention window."""
 
 import os
 import tempfile

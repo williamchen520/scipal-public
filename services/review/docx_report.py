@@ -1,9 +1,9 @@
 """Word (.docx) report for a systematic review project."""
 
 from __future__ import annotations
+from typing import Any
 
 import io
-import sqlite3
 
 from docx import Document
 from docx.shared import Pt
@@ -11,7 +11,7 @@ from docx.shared import Pt
 from services.review import risk_of_bias, systematic
 
 
-def render_docx(conn: sqlite3.Connection, project_id: str, *, data=None) -> bytes:
+def render_docx(conn: Any, project_id: str, *, data=None) -> bytes:
     if data is None:
         project = systematic.get_project(conn, project_id)
         if not project:

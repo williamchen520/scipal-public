@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import unittest
+from tests.support.env_gate import env_gated
 import uuid
 from unittest import mock
 
@@ -19,7 +20,7 @@ def _dsn() -> str:
     )
 
 
-@unittest.skipUnless(_dsn(), "PostgreSQL DSN not configured")
+@env_gated(_dsn(), "PostgreSQL DSN not configured")
 class CitationIntegrationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.dsn = _dsn()

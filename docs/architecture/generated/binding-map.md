@@ -6,20 +6,20 @@
 ## Snapshot
 
 ```text
-bindings:          720
-unresolved target: 257
-unresolved dynamic: 20
-source SHA-256:    fcba25d42e52427cc7249ce2c30d67136b1d85d26d4f222212e61ac4407640e1
+bindings:          738
+unresolved target: 281
+unresolved dynamic: 21
+source SHA-256:    f964c98d6cd414073d5df76e99cf3f3dce16dd79ba246a85f05e89d1971ba486
 ```
 
 ## By kind
 
 ```text
 decorator: 118
-dynamic_getattr: 94
+dynamic_getattr: 114
 dynamic_import: 6
-env: 463
-registry: 39
+env: 457
+registry: 43
 ```
 
 ## Bindings
@@ -106,7 +106,7 @@ registry: 39
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_decide` | `mcp_server\scheduler_server.py:80` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `health` | `mcp_server\scipal_server.py:163` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scipal_server` | `search_papers` | `mcp_server\scipal_server.py:175` | heuristic |
-| … | 640 more | | | | |
+| … | 658 more | | | | |
 
 ## Unresolved dynamic dispatch
 
@@ -119,19 +119,20 @@ registry: 39
 | `getattr` | `code_rag.db` | `code_rag\db.py:41` | non-literal attribute name |
 | `getattr` | `plugins.sdk` | `plugins\sdk.py:134` | non-literal attribute name |
 | `import_module` | `plugins.sdk` | `plugins\sdk.py:133` | non-literal module argument |
-| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:91` | non-literal attribute name |
-| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:143` | non-literal attribute name |
+| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:103` | non-literal attribute name |
+| `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:155` | non-literal attribute name |
 | `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:82` | non-literal attribute name |
 | `getattr` | `services.governance.code_proposal_gate` | `services\governance\code_proposal_gate.py:21` | non-literal attribute name |
 | `getattr` | `services.llm.model_gateway` | `services\llm\model_gateway.py:107` | non-literal attribute name |
 | `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
-| `getattr` | `services.plugins.registry` | `services\plugins\registry.py:130` | non-literal attribute name |
-| `import_module` | `services.plugins.registry` | `services\plugins\registry.py:124` | non-literal module argument |
+| `getattr` | `services.plugins.registry` | `services\plugins\registry.py:178` | non-literal attribute name |
+| `import_module` | `services.plugins.registry` | `services\plugins\registry.py:172` | non-literal module argument |
 | `getattr` | `services.rag_engine.config` | `services\rag_engine\config.py:35` | non-literal attribute name |
 | `getattr` | `services.rag_engine.config` | `services\rag_engine\config.py:36` | non-literal attribute name |
 | `getattr` | `services.rag_engine.config` | `services\rag_engine\config.py:44` | non-literal attribute name |
 | `getattr` | `services.review.section_prompts` | `services\review\section_prompts.py:101` | non-literal attribute name |
 | `getattr` | `services.runtime.bio_runner` | `services\runtime\bio_runner.py:66` | non-literal attribute name |
+| `getattr` | `services.runtime.execution_backend` | `services\runtime\execution_backend.py:92` | non-literal attribute name |
 
 ## Limits
 

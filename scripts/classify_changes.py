@@ -38,6 +38,28 @@ CODE_PATHS = (
     "Dockerfile",
     "deploy/",
 )
+COLDSTART_PATHS = (
+    "deploy/sql/",
+    "deploy/migrations.lock.json",
+    "scripts/apply_pg_migration.py",
+    "scripts/migration_status.py",
+    "scripts/migration_hash.py",
+    "scripts/schema_migration_guard.py",
+    "scripts/migrate_",
+    "scripts/bootstrap_personal.py",
+    "scripts/bootstrap_tenancy.py",
+    "scripts/clean_machine_smoke.py",
+    "scripts/export_code_graph.py",
+    "scripts/export_codemap.py",
+    "scripts/export_code_map.py",
+    "scripts/generate_all.py",
+    "scripts/check_test_suites.py",
+    "scripts/check_test_layers.py",
+    "plugins/data_sandbox/",
+    "services/tenancy/service.py",
+    "services/tenancy/pg_service.py",
+    "tests/test_clean_machine_smoke.py",
+)
 
 
 def classify(paths: list[str]) -> dict[str, bool]:
@@ -46,6 +68,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
     contract = any(p.startswith(CONTRACT_PATHS) for p in clean)
     schema = any(p.startswith(SCHEMA_PATHS) for p in clean)
     code = any(p.startswith(CODE_PATHS) for p in clean)
+    coldstart_paths = [p for p in clean if p.startswith(COLDSTART_PATHS)]
     # Reverse default: unknown paths are code, not docs. Only known docs count as docs.
     doc_paths = ("docs/", "README", "CHANGELOG", "LICENSE")
     known = architecture or contract or schema or code
@@ -62,6 +85,8 @@ def classify(paths: list[str]) -> dict[str, bool]:
         "schema": schema,
         "code": code,
         "tests_required": code or schema,
+        "coldstart_required": bool(coldstart_paths),
+        "coldstart_paths": coldstart_paths,
         "paths": clean,
     }
 
@@ -89,7 +114,10 @@ def main() -> int:
     if args.github_output:
         lines = [
             f"{key}={str(result[key]).lower()}"
-            for key in ("docs_only", "architecture_docs", "contract_docs", "schema", "code", "tests_required")
+            for key in (
+                "docs_only", "architecture_docs", "contract_docs", "schema", "code",
+                "tests_required", "coldstart_required",
+            )
         ]
         output = os.environ.get("GITHUB_OUTPUT", "")
         if output:

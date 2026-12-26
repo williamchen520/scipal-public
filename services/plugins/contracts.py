@@ -28,6 +28,78 @@ EFFECT_FIELDS = {
     "external_operation_id_field",
 }
 PLUGIN_KINDS = {"rag", "agent", "tool", "service"}
+PLUGIN_LIFECYCLE_STATES = {"candidate", "active", "deprecated", "retired"}
+PLUGIN_PERMISSIONS = {"network", "read_files", "write_files", "secrets"}
+PLUGIN_RUNNABLE_STATES = {"active", "deprecated"}
+
+
+def _version_parts(value: str) -> tuple[int, ...]:
+    text = str(value or "").strip()
+    if text.startswith("v"):
+        text = text[1:]
+    text = text.split("+", 1)[0].split("-", 1)[0]
+    parts = text.split(".")
+    if not parts or any(not part.isdigit() for part in parts):
+        raise ValueError(f"invalid version: {value!r}")
+    return tuple(int(part) for part in parts)
+
+
+def version_matches(version: str, constraint: str) -> bool:
+    """Small semver-style matcher for plugin dependency constraints."""
+    text = str(constraint or "*").strip()
+    if text in {"", "*", "any"}:
+        return True
+    try:
+        left = _version_parts(version)
+    except ValueError:
+        return False
+    for item in text.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        op = "=="
+        for prefix in (">=", "<=", "==", ">", "<", "="):
+            if item.startswith(prefix):
+                op = prefix
+                item = item[len(prefix):].strip()
+                break
+        try:
+            right = _version_parts(item)
+        except ValueError:
+            return False
+        size = max(len(left), len(right))
+        a = left + (0,) * (size - len(left))
+        b = right + (0,) * (size - len(right))
+        if op == ">=" and not a >= b:
+            return False
+        if op == ">" and not a > b:
+            return False
+        if op == "<=" and not a <= b:
+            return False
+        if op == "<" and not a < b:
+            return False
+        if op in {"=", "=="} and not a == b:
+            return False
+    return True
+
+
+def valid_version_constraint(constraint: str) -> bool:
+    text = str(constraint or "*").strip()
+    if text in {"", "*", "any"}:
+        return True
+    for item in text.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        for prefix in (">=", "<=", "==", ">", "<", "="):
+            if item.startswith(prefix):
+                item = item[len(prefix):].strip()
+                break
+        try:
+            _version_parts(item)
+        except ValueError:
+            return False
+    return True
 
 
 class PluginError(ValueError):
@@ -115,6 +187,9 @@ class PluginManifest:
     compensation_supported: bool = False
     external_operation_id_field: str = ""
     model_binding: Dict[str, Any] = field(default_factory=dict)
+    status: str = "active"
+    depends_on: list[dict[str, str]] = field(default_factory=list)
+    permissions: Dict[str, bool] = field(default_factory=dict)
     path: Optional[str] = None
 
     @classmethod
@@ -173,6 +248,33 @@ class PluginManifest:
         api_key_ref = str(model_binding.get("api_key_ref") or "")
         if api_key_ref and not API_KEY_REF_RE.match(api_key_ref):
             raise ManifestError("model_binding.api_key_ref must be an env var name")
+        status = str(data.get("status") or "active").strip().lower()
+        if status not in PLUGIN_LIFECYCLE_STATES:
+            raise ManifestError(f"invalid plugin lifecycle status: {status!r}")
+        raw_depends = data.get("depends_on") or []
+        if not isinstance(raw_depends, list):
+            raise ManifestError("depends_on must be a list")
+        depends_on: list[dict[str, str]] = []
+        for item in raw_depends:
+            if not isinstance(item, dict):
+                raise ManifestError("depends_on entries must be objects")
+            plugin_id = str(item.get("plugin_id") or item.get("id") or "").strip()
+            constraint = str(item.get("version") or "*").strip()
+            if not plugin_id or not PLUGIN_ID_RE.match(plugin_id):
+                raise ManifestError(f"invalid dependency plugin_id: {plugin_id!r}")
+            if not valid_version_constraint(constraint):
+                raise ManifestError(f"invalid dependency version constraint: {constraint!r}")
+            depends_on.append({"plugin_id": plugin_id, "version": constraint})
+        raw_permissions = data.get("permissions") or {}
+        if not isinstance(raw_permissions, dict):
+            raise ManifestError("permissions must be an object")
+        unknown_permissions = set(raw_permissions) - PLUGIN_PERMISSIONS
+        if unknown_permissions:
+            raise ManifestError(f"unknown permissions: {sorted(unknown_permissions)}")
+        if any(not isinstance(value, bool) for value in raw_permissions.values()):
+            raise ManifestError("permission values must be booleans")
+        permissions = {key: False for key in sorted(PLUGIN_PERMISSIONS)}
+        permissions.update({key: bool(value) for key, value in raw_permissions.items()})
         return cls(
             id=str(data["id"]),
             port=str(data["port"]),
@@ -194,6 +296,9 @@ class PluginManifest:
             compensation_supported=bool(data.get("compensation_supported", False)),
             external_operation_id_field=str(data.get("external_operation_id_field") or ""),
             model_binding=dict(model_binding),
+            status=status,
+            depends_on=depends_on,
+            permissions=permissions,
             path=str(source) if source else None,
         )
 
@@ -225,6 +330,9 @@ class PluginManifest:
             "compensation_supported": self.compensation_supported,
             "external_operation_id_field": self.external_operation_id_field,
             "model_binding": self.model_binding,
+            "status": self.status,
+            "depends_on": self.depends_on,
+            "permissions": self.permissions,
         }
 
 

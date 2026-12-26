@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from unittest import mock
@@ -66,27 +65,14 @@ class QAScopingRouteTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         self.db = Path(self.tmp.name) / "qa.db"
-        conn = sqlite3.connect(self.db)
-        conn.execute("CREATE TABLE papers (paper_id TEXT PRIMARY KEY, workspace_id TEXT)")
-        conn.commit()
-        conn.close()
         self.user = create_user("alice", "long-enough-password", db_path=self.db)
         self.ws = create_workspace("A", self.user["user_id"], db_path=self.db)["workspace_id"]
         self.other = create_user("bob", "long-enough-password", db_path=self.db)
         other_ws = create_workspace("B", self.other["user_id"], db_path=self.db)["workspace_id"]
-        conn = sqlite3.connect(self.db)
-        conn.execute("INSERT INTO papers VALUES ('p_a', ?)", (self.ws,))
-        conn.execute("INSERT INTO papers VALUES ('p_b', ?)", (other_ws,))
-        conn.commit()
-        conn.close()
+        papers_by_workspace = {self.ws: {"p_a"}, other_ws: {"p_b"}}
+
         def allowed(workspace_id, **kwargs):
-            conn = sqlite3.connect(self.db)
-            try:
-                return {row[0] for row in conn.execute(
-                    "SELECT paper_id FROM papers WHERE workspace_id = ?", (workspace_id,)
-                )}
-            finally:
-                conn.close()
+            return papers_by_workspace.get(workspace_id, set())
 
         self.allowed_patch = mock.patch("routes.qa.allowed_paper_ids", side_effect=allowed)
         self.allowed_patch.start()

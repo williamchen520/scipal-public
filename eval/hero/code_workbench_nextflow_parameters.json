@@ -1,0 +1,34 @@
+{
+  "id": "code_workbench_nextflow_parameters",
+  "title": "Nextflow params must preserve critical reference and resolution defaults",
+  "files": [
+    {
+      "path": "workflow/main.nf",
+      "content": "params.resolution = 1.0\nparams.reference = 'hg38'\nparams.outdir = 'results'\n"
+    }
+  ],
+  "expected": {
+    "critical_parameters": [
+      "reference",
+      "resolution"
+    ],
+    "hidden_critical": [],
+    "parameters": {
+      "nextflow:resolution": {
+        "critical": true,
+        "hidden": false,
+        "default": 1.0
+      },
+      "nextflow:reference": {
+        "critical": true,
+        "hidden": false,
+        "default": "hg38"
+      },
+      "nextflow:outdir": {
+        "critical": false,
+        "hidden": false,
+        "default": "results"
+      }
+    }
+  }
+}

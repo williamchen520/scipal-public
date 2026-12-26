@@ -4,7 +4,8 @@ capabilities:
     name: Claim evidence reanchor
     status: active
     summary: Repair one evidence anchor after corpus or paper version change.
-    sdd: []
+    sdd:
+      - docs/architecture/Claim-Evidence-Audit.md
     contract:
       inputs: [claim_id, evidence_id, sentence_id]
       outputs: [status, anchor]
@@ -14,14 +15,18 @@ capabilities:
       entrypoints:
         - route: POST /api/claims/<claim_id>/evidence/<evidence_id>/reanchor
         - file: services/evidence/reanchor.py
-    tests: []
-    falsify: []
+    tests: [tests/test_capability_falsify.py]
+    falsify:
+      - test: tests/test_capability_falsify.py
+        case: test_reanchor_does_not_guess_ambiguous_anchor
+        expectation: ambiguous quote must not pick an arbitrary sentence
 
   - id: cap.claims.formal_gate
     name: Claim formal gate
     status: active
     summary: Evaluate whether a claim has enough evidence and provenance to be formalized.
-    sdd: []
+    sdd:
+      - docs/architecture/Working-Formal-Scope.md
     contract:
       inputs: [claim_id]
       outputs: [pass, blockers]
@@ -31,14 +36,18 @@ capabilities:
       entrypoints:
         - route: GET /api/claims/<claim_id>/formal-gate
         - file: services/claims/service.py
-    tests: []
-    falsify: []
+    tests: [tests/test_claim_scope_gate.py]
+    falsify:
+      - test: tests/test_claim_scope_gate.py
+        case: test_formal_rejected_when_gate_fails
+        expectation: a failed formal gate must block formal scope
 
   - id: cap.artifacts.publication_gate
     name: Artifact publication gate
     status: active
     summary: Decide whether an artifact may be exported as a formal publication.
-    sdd: []
+    sdd:
+      - docs/architecture/Artifact-Center.md
     contract:
       inputs: [artifact_id]
       outputs: [publication_record, blockers]
@@ -48,14 +57,18 @@ capabilities:
       entrypoints:
         - route: GET /api/artifacts/<artifact_id>/export
         - file: services/artifacts/publication.py
-    tests: []
-    falsify: []
+    tests: [tests/test_publication_gate.py]
+    falsify:
+      - test: tests/test_publication_gate.py
+        case: test_working_or_draft_blocks
+        expectation: working/draft artifacts must not pass publication gate
 
   - id: cap.artifacts.renditions
     name: Artifact renditions
     status: active
     summary: Render one artifact as PDF, Markdown, or DOCX.
-    sdd: []
+    sdd:
+      - docs/architecture/Artifact-KB-Bundle.md
     contract:
       inputs: [artifact_id, format]
       outputs: [bytes, content_type, filename]
@@ -68,14 +81,18 @@ capabilities:
         - route: GET /api/artifacts/<artifact_id>/docx
         - file: services/artifacts/pdf.py
         - file: services/artifacts/renditions.py
-    tests: []
-    falsify: []
+    tests: [tests/test_capability_falsify.py]
+    falsify:
+      - test: tests/test_capability_falsify.py
+        case: test_rendition_rejects_invalid_payload
+        expectation: invalid artifact payload must not be rendered
 
   - id: cap.artifacts.kb_bundle
     name: Artifact KB bundle
     status: active
     summary: Build a knowledge-base bundle with manifest, identifiers, and citation metadata.
-    sdd: []
+    sdd:
+      - docs/architecture/Artifact-KB-Bundle.md
     contract:
       inputs: [artifact_id]
       outputs: [bundle]
@@ -85,14 +102,18 @@ capabilities:
       entrypoints:
         - route: GET /api/artifacts/<artifact_id>/kb
         - file: services/artifacts/kb_bundle.py
-    tests: []
-    falsify: []
+    tests: [tests/test_capability_falsify.py]
+    falsify:
+      - test: tests/test_capability_falsify.py
+        case: test_kb_bundle_requires_publication_gate
+        expectation: KB bundle must fail when publication gate is not PASS
 
   - id: cap.artifacts.release
     name: Artifact release approval
     status: active
     summary: Approve or inspect a release gate for one artifact.
-    sdd: []
+    sdd:
+      - docs/architecture/Audit-Chain-v2-Design.md
     contract:
       inputs: [artifact_id, actor, reason]
       outputs: [release_record, status]
@@ -103,8 +124,11 @@ capabilities:
         - route: POST /api/artifacts/<artifact_id>/release
         - route: GET /api/artifacts/<artifact_id>/release
         - file: services/artifacts/release.py
-    tests: []
-    falsify: []
+    tests: [tests/test_capability_falsify.py]
+    falsify:
+      - test: tests/test_capability_falsify.py
+        case: test_release_requires_publication_gate
+        expectation: release approval must fail when publication gate is not PASS
 
   - id: cap.proposals.draft_submit
     name: Proposal draft submit
@@ -123,7 +147,10 @@ capabilities:
         - route: POST /api/claim-proposals/drafts/<draft_id>/submit
         - file: services/proposals/drafts.py
     tests: [tests/test_proposal_submit.py]
-    falsify: []
+    falsify:
+      - test: tests/test_proposal_submit.py
+        case: test_rejects_plain_text
+        expectation: plain text without evidence tree must be rejected
 
   - id: cap.proposals.batch_review
     name: Proposal batch review
@@ -141,7 +168,10 @@ capabilities:
         - route: POST /api/claim-proposals/batch-review
         - file: services/proposals/review.py
     tests: [tests/test_proposal_batch_review.py]
-    falsify: []
+    falsify:
+      - test: tests/test_proposal_batch_review.py
+        case: test_invalid_action_rejected_before_db
+        expectation: invalid action must be rejected before DB writes
 
   - id: cap.proposals.regeneration
     name: Proposal regeneration worker
@@ -159,7 +189,10 @@ capabilities:
         - file: services/proposals/worker.py
         - file: scripts/run_regeneration_worker.py
     tests: [tests/test_regeneration_worker.py]
-    falsify: []
+    falsify:
+      - test: tests/test_regeneration_worker.py
+        case: test_retry_until_max
+        expectation: retry must stop at max_attempts
 
   - id: cap.proposals.viewpoint_index
     name: Approved viewpoint index
@@ -177,12 +210,16 @@ capabilities:
         - file: services/artifacts/viewpoint_outbox.py
         - file: scripts/run_viewpoint_outbox_worker.py
     tests: [tests/test_viewpoint_outbox.py]
-    falsify: []
+    falsify:
+      - test: tests/test_viewpoint_outbox.py
+        case: test_retry_until_max
+        expectation: outbox retry must stop at max_attempts
   - id: cap.claims.snapshot
     name: Read-only claim snapshot port
     status: active
     summary: Expose a frozen claim projection to Publication without direct claim table access.
-    sdd: []
+    sdd:
+      - docs/architecture/Data-Ownership-Contract.md
     contract:
       inputs: [claim_id]
       outputs: [claim_id, scope, status, claim_text, content_hash, evidence]
@@ -192,12 +229,16 @@ capabilities:
       entrypoints:
         - file: services/claims/snapshot.py
     tests: [tests/test_claim_snapshot_port.py]
-    falsify: []
+    falsify:
+      - test: tests/test_claim_snapshot_port.py
+        case: test_snapshot_is_frozen_and_has_stable_hash
+        expectation: snapshot must be frozen
   - id: cap.artifacts.viewpoint_publish
     name: Approved viewpoint publisher
     status: active
     summary: Publish an approved proposal visibility entry through the Publication port.
-    sdd: []
+    sdd:
+      - docs/architecture/Arbitration-Proposal-Review.md
     contract:
       inputs: [proposal_id, claim_id, title, claim_text, evidence_root_id, evidence_hash]
       outputs: [viewpoint_id]
@@ -207,12 +248,16 @@ capabilities:
       entrypoints:
         - file: services/artifacts/viewpoints.py
     tests: [tests/test_claim_snapshot_port.py]
-    falsify: []
+    falsify:
+      - test: tests/test_claim_snapshot_port.py
+        case: test_review_does_not_write_viewpoint_tables
+        expectation: review must publish through the port, not insert viewpoint rows directly
   - id: cap.evidence.ref
     name: Canonical evidence reference
     status: active
     summary: Convert claim evidence rows and proposal evidence trees into one read-only EvidenceRef.
-    sdd: []
+    sdd:
+      - docs/architecture/Evidence-Ledger-Decisions.md
     contract:
       inputs: [claim_evidence_row OR evidence_tree]
       outputs: [source_kind, document_id, anchor, quote, section_path, relation]
@@ -222,12 +267,16 @@ capabilities:
       entrypoints:
         - file: services/evidence/ref.py
     tests: [tests/test_evidence_ref.py]
-    falsify: []
+    falsify:
+      - test: tests/test_evidence_ref.py
+        case: test_invalid_anchor_rejected
+        expectation: invalid anchors must be rejected
   - id: cap.governance.audit
     name: Unified audit envelope
     status: active
     summary: Write cross-context audit events with one immutable envelope.
-    sdd: []
+    sdd:
+      - docs/architecture/Audit-Chain-v2-Design.md
     contract:
       inputs: [aggregate_type, aggregate_id, action, result, actor]
       outputs: [event_id]
@@ -237,12 +286,16 @@ capabilities:
       entrypoints:
         - file: services/governance/audit.py
     tests: [tests/test_audit_event.py]
-    falsify: []
+    falsify:
+      - test: tests/test_audit_event.py
+        case: test_event_is_frozen
+        expectation: audit events must be immutable
   - id: cap.proposals.list_projection
     name: Proposal list projection
     status: active
     summary: Expose a read-only proposal list for UI without SQL in the route.
-    sdd: []
+    sdd:
+      - docs/architecture/Project-Workbench.md
     contract:
       inputs: [state, limit]
       outputs: [proposal_id, state, state_version, title, claim_text]
@@ -252,12 +305,16 @@ capabilities:
       entrypoints:
         - file: services/projections/proposals.py
     tests: [tests/test_projection_boundary.py]
-    falsify: []
+    falsify:
+      - test: tests/test_projection_boundary.py
+        case: test_proposal_route_does_not_embed_sql
+        expectation: proposal list route must not embed SQL
   - id: cap.claims.detail_projection
     name: Claim detail projection
     status: active
     summary: Build the claim detail read model, including optional anchors, for the UI.
-    sdd: []
+    sdd:
+      - docs/architecture/Claim-Evidence-Audit.md
     contract:
       inputs: [claim_id, include_anchors]
       outputs: [claim card, evidence, events]
@@ -267,12 +324,16 @@ capabilities:
       entrypoints:
         - file: services/projections/claims.py
     tests: [tests/test_claim_projection.py]
-    falsify: []
+    falsify:
+      - test: tests/test_claim_projection.py
+        case: test_projection_owns_claim_read
+        expectation: claim read must go through projection
   - id: cap.artifacts.detail_projection
     name: Artifact detail projection
     status: active
     summary: Combine artifact manifest, revisions, events, and publication state for the UI.
-    sdd: []
+    sdd:
+      - docs/architecture/Artifact-Center.md
     contract:
       inputs: [artifact_id]
       outputs: [artifact, revisions, events, publication]
@@ -283,12 +344,16 @@ capabilities:
         - route: GET /api/artifacts/<artifact_id>/projection
         - file: services/projections/artifacts.py
     tests: [tests/test_artifact_projection.py]
-    falsify: []
+    falsify:
+      - test: tests/test_artifact_projection.py
+        case: test_projection_is_read_only
+        expectation: artifact detail projection must stay read-only
   - id: cap.claims.evidence_audit_projection
     name: Claim evidence audit projection
     status: active
     summary: Compute evidence audit checks and re-anchor candidates for the UI.
-    sdd: []
+    sdd:
+      - docs/architecture/Claim-Evidence-Audit.md
     contract:
       inputs: [claim_id, claim]
       outputs: [ok, counts, checks, rows]
@@ -298,4 +363,32 @@ capabilities:
       entrypoints:
         - file: services/projections/claim_evidence.py
     tests: [tests/test_claim_evidence_projection.py]
-    falsify: []
+    falsify:
+      - test: tests/test_claim_evidence_projection.py
+        case: test_projection_owns_checks
+        expectation: evidence audit checks must live in projection
+
+  - id: cap.bio.stepwise_run
+    name: Bio stepwise run
+    status: active
+    summary: Execute a validated stepwise Bio run with a durable worker and evidence aggregation.
+    sdd:
+      - docs/architecture/Bio-Agent-Gate-Decision.md
+      - docs/adr/ADR-005-bio-run-contract.md
+    contract:
+      inputs: [run_id, data_path, workflow_contract]
+      outputs: [status, metrics, artifact_refs]
+      side_effects: [insert bio run steps, insert checkpoints, append run events]
+      invariants: [planned workflow contract required, contract hash must match, worker uses resolved contract, computed evidence uses output artifacts]
+    code:
+      entrypoints:
+        - file: services/runtime/scanpy_worker.py
+        - file: services/runtime/bio_steps.py
+    tests: [tests/test_scanpy_worker.py, tests/test_bio_step_finalization.py, tests/test_bio_run_workflow_contract.py]
+    falsify:
+      - test: tests/test_scanpy_worker.py
+        case: test_missing_workflow_contract_fails_run
+        expectation: missing planned workflow contract must fail the run
+      - test: tests/test_bio_step_finalization.py
+        case: test_finalize_writes_aggregated_metrics_and_artifacts
+        expectation: finalization must write aggregated metrics and output artifacts

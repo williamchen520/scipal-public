@@ -5,7 +5,7 @@ import unittest
 
 from services.agents.feedback import FeedbackRouter
 from services.agents.intake import ArbitrationIntake
-from services.agents.reference import ReferenceClusteringAgent
+from services.agents.builtin_agents import ReferenceClusteringAgent
 from services.arbitration.contracts import ArbitrationCase, ArbitrationDecision, ArbitrationFeedback, ArbitrationPolicy
 
 

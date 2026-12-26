@@ -11,8 +11,10 @@ IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
 
 
 def _logical(ref: str) -> str:
-    # Allow locale-specific images: foo-en.png and foo.png are the same slot.
-    return ref[:-7] + ".png" if ref.endswith("-en.png") else ref
+    # Allow locale-specific images: foo-en.png / foo-zh.png and foo.png are the same slot.
+    if ref.endswith(("-en.png", "-zh.png")):
+        return ref[:-7] + ".png"
+    return ref
 
 
 def refs(path: Path) -> set[str]:

@@ -1,0 +1,34 @@
+{
+  "id": "code_workbench_yaml_parameters",
+  "title": "YAML QC config must classify reference and minimum-gene settings",
+  "files": [
+    {
+      "path": "config/qc.yaml",
+      "content": "qc:\n  min_genes: 200\n  reference: hg38\n  threads: 4\n"
+    }
+  ],
+  "expected": {
+    "critical_parameters": [
+      "qc.min_genes",
+      "qc.reference"
+    ],
+    "hidden_critical": [],
+    "parameters": {
+      "yaml:qc.min_genes": {
+        "critical": true,
+        "hidden": false,
+        "default": 200
+      },
+      "yaml:qc.reference": {
+        "critical": true,
+        "hidden": false,
+        "default": "hg38"
+      },
+      "yaml:qc.threads": {
+        "critical": false,
+        "hidden": false,
+        "default": 4
+      }
+    }
+  }
+}

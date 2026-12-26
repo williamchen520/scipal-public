@@ -1,4 +1,4 @@
-﻿from api_server_factory import AppConfig, create_app
+from api_server_factory import AppConfig, create_app
 
 app = create_app(
     AppConfig(

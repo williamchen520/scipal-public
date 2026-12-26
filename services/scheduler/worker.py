@@ -611,7 +611,13 @@ def claim(worker: str) -> dict[str, Any] | None:
                 SELECT task_id FROM agent_tasks
                 WHERE status='queued'
                   AND (lease_until IS NULL OR lease_until < now())
-                ORDER BY created_at
+                ORDER BY
+                  CASE
+                    WHEN (input_json->>'priority') ~ '^[0-9]+$'
+                    THEN (input_json->>'priority')::int
+                    ELSE 5
+                  END,
+                  created_at
                 FOR UPDATE SKIP LOCKED
                 LIMIT 1
             )

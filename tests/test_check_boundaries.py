@@ -16,7 +16,7 @@ class BoundaryCheckTests(unittest.TestCase):
     def test_forbidden_import_is_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "bad.py"
-            path.write_text("import sqlite3\n", encoding="utf-8")
+            path.write_text("import forbidden_pkg\n", encoding="utf-8")
             findings = check_map(
                 {
                     "checks": [
@@ -24,7 +24,7 @@ class BoundaryCheckTests(unittest.TestCase):
                             "id": "no-sqlite",
                             "severity": "error",
                             "paths": [str(path)],
-                            "forbidden_imports": ["sqlite3"],
+                            "forbidden_imports": ["forbidden_pkg"],
                         }
                     ]
                 }

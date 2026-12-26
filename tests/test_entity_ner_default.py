@@ -6,7 +6,7 @@ import os
 import unittest
 from unittest import mock
 
-from services.search.agentic_search import _ner_disabled
+from services.search.entity_extraction import _ner_disabled
 
 
 class NerDefaultTests(unittest.TestCase):

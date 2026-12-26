@@ -1,0 +1,34 @@
+{
+  "id": "code_workbench_shell_parameters",
+  "title": "Shell parameter defaults must include critical scientific settings",
+  "files": [
+    {
+      "path": "scripts/run.sh",
+      "content": "MIN_GENES=\"${MIN_GENES:-200}\"\nSEED=\"${SEED:-0}\"\nTHREADS=\"${THREADS:-4}\"\n"
+    }
+  ],
+  "expected": {
+    "critical_parameters": [
+      "MIN_GENES",
+      "SEED"
+    ],
+    "hidden_critical": [],
+    "parameters": {
+      "shell:MIN_GENES": {
+        "critical": true,
+        "hidden": false,
+        "default": 200
+      },
+      "shell:SEED": {
+        "critical": true,
+        "hidden": false,
+        "default": 0
+      },
+      "shell:THREADS": {
+        "critical": false,
+        "hidden": false,
+        "default": 4
+      }
+    }
+  }
+}

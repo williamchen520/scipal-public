@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from services.db.pg_pool import core_connection
+from services.runtime.bio_workflow import resolve_planned_workflow_contract
 from services.runtime.scanpy_runner import ScanpyLocalRunner, ScanpyRunCoordinator
-from services.runtime.scanpy_workflow import pbmc3k_contract
 
 ROOT = Path(__file__).resolve().parents[2]
 STEP_SCRIPT = ROOT / "scripts" / "scanpy_pbmc3k_step.py"
@@ -110,6 +110,10 @@ def run_once(
         data_path = str(planned.get("data_path") or "").strip()
         if not data_path:
             raise ValueError("planned_json.data_path is required")
+        workflow_contract = resolve_planned_workflow_contract(
+            planned,
+            str(row.get("workflow_contract_hash") or ""),
+        )
         work_root = Path(
             os.environ.get("SCIPAL_SCANPY_WORK_ROOT")
             or (ROOT / "logs" / "scanpy_runs" / run_id)
@@ -126,7 +130,7 @@ def run_once(
         result = ScanpyRunCoordinator(runner).advance(
             str(row.get("workspace_id") or "ws_default"),
             run_id,
-            pbmc3k_contract(),
+            workflow_contract,
             data_path,
             storage_site_id=str(planned.get("storage_site_id") or ""),
         )

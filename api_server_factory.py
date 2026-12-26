@@ -381,9 +381,6 @@ def _register_blueprints(app: Flask) -> None:
 def create_app(config: AppConfig | None = None) -> Flask:
     config = config or AppConfig()
     configure_logging()
-    from services.db.sqlite_guard import install_sqlite_guard
-
-    install_sqlite_guard()
     app = Flask(
         "api_server",
         static_folder=str(config.static_folder),
@@ -435,6 +432,9 @@ def create_app(config: AppConfig | None = None) -> Flask:
             app.logger.exception("tenancy bootstrap failed")
 
     _install_auth_hook(app)
+    from services.security.enforcement import install_authorization_hook
+
+    install_authorization_hook(app)
     from services.security.human_action import install_human_action_gate
 
     install_human_action_gate(app, path_prefix="/api/data/artifacts/", methods=("PUT",))

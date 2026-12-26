@@ -1,0 +1,1107 @@
+{
+  "schema": "scipal.test_baseline.v1",
+  "generated_at": "2026-12-25T13:07:44Z",
+  "commit": "60b7f459ffefdbda7cf31005957a86735b9df6df",
+  "tree": "1ba07552f91f94446264c8fe887661a0e2942290",
+  "command": "python scripts/test_baseline.py",
+  "pattern": "test_*.py",
+  "tests_run": 2793,
+  "tests_skipped": 0,
+  "failures": 0,
+  "errors": 0,
+  "duration_seconds": 363.969,
+  "peak_rss_mb": 945.0,
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "cpu_count": 24,
+    "memory_total_mb": 65440.3
+  },
+  "slowest_tests": [
+    {
+      "id": "test_clean_machine_smoke.CleanMachineSmokeTest.test_clean_export_runs_bootstrap_public_demo_and_health",
+      "module": "test_clean_machine_smoke",
+      "duration_seconds": 68.905514
+    },
+    {
+      "id": "test_guard_provenance.GuardProvenanceTests.test_lexicon_exposes_manifest",
+      "module": "test_guard_provenance",
+      "duration_seconds": 43.934467
+    },
+    {
+      "id": "test_no_bare_except.NoBareExceptTests.test_no_bare_except_in_production",
+      "module": "test_no_bare_except",
+      "duration_seconds": 24.399349
+    },
+    {
+      "id": "test_code_graph_bindings.BindingExtractionTests.test_repo_binding_map_has_plugin_surface",
+      "module": "test_code_graph_bindings",
+      "duration_seconds": 15.707647
+    },
+    {
+      "id": "test_select_limit_audit.SelectLimitAuditTests.test_inventory_runs",
+      "module": "test_select_limit_audit",
+      "duration_seconds": 14.533547
+    },
+    {
+      "id": "test_bio_tool_release_routes.ToolReleaseRouteTest.test_create_release_requires_human_action",
+      "module": "test_bio_tool_release_routes",
+      "duration_seconds": 10.339749
+    },
+    {
+      "id": "test_cross_schema_write_guard.CrossSchemaBaselineTest.test_repo_baseline_has_no_new_findings",
+      "module": "test_cross_schema_write_guard",
+      "duration_seconds": 7.424499
+    },
+    {
+      "id": "test_api_wiring.ContractPilotTests.test_pilot_routes_return_envelopes",
+      "module": "test_api_wiring",
+      "duration_seconds": 7.235938
+    },
+    {
+      "id": "test_bio_report_routes.BioReportRouteTest.test_report_detail",
+      "module": "test_bio_report_routes",
+      "duration_seconds": 7.008466
+    },
+    {
+      "id": "test_api_wiring.ContractPilotTests.test_pilot_routes_do_not_leak_exception_text",
+      "module": "test_api_wiring",
+      "duration_seconds": 6.846153
+    },
+    {
+      "id": "test_tenancy_routes.TenancyRouteTests.test_member_cannot_add_member",
+      "module": "test_tenancy_routes",
+      "duration_seconds": 4.499379
+    },
+    {
+      "id": "test_tenancy_routes.TenancyRouteTests.test_logout",
+      "module": "test_tenancy_routes",
+      "duration_seconds": 4.335654
+    },
+    {
+      "id": "test_tenancy_routes.TenancyRouteTests.test_login_rate_limited_after_five_failures",
+      "module": "test_tenancy_routes",
+      "duration_seconds": 4.266994
+    },
+    {
+      "id": "test_experiments_access.ExperimentAccessTests.test_owner_can_deny",
+      "module": "test_experiments_access",
+      "duration_seconds": 4.036377
+    },
+    {
+      "id": "test_runs_routes.RunRouteTests.test_run_requires_experiment_owner",
+      "module": "test_runs_routes",
+      "duration_seconds": 3.727791
+    },
+    {
+      "id": "test_experiments_access.ExperimentAccessTests.test_non_owner_cannot_sign",
+      "module": "test_experiments_access",
+      "duration_seconds": 3.474056
+    },
+    {
+      "id": "test_runs_routes.RunRouteTests.test_update_run",
+      "module": "test_runs_routes",
+      "duration_seconds": 3.235023
+    },
+    {
+      "id": "test_experiments_access.ExperimentAccessTests.test_other_member_cannot_read_revisions",
+      "module": "test_experiments_access",
+      "duration_seconds": 3.173133
+    },
+    {
+      "id": "test_runs_routes.RunRouteTests.test_other_member_cannot_read_runs",
+      "module": "test_runs_routes",
+      "duration_seconds": 2.970893
+    },
+    {
+      "id": "test_experiments_access.ExperimentAccessTests.test_sign_requires_password_and_binds_revision",
+      "module": "test_experiments_access",
+      "duration_seconds": 2.733543
+    },
+    {
+      "id": "test_experiments_routes.ExperimentRouteTests.test_non_member_cannot_create",
+      "module": "test_experiments_routes",
+      "duration_seconds": 2.702704
+    },
+    {
+      "id": "test_experiments_access.ExperimentAccessTests.test_pi_request_approve_then_read",
+      "module": "test_experiments_access",
+      "duration_seconds": 2.537101
+    },
+    {
+      "id": "test_api_wiring.ContractPilotTests.test_pilot_routes_exist",
+      "module": "test_api_wiring",
+      "duration_seconds": 2.510652
+    },
+    {
+      "id": "test_scanpy_runner.ScanpyRunnerTest.test_run_contract_stops_at_review_gate",
+      "module": "test_scanpy_runner",
+      "duration_seconds": 2.468977
+    },
+    {
+      "id": "test_tenancy_routes.TenancyRouteTests.test_login_rejects_bad_password",
+      "module": "test_tenancy_routes",
+      "duration_seconds": 2.369914
+    },
+    {
+      "id": "test_tenancy_routes.TenancyRouteTests.test_owner_can_add_member",
+      "module": "test_tenancy_routes",
+      "duration_seconds": 1.986681
+    },
+    {
+      "id": "test_experiments_routes.ExperimentRouteTests.test_owner_updates_own_record",
+      "module": "test_experiments_routes",
+      "duration_seconds": 1.913858
+    },
+    {
+      "id": "test_runs_routes.RunRouteTests.test_create_and_list_run",
+      "module": "test_runs_routes",
+      "duration_seconds": 1.88511
+    },
+    {
+      "id": "test_tenancy_routes.TenancyRouteTests.test_login_and_me",
+      "module": "test_tenancy_routes",
+      "duration_seconds": 1.722171
+    },
+    {
+      "id": "test_experiments_routes.ExperimentRouteTests.test_member_cannot_see_other_member_record",
+      "module": "test_experiments_routes",
+      "duration_seconds": 1.662888
+    },
+    {
+      "id": "test_experiments_access.ExperimentAccessTests.test_update_creates_revision_and_audit",
+      "module": "test_experiments_access",
+      "duration_seconds": 1.547912
+    },
+    {
+      "id": "test_bio_boundary_guard.BioBoundaryTest.test_repo_bio_tree_is_clean",
+      "module": "test_bio_boundary_guard",
+      "duration_seconds": 1.537626
+    },
+    {
+      "id": "test_tenancy_routes.TenancyRouteTests.test_create_workspace_and_list",
+      "module": "test_tenancy_routes",
+      "duration_seconds": 1.528761
+    },
+    {
+      "id": "test_tenancy_routes.TenancyRouteTests.test_role_actions",
+      "module": "test_tenancy_routes",
+      "duration_seconds": 1.416747
+    },
+    {
+      "id": "test_runs_routes.RunRouteTests.test_comparison_reports_deviation",
+      "module": "test_runs_routes",
+      "duration_seconds": 1.4158
+    },
+    {
+      "id": "test_pi_copy.PICopyTests.test_member_cannot_copy_other_project",
+      "module": "test_pi_copy",
+      "duration_seconds": 1.408575
+    },
+    {
+      "id": "test_tenancy.TenancyTests.test_create_and_authenticate",
+      "module": "test_tenancy",
+      "duration_seconds": 1.374717
+    },
+    {
+      "id": "test_notes_routes.NotesRouteTests.test_list_is_workspace_scoped",
+      "module": "test_notes_routes",
+      "duration_seconds": 1.296474
+    },
+    {
+      "id": "test_notes_routes.NotesRouteTests.test_requires_login",
+      "module": "test_notes_routes",
+      "duration_seconds": 1.274857
+    },
+    {
+      "id": "test_experiments_access.ExperimentAccessTests.test_protocol_required",
+      "module": "test_experiments_access",
+      "duration_seconds": 1.269709
+    },
+    {
+      "id": "test_tenancy.TenancyTests.test_roles_and_permissions",
+      "module": "test_tenancy",
+      "duration_seconds": 1.267625
+    },
+    {
+      "id": "test_tenancy.PasswordTests.test_hash_is_not_plaintext_and_verifies",
+      "module": "test_tenancy",
+      "duration_seconds": 1.211447
+    },
+    {
+      "id": "test_experiments_routes.ExperimentRouteTests.test_create_and_list_own",
+      "module": "test_experiments_routes",
+      "duration_seconds": 1.179022
+    },
+    {
+      "id": "test_pi_copy.PICopyTests.test_pi_can_read_and_copy_internal_project",
+      "module": "test_pi_copy",
+      "duration_seconds": 1.07893
+    },
+    {
+      "id": "test_experiments_access.ExperimentAccessTests.test_workspace_request_list_for_pi_and_owner",
+      "module": "test_experiments_access",
+      "duration_seconds": 1.016004
+    },
+    {
+      "id": "test_portability_audit.PortabilityAuditTest.test_runtime_has_no_absolute_paths",
+      "module": "test_portability_audit",
+      "duration_seconds": 0.981152
+    },
+    {
+      "id": "test_pi_copy.PICopyTests.test_pi_cannot_copy_private_project",
+      "module": "test_pi_copy",
+      "duration_seconds": 0.934742
+    },
+    {
+      "id": "test_dsh_boundary_governance.McpBoundarySurfaceTest.test_mounted_servers_and_tools_match_policy",
+      "module": "test_dsh_boundary_governance",
+      "duration_seconds": 0.90056
+    },
+    {
+      "id": "test_notes_routes.NotesRouteTests.test_cross_workspace_paper_rejected",
+      "module": "test_notes_routes",
+      "duration_seconds": 0.86489
+    },
+    {
+      "id": "test_projects_routes.ProjectRouteTests.test_member_sees_joined_project",
+      "module": "test_projects_routes",
+      "duration_seconds": 0.853382
+    }
+  ],
+  "slowest_modules": [
+    {
+      "module": "test_clean_machine_smoke",
+      "tests": 1,
+      "duration_seconds": 68.906
+    },
+    {
+      "module": "test_guard_provenance",
+      "tests": 2,
+      "duration_seconds": 43.936
+    },
+    {
+      "module": "test_no_bare_except",
+      "tests": 1,
+      "duration_seconds": 24.399
+    },
+    {
+      "module": "test_tenancy_routes",
+      "tests": 9,
+      "duration_seconds": 22.822
+    },
+    {
+      "module": "test_experiments_access",
+      "tests": 8,
+      "duration_seconds": 19.788
+    },
+    {
+      "module": "test_api_wiring",
+      "tests": 8,
+      "duration_seconds": 16.606
+    },
+    {
+      "module": "test_code_graph_bindings",
+      "tests": 2,
+      "duration_seconds": 15.729
+    },
+    {
+      "module": "test_select_limit_audit",
+      "tests": 2,
+      "duration_seconds": 14.539
+    },
+    {
+      "module": "test_runs_routes",
+      "tests": 5,
+      "duration_seconds": 13.235
+    },
+    {
+      "module": "test_bio_tool_release_routes",
+      "tests": 10,
+      "duration_seconds": 11.243
+    },
+    {
+      "module": "test_experiments_routes",
+      "tests": 4,
+      "duration_seconds": 7.459
+    },
+    {
+      "module": "test_cross_schema_write_guard",
+      "tests": 6,
+      "duration_seconds": 7.454
+    },
+    {
+      "module": "test_bio_report_routes",
+      "tests": 5,
+      "duration_seconds": 7.39
+    },
+    {
+      "module": "test_tenancy",
+      "tests": 12,
+      "duration_seconds": 6.012
+    },
+    {
+      "module": "test_notes_routes",
+      "tests": 5,
+      "duration_seconds": 4.917
+    },
+    {
+      "module": "test_pi_copy",
+      "tests": 3,
+      "duration_seconds": 3.423
+    },
+    {
+      "module": "test_projects_routes",
+      "tests": 4,
+      "duration_seconds": 3.118
+    },
+    {
+      "module": "test_bio_incidents",
+      "tests": 10,
+      "duration_seconds": 2.892
+    },
+    {
+      "module": "test_scanpy_runner",
+      "tests": 4,
+      "duration_seconds": 2.477
+    },
+    {
+      "module": "test_workflow_stages",
+      "tests": 42,
+      "duration_seconds": 2.436
+    },
+    {
+      "module": "test_bio_code_workspaces_routes",
+      "tests": 6,
+      "duration_seconds": 2.19
+    },
+    {
+      "module": "test_bootstrap_personal",
+      "tests": 4,
+      "duration_seconds": 2.189
+    },
+    {
+      "module": "test_bio_boundary_guard",
+      "tests": 10,
+      "duration_seconds": 1.928
+    },
+    {
+      "module": "test_portability_audit",
+      "tests": 2,
+      "duration_seconds": 1.79
+    },
+    {
+      "module": "test_bio_case_routes",
+      "tests": 5,
+      "duration_seconds": 1.679
+    },
+    {
+      "module": "test_bio_operations_routes",
+      "tests": 10,
+      "duration_seconds": 1.636
+    },
+    {
+      "module": "test_dsh_boundary_governance",
+      "tests": 19,
+      "duration_seconds": 1.462
+    },
+    {
+      "module": "test_rotate_admin_password",
+      "tests": 2,
+      "duration_seconds": 1.388
+    },
+    {
+      "module": "test_tenancy_scoping",
+      "tests": 4,
+      "duration_seconds": 1.364
+    },
+    {
+      "module": "test_route_coverage",
+      "tests": 2,
+      "duration_seconds": 1.229
+    },
+    {
+      "module": "test_app_factory",
+      "tests": 2,
+      "duration_seconds": 1.113
+    },
+    {
+      "module": "test_bio_steps_routes",
+      "tests": 7,
+      "duration_seconds": 1.112
+    },
+    {
+      "module": "test_claim_verifier_plugins",
+      "tests": 5,
+      "duration_seconds": 1.063
+    },
+    {
+      "module": "test_bio_routes",
+      "tests": 7,
+      "duration_seconds": 0.986
+    },
+    {
+      "module": "test_check_plugins",
+      "tests": 6,
+      "duration_seconds": 0.966
+    },
+    {
+      "module": "test_bio_evidence",
+      "tests": 6,
+      "duration_seconds": 0.95
+    },
+    {
+      "module": "test_bio_sampling_validation_routes",
+      "tests": 7,
+      "duration_seconds": 0.895
+    },
+    {
+      "module": "test_check_boundaries",
+      "tests": 3,
+      "duration_seconds": 0.879
+    },
+    {
+      "module": "test_runtime_orchestrator",
+      "tests": 5,
+      "duration_seconds": 0.876
+    },
+    {
+      "module": "test_model_serial",
+      "tests": 1,
+      "duration_seconds": 0.814
+    },
+    {
+      "module": "test_agent_loop_worker",
+      "tests": 2,
+      "duration_seconds": 0.806
+    },
+    {
+      "module": "test_ingest",
+      "tests": 10,
+      "duration_seconds": 0.805
+    },
+    {
+      "module": "test_frontend_boundary",
+      "tests": 2,
+      "duration_seconds": 0.749
+    },
+    {
+      "module": "test_bio_code_worker",
+      "tests": 7,
+      "duration_seconds": 0.721
+    },
+    {
+      "module": "test_bio_read_models_routes",
+      "tests": 6,
+      "duration_seconds": 0.664
+    },
+    {
+      "module": "test_bio_run_detail_routes",
+      "tests": 4,
+      "duration_seconds": 0.655
+    },
+    {
+      "module": "test_async_agent_producer",
+      "tests": 6,
+      "duration_seconds": 0.652
+    },
+    {
+      "module": "test_bio_modes",
+      "tests": 6,
+      "duration_seconds": 0.65
+    },
+    {
+      "module": "test_spec_contract",
+      "tests": 11,
+      "duration_seconds": 0.644
+    },
+    {
+      "module": "test_bio_site_jobs_routes",
+      "tests": 6,
+      "duration_seconds": 0.641
+    }
+  ],
+  "env_gated": {
+    "decorated": 64,
+    "hidden_in_default": 62,
+    "active_in_default": 2,
+    "entries": [
+      {
+        "id": "test_arbitration_atomicity_pg.ArbitrationAtomicityPGTests.test_event_failure_rolls_back_state",
+        "file": "tests/test_arbitration_atomicity_pg.py",
+        "class": "ArbitrationAtomicityPGTests",
+        "test": "test_event_failure_rolls_back_state",
+        "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_arbitration_atomicity_pg.ArbitrationAtomicityPGTests.test_event_failure_rolls_back_new_case",
+        "file": "tests/test_arbitration_atomicity_pg.py",
+        "class": "ArbitrationAtomicityPGTests",
+        "test": "test_event_failure_rolls_back_new_case",
+        "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_audit_contract_domains_pg.AuditContractDomainsPGTests.test_proposal_success_and_blocked_are_audited_with_actor",
+        "file": "tests/test_audit_contract_domains_pg.py",
+        "class": "AuditContractDomainsPGTests",
+        "test": "test_proposal_success_and_blocked_are_audited_with_actor",
+        "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_audit_contract_domains_pg.AuditContractDomainsPGTests.test_artifact_event_audits_actor",
+        "file": "tests/test_audit_contract_domains_pg.py",
+        "class": "AuditContractDomainsPGTests",
+        "test": "test_artifact_event_audits_actor",
+        "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_audit_contract_pg.AuditContractPGTests.test_claim_success_and_denied_are_audited_with_actor",
+        "file": "tests/test_audit_contract_pg.py",
+        "class": "AuditContractPGTests",
+        "test": "test_claim_success_and_denied_are_audited_with_actor",
+        "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_audit_contract_pg.AuditContractPGTests.test_arbitration_success_audits_actor",
+        "file": "tests/test_audit_contract_pg.py",
+        "class": "AuditContractPGTests",
+        "test": "test_arbitration_success_audits_actor",
+        "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_code_capability_e2e_pg.CodeCapabilityE2EPGTest.test_proposal_to_approved_release_audit_sequence",
+        "file": "tests/test_code_capability_e2e_pg.py",
+        "class": "CodeCapabilityE2EPGTest",
+        "test": "test_proposal_to_approved_release_audit_sequence",
+        "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_routes.DataRouteTests.test_profile_and_artifacts",
+        "file": "tests/test_data_routes.py",
+        "class": "DataRouteTests",
+        "test": "test_profile_and_artifacts",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data routes require PostgreSQL sandbox')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_routes.DataRouteTests.test_session_endpoint",
+        "file": "tests/test_data_routes.py",
+        "class": "DataRouteTests",
+        "test": "test_session_endpoint",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data routes require PostgreSQL sandbox')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_routes.DataRouteTests.test_classify",
+        "file": "tests/test_data_routes.py",
+        "class": "DataRouteTests",
+        "test": "test_classify",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data routes require PostgreSQL sandbox')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_routes.DataRouteTests.test_aggregate_endpoint",
+        "file": "tests/test_data_routes.py",
+        "class": "DataRouteTests",
+        "test": "test_aggregate_endpoint",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data routes require PostgreSQL sandbox')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_sandbox.DataSandboxTests.test_classify_and_sensitive",
+        "file": "tests/test_data_sandbox.py",
+        "class": "DataSandboxTests",
+        "test": "test_classify_and_sensitive",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_sandbox.DataSandboxTests.test_profile_suppresses_small_counts",
+        "file": "tests/test_data_sandbox.py",
+        "class": "DataSandboxTests",
+        "test": "test_profile_suppresses_small_counts",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_sandbox.DataSandboxTests.test_aggregate_suppression",
+        "file": "tests/test_data_sandbox.py",
+        "class": "DataSandboxTests",
+        "test": "test_aggregate_suppression",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_sandbox.DataSandboxTests.test_sample_drops_sensitive",
+        "file": "tests/test_data_sandbox.py",
+        "class": "DataSandboxTests",
+        "test": "test_sample_drops_sensitive",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_sandbox.DataSandboxTests.test_artifacts_and_gate",
+        "file": "tests/test_data_sandbox.py",
+        "class": "DataSandboxTests",
+        "test": "test_artifacts_and_gate",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_sandbox.DataSandboxTests.test_validate_catches_small_n",
+        "file": "tests/test_data_sandbox.py",
+        "class": "DataSandboxTests",
+        "test": "test_validate_catches_small_n",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_sandbox.DataSandboxTests.test_provider_allowlist",
+        "file": "tests/test_data_sandbox.py",
+        "class": "DataSandboxTests",
+        "test": "test_provider_allowlist",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_sandbox.DataSandboxTests.test_session_templates",
+        "file": "tests/test_data_sandbox.py",
+        "class": "DataSandboxTests",
+        "test": "test_session_templates",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_data_sandbox.DataSandboxTests.test_update_creates_new_version",
+        "file": "tests/test_data_sandbox.py",
+        "class": "DataSandboxTests",
+        "test": "test_update_creates_new_version",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'data sandbox is PostgreSQL-backed')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_docling_minimal_pdf.DoclingMinimalPdfTest.test_minimal_pdf_text",
+        "file": "tests/test_docling_minimal_pdf.py",
+        "class": "DoclingMinimalPdfTest",
+        "test": "test_minimal_pdf_text",
+        "condition": "env_gated(os.environ.get('SCIPAL_DOCLING_TEST') == '1', 'set SCIPAL_DOCLING_TEST=1 to run docling integration')",
+        "family": "env-runtime",
+        "active_in_default": false
+      },
+      {
+        "id": "test_journal_optimizer.JournalOptimizerTests.test_real_pdf_title_extraction",
+        "file": "tests/test_journal_optimizer.py",
+        "class": "JournalOptimizerTests",
+        "test": "test_real_pdf_title_extraction",
+        "condition": "env_gated(Path('D:/sciPal/documents/s41598-026-72616-6.pdf').exists() and Path('G:/PIIS0092867426012869.pdf').exists(), 'local PDF fixtures are not shipped in the repo')",
+        "family": "env-runtime",
+        "active_in_default": true
+      },
+      {
+        "id": "test_nextflow_e2e.NextflowE2ETest.test_minimal_pipeline_through_launcher",
+        "file": "tests/test_nextflow_e2e.py",
+        "class": "NextflowE2ETest",
+        "test": "test_minimal_pipeline_through_launcher",
+        "condition": "env_gated(os.environ.get('SCIPAL_NEXTFLOW_E2E') == '1' and shutil.which('docker'), 'set SCIPAL_NEXTFLOW_E2E=1 and install Docker to run the real Nextflow E2E')",
+        "family": "e2e",
+        "active_in_default": false
+      },
+      {
+        "id": "test_online_abstract.AbstractPaperTests.test_abstract_then_fulltext_upgrade",
+        "file": "tests/test_online_abstract.py",
+        "class": "AbstractPaperTests",
+        "test": "test_abstract_then_fulltext_upgrade",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_online_candidates.CandidateIntegrationTests.test_upsert_idempotent_and_status_preserved",
+        "file": "tests/test_online_candidates.py",
+        "class": "CandidateIntegrationTests",
+        "test": "test_upsert_idempotent_and_status_preserved",
+        "condition": "env_gated(_dsn(), 'SCIPAL_CORE_DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_online_candidates.CandidateIntegrationTests.test_ingest_status_rejects_unknown",
+        "file": "tests/test_online_candidates.py",
+        "class": "CandidateIntegrationTests",
+        "test": "test_ingest_status_rejects_unknown",
+        "condition": "env_gated(_dsn(), 'SCIPAL_CORE_DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_paper_annotations.AnnotationIntegrationTests.test_sentence_and_paragraph_and_note",
+        "file": "tests/test_paper_annotations.py",
+        "class": "AnnotationIntegrationTests",
+        "test": "test_sentence_and_paragraph_and_note",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_paper_annotations.AnnotationIntegrationTests.test_cross_paper_target_rejected",
+        "file": "tests/test_paper_annotations.py",
+        "class": "AnnotationIntegrationTests",
+        "test": "test_cross_paper_target_rejected",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_paper_annotations.AnnotationIntegrationTests.test_soft_delete_and_tag_filter",
+        "file": "tests/test_paper_annotations.py",
+        "class": "AnnotationIntegrationTests",
+        "test": "test_soft_delete_and_tag_filter",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_paper_annotations.AnnotationIntegrationTests.test_update_is_paper_scoped",
+        "file": "tests/test_paper_annotations.py",
+        "class": "AnnotationIntegrationTests",
+        "test": "test_update_is_paper_scoped",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_paper_annotations.AnnotationIntegrationTests.test_canonical_counts_unchanged",
+        "file": "tests/test_paper_annotations.py",
+        "class": "AnnotationIntegrationTests",
+        "test": "test_canonical_counts_unchanged",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_paper_citations.CitationIntegrationTests.test_external_id_idempotent",
+        "file": "tests/test_paper_citations.py",
+        "class": "CitationIntegrationTests",
+        "test": "test_external_id_idempotent",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_paper_citations.CitationIntegrationTests.test_enrich_edges_and_queries",
+        "file": "tests/test_paper_citations.py",
+        "class": "CitationIntegrationTests",
+        "test": "test_enrich_edges_and_queries",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_paper_citations.CitationIntegrationTests.test_enrich_idempotent",
+        "file": "tests/test_paper_citations.py",
+        "class": "CitationIntegrationTests",
+        "test": "test_enrich_idempotent",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_paper_citations.CitationIntegrationTests.test_network_failure_does_not_raise",
+        "file": "tests/test_paper_citations.py",
+        "class": "CitationIntegrationTests",
+        "test": "test_network_failure_does_not_raise",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_parameter_memory_e2e_pg.ParameterMemoryE2EPGTest.test_memory_record_query_invalidate_and_audit",
+        "file": "tests/test_parameter_memory_e2e_pg.py",
+        "class": "ParameterMemoryE2EPGTest",
+        "test": "test_memory_record_query_invalidate_and_audit",
+        "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_path_guard.PathGuardTest.test_symlink_escape_rejected",
+        "file": "tests/test_path_guard.py",
+        "class": "PathGuardTest",
+        "test": "test_symlink_escape_rejected",
+        "condition": "env_gated(_symlink_available())",
+        "family": "env-os",
+        "active_in_default": false
+      },
+      {
+        "id": "test_proposal_submit.ProposalSubmitTest.test_submit_is_idempotent_in_transaction",
+        "file": "tests/test_proposal_submit.py",
+        "class": "ProposalSubmitTest",
+        "test": "test_submit_is_idempotent_in_transaction",
+        "condition": "env_gated(os.environ.get('SCIPAL_PROPOSAL_TEST_DB'), 'explicit proposal test DB not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_raw_store_integration.RawStoreIntegrationTest.test_save_is_idempotent_and_links",
+        "file": "tests/test_raw_store_integration.py",
+        "class": "RawStoreIntegrationTest",
+        "test": "test_save_is_idempotent_and_links",
+        "condition": "env_gated(DSN and SAMPLE.exists(), 'PG DSN or sample JATS missing')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_real_pg_channel.RealPGChannelTest.test_core_select_one",
+        "file": "tests/test_real_pg_channel.py",
+        "class": "RealPGChannelTest",
+        "test": "test_core_select_one",
+        "condition": "env_gated(os.environ.get('SCIPAL_CORE_DSN') or os.environ.get('SCIPAL_PG_DSN'), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_regeneration_worker.RegenerationWorkerDbTest.test_run_once_creates_one_draft_in_transaction",
+        "file": "tests/test_regeneration_worker.py",
+        "class": "RegenerationWorkerDbTest",
+        "test": "test_run_once_creates_one_draft_in_transaction",
+        "condition": "env_gated(os.environ.get('SCIPAL_PROPOSAL_TEST_DB'), 'explicit proposal test DB not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_retriever_plugins.RetrieverPluginTests.test_retriever_plugins_are_registered",
+        "file": "tests/test_retriever_plugins.py",
+        "class": "RetrieverPluginTests",
+        "test": "test_retriever_plugins_are_registered",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'retriever plugin tests require PostgreSQL')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_retriever_plugins.RetrieverPluginTests.test_bm25_respects_corpus_and_ranks",
+        "file": "tests/test_retriever_plugins.py",
+        "class": "RetrieverPluginTests",
+        "test": "test_bm25_respects_corpus_and_ranks",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'retriever plugin tests require PostgreSQL')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_retriever_plugins.RetrieverPluginTests.test_runner_validates_retriever_output",
+        "file": "tests/test_retriever_plugins.py",
+        "class": "RetrieverPluginTests",
+        "test": "test_runner_validates_retriever_output",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'retriever plugin tests require PostgreSQL')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_retriever_plugins.RetrieverPluginTests.test_hybrid_reads_paper_id_from_metadata",
+        "file": "tests/test_retriever_plugins.py",
+        "class": "RetrieverPluginTests",
+        "test": "test_hybrid_reads_paper_id_from_metadata",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'retriever plugin tests require PostgreSQL')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_review_systematic_pg.SystematicReviewPGTests.test_project_members_and_access",
+        "file": "tests/test_review_systematic_pg.py",
+        "class": "SystematicReviewPGTests",
+        "test": "test_project_members_and_access",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_review_systematic_pg.SystematicReviewPGTests.test_screening_prisma_and_adjudication",
+        "file": "tests/test_review_systematic_pg.py",
+        "class": "SystematicReviewPGTests",
+        "test": "test_screening_prisma_and_adjudication",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_review_systematic_pg.SystematicReviewPGTests.test_conflicts_and_events",
+        "file": "tests/test_review_systematic_pg.py",
+        "class": "SystematicReviewPGTests",
+        "test": "test_conflicts_and_events",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_review_systematic_pg.SystematicReviewPGTests.test_evidence_roundtrip",
+        "file": "tests/test_review_systematic_pg.py",
+        "class": "SystematicReviewPGTests",
+        "test": "test_evidence_roundtrip",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_review_systematic_pg.SystematicReviewPGTests.test_reports_render",
+        "file": "tests/test_review_systematic_pg.py",
+        "class": "SystematicReviewPGTests",
+        "test": "test_reports_render",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_route_contract_pg.RouteContractPGTest.test_health_200",
+        "file": "tests/test_route_contract_pg.py",
+        "class": "RouteContractPGTest",
+        "test": "test_health_200",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_route_contract_pg.RouteContractPGTest.test_missing_paper_requires_auth_401",
+        "file": "tests/test_route_contract_pg.py",
+        "class": "RouteContractPGTest",
+        "test": "test_missing_paper_requires_auth_401",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_route_contract_pg.RouteContractPGTest.test_pdf_requires_auth_401",
+        "file": "tests/test_route_contract_pg.py",
+        "class": "RouteContractPGTest",
+        "test": "test_pdf_requires_auth_401",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_route_contract_pg.RouteContractPGTest.test_qa_empty_payload_400",
+        "file": "tests/test_route_contract_pg.py",
+        "class": "RouteContractPGTest",
+        "test": "test_qa_empty_payload_400",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_route_matrix_pg.RouteMatrixPGTest.test_health_200",
+        "file": "tests/test_route_matrix_pg.py",
+        "class": "RouteMatrixPGTest",
+        "test": "test_health_200",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_route_matrix_pg.RouteMatrixPGTest.test_unauthenticated_401",
+        "file": "tests/test_route_matrix_pg.py",
+        "class": "RouteMatrixPGTest",
+        "test": "test_unauthenticated_401",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_route_matrix_pg.RouteMatrixPGTest.test_missing_paper_404",
+        "file": "tests/test_route_matrix_pg.py",
+        "class": "RouteMatrixPGTest",
+        "test": "test_missing_paper_404",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_route_matrix_pg.RouteMatrixPGTest.test_pdf_without_signed_url_403",
+        "file": "tests/test_route_matrix_pg.py",
+        "class": "RouteMatrixPGTest",
+        "test": "test_pdf_without_signed_url_403",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_route_matrix_pg.RouteMatrixPGTest.test_qa_empty_payload_400",
+        "file": "tests/test_route_matrix_pg.py",
+        "class": "RouteMatrixPGTest",
+        "test": "test_qa_empty_payload_400",
+        "condition": "env_gated(DSN, 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_s1_questions.QuestionSetTests.test_gold_sentences_exist_and_belong",
+        "file": "tests/test_s1_questions.py",
+        "class": "QuestionSetTests",
+        "test": "test_gold_sentences_exist_and_belong",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_s1_questions_v11.V11QuestionTests.test_acceptable_ids_exist",
+        "file": "tests/test_s1_questions_v11.py",
+        "class": "V11QuestionTests",
+        "test": "test_acceptable_ids_exist",
+        "condition": "env_gated(_dsn(), 'PostgreSQL DSN not configured')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_security_config.SecurityConfigTests.test_body_limit_and_cookie_flags",
+        "file": "tests/test_security_config.py",
+        "class": "SecurityConfigTests",
+        "test": "test_body_limit_and_cookie_flags",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_DSN'), 'security config requires app env')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_source_phase3.Phase3Test.test_quarantine_store",
+        "file": "tests/test_source_phase3.py",
+        "class": "Phase3Test",
+        "test": "test_quarantine_store",
+        "condition": "env_gated(os.environ.get('SCIPAL_PG_OWNER_DSN'), 'PG DSN missing')",
+        "family": "env-pg",
+        "active_in_default": false
+      },
+      {
+        "id": "test_source_records.SourceRecordTests.test_pmc_adapter",
+        "file": "tests/test_source_records.py",
+        "class": "SourceRecordTests",
+        "test": "test_pmc_adapter",
+        "condition": "env_gated(SAMPLE.exists(), 'sample JATS missing')",
+        "family": "env-runtime",
+        "active_in_default": true
+      }
+    ]
+  }
+}

@@ -21,7 +21,6 @@ from services.security.path_guard import PathGuardError, validate_pmcid
 import json
 import os
 import queue
-import sqlite3
 import threading
 import time
 import uuid
@@ -30,7 +29,6 @@ from pathlib import Path
 from config.paths import EMBEDDING_MODEL, EMBEDDING_REVISION
 from services.papers import pg_writes as paper_pg_writes
 from services.papers import preflight
-from services.papers.pg_writes import update_metadata_if_exists
 from services.search.ingest_tasks import task_store_for
 from services.search.ingest_writer import writer_for
 from typing import Any, Callable, Iterable, Mapping, Sequence
@@ -349,161 +347,10 @@ class IngestService:
                 written += 1
             paper_pg_writes.write_papers_batch(paper_rows, children)
             return written
+        raise RuntimeError(
+            "PostgreSQL ingest writer is required; SQLite ingest writer has been removed"
+        )
 
-
-    def _write_batch_sqlite(self, conn, parsed: Sequence[Mapping[str, Any]]) -> int:
-        written = 0
-        metadata_updates: list[tuple[str, object, object, object]] = []
-        children: list[tuple[str, list[dict], list[dict]]] = []
-        paper_rows: list[dict] = []
-        # `paragraphs_ad` deletes from FTS5 with `WHERE para_id = ?`, which is a
-        # full scan per deleted row (para_id is UNINDEXED). Dropping it for the
-        # batch and deleting by a single set-based join keeps re-ingest fast.
-        has_fts = conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='paragraphs_fts'"
-        ).fetchone() is not None
-        has_sentences = conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='sentences'"
-        ).fetchone() is not None
-        paper_cols = {row[1] for row in conn.execute("PRAGMA table_info(papers)")}
-        if has_fts:
-            conn.execute("DROP TRIGGER IF EXISTS paragraphs_ad")
-        try:
-            with conn:  # BEGIN ... COMMIT; any exception rolls the whole batch back
-                for item in parsed:
-                    data = item["data"]
-                    paper_id = _paper_id(item["pmc_id"])
-                    if preflight.enabled():
-                        report = preflight.audit_and_repair(data, paper_id, "pmc_xml")
-                        if report.errors:
-                            raise preflight.PreflightError(
-                                f"{paper_id}: {'; '.join(report.errors)}"
-                            )
-                    if has_fts:
-                        # REPLACE does not fire DELETE triggers by default, so the
-                        # old papers_fts row must be removed explicitly.
-                        conn.execute(
-                            "DELETE FROM papers_fts WHERE paper_id = ?", (paper_id,)
-                        )
-                    filename = f"{item['pmc_id']}.xml"
-                    paper_rows.append(
-                        {
-                            "paper_id": paper_id,
-                            "filename": filename,
-                            "title": data.get("title"),
-                            "abstract": data.get("abstract") or "",
-                            "authors": data.get("authors") or "",
-                            "journal": data.get("journal") or "",
-                            "year": data.get("year"),
-                            "doi": data.get("doi") or "",
-                        }
-                    )
-                    conn.execute(
-                        """
-                        INSERT OR REPLACE INTO papers
-                        (paper_id, filename, title, abstract, authors, parse_engine)
-                        VALUES (?, ?, ?, ?, ?, 'xml')
-                        """,
-                        (
-                            paper_id,
-                            filename,
-                            data.get("title"),
-                            data.get("abstract") or "",
-                            data.get("authors") or "",
-                        ),
-                    )
-                    if {"journal", "year", "doi"} <= paper_cols:
-                        conn.execute(
-                            "UPDATE papers SET journal = ?, year = ?, doi = ? WHERE paper_id = ?",
-                            (
-                                data.get("journal") or "",
-                                data.get("year"),
-                                data.get("doi") or "",
-                                paper_id,
-                            ),
-                        )
-                        metadata_updates.append(
-                            (paper_id, data.get("journal"), data.get("year"), data.get("doi"))
-                        )
-                    if has_fts:
-                        conn.execute(
-                            "DELETE FROM paragraphs_fts WHERE para_id IN "
-                            "(SELECT para_id FROM paragraphs WHERE paper_id = ?)",
-                            (paper_id,),
-                        )
-                    conn.execute("DELETE FROM sentences WHERE paper_id = ?", (paper_id,)) if has_sentences else None
-                    conn.execute("DELETE FROM paragraphs WHERE paper_id = ?", (paper_id,))
-                    from build_db.sentence_geometry import split_sentences
-
-                    paper_paragraphs: list[dict] = []
-                    paper_sentences: list[dict] = []
-                    for index, para in enumerate(data.get("paragraphs") or []):
-                        para_id = f"{paper_id}_para_{index:05d}"
-                        path = para.get("path") or []
-                        paragraph_row = {
-                            "para_id": para_id,
-                            "section_level1": (path[0] if path else para.get("section")) or "",
-                            "text": para.get("text") or "",
-                            "sequence": para.get("sequence") or index,
-                        }
-                        paper_paragraphs.append(paragraph_row)
-                        conn.execute(
-                            """
-                            INSERT OR REPLACE INTO paragraphs
-                            (para_id, paper_id, section_level1, text, sequence, parse_engine)
-                            VALUES (?, ?, ?, ?, ?, 'xml')
-                            """,
-                            (
-                                para_id,
-                                paper_id,
-                                paragraph_row["section_level1"],
-                                paragraph_row["text"],
-                                paragraph_row["sequence"],
-                            ),
-                        )
-                        for sent_index, text in enumerate(split_sentences(para.get("text") or "")):
-                            if not has_sentences:
-                                break
-                            sentence_row = {
-                                "sentence_id": f"{para_id}_sent_{sent_index:03d}",
-                                "para_id": para_id,
-                                "text": text,
-                                "sequence": sent_index,
-                            }
-                            paper_sentences.append(sentence_row)
-                            conn.execute(
-                                "INSERT OR REPLACE INTO sentences "
-                                "(sentence_id, para_id, paper_id, text, sequence, section_id) "
-                                "VALUES (?, ?, ?, ?, ?, NULL)",
-                                (
-                                    sentence_row["sentence_id"],
-                                    para_id,
-                                    paper_id,
-                                    text,
-                                    sent_index,
-                                ),
-                            )
-                    children.append((paper_id, paper_paragraphs, paper_sentences))
-                    written += 1
-                if paper_pg_writes.enabled():
-                    paper_pg_writes.write_papers_batch(paper_rows, children)
-        finally:
-            if has_fts:
-                conn.execute(
-                    """
-                    CREATE TRIGGER IF NOT EXISTS paragraphs_ad AFTER DELETE ON paragraphs BEGIN
-                      DELETE FROM paragraphs_fts WHERE para_id = old.para_id;
-                    END
-                    """
-                )
-                conn.commit()
-        # Best-effort immediate PG metadata sync for rows already present in PG.
-        # New rows still rely on the outbox; a missing PG row is not a failure.
-        for paper_id, journal, year, doi in metadata_updates:
-            update_metadata_if_exists(
-                paper_id, journal=journal, year=year, doi=doi, db_path=self.db_path
-            )
-        return written
 
     def _embed_batch(self, parsed: Sequence[Mapping[str, Any]]) -> int:
         if not parsed:
@@ -537,7 +384,7 @@ class IngestService:
         return target if downloader.download_xml(pmc_id) else None
 
     def _default_parse(self, path: Path) -> Mapping[str, Any] | None:
-        from build_db.import_jats import parse_file
+        from build_db.jats_parser import parse_file
 
         data = parse_file(path)
         metadata = data.get("metadata") or {}

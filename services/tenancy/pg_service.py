@@ -14,7 +14,7 @@ from typing import Any
 
 from config.settings import DATABASE_PATH
 
-from .schema import ROLES
+from .roles import ROLES
 from . import pg_writes
 
 DEFAULT_WORKSPACE_ID = "ws_default"
@@ -246,7 +246,23 @@ def get_user(user_id: str, *, db_path=DATABASE_PATH):
 
 
 def authorize(user_id: str, workspace_id: str, action: str, *, db_path=DATABASE_PATH):
-    if action not in ACTIONS:
+    from services.security.authorization import resolve_action
+
+    if action not in ACTIONS and resolve_action(action) is None:
         raise TenancyError(f"unknown action: {action}")
     membership = get_membership(workspace_id, user_id, db_path=db_path)
-    return bool(membership and action in ROLE_PERMISSIONS[membership.role])
+    if not membership:
+        return False
+    from services.security.authorization import authorize as policy_authorize
+    from services.security.authorization import legacy_actions_for_role
+    from services.tenancy.capabilities import Principal
+
+    decision = policy_authorize(
+        Principal(user_id=user_id, memberships={workspace_id: membership.role}),
+        action,
+        f"workspace:{workspace_id}",
+        legacy_only=True,
+    )
+    if action in ACTIONS:
+        return decision.allowed and action in legacy_actions_for_role(membership.role)
+    return decision.allowed

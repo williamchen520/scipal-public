@@ -52,8 +52,6 @@ def issues_in(path: Path) -> list[str]:
             ("tmp-literal", TMP_LITERAL),
         )
         for label, pattern in checks:
-            if label == "cwd-dependent" and path.name == "self_check.py":
-                continue
             if pattern.search(line):
                 findings.append(f"{path.relative_to(ROOT)}:{lineno}: {label}: {line.strip()[:180]}")
     return findings

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import subprocess
 from contextvars import ContextVar
@@ -15,7 +16,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Sequence
 
 from code_rag.implement import parse_response
-from services.agents.bio_code import (
+from services.agents.bio_code_contracts import (
     CodeAuthoringError,
     CodeAuthoringRequest,
     CodeProposal,
@@ -24,6 +25,7 @@ from services.agents.bio_code import (
 from services.agents.ts_agent_policy import allowed_tools
 from services.runtime.bio_context import ContextPackError
 from services.runtime.ts_agent_context import build_context_anchor
+from services.security.prompt_guard import assess_prompt_injection, redact_secrets
 
 _ACTIVE_CONTEXT_ANCHOR: ContextVar[str] = ContextVar(
     "scipal_ts_agent_context_anchor", default="",
@@ -64,8 +66,11 @@ class TsAgentCodeAuthoringProvider(LocalCodeAuthoringProvider):
 
     def _safe_env(self) -> dict[str, str]:
         env = os.environ.copy()
-        for key in FORBIDDEN_ENV_KEYS:
-            env.pop(key, None)
+        for key in list(env):
+            if key in FORBIDDEN_ENV_KEYS or re.search(
+                r"(SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|APIKEY|DSN)$", key, re.I,
+            ):
+                env.pop(key, None)
         anchor = _ACTIVE_CONTEXT_ANCHOR.get()
         if anchor:
             env["SCIPAL_TS_AGENT_CONTEXT_ANCHOR"] = anchor
@@ -98,6 +103,14 @@ class TsAgentCodeAuthoringProvider(LocalCodeAuthoringProvider):
             raise CodeAuthoringError(
                 "SCIPAL_TS_AGENT_COMMAND is not configured",
                 "ts_agent_not_configured",
+            )
+        system_prompt = redact_secrets(system_prompt)
+        user_prompt = redact_secrets(user_prompt)
+        risk = assess_prompt_injection(system_prompt + "\n" + user_prompt)
+        if risk["blocked"]:
+            raise CodeAuthoringError(
+                "prompt injection signal detected: " + ", ".join(risk["reasons"]),
+                "prompt_injection_blocked",
             )
         payload = {
             "protocol": "scipal.ts-agent.v1",

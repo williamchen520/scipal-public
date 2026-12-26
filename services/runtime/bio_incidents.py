@@ -1,11 +1,12 @@
 """K6.5: execution incident classification and repair audit."""
 
 from __future__ import annotations
+from services.security.enforcement import require_service_authorization
 
 import hashlib
 import json
 import uuid
-from typing import Any
+from typing import Any, Callable
 
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
@@ -15,6 +16,14 @@ from services.runtime.bio_validation import run_contract_identity
 REPAIR_TYPES = {
     "transient_retry", "param_fix", "code_fix", "reference_fix", "data_fix", "infrastructure_fix",
 }
+
+_STEP_REGISTRY_FACTORY: Callable[[], Any] | None = None
+
+
+def configure_step_registry_factory(factory: Callable[[], Any]) -> None:
+    """Register the step-registry factory without importing bio_steps here."""
+    global _STEP_REGISTRY_FACTORY
+    _STEP_REGISTRY_FACTORY = factory
 
 
 class IncidentError(ValueError):
@@ -114,6 +123,7 @@ class IncidentRegistry:
         return [_row(row) for row in rows if row]
 
     def report(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         error_code = str(payload.get("error_code") or "").strip()
         if not error_code:
             raise IncidentError("error_code is required", "error_code_required")
@@ -151,6 +161,7 @@ class IncidentRegistry:
         return _row(row) or {}
 
     def add_repair(self, workspace_id: str, actor: str, incident_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         incident = self.get_incident(workspace_id, incident_id)
         if incident is None:
             raise IncidentError("incident not found", "incident_not_found")
@@ -201,6 +212,7 @@ class IncidentRegistry:
         return _row(row)
 
     def approve_repair(self, workspace_id: str, actor: str, repair_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        require_service_authorization("write")
         repair = self.get_repair(workspace_id, repair_id)
         if repair is None:
             raise IncidentError("repair not found", "repair_not_found")
@@ -230,6 +242,7 @@ class IncidentRegistry:
         return {"repair": _row(row) or {}, "review": review}
 
     def resume_incident(self, workspace_id: str, user_id: str, incident_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        require_service_authorization("write")
         payload = payload or {}
         incident = self.get_incident(workspace_id, incident_id)
         if incident is None:
@@ -249,8 +262,12 @@ class IncidentRegistry:
         repair = _row(repair_row)
         if repair is None:
             raise IncidentError("incident has no approved repair", "repair_not_approved")
-        from services.runtime.bio_steps import BioStepRegistry
-        steps = BioStepRegistry()
+        if _STEP_REGISTRY_FACTORY is None:
+            raise IncidentError(
+                "step registry is not configured",
+                "step_registry_unavailable",
+            )
+        steps = _STEP_REGISTRY_FACTORY()
         checkpoint_id = str(payload.get("base_checkpoint_id") or repair.get("resume_from_checkpoint") or "").strip()
         if not checkpoint_id or checkpoint_id.lower() in {"true", "latest"}:
             checkpoints = steps.list_checkpoints(workspace_id, source_run_id)
@@ -274,6 +291,7 @@ class IncidentRegistry:
         return {"incident": incident, "repair": self.get_repair(workspace_id, str(repair.get("repair_id"))), "run": run}
 
     def close_incident(self, workspace_id: str, actor: str, incident_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         incident = self.get_incident(workspace_id, incident_id)
         if incident is None:
             raise IncidentError("incident not found", "incident_not_found")

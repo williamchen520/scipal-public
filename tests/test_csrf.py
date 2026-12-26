@@ -1,4 +1,4 @@
-﻿"""CSRF double-submit contract for cookie sessions."""
+"""CSRF double-submit contract for cookie sessions."""
 
 import os
 import unittest

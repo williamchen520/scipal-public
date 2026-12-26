@@ -1,13 +1,11 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """P3 cron: check Crossref/OpenAlex retraction flags for papers with a DOI."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import sqlite3
 
-from config.settings import DATABASE_PATH
 from services.db.pg_pool import main_read_connection
 from services.trust.retraction import check_doi, flag_paper
 
@@ -40,11 +38,7 @@ def main() -> int:
             continue
         flagged += 1
         if not args.dry_run:
-            conn = sqlite3.connect(str(DATABASE_PATH))
-            try:
-                flag_paper(conn, str(row["paper_id"]), flags)
-            finally:
-                conn.close()
+            flag_paper(None, str(row["paper_id"]), flags)
     result = {"checked": len(rows), "flagged": flagged, "dry_run": args.dry_run}
     print(json.dumps(result, ensure_ascii=False) if args.json else result)
     return 0

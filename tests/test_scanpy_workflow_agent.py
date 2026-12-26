@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 from services.agents.builtin import build_agent_registry
-from services.agents.reference.scanpy_workflow import ScanpyWorkflowAgent
+from services.agents.builtin_agents.scanpy_workflow import ScanpyWorkflowAgent
 
 
 def _step(step_id: str) -> dict:
@@ -31,7 +31,7 @@ class ScanpyWorkflowAgentTest(unittest.TestCase):
 
     def test_execute_runs_contract_with_approved_nodes(self):
         with mock.patch(
-            "services.agents.reference.scanpy_workflow.ScanpyLocalRunner"
+            "services.agents.builtin_agents.scanpy_workflow.ScanpyLocalRunner"
         ) as runner_cls:
             runner_cls.return_value.run_contract.return_value = {
                 "status": "completed",
@@ -53,7 +53,7 @@ class ScanpyWorkflowAgentTest(unittest.TestCase):
 
     def test_awaiting_gate_is_failed_closed(self):
         with mock.patch(
-            "services.agents.reference.scanpy_workflow.ScanpyLocalRunner"
+            "services.agents.builtin_agents.scanpy_workflow.ScanpyLocalRunner"
         ) as runner_cls:
             runner_cls.return_value.run_contract.return_value = {
                 "status": "awaiting_approval",

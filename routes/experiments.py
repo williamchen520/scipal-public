@@ -23,6 +23,8 @@ from services.experiments import (
     update_experiment,
 )
 from services.tenancy.web import resolve_workspace
+from services.security.object_acl import ObjectRef, authorize_object, visible_rows
+from services.security.principal import current
 
 
 def _pg_read() -> bool:
@@ -58,6 +60,13 @@ def build_experiments_blueprint(*, db_path: str | Path, log: Any = None) -> Blue
             rows = list_experiments(project_id, workspace_id, user_id, db_path=db)
         if rows is None:
             return jsonify({"error": "Project not found"}), 404
+        rows = visible_rows(
+            current(),
+            rows,
+            resource_type="experiment",
+            owner_key="owner_user_id",
+            default_visibility="workspace",
+        )
         return jsonify({"experiments": rows})
 
     @bp.post("/api/projects/<project_id>/experiments")
@@ -131,6 +140,18 @@ def build_experiments_blueprint(*, db_path: str | Path, log: Any = None) -> Blue
         else:
             row = get_experiment(experiment_id, workspace_id, user_id, db_path=db)
         if not row:
+            return jsonify({"error": "Experiment not found"}), 404
+        if current() is not None and not authorize_object(
+            current(),
+            "read",
+            ObjectRef(
+                "experiment",
+                experiment_id,
+                str(row.get("workspace_id") or workspace_id),
+                str(row.get("owner_user_id") or ""),
+                "workspace",
+            ),
+        ).allowed:
             return jsonify({"error": "Experiment not found"}), 404
         return jsonify(row)
 

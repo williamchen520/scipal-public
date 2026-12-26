@@ -1,5 +1,6 @@
 import os
 import unittest
+from tests.support.env_gate import env_gated
 
 from services.proposals.drafts import validate_evidence_tree
 
@@ -14,7 +15,7 @@ class ProposalTreeValidationTest(unittest.TestCase):
             validate_evidence_tree({"text": "plain"})
 
 
-@unittest.skipUnless(os.environ.get("SCIPAL_PROPOSAL_TEST_DB"), "explicit proposal test DB not configured")
+@env_gated(os.environ.get("SCIPAL_PROPOSAL_TEST_DB"), "explicit proposal test DB not configured")
 class ProposalSubmitTest(unittest.TestCase):
     def test_submit_is_idempotent_in_transaction(self):
         from services.db.pg_pool import core_connection

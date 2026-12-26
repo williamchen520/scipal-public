@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import os
 import unittest
+from tests.support.env_gate import env_gated
 
 
-@unittest.skipUnless(os.environ.get("SCIPAL_PG_DSN"), "security config requires app env")
+@env_gated(os.environ.get("SCIPAL_PG_DSN"), "security config requires app env")
 class SecurityConfigTests(unittest.TestCase):
     def test_body_limit_and_cookie_flags(self) -> None:
         import api_server

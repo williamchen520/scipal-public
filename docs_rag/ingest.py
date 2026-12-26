@@ -19,6 +19,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from docs_rag.chunking import chunk_markdown  # noqa: E402
+from docs_rag.extract import (  # noqa: E402
+    SUPPORTED_SUFFIXES,
+    extract_document,
+    extract_html,
+    fetch_url,
+    summary_from_text,
+)
 from scripts.build_docs_index import CATEGORIES, category, title_and_summary  # noqa: E402
 
 GENERATED = {
@@ -31,14 +38,19 @@ GENERATED = {
 def doc_files(docs_dir: Path) -> list[Path]:
     return sorted(
         path
-        for path in docs_dir.rglob("*.md")
-        if path.resolve() not in {p.resolve() for p in GENERATED}
+        for path in docs_dir.rglob("*")
+        if path.is_file()
+        and path.suffix.lower() in SUPPORTED_SUFFIXES
+        and path.resolve() not in {p.resolve() for p in GENERATED}
     )
 
 
-def doc_id_for(path: Path, docs_dir: Path) -> str:
-    rel = path.relative_to(docs_dir).as_posix()
+def doc_id_for_rel(rel: str) -> str:
     return "doc_" + hashlib.sha1(rel.encode("utf-8")).hexdigest()[:16]
+
+
+def doc_id_for(path: Path, docs_dir: Path) -> str:
+    return doc_id_for_rel(path.relative_to(docs_dir).as_posix())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -53,6 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--doc-version", default="")
     parser.add_argument("--source-url", default="")
     parser.add_argument("--license", default="")
+    parser.add_argument("--url", action="append", default=[], help="additional web page URL to ingest")
     args = parser.parse_args(argv)
     if not args.dsn:
         raise SystemExit("SCIPAL_DOCS_DSN is required")
@@ -69,20 +82,58 @@ def main(argv: list[str] | None = None) -> int:
 
     total_docs = 0
     total_chunks = 0
+    sources: list[dict[str, object]] = []
+    for path in files:
+        rel = path.relative_to(docs_dir).as_posix()
+        suffix = path.suffix.lower()
+        if suffix == ".md":
+            content = path.read_text(encoding="utf-8", errors="ignore")
+            title, summary = title_and_summary(path)
+        elif suffix in {".html", ".htm"}:
+            title, content = extract_html(path.read_text(encoding="utf-8", errors="ignore"))
+            title, summary = summary_from_text(content, title or path.stem)
+        else:
+            content = extract_document(path)
+            title, summary = summary_from_text(content, path.stem)
+        try:
+            category_value = category(path)
+        except ValueError:
+            category_value = args.source_kind
+        sources.append(
+            {
+                "rel": rel,
+                "content": content,
+                "title": title,
+                "summary": summary,
+                "category": category_value,
+                "source_url": args.source_url,
+            }
+        )
+    for url in args.url:
+        title, content = fetch_url(url)
+        title, summary = summary_from_text(content, title or url)
+        sources.append(
+            {
+                "rel": url,
+                "content": content,
+                "title": title,
+                "summary": summary,
+                "category": args.source_kind,
+                "source_url": url or args.source_url,
+            }
+        )
     with psycopg.connect(args.dsn) as conn:
         run = conn.execute(
             "INSERT INTO docs_rag.ingest_runs (model, status) VALUES (%s, 'running') RETURNING run_id",
             (args.model,),
         ).fetchone()[0]
-        for path in files:
-            rel = path.relative_to(docs_dir).as_posix()
-            content = path.read_text(encoding="utf-8", errors="ignore")
-            title, summary = title_and_summary(path)
-            try:
-                category_value = category(path)
-            except ValueError:
-                category_value = args.source_kind
-            doc_id = doc_id_for(path, docs_dir)
+        for source in sources:
+            rel = str(source["rel"])
+            content = str(source["content"])
+            title = str(source["title"])
+            summary = str(source["summary"])
+            category_value = str(source["category"])
+            doc_id = doc_id_for_rel(rel)
             chunks = chunk_markdown(content)
             conn.execute(
                 """
@@ -110,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
                     args.tool_id,
                     args.tool_version,
                     args.doc_version,
-                    args.source_url,
+                    str(source["source_url"]),
                     hashlib.sha256(content.encode("utf-8")).hexdigest(),
                     args.license,
                 ),

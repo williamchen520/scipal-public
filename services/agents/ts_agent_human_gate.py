@@ -9,6 +9,11 @@ from typing import Any
 
 from services.agents.ts_agent_policy import authorize_tool_call
 from services.governance.approvals import ApprovalError, ApprovalRegistry
+from services.security.agent_authorization import (
+    auth_required,
+    authorize_actor_action,
+    resolve_principal,
+)
 
 AUTHORITY_LEVELS = frozenset({"L3", "L4"})
 
@@ -26,8 +31,39 @@ def authorize_gateway_action(
     scope: str = "",
     approvals: Any = None,
     actor: str = "gateway",
+    principal=None,
 ) -> dict[str, Any]:
     decision = authorize_tool_call(stage, tool_id)
+    resolved_principal = resolve_principal(principal)
+    if resolved_principal is None and auth_required():
+        return {
+            **decision,
+            "allowed": False,
+            "reason": "principal_required",
+            "requires_human": False,
+            "approval_used": False,
+            "actor_kind": "",
+        }
+    if resolved_principal is not None:
+        actor_decision = authorize_actor_action(
+            resolved_principal,
+            "tool.call",
+            stage=stage,
+            tool_id=tool_id,
+            approval_id=approval_id,
+        )
+        if not actor_decision.get("allowed") and not (
+            actor_decision.get("reason") == "authority_level_forbidden"
+            and actor_decision.get("requires_human")
+        ):
+            return {
+                **decision,
+                "allowed": False,
+                "reason": actor_decision["reason"],
+                "requires_human": actor_decision.get("requires_human", False),
+                "approval_used": False,
+                "actor_kind": actor_decision.get("actor_kind", ""),
+            }
     level = str(decision.get("level") or "")
     if decision.get("allowed"):
         return {

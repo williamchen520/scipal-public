@@ -33,10 +33,16 @@ def bootstrap_default_workspace(*args, **kwargs):
 
 
 def create_workspace(*args, **kwargs):
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("manage_workspace")
     return _impl().create_workspace(*args, **kwargs)
 
 
 def add_member(*args, **kwargs):
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("manage_members")
     return _impl().add_member(*args, **kwargs)
 
 
@@ -65,6 +71,7 @@ def get_user(*args, **kwargs):
 
 
 def authorize(*args, **kwargs):
+    """Compatibility facade; decisions route through A1 policy."""
     return _impl().authorize(*args, **kwargs)
 
 

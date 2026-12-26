@@ -1,6 +1,7 @@
 """Import session persistence (single tenant)."""
 
 from __future__ import annotations
+from services.security.enforcement import require_service_authorization
 
 import re
 import uuid
@@ -39,6 +40,7 @@ def create_import(
     items: Iterable[dict[str, Any]],
     created_by: str = "",
 ) -> dict[str, Any]:
+    require_service_authorization("write")
     rows = list(items)
     if not rows:
         raise ImportSessionError("at least one item is required")
@@ -190,6 +192,7 @@ def apply_metadata_fields(
 def update_item_metadata(
     import_id: str, item_id: str, fields: dict[str, Any], *, actor: str = ""
 ) -> dict[str, Any]:
+    require_service_authorization("write")
     with core_connection() as pg:
         row = pg.execute(
             "SELECT parsed_json FROM import_items WHERE import_id=%s AND item_id=%s",
@@ -245,6 +248,7 @@ def list_items(import_id: str) -> list[dict[str, Any]]:
 
 
 def retry_items(import_id: str) -> dict[str, Any]:
+    require_service_authorization("write")
     with core_connection() as pg:
         rows = pg.execute(
             "SELECT item_id,source_kind FROM import_items "
@@ -268,6 +272,7 @@ def retry_items(import_id: str) -> dict[str, Any]:
 
 
 def set_item_status(import_id: str, item_id: str, status: str, error: str = "") -> None:
+    require_service_authorization("write")
     allowed = {
         "received",
         "detected",
@@ -293,6 +298,7 @@ def set_item_status(import_id: str, item_id: str, status: str, error: str = "") 
 def finalize_session(
     import_id: str, *, processed: int, failed: int, status: str
 ) -> None:
+    require_service_authorization("write")
     if status not in {"queued", "running", "review", "completed", "partial", "failed"}:
         raise ImportSessionError(f"invalid session status: {status}")
     with core_connection() as pg:
@@ -304,6 +310,7 @@ def finalize_session(
 
 
 def set_item_parsed(import_id: str, item_id: str, payload: dict[str, Any]) -> None:
+    require_service_authorization("write")
     import json
 
     with core_connection() as pg:

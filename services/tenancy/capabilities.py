@@ -1,8 +1,8 @@
 """Capability and resource-scope authorization.
 
-This module is the E0 foundation for tenant isolation.  It deliberately does
-not touch the legacy ``authorize()`` path; new entry points should use ``can``
-and ``require_capability``.
+This module is the E0 foundation for tenant isolation. A1 combines these
+capabilities with legacy role aliases in the single policy path; legacy
+``authorize()`` callers are compatibility adapters to that path.
 """
 
 from __future__ import annotations

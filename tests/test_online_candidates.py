@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import unittest
+from tests.support.env_gate import env_gated
 import uuid
 
 import psycopg
@@ -27,7 +28,7 @@ class CandidateUnitTests(unittest.TestCase):
         )
 
 
-@unittest.skipUnless(_dsn(), "SCIPAL_CORE_DSN not configured")
+@env_gated(_dsn(), "SCIPAL_CORE_DSN not configured")
 class CandidateIntegrationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.dsn = _dsn()
