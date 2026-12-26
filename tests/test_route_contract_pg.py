@@ -1,16 +1,17 @@
-﻿"""P4: real-PG route contract smoke tests (401/403/404/400 where stable)."""
+"""P4: real-PG route contract smoke tests (401/403/404/400 where stable)."""
 
 from __future__ import annotations
 
 import os
 import unittest
+from tests.support.env_gate import env_gated
 
 from api_server_factory import create_app
 
 DSN = os.environ.get("SCIPAL_CORE_DSN") or os.environ.get("SCIPAL_PG_DSN")
 
 
-@unittest.skipUnless(DSN, "PostgreSQL DSN not configured")
+@env_gated(DSN, "PostgreSQL DSN not configured")
 class RouteContractPGTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

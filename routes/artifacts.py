@@ -10,8 +10,9 @@ from services.artifacts.manifest import (
     list_manifests, list_revisions, promote, set_content_hash, set_scope, set_storage_ref,
 )
 from services.artifacts.publication import publication_record
-from services.security.human_action import require_human_action
-from services.security.principal import current
+from services.security.object_acl import ObjectRef, authorize_object
+from services.security.human_action import require_human_action, require_human_approval
+from services.security.principal import actor_for_write, current
 from services.artifacts.store import get as get_payload, get_revision, put as put_payload, put_revision, replace as replace_payload
 
 
@@ -38,19 +39,23 @@ def build_artifacts_blueprint() -> Blueprint:
         return current()
 
     def _actor() -> str:
-        principal = _principal()
-        return principal.user_id if principal is not None else "human"
+        return actor_for_write("human")
 
     def _owned(row: dict) -> bool:
         principal = _principal()
         if principal is None:
             return True
-        if principal.workspace_id and row.get("workspace_id") and row["workspace_id"] != principal.workspace_id:
-            return False
-        owner = str(row.get("owner_id") or "")
-        if owner == principal.user_id:
-            return True
-        return principal.user_id == "local" and owner in {"", "human", "local"}
+        return authorize_object(
+            principal,
+            "read",
+            ObjectRef(
+                "artifact",
+                str(row.get("artifact_id") or ""),
+                str(row.get("workspace_id") or ""),
+                str(row.get("owner_id") or ""),
+                str(row.get("visibility") or "private"),
+            ),
+        ).allowed
 
     @bp.before_request
     def _artifact_owner():
@@ -128,12 +133,22 @@ def build_artifacts_blueprint() -> Blueprint:
 
     @bp.post("/<artifact_id>/scope")
     def set_artifact_scope(artifact_id: str):
-        require_human_action()
+        row = get_manifest(artifact_id)
+        if not row:
+            return _error("artifact not found", 404)
         data = request.get_json(silent=True) or {}
+        scope = str(data.get("scope") or "")
+        require_human_approval(
+            action="artifact.scope",
+            target_type="artifact",
+            target_id=artifact_id,
+            target_digest=str(row.get("content_hash") or ""),
+            scope=scope,
+        )
         try:
             row = set_scope(
                 artifact_id,
-                str(data.get("scope") or ""),
+                scope,
                 actor=_actor(),
             )
         except Exception as exc:  # noqa: BLE001
@@ -142,12 +157,21 @@ def build_artifacts_blueprint() -> Blueprint:
 
     @bp.post("/<artifact_id>/promote")
     def promote_artifact(artifact_id: str):
-        require_human_action()
+        row = get_manifest(artifact_id)
+        if not row:
+            return _error("artifact not found", 404)
         data = request.get_json(silent=True) or {}
         mode = str(data.get("storage_mode") or "classified")
         claims = data.get("source_claim_ids") or []
         if not isinstance(claims, list):
             return _error("source_claim_ids must be a list")
+        require_human_approval(
+            action="artifact.promote",
+            target_type="artifact",
+            target_id=artifact_id,
+            target_digest=str(row.get("content_hash") or ""),
+            scope=mode,
+        )
         try:
             row = promote(
                 artifact_id,

@@ -1,4 +1,4 @@
-﻿"""QA service must define its logger and hashing import."""
+"""QA service must define its logger and hashing import."""
 
 import unittest
 

@@ -12,6 +12,9 @@ data_scopes
 health
 audit
 effect_class / idempotency / receipt / cancel / compensation
+status: candidate | active | deprecated | retired
+depends_on: [{plugin_id, version}]
+permissions: {network, read_files, write_files, secrets}
 ```
 
 发现方式：
@@ -41,3 +44,30 @@ audit:
   required: true
   evidence_required: true
 ```
+
+## Lifecycle and marketplace compatibility (E2)
+
+Plugin lifecycle is declared through `status`. The registry rejects
+`candidate`/`retired` plugins at adapter load time; `deprecated` plugins remain
+runnable for migration.
+
+Dependencies are declarative:
+
+```yaml
+depends_on:
+  - plugin_id: echo
+    version: ">=0.1.0,<1.0.0"
+```
+
+Loading validates:
+
+```text
+missing dependency
+retired dependency
+version constraint mismatch
+dependency cycle
+```
+
+`PluginRegistry.compatibility_matrix()` returns resolved dependency rows and
+their satisfaction state. `list_plugins(include_retired=False)` provides a
+marketplace-facing list without retired entries.

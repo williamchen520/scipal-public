@@ -14,7 +14,7 @@ from flask import Blueprint, jsonify, request
 from contracts import InternalError, NotFound, fail, ok
 
 COMMUNITIES_HINT = (
-    "Communities not built yet. Run: python -m build_db.build_communities --apply"
+    "Communities are not available; the SQLite community builder was removed."
 )
 
 

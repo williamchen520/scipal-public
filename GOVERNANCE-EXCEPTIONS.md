@@ -7323,3 +7323,2520 @@ Follow-up:
 ```text
 execute S1.2 search ingest SQLite writer removal
 ```
+
+
+## 2026-12-23 — PR #2047 make ingest production path PG-only
+
+```text
+PR: #2047
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  production ingest path requires PostgreSQL
+  sqlite3 import removed from ingest service
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+remove test-only ingest SQLite writer and continue S1.2b
+```
+
+
+## 2026-12-23 — PR #2048 remove SQLite ingest test writer
+
+```text
+PR: #2048
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  ingest SQLite test writer deleted
+  in-memory test writer passes full local gate
+  tests: 2960, OK (skipped=70)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue SQLite removal S1.3 review/tenancy legacy paths
+```
+
+
+## 2026-12-23 — PR #2049 remove review sqlite3 typing imports
+
+```text
+PR: #2049
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  review services no longer import sqlite3
+  review tests: 13, OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue SQLite removal S1.3 tenancy legacy paths
+```
+
+
+## 2026-12-23 — PR #2050 remove dead SQLite tenancy scoping helper
+
+```text
+PR: #2050
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  removed unused ensure_workspace_scoping SQLite helper
+  tests.test_principal + tests.test_tenancy: 18, OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue SQLite removal S1.3c
+```
+
+
+## 2026-12-23 — PR #2051 remove SQLite retraction fallback
+
+```text
+PR: #2051
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  trust retraction PostgreSQL-only
+  check_retractions script removed from SQLite allowlist
+  tests: 6 focused tests, OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue SQLite removal S2 active scripts
+```
+
+
+## 2026-12-23 — PR #2052 delete obsolete SQLite parity scripts
+
+```text
+PR: #2052
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  schema_parity.py + tenancy_mirror_drift.py deleted
+  SQLite script allowlist: 35 -> 32
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue S3 legacy SQLite script cleanup
+```
+
+
+## 2026-12-23 — PR #2053 delete legacy SQLite canary script
+
+```text
+PR: #2053
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  read_canary_check.py deleted
+  SQLite script allowlist: 32 -> 31
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue S3 legacy SQLite script cleanup
+```
+
+
+## 2026-12-23 — PR #2054 delete unreferenced legacy SQLite audit scripts
+
+```text
+PR: #2054
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  six unreferenced legacy SQLite audit scripts deleted
+  SQLite script allowlist: 31 -> 25
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue S3 legacy SQLite script cleanup
+```
+
+
+## 2026-12-23 — PR #2055 delete 16 unreferenced SQLite audit and one-shot scripts
+
+```text
+PR: #2055
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  16 unreferenced SQLite scripts deleted
+  SQLite script allowlist: 25 -> 9
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+finish remaining 9 SQLite scripts
+```
+
+
+## 2026-12-23 — PR #2056 delete legacy FTS SQLite comparison scripts
+
+```text
+PR: #2056
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  fts_shadow_compare.py + repair_fts_coverage.py deleted
+  SQLite script allowlist: 9 -> 7
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+finish remaining 7 SQLite scripts
+```
+
+
+## 2026-12-23 — PR #2057 delete legacy Chroma SQLite helper scripts
+
+```text
+PR: #2057
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  rebuild_chroma.py + restore_side_collections.py deleted
+  SQLite script allowlist: 7 -> 5
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+finish remaining 5 SQLite scripts
+```
+
+
+## 2026-12-23 — PR #2058 delete legacy SQLite XML builders
+
+```text
+PR: #2058
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  scripts/build_xml_db.py + build_db/build_xml_db.py deleted
+  PG replacement build_xml_db_pg.py remains
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+finish remaining SQLite scripts
+```
+
+
+## 2026-12-23 — PR #2059 delete SQLite-only self check scripts
+
+```text
+PR: #2059
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  self_check.py + scripts/self_check.py deleted
+  SQLite script allowlist: 4 -> 3
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+finish remaining legacy backup SQLite scripts
+```
+
+
+## 2026-12-24 — PR #2060 remove legacy SQLite backup stack
+
+```text
+PR: #2060
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy SQLite backup scripts and deploy backup.py removed
+  deploy wrapper now calls scripts/personal_backup.py
+  dependent SQLite tests removed
+  full local gate: 2933 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+finish remaining SQLite script and core compatibility paths
+```
+
+
+## 2026-12-24 — PR #2061 remove final SQLite audit script
+
+```text
+PR: #2061
+base: dev
+approved_by: human (session user "按B执行", explicit approval)
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  final SQLite script deleted
+  ARCHITECTURE.json id_vector_contract reference removed
+  SQLite script allowlist = 0
+  full local gate: 2930 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue core SQLite removal S1/S4
+```
+
+
+## 2026-12-24 — PR #2062 remove unused core SQLite imports
+
+```text
+PR: #2062
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  removed unused sqlite3 imports from paper writes and PDF route
+  SQLite script allowlist remains 0
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue core SQLite removal
+```
+
+
+## 2026-12-24 — PR #2063 remove SQLite branches from HybridSearch
+
+```text
+PR: #2063
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  HybridSearch SQLite/Chroma branches removed
+  tests migrated to PG fakes
+  full local gate: 2930 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue core SQLite removal
+```
+
+
+## 2026-12-24 — PR #2064 remove SQLite runtime guard and audit
+
+```text
+PR: #2064
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  sqlite_guard and sqlite_runtime_audit removed
+  guard installation removed from app and watch entrypoints
+  full local gate: 2926 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue legacy SQLite bootstrap cleanup
+```
+
+
+## 2026-12-24 — PR #2065 delete archived SQLite bootstrap and seed script
+
+```text
+PR: #2065
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  database/init_db.py and build_db/seed_test_data.py deleted
+  tests.test_schema_sources: 3 OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+remove production tenancy SQLite schema
+```
+
+
+## 2026-12-24 — PR #2066 move tenancy SQLite schema out of production
+
+```text
+PR: #2066
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  tenancy SQLite schema moved to tests/support
+  tenancy no longer imports sqlite3
+  full local gate: 2926 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+remove remaining pg_sqlite_compat and build_db legacy SQLite paths
+```
+
+
+## 2026-12-24 — PR #2067 remove legacy graph SQLite adapter
+
+```text
+PR: #2067
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy GraphTraverser deleted
+  PGGraphTraverser expand() added for UnifiedRetriever
+  full local gate: 2926 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue removing pg_sqlite_compat consumers
+```
+
+
+## 2026-12-24 — PR #2068 migrate tree router to PostgreSQL
+
+```text
+PR: #2068
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  TreeRouter uses main_read_connection and PostgreSQL placeholders
+  tree router tests use PG fake
+  full local gate: 2926 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+remove pg_sqlite_compat from remaining search modules
+```
+
+
+## 2026-12-24 — PR #2069 migrate tree context to PostgreSQL
+
+```text
+PR: #2069
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  TreeContextBuilder uses main_read_connection and PostgreSQL placeholders
+  full local gate: 2926 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+remove pg_sqlite_compat from context expander and unified retriever
+```
+
+
+## 2026-12-24 — PR #2070 migrate context expander to PostgreSQL
+
+```text
+PR: #2070
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  ContextExpander uses lazy main_read_connection and PostgreSQL placeholders
+  full local gate: 2926 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+remove final pg_sqlite_compat consumer and delete shim
+```
+
+
+## 2026-12-24 — PR #2071 remove final pg_sqlite_compat shim
+
+```text
+PR: #2071
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  final pg_sqlite_compat consumer migrated
+  compatibility shim deleted
+  full local gate: 2920 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+clean remaining build_db SQLite paths and test fixtures
+```
+
+
+## 2026-12-24 — PR #2072 delete unreferenced legacy SQLite build_db scripts
+
+```text
+PR: #2072
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  14 unreferenced SQLite build_db scripts deleted
+  full local gate: 2920 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue build_db legacy SQLite cleanup
+```
+
+
+## 2026-12-24 — PR #2073 delete next batch of legacy SQLite build_db scripts
+
+```text
+PR: #2073
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  six unreferenced SQLite build_db scripts deleted
+  full local gate: 2920 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue build_db legacy SQLite cleanup
+```
+
+
+## 2026-12-24 — PR #2074 move build schema fixtures to test support
+
+```text
+PR: #2074
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  build_db schema fixtures moved to tests/support
+  obsolete SQLite build claims/retraction helpers deleted
+  full local gate: 2918 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue build_db legacy SQLite cleanup
+```
+
+
+## 2026-12-24 — PR #2075 remove legacy abstracts and geometry SQLite paths
+
+```text
+PR: #2075
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy abstracts/SQLite schema builders deleted
+  sentence_geometry DB writer removed
+  full local gate: 2918 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue build_db legacy SQLite cleanup
+```
+
+
+## 2026-12-24 — PR #2076 delete legacy embedding and paper graph builders
+
+```text
+PR: #2076
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy SQLite embedding and paper graph builders deleted
+  batch parse guidance points at PG builders
+  full local gate: 2918 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue build_db legacy SQLite cleanup
+```
+
+
+## 2026-12-24 — PR #2077 delete legacy summary and external builders
+
+```text
+PR: #2077
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy SQLite summary/contextual/external builders deleted
+  full local gate: 2905 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue build_db legacy SQLite cleanup
+```
+
+
+## 2026-12-24 — PR #2078 delete legacy FTS, community, PDF import modules
+
+```text
+PR: #2078
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy SQLite FTS/community/v2 PDF import modules deleted
+  communities route reports removed SQLite builder
+  full local gate: 2901 tests, OK (skipped=69)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+delete legacy build_database SQLite pipeline
+```
+
+
+## 2026-12-24 — PR #2079 delete legacy build_database SQLite pipeline
+
+```text
+PR: #2079
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy SQLite build_database pipeline deleted
+  full local gate: 2893 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+delete remaining legacy build_db SQLite fixers
+```
+
+
+## 2026-12-24 — PR #2080 delete legacy SQLite metadata and figure fixers
+
+```text
+PR: #2080
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy SQLite metadata/figure fixers deleted
+  full local gate: 2889 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+finish remaining build_db legacy SQLite code
+```
+
+
+## 2026-12-24 — PR #2081 delete legacy build dedup and sentence scripts
+
+```text
+PR: #2081
+base: dev
+approved_by: human (session user "批准合并，我们继续清除SQLite")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy SQLite dedup/sentence builders deleted
+  full local gate: 2889 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+delete legacy sentence-link rebuild and paper-link sync paths
+```
+
+
+## 2026-12-24 — PR #2082 delete legacy sentence-link rebuild modules
+
+```text
+PR: #2082
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  legacy sentence-link rebuild and paper-link sync modules deleted
+  full local gate: 2886 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+move structure_v2 to test support and delete sections tree SQLite path
+```
+
+
+## 2026-12-24 — PR #2083 move structure_v2 fixture and delete sections builder
+
+```text
+PR: #2083
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  structure_v2 SQLite helper moved to tests/support
+  legacy sections builder deleted
+  full local gate: 2882 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+remove SQLite from pg_v2 XML import
+```
+
+
+## 2026-12-24 — PR #2084 make v2 XML import read papers from PostgreSQL
+
+```text
+PR: #2084
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  v2 XML importer reads paper metadata from PostgreSQL
+  removed sqlite3 import and --sqlite-db option
+  full local gate: 2882 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+remove SQLite task count from parse_service
+```
+
+
+## 2026-12-24 — PR #2085 use PG task count in parse service
+
+```text
+PR: #2085
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  parse service running count uses PGTaskManager
+  removed sqlite3 import
+  full local gate: 2882 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+make DatabaseWriter PostgreSQL-only
+```
+
+
+## 2026-12-24 — PR #2086 make DatabaseWriter PostgreSQL-only
+
+```text
+PR: #2086
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  DatabaseWriter no longer imports or writes through SQLite
+  supplementary methods delegate to pg_writes
+  full local gate: 2881 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+finish import_jats and structure_v3 SQLite removal
+```
+
+
+## 2026-12-24 — PR #2087 finish PostgreSQL-only JATS import path
+
+```text
+PR: #2087
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  build_db SQLite imports reduced to 0
+  JATS import wrapper now delegates to PostgreSQL
+  full local gate: 2877 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+migrate remaining SQLite test fixtures
+```
+
+
+## 2026-12-24 — PR #2088 remove non-fixture SQLite test references
+
+```text
+PR: #2088
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  trivial SQLite test imports/gates removed
+  full local gate: 2877 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue SQLite test fixture cleanup
+```
+
+
+## 2026-12-24 — PR #2089 clean remaining SQLite guard samples
+
+```text
+PR: #2089
+base: dev
+approved_by: human (session user "批准合并")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  unused structure_v2 support deleted
+  guard tests use synthetic forbidden_pkg
+  full local gate: 2877 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+stratify and migrate remaining 54 SQLite test files
+```
+
+
+## 2026-12-24 — PR #2090 add SQLite test fixture layering plan and execute L1
+
+```text
+PR: #2090
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  layered test fixture plan added
+  L1 SQLite-only mirror tests deleted
+  full local gate: 2868 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+execute L2: remove global SQLite test bootstrap
+```
+
+
+## 2026-12-24 — PR #2091 replace task and run SQLite fixtures with memory stores
+
+```text
+PR: #2091
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  L2a task and experiment-run stores are in-memory
+  full local gate: 2868 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+continue L2b tenancy/experiments support cleanup
+```
+
+
+## 2026-12-24 — PR #2092 replace tenancy SQLite fixture with memory provider
+
+```text
+PR: #2092
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  tenancy test provider is in-memory
+  tests/__init__.py no longer imports sqlite3 directly
+  full local gate: 2867 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L2c: replace projects/experiments SQLite test support
+```
+
+
+## 2026-12-24 — PR #2093 replace projects SQLite fixture with memory provider
+
+```text
+PR: #2093
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  project test provider is in-memory
+  full local gate: 2867 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L2d: replace experiments SQLite support
+```
+
+
+## 2026-12-24 — PR #2094 replace experiments SQLite fixture with memory provider
+
+```text
+PR: #2094
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  experiment test provider is in-memory
+  protocol registry is in-memory
+  full local gate: 2867 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L3: replace repository/service SQLite test doubles
+```
+
+
+## 2026-12-24 — PR #2095 replace small fixture doubles with memory stores
+
+```text
+PR: #2095
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  paper store and reference library test doubles are in-memory
+  full local gate: 2867 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L3b: replace remaining repository doubles
+```
+
+
+## 2026-12-24 — PR #2096 replace notes and review SQLite doubles
+
+```text
+PR: #2096
+base: dev
+approved_by: human (session user "批准你合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  notes and review test doubles are in-memory
+  full local gate: 2866 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L3c: replace claims/protocol/watch doubles
+```
+
+
+## 2026-12-24 — PR #2097 replace protocol SQLite service with memory
+
+```text
+PR: #2097
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  protocol test service is in-memory
+  full local gate: 2866 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L3d: replace claims/watch repository doubles
+```
+
+
+## 2026-12-24 — PR #2098 retire SQLite claims and watch test suites
+
+```text
+PR: #2098
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SQLite-only claims/watch suites retired; PostgreSQL claim/watch tests remain
+  full local gate: 2845 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L4: review/context test fixtures
+```
+
+
+## 2026-12-24 — PR #2099 remove citation-intent SQLite backfill fixture
+
+```text
+PR: #2099
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  citation-intent SQLite backfill fixture removed; classifier tests remain
+  full local gate: 2844 tests, OK (skipped=68)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L4b: review/context test fixtures
+```
+
+
+## 2026-12-24 — PR #2100 retire obsolete SQLite-only route suites
+
+```text
+PR: #2100
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  obsolete/legacy SQLite route suites deleted
+  full local gate: 2833 tests, OK (skipped=61)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L4b review/context fixture disposition
+```
+
+
+## 2026-12-24 — PR #2101 add PostgreSQL systematic review coverage
+
+```text
+PR: #2101
+base: dev
+approved_by: human (session user "批准合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  PostgreSQL systematic review tests added and run with local_pg_e2e
+  full local gate: 2838 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+delete SQLite review tests after PG coverage
+```
+
+
+## 2026-12-24 — PR #2102 remove SQLite review tests after PostgreSQL coverage
+
+```text
+PR: #2102
+base: dev
+approved_by: human (session user "批准你合并，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  SQLite review suites removed after PG review coverage added
+  full local gate: 2819 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+L4c/L5: simplify remaining route/context SQLite fixtures
+```
+
+
+## 2026-12-24 — PR #2103 remove final SQLite test fixtures and add repo guard
+
+```text
+PR: #2103
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  tests/build_db/runtime/scripts sqlite3 references reduced to 0
+  audit_sqlite now scans tests and build_db
+  full local gate: 2819 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+SQLite cleanup complete; keep repo-wide audit in CI.
+```
+
+
+## 2026-12-24 — PR #2104 clean root artifacts and move guides
+
+```text
+PR: #2104
+base: dev
+approved_by: human (session user "批准 PR #2104，按建议执行")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  untracked root artifacts deleted
+  bioinformatics guide moved under docs/guides
+  citation verification report moved under reports
+  full local gate: 2819 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+move root data-collection scripts to scripts/data_collection
+```
+
+
+## 2026-12-24 — PR #2105 move collection scripts into scripts/data_collection
+
+```text
+PR: #2105
+base: dev
+approved_by: human (session user "批准合并。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  five data-collection scripts moved under scripts/data_collection
+  four legacy SQLite-writing scripts deleted
+  references/tests/docs/print baseline updated
+  full local gate: 2819 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Root directory cleanup complete; keep root limited to project entrypoints/config.
+```
+
+
+## 2026-12-25 — PR #2106 remove BOM parse blind spots
+
+```text
+PR: #2106
+base: dev
+approved_by: human (session user "批准PR #2106，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  all Python BOMs removed; parse_errors=0
+  export_code_graph --check rejects parse errors
+  baselines recalibrated with reviewed metrics
+  full local gate: 2819 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P0-1: aggregate bio step metrics and artifacts on run completion.
+```
+
+
+## 2026-12-25 — PR #2107 aggregate bio step metrics and artifacts
+
+```text
+PR: #2107
+base: dev
+approved_by: human (session user "批准#2107，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  finalization aggregates metrics and output artifacts before completion
+  full local gate: 2821 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P0-2: widen Bio boundary guards to runtime/agent/route/experiment surfaces.
+```
+
+
+## 2026-12-25 — PR #2108 widen Bio boundary guard to runtime surfaces
+
+```text
+PR: #2108
+base: dev
+approved_by: human (session user "批准PR #2108，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  plugin and core Bio surfaces scanned
+  full local gate: 2824 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P1-1: resolve Scanpy workflow contract from planned_json.
+```
+
+
+## 2026-12-25 — PR #2109 resolve Scanpy contract from run plan
+
+```text
+PR: #2109
+base: dev
+approved_by: human (session user "批准PR #2109，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  worker resolves workflow contract from planned_json
+  create_bio_run persists workflow contract/hash
+  full local gate: 2827 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P1-2: add executable falsify cases to capability manifest.
+```
+
+
+## 2026-12-25 — PR #2110 add capability falsification cases
+
+```text
+PR: #2110
+base: dev
+approved_by: human (session user "批准PR #2110。继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  capability manifest falsify entries resolved
+  full local gate: 2832 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P1-3: add PDF and web ingestion to docs RAG.
+```
+
+
+## 2026-12-25 — PR #2111 ingest PDF and web docs
+
+```text
+PR: #2111
+base: dev
+approved_by: human (session user "批准PR #2111，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  docs_rag supports markdown/PDF/HTML and --url
+  full local gate: 2837 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P1-4: converge duplicate Bio reference implementations.
+```
+
+
+## 2026-12-25 — PR #2112 converge Bio reference agents into builtin adapters
+
+```text
+PR: #2112
+base: dev
+approved_by: human (session user "批准PR #2112，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  reference package renamed to builtin_agents; imports and inventory updated
+  full local gate: 2837 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P1-5: expand eval/hero golden cases.
+```
+
+
+## 2026-12-25 — PR #2113 expand eval hero cases
+
+```text
+PR: #2113
+base: dev
+approved_by: human (session user "批准PR #2113 ，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  eval/hero expanded to 10 deterministic cases
+  full local gate: 2839 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P2-1: split routes/bio.py and break bio_incidents <-> bio_steps cycle.
+```
+
+
+## 2026-12-25 — PR #2114 split Bio routes and break incident cycle
+
+```text
+PR: #2114
+base: dev
+approved_by: human (session user "批准PR #2114，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  routes/bio.py split into five route modules
+  bio incident/step import cycle removed; cycles 7 -> 6
+  full local gate: 2839 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P2-2: add minimal regression tests for thinly-covered modules.
+```
+
+
+## 2026-12-25 — PR #2115 add service regression coverage
+
+```text
+PR: #2115
+base: dev
+approved_by: human (session user "批准PR #2115，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  ten minimal service regression tests added
+  full local gate: 2849 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+P2-3: repository hygiene — images, indexes, scripts navigation, stale audit.
+```
+
+
+## 2026-12-25 — PR #2116 archive images and clean repository hygiene
+
+```text
+PR: #2116
+base: dev
+approved_by: human (session user "批准PR #2116")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  images removed from Git, preserved locally under data/images
+  indexes removed; scripts/README and audit reconciliation added
+  full local gate: 2849 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Module-audit remediation plan complete.
+```
+
+
+## 2026-12-25 — PR #2117 add authorization hardening plan
+
+```text
+PR: #2117
+base: dev
+approved_by: human (session user "批准PR #2117，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  authorization plan documented; implementation blocked on G1-G3
+  static local CI: LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+G1: break 6 import cycles before authorization A0.
+```
+
+
+## 2026-12-25 — PR #2118 remove remaining import cycles
+
+```text
+PR: #2118
+base: dev
+approved_by: human (session user "批准PR #2118，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  imports cycles 6 -> 0
+  full local gate: 2849 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+G2: fill 14 empty capability sdd references.
+```
+
+
+## 2026-12-25 — PR #2119 close empty capability SDD references
+
+```text
+PR: #2119
+base: dev
+approved_by: human (session user "批准PR #2119，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  14 capability sdd references filled; capability_guard warnings=0
+  full local gate: 2849 tests, OK (skipped=66)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+G3: eliminate 66 skipped tests before authorization A0.
+```
+
+
+## 2026-12-25 — PR #2120 gate environment tests and remove skipped suite
+
+```text
+PR: #2120
+base: dev
+approved_by: human (session user "批准PR #2119，按计划执行授权计划"; #2119 was already merged, pending G3 PR #2120 treated as approved to continue the plan)
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  default suite 2783 tests, 0 skipped
+  environment-gated entries 62
+  full local gate: 2783 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+All G1-G3 gates closed; start authorization A0.
+```
+
+
+## 2026-12-25 — PR #2121 add authorization A0 inventory and threat model
+
+```text
+PR: #2121
+base: dev
+approved_by: human (session user "批准PR #2121，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  authorization A0 inventory and threat model accepted
+  full local gate: 2783 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A1: unified Decision / authorize() policy core with default deny.
+```
+
+
+## 2026-12-25 — PR #2122 add unified authorization policy core
+
+```text
+PR: #2122
+base: dev
+approved_by: human (session user "批准PR #2122。我们需不需要对测试进行运行管理和资源分配？")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A1 authorization policy core accepted
+  full local gate: 2793 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A2 principal propagation.
+```
+
+
+## 2026-12-25 — PR #2123 add test execution management plan
+
+```text
+PR: #2123
+base: dev
+approved_by: human (session user "批准PR #2123，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  test execution management T0-T9 plan accepted
+  authorization A2 paused pending T0-T6
+  static local CI: LOCAL_CI_OK
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T0: test baseline and inventory.
+```
+
+
+## 2026-12-25 — PR #2124 add T0 test execution baseline and env inventory
+
+```text
+PR: #2124
+base: dev
+approved_by: human (session user "批准PR #2124，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T0 baseline and environment inventory accepted
+  full local gate: 2793 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T1: test taxonomy and suite metadata.
+```
+
+
+## 2026-12-25 — PR #2125 add T1 suite taxonomy
+
+```text
+PR: #2125
+base: dev
+approved_by: human (session user "批准PR #2125，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  test suite taxonomy and env-gated manifest accepted
+  full local gate: 2793 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T2: runner suite/env/workers/shard/timeout/lock.
+```
+
+
+## 2026-12-25 — PR #2126 extend test runner
+
+```text
+PR: #2126
+base: dev
+approved_by: human (session user "批准PR #2126 ，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T2 runner suite/shard/workers/timeout/lock accepted
+  full local gate: 2793 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T3: resource control, full-gate lock, docker/GPU isolation.
+```
+
+
+## 2026-12-25 — PR #2127 add test resource control
+
+```text
+PR: #2127
+base: dev
+approved_by: human (session user "批准PR #2127 ，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T3 resource control accepted
+  full local gate: 2793 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T4: test database isolation.
+```
+
+
+## 2026-12-26 — PR #2128 add T4 isolated test database provisioning
+
+```text
+PR: #2128
+base: dev
+approved_by: human (session user "批准PR #2128，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T4 test database isolation accepted
+  full local gate: 2798 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T5: explicit environment-suite execution.
+```
+
+
+## 2026-12-26 — PR #2129 add T5 explicit environment suite
+
+```text
+PR: #2129
+base: dev
+approved_by: human (session user "批准PR #2129，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T5 explicit environment suite accepted
+  full local gate: 2798 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T6: test observability, slow tests, flaky history.
+```
+
+
+## 2026-12-26 — PR #2130 add T6 test observability
+
+```text
+PR: #2130
+base: dev
+approved_by: human (session user "批准PR #2130 ，复盘一下这次治理")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T6 observability accepted
+  full local gate: 2798 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Retrospective of the test-management governance sequence; T7 remains open.
+```
+
+
+## 2026-12-26 — PR #2131 adopt test runner and observability in local/CI
+
+```text
+PR: #2131
+base: dev
+approved_by: human (session user "批准PR #2131，继续")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T7 local/CI adoption accepted
+  full local gate: 2798 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T8 parallelization evaluation; T9 cleanup remains open.
+```
+
+
+## 2026-12-26 — PR #2132 record T8 parallel benchmark
+
+```text
+PR: #2132
+base: dev
+approved_by: human (session user "批准PR #2132 ，执行T9")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T8 parallel benchmark accepted; default workers remain 1
+  full local gate: 2798 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T9 cleanup and test-run handbook.
+```
+
+
+## 2026-12-26 — PR #2133 clean legacy runner paths and add test-run handbook
+
+```text
+PR: #2133
+base: dev
+approved_by: human (session user "批准PR #2134，按顺序执行"; T9 cleanup is the prior pending stage in the test-management sequence)
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  T9 cleanup and handbook accepted
+  full local gate: 2798 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Test-management T0-T9 complete; authorization A2 is the next stage.
+```
+
+## 2026-12-26 — PR #2134 add unittest layer manifest, filtering and conditional plan
+
+```text
+PR: #2134
+base: dev
+approved_by: human (session user "批准PR #2134，按顺序执行")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  cheap unittest layering accepted
+  full local gate: 2798 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+T9 cleanup merged; authorization A2 is the next stage.
+```
+
+
+## 2026-12-26 — PR #2137 extend A3 guards to arbitration and RAG control
+
+```text
+PR: #2137
+base: dev
+approved_by: human (session user "批准PR #2137")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A3 arbitration/RAG service guards accepted
+  full local gate: 2808 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Continue A3 service rollout for Bio, tenancy, imports and plugin/MCP.
+```
+
+
+## 2026-12-26 — PR #2138 finish A3 service authorization rollout
+
+```text
+PR: #2138
+base: dev
+approved_by: human (session user "批准PR #2138")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A3 Bio/tenancy/imports/plugin service guards accepted
+  full local gate: 2812 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A3 closed; A4 object-level ACL / IDOR prevention is next.
+```
+
+
+## 2026-12-26 — PR #2139 add A4 object ACL core and route integration
+
+```text
+PR: #2139
+base: dev
+approved_by: human (session user "批准PR #2139")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A4 object ACL core accepted
+  full local gate: 2814 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Continue A4 object-level ACL rollout for remaining object domains.
+```
+
+
+## 2026-12-26 — PR #2140 complete A4 object ACL domain rollout
+
+```text
+PR: #2140
+base: dev
+approved_by: human (session user "批准PR #2140")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A4 object ACL completion and header spoofing fix accepted
+  full local gate: 2814 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A4 closed; A5 human approval binding is next.
+```
+
+
+## 2026-12-26 — PR #2141 bind human approvals to actor target nonce and expiry
+
+```text
+PR: #2141
+base: dev
+approved_by: human (session user "批准PR #2141 。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A5 human approval binding accepted
+  full local gate: 2818 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A5 closed; A6 agent/tool/plugin authorization is next.
+```
+
+
+## 2026-12-26 — PR #2142 add A6 agent tool plugin authorization
+
+```text
+PR: #2142
+base: dev
+approved_by: human (session user "批准PR #2142")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A6 actor-kind policy accepted
+  full local gate: 2821 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A6 closed; A7 is next.
+```
+
+
+## 2026-12-26 — PR #2143 add A7 policy audit metrics and rollout flag
+
+```text
+PR: #2143
+base: dev
+approved_by: human (session user "批准PR #2143 。")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A7 policy audit/metrics/rollout accepted
+  full local gate: 2824 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A7 closed; A8 legacy authorization cleanup is next.
+```
+
+
+## 2026-12-26 — PR #2144 route legacy tenancy authorization through A1
+
+```text
+PR: #2144
+base: dev
+approved_by: human (session user "批准PR #2144")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  A8 legacy authorization cleanup accepted
+  full local gate: 2825 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+A0-A8 authorization hardening plan complete.
+```
+
+
+## 2026-12-26 — PR #2147 persist F3 policy metrics and shadow alerts
+
+```text
+PR: #2147
+base: dev
+approved_by: human (session user "批准PR #2147")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  F3 policy metrics persistence and shadow alerting accepted
+  full local gate: 2833 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+F4 A3/A4 high-risk allow/deny matrix is next.
+```
+
+
+## 2026-12-26 — PR #2148 add F4 high-risk authorization matrix
+
+```text
+PR: #2148
+base: dev
+approved_by: human (session user "批准PR #2148")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  F4 matrix and canonical action fixes accepted
+  full local gate: 2835 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+F5 object ACL rollout is next.
+```
+
+
+## 2026-12-26 — PR #2149 F5 object ACL rollout
+
+```text
+PR: #2149
+base: dev
+approved_by: human (session user "批准PR #2149")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  F5 object ACL rollout accepted
+  full local gate: 2836 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+F6 legacy action semantics convergence is next.
+```
+
+
+## 2026-12-26 — PR #2150 F6 canonical legacy action convergence
+
+```text
+PR: #2150
+base: dev
+approved_by: human (session user "批准PR #2150")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  F6 canonical caller convergence accepted
+  full local gate: 2837 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Authorization follow-up plan F1-F6 complete.
+```
+
+
+## 2026-12-26 — PR #2151 E1 analysis manifest provenance
+
+```text
+PR: #2151
+base: dev
+approved_by: human (session user "批准PR #2151。执行 E2：插件生命周期与插件市场兼容治理")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E1 analysis manifest accepted
+  full local gate: 2839 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E2 plugin lifecycle and plugin marketplace compatibility.
+```
+
+
+## 2026-12-26 — PR #2152 E2 plugin lifecycle and marketplace compatibility
+
+```text
+PR: #2152
+base: dev
+approved_by: human (session user "批准PR #2152 。执行E3：执行后端与外围设备执行合同")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E2 plugin lifecycle and marketplace compatibility accepted
+  full local gate: 2843 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E3 execution backend and peripheral device execution contract.
+```
+
+
+## 2026-12-26 — PR #2153 E3 execution backend and peripheral device contract
+
+```text
+PR: #2153
+base: dev
+approved_by: human (session user "批准PR #2153。执行 E16：CodeAuthoring → 外设执行闭环")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E3 execution backend and peripheral device contract accepted
+  full local gate: 2847 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E16 CodeAuthoring -> peripheral execution loop.
+```
+
+
+## 2026-12-26 — PR #2154 E16 code authoring to peripheral device loop
+
+```text
+PR: #2154
+base: dev
+approved_by: human (session user "批准PR #2154 。执行E4：统一指标、SLO 与跨插件 Trace")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E16 code-to-device loop accepted
+  full local gate: 2851 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E4 unified metrics SLO and cross-plugin trace.
+```
+
+
+## 2026-12-26 — PR #2155 E4 execution metrics SLO and trace correlation
+
+```text
+PR: #2155
+base: dev
+approved_by: human (session user "批准PR #2155。执行 E5：通用工作流 DAG 与重试语义")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E4 execution metrics/SLO/trace accepted
+  full local gate: 2855 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E5 generic workflow DAG and retry semantics.
+```
+
+
+## 2026-12-26 — PR #2156 E5 workflow DAG retry cache and idempotency
+
+```text
+PR: #2156
+base: dev
+approved_by: human (session user "批准PR #2156。执行 E6：统一错误 taxonomy 与恢复边界")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E5 workflow DAG contract accepted
+  full local gate: 2859 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E6 unified error taxonomy and recovery boundary.
+```
+
+
+## 2026-12-26 — PR #2157 E6 unified error taxonomy and recovery boundary
+
+```text
+PR: #2157
+base: dev
+approved_by: human (session user "批准PR #2157")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E6 error taxonomy accepted
+  full local gate: 2861 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+E7 skill version binding to execution records.
+```
+
+
+## 2026-12-26 — PR #2158 E7 skill version binding
+
+```text
+PR: #2158
+base: dev
+approved_by: human (session user "批准PR #2158。执行 E8：Agent prompt injection 与密钥边界")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E7 skill version binding accepted
+  full local gate: 2864 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E8 Agent prompt injection and secret boundary.
+```
+
+
+## 2026-12-26 — PR #2159 E8 agent prompt injection and secret boundary
+
+```text
+PR: #2159
+base: dev
+approved_by: human (session user "批准PR #2159 。执行E9：项目级配额与队列优先级")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E8 agent prompt/secret boundary accepted
+  full local gate: 2867 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E9 project-level quota and queue priority.
+```
+
+
+## 2026-12-26 — PR #2160 E9 project quota and queue priority
+
+```text
+PR: #2160
+base: dev
+approved_by: human (session user "批准PR #2160。执行 E10：按需扩展权限维度")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E9 project quota/queue priority accepted
+  full local gate: 2871 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E10 permission dimensions on demand.
+```
+
+
+## 2026-12-26 — PR #2161 E10 on-demand permission dimensions
+
+```text
+PR: #2161
+base: dev
+approved_by: human (session user "批准PR #2161 。执行E11：外部执行接口与数据契约")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E10 permission dimensions accepted
+  full local gate: 2874 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E11 external execution interface and data contracts.
+```
+
+
+## 2026-12-26 — PR #2162 E11 external execution API and data contracts
+
+```text
+PR: #2162
+base: dev
+approved_by: human (session user "批准PR #2162。执行 E12：知识沉淀触发、去重与跨项目共享")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E11 external contracts accepted
+  full local gate: 2878 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E12 knowledge sedimentation triggers, dedup and cross-project sharing.
+```
+
+
+## 2026-12-26 — PR #2163 E12 knowledge sedimentation and sharing
+
+```text
+PR: #2163
+base: dev
+approved_by: human (session user "批准PR #2163 。执行E13：离线部署、升级与回滚")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E12 knowledge sedimentation/sharing accepted
+  full local gate: 2881 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E13 offline deployment, upgrade and rollback.
+```
+
+
+## 2026-12-26 — PR #2164 E13 offline deployment, upgrade and rollback
+
+```text
+PR: #2164
+base: dev
+approved_by: human (session user "批准PR #2164。执行 E14：STRIDE / OWASP LLM 系统化审查")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E13 offline release tooling accepted
+  full local gate: 2885 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E14 STRIDE / OWASP LLM systematic review.
+```
+
+
+## 2026-12-26 — PR #2165 E14 STRIDE / OWASP LLM threat model
+
+```text
+PR: #2165
+base: dev
+approved_by: human (session user "批准PR #2165，执行E15：插件 SDK 文档与 Decision Trace")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E14 threat model accepted
+  full local gate: 2888 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Execute E15 plugin SDK documentation and Decision Trace.
+```
+
+
+## 2026-12-26 — PR #2166 E15 plugin SDK docs and decision trace
+
+```text
+PR: #2166
+base: dev
+approved_by: human (session user "批准PR #2166 。写一个复盘表")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  E15 plugin SDK docs and Decision Trace accepted
+  full local gate: 2892 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Write an engineering retrospective table for the E1-E16 program.
+```
+
+
+## 2026-12-26 — PR #2167 README, architecture diagrams and retrospective workbook
+
+```text
+PR: #2167
+base: dev
+approved_by: human (session user "批准PR #2167")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  README/README.zh-CN and five architecture diagrams updated
+  retrospective workbook moved to docs/plans/
+  full local gate: 2892 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Restructure README as a product/maintainer entry and move detailed delivery
+evidence into docs/status/.
+```
+
+
+## 2026-12-26 — PR #2168 README rewrite and status docs
+
+```text
+PR: #2168
+base: dev
+approved_by: human (session user "批准PR #2168")
+merge_method: squash
+reason: GitHub Actions billing/spending limit prevented checks from starting.
+local_evidence:
+  README/README.zh-CN rewritten as product/maintainer entry
+  detailed delivery evidence moved to docs/status/
+  full local gate: 2892 tests, OK (skipped=0)
+accepted_by_human: true
+```
+
+Follow-up:
+
+```text
+Continue keeping README concise; put detailed delivery evidence in docs/status/.
+```

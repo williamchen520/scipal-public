@@ -11,12 +11,24 @@ from __future__ import annotations
 import logging
 import os
 import threading
+from contextlib import nullcontext
 from typing import Any, Dict, Optional
-
-from services.observability import tracing
 
 _POOLS: Dict[str, Any] = {}
 _LOCK = threading.Lock()
+_SPAN_FACTORY = None
+
+
+def set_span_factory(factory) -> None:
+    """Allow the observability layer to attach DB spans without an import cycle."""
+    global _SPAN_FACTORY
+    _SPAN_FACTORY = factory
+
+
+def _trace_span(name: str, kind: str, attributes: dict):
+    if _SPAN_FACTORY is None:
+        return nullcontext()
+    return _SPAN_FACTORY(name, kind, attributes)
 
 
 def pool_settings() -> dict:
@@ -91,13 +103,13 @@ class PooledConnection:
         return getattr(self._conn, name)
 
     def execute(self, query, params=None, **kwargs):
-        with tracing.span("db.sql", "db", _sql_attributes(query)):
+        with _trace_span("db.sql", "db", _sql_attributes(query)):
             if params is None:
                 return self._conn.execute(query, **kwargs)
             return self._conn.execute(query, params, **kwargs)
 
     def executemany(self, query, params_seq, **kwargs):
-        with tracing.span("db.sql", "db", _sql_attributes(query)):
+        with _trace_span("db.sql", "db", _sql_attributes(query)):
             return self._conn.executemany(query, params_seq, **kwargs)
 
     def cursor(self, *args, **kwargs):
@@ -153,13 +165,13 @@ class PooledCursor:
         return iter(self._cursor)
 
     def execute(self, query, params=None, **kwargs):
-        with tracing.span("db.sql", "db", _sql_attributes(query)):
+        with _trace_span("db.sql", "db", _sql_attributes(query)):
             if params is None:
                 return self._cursor.execute(query, **kwargs)
             return self._cursor.execute(query, params, **kwargs)
 
     def executemany(self, query, params_seq, **kwargs):
-        with tracing.span("db.sql", "db", _sql_attributes(query)):
+        with _trace_span("db.sql", "db", _sql_attributes(query)):
             return self._cursor.executemany(query, params_seq, **kwargs)
 
 

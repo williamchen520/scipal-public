@@ -1,1 +1,1 @@
-﻿"""Code RAG evaluation stack."""
+"""Code RAG evaluation stack."""

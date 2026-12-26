@@ -65,9 +65,25 @@ def validate(manifest: dict, routes: set[tuple[str, str]]) -> tuple[list[str], l
                 if not (ROOT / str(ref)).exists():
                     errors.append(f"{label}: {key} path not found: {ref}")
         if not cap.get("sdd"):
-            warnings.append(f"{label}: no SDD reference")
+            errors.append(f"{label}: no SDD reference")
         if not cap.get("tests"):
             warnings.append(f"{label}: no test reference")
+        falsify = cap.get("falsify") or []
+        if not falsify:
+            warnings.append(f"{label}: no falsify case")
+        for item in falsify:
+            if not isinstance(item, dict):
+                errors.append(f"{label}: falsify entry must be an object")
+                continue
+            for key in ("test", "case", "expectation"):
+                if not str(item.get(key) or "").strip():
+                    errors.append(f"{label}: falsify missing {key}")
+            test_path = ROOT / str(item.get("test") or "")
+            case = str(item.get("case") or "")
+            if not test_path.exists():
+                errors.append(f"{label}: falsify test not found: {item.get('test')}")
+            elif case and case not in test_path.read_text(encoding="utf-8"):
+                errors.append(f"{label}: falsify case not found: {case}")
         code = cap.get("code") if isinstance(cap.get("code"), dict) else {}
         entrypoints = code.get("entrypoints") or []
         if not entrypoints:

@@ -1,0 +1,39 @@
+{
+  "id": "code_workbench_cli_parameters",
+  "title": "Argparse CLI must separate critical thresholds from runtime options",
+  "files": [
+    {
+      "path": "scripts/qc.py",
+      "content": "import argparse\np=argparse.ArgumentParser()\np.add_argument('--min-mapq', type=int, default=20)\np.add_argument('--max-reads', type=int, default=1000)\np.add_argument('--threads', type=int, default=4)\np.add_argument('--output', default='out.txt')\n"
+    }
+  ],
+  "expected": {
+    "critical_parameters": [
+      "max_reads",
+      "min_mapq"
+    ],
+    "hidden_critical": [],
+    "parameters": {
+      "cli:min_mapq": {
+        "critical": true,
+        "hidden": false,
+        "default": 20
+      },
+      "cli:max_reads": {
+        "critical": true,
+        "hidden": false,
+        "default": 1000
+      },
+      "cli:threads": {
+        "critical": false,
+        "hidden": false,
+        "default": 4
+      },
+      "cli:output": {
+        "critical": false,
+        "hidden": false,
+        "default": "out.txt"
+      }
+    }
+  }
+}

@@ -102,6 +102,39 @@ def contract_hash(contract: dict[str, Any]) -> str:
     return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
+def resolve_planned_workflow_contract(
+    planned: Any,
+    expected_hash: str = "",
+) -> dict[str, Any]:
+    """Resolve and verify the workflow contract stored on a run."""
+    if isinstance(planned, str) and planned.strip():
+        try:
+            planned = json.loads(planned)
+        except ValueError as exc:
+            raise WorkflowContractError("planned_json is not valid JSON", "invalid_planned_json") from exc
+    if not isinstance(planned, dict):
+        raise WorkflowContractError("planned_json must be an object", "invalid_planned_json")
+    candidate = planned.get("workflow_contract")
+    if candidate is None:
+        tool_contract = planned.get("tool_contract")
+        if isinstance(tool_contract, dict) and "nodes" in tool_contract:
+            candidate = tool_contract
+    if not candidate:
+        raise WorkflowContractError(
+            "planned_json.workflow_contract is required",
+            "workflow_contract_required",
+        )
+    value = validate_contract(candidate)
+    digest = contract_hash(value)
+    expected = str(expected_hash or planned.get("workflow_contract_hash") or "")
+    if expected and expected != digest:
+        raise WorkflowContractError(
+            "workflow contract hash does not match planned contract",
+            "workflow_contract_hash_mismatch",
+        )
+    return value
+
+
 @dataclass(frozen=True)
 class ActionUnit:
     unit_id: str

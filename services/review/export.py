@@ -1,16 +1,16 @@
 """JSON export / import for systematic review projects."""
 
 from __future__ import annotations
+from typing import Any
 
 import json
-import sqlite3
 from datetime import datetime, timezone
 from typing import Dict
 
 from services.review import pg_systematic, systematic
 
 
-def export_project(conn: sqlite3.Connection, project_id: str) -> Dict:
+def export_project(conn: Any, project_id: str) -> Dict:
     project = systematic.get_project(conn, project_id)
     if not project:
         raise KeyError("project not found")
@@ -94,7 +94,7 @@ def export_project(conn: sqlite3.Connection, project_id: str) -> Dict:
     }
 
 
-def import_project(conn: sqlite3.Connection, data: Dict, owner: str) -> Dict:
+def import_project(conn: Any, data: Dict, owner: str) -> Dict:
     project = data.get("project") or {}
     project_id = systematic.create_project(
         conn,

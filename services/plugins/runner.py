@@ -5,6 +5,7 @@ from the core so a subprocess adapter can be added without changing callers.
 """
 
 from __future__ import annotations
+from services.security.enforcement import require_service_authorization
 
 import json
 import time
@@ -22,6 +23,7 @@ from .contracts import (
 )
 from .registry import PluginRegistry
 from .audit import plugin_audit_event
+from services.observability.execution_metrics import record_execution
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_RUN_LOG = PROJECT_ROOT / "logs" / "plugin_runs.jsonl"
@@ -50,6 +52,7 @@ class PluginRunner:
         task_id: str = "",
         correlation_id: str = "",
     ) -> PluginRun:
+        require_service_authorization("write")
         manifest: PluginManifest = self.registry.get(plugin_id)
         port = self.registry.get_port(manifest.port)
         config = config or {}
@@ -89,6 +92,18 @@ class PluginRunner:
             started_at=started_at,
         )
         self._append(run)
+        record_execution(
+            kind="plugin",
+            status="failed" if error else "succeeded",
+            duration_ms=latency_ms,
+            task_id=task_id,
+            run_id=run.run_id,
+            plugin_id=manifest.id,
+            attributes={
+                "correlation_id": correlation_id,
+                "port": manifest.port,
+            },
+        )
         if self.audit_sink is not None:
             self.audit_sink(plugin_audit_event(run, manifest))
         if error:

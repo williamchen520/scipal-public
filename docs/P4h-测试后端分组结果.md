@@ -46,6 +46,10 @@ python scripts/run_tests_guarded.py --group sqlite
 SCIPAL_PG_DSN=... python scripts/run_tests_guarded.py --group pg
 ```
 
+> 历史记录：T9 已移除 `--group sqlite|pg` 旧入口。现在统一使用
+> `scripts/run_tests.py` / `scripts/run_env_tests.py`，`run_tests_guarded.py`
+> 仅作为止损包装器。
+
 分组时 runner 会清理：
 
 ```text

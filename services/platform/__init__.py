@@ -1,1 +1,1 @@
-﻿"""Platform-level library registry."""
+"""Platform-level library registry."""

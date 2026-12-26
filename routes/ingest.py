@@ -11,6 +11,7 @@ from typing import Any, Callable
 from flask import Blueprint, jsonify, request
 
 from services.search.ingest import IngestQueueFull
+from services.security.principal import current
 from services.security.path_guard import PathGuardError, validate_pmcid
 
 
@@ -23,6 +24,9 @@ def build_ingest_blueprint(
     bp = Blueprint("ingest", __name__, url_prefix="/api")
 
     def identity() -> tuple[str, str]:
+        principal = current()
+        if principal is not None and principal.workspace_id:
+            return principal.user_id or "system", principal.workspace_id
         requested_by = (
             request.headers.get("X-SCIPAL-User-Id", "").strip()
             or os.environ.get("SCIPAL_INTERNAL_USER_ID", "").strip()

@@ -64,6 +64,8 @@ venv_sciPal_py312/
 
 # 整个运行时数据目录：向量库、模型、sqlite db、jsonl缓存
 data/
+# 论文抽图和图片运行时产物（不提交到 Git）
+images/
 
 # 根目录参考资料 PDF（科研写作书、测试论文样本）
 /*.pdf
@@ -103,6 +105,9 @@ deploy/.env.test
 
 .env.llm.local
 third_party/archify/
+reports/test-history.jsonl
+reports/slow-tests.json
+reports/flaky-tests.json
 
 # Desktop POC packaging artifacts
 build-desktop/

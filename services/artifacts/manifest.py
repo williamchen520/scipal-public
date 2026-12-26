@@ -48,6 +48,9 @@ def create_manifest(
     test_status: str | None = None,
     license: str | None = None,
 ) -> dict[str, Any]:
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("write")
     storage_mode = storage_mode or "classified"
     validate(storage_mode, state, artifact_class)
     validate_scope(scope)
@@ -121,6 +124,9 @@ def add_revision(
     artifact_id: str, revision: int, content_hash: str, size_bytes: int,
     media_type: str, created_by: str, note: str = "",
 ) -> dict[str, Any]:
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("write")
     with _pg() as pg:
         row = pg.execute(
             "INSERT INTO publication.artifact_revisions "
@@ -192,6 +198,9 @@ def set_storage_ref(artifact_id: str, storage_ref: str) -> dict[str, Any]:
 
 
 def set_scope(artifact_id: str, scope: str, *, actor: str = "local") -> dict[str, Any]:
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("write")
     validate_scope(scope)
     with _pg() as pg:
         row = pg.execute(
@@ -219,6 +228,9 @@ def promote(
     actor: str = "local",
 ) -> dict[str, Any]:
     """Promote a draft to accepted, optionally linking source claims."""
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("write")
     validate(storage_mode, "accepted", "code")
     with _pg() as pg:
         existing = pg.execute(

@@ -1,0 +1,29 @@
+{
+  "id": "code_workbench_r_parameters",
+  "title": "R optparse defaults must be extracted as scientific parameters",
+  "files": [
+    {
+      "path": "scripts/qc.R",
+      "content": "option_list <- list(\n  make_option(c(\"--min-genes\"), type=\"integer\", default=200, help=\"minimum genes\"),\n  make_option(c(\"--seed\"), type=\"integer\", default=0)\n)\n"
+    }
+  ],
+  "expected": {
+    "critical_parameters": [
+      "min_genes",
+      "seed"
+    ],
+    "hidden_critical": [],
+    "parameters": {
+      "r:min_genes": {
+        "critical": true,
+        "hidden": false,
+        "default": 200
+      },
+      "r:seed": {
+        "critical": true,
+        "hidden": false,
+        "default": 0
+      }
+    }
+  }
+}

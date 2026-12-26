@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import sqlite3
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -21,7 +20,6 @@ sys.path.insert(0, str(ROOT))
 from build_db.jats_parser import parse_file  # noqa: E402
 from build_db.sentence_geometry import split_sentences  # noqa: E402
 
-DEFAULT_SQLITE = ROOT / "data" / "research.db"
 DEFAULT_XML_DIR = ROOT / "documents_xml"
 
 
@@ -33,18 +31,16 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _paper_map(sqlite_path: Path) -> Dict[str, Dict[str, Any]]:
-    conn = sqlite3.connect(f"file:{sqlite_path}?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
-    try:
-        rows = conn.execute(
+def _paper_map(pg_dsn: str) -> Dict[str, Dict[str, Any]]:
+    import psycopg
+    from psycopg.rows import dict_row
+
+    with psycopg.connect(pg_dsn, row_factory=dict_row) as pg:
+        rows = pg.execute(
             "SELECT paper_id, filename, workspace_id FROM papers "
             "WHERE parse_engine='xml' AND filename IS NOT NULL"
         ).fetchall()
         return {row["filename"]: dict(row) for row in rows}
-    finally:
-        conn.close()
-
 
 def import_one(conn, xml_path: Path, meta: Dict[str, Any]) -> Dict[str, int]:
     data = parse_file(xml_path)
@@ -324,7 +320,6 @@ def import_one(conn, xml_path: Path, meta: Dict[str, Any]) -> Dict[str, int]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pg-dsn", default="")
-    parser.add_argument("--sqlite-db", default=str(DEFAULT_SQLITE))
     parser.add_argument("--xml-dir", default=str(DEFAULT_XML_DIR))
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--paper-id", default="")
@@ -338,7 +333,7 @@ def main() -> int:
 
     import psycopg
 
-    papers = _paper_map(Path(args.sqlite_db))
+    papers = _paper_map(args.pg_dsn)
     files: List[Path] = []
     if args.file:
         files = [Path(args.file)]

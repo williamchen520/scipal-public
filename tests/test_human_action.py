@@ -8,7 +8,15 @@ from unittest import mock
 from flask import Flask
 from werkzeug.exceptions import Forbidden, ServiceUnavailable
 
-from services.security.human_action import HEADER, TOKEN_ENV, require_human_action
+from services.security.human_action import (
+    APPROVAL_HEADER,
+    APPROVAL_NONCE_HEADER,
+    HEADER,
+    TOKEN_ENV,
+    require_human_action,
+    require_human_approval,
+)
+from services.security.principal import Principal, bind_principal
 
 app = Flask(__name__)
 
@@ -56,6 +64,91 @@ class HumanActionTests(unittest.TestCase):
         self.assertEqual(event["aggregate_type"], "security")
         self.assertEqual(event["action"], "human_action_denied")
         self.assertEqual(event["result"], "denied")
+
+    def test_bound_approval_checks_actor_target_nonce_and_replay(self) -> None:
+        from services.governance.approvals import ApprovalRegistry
+        from tests.test_human_approvals import FakeStore
+
+        registry = ApprovalRegistry(FakeStore())
+        record = registry.create(
+            "ws_1", "alice", "claim.promote",
+            target_type="claim",
+            target_id="claim_1",
+            target_digest="sha256:abc",
+        )
+        headers = {
+            APPROVAL_HEADER: record.approval_id,
+            APPROVAL_NONCE_HEADER: record.nonce,
+        }
+        with mock.patch("services.security.human_action._audit_denial"):
+            with app.test_request_context("/api/claims/c1/promote", method="POST", headers=headers):
+                with bind_principal(Principal(user_id="alice", workspace_id="ws_1", kind="user")):
+                    used = require_human_approval(
+                        action="claim.promote",
+                        target_type="claim",
+                        target_id="claim_1",
+                        target_digest="sha256:abc",
+                        approvals=registry,
+                    )
+            self.assertEqual(used.state, "used")
+            with app.test_request_context("/api/claims/c1/promote", method="POST", headers=headers):
+                with bind_principal(Principal(user_id="alice", workspace_id="ws_1", kind="user")):
+                    with self.assertRaises(Forbidden):
+                        require_human_approval(
+                            action="claim.promote",
+                            target_type="claim",
+                            target_id="claim_1",
+                            target_digest="sha256:abc",
+                            approvals=registry,
+                        )
+
+    def test_bound_approval_rejects_wrong_actor_and_target(self) -> None:
+        from services.governance.approvals import ApprovalRegistry
+        from tests.test_human_approvals import FakeStore
+
+        registry = ApprovalRegistry(FakeStore())
+        record = registry.create(
+            "ws_1", "alice", "claim.promote",
+            target_type="claim",
+            target_id="claim_1",
+            target_digest="sha256:abc",
+        )
+        headers = {
+            APPROVAL_HEADER: record.approval_id,
+            APPROVAL_NONCE_HEADER: record.nonce,
+        }
+        with mock.patch("services.security.human_action._audit_denial"):
+            with app.test_request_context("/api/claims/c1/promote", method="POST", headers=headers):
+                with bind_principal(Principal(user_id="bob", workspace_id="ws_1", kind="user")):
+                    with self.assertRaises(Forbidden):
+                        require_human_approval(
+                            action="claim.promote",
+                            target_type="claim",
+                            target_id="claim_1",
+                            target_digest="sha256:abc",
+                            approvals=registry,
+                        )
+            with app.test_request_context("/api/claims/c1/promote", method="POST", headers=headers):
+                with bind_principal(Principal(user_id="alice", workspace_id="ws_1", kind="user")):
+                    with self.assertRaises(Forbidden):
+                        require_human_approval(
+                            action="claim.promote",
+                            target_type="claim",
+                            target_id="claim_1",
+                            target_digest="sha256:other",
+                            approvals=registry,
+                        )
+
+    def test_bound_approval_local_mode_without_principal_is_noop(self) -> None:
+        with mock.patch.dict(
+            os.environ, {"SCIPAL_AUTH_REQUIRED": "0"}, clear=False,
+        ), app.test_request_context("/api/artifacts/a1/promote", method="POST"):
+            self.assertIsNone(require_human_approval(
+                action="artifact.promote",
+                target_type="artifact",
+                target_id="a1",
+                target_digest="sha256:abc",
+            ))
 
 
 if __name__ == "__main__":

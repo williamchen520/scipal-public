@@ -8,17 +8,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ALLOWLIST = ROOT / "scripts" / "sqlite_connect_allowlist.txt"
-PATTERN = re.compile(r"sqlite3\.connect\(")
+PATTERN = re.compile(
+    r"(?:^|\n)\s*(?:import\s+sqlite3\b|from\s+sqlite3\b)|sqlite3\.connect\("
+)
 
 
 def scan() -> set[str]:
     found: set[str] = set()
-    for base in ("services", "routes"):
+    for base in ("services", "routes", "build_db", "tests"):
         for path in (ROOT / base).rglob("*.py"):
             if PATTERN.search(path.read_text(encoding="utf-8", errors="ignore")):
                 found.add(path.relative_to(ROOT).as_posix())
     if PATTERN.search((ROOT / "api_server.py").read_text(encoding="utf-8")):
         found.add("api_server.py")
+    if PATTERN.search((ROOT / "api_server_factory.py").read_text(encoding="utf-8")):
+        found.add("api_server_factory.py")
     return found
 
 

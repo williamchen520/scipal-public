@@ -22,9 +22,9 @@ class TreeRouter:
         if conn_factory is not None:
             self.conn_factory = conn_factory
         else:
-            from services.db.pg_sqlite_compat import PGReadCompat
+            from services.db.pg_pool import main_read_connection
 
-            self.conn_factory = PGReadCompat
+            self.conn_factory = main_read_connection
 
     def _summary_scores(self, query: str, paper_id: str) -> Dict[str, float]:
         if self.summary_search is None:
@@ -61,13 +61,13 @@ class TreeRouter:
                 scores = self._summary_scores(query, paper_id)
                 roots = conn.execute(
                     "SELECT section_id, paper_id, title, depth, path FROM sections "
-                    "WHERE paper_id = ? AND (depth = 1 OR parent_id IS NULL OR parent_id = '')",
+                    "WHERE paper_id = %s AND (depth = 1 OR parent_id IS NULL OR parent_id = '')",
                     (paper_id,),
                 ).fetchall()
                 if not roots:
                     roots = conn.execute(
                         "SELECT section_id, paper_id, title, depth, path FROM sections "
-                        "WHERE paper_id = ? AND depth = 1",
+                        "WHERE paper_id = %s AND depth = 1",
                         (paper_id,),
                     ).fetchall()
                 frontier = []
@@ -95,7 +95,7 @@ class TreeRouter:
                         collected[node["section_id"]] = node
                     if not frontier:
                         break
-                    marks = ",".join("?" * len(frontier))
+                    marks = ",".join(["%s"] * len(frontier))
                     children = conn.execute(
                         "SELECT section_id, paper_id, parent_id, title, depth, path FROM sections "
                         f"WHERE parent_id IN ({marks})",

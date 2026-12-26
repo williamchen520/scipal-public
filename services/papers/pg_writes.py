@@ -1,14 +1,13 @@
-"""PostgreSQL-primary paper metadata writes (Phase 2, opt-in).
+"""PostgreSQL-primary paper metadata writes.
 
-Only workspace assignment is migrated first. SQLite stays a mirror for FTS and
-legacy readers. Fail closed when the PG backend is explicitly enabled.
+SQLite is no longer a supported mirror. Fail closed when the PG backend is
+unavailable.
 """
 
 from __future__ import annotations
 
 import logging
 import os
-import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -73,8 +72,7 @@ def update_metadata_if_exists(
 ) -> bool:
     """Best-effort immediate metadata sync for a paper already in PG.
 
-    Bulk ingest inserts new rows through SQLite + outbox; those rows may not be
-    in PG yet, so a missing row returns False instead of failing the batch.
+    A missing row returns False instead of failing the caller.
     """
     if not enabled():
         return False
@@ -169,8 +167,8 @@ def upsert_paper(row: dict) -> bool:
 def write_papers_batch(papers: list[dict], children: list[tuple[str, list[dict], list[dict]]]) -> bool:
     """PG transaction for papers + paragraphs/sentences.
 
-    Called while the SQLite transaction is still open: any PG failure rolls the
-    SQLite batch back instead of leaving a half-ingested paper.
+    Any PostgreSQL failure raises PaperWriteError instead of leaving a
+    half-ingested paper.
     """
     if not enabled():
         return False
@@ -210,8 +208,7 @@ def write_papers_batch(papers: list[dict], children: list[tuple[str, list[dict],
 def replace_children(paper_id: str, paragraphs: list[dict], sentences: list[dict]) -> bool:
     """Replace a paper's paragraph/sentence rows in PG.
 
-    Used as a best-effort batch writer after the SQLite transaction. The
-    outbox remains a repair path until the whole ingest is PG-primary.
+    Used as a best-effort batch writer on the PostgreSQL-only ingest path.
     """
     if not enabled():
         return False

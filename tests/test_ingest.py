@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 import tempfile
 import time
 import unittest
@@ -36,22 +35,6 @@ class IngestServiceTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.db = self.root / "research.db"
         self.ids = [f"PMC{index:06d}" for index in range(1, 11)]
-
-        conn = sqlite3.connect(self.db)
-        conn.executescript(
-            """
-            CREATE TABLE papers (
-                paper_id TEXT PRIMARY KEY, filename TEXT, title TEXT, abstract TEXT,
-                authors TEXT, parse_engine TEXT
-            );
-            CREATE TABLE paragraphs (
-                para_id TEXT PRIMARY KEY, paper_id TEXT, section_level1 TEXT,
-                text TEXT, sequence INTEGER, parse_engine TEXT
-            );
-            """
-        )
-        conn.commit()
-        conn.close()
 
     def _service(self, *, batch_size=5, bad_paper=None, embed=None, delay=0.0) -> IngestService:
         def download(pmc_id: str) -> Path:
@@ -94,10 +77,10 @@ class IngestServiceTests(unittest.TestCase):
         self.assertEqual(task["processed"], 10)
         self.assertEqual(task["imported"], 10)
 
-        conn = sqlite3.connect(self.db)
-        self.assertEqual(conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0], 10)
-        self.assertEqual(conn.execute("SELECT COUNT(*) FROM paragraphs").fetchone()[0], 20)
-        conn.close()
+        self.assertEqual(len(service.writer.rows), 10)
+        self.assertEqual(
+            sum(len(item["data"]["paragraphs"]) for item in service.writer.rows), 20
+        )
 
     def test_broken_batch_rolls_back_only_itself(self) -> None:
         service = self._service(batch_size=5, bad_paper="PMC000007")
@@ -106,22 +89,10 @@ class IngestServiceTests(unittest.TestCase):
         self.assertEqual(task["status"], "partial")
         self.assertEqual(task["imported"], 5)
 
-        conn = sqlite3.connect(self.db)
-        remaining = conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
-        conn.close()
-        self.assertEqual(remaining, 5)
+        self.assertEqual(len(service.writer.rows), 5)
 
         failures = json.loads(task["error"])
         self.assertTrue(any(item["pmc_id"] == "PMC000007" for item in failures))
-
-    def test_wal_mode_is_enabled(self) -> None:
-        service = self._service()
-        conn = service._connect()
-        try:
-            mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
-        finally:
-            conn.close()
-        self.assertEqual(mode.lower(), "wal")
 
     def test_cancel_stops_between_batches(self) -> None:
         service = self._service(batch_size=2, delay=0.05)

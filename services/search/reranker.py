@@ -59,34 +59,3 @@ class Reranker:
         reranked = sorted(results, key=lambda x: -x["rerank_score"])
 
         return reranked[:top_k]
-
-
-if __name__ == "__main__":
-    import sys
-    sys.path.insert(0, ".")
-    from services.search.hybrid_search import HybridSearch
-
-    print("=" * 60)
-    print("🔄 Hybrid Search + Cross-Encoder Rerank Test")
-    print("=" * 60)
-
-    query = "How does STAT1 regulate immune response?"
-    print(f"\nQuery: {query}\n")
-
-    # Step 1: hybrid retrieval (recall-oriented, top 20)
-    searcher = HybridSearch()
-    hybrid = searcher.search(query, top_k=20)
-    print(f"Hybrid candidates: {len(hybrid['results'])} "
-          f"({hybrid['variants']} variants, {hybrid['retrieval_lists']} lists fused)\n")
-
-    # Step 2: cross-encoder rerank (precision-oriented, top 5)
-    print("Reranking with cross-encoder...\n")
-    reranker = Reranker()
-    final = reranker.rerank(query, hybrid["results"], top_k=5)
-
-    print(f"Top {len(final)} after rerank:\n")
-    for i, r in enumerate(final):
-        preview = r["text"][:140].replace("\n", " ")
-        print(f"  [{i+1}] rerank={r['rerank_score']:.3f}  "
-              f"rrf={r['rrf_score']:.4f}")
-        print(f"      {preview}...\n")

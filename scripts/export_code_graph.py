@@ -525,6 +525,15 @@ def main() -> int:
             print(f"wrote {path.relative_to(ROOT)}")
         return 0
 
+    if import_model.get("parse_errors"):
+        for item in import_model["parse_errors"]:
+            print(
+                f"code-graph: parse error {item['module']}: {item['error']}",
+                file=sys.stderr,
+            )
+        print("code-graph: parse errors must be zero", file=sys.stderr)
+        return 1
+
     problems = []
     for path, expected in outputs.items():
         if not path.exists():

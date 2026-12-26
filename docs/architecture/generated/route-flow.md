@@ -9,14 +9,14 @@
 routes:            470
 mapped to module:  455
 with services:     453
-with tables:       298
+with tables:       294
 ```
 
 ## Confidence
 
 ```text
-direct-import: 155
-direct-import+sql-literal: 298
+direct-import: 159
+direct-import+sql-literal: 294
 route-only: 17
 ```
 
@@ -28,10 +28,10 @@ route-only: 17
 | GET | `/<path:path>` | `?` |  |  | route-only |
 | GET | `/api/abstracts/<paper_id>` | `routes.abstracts` | `services.db.pg_pool` |  | direct-import |
 | GET | `/api/abstracts/list` | `routes.abstracts` | `services.db.pg_pool` |  | direct-import |
-| POST | `/api/agent-tasks` | `routes.agent_tasks` | `services.db.pg_pool`<br>`services.scheduler.hitl`<br>`services.scheduler.task_trace` |  | direct-import |
-| GET | `/api/agent-tasks/<task_id>` | `routes.agent_tasks` | `services.db.pg_pool`<br>`services.scheduler.hitl`<br>`services.scheduler.task_trace` |  | direct-import |
-| POST | `/api/agent-tasks/<task_id>/cancel` | `routes.agent_tasks` | `services.db.pg_pool`<br>`services.scheduler.hitl`<br>`services.scheduler.task_trace` |  | direct-import |
-| POST | `/api/agent-tasks/<task_id>/decision` | `routes.agent_tasks` | `services.db.pg_pool`<br>`services.scheduler.hitl`<br>`services.scheduler.task_trace` |  | direct-import |
+| POST | `/api/agent-tasks` | `routes.agent_tasks` | `services.db.pg_pool`<br>`services.scheduler.hitl`<br>`services.scheduler.project_quota` |  | direct-import |
+| GET | `/api/agent-tasks/<task_id>` | `routes.agent_tasks` | `services.db.pg_pool`<br>`services.scheduler.hitl`<br>`services.scheduler.project_quota` |  | direct-import |
+| POST | `/api/agent-tasks/<task_id>/cancel` | `routes.agent_tasks` | `services.db.pg_pool`<br>`services.scheduler.hitl`<br>`services.scheduler.project_quota` |  | direct-import |
+| POST | `/api/agent-tasks/<task_id>/decision` | `routes.agent_tasks` | `services.db.pg_pool`<br>`services.scheduler.hitl`<br>`services.scheduler.project_quota` |  | direct-import |
 | GET | `/api/agentic/search` | `routes.qa` | `services.runtime.async_tasks`<br>`services.runtime.llm_gate`<br>`services.search.agentic_search` | `papers` | direct-import+sql-literal |
 | POST | `/api/agentic/search` | `routes.qa` | `services.runtime.async_tasks`<br>`services.runtime.llm_gate`<br>`services.search.agentic_search` | `papers` | direct-import+sql-literal |
 | POST | `/api/agentic/search_async` | `routes.qa` | `services.runtime.async_tasks`<br>`services.runtime.llm_gate`<br>`services.search.agentic_search` | `papers` | direct-import+sql-literal |

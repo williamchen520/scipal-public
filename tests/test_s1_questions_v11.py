@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import unittest
+from tests.support.env_gate import env_gated
 from collections import Counter
 from pathlib import Path
 
@@ -38,7 +39,7 @@ class V11QuestionTests(unittest.TestCase):
         self.assertIn("Elektra and Alien", rows["s1-025"]["question"])
         self.assertEqual(len(rows["s1-046"]["acceptable_sentence_ids"]), 3)
 
-    @unittest.skipUnless(_dsn(), "PostgreSQL DSN not configured")
+    @env_gated(_dsn(), "PostgreSQL DSN not configured")
     def test_acceptable_ids_exist(self) -> None:
         with psycopg.connect(_dsn()) as conn:
             for row in _rows():

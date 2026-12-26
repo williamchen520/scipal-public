@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +10,8 @@ from flask import Flask
 
 from routes.experiments import build_experiments_blueprint
 from routes.projects import build_projects_blueprint
-from tests.support.projects_sqlite import SqliteProjects
+from tests.support.projects_memory import MemoryProjects
+from tests.support.protocol_memory import register_protocol
 from services.tenancy import add_member, create_user, create_workspace
 
 
@@ -20,11 +20,7 @@ class ExperimentRouteTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         self.db = Path(self.tmp.name) / "experiments.db"
-        conn = sqlite3.connect(self.db)
-        conn.execute("CREATE TABLE protocol_imports (protocol_id TEXT PRIMARY KEY, title TEXT)")
-        conn.execute("INSERT INTO protocol_imports VALUES ('proto_1', 'Protocol')")
-        conn.commit()
-        conn.close()
+        register_protocol("proto_1", "Protocol", db_path=self.db)
         self.owner = create_user("owner", "long-enough-password", db_path=self.db)
         self.alice = create_user("alice", "long-enough-password", db_path=self.db)
         self.bob = create_user("bob", "long-enough-password", db_path=self.db)
@@ -33,7 +29,7 @@ class ExperimentRouteTests(unittest.TestCase):
         add_member(self.ws, self.bob["user_id"], "member", db_path=self.db)
         app = Flask(__name__)
         app.secret_key = "test"
-        app.register_blueprint(build_projects_blueprint(db_path=self.db, backend=SqliteProjects(self.db)))
+        app.register_blueprint(build_projects_blueprint(db_path=self.db, backend=MemoryProjects(self.db)))
         app.register_blueprint(build_experiments_blueprint(db_path=self.db))
         self.client = app.test_client()
         self.project_id = self._create_project()

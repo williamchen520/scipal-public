@@ -1,8 +1,8 @@
 """One-page systematic review brief (Markdown)."""
 
 from __future__ import annotations
+from typing import Any
 
-import sqlite3
 from typing import Dict, List
 
 from services.review import risk_of_bias, systematic
@@ -13,7 +13,7 @@ def _cell(value: str, limit: int = 80) -> str:
     return text[:limit]
 
 
-def build_brief(conn: sqlite3.Connection, project_id: str) -> str:
+def build_brief(conn: Any, project_id: str) -> str:
     project = systematic.get_project(conn, project_id)
     if not project:
         raise KeyError("project not found")

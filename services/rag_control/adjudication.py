@@ -133,6 +133,9 @@ def get_multi(multi_run_id: str) -> dict[str, Any] | None:
 def add_adjudication(
     *, multi_run_id: str, rag_id: str, decision: str, note: str, decided_by: str
 ) -> dict[str, Any]:
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("review")
     if decision not in VALID_DECISIONS:
         raise AdjudicationError("invalid decision")
     if not rag_id:
@@ -176,6 +179,9 @@ def add_adjudication(
 
 
 def add_conflict(*, multi_run_id: str, rag_id: str, note: str, flagged_by: str) -> dict[str, Any]:
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("write")
     if not rag_id:
         raise AdjudicationError("rag_id required")
     pg = core_connection()

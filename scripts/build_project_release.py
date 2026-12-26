@@ -22,12 +22,9 @@ ALLOWED_FILES = {
     "AGENTS.md", "ARCHITECTURE.json", "ARCHITECTURE.md", "ARCH_CONTRACT.json",
     "CITATION.cff", "CONTRIBUTING.md", "CONTRIBUTING.zh-CN.md", "LICENSE",
     "README.md", "README.zh-CN.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md",
-    "VERSION", "api_server.py", "api_server_factory.py", "batch_download_pmc.py",
-    "batch_parse_new_papers.py", "build_abstracts_db.py", "contract_app.py",
-    "download_bioinformatics_methods.py", "download_pmc_xml.py",
-    "download_protocols.py", "download_pubmed_abstracts.py", "fetch_from_ncbi.py",
-    "fetch_metadata.py", "import_zotero_metadata.py", "install.bat",
-    "requirements-contract.txt", "requirements.txt", "self_check.py", "start.bat",
+    "VERSION", "api_server.py", "api_server_factory.py", "contract_app.py",
+    "install.bat",
+    "requirements-contract.txt", "requirements.txt", "start.bat",
 }
 ALLOWED_DIRS = {
     ".githooks", ".github", "bio_viz", "build_db", "code_rag", "config", "contract",

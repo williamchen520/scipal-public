@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
-from tests.support_sqlite_review_repository import SqliteReviewRepository as ReviewRepository
+from tests.support.review_memory import MemoryReviewRepository as ReviewRepository
 
 
 class ReviewRepositoryTests(unittest.TestCase):
@@ -15,13 +14,6 @@ class ReviewRepositoryTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.repo = ReviewRepository(Path(self.tmp.name) / "research.db")
-
-    def test_schema_is_created_lazily(self) -> None:
-        self.repo.ensure_schema()
-        conn = sqlite3.connect(self.repo.db_path)
-        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        conn.close()
-        self.assertIn("reviews", tables)
 
     def test_save_and_get_roundtrip(self) -> None:
         self.repo.save(

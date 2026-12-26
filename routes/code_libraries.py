@@ -42,7 +42,7 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         user_id = session.get("user_id")
         if not user_id:
             return not auth_required()
-        return authorize(user_id, workspace_id, "read_workspace", db_path=db)
+        return authorize(user_id, workspace_id, "read", db_path=db)
 
     def _library(library_id: str):
         library = get_library(library_id)

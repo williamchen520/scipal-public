@@ -2,22 +2,13 @@
 
 from __future__ import annotations
 
-import sqlite3
-import tempfile
 import unittest
-from pathlib import Path
+from unittest import mock
 
-from build_db.trust_schema import migrate
 from services.trust.retraction import check_doi, flag_paper, flags_for_papers
 
 
 class RetractionTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        self.addCleanup(self.tmp.cleanup)
-        self.db = Path(self.tmp.name) / "t.db"
-        migrate(self.db)
-
     def test_openalex_retracted(self) -> None:
         def fake(url: str):
             if "openalex" in url:
@@ -38,10 +29,23 @@ class RetractionTests(unittest.TestCase):
         self.assertEqual(flags[0]["flag_type"], "correction")
 
     def test_flag_and_query(self) -> None:
-        conn = sqlite3.connect(self.db)
-        flag_paper(conn, "p1", [{"flag_type": "retracted", "source": "openalex", "detail": "W1"}])
-        result = flags_for_papers(conn, ["p1", "p2"])
-        conn.close()
+        class PG:
+            def execute(self, sql, params=None):
+                self.sql = sql
+                return self
+
+            def fetchall(self):
+                return [{"paper_id": "p1", "flag_type": "retracted", "source": "openalex", "detail": "W1"}]
+
+            def commit(self):
+                pass
+
+            def close(self):
+                pass
+
+        with mock.patch("services.db.pg_pool.ingest_connection", return_value=PG()):
+            flag_paper(None, "p1", [{"flag_type": "retracted", "source": "openalex", "detail": "W1"}])
+            result = flags_for_papers(None, ["p1", "p2"])
         self.assertEqual(result["p1"][0]["flag_type"], "retracted")
         self.assertNotIn("p2", result)
 

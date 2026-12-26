@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 
 from services.tenancy.pg_service import ROLE_PERMISSIONS
-from services.tenancy.schema import ROLES
+from services.tenancy.roles import ROLES
 
 
 class ReviewerRoleTests(unittest.TestCase):

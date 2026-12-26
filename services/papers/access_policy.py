@@ -1,4 +1,4 @@
-﻿"""ETH-01: PDF access policy for restricted licenses."""
+"""ETH-01: PDF access policy for restricted licenses."""
 
 from __future__ import annotations
 

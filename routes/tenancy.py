@@ -10,10 +10,9 @@ from typing import Any
 from flask import Blueprint, jsonify, request, session
 
 from services.security.principal import current
+from services.security.authorization import legacy_actions_for_role
 
 from services.tenancy import (
-    ACTIONS,
-    ROLE_PERMISSIONS,
     TenancyError,
     add_member,
     authenticate,
@@ -84,8 +83,13 @@ def build_tenancy_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprin
         session["user_id"] = user["user_id"]
         session.permanent = False
         workspaces = list_workspaces(user["user_id"], db_path=db)
+        session["roles"] = []
         if workspaces:
-            session["workspace_id"] = workspaces[0]["workspace_id"]
+            workspace_id = workspaces[0]["workspace_id"]
+            session["workspace_id"] = workspace_id
+            membership = get_membership(workspace_id, user["user_id"], db_path=db)
+            if membership is not None:
+                session["roles"] = [membership.role]
         return jsonify({"user": user, "workspaces": workspaces})
 
     @bp.post("/api/auth/logout")
@@ -118,7 +122,7 @@ def build_tenancy_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprin
             return error("authentication required", 401)
         body = request.get_json(silent=True) or {}
         workspace_id = str(body.get("workspace_id") or "")
-        if not authorize(user_id, workspace_id, "read_workspace", db_path=db):
+        if not authorize(user_id, workspace_id, "read", db_path=db):
             return error("workspace access denied", 403)
         session["workspace_id"] = workspace_id
         return jsonify({"workspace_id": workspace_id})
@@ -147,7 +151,7 @@ def build_tenancy_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprin
         user_id = current_user_id()
         if not user_id:
             return error("authentication required", 401)
-        if not authorize(user_id, workspace_id, "read_workspace", db_path=db):
+        if not authorize(user_id, workspace_id, "read", db_path=db):
             return error("workspace access denied", 403)
         return jsonify({"members": list_members(workspace_id, db_path=db)})
 
@@ -189,7 +193,7 @@ def build_tenancy_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprin
             {
                 "workspace_id": membership.workspace_id,
                 "role": membership.role,
-                "actions": sorted(set(ACTIONS) & ROLE_PERMISSIONS[membership.role]),
+                "actions": legacy_actions_for_role(membership.role),
             }
         )
 

@@ -13,6 +13,10 @@ from pathlib import Path
 import psycopg
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.test_resources import docker_container_name, docker_project_name, free_tcp_port
 DEFAULT_MIGRATIONS = (
     "081_audit_events.sql",
     "097_audit_events_chain.sql",
@@ -108,9 +112,12 @@ def _bootstrap(dsn: str, container: str, port: int) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--container", default="scipal-local-pg-e2e")
+    parser.add_argument(
+        "--container",
+        default=os.environ.get("SCIPAL_TEST_POSTGRES_CONTAINER") or docker_container_name("local-pg-e2e"),
+    )
     parser.add_argument("--image", default="pgvector/pgvector:pg16")
-    parser.add_argument("--port", type=int, default=55433)
+    parser.add_argument("--port", type=int, default=int(os.environ.get("SCIPAL_TEST_POSTGRES_PORT", "0") or 0))
     parser.add_argument(
         "--tests", default=",".join(DEFAULT_TESTS),
         help="comma-separated unittest targets",
@@ -118,6 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--keep", action="store_true")
     args = parser.parse_args(argv)
     tests = [item.strip() for item in args.tests.split(",") if item.strip()]
+    args.port = args.port or free_tcp_port()
     dsn = _dsn(args.port, "scipal_test_core")
 
     _docker("rm", "-f", args.container)
@@ -125,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         proc = _docker(
             "run", "--rm", "-d", "--name", args.container,
+            "--label", f"scipal.test.project={docker_project_name()}",
             "-e", "POSTGRES_PASSWORD=e2e",
             "-e", "POSTGRES_DB=scipal_test_core",
             "-p", f"{args.port}:5432", args.image,

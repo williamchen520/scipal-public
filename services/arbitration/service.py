@@ -127,6 +127,9 @@ class ArbitrationService:
         actor: str = "system",
         reason: str = "conflicting agent evidence",
     ) -> ArbitrationCase:
+        from services.security.enforcement import require_service_authorization
+
+        require_service_authorization("write")
         existing = self.latest_for(subject.subject_type, subject.subject_id)
         if existing:
             return existing
@@ -173,6 +176,9 @@ class ArbitrationService:
         return self.store.get_case(case_id)
 
     def transition_case(self, case_id: str, action: str, *, actor: str, reason: str = "") -> ArbitrationDecision:
+        from services.security.enforcement import require_service_authorization
+
+        require_service_authorization("write")
         case = self.store.get_case(case_id)
         if case is None:
             raise ValueError("arbitration case not found")

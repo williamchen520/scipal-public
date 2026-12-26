@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
-import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 
 from contracts import (
     AppError,
@@ -20,6 +21,20 @@ from contracts import (
     ok,
 )
 from contracts.envelope import SCHEMA_VERSION
+from services.runtime.data_contracts import (
+    DataContractError,
+    inspect_format,
+    migrate_contract,
+    validate_contract,
+    validate_file_contract,
+)
+from services.runtime.execution_api_contract import (
+    ExecutionApiError,
+    migrate_request,
+    negotiate_api_version,
+    validate_request,
+    validate_response,
+)
 
 
 class EnvelopeTests(unittest.TestCase):
@@ -78,10 +93,6 @@ class ErrorTests(unittest.TestCase):
     def test_from_exception_mapping(self) -> None:
         self.assertEqual(from_exception(ValueError("bad")).kind, ErrorKind.INVALID_INPUT)
         self.assertEqual(from_exception(TimeoutError()).kind, ErrorKind.TIMEOUT)
-        self.assertEqual(
-            from_exception(sqlite3.OperationalError("locked")).kind,
-            ErrorKind.INTERNAL,
-        )
         self.assertEqual(from_exception(RuntimeError("boom")).kind, ErrorKind.INTERNAL)
 
     def test_generic_exception_hides_message(self) -> None:
@@ -92,6 +103,78 @@ class ErrorTests(unittest.TestCase):
     def test_payload_has_no_cause(self) -> None:
         payload = AppError(ErrorKind.INTERNAL, "boom", cause=RuntimeError("x")).to_payload()
         self.assertNotIn("cause", payload)
+
+
+class ExternalExecutionContractTests(unittest.TestCase):
+    def _contract(self, **overrides):
+        value = {
+            "contract_version": "1.0",
+            "format": "vcf",
+            "uri": "sample.vcf",
+            "checksum": "sha256:" + "a" * 64,
+            "metadata": {"genome_build": "GRCh38", "sample_count": 2},
+        }
+        value.update(overrides)
+        return value
+
+    def test_data_contract_validation_and_migration(self):
+        contract = validate_contract(self._contract())
+        self.assertEqual(contract["format"], "vcf")
+        migrated = migrate_contract(self._contract())
+        self.assertEqual(migrated["contract_version"], "1.1")
+        with self.assertRaises(DataContractError):
+            validate_contract(self._contract(checksum="md5:bad"))
+        with self.assertRaises(DataContractError):
+            migrate_contract(self._contract(contract_version="2.0"))
+
+    def test_execution_request_validates_inputs_and_version(self):
+        request = {
+            "api_version": "v1",
+            "workspace_id": "ws_1",
+            "run_id": "run_1",
+            "idempotency_key": "idem_1",
+            "inputs": [self._contract(artifact_id="a1")],
+        }
+        validated = validate_request(request)
+        self.assertEqual(validated["api_version"], "execution-api/v1")
+        self.assertEqual(negotiate_api_version("1"), "execution-api/v1")
+        with self.assertRaises(ExecutionApiError) as ctx:
+            validate_request({**request, "api_version": "execution-api/v2"})
+        self.assertEqual(ctx.exception.code, "unsupported_api_version")
+        with self.assertRaises(ExecutionApiError) as ctx:
+            validate_request({**request, "inputs": [self._contract(checksum="bad")]})
+        self.assertEqual(ctx.exception.code, "invalid_data_contract")
+
+    def test_execution_response_and_legacy_request_migration(self):
+        response = validate_response({
+            "api_version": "v1",
+            "run_id": "run_1",
+            "status": "completed",
+            "receipt": {"runner_job_id": "job_1"},
+        })
+        self.assertEqual(response["api_version"], "execution-api/v1")
+        legacy = migrate_request({
+            "workspace_id": "ws_1",
+            "run_id": "run_1",
+            "idempotency_key": "idem_1",
+            "inputs": [self._contract(artifact_id="a1")],
+        })
+        self.assertEqual(legacy["api_version"], "execution-api/v1")
+
+    def test_file_contract_rejects_bad_header(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            good = root / "sample.vcf"
+            good.write_text("##fileformat=VCFv4.2\n#CHROM\tPOS\n", encoding="utf-8")
+            bad = root / "bad.vcf"
+            bad.write_text("not a vcf", encoding="utf-8")
+            contract = self._contract(uri="sample.vcf")
+            self.assertEqual(validate_file_contract(contract, root=tmp)["format"], "vcf")
+            with self.assertRaises(DataContractError) as ctx:
+                validate_file_contract({**contract, "uri": "bad.vcf"}, root=tmp)
+            self.assertEqual(ctx.exception.code, "invalid_data_file")
+            with self.assertRaises(DataContractError):
+                inspect_format(good, "bam")
 
 
 class FlaskBindingTests(unittest.TestCase):

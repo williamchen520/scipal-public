@@ -2,12 +2,8 @@
 
 from __future__ import annotations
 
-import sqlite3
-import tempfile
 import unittest
-from pathlib import Path
 
-from build_db.review_schema import migrate
 from services.review import risk_of_bias
 
 
@@ -31,18 +27,6 @@ class RiskOfBiasTests(unittest.TestCase):
         self.assertEqual(mapping["randomization"], "high")
         self.assertEqual(risk_of_bias.overall(rows), "high")
 
-    def test_save_and_list(self) -> None:
-        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        self.addCleanup(tmp.cleanup)
-        db = Path(tmp.name) / "t.db"
-        migrate(db)
-        conn = sqlite3.connect(db)
-        rows = risk_of_bias.assess("Randomized trial with overall survival.")
-        risk_of_bias.save(conn, "p1", "paper1", rows)
-        listed = risk_of_bias.list_rows(conn, "p1")
-        conn.close()
-        self.assertEqual(len(listed), 5)
-        self.assertEqual(listed[0]["paper_id"], "paper1")
 
 
 if __name__ == "__main__":

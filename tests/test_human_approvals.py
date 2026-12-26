@@ -292,6 +292,73 @@ class HumanApprovalTests(unittest.TestCase):
             )
         self.assertEqual(ctx.exception.code, "approval_target_mismatch")
 
+    def test_actor_binding_rejects_wrong_actor(self):
+        registry = self._registry()
+        record = self._create(registry)
+        with self.assertRaises(ApprovalError) as ctx:
+            registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+                actor="human_2",
+                actor_id="human_2",
+                require_actor=True,
+            )
+        self.assertEqual(ctx.exception.code, "approval_actor_mismatch")
+        used = registry.use(
+            record.approval_id,
+            workspace_id="ws_1",
+            action="tool.release.approve",
+            target_type="tool_release",
+            target_id="tool_1@1.0.0",
+            target_digest="sha256:abc",
+            actor="human_1",
+            actor_id="human_1",
+            require_actor=True,
+        )
+        self.assertEqual(used.state, "used")
+
+    def test_nonce_binding_rejects_wrong_or_missing_nonce(self):
+        registry = self._registry()
+        record = self._create(registry)
+        with self.assertRaises(ApprovalError) as ctx:
+            registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+                nonce="wrong",
+                require_nonce=True,
+            )
+        self.assertEqual(ctx.exception.code, "approval_nonce_mismatch")
+        with self.assertRaises(ApprovalError) as ctx:
+            registry.use(
+                record.approval_id,
+                workspace_id="ws_1",
+                action="tool.release.approve",
+                target_type="tool_release",
+                target_id="tool_1@1.0.0",
+                target_digest="sha256:abc",
+                require_nonce=True,
+            )
+        self.assertEqual(ctx.exception.code, "approval_nonce_required")
+        used = registry.use(
+            record.approval_id,
+            workspace_id="ws_1",
+            action="tool.release.approve",
+            target_type="tool_release",
+            target_id="tool_1@1.0.0",
+            target_digest="sha256:abc",
+            nonce=record.nonce,
+            require_nonce=True,
+        )
+        self.assertEqual(used.state, "used")
+
     def test_expired_approval_is_rejected(self):
         record = ApprovalRecord(
             approval_id="appr_1",

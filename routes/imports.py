@@ -13,6 +13,7 @@ from services.imports.upload import UploadError, save_local_paths, save_uploaded
 from services.tenancy.context import context_from_env
 from services.tenancy.web import auth_required
 from services.security.principal import current
+from services.security.object_acl import ObjectRef, authorize_object
 
 
 def build_imports_blueprint() -> Blueprint:
@@ -36,6 +37,22 @@ def build_imports_blueprint() -> Blueprint:
                 ),
             }
         ), 401
+
+    def _authorize_import(row: dict, action: str = "read") -> bool:
+        principal = current()
+        if principal is None:
+            return True
+        return authorize_object(
+            principal,
+            action,
+            ObjectRef(
+                "import",
+                str(row.get("import_id") or ""),
+                str(principal.workspace_id or ""),
+                str(row.get("created_by") or ""),
+                "workspace",
+            ),
+        ).allowed
 
     @bp.post("/api/imports/local")
     def import_local_paths():
@@ -96,6 +113,8 @@ def build_imports_blueprint() -> Blueprint:
             current = import_session.get_import(import_id)
             if current.get("tenant_id") != _tenant():
                 return jsonify({"error": "import not found"}), 404
+            if not _authorize_import(current, "write"):
+                return jsonify({"error": "import not found"}), 404
             result = requeue(import_id)
         except QueueError:
             return jsonify({"error": "import is not requeueable"}), 409
@@ -110,6 +129,8 @@ def build_imports_blueprint() -> Blueprint:
         try:
             current = import_session.get_import(import_id)
             if current.get("tenant_id") != _tenant():
+                return jsonify({"error": "import not found"}), 404
+            if not _authorize_import(current, "write"):
                 return jsonify({"error": "import not found"}), 404
             result = process_import(
                 import_id,
@@ -130,6 +151,8 @@ def build_imports_blueprint() -> Blueprint:
             return jsonify({"error": "import not found"}), 404
         if result.get("tenant_id") != _tenant():
             return jsonify({"error": "import not found"}), 404
+        if not _authorize_import(result, "read"):
+            return jsonify({"error": "import not found"}), 404
         return jsonify(result)
 
     @bp.get("/api/imports/<import_id>/items")
@@ -142,6 +165,8 @@ def build_imports_blueprint() -> Blueprint:
             return jsonify({"error": "import not found"}), 404
         if result.get("tenant_id") != _tenant():
             return jsonify({"error": "import not found"}), 404
+        if not _authorize_import(result, "read"):
+            return jsonify({"error": "import not found"}), 404
         return jsonify({"import_id": import_id, "items": result["items"]})
 
     @bp.patch("/api/imports/<import_id>/items/<item_id>/metadata")
@@ -152,6 +177,8 @@ def build_imports_blueprint() -> Blueprint:
         try:
             current = import_session.get_import(import_id)
             if current.get("tenant_id") != _tenant():
+                return jsonify({"error": "import not found"}), 404
+            if not _authorize_import(current, "write"):
                 return jsonify({"error": "import not found"}), 404
             result = import_session.update_item_metadata(
                 import_id,
@@ -171,6 +198,8 @@ def build_imports_blueprint() -> Blueprint:
         try:
             current = import_session.get_import(import_id)
             if current.get("tenant_id") != _tenant():
+                return jsonify({"error": "import not found"}), 404
+            if not _authorize_import(current, "write"):
                 return jsonify({"error": "import not found"}), 404
             result = import_session.retry_items(import_id)
         except import_session.ImportSessionError:

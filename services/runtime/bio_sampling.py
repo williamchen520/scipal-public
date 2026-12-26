@@ -1,6 +1,7 @@
 """S2: stratified sampling plans and manifests."""
 
 from __future__ import annotations
+from services.security.enforcement import require_service_authorization
 
 import json
 import uuid
@@ -40,6 +41,7 @@ def _tier(value: Any) -> str:
 
 class SamplingRegistry:
     def create_plan(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         case_id = str(payload.get("case_id") or "").strip()
         if not case_id or BioCaseRegistry().get_case(workspace_id, case_id) is None:
             raise SamplingError("case not found", "case_not_found")
@@ -88,6 +90,7 @@ class SamplingRegistry:
         return [_row(row) for row in rows if row]
 
     def create_manifest(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         plan = self.get_plan(workspace_id, str(payload.get("sampling_plan_id") or ""))
         if plan is None:
             raise SamplingError("sampling plan not found", "sampling_plan_not_found")

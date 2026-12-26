@@ -1,4 +1,4 @@
-﻿"""ETH-06/07: outbound identity must be SciPal, not a browser."""
+"""ETH-06/07: outbound identity must be SciPal, not a browser."""
 
 import os
 import unittest
@@ -21,9 +21,9 @@ class ContactIdentityTest(unittest.TestCase):
 
     def test_download_scripts_have_no_browser_ua(self) -> None:
         for name in (
-            "download_pmc_xml.py",
-            "download_protocols.py",
-            "download_pubmed_abstracts.py",
+            "scripts/data_collection/download_pmc_xml.py",
+            "scripts/data_collection/download_protocols.py",
+            "scripts/data_collection/download_pubmed_abstracts.py",
             "scripts/download_pmc.py",
         ):
             self.assertNotIn("Mozilla/5.0", Path(name).read_text(encoding="utf-8"), name)

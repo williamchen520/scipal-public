@@ -1,4 +1,4 @@
-﻿"""Paper write-path helpers."""
+"""Paper write-path helpers."""
 
 from services.papers.retention import cutoff_iso, retention_days
 

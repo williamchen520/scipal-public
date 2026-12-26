@@ -85,6 +85,29 @@ DOCS_RAG_INGEST_OK docs=438 chunks=5885 dim=512
 重新灌某篇时先删该 doc 的 chunks，级联删 embeddings
 ```
 
+支持来源：
+
+```text
+.md      Markdown
+.pdf     PDF text extraction (pypdf)
+.html    HTML text extraction
+.htm     HTML text extraction
+--url    HTTP(S) web page, title from <title> or URL
+```
+
+远程网页示例：
+
+```bash
+python -m docs_rag.ingest \
+  --url "https://example.org/tool-manual" \
+  --source-kind tool_doc \
+  --tool-id scanpy \
+  --tool-version 1.12.6
+```
+
+PDF and HTML files are discovered under `--docs`; remote URLs are added
+explicitly with one or more `--url` flags.
+
 ---
 
 ## 5. 检索

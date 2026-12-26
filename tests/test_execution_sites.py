@@ -11,6 +11,15 @@ from services.runtime.execution_sites import (
     SiteRegistryError,
     choose_site,
 )
+from services.runtime.bio_runner import FixtureBioRunner, RunRequest
+from services.runtime.execution_backend import (
+    BackendCapabilities,
+    ExecutionBackendError,
+    ExecutionBackendRegistry,
+    LocalExecutionBackend,
+    NextflowExecutionBackend,
+    PeripheralDeviceContract,
+)
 
 
 class FakeStore:
@@ -159,6 +168,70 @@ class ExecutionSiteTest(unittest.TestCase):
         text = Path("deploy/sql/114_bio_execution_sites.sql").read_text(encoding="utf-8")
         for field in ("execution_sites", "data_assets", "allowed_data_classes", "egress_policy", "sha256"):
             self.assertIn(field, text)
+
+
+class ExecutionBackendContractTest(unittest.TestCase):
+    def _request(self):
+        return RunRequest(
+            run_id="run_1",
+            workspace_id="ws_1",
+            experiment_id="exp_1",
+            tool_id="tool_1",
+            tool_version="1.0.0",
+            engine_ref="local:tool_1",
+            image_digest="sha256:" + "a" * 64,
+            parameter_set_id="ps_1",
+            parameter_version="v1",
+            idempotency_key="idem_1",
+        )
+
+    def test_local_backend_submit_status_collect(self):
+        backend = LocalExecutionBackend(FixtureBioRunner(auto_complete=True))
+        receipt = backend.submit(self._request())
+        self.assertEqual(receipt.status, "queued")
+        self.assertEqual(backend.status(receipt.runner_job_id).status, "completed")
+        self.assertEqual(backend.collect(receipt.runner_job_id).status, "completed")
+
+    def test_backend_error_classification_and_nextflow_capabilities(self):
+        backend = LocalExecutionBackend(FixtureBioRunner(auto_complete=False))
+        receipt = backend.submit(self._request())
+        with self.assertRaises(ExecutionBackendError) as ctx:
+            backend.collect(receipt.runner_job_id)
+        self.assertEqual(ctx.exception.code, "not_ready")
+        nextflow = NextflowExecutionBackend(object())
+        caps = nextflow.capabilities()
+        self.assertEqual(caps.kind, "nextflow")
+        self.assertTrue(caps.supports({"nextflow": True}))
+        self.assertFalse(caps.supports({"gpu": True}))
+
+    def test_registry_resolves_backends_and_reports_missing_capability(self):
+        registry = ExecutionBackendRegistry()
+        local = LocalExecutionBackend()
+        registry.register(local)
+        self.assertIs(registry.resolve(runner_kind="local"), local)
+        with self.assertRaises(ExecutionBackendError) as ctx:
+            registry.resolve(requirements={"device": True})
+        self.assertEqual(ctx.exception.code, "no_matching_backend")
+
+    def test_peripheral_device_contract_exposes_registration_and_capabilities(self):
+        site = ExecutionSite(
+            workspace_id="ws_1",
+            site_id="site_lab",
+            kind="instrument_pc",
+            runner_kind="instrument",
+            capabilities={"instrument": "sequencer", "gpu": False},
+            allowed_tool_ids=["flow.qc@1.0.0"],
+            allowed_data_classes=["raw"],
+        )
+        contract = PeripheralDeviceContract.from_site(site)
+        self.assertEqual(contract.site_id, "site_lab")
+        self.assertEqual(contract.runner_kind, "instrument")
+        self.assertTrue(contract.supports_tool("flow.qc@1.0.0"))
+        self.assertFalse(contract.supports_tool("other@1.0.0"))
+        self.assertTrue(contract.accepts_data_class("raw"))
+        self.assertFalse(contract.accepts_data_class("public"))
+        self.assertEqual(contract.capabilities["instrument"], "sequencer")
+        self.assertTrue(contract.requirements()["device"])
 
 
 if __name__ == "__main__":

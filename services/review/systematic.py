@@ -8,7 +8,6 @@ import csv
 import io
 import json
 import re
-import sqlite3
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,7 +32,7 @@ def now() -> str:
 
 
 def create_project(
-    conn: sqlite3.Connection,
+    conn: Any,
     name: str,
     field_text: str = "",
     pico: Optional[Dict[str, str]] = None,
@@ -61,7 +60,7 @@ def create_project(
     return project_id
 
 
-def get_project(conn: sqlite3.Connection, project_id: str) -> Optional[Dict]:
+def get_project(conn: Any, project_id: str) -> Optional[Dict]:
     row = conn.execute(
         "SELECT project_id, owner, name, field_text, pico_json "
         "FROM review_projects WHERE project_id = ?",
@@ -78,7 +77,7 @@ def get_project(conn: sqlite3.Connection, project_id: str) -> Optional[Dict]:
     }
 
 
-def list_projects(conn: sqlite3.Connection, owner: str = "default") -> List[Dict]:
+def list_projects(conn: Any, owner: str = "default") -> List[Dict]:
     rows = conn.execute(
         "SELECT DISTINCT p.project_id, p.name, p.field_text, p.pico_json "
         "FROM review_projects p LEFT JOIN review_project_members m "
@@ -97,7 +96,7 @@ def list_projects(conn: sqlite3.Connection, owner: str = "default") -> List[Dict
     ]
 
 
-def can_access(conn: sqlite3.Connection, project_id: str, user: str) -> bool:
+def can_access(conn: Any, project_id: str, user: str) -> bool:
     if conn.execute(
         "SELECT 1 FROM review_projects WHERE project_id = ? AND owner = ?",
         (project_id, user),
@@ -112,7 +111,7 @@ def can_access(conn: sqlite3.Connection, project_id: str, user: str) -> bool:
 
 
 def add_member(
-    conn: sqlite3.Connection, project_id: str, member: str, role: str = "reviewer"
+    conn: Any, project_id: str, member: str, role: str = "reviewer"
 ) -> None:
     conn.execute(
         "INSERT OR REPLACE INTO review_project_members (project_id, member, role, added_at) "
@@ -122,7 +121,7 @@ def add_member(
     conn.commit()
 
 
-def members(conn: sqlite3.Connection, project_id: str) -> List[Dict]:
+def members(conn: Any, project_id: str) -> List[Dict]:
     rows = conn.execute(
         "SELECT member, role FROM review_project_members "
         "WHERE project_id = ? ORDER BY member",
@@ -131,7 +130,7 @@ def members(conn: sqlite3.Connection, project_id: str) -> List[Dict]:
     return [{"member": row[0], "role": row[1]} for row in rows]
 
 
-def add_papers(conn: sqlite3.Connection, project_id: str, paper_ids: List[str]) -> int:
+def add_papers(conn: Any, project_id: str, paper_ids: List[str]) -> int:
     for paper_id in paper_ids:
         conn.execute(
             "INSERT OR IGNORE INTO review_project_papers (project_id, paper_id, added_at) "
@@ -143,7 +142,7 @@ def add_papers(conn: sqlite3.Connection, project_id: str, paper_ids: List[str]) 
 
 
 def screen(
-    conn: sqlite3.Connection,
+    conn: Any,
     project_id: str,
     paper_id: str,
     decision: str,
@@ -161,7 +160,7 @@ def screen(
 
 
 def adjudicate(
-    conn: sqlite3.Connection,
+    conn: Any,
     project_id: str,
     paper_id: str,
     decision: str,
@@ -177,7 +176,7 @@ def adjudicate(
     conn.commit()
 
 
-def _latest_adjudications(conn: sqlite3.Connection, project_id: str) -> Dict[str, str]:
+def _latest_adjudications(conn: Any, project_id: str) -> Dict[str, str]:
     rows = conn.execute(
         "SELECT paper_id, decision FROM ("
         "  SELECT paper_id, decision, ROW_NUMBER() OVER ("
@@ -189,7 +188,7 @@ def _latest_adjudications(conn: sqlite3.Connection, project_id: str) -> Dict[str
     return {paper_id: decision for paper_id, decision in rows}
 
 
-def prisma(conn: sqlite3.Connection, project_id: str) -> Dict[str, int]:
+def prisma(conn: Any, project_id: str) -> Dict[str, int]:
     identified = conn.execute(
         "SELECT COUNT(*) FROM review_project_papers WHERE project_id = ?", (project_id,)
     ).fetchone()[0]
@@ -217,7 +216,7 @@ def prisma(conn: sqlite3.Connection, project_id: str) -> Dict[str, int]:
     }
 
 
-def conflicts(conn: sqlite3.Connection, project_id: str, stage: str = "title_abstract") -> List[Dict]:
+def conflicts(conn: Any, project_id: str, stage: str = "title_abstract") -> List[Dict]:
     rows = conn.execute(
         "SELECT paper_id, reviewer, decision, reason FROM ("
         "  SELECT paper_id, reviewer, decision, reason, ROW_NUMBER() OVER ("
@@ -270,7 +269,7 @@ def extract_evidence(paper: Dict[str, Any], pico: Optional[Dict[str, str]] = Non
     }
 
 
-def add_evidence(conn: sqlite3.Connection, project_id: str, paper_id: str, row: Dict[str, str]) -> None:
+def add_evidence(conn: Any, project_id: str, paper_id: str, row: Dict[str, str]) -> None:
     conn.execute(
         "INSERT INTO evidence_rows "
         "(project_id, paper_id, design, sample_size, intervention, comparator, "
@@ -292,7 +291,7 @@ def add_evidence(conn: sqlite3.Connection, project_id: str, paper_id: str, row: 
     conn.commit()
 
 
-def list_evidence(conn: sqlite3.Connection, project_id: str) -> List[Dict]:
+def list_evidence(conn: Any, project_id: str) -> List[Dict]:
     rows = conn.execute(
         "SELECT paper_id, design, sample_size, intervention, comparator, outcomes, effect "
         "FROM evidence_rows WHERE project_id = ? ORDER BY id",
@@ -312,7 +311,7 @@ def list_evidence(conn: sqlite3.Connection, project_id: str) -> List[Dict]:
     ]
 
 
-def evidence_csv(conn: sqlite3.Connection, project_id: str) -> str:
+def evidence_csv(conn: Any, project_id: str) -> str:
     rows = list_evidence(conn, project_id)
     buffer = io.StringIO()
     if not rows:
@@ -323,7 +322,7 @@ def evidence_csv(conn: sqlite3.Connection, project_id: str) -> str:
     return buffer.getvalue()
 
 
-def add_from_watch(conn: sqlite3.Connection, project_id: str, run_id: int) -> int:
+def add_from_watch(conn: Any, project_id: str, run_id: int) -> int:
     papers = [
         row[0]
         for row in conn.execute(
@@ -337,7 +336,7 @@ def add_from_watch(conn: sqlite3.Connection, project_id: str, run_id: int) -> in
 
 
 def log_event(
-    conn: sqlite3.Connection,
+    conn: Any,
     project_id: str,
     actor: str,
     action: str,
@@ -363,7 +362,7 @@ def log_event(
     conn.commit()
 
 
-def list_events(conn: sqlite3.Connection, project_id: str, limit: int = 100) -> List[Dict]:
+def list_events(conn: Any, project_id: str, limit: int = 100) -> List[Dict]:
     rows = conn.execute(
         "SELECT actor, action, target, detail, created_at FROM review_events "
         "WHERE project_id = ? ORDER BY id DESC LIMIT ?",
@@ -382,7 +381,7 @@ def list_events(conn: sqlite3.Connection, project_id: str, limit: int = 100) -> 
 
 
 def import_records(
-    conn: sqlite3.Connection, project_id: str, records: List[Dict]
+    conn: Any, project_id: str, records: List[Dict]
 ) -> Dict:
     matched: List[Dict] = []
     unmatched: List[Dict] = []

@@ -1,9 +1,9 @@
 """Simplified risk-of-bias assessment (RoB 2 inspired, heuristic)."""
 
 from __future__ import annotations
+from typing import Any
 
 import re
-import sqlite3
 from datetime import datetime, timezone
 from typing import Dict, List
 
@@ -70,7 +70,7 @@ def overall(rows: List[Dict[str, str]]) -> str:
     return max((row["judgement"] for row in rows), key=lambda value: RANK.get(value, 1))
 
 
-def save(conn: sqlite3.Connection, project_id: str, paper_id: str, rows: List[Dict[str, str]]) -> None:
+def save(conn: Any, project_id: str, paper_id: str, rows: List[Dict[str, str]]) -> None:
     conn.execute("DELETE FROM risk_of_bias WHERE project_id = ? AND paper_id = ?", (project_id, paper_id))
     for row in rows:
         conn.execute(
@@ -88,7 +88,7 @@ def save(conn: sqlite3.Connection, project_id: str, paper_id: str, rows: List[Di
     conn.commit()
 
 
-def list_rows(conn: sqlite3.Connection, project_id: str) -> List[Dict]:
+def list_rows(conn: Any, project_id: str) -> List[Dict]:
     rows = conn.execute(
         "SELECT paper_id, domain, judgement, support FROM risk_of_bias "
         "WHERE project_id = ? ORDER BY paper_id, domain",

@@ -1,4 +1,4 @@
-﻿"""Search modules must define their logger before use."""
+"""Search modules must define their logger before use."""
 
 import unittest
 

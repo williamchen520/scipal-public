@@ -15,6 +15,7 @@ CHECKS = (
     ("architecture", ["scripts/validate_arch.py"]),
     ("generated artifacts", ["scripts/generate_all.py", "--check"]),
     ("code graph", ["scripts/export_code_graph.py", "--check"]),
+    ("test layers", ["scripts/check_test_layers.py", "--check"]),
     ("import boundaries", ["scripts/check_import_boundaries.py", "--strict"]),
     ("frontend boundary", ["scripts/check_frontend_boundary.py"]),
     ("boundary map", ["scripts/check_boundaries.py", "--strict"]),
@@ -64,6 +65,18 @@ def main(argv: list[str] | None = None) -> int:
             ["scripts/check_scale_counters.py", "--test-summary", args.output],
         ):
             failed.append("scale counters")
+        if not _run(
+            "test observability",
+            [
+                "scripts/test_observability.py",
+                "--results",
+                args.results,
+                "--duration",
+                args.output,
+                "--write-history",
+            ],
+        ):
+            failed.append("test observability")
     elif not _run("scale counters", ["scripts/check_scale_counters.py"]):
         failed.append("scale counters")
 

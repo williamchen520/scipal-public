@@ -1,12 +1,12 @@
 """Rule-based PICO extraction for systematic review projects."""
 
 from __future__ import annotations
+from typing import Any
 
 from services.review import pg_writes
 
 import json
 import re
-import sqlite3
 from typing import Dict, List, Optional
 
 POPULATION = re.compile(
@@ -45,7 +45,7 @@ def extract(text: str) -> Dict[str, str]:
     }
 
 
-def auto_pico(conn: sqlite3.Connection, project_id: str) -> Dict[str, str]:
+def auto_pico(conn: Any, project_id: str) -> Dict[str, str]:
     row = conn.execute(
         "SELECT field_text, pico_json FROM review_projects WHERE project_id = ?",
         (project_id,),

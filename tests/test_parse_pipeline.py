@@ -136,33 +136,6 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(result["metadata"]["title"], "Docling title")
 
 
-class ProvenancePersistenceTests(unittest.TestCase):
-    def test_write_provenance_creates_table_and_row(self) -> None:
-        import sqlite3
-
-        from build_db.db_writer import DatabaseWriter
-
-        conn = sqlite3.connect(":memory:")
-        cursor = conn.cursor()
-        writer = object.__new__(DatabaseWriter)
-        writer._write_provenance(
-            cursor,
-            "p1",
-            {
-                "text_engine": "docling",
-                "meta_engine": "grobid",
-                "refs_engine": "grobid",
-                "tables_engine": "docling",
-                "decision": "primary",
-                "metrics": {"chars_per_page": 1200},
-            },
-        )
-        row = conn.execute(
-            "SELECT text_engine, meta_engine, refs_engine, decision FROM parse_provenance"
-        ).fetchone()
-        self.assertEqual(row, ("docling", "grobid", "grobid", "primary"))
-        conn.close()
-
 
 if __name__ == "__main__":
     unittest.main()

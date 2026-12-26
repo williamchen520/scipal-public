@@ -8,6 +8,8 @@ Personal baseline 入口：
 - [Personal Baseline Completion Review](../audits/Personal-Baseline-Completion-Review.md)
 - [Personal Runbook](../ops/Personal-Runbook.md)
 - [BioAgent 代码生产能力 — 设计边界表（讨论稿）](Bio-Agent-Code-Boundary-Table.md)
+- [Engineering E1–E16 Retrospective](../plans/2026-12-26-engineering-retrospective.xlsx)
+- [Plugin SDK](Plugin-SDK.md) / [Decision Trace](Decision-Trace.md)
 
 | 标题 | 摘要 | 文档 |
 |---|---|---|

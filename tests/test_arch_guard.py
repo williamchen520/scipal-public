@@ -30,11 +30,11 @@ class ForbidImportTests(unittest.TestCase):
         return guard.check_forbid_import(rule, SimpleNamespace(staged=False, base_ref=""))
 
     def test_forbidden_module_is_reported(self) -> None:
-        self._write("services/qa/qa.py", "import sqlite3\n")
+        self._write("services/qa/qa.py", "import forbidden_pkg\n")
         rule = {
             "params": {
                 "scope": "services/qa/**/*.py",
-                "modules": ["sqlite3"],
+                "modules": ["forbidden_pkg"],
                 "only_new": False,
             }
         }

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +10,8 @@ from flask import Flask
 
 from routes.notes import build_notes_blueprint
 from services.tenancy import create_user, create_workspace
-from tests import support_sqlite_notes
+from tests.support import notes_memory
+from tests.support.paper_memory import register_paper
 
 
 class NotesRouteTests(unittest.TestCase):
@@ -19,22 +19,15 @@ class NotesRouteTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         self.db = Path(self.tmp.name) / "notes.db"
-        conn = sqlite3.connect(self.db)
-        conn.execute("CREATE TABLE papers (paper_id TEXT PRIMARY KEY, workspace_id TEXT)")
-        conn.commit()
-        conn.close()
         self.alice = create_user("alice", "long-enough-password", db_path=self.db)
         self.bob = create_user("bob", "long-enough-password", db_path=self.db)
         self.ws_a = create_workspace("A", self.alice["user_id"], db_path=self.db)["workspace_id"]
         self.ws_b = create_workspace("B", self.bob["user_id"], db_path=self.db)["workspace_id"]
-        conn = sqlite3.connect(self.db)
-        conn.execute("INSERT INTO papers VALUES ('p_a', ?)", (self.ws_a,))
-        conn.execute("INSERT INTO papers VALUES ('p_b', ?)", (self.ws_b,))
-        conn.commit()
-        conn.close()
+        register_paper("p_a", "a.pdf", workspace_id=self.ws_a, db_path=self.db)
+        register_paper("p_b", "b.pdf", workspace_id=self.ws_b, db_path=self.db)
         app = Flask(__name__)
         app.secret_key = "test"
-        app.register_blueprint(build_notes_blueprint(db_path=self.db, service=support_sqlite_notes))
+        app.register_blueprint(build_notes_blueprint(db_path=self.db, service=notes_memory))
         self.client = app.test_client()
 
     def login(self, user: dict, workspace_id: str) -> None:

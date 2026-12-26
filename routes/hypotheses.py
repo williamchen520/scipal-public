@@ -10,6 +10,7 @@ from werkzeug.exceptions import HTTPException
 
 from services.hypothesis import candidates, registry
 from services.security.human_action import require_human_action
+from services.security.object_acl import ObjectRef, authorize_object, visible_rows
 from services.security.principal import current
 from services.hypothesis.evidence import hypothesis_evidence
 
@@ -40,8 +41,17 @@ def build_hypotheses_blueprint() -> Blueprint:
         principal = current()
         if principal is None:
             return True
-        workspace = str(row.get("workspace_id") or "")
-        return not workspace or not principal.workspace_id or workspace == principal.workspace_id
+        return authorize_object(
+            principal,
+            "read",
+            ObjectRef(
+                "hypothesis",
+                str(row.get("hypothesis_id") or ""),
+                str(row.get("workspace_id") or ""),
+                str(row.get("owner_id") or ""),
+                "workspace",
+            ),
+        ).allowed
 
     @bp.before_request
     def _hypothesis_owner():
@@ -73,6 +83,12 @@ def build_hypotheses_blueprint() -> Blueprint:
         limit = request.args.get("limit", 50, type=int)
         principal = current()
         rows = registry.list_hypotheses(limit, workspace_id=principal.workspace_id if principal is not None else "")
+        rows = visible_rows(
+            principal,
+            rows,
+            resource_type="hypothesis",
+            default_visibility="workspace",
+        )
         return jsonify({"ok": True, "hypotheses": rows})
 
     @bp.get("/<hypothesis_id>")

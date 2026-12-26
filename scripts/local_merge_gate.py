@@ -16,6 +16,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.test_resources import ExclusiveLock, ResourceError
 
 
 def _git(*args: str) -> str:
@@ -77,34 +81,43 @@ def main(argv: list[str] | None = None) -> int:
     if not clean:
         print("LOCAL_MERGE_GATE_FAILED tracked working tree is dirty", file=sys.stderr)
         return 1
-    proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "local_ci.py")],
-        cwd=ROOT,
-    )
-    summary_path = ROOT / "artifacts" / "local-ci-tests.json"
-    summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
-    tests_run = int(summary.get("tests_run") or 0)
-    status = "passed" if proc.returncode == 0 and tests_run > 0 else "failed"
-    report = {
-        "schema": "scipal.local_merge_gate.v1",
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "commit": commit,
-        "tree": tree,
-        "base": args.base,
-        "status": status,
-        "local_ci_exit_code": proc.returncode,
-        "tests_run": tests_run,
-        "tests_skipped": int(summary.get("tests_skipped") or 0),
-        "remote_actions_required": False,
-        "note": "Full local CI includes tests and static gates; GitHub Actions may be unavailable.",
-    }
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    if status != "passed":
-        print("LOCAL_MERGE_GATE_FAILED", file=sys.stderr)
+    lock = ExclusiveLock(ROOT / "artifacts" / "full-gate.lock")
+    try:
+        lock.acquire()
+    except ResourceError as exc:
+        print(f"LOCAL_MERGE_GATE_FAILED {exc}", file=sys.stderr)
         return 1
-    print(f"LOCAL_MERGE_GATE_OK commit={commit[:12]} tests={tests_run}")
-    return 0
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "local_ci.py")],
+            cwd=ROOT,
+        )
+        summary_path = ROOT / "artifacts" / "local-ci-tests.json"
+        summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
+        tests_run = int(summary.get("tests_run") or 0)
+        status = "passed" if proc.returncode == 0 and tests_run > 0 else "failed"
+        report = {
+            "schema": "scipal.local_merge_gate.v1",
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "commit": commit,
+            "tree": tree,
+            "base": args.base,
+            "status": status,
+            "local_ci_exit_code": proc.returncode,
+            "tests_run": tests_run,
+            "tests_skipped": int(summary.get("tests_skipped") or 0),
+            "remote_actions_required": False,
+            "note": "Full local CI includes tests and static gates; GitHub Actions may be unavailable.",
+        }
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if status != "passed":
+            print("LOCAL_MERGE_GATE_FAILED", file=sys.stderr)
+            return 1
+        print(f"LOCAL_MERGE_GATE_OK commit={commit[:12]} tests={tests_run}")
+        return 0
+    finally:
+        lock.release()
 
 
 if __name__ == "__main__":

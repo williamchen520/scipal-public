@@ -1,4 +1,4 @@
-﻿"""Inventory docs/ root files for S-04 archive planning."""
+"""Inventory docs/ root files for S-04 archive planning."""
 
 from __future__ import annotations
 

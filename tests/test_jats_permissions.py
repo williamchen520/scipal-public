@@ -1,4 +1,4 @@
-﻿"""ETH-02: JATS permissions become structured license fields."""
+"""ETH-02: JATS permissions become structured license fields."""
 
 import unittest
 from pathlib import Path

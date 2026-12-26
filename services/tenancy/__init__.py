@@ -1,6 +1,6 @@
 """Multi-tenant identity, workspace and role primitives."""
 
-from .schema import ROLES, ensure_schema
+from .roles import ROLES
 from .service import (
     ACTIONS,
     ROLE_PERMISSIONS,
@@ -29,7 +29,6 @@ __all__ = [
     "bootstrap_default_workspace",
     "create_user",
     "create_workspace",
-    "ensure_schema",
     "get_membership",
     "get_user",
     "get_user_by_username",

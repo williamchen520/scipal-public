@@ -104,6 +104,9 @@ def list_plans(*, status: str = "", limit: int = 50) -> list[dict[str, Any]]:
 
 
 def create_plan(*, intent: str, steps: list[dict[str, Any]], created_by: str) -> dict[str, Any]:
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("write")
     intent = (intent or "").strip()
     if not intent:
         raise PlanError("intent required")
@@ -186,6 +189,9 @@ def create_plan(*, intent: str, steps: list[dict[str, Any]], created_by: str) ->
 
 
 def approve_plan(*, plan_id: str, approved_by: str, plan_hash: str) -> dict[str, Any] | None:
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("review")
     pg = core_connection()
     try:
         row = pg.execute("SELECT * FROM rag_plans WHERE plan_id=%s FOR UPDATE", (plan_id,)).fetchone()
@@ -214,6 +220,9 @@ def approve_plan(*, plan_id: str, approved_by: str, plan_hash: str) -> dict[str,
 
 
 def dispatch_plan(*, plan_id: str) -> dict[str, Any] | None:
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("execute_run")
     pg = core_connection()
     try:
         row = pg.execute("SELECT * FROM rag_plans WHERE plan_id=%s FOR UPDATE", (plan_id,)).fetchone()

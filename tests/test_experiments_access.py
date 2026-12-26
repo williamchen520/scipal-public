@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +10,8 @@ from flask import Flask
 
 from routes.experiments import build_experiments_blueprint
 from routes.projects import build_projects_blueprint
-from tests.support.projects_sqlite import SqliteProjects
+from tests.support.projects_memory import MemoryProjects
+from tests.support.protocol_memory import register_protocol
 from services.tenancy import add_member, create_user, create_workspace
 
 
@@ -20,11 +20,7 @@ class ExperimentAccessTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self.tmp.cleanup)
         self.db = Path(self.tmp.name) / "elN.db"
-        conn = sqlite3.connect(self.db)
-        conn.execute("CREATE TABLE protocol_imports (protocol_id TEXT PRIMARY KEY, title TEXT)")
-        conn.execute("INSERT INTO protocol_imports VALUES ('proto_1', 'Protocol')")
-        conn.commit()
-        conn.close()
+        register_protocol("proto_1", "Protocol", db_path=self.db)
         self.owner = create_user("owner", "long-enough-password", db_path=self.db)
         self.member = create_user("member", "long-enough-password", db_path=self.db)
         self.pi = create_user("pi_user", "long-enough-password", db_path=self.db)
@@ -33,7 +29,7 @@ class ExperimentAccessTests(unittest.TestCase):
         add_member(self.ws, self.pi["user_id"], "pi", db_path=self.db)
         app = Flask(__name__)
         app.secret_key = "test"
-        app.register_blueprint(build_projects_blueprint(db_path=self.db, backend=SqliteProjects(self.db)))
+        app.register_blueprint(build_projects_blueprint(db_path=self.db, backend=MemoryProjects(self.db)))
         app.register_blueprint(build_experiments_blueprint(db_path=self.db))
         self.client = app.test_client()
         self.login(self.owner)
@@ -73,6 +69,14 @@ class ExperimentAccessTests(unittest.TestCase):
         self.assertEqual(unknown.status_code, 404)
 
     def test_pi_request_approve_then_read(self) -> None:
+        from tests.support import experiments_memory
+
+        actions: list[str] = []
+        original_audit = experiments_memory.audit
+        experiments_memory.audit = (
+            lambda workspace_id, actor_user_id, action, **kwargs: actions.append(action)
+        )
+        self.addCleanup(setattr, experiments_memory, "audit", original_audit)
         experiment_id = self.create_experiment()
         self.login(self.pi)
         self.assertEqual(self.client.get(f"/api/experiments/{experiment_id}").status_code, 404)
@@ -89,9 +93,6 @@ class ExperimentAccessTests(unittest.TestCase):
         self.assertEqual(decided.status_code, 200)
         self.login(self.pi)
         self.assertEqual(self.client.get(f"/api/experiments/{experiment_id}").status_code, 200)
-        conn = sqlite3.connect(self.db)
-        actions = [row[0] for row in conn.execute("SELECT action FROM tenancy_audit")]
-        conn.close()
         self.assertIn("pi.request", actions)
         self.assertIn("pi.approve", actions)
         self.assertIn("pi.read", actions)

@@ -1,4 +1,4 @@
-﻿"""ETH-01: restricted PDFs need explicit opt-in; CC BY stays served."""
+"""ETH-01: restricted PDFs need explicit opt-in; CC BY stays served."""
 
 import os
 import tempfile

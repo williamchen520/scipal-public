@@ -1,6 +1,7 @@
 """S2: validation records and promotion approval."""
 
 from __future__ import annotations
+from services.security.enforcement import require_service_authorization
 
 import json
 import uuid
@@ -86,6 +87,7 @@ class ValidationRegistry:
         return [_row(row) for row in rows if row]
 
     def create_validation(self, workspace_id: str, actor: str, payload: dict[str, Any]) -> dict[str, Any]:
+        require_service_authorization("write")
         run_id = str(payload.get("run_id") or "").strip()
         run = _run(workspace_id, run_id) if run_id else None
         if run is None:
@@ -133,6 +135,7 @@ class ValidationRegistry:
         return _row(row) or {}
 
     def approve_validation(self, workspace_id: str, actor: str, validation_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        require_service_authorization("write")
         validation = self.get_validation(workspace_id, validation_id)
         if validation is None:
             raise ValidationError("validation not found", "validation_not_found")

@@ -162,6 +162,19 @@ bash install.sh
 - 安装后需编辑 `app/deploy/.env`；
 - 镜像方式可减少目标机器构建时间。
 
+### 7.1 校验、升级与回滚（E13）
+
+```bash
+python scripts/offline_release.py verify --bundle-dir scipal-offline-<UTC>
+python scripts/offline_release.py air-gap --bundle-dir scipal-offline-<UTC>
+python scripts/offline_release.py plan-upgrade \
+  --current 1.0.0 --target 1.1.0 --backup-path backups/pre-upgrade.dump
+```
+
+升级计划包含数据库备份、迁移、启动和 smoke 检查；回滚计划要求数据库备份路径
+并恢复上一版本 bundle。环境差异使用 `environment_fingerprint()` 记录 key 与
+内容哈希，不返回环境变量原值。
+
 ## 8. 后续
 
 - PostgreSQL/Redis 版本；

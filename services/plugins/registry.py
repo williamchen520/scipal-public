@@ -18,6 +18,7 @@ from .contracts import (
     PluginManifest,
     PluginNotFound,
     PortSpec,
+    version_matches,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -67,10 +68,48 @@ class PluginRegistry:
                 )
             plugins[manifest.id] = manifest
 
+        self._validate_dependencies(plugins)
+
         self._plugins = plugins
         self._ports = ports
         self._loaded = True
         return self
+
+    @staticmethod
+    def _validate_dependencies(plugins: Dict[str, PluginManifest]) -> None:
+        for manifest in plugins.values():
+            for dependency in manifest.depends_on:
+                target_id = dependency["plugin_id"]
+                target = plugins.get(target_id)
+                if target is None:
+                    raise ManifestError(
+                        f"plugin {manifest.id!r} depends on missing plugin {target_id!r}"
+                    )
+                if target.status == "retired":
+                    raise ManifestError(
+                        f"plugin {manifest.id!r} depends on retired plugin {target_id!r}"
+                    )
+                if not version_matches(target.version, dependency["version"]):
+                    raise ManifestError(
+                        f"plugin {manifest.id!r} requires {target_id} "
+                        f"{dependency['version']!r}, found {target.version!r}"
+                    )
+        visiting: set[str] = set()
+        visited: set[str] = set()
+
+        def visit(plugin_id: str) -> None:
+            if plugin_id in visiting:
+                raise ManifestError(f"plugin dependency cycle at {plugin_id!r}")
+            if plugin_id in visited:
+                return
+            visiting.add(plugin_id)
+            for dependency in plugins[plugin_id].depends_on:
+                visit(dependency["plugin_id"])
+            visiting.remove(plugin_id)
+            visited.add(plugin_id)
+
+        for plugin_id in plugins:
+            visit(plugin_id)
 
     def _ensure_loaded(self) -> None:
         if not self._loaded:
@@ -97,9 +136,14 @@ class PluginRegistry:
         return data
 
     # --------------------------------------------------------------- access
-    def list_plugins(self) -> List[Dict[str, Any]]:
+    def list_plugins(self, *, include_retired: bool = True) -> List[Dict[str, Any]]:
         self._ensure_loaded()
-        return [self._plugins[key].summary() for key in sorted(self._plugins)]
+        plugins = [
+            self._plugins[key]
+            for key in sorted(self._plugins)
+            if include_retired or self._plugins[key].status != "retired"
+        ]
+        return [manifest.summary() for manifest in plugins]
 
     def get(self, plugin_id: str) -> PluginManifest:
         self._ensure_loaded()
@@ -120,6 +164,10 @@ class PluginRegistry:
         if plugin_id in self._adapters:
             return self._adapters[plugin_id]
         manifest = self.get(plugin_id)
+        if manifest.status not in {"active", "deprecated"}:
+            raise ManifestError(
+                f"plugin {plugin_id!r} is not runnable in status {manifest.status!r}"
+            )
         try:
             module = importlib.import_module(manifest.module)
         except ImportError as exc:
@@ -150,3 +198,26 @@ class PluginRegistry:
             "plugins": self.list_plugins(),
             "ports": [spec.summary() for spec in sorted(self._ports.values(), key=lambda x: x.id)],
         }
+
+    def compatibility_matrix(self) -> List[Dict[str, Any]]:
+        """Return declarative dependency compatibility rows for the marketplace."""
+        self._ensure_loaded()
+        rows: List[Dict[str, Any]] = []
+        for plugin_id in sorted(self._plugins):
+            manifest = self._plugins[plugin_id]
+            for dependency in manifest.depends_on:
+                target = self._plugins.get(dependency["plugin_id"])
+                rows.append({
+                    "plugin_id": manifest.id,
+                    "plugin_version": manifest.version,
+                    "plugin_status": manifest.status,
+                    "depends_on": dependency["plugin_id"],
+                    "constraint": dependency["version"],
+                    "resolved_version": target.version if target else "",
+                    "satisfied": bool(
+                        target
+                        and target.status != "retired"
+                        and version_matches(target.version, dependency["version"])
+                    ),
+                })
+        return rows

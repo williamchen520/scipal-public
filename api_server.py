@@ -20,9 +20,6 @@ from typing import Optional, Dict
 PROJECT_ROOT = Path(__file__).parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from services.db.sqlite_guard import install_sqlite_guard
-
-install_sqlite_guard()
 from config.settings import APP_VERSION
 
 # V26.3: 导入任务管理器

@@ -20,7 +20,7 @@ class FakeRepo:
 
     def get(self, review_id, workspace_id=""):
         self.calls.append(("get", workspace_id))
-        return {"review_id": review_id, "workspace_id": "ws2"}
+        return {"review_id": review_id, "workspace_id": "ws1"}
 
 
 class ReviewScopeTest(unittest.TestCase):

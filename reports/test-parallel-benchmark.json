@@ -1,0 +1,70 @@
+{
+  "schema": "scipal.test_parallel_benchmark.v1",
+  "measured_at": "2026-12-26",
+  "base_commit": "e39ff0bdef8c106f8f89b423d72af414fdcb1b97",
+  "environment": {
+    "cpu_count": 24
+  },
+  "runs": [
+    {
+      "workers": 1,
+      "duration_seconds": 358.892,
+      "tests_run": 2798,
+      "tests_skipped": 0,
+      "status": "pass"
+    },
+    {
+      "workers": 4,
+      "duration_seconds": 409.958,
+      "tests_run": 2798,
+      "tests_skipped": 0,
+      "status": "pass",
+      "workers_detail": [
+        {
+          "index": 1,
+          "total": 4,
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_seconds": 394.241,
+          "tests_run": 700,
+          "tests_skipped": 0
+        },
+        {
+          "index": 2,
+          "total": 4,
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_seconds": 409.544,
+          "tests_run": 700,
+          "tests_skipped": 0
+        },
+        {
+          "index": 3,
+          "total": 4,
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_seconds": 398.192,
+          "tests_run": 699,
+          "tests_skipped": 0
+        },
+        {
+          "index": 4,
+          "total": 4,
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_seconds": 332.773,
+          "tests_run": 699,
+          "tests_skipped": 0
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "ids_serial": 2798,
+    "ids_parallel": 2798,
+    "only_serial": 0,
+    "only_parallel": 0,
+    "status_differences": 0
+  },
+  "decision": "keep default workers=1; --workers remains explicit opt-in; no performance benefit at 4 workers"
+}

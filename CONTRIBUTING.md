@@ -52,16 +52,20 @@ venv_sciPal_py312\Scripts\python.exe api_server.py
 Run the test suite from the repository root:
 
 ```powershell
-venv_sciPal_py312\Scripts\python.exe scripts\run_tests_guarded.py
+venv_sciPal_py312\Scripts\python.exe scripts\run_tests.py --suite unit
 ```
 
-The standard unittest command is also accepted:
+Before merges, run the complete local gate:
 
 ```powershell
-venv_sciPal_py312\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"
+venv_sciPal_py312\Scripts\python.exe scripts\local_merge_gate.py
 ```
 
 A pull request must pass the unit tests before it can be merged. If a test is flaky, explain why in the pull request rather than deleting or skipping it.
+
+For a shorter local iteration loop, use `scripts/select_tests.py --base github/dev --run`;
+the fast path never replaces the full merge gate. `scripts/run_tests_guarded.py`
+is a stop-loss wrapper around the canonical runner, not a second runner.
 
 ## Pull Request Rules
 

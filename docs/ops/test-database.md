@@ -44,6 +44,17 @@ scipal_trace
 
 Database names must contain `test`, `dev`, or `staging`.
 
+## T4 environment-suite isolation
+
+`--suite env*` uses the stricter T4 path. It requires a `*test*` database name,
+rejects production DSNs, and clones each test database per run/shard. The
+runner cleans clones in a `finally` path. See
+`docs/testing/test-database-isolation.md`.
+
+The admin account is selected from `SCIPAL_TEST_ADMIN_DSN`,
+`SCIPAL_PG_ADMIN_DSN`, `SCIPAL_PG_OWNER_DSN`, or `SCIPAL_PG_DSN` and needs
+`CREATEDB`.
+
 ## Setup
 
 1. Create empty test databases, never copies of production:

@@ -9,6 +9,7 @@ from typing import Any
 
 from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
+from services.runtime import bio_steps  # noqa: F401 - registers the resume step factory
 from services.runtime.bio_incidents import IncidentRegistry
 
 

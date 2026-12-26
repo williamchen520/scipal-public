@@ -11,6 +11,7 @@ from services.scheduler.retry import (
     should_retry,
 )
 from services.scheduler.worker import backoff_seconds, validate_paper_input
+from services.runtime.error_taxonomy import classify_error_code, classify_exception
 
 
 class WorkerHelpersTests(unittest.TestCase):
@@ -39,6 +40,31 @@ class WorkerHelpersTests(unittest.TestCase):
         self.assertEqual(classify_task_error(TaskSideEffectConflictError("conflict")), "side_effect_conflict")
         self.assertFalse(should_retry(1, "unknown_outcome", 3))
         self.assertFalse(should_retry(1, "side_effect_conflict", 3))
+
+
+class ErrorTaxonomyTests(unittest.TestCase):
+    def test_transient_recoverable_and_fatal_exception_categories(self):
+        transient = classify_exception(TimeoutError("slow"))
+        self.assertEqual(transient.category, "transient")
+        self.assertTrue(transient.retryable)
+        self.assertEqual(transient.recovery_action, "retry")
+        recoverable = classify_exception(ValueError("bad input"))
+        self.assertEqual(recoverable.category, "recoverable")
+        self.assertFalse(recoverable.retryable)
+        self.assertEqual(recoverable.recovery_action, "user_fix")
+        fatal = classify_exception(PermissionError("denied"))
+        self.assertEqual(fatal.category, "fatal")
+        self.assertFalse(fatal.retryable)
+        self.assertEqual(fatal.recovery_action, "block")
+        manual = classify_exception(TaskUnknownOutcomeError("unknown"))
+        self.assertEqual(manual.category, "fatal")
+        self.assertEqual(manual.recovery_action, "manual_review")
+
+    def test_error_code_mapping_preserves_recovery_boundaries(self):
+        self.assertEqual(classify_error_code("hpc_timeout").category, "transient")
+        self.assertEqual(classify_error_code("parameter_range").category, "recoverable")
+        self.assertEqual(classify_error_code("hash_mismatch").category, "fatal")
+        self.assertEqual(classify_error_code("site_allowlist_denied").category, "fatal")
 
 
 if __name__ == "__main__":

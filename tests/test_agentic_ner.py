@@ -6,7 +6,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from services.search import agentic_search as agentic
+from services.search import entity_extraction as agentic
 
 
 class EntityExtractionTests(unittest.TestCase):

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from plugins.sdk import load_manifest
 from services.plugins import PluginRegistry
-from services.plugins.contracts import ManifestError, PluginManifest
+from services.plugins.contracts import ManifestError, PluginManifest, version_matches
 
 
 class PluginManifestRegistryTest(unittest.TestCase):
@@ -70,6 +70,105 @@ class PluginManifestRegistryTest(unittest.TestCase):
                 "entrypoint": "plugins.adapters.echo:EchoPlugin",
                 "license": "AGPL-3.0-only", "kind": "unknown",
             })
+
+    def test_lifecycle_dependencies_and_permissions_are_validated(self):
+        manifest = PluginManifest.from_dict({
+            "id": "echo-child", "port": "echo", "version": "0.1.0",
+            "entrypoint": "plugins.adapters.echo:EchoPlugin",
+            "license": "AGPL-3.0-only", "status": "deprecated",
+            "depends_on": [{"plugin_id": "echo", "version": ">=0.1.0"}],
+            "permissions": {"network": True, "read_files": False},
+        })
+        self.assertEqual(manifest.status, "deprecated")
+        self.assertEqual(manifest.depends_on[0]["plugin_id"], "echo")
+        self.assertTrue(manifest.permissions["network"])
+        self.assertFalse(manifest.permissions["write_files"])
+        self.assertTrue(version_matches("0.2.0", ">=0.1.0,<1.0.0"))
+        self.assertFalse(version_matches("1.0.0", ">=0.1.0,<1.0.0"))
+        with self.assertRaises(ManifestError):
+            PluginManifest.from_dict({
+                "id": "bad-status", "port": "echo", "version": "0.1.0",
+                "entrypoint": "plugins.adapters.echo:EchoPlugin",
+                "license": "AGPL-3.0-only", "status": "unknown",
+            })
+        with self.assertRaises(ManifestError):
+            PluginManifest.from_dict({
+                "id": "bad-permission", "port": "echo", "version": "0.1.0",
+                "entrypoint": "plugins.adapters.echo:EchoPlugin",
+                "license": "AGPL-3.0-only", "permissions": {"root": True},
+            })
+
+    def _root_with_plugins(self, tmp: str, extra: dict[str, str]) -> Path:
+        root = Path(tmp)
+        shutil.copytree(Path("plugins/ports"), root / "ports")
+        (root / "manifests").mkdir()
+        shutil.copy("plugins/manifests/echo.yaml", root / "manifests/echo.yaml")
+        for name, text in extra.items():
+            (root / "manifests" / name).write_text(text, encoding="utf-8")
+        return root
+
+    def test_registry_checks_dependency_versions_and_compatibility_matrix(self):
+        dependent = "\n".join([
+            "id: echo-child", "port: echo", "version: 0.1.0",
+            "entrypoint: plugins.adapters.echo:EchoPlugin",
+            "license: AGPL-3.0-only", "kind: tool",
+            "depends_on:",
+            "  - plugin_id: echo",
+            "    version: \">=0.1.0\"",
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = PluginRegistry(self._root_with_plugins(tmp, {"child.yaml": dependent})).load()
+            rows = registry.compatibility_matrix()
+        self.assertTrue(any(row["plugin_id"] == "echo-child" and row["satisfied"] for row in rows))
+
+    def test_registry_rejects_missing_mismatched_and_cyclic_dependencies(self):
+        missing = "\n".join([
+            "id: missing-child", "port: echo", "version: 0.1.0",
+            "entrypoint: plugins.adapters.echo:EchoPlugin",
+            "license: AGPL-3.0-only", "depends_on:",
+            "  - plugin_id: no-such-plugin", "    version: \">=0.1.0\"",
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ManifestError):
+                PluginRegistry(self._root_with_plugins(tmp, {"missing.yaml": missing})).load()
+        mismatch = "\n".join([
+            "id: mismatch-child", "port: echo", "version: 0.1.0",
+            "entrypoint: plugins.adapters.echo:EchoPlugin",
+            "license: AGPL-3.0-only", "depends_on:",
+            "  - plugin_id: echo", "    version: \">=9.0.0\"",
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ManifestError):
+                PluginRegistry(self._root_with_plugins(tmp, {"mismatch.yaml": mismatch})).load()
+        cycle_a = "\n".join([
+            "id: cycle-a", "port: echo", "version: 0.1.0",
+            "entrypoint: plugins.adapters.echo:EchoPlugin",
+            "license: AGPL-3.0-only", "depends_on:",
+            "  - plugin_id: cycle-b", "    version: \"*\"",
+        ])
+        cycle_b = "\n".join([
+            "id: cycle-b", "port: echo", "version: 0.1.0",
+            "entrypoint: plugins.adapters.echo:EchoPlugin",
+            "license: AGPL-3.0-only", "depends_on:",
+            "  - plugin_id: cycle-a", "    version: \"*\"",
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ManifestError):
+                PluginRegistry(self._root_with_plugins(tmp, {"a.yaml": cycle_a, "b.yaml": cycle_b})).load()
+
+    def test_retired_plugin_is_excluded_and_not_runnable(self):
+        retired = "\n".join([
+            "id: retired-echo", "port: echo", "version: 0.1.0",
+            "entrypoint: plugins.adapters.echo:EchoPlugin",
+            "license: AGPL-3.0-only", "status: retired",
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = PluginRegistry(self._root_with_plugins(tmp, {"retired.yaml": retired})).load()
+            ids = {item["id"] for item in registry.list_plugins(include_retired=False)}
+            self.assertNotIn("retired-echo", ids)
+            self.assertIn("retired-echo", {item["id"] for item in registry.list_plugins()})
+            with self.assertRaises(ManifestError):
+                registry.load_adapter("retired-echo")
 
 
 if __name__ == "__main__":

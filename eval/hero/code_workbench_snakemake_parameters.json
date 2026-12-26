@@ -1,0 +1,29 @@
+{
+  "id": "code_workbench_snakemake_parameters",
+  "title": "Snakemake config must mark a required reference as unresolved",
+  "files": [
+    {
+      "path": "workflow/Snakefile",
+      "content": "config = {}\nMIN_GENES = config.get('min_genes', 200)\nREFERENCE = config['reference']\n"
+    }
+  ],
+  "expected": {
+    "critical_parameters": [
+      "min_genes",
+      "reference"
+    ],
+    "hidden_critical": [],
+    "parameters": {
+      "snakemake:min_genes": {
+        "critical": true,
+        "hidden": false,
+        "default": 200
+      },
+      "snakemake:reference": {
+        "critical": true,
+        "hidden": false,
+        "default": null
+      }
+    }
+  }
+}

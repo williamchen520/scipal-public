@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from services.agents.builtin import build_agent_registry
-from services.agents.reference.sequence_qc import SequenceQcAgent
+from services.agents.builtin_agents.sequence_qc import SequenceQcAgent
 
 
 class SequenceQcAgentTest(unittest.TestCase):

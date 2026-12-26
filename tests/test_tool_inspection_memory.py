@@ -16,6 +16,23 @@ from services.runtime.tool_inspection_memory import (
     validate_failure_cause,
     validate_skill_source_episodes,
 )
+from services.runtime.skill_versioning import (
+    SkillBindingError,
+    build_upgrade_proposal,
+    resolve_skill_bindings,
+    skill_snapshot,
+)
+from services.runtime.knowledge_sedimentation import (
+    KnowledgeError,
+    SedimentationPolicy,
+    can_read_candidate,
+    confirm_candidate,
+    deduplicate_candidates,
+    revoke_grant,
+    search_candidates,
+    share_candidate,
+    trigger_candidates,
+)
 
 
 def draft_payload():
@@ -85,6 +102,114 @@ class InspectionMemoryPureTest(unittest.TestCase):
                 tool_id="scanpy", tool_version="1.0.0",
             )
         self.assertEqual(not_rejected.exception.code, "source_episode_not_rejected")
+
+    def test_skill_snapshot_requires_approval_and_hashes_rule(self):
+        row = {
+            "skill_id": "skill_1", "version": 1, "tool_id": "scanpy",
+            "tool_version": "1.0.0", "skill_kind": "failure_cause_check",
+            "rule": {"critical_parameters": ["min_genes"]}, "status": "approved",
+            "source_episode_ids": ["e1"], "evidence_refs": ["ev1"],
+            "approved_by": "u1", "approved_at": "2026-12-26T00:00:00Z",
+        }
+        snapshot = skill_snapshot(row)
+        self.assertTrue(snapshot["rule_hash"].startswith("sha256:"))
+        self.assertTrue(snapshot["snapshot_hash"].startswith("sha256:"))
+        with self.assertRaises(SkillBindingError) as ctx:
+            skill_snapshot({**row, "status": "candidate"})
+        self.assertEqual(ctx.exception.code, "skill_not_approved")
+
+    def test_upgrade_proposal_reports_rule_diff_and_human_confirmation(self):
+        previous = {"skill_id": "skill_1", "version": 1, "rule": {"a": 1, "b": 2}}
+        candidate = {"skill_id": "skill_1", "version": 2, "rule": {"a": 3, "c": 4}}
+        proposal = build_upgrade_proposal(previous, candidate)
+        self.assertEqual(proposal["status"], "pending_confirmation")
+        self.assertTrue(proposal["requires_human"])
+        self.assertEqual(proposal["diff"]["added"], ["c"])
+        self.assertEqual(proposal["diff"]["removed"], ["b"])
+        self.assertEqual(proposal["diff"]["changed"], ["a"])
+
+    def test_resolve_skill_bindings_requires_approved_matching_skill(self):
+        class Store:
+            def __init__(self, row):
+                self.row = row
+
+            def get_skill(self, workspace_id, skill_id, version):
+                return self.row if (skill_id, int(version)) == ("skill_1", 1) else None
+
+        approved = {
+            "skill_id": "skill_1", "version": 1, "tool_id": "scanpy",
+            "tool_version": "1.0.0", "skill_kind": "failure_cause_check",
+            "rule": {"a": 1}, "status": "approved",
+        }
+        bindings = resolve_skill_bindings(
+            Store(approved), "ws_1", [{"skill_id": "skill_1", "version": 1}],
+            tool_id="scanpy", tool_version="1.0.0",
+        )
+        self.assertEqual(bindings[0]["skill_id"], "skill_1")
+        with self.assertRaises(SkillBindingError) as missing:
+            resolve_skill_bindings(Store(None), "ws_1", [{"skill_id": "skill_1", "version": 1}])
+        self.assertEqual(missing.exception.code, "skill_not_found")
+        with self.assertRaises(SkillBindingError) as mismatch:
+            resolve_skill_bindings(
+                Store(approved), "ws_1", [{"skill_id": "skill_1", "version": 1}],
+                tool_id="other",
+            )
+        self.assertEqual(mismatch.exception.code, "skill_tool_mismatch")
+
+
+class KnowledgeSedimentationTest(unittest.TestCase):
+    def test_trigger_requires_repeated_sources_and_stays_candidate(self):
+        observations = [
+            {"pattern": "qc_threshold", "kind": "skill", "text": "min reads", "source_ref": "run_1", "owner_id": "u1"},
+            {"pattern": "qc_threshold", "kind": "skill", "text": "min reads", "source_ref": "run_2", "owner_id": "u1"},
+        ]
+        candidates = trigger_candidates(observations, policy=SedimentationPolicy(min_support=2))
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["status"], "candidate")
+        self.assertTrue(candidates[0]["requires_human"])
+        self.assertEqual(candidates[0]["support"], 2)
+        self.assertEqual(len(trigger_candidates(observations[:1])), 0)
+        confirmed = confirm_candidate(candidates[0], actor_id="u1", approved=True)
+        self.assertEqual(confirmed["status"], "approved")
+        with self.assertRaises(KnowledgeError) as ctx:
+            confirm_candidate(candidates[0], actor_id="other", approved=True)
+        self.assertEqual(ctx.exception.code, "owner_required")
+
+    def test_dedup_merges_duplicate_candidates_with_provenance(self):
+        left = {
+            "candidate_id": "k1", "kind": "skill", "pattern": "qc",
+            "structured": {"threshold": 10}, "text": "min reads 10",
+            "source_refs": ["s1"], "evidence_refs": ["e1"], "support": 1,
+        }
+        right = {
+            "candidate_id": "k2", "kind": "skill", "pattern": "qc",
+            "structured": {"threshold": 10}, "text": "min reads 10",
+            "source_refs": ["s2"], "evidence_refs": ["e2"], "support": 2,
+        }
+        merged = deduplicate_candidates([left, right])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["source_refs"], ["s1", "s2"])
+        self.assertEqual(merged[0]["evidence_refs"], ["e1", "e2"])
+        self.assertEqual(merged[0]["merged_from"], ["k2"])
+
+    def test_cross_project_sharing_requires_owner_and_active_grant(self):
+        candidate = {
+            "candidate_id": "k1", "project_id": "p1", "owner_id": "u1",
+            "text": "min reads 10", "structured": {"threshold": 10},
+        }
+        with self.assertRaises(KnowledgeError) as ctx:
+            share_candidate(candidate, actor_id="u2", to_project_id="p2")
+        self.assertEqual(ctx.exception.code, "owner_required")
+        grant = share_candidate(candidate, actor_id="u1", to_project_id="p2")
+        self.assertTrue(can_read_candidate(candidate, project_id="p2", grants=[grant]))
+        self.assertFalse(can_read_candidate(candidate, project_id="p3", grants=[grant]))
+        hits = search_candidates(
+            [candidate], query_text="min reads", structured={"threshold": 10},
+            project_id="p2", grants=[grant],
+        )
+        self.assertEqual(len(hits), 1)
+        revoked = revoke_grant(grant, actor_id="u1")
+        self.assertFalse(can_read_candidate(candidate, project_id="p2", grants=[revoked]))
 
 
 class ToolInspectionMemoryRouteTest(unittest.TestCase):

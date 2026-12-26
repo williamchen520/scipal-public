@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Static boundary gate for `agent_plugins/bio`.
+"""Static boundary gate for Bio plugin and Bio runtime surfaces.
 
 Bio plugins are evidence consumers. They may import only the bio SDK plus
 stdlib and an explicit scientific-computing allowlist. Any import of core
 SciPal modules, raw SQL against core tables, custom retry framework or direct
 domain state call is a hard failure.
+
+Bio runtime/agent/route/experiment modules are also scanned. They may import
+core services, but must not bypass the Bio execution boundary with raw SQL
+against core domain tables, custom retry/backoff helpers, or direct domain
+state calls.
 
 Comments are not inspected; AST means a commented-out import is still ignored,
 while an executable import in dead code is still blocked.
@@ -21,6 +26,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BIO = ROOT / "agent_plugins" / "bio"
+CORE_GLOBS = (
+    "services/runtime/bio_*.py",
+    "services/runtime/scanpy_*.py",
+    "services/agents/bio_*.py",
+    "services/experiments/bio_*.py",
+)
+CORE_EXACT = (Path("routes") / "bio.py",)
 SDK_PREFIX = "agent_plugins._sdk"
 LOCAL_PREFIX = "agent_plugins.bio"
 BLOCKED_PREFIXES = (
@@ -103,6 +115,14 @@ def _check_sql(node: ast.AST, path: str, out: list[Violation]) -> None:
 
 def _check_retry(node: ast.AST, path: str, out: list[Violation]) -> None:
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        decorators = getattr(node, "decorator_list", [])
+        if any(
+            isinstance(deco, ast.Call)
+            and isinstance(deco.func, ast.Attribute)
+            and deco.func.attr in {"route", "get", "post", "put", "delete", "patch"}
+            for deco in decorators
+        ):
+            return
         name = node.name.lower()
         if "retry" in name or "backoff" in name:
             out.append(Violation(path, node.lineno, "BIO005", f"custom retry/backoff: {node.name}"))
@@ -121,7 +141,7 @@ def _check_call(node: ast.AST, path: str, out: list[Violation]) -> None:
         out.append(Violation(path, node.lineno, "BIO006", f"direct domain state call: {name}"))
 
 
-def scan_file(path: Path, root: Path) -> list[Violation]:
+def scan_file(path: Path, root: Path, *, core_surface: bool = False) -> list[Violation]:
     rel = path.relative_to(root).as_posix()
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -129,7 +149,7 @@ def scan_file(path: Path, root: Path) -> list[Violation]:
         return [Violation(rel, exc.lineno or 0, "BIO000", f"syntax error: {exc.msg}")]
     out: list[Violation] = []
     for node in ast.walk(tree):
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
+        if not core_surface and isinstance(node, (ast.Import, ast.ImportFrom)):
             _check_import(node, rel, out)
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             _check_retry(node, rel, out)
@@ -146,6 +166,15 @@ def scan_tree(root: Path = ROOT) -> list[Violation]:
     violations: list[Violation] = []
     for path in sorted(target.rglob("*.py")):
         violations.extend(scan_file(path, root))
+    core_paths: set[Path] = set()
+    for pattern in CORE_GLOBS:
+        core_paths.update(root.glob(pattern))
+    for relative in CORE_EXACT:
+        candidate = root / relative
+        if candidate.exists():
+            core_paths.add(candidate)
+    for path in sorted(core_paths):
+        violations.extend(scan_file(path, root, core_surface=True))
     return violations
 
 

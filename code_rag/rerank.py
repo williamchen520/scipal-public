@@ -1,4 +1,4 @@
-﻿"""BM25 + query-aware repo-map prior rerank."""
+"""BM25 + query-aware repo-map prior rerank."""
 
 from __future__ import annotations
 

@@ -1,0 +1,29 @@
+id: hello_tool
+port: hello
+version: 0.1.0
+entrypoint: plugins.adapters.hello_tool:HelloTool
+license: AGPL-3.0-only
+description: Minimal SDK template; disabled until reviewed.
+kind: tool
+data_scopes: [public]
+status: candidate
+effect_class: read_only
+idempotency_support: none
+idempotency_key_required: false
+receipt_schema: {}
+cancel_semantics: unsupported
+compensation_supported: false
+external_operation_id_field: ""
+capabilities:
+  streaming: false
+  network: false
+permissions:
+  network: false
+  read_files: false
+  write_files: false
+  secrets: false
+health:
+  mode: local
+audit:
+  required: true
+  model_metadata: false

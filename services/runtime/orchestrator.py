@@ -4,7 +4,9 @@ No DSH dependency: registry + PluginRunner are local, in-process components.
 """
 from __future__ import annotations
 
+import contextvars
 import heapq
+import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from dataclasses import dataclass, field, replace
 from typing import Any, Iterable
@@ -16,6 +18,43 @@ from services.plugins.contracts import PluginExecutionError, PluginManifest
 
 class OrchestrationError(ValueError):
     pass
+
+
+@dataclass(frozen=True)
+class RetryPolicy:
+    max_attempts: int = 1
+    backoff_seconds: float = 0.0
+    max_backoff_seconds: float = 30.0
+
+    def __post_init__(self) -> None:
+        if int(self.max_attempts) < 1:
+            raise OrchestrationError("retry_policy.max_attempts must be >= 1")
+        if float(self.backoff_seconds) < 0 or float(self.max_backoff_seconds) < 0:
+            raise OrchestrationError("retry backoff must be non-negative")
+
+    def delay_before_attempt(self, attempt: int) -> float:
+        if attempt <= 1 or self.backoff_seconds <= 0:
+            return 0.0
+        return min(
+            float(self.backoff_seconds) * (2 ** (attempt - 2)),
+            float(self.max_backoff_seconds),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "max_attempts": self.max_attempts,
+            "backoff_seconds": self.backoff_seconds,
+            "max_backoff_seconds": self.max_backoff_seconds,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any] | None) -> "RetryPolicy":
+        data = data or {}
+        return cls(
+            max_attempts=int(data.get("max_attempts", 1)),
+            backoff_seconds=float(data.get("backoff_seconds", 0.0)),
+            max_backoff_seconds=float(data.get("max_backoff_seconds", 30.0)),
+        )
 
 
 @dataclass(frozen=True)
@@ -31,6 +70,57 @@ class PluginInvocation:
     task_id: str = ""
     run_id: str = ""
     correlation_id: str = ""
+    execution_backend: str = ""
+    retry_policy: RetryPolicy = field(default_factory=RetryPolicy)
+    cache_key: str = ""
+    idempotency_key: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "invocation_id": self.invocation_id,
+            "capability": self.capability,
+            "payload": self.payload,
+            "depends_on": list(self.depends_on),
+            "timeout_seconds": self.timeout_seconds,
+            "plugin_id": self.plugin_id,
+            "evidence_refs": list(self.evidence_refs),
+            "human_gate": self.human_gate,
+            "task_id": self.task_id,
+            "run_id": self.run_id,
+            "correlation_id": self.correlation_id,
+            "execution_backend": self.execution_backend,
+            "retry_policy": self.retry_policy.to_dict(),
+            "cache_key": self.cache_key,
+            "idempotency_key": self.idempotency_key,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "PluginInvocation":
+        return cls(
+            invocation_id=str(data.get("invocation_id") or ""),
+            capability=str(data.get("capability") or ""),
+            payload=dict(data.get("payload") or {}),
+            depends_on=tuple(str(item) for item in (data.get("depends_on") or ())),
+            timeout_seconds=float(data.get("timeout_seconds", 30.0)),
+            plugin_id=str(data.get("plugin_id") or ""),
+            evidence_refs=tuple(str(item) for item in (data.get("evidence_refs") or ())),
+            human_gate=str(data.get("human_gate") or ""),
+            task_id=str(data.get("task_id") or ""),
+            run_id=str(data.get("run_id") or ""),
+            correlation_id=str(data.get("correlation_id") or ""),
+            execution_backend=str(data.get("execution_backend") or ""),
+            retry_policy=RetryPolicy.from_dict(data.get("retry_policy")),
+            cache_key=str(data.get("cache_key") or ""),
+            idempotency_key=str(data.get("idempotency_key") or ""),
+        )
+
+
+def dump_dag(invocations: Iterable[PluginInvocation]) -> list[dict[str, Any]]:
+    return [item.to_dict() for item in invocations]
+
+
+def load_dag(data: Iterable[dict[str, Any]]) -> list[PluginInvocation]:
+    return [PluginInvocation.from_dict(item) for item in data]
 
 
 @dataclass
@@ -44,6 +134,8 @@ class PluginResult:
     audit_event_id: str = ""
     correlation_id: str = ""
     error: str = ""
+    attempts: int = 1
+    cached: bool = False
 
 
 def topological_order(invocations: Iterable[PluginInvocation]) -> list[PluginInvocation]:
@@ -90,6 +182,8 @@ class Orchestrator:
         self.registry = registry
         self.runner = runner
         self.audit_sink = audit_sink
+        self._cache: dict[str, PluginResult] = {}
+        self._idempotency: dict[str, PluginResult] = {}
 
     def resolve(self, invocation: PluginInvocation) -> PluginManifest:
         if invocation.plugin_id:
@@ -112,7 +206,10 @@ class Orchestrator:
         task_id: str = "",
         correlation_id: str = "",
     ) -> dict[str, Any]:
-        items = list(invocations)
+        items = [
+            PluginInvocation.from_dict(item) if isinstance(item, dict) else item
+            for item in invocations
+        ]
         if task_id or correlation_id:
             items = [
                 replace(
@@ -147,6 +244,39 @@ class Orchestrator:
         }
 
     def _run_one(self, invocation: PluginInvocation) -> PluginResult:
+        cache_key = invocation.cache_key
+        if cache_key and cache_key in self._cache:
+            return replace(
+                self._cache[cache_key],
+                invocation_id=invocation.invocation_id,
+                cached=True,
+            )
+        idempotency_key = invocation.idempotency_key
+        if idempotency_key and idempotency_key in self._idempotency:
+            return replace(
+                self._idempotency[idempotency_key],
+                invocation_id=invocation.invocation_id,
+                cached=True,
+            )
+        attempts = max(1, int(invocation.retry_policy.max_attempts))
+        result = PluginResult(invocation_id=invocation.invocation_id)
+        for attempt in range(1, attempts + 1):
+            if attempt > 1:
+                delay = invocation.retry_policy.delay_before_attempt(attempt)
+                if delay:
+                    time.sleep(delay)
+            result = self._run_once(invocation)
+            result.attempts = attempt
+            if result.status not in {"failed", "timeout"}:
+                break
+        if result.status == "succeeded":
+            if cache_key:
+                self._cache[cache_key] = result
+            if idempotency_key:
+                self._idempotency[idempotency_key] = result
+        return result
+
+    def _run_once(self, invocation: PluginInvocation) -> PluginResult:
         try:
             manifest = self.resolve(invocation)
         except Exception as exc:  # noqa: BLE001 - recorded for isolation
@@ -157,7 +287,9 @@ class Orchestrator:
                 error=f"{type(exc).__name__}: {exc}",
             )
         executor = ThreadPoolExecutor(max_workers=1)
+        context = contextvars.copy_context()
         future = executor.submit(
+            context.run,
             self.runner.run,
             manifest.id,
             invocation.payload,

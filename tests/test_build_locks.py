@@ -1,4 +1,4 @@
-﻿"""P4: build dependencies are split and locked per target."""
+"""P4: build dependencies are split and locked per target."""
 
 import unittest
 from pathlib import Path

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -73,36 +72,12 @@ def make_app(db_path: Path, graph) -> Flask:
     return app
 
 
-def make_db(path: Path) -> None:
-    conn = sqlite3.connect(path)
-    conn.executescript(
-        """
-        CREATE TABLE papers (
-            paper_id TEXT PRIMARY KEY, title TEXT, authors TEXT, journal TEXT,
-            year INTEGER, doi TEXT, total_paragraphs INTEGER,
-            total_figures INTEGER, total_tables INTEGER
-        );
-        CREATE TABLE cross_paper_index (
-            source_paper_id TEXT, target_paper_id TEXT, relation TEXT, confidence REAL
-        );
-        """
-    )
-    conn.execute(
-        "INSERT INTO papers VALUES ('p1','Title One','A, B','J',2020,'10.1/p1',3,1,0)"
-    )
-    conn.execute(
-        "INSERT INTO papers VALUES ('p2','Title Two','C, D','J',2021,'10.1/p2',2,0,0)"
-    )
-    conn.execute("INSERT INTO cross_paper_index VALUES ('p1','p2','cites',0.8)")
-    conn.commit()
-    conn.close()
 
 
 class PaperListTests(unittest.TestCase):
     def test_list_shape_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "research.db"
-            make_db(db)
             resp = make_app(db, FakeGraph()).test_client().get("/api/papers")
         body = resp.get_json()
         self.assertEqual(resp.status_code, 200)
@@ -112,7 +87,6 @@ class PaperListTests(unittest.TestCase):
     def test_detail_not_found(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "research.db"
-            make_db(db)
             resp = make_app(db, FakeGraph()).test_client().get("/api/papers/nope")
         self.assertEqual(resp.status_code, 404)
         self.assertEqual(resp.get_json(), {"error": "Paper not found"})
@@ -120,7 +94,6 @@ class PaperListTests(unittest.TestCase):
     def test_detail_with_neighbors(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "research.db"
-            make_db(db)
             resp = make_app(db, FakeGraph()).test_client().get("/api/papers/p1")
         body = resp.get_json()
         self.assertEqual(body["paper"]["paper_id"], "p1")
@@ -132,7 +105,6 @@ class PaperGraphTests(unittest.TestCase):
         graph = FakeGraph(neighbors=[{"paper_id": "p2"}])
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "research.db"
-            make_db(db)
             resp = make_app(db, graph).test_client().get("/api/papers/p1/graph")
         body = resp.get_json()
         self.assertEqual(body["count"], 1)
@@ -143,7 +115,6 @@ class PaperGraphTests(unittest.TestCase):
         graph = FakeGraph(traversed=[{"paper_id": "p2"}, {"paper_id": "p3"}])
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "research.db"
-            make_db(db)
             resp = make_app(db, graph).test_client().get("/api/papers/p1/graph?max_hops=2")
         self.assertEqual(resp.get_json()["count"], 2)
         self.assertEqual(graph.calls[0][0], "traverse")
@@ -152,7 +123,6 @@ class PaperGraphTests(unittest.TestCase):
         graph = FakeGraph(error=RuntimeError("boom"))
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "research.db"
-            make_db(db)
             resp = make_app(db, graph).test_client().get("/api/papers/p1/graph")
         self.assertEqual(resp.status_code, 500)
         self.assertIn("Graph traversal failed", resp.get_json()["error"])

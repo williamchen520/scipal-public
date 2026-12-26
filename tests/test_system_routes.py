@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,25 +29,6 @@ def make_app(db_path: Path, graph) -> Flask:
     return app
 
 
-def make_db(path: Path) -> None:
-    conn = sqlite3.connect(path)
-    conn.executescript(
-        """
-        CREATE TABLE papers (paper_id TEXT PRIMARY KEY, title TEXT, authors TEXT, journal TEXT, year INTEGER);
-        CREATE TABLE paper_communities (
-            community_id INTEGER PRIMARY KEY, size INTEGER, representative_paper_id TEXT,
-            summary TEXT, keywords TEXT, avg_year INTEGER
-        );
-        CREATE TABLE community_members (community_id INTEGER, paper_id TEXT, centrality REAL);
-        """
-    )
-    conn.execute("INSERT INTO papers VALUES ('p1', 'Title One', 'A, B', 'J', 2020)")
-    conn.execute("INSERT INTO papers VALUES ('p2', 'Title Two', 'C, D', 'J', 2021)")
-    conn.execute("INSERT INTO paper_communities VALUES (1, 2, 'p1', 'sum', 'kw', 2020)")
-    conn.execute("INSERT INTO community_members VALUES (1, 'p1', 0.9)")
-    conn.execute("INSERT INTO community_members VALUES (1, 'p2', 0.5)")
-    conn.commit()
-    conn.close()
 
 
 class GraphStatsTests(unittest.TestCase):
@@ -77,14 +57,12 @@ class GraphStatsTests(unittest.TestCase):
 class CommunitiesTests(unittest.TestCase):
     def test_missing_table_returns_not_found(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            db = Path(tmp) / "empty.db"
-            sqlite3.connect(db).close()
-            app = make_app(db, FakeGraph())
+            app = make_app(Path(tmp) / "empty.db", FakeGraph())
             resp = app.test_client().get("/api/communities")
         self.assertEqual(resp.status_code, 404)
         body = resp.get_json()
         self.assertEqual(body["error"]["kind"], "not_found")
-        self.assertIn("build_communities", body["error"]["message"])
+        self.assertIn("not available", body["error"]["message"])
 
 
 

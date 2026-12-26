@@ -1,4 +1,4 @@
-﻿"""Paper list projection must expose license/owner/retraction."""
+"""Paper list projection must expose license/owner/retraction."""
 
 import unittest
 

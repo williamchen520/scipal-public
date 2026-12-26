@@ -42,6 +42,9 @@ def _hash(run: dict[str, Any], agreement_data: dict[str, Any]) -> str:
 def finalize(
     *, multi_run_id: str, decision: str, note: str, finalized_by: str
 ) -> dict[str, Any]:
+    from services.security.enforcement import require_service_authorization
+
+    require_service_authorization("finalize")
     if decision not in VALID_DECISIONS:
         raise FinalizationError("invalid decision")
     run = get_multi(multi_run_id)

@@ -1,4 +1,4 @@
-﻿"""P0: Vue 3 viewer uses pdf.js 4.x ESM and cleans up."""
+"""P0: Vue 3 viewer uses pdf.js 4.x ESM and cleans up."""
 
 import unittest
 from pathlib import Path

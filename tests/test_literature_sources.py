@@ -53,22 +53,6 @@ class EuropePmcTests(unittest.TestCase):
         ):
             self.assertEqual(client.fetch_fulltext_xml("1"), "<article/>")
 
-    @unittest.skip("EuropePMCClient.download_and_import was removed")
-    def test_download_and_import_writes_file(self) -> None:
-        client = europe_pmc.EuropePMCClient()
-        with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.object(
-                europe_pmc.requests, "get", return_value=FakeResponse(text="<article/>")
-            ), mock.patch.object(europe_pmc, "import_file", create=True):
-                with mock.patch(
-                    "build_db.import_jats.import_file", return_value={"sections": 1}
-                ) as importer:
-                    result = client.download_and_import(
-                        "PMC1", xml_dir=Path(tmp), db_path=Path(tmp) / "t.db"
-                    )
-            self.assertEqual(result["status"], "imported")
-            self.assertTrue((Path(tmp) / "PMC1.xml").exists())
-            importer.assert_called_once()
 
 
 class PreprintTests(unittest.TestCase):

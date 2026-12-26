@@ -3,79 +3,15 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "9781a0180a57ab694fa525242a364f28cac582baf038f4d50cd45a3c60594caf"
+    "source_sha256": "317d5e799b8516655e6aa9251878c89fcfb0dff1f92da4fba598b2e351d13490"
   },
   "cycles": [
     [
-      "services.db.pg_pool",
-      "services.observability.trace_store",
-      "services.observability.tracing"
-    ],
-    [
-      "services.claims.pg_write",
-      "services.claims.service"
-    ],
-    [
-      "services.runtime.bio_incidents",
-      "services.runtime.bio_steps"
-    ],
-    [
-      "services.agents.bio_code",
-      "services.agents.dsh_acp",
-      "services.agents.ts_agent"
-    ],
-    [
-      "services.search.hybrid_search",
-      "services.search.pg_paragraph_retriever",
-      "services.search.reranker"
-    ],
-    [
-      "services.search.agentic_search",
-      "services.search.unified_retriever"
-    ],
-    [
-      "services.imports.paper_lane",
-      "services.pipeline.builtin",
-      "services.pipeline.registry"
+      "services.security.authorization",
+      "services.tenancy.pg_service"
     ]
   ],
   "edges": [
-    {
-      "from": "build_db.backfill_grobid_mentions",
-      "to": "build_db.parsers.grobid_parser"
-    },
-    {
-      "from": "build_db.backfill_grobid_mentions",
-      "to": "build_db.parsers.pipeline"
-    },
-    {
-      "from": "build_db.backfill_grobid_mentions",
-      "to": "build_db.rebuild_sentence_links"
-    },
-    {
-      "from": "build_db.backfill_jats_figure_links",
-      "to": "build_db.mention_patterns"
-    },
-    {
-      "from": "build_db.backfill_metadata",
-      "to": "services.search.metadata_sources"
-    },
-    {
-      "from": "build_db.build_chunks",
-      "to": "services.search.chunker"
-    },
-    {
-      "from": "build_db.build_claims",
-      "to": "build_db.claims_schema"
-    },
-    {
-      "from": "build_db.build_database",
-      "to": "build_db.doi"
-    },
-    {
-      "from": "build_db.build_database",
-      "to": "build_db.parsers.grobid_parser"
-    },
     {
       "from": "build_db.build_database_pg",
       "to": "build_db.parse_service"
@@ -83,14 +19,6 @@
     {
       "from": "build_db.build_database_pg",
       "to": "services.db.pg_pool"
-    },
-    {
-      "from": "build_db.build_domain_profiles",
-      "to": "services.search.domain_taxonomy"
-    },
-    {
-      "from": "build_db.build_embeddings",
-      "to": "build_db.build_embeddings_pg"
     },
     {
       "from": "build_db.build_embeddings_pg",
@@ -101,20 +29,8 @@
       "to": "services.ingest_quality.paragraph_filter"
     },
     {
-      "from": "build_db.build_external_edges",
-      "to": "services.search.metadata_sources"
-    },
-    {
-      "from": "build_db.build_figure_links",
-      "to": "services.search.reference_filter"
-    },
-    {
       "from": "build_db.build_fts_pg",
       "to": "services.db.pg_pool"
-    },
-    {
-      "from": "build_db.build_llm_summaries",
-      "to": "services.search.summary_llm"
     },
     {
       "from": "build_db.build_paper",
@@ -123,22 +39,6 @@
     {
       "from": "build_db.build_paper",
       "to": "build_db.parsers.parser_orchestrator"
-    },
-    {
-      "from": "build_db.build_sections_tree",
-      "to": "build_db.structure_v3"
-    },
-    {
-      "from": "build_db.build_sections_tree",
-      "to": "services.db.pg_pool"
-    },
-    {
-      "from": "build_db.build_sections_tree",
-      "to": "services.papers.pg_writes"
-    },
-    {
-      "from": "build_db.build_sentences",
-      "to": "services.papers.pg_writes"
     },
     {
       "from": "build_db.build_sentences_pg",
@@ -157,18 +57,6 @@
       "to": "services.db.pg_pool"
     },
     {
-      "from": "build_db.check_retractions",
-      "to": "build_db.trust_schema"
-    },
-    {
-      "from": "build_db.check_retractions",
-      "to": "services.trust.retraction"
-    },
-    {
-      "from": "build_db.citation_intent_schema",
-      "to": "services.search.citation_intent"
-    },
-    {
       "from": "build_db.db_writer",
       "to": "services.papers.library_identity"
     },
@@ -181,44 +69,12 @@
       "to": "services.papers.pg_writes"
     },
     {
-      "from": "build_db.db_writer",
-      "to": "services.papers.preflight"
-    },
-    {
-      "from": "build_db.fix_figure_numbers",
-      "to": "build_db.mention_patterns"
-    },
-    {
-      "from": "build_db.fix_missing_dois",
-      "to": "build_db.doi"
-    },
-    {
       "from": "build_db.import_jats",
       "to": "build_db.import_jats_pg"
     },
     {
       "from": "build_db.import_jats",
       "to": "build_db.jats_parser"
-    },
-    {
-      "from": "build_db.import_jats",
-      "to": "build_db.mention_patterns"
-    },
-    {
-      "from": "build_db.import_jats",
-      "to": "build_db.sentence_geometry"
-    },
-    {
-      "from": "build_db.import_jats",
-      "to": "build_db.structure_v3"
-    },
-    {
-      "from": "build_db.import_jats",
-      "to": "services.papers.pg_writes"
-    },
-    {
-      "from": "build_db.import_jats",
-      "to": "services.papers.preflight"
     },
     {
       "from": "build_db.import_jats_copy",
@@ -273,6 +129,10 @@
       "to": "build_db.parsers.pipeline"
     },
     {
+      "from": "build_db.parse_service",
+      "to": "services.review.pg_tasks"
+    },
+    {
       "from": "build_db.parsers.grobid_parser",
       "to": "build_db.doi"
     },
@@ -315,22 +175,6 @@
     {
       "from": "build_db.pg_v2_import_xml",
       "to": "build_db.sentence_geometry"
-    },
-    {
-      "from": "build_db.rebuild_sentence_links",
-      "to": "build_db.mention_patterns"
-    },
-    {
-      "from": "build_db.rebuild_sentence_links",
-      "to": "services.search.citation_intent"
-    },
-    {
-      "from": "build_db.resolve_ref_dois",
-      "to": "build_db.build_database"
-    },
-    {
-      "from": "build_db.seed_test_data",
-      "to": "build_db.db_writer"
     },
     {
       "from": "build_db.test_intext_citations",
@@ -517,6 +361,14 @@
       "to": "code_rag.symbols"
     },
     {
+      "from": "code_rag.rerank",
+      "to": "code_rag.bm25"
+    },
+    {
+      "from": "code_rag.rerank",
+      "to": "code_rag.repomap"
+    },
+    {
       "from": "code_rag.resolve",
       "to": "code_rag.db"
     },
@@ -562,6 +414,10 @@
     },
     {
       "from": "routes.agent_tasks",
+      "to": "services.scheduler.project_quota"
+    },
+    {
+      "from": "routes.agent_tasks",
       "to": "services.scheduler.task_trace"
     },
     {
@@ -595,6 +451,10 @@
     {
       "from": "routes.arbitration",
       "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.arbitration",
+      "to": "services.security.object_acl"
     },
     {
       "from": "routes.arbitration",
@@ -638,6 +498,10 @@
     },
     {
       "from": "routes.artifacts",
+      "to": "services.security.object_acl"
+    },
+    {
+      "from": "routes.artifacts",
       "to": "services.security.principal"
     },
     {
@@ -655,6 +519,22 @@
     {
       "from": "routes.audit_queue",
       "to": "services.audit.queue"
+    },
+    {
+      "from": "routes.bio",
+      "to": "routes.bio_case_routes"
+    },
+    {
+      "from": "routes.bio",
+      "to": "routes.bio_code_routes"
+    },
+    {
+      "from": "routes.bio",
+      "to": "routes.bio_governance_routes"
+    },
+    {
+      "from": "routes.bio",
+      "to": "routes.bio_step_routes"
     },
     {
       "from": "routes.bio",
@@ -786,6 +666,10 @@
     },
     {
       "from": "routes.claims",
+      "to": "services.security.object_acl"
+    },
+    {
+      "from": "routes.claims",
       "to": "services.security.principal"
     },
     {
@@ -882,6 +766,14 @@
     },
     {
       "from": "routes.experiments",
+      "to": "services.security.object_acl"
+    },
+    {
+      "from": "routes.experiments",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "routes.experiments",
       "to": "services.tenancy.web"
     },
     {
@@ -903,6 +795,10 @@
     {
       "from": "routes.hypotheses",
       "to": "services.security.human_action"
+    },
+    {
+      "from": "routes.hypotheses",
+      "to": "services.security.object_acl"
     },
     {
       "from": "routes.hypotheses",
@@ -934,6 +830,10 @@
     },
     {
       "from": "routes.imports",
+      "to": "services.security.object_acl"
+    },
+    {
+      "from": "routes.imports",
       "to": "services.security.principal"
     },
     {
@@ -951,6 +851,10 @@
     {
       "from": "routes.ingest",
       "to": "services.security.path_guard"
+    },
+    {
+      "from": "routes.ingest",
+      "to": "services.security.principal"
     },
     {
       "from": "routes.ledger",
@@ -1234,6 +1138,14 @@
     },
     {
       "from": "routes.projects",
+      "to": "services.security.object_acl"
+    },
+    {
+      "from": "routes.projects",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "routes.projects",
       "to": "services.tenancy"
     },
     {
@@ -1265,8 +1177,16 @@
       "to": "services.security.human_action"
     },
     {
+      "from": "routes.proposals",
+      "to": "services.security.principal"
+    },
+    {
       "from": "routes.protocols",
       "to": "services.protocols.from_review"
+    },
+    {
+      "from": "routes.protocols",
+      "to": "services.security.principal"
     },
     {
       "from": "routes.qa",
@@ -1367,6 +1287,10 @@
     {
       "from": "routes.reviews",
       "to": "services.review.review_repository"
+    },
+    {
+      "from": "routes.reviews",
+      "to": "services.security.object_acl"
     },
     {
       "from": "routes.reviews",
@@ -1490,6 +1414,10 @@
     },
     {
       "from": "routes.tenancy",
+      "to": "services.security.authorization"
+    },
+    {
+      "from": "routes.tenancy",
       "to": "services.security.principal"
     },
     {
@@ -1546,15 +1474,7 @@
     },
     {
       "from": "services.agents.bio_code",
-      "to": "code_rag.answer"
-    },
-    {
-      "from": "services.agents.bio_code",
-      "to": "code_rag.implement"
-    },
-    {
-      "from": "services.agents.bio_code",
-      "to": "services.agents.bio_context_handoff"
+      "to": "services.agents.bio_code_contracts"
     },
     {
       "from": "services.agents.bio_code",
@@ -1565,12 +1485,28 @@
       "to": "services.agents.ts_agent"
     },
     {
-      "from": "services.agents.bio_code",
+      "from": "services.agents.bio_code_contracts",
+      "to": "code_rag.answer"
+    },
+    {
+      "from": "services.agents.bio_code_contracts",
+      "to": "code_rag.implement"
+    },
+    {
+      "from": "services.agents.bio_code_contracts",
+      "to": "services.agents.bio_context_handoff"
+    },
+    {
+      "from": "services.agents.bio_code_contracts",
       "to": "services.runtime.bio_context"
     },
     {
-      "from": "services.agents.bio_code",
+      "from": "services.agents.bio_code_contracts",
       "to": "services.runtime.code_parameters"
+    },
+    {
+      "from": "services.agents.bio_code_contracts",
+      "to": "services.security.prompt_guard"
     },
     {
       "from": "services.agents.bio_context_handoff",
@@ -1578,31 +1514,79 @@
     },
     {
       "from": "services.agents.builtin",
-      "to": "services.agents.reference.bed_stats"
+      "to": "services.agents.builtin_agents.bed_stats"
     },
     {
       "from": "services.agents.builtin",
-      "to": "services.agents.reference.bio_fixture"
+      "to": "services.agents.builtin_agents.bio_fixture"
     },
     {
       "from": "services.agents.builtin",
-      "to": "services.agents.reference.clustering"
+      "to": "services.agents.builtin_agents.clustering"
     },
     {
       "from": "services.agents.builtin",
-      "to": "services.agents.reference.scanpy_step"
+      "to": "services.agents.builtin_agents.scanpy_step"
     },
     {
       "from": "services.agents.builtin",
-      "to": "services.agents.reference.scanpy_workflow"
+      "to": "services.agents.builtin_agents.scanpy_workflow"
     },
     {
       "from": "services.agents.builtin",
-      "to": "services.agents.reference.sequence_qc"
+      "to": "services.agents.builtin_agents.sequence_qc"
     },
     {
       "from": "services.agents.builtin",
       "to": "services.agents.registry"
+    },
+    {
+      "from": "services.agents.builtin_agents",
+      "to": "services.agents.builtin_agents.clustering"
+    },
+    {
+      "from": "services.agents.builtin_agents.bed_stats",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.builtin_agents.bio_fixture",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.builtin_agents.bio_fixture",
+      "to": "services.runtime.bio_runner"
+    },
+    {
+      "from": "services.agents.builtin_agents.clustering",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.builtin_agents.clustering",
+      "to": "services.arbitration.contracts"
+    },
+    {
+      "from": "services.agents.builtin_agents.scanpy_step",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.builtin_agents.scanpy_step",
+      "to": "services.runtime.scanpy_runner"
+    },
+    {
+      "from": "services.agents.builtin_agents.scanpy_workflow",
+      "to": "services.agents.contracts"
+    },
+    {
+      "from": "services.agents.builtin_agents.scanpy_workflow",
+      "to": "services.runtime.scanpy_runner"
+    },
+    {
+      "from": "services.agents.builtin_agents.scanpy_workflow",
+      "to": "services.runtime.scanpy_workflow"
+    },
+    {
+      "from": "services.agents.builtin_agents.sequence_qc",
+      "to": "services.agents.contracts"
     },
     {
       "from": "services.agents.contracts",
@@ -1610,7 +1594,7 @@
     },
     {
       "from": "services.agents.dsh_acp",
-      "to": "services.agents.bio_code"
+      "to": "services.agents.bio_code_contracts"
     },
     {
       "from": "services.agents.feedback",
@@ -1633,54 +1617,6 @@
       "to": "services.arbitration.service"
     },
     {
-      "from": "services.agents.reference",
-      "to": "services.agents.reference.clustering"
-    },
-    {
-      "from": "services.agents.reference.bed_stats",
-      "to": "services.agents.contracts"
-    },
-    {
-      "from": "services.agents.reference.bio_fixture",
-      "to": "services.agents.contracts"
-    },
-    {
-      "from": "services.agents.reference.bio_fixture",
-      "to": "services.runtime.bio_runner"
-    },
-    {
-      "from": "services.agents.reference.clustering",
-      "to": "services.agents.contracts"
-    },
-    {
-      "from": "services.agents.reference.clustering",
-      "to": "services.arbitration.contracts"
-    },
-    {
-      "from": "services.agents.reference.scanpy_step",
-      "to": "services.agents.contracts"
-    },
-    {
-      "from": "services.agents.reference.scanpy_step",
-      "to": "services.runtime.scanpy_runner"
-    },
-    {
-      "from": "services.agents.reference.scanpy_workflow",
-      "to": "services.agents.contracts"
-    },
-    {
-      "from": "services.agents.reference.scanpy_workflow",
-      "to": "services.runtime.scanpy_runner"
-    },
-    {
-      "from": "services.agents.reference.scanpy_workflow",
-      "to": "services.runtime.scanpy_workflow"
-    },
-    {
-      "from": "services.agents.reference.sequence_qc",
-      "to": "services.agents.contracts"
-    },
-    {
       "from": "services.agents.registry",
       "to": "services.agents.contracts"
     },
@@ -1698,7 +1634,7 @@
     },
     {
       "from": "services.agents.ts_agent",
-      "to": "services.agents.bio_code"
+      "to": "services.agents.bio_code_contracts"
     },
     {
       "from": "services.agents.ts_agent",
@@ -1713,6 +1649,10 @@
       "to": "services.runtime.ts_agent_context"
     },
     {
+      "from": "services.agents.ts_agent",
+      "to": "services.security.prompt_guard"
+    },
+    {
       "from": "services.agents.ts_agent_eval",
       "to": "services.agents.bio_code"
     },
@@ -1725,12 +1665,20 @@
       "to": "services.runtime.bio_context"
     },
     {
+      "from": "services.agents.ts_agent_grant",
+      "to": "services.security.agent_authorization"
+    },
+    {
       "from": "services.agents.ts_agent_human_gate",
       "to": "services.agents.ts_agent_policy"
     },
     {
       "from": "services.agents.ts_agent_human_gate",
       "to": "services.governance.approvals"
+    },
+    {
+      "from": "services.agents.ts_agent_human_gate",
+      "to": "services.security.agent_authorization"
     },
     {
       "from": "services.agents.ts_agent_policy",
@@ -1809,6 +1757,10 @@
       "to": "services.evidence.ref"
     },
     {
+      "from": "services.arbitration.service",
+      "to": "services.security.enforcement"
+    },
+    {
       "from": "services.arbitration.store",
       "to": "services.arbitration.contracts"
     },
@@ -1871,6 +1823,10 @@
     {
       "from": "services.artifacts.manifest",
       "to": "services.governance.audit"
+    },
+    {
+      "from": "services.artifacts.manifest",
+      "to": "services.security.enforcement"
     },
     {
       "from": "services.artifacts.pdf",
@@ -2037,6 +1993,26 @@
       "to": "services.claims.pg_writes"
     },
     {
+      "from": "services.claims.formal_gate",
+      "to": "services.arbitration.service"
+    },
+    {
+      "from": "services.claims.formal_gate",
+      "to": "services.claims.common"
+    },
+    {
+      "from": "services.claims.formal_gate",
+      "to": "services.claims.pg_read"
+    },
+    {
+      "from": "services.claims.formal_gate",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.claims.formal_gate",
+      "to": "services.db.tenant_pilot"
+    },
+    {
       "from": "services.claims.pg_read",
       "to": "services.db.pg_pool"
     },
@@ -2066,15 +2042,19 @@
     },
     {
       "from": "services.claims.pg_write",
+      "to": "services.claims.common"
+    },
+    {
+      "from": "services.claims.pg_write",
+      "to": "services.claims.formal_gate"
+    },
+    {
+      "from": "services.claims.pg_write",
       "to": "services.claims.pg_read"
     },
     {
       "from": "services.claims.pg_write",
       "to": "services.claims.pg_writes"
-    },
-    {
-      "from": "services.claims.pg_write",
-      "to": "services.claims.service"
     },
     {
       "from": "services.claims.pg_write",
@@ -2094,7 +2074,11 @@
     },
     {
       "from": "services.claims.service",
-      "to": "services.arbitration.service"
+      "to": "services.claims.common"
+    },
+    {
+      "from": "services.claims.service",
+      "to": "services.claims.formal_gate"
     },
     {
       "from": "services.claims.service",
@@ -2114,11 +2098,7 @@
     },
     {
       "from": "services.claims.service",
-      "to": "services.db.pg_pool"
-    },
-    {
-      "from": "services.claims.service",
-      "to": "services.db.tenant_pilot"
+      "to": "services.security.enforcement"
     },
     {
       "from": "services.claims.snapshot",
@@ -2138,14 +2118,6 @@
     },
     {
       "from": "services.db.idempotency",
-      "to": "services.db.pg_pool"
-    },
-    {
-      "from": "services.db.pg_pool",
-      "to": "services.observability.tracing"
-    },
-    {
-      "from": "services.db.pg_sqlite_compat",
       "to": "services.db.pg_pool"
     },
     {
@@ -2202,6 +2174,10 @@
     },
     {
       "from": "services.experiments.bio_runs",
+      "to": "services.provenance.analysis_manifest"
+    },
+    {
+      "from": "services.experiments.bio_runs",
       "to": "services.runtime.bio_cases"
     },
     {
@@ -2230,7 +2206,15 @@
     },
     {
       "from": "services.experiments.bio_runs",
+      "to": "services.runtime.skill_versioning"
+    },
+    {
+      "from": "services.experiments.bio_runs",
       "to": "services.runtime.tool_contracts"
+    },
+    {
+      "from": "services.experiments.bio_runs",
+      "to": "services.runtime.tool_inspection_memory"
     },
     {
       "from": "services.experiments.bio_runs",
@@ -2295,6 +2279,18 @@
     {
       "from": "services.experiments.pg_writes",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.experiments.runs",
+      "to": "services.experiments.pg_runs"
+    },
+    {
+      "from": "services.experiments.service",
+      "to": "services.experiments.model"
+    },
+    {
+      "from": "services.experiments.service",
+      "to": "services.experiments.pg_service"
     },
     {
       "from": "services.experiments.tool_registry",
@@ -2666,6 +2662,10 @@
     },
     {
       "from": "services.imports.paper_lane",
+      "to": "services.imports.jats_parser"
+    },
+    {
+      "from": "services.imports.paper_lane",
       "to": "services.imports.paper_build"
     },
     {
@@ -2733,6 +2733,10 @@
       "to": "services.imports.tracking"
     },
     {
+      "from": "services.imports.session",
+      "to": "services.security.enforcement"
+    },
+    {
       "from": "services.imports.upload",
       "to": "services.imports.session"
     },
@@ -2769,11 +2773,19 @@
       "to": "services.notes.pg_service"
     },
     {
+      "from": "services.observability.execution_metrics",
+      "to": "services.observability.tracing"
+    },
+    {
       "from": "services.observability.trace_query",
       "to": "services.db.pg_pool"
     },
     {
       "from": "services.observability.trace_store",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.observability.tracing",
       "to": "services.db.pg_pool"
     },
     {
@@ -2831,6 +2843,10 @@
     {
       "from": "services.online.search_bridge",
       "to": "services.online.candidates"
+    },
+    {
+      "from": "services.papers",
+      "to": "services.papers.retention"
     },
     {
       "from": "services.papers.analysis",
@@ -3050,11 +3066,11 @@
     },
     {
       "from": "services.pipeline.builtin",
-      "to": "services.imports.paper_build"
+      "to": "services.imports.jats_parser"
     },
     {
       "from": "services.pipeline.builtin",
-      "to": "services.imports.paper_lane"
+      "to": "services.imports.paper_build"
     },
     {
       "from": "services.pipeline.builtin",
@@ -3102,6 +3118,10 @@
     },
     {
       "from": "services.plugins.runner",
+      "to": "services.observability.execution_metrics"
+    },
+    {
+      "from": "services.plugins.runner",
       "to": "services.plugins.audit"
     },
     {
@@ -3111,6 +3131,10 @@
     {
       "from": "services.plugins.runner",
       "to": "services.plugins.registry"
+    },
+    {
+      "from": "services.plugins.runner",
+      "to": "services.security.enforcement"
     },
     {
       "from": "services.projections.artifacts",
@@ -3373,6 +3397,10 @@
       "to": "services.rag_control.ledger"
     },
     {
+      "from": "services.rag_control.adjudication",
+      "to": "services.security.enforcement"
+    },
+    {
       "from": "services.rag_control.agreement",
       "to": "services.db.pg_pool"
     },
@@ -3425,6 +3453,10 @@
       "to": "services.rag_control.signing"
     },
     {
+      "from": "services.rag_control.finalization",
+      "to": "services.security.enforcement"
+    },
+    {
       "from": "services.rag_control.gateway",
       "to": "services.db.pg_pool"
     },
@@ -3459,6 +3491,10 @@
     {
       "from": "services.rag_control.plans",
       "to": "services.rag_control.registry"
+    },
+    {
+      "from": "services.rag_control.plans",
+      "to": "services.security.enforcement"
     },
     {
       "from": "services.rag_control.registry",
@@ -3953,6 +3989,10 @@
       "to": "services.runtime.bio_modes"
     },
     {
+      "from": "services.runtime.bio_cases",
+      "to": "services.security.enforcement"
+    },
+    {
       "from": "services.runtime.bio_context",
       "to": "services.runtime.canonical_json"
     },
@@ -4010,11 +4050,11 @@
     },
     {
       "from": "services.runtime.bio_incidents",
-      "to": "services.runtime.bio_steps"
+      "to": "services.runtime.bio_validation"
     },
     {
       "from": "services.runtime.bio_incidents",
-      "to": "services.runtime.bio_validation"
+      "to": "services.security.enforcement"
     },
     {
       "from": "services.runtime.bio_runner",
@@ -4041,6 +4081,10 @@
       "to": "services.runtime.execution_sites"
     },
     {
+      "from": "services.runtime.bio_sampling",
+      "to": "services.security.enforcement"
+    },
+    {
       "from": "services.runtime.bio_steps",
       "to": "services.db.pg_pool"
     },
@@ -4058,6 +4102,10 @@
     },
     {
       "from": "services.runtime.bio_steps",
+      "to": "services.provenance.analysis_manifest"
+    },
+    {
+      "from": "services.runtime.bio_steps",
       "to": "services.runtime.bio_cases"
     },
     {
@@ -4067,6 +4115,10 @@
     {
       "from": "services.runtime.bio_steps",
       "to": "services.runtime.bio_workflow"
+    },
+    {
+      "from": "services.runtime.bio_steps",
+      "to": "services.security.enforcement"
     },
     {
       "from": "services.runtime.bio_validation",
@@ -4093,8 +4145,28 @@
       "to": "services.runtime.validation_sensitivity"
     },
     {
+      "from": "services.runtime.bio_validation",
+      "to": "services.security.enforcement"
+    },
+    {
       "from": "services.runtime.code_attestation",
       "to": "services.runtime.canonical_json"
+    },
+    {
+      "from": "services.runtime.code_device_loop",
+      "to": "services.runtime.execution_backend"
+    },
+    {
+      "from": "services.runtime.code_device_loop",
+      "to": "services.runtime.site_bundle"
+    },
+    {
+      "from": "services.runtime.code_device_loop",
+      "to": "services.runtime.site_contract_bridge"
+    },
+    {
+      "from": "services.runtime.code_device_loop",
+      "to": "services.runtime.site_runner"
     },
     {
       "from": "services.runtime.code_workspaces",
@@ -4127,6 +4199,18 @@
     {
       "from": "services.runtime.entrypoint_runner",
       "to": "services.runtime.bio_runner"
+    },
+    {
+      "from": "services.runtime.execution_api_contract",
+      "to": "services.runtime.data_contracts"
+    },
+    {
+      "from": "services.runtime.execution_backend",
+      "to": "services.runtime.bio_runner"
+    },
+    {
+      "from": "services.runtime.execution_backend",
+      "to": "services.runtime.execution_sites"
     },
     {
       "from": "services.runtime.execution_sites",
@@ -4167,6 +4251,10 @@
     {
       "from": "services.runtime.incident_worker",
       "to": "services.runtime.bio_incidents"
+    },
+    {
+      "from": "services.runtime.incident_worker",
+      "to": "services.runtime.bio_steps"
     },
     {
       "from": "services.runtime.nextflow_runner",
@@ -4286,6 +4374,10 @@
     },
     {
       "from": "services.runtime.run_worker",
+      "to": "services.runtime.error_taxonomy"
+    },
+    {
+      "from": "services.runtime.run_worker",
       "to": "services.runtime.hpc_runner"
     },
     {
@@ -4338,11 +4430,11 @@
     },
     {
       "from": "services.runtime.scanpy_worker",
-      "to": "services.runtime.scanpy_runner"
+      "to": "services.runtime.bio_workflow"
     },
     {
       "from": "services.runtime.scanpy_worker",
-      "to": "services.runtime.scanpy_workflow"
+      "to": "services.runtime.scanpy_runner"
     },
     {
       "from": "services.runtime.site_contract_bridge",
@@ -4501,6 +4593,10 @@
       "to": "services.governance.personal_approval"
     },
     {
+      "from": "services.scheduler.retry",
+      "to": "services.runtime.error_taxonomy"
+    },
+    {
       "from": "services.scheduler.worker",
       "to": "code_rag.architecture_diagnostics"
     },
@@ -4606,6 +4702,10 @@
     },
     {
       "from": "services.search.agentic_search",
+      "to": "services.search.entity_extraction"
+    },
+    {
+      "from": "services.search.agentic_search",
       "to": "services.search.unified_retriever"
     },
     {
@@ -4614,7 +4714,7 @@
     },
     {
       "from": "services.search.context_expander",
-      "to": "services.db.pg_sqlite_compat"
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.search.context_expander",
@@ -4643,10 +4743,6 @@
     {
       "from": "services.search.federated_retriever",
       "to": "services.db.pg_pool"
-    },
-    {
-      "from": "services.search.graph_traverser",
-      "to": "services.db.pg_sqlite_compat"
     },
     {
       "from": "services.search.graph_traverser_pg",
@@ -4722,7 +4818,7 @@
     },
     {
       "from": "services.search.ingest",
-      "to": "build_db.import_jats"
+      "to": "build_db.jats_parser"
     },
     {
       "from": "services.search.ingest",
@@ -4857,10 +4953,6 @@
       "to": "services.search.abbreviation_expander"
     },
     {
-      "from": "services.search.reranker",
-      "to": "services.search.hybrid_search"
-    },
-    {
       "from": "services.search.retrieval_nodes",
       "to": "services.db.pg_pool"
     },
@@ -4950,11 +5042,11 @@
     },
     {
       "from": "services.search.tree_context",
-      "to": "services.db.pg_sqlite_compat"
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.search.tree_router",
-      "to": "services.db.pg_sqlite_compat"
+      "to": "services.db.pg_pool"
     },
     {
       "from": "services.search.tree_router",
@@ -4963,10 +5055,6 @@
     {
       "from": "services.search.unified_retriever",
       "to": "services.db.pg_pool"
-    },
-    {
-      "from": "services.search.unified_retriever",
-      "to": "services.db.pg_sqlite_compat"
     },
     {
       "from": "services.search.unified_retriever",
@@ -4979,10 +5067,6 @@
     {
       "from": "services.search.unified_retriever",
       "to": "services.search.abstract_search"
-    },
-    {
-      "from": "services.search.unified_retriever",
-      "to": "services.search.agentic_search"
     },
     {
       "from": "services.search.unified_retriever",
@@ -5006,7 +5090,11 @@
     },
     {
       "from": "services.search.unified_retriever",
-      "to": "services.search.graph_traverser"
+      "to": "services.search.entity_extraction"
+    },
+    {
+      "from": "services.search.unified_retriever",
+      "to": "services.search.graph_traverser_pg"
     },
     {
       "from": "services.search.unified_retriever",
@@ -5065,8 +5153,48 @@
       "to": "services.trust.retraction"
     },
     {
+      "from": "services.security.agent_authorization",
+      "to": "services.agents.ts_agent_policy"
+    },
+    {
+      "from": "services.security.agent_authorization",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "services.security.authorization",
+      "to": "services.tenancy.capabilities"
+    },
+    {
+      "from": "services.security.authorization",
+      "to": "services.tenancy.pg_service"
+    },
+    {
+      "from": "services.security.enforcement",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.security.enforcement",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.security.enforcement",
+      "to": "services.security.authorization"
+    },
+    {
+      "from": "services.security.enforcement",
+      "to": "services.security.policy_audit"
+    },
+    {
+      "from": "services.security.enforcement",
+      "to": "services.security.principal"
+    },
+    {
       "from": "services.security.human_action",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.security.human_action",
+      "to": "services.governance.approvals"
     },
     {
       "from": "services.security.human_action",
@@ -5075,6 +5203,30 @@
     {
       "from": "services.security.human_action",
       "to": "services.security.principal"
+    },
+    {
+      "from": "services.security.object_acl",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "services.security.permission_dimensions",
+      "to": "services.security.agent_authorization"
+    },
+    {
+      "from": "services.security.policy_audit",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.security.policy_audit",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.security.policy_audit",
+      "to": "services.observability.alerting"
+    },
+    {
+      "from": "services.security.principal",
+      "to": "services.tenancy.capabilities"
     },
     {
       "from": "services.security.pseudonymization",
@@ -5266,11 +5418,19 @@
     },
     {
       "from": "services.tenancy.pg_service",
+      "to": "services.security.authorization"
+    },
+    {
+      "from": "services.tenancy.pg_service",
+      "to": "services.tenancy.capabilities"
+    },
+    {
+      "from": "services.tenancy.pg_service",
       "to": "services.tenancy.pg_writes"
     },
     {
       "from": "services.tenancy.pg_service",
-      "to": "services.tenancy.schema"
+      "to": "services.tenancy.roles"
     },
     {
       "from": "services.tenancy.pg_writes",
@@ -5287,6 +5447,10 @@
     {
       "from": "services.tenancy.scoping",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.tenancy.service",
+      "to": "services.security.enforcement"
     },
     {
       "from": "services.tenancy.service",
@@ -5579,65 +5743,25 @@
   ],
   "nodes": [
     "build_db",
-    "build_db.analyze_quality",
-    "build_db.audit_structure",
-    "build_db.backfill_grobid_mentions",
-    "build_db.backfill_jats_figure_links",
-    "build_db.backfill_metadata",
-    "build_db.backfill_xml_figures",
     "build_db.batch_download_from_snapshot",
     "build_db.batch_parse_all",
-    "build_db.build_abstracts_db",
-    "build_db.build_chunks",
-    "build_db.build_citation_index",
-    "build_db.build_claims",
-    "build_db.build_communities",
-    "build_db.build_contextual_paragraph_index",
-    "build_db.build_database",
     "build_db.build_database_pg",
-    "build_db.build_domain_profiles",
-    "build_db.build_embeddings",
     "build_db.build_embeddings_pg",
-    "build_db.build_external_edges",
-    "build_db.build_figure_links",
-    "build_db.build_fts",
     "build_db.build_fts_pg",
-    "build_db.build_llm_summaries",
     "build_db.build_paper",
-    "build_db.build_paper_graph",
-    "build_db.build_sections_tree",
-    "build_db.build_sentence_links",
-    "build_db.build_sentences",
     "build_db.build_sentences_pg",
-    "build_db.build_summaries",
-    "build_db.build_summary_vector_index",
-    "build_db.build_unified_index",
     "build_db.build_unified_index_pg",
-    "build_db.build_xml_db",
     "build_db.build_xml_db_pg",
-    "build_db.build_xml_fts",
-    "build_db.build_xml_indexes",
     "build_db.check_pdf_bookmarks",
-    "build_db.check_retractions",
-    "build_db.citation_intent_schema",
-    "build_db.claim_pilot_schema",
-    "build_db.claims_schema",
     "build_db.db_writer",
-    "build_db.dedup_papers",
     "build_db.doi",
     "build_db.download_test_papers",
     "build_db.explore_docling_structure",
-    "build_db.extract_captions",
-    "build_db.fix_figure_numbers",
-    "build_db.fix_missing_dois",
-    "build_db.fix_sections_from_bookmarks",
-    "build_db.generate_postgres_schema",
     "build_db.import_jats",
     "build_db.import_jats_copy",
     "build_db.import_jats_pg",
     "build_db.jats_parser",
     "build_db.jats_permissions",
-    "build_db.match_captions_to_figures",
     "build_db.mention_patterns",
     "build_db.parse_service",
     "build_db.parsers",
@@ -5650,26 +5774,13 @@
     "build_db.parsers.pdf_metadata",
     "build_db.parsers.pdfplumber_parser",
     "build_db.parsers.pipeline",
-    "build_db.pg_v2_import_missing",
-    "build_db.pg_v2_import_pdf",
     "build_db.pg_v2_import_xml",
     "build_db.pmc_oa",
-    "build_db.rebuild_sentence_links",
-    "build_db.resolve_ref_dois",
-    "build_db.review_schema",
-    "build_db.seed_test_data",
     "build_db.sentence_geometry",
-    "build_db.structure_v2",
-    "build_db.structure_v3",
-    "build_db.sync_paper_links",
     "build_db.test_docling",
     "build_db.test_hierarchical_pdf",
     "build_db.test_image_export",
     "build_db.test_intext_citations",
-    "build_db.trust_schema",
-    "build_db.validate_section_tree",
-    "build_db.verify_database",
-    "build_db.watch_schema",
     "code_rag",
     "code_rag.aliases",
     "code_rag.answer",
@@ -5717,6 +5828,10 @@
     "routes.audit",
     "routes.audit_queue",
     "routes.bio",
+    "routes.bio_case_routes",
+    "routes.bio_code_routes",
+    "routes.bio_governance_routes",
+    "routes.bio_step_routes",
     "routes.claims",
     "routes.code_libraries",
     "routes.core",
@@ -5761,19 +5876,20 @@
     "services",
     "services.agents",
     "services.agents.bio_code",
+    "services.agents.bio_code_contracts",
     "services.agents.bio_context_handoff",
     "services.agents.builtin",
+    "services.agents.builtin_agents",
+    "services.agents.builtin_agents.bed_stats",
+    "services.agents.builtin_agents.bio_fixture",
+    "services.agents.builtin_agents.clustering",
+    "services.agents.builtin_agents.scanpy_step",
+    "services.agents.builtin_agents.scanpy_workflow",
+    "services.agents.builtin_agents.sequence_qc",
     "services.agents.contracts",
     "services.agents.dsh_acp",
     "services.agents.feedback",
     "services.agents.intake",
-    "services.agents.reference",
-    "services.agents.reference.bed_stats",
-    "services.agents.reference.bio_fixture",
-    "services.agents.reference.clustering",
-    "services.agents.reference.scanpy_step",
-    "services.agents.reference.scanpy_workflow",
-    "services.agents.reference.sequence_qc",
     "services.agents.registry",
     "services.agents.tool_code",
     "services.agents.ts_agent",
@@ -5827,7 +5943,9 @@
     "services.audit.retrieval_audit",
     "services.audit.review_actions",
     "services.claims",
+    "services.claims.common",
     "services.claims.disposition",
+    "services.claims.formal_gate",
     "services.claims.nli",
     "services.claims.pg_read",
     "services.claims.pg_search",
@@ -5845,9 +5963,7 @@
     "services.db.h5_webhook_store",
     "services.db.idempotency",
     "services.db.pg_pool",
-    "services.db.pg_sqlite_compat",
     "services.db.read_router",
-    "services.db.sqlite_guard",
     "services.db.tenant_pilot",
     "services.domain_packs",
     "services.domain_packs.cli",
@@ -5907,6 +6023,7 @@
     "services.imports.html_access",
     "services.imports.html_batch",
     "services.imports.html_quality",
+    "services.imports.jats_parser",
     "services.imports.libraries",
     "services.imports.orchestrator",
     "services.imports.paper_build",
@@ -5931,6 +6048,7 @@
     "services.notes.service",
     "services.observability",
     "services.observability.alerting",
+    "services.observability.execution_metrics",
     "services.observability.logging_setup",
     "services.observability.trace_query",
     "services.observability.trace_store",
@@ -6013,6 +6131,8 @@
     "services.protocols.pg_runs",
     "services.protocols.pg_service",
     "services.protocols.render",
+    "services.provenance",
+    "services.provenance.analysis_manifest",
     "services.qa",
     "services.qa.budget",
     "services.qa.citations",
@@ -6128,14 +6248,21 @@
     "services.runtime.bio_workflow",
     "services.runtime.canonical_json",
     "services.runtime.code_attestation",
+    "services.runtime.code_device_loop",
     "services.runtime.code_parameters",
     "services.runtime.code_workspaces",
+    "services.runtime.data_contracts",
     "services.runtime.data_policy",
+    "services.runtime.decision_trace",
     "services.runtime.entrypoint_runner",
+    "services.runtime.error_taxonomy",
+    "services.runtime.execution_api_contract",
+    "services.runtime.execution_backend",
     "services.runtime.execution_sites",
     "services.runtime.hpc_runner",
     "services.runtime.incident_worker",
     "services.runtime.inspection_memory_consolidation",
+    "services.runtime.knowledge_sedimentation",
     "services.runtime.llm_gate",
     "services.runtime.nextflow_runner",
     "services.runtime.operation_worker",
@@ -6159,6 +6286,7 @@
     "services.runtime.site_jobs",
     "services.runtime.site_runner",
     "services.runtime.site_runner_client",
+    "services.runtime.skill_versioning",
     "services.runtime.tool_adapters",
     "services.runtime.tool_contracts",
     "services.runtime.tool_inspection_memory",
@@ -6173,6 +6301,7 @@
     "services.scheduler.client",
     "services.scheduler.hitl",
     "services.scheduler.hitl_policy",
+    "services.scheduler.project_quota",
     "services.scheduler.retry",
     "services.scheduler.sandbox",
     "services.scheduler.task_trace",
@@ -6192,11 +6321,11 @@
     "services.search.domain_router",
     "services.search.domain_taxonomy",
     "services.search.entity_boost",
+    "services.search.entity_extraction",
     "services.search.europe_pmc",
     "services.search.federated_retriever",
     "services.search.filters",
     "services.search.fts_query_builder",
-    "services.search.graph_traverser",
     "services.search.graph_traverser_pg",
     "services.search.hybrid_retriever",
     "services.search.hybrid_search",
@@ -6245,12 +6374,20 @@
     "services.search.tree_context",
     "services.search.tree_router",
     "services.search.unified_retriever",
+    "services.security.agent_authorization",
+    "services.security.authorization",
     "services.security.csrf",
+    "services.security.enforcement",
     "services.security.human_action",
+    "services.security.object_acl",
     "services.security.path_guard",
+    "services.security.permission_dimensions",
+    "services.security.policy_audit",
     "services.security.principal",
+    "services.security.prompt_guard",
     "services.security.pseudonymization",
     "services.security.signed_url",
+    "services.security.threat_model",
     "services.sources",
     "services.sources.base",
     "services.sources.crossref_json",
@@ -6275,7 +6412,7 @@
     "services.tenancy.pg_service",
     "services.tenancy.pg_writes",
     "services.tenancy.provisioning",
-    "services.tenancy.schema",
+    "services.tenancy.roles",
     "services.tenancy.scoping",
     "services.tenancy.service",
     "services.tenancy.support_access",
@@ -6334,56 +6471,11 @@
       "to": "code_rag"
     }
   ],
-  "parse_errors": [
-    {
-      "error": "invalid non-printable character U+FEFF (pmc_oa.py, line 1)",
-      "module": "build_db.pmc_oa"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (rerank.py, line 1)",
-      "module": "code_rag.rerank"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (runs.py, line 1)",
-      "module": "services.experiments.runs"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (service.py, line 1)",
-      "module": "services.experiments.service"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
-      "module": "services.llm"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
-      "module": "services.papers"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (access_policy.py, line 1)",
-      "module": "services.papers.access_policy"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (retention.py, line 1)",
-      "module": "services.papers.retention"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
-      "module": "services.platform"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (__init__.py, line 1)",
-      "module": "services.runtime"
-    },
-    {
-      "error": "invalid non-printable character U+FEFF (retry_utils.py, line 1)",
-      "module": "services.utils.retry_utils"
-    }
-  ],
+  "parse_errors": [],
   "stats": {
-    "cycles": 7,
-    "internal_imports": 1384,
-    "modules": 729,
-    "parse_errors": 11
+    "cycles": 1,
+    "internal_imports": 1432,
+    "modules": 702,
+    "parse_errors": 0
   }
 }

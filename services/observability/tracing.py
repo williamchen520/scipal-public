@@ -24,6 +24,14 @@ _CURRENT_TRACE: contextvars.ContextVar[str] = contextvars.ContextVar("codegraph_
 _CURRENT_SPAN: contextvars.ContextVar[str] = contextvars.ContextVar("codegraph_span", default="")
 
 
+def current_trace_id() -> str:
+    return _CURRENT_TRACE.get()
+
+
+def current_span_id() -> str:
+    return _CURRENT_SPAN.get()
+
+
 def trace_path() -> Path:
     raw = os.environ.get("SCIPAL_CODEGRAPH_TRACE", "").strip()
     if raw:
@@ -36,7 +44,14 @@ def _enabled() -> bool:
 
 
 @contextmanager
-def span(name: str, kind: str = "service", attributes: dict[str, Any] | None = None):
+def span(
+    name: str,
+    kind: str = "service",
+    attributes: dict[str, Any] | None = None,
+    *,
+    task_id: str = "",
+    run_id: str = "",
+):
     """Emit one service/DB span; no-op when tracing is disabled."""
     if not _enabled():
         yield
@@ -64,6 +79,8 @@ def span(name: str, kind: str = "service", attributes: dict[str, Any] | None = N
             "name": name,
             "status": status,
             "duration_ms": round((time.perf_counter() - started) * 1000, 3),
+            "task_id": task_id,
+            "run_id": run_id,
         }
         if attributes:
             event["attributes"] = attributes
@@ -89,6 +106,15 @@ def emit(event: dict[str, Any]) -> None:
     except Exception:
         # Tracing must never break the request.
         pass
+
+
+def _install_db_span_factory() -> None:
+    from services.db import pg_pool
+
+    pg_pool.set_span_factory(span)
+
+
+_install_db_span_factory()
 
 
 def register_tracing(app) -> None:

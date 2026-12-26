@@ -10,8 +10,9 @@ from flask import Blueprint, jsonify, request
 
 from services.db.pg_pool import core_connection
 from services.scheduler.task_trace import reconstruct, trace_event
+from services.scheduler.project_quota import ProjectQuotaError, parse_priority
 from services.security.human_action import require_human_action
-from services.security.principal import current
+from services.security.principal import actor_for_write, current
 
 MODES = {"research", "engineering"}
 # Only types with an actual scheduler worker branch are accepted here.
@@ -86,6 +87,11 @@ def build_agent_tasks_blueprint() -> Blueprint:
         payload = data.get("input")
         if payload is not None and not isinstance(payload, dict):
             return _error("input must be an object")
+        if data.get("priority") is not None:
+            try:
+                payload = {**(payload or {}), "priority": parse_priority(data.get("priority"))}
+            except ProjectQuotaError as exc:
+                return _error(str(exc), 400)
         timeout = int(data.get("timeout_seconds") or 3600)
         if timeout < 1 or timeout > 86400:
             return _error("timeout_seconds must be 1..86400")
@@ -156,7 +162,7 @@ def build_agent_tasks_blueprint() -> Blueprint:
         data = request.get_json(silent=True) or {}
         value = str(data.get("decision") or "").strip()
         principal = current()
-        actor = principal.user_id if principal is not None else "anonymous"
+        actor = actor_for_write("anonymous")
         reason = str(data.get("reason") or "")
         personal_self_approval = bool(data.get("personal_self_approval", False))
         try:

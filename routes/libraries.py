@@ -42,7 +42,7 @@ def build_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blueprint
         workspace_id = _workspace()
         if not workspace_id:
             return _error("workspace required", 401)
-        if not _can(workspace_id, "read_workspace"):
+        if not _can(workspace_id, "read"):
             return _error("workspace access denied", 403)
         kind = (request.args.get("kind") or "").strip() or None
         return jsonify({"libraries": list_libraries(workspace_id=workspace_id, kind=kind)})
@@ -52,7 +52,7 @@ def build_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blueprint
         workspace_id = _workspace()
         if not workspace_id:
             return _error("workspace required", 401)
-        if not _can(workspace_id, "write_own"):
+        if not _can(workspace_id, "write"):
             return _error("workspace write denied", 403)
         user_id = _user_id()
         if not user_id:
@@ -81,7 +81,7 @@ def build_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blueprint
         workspace_id = _workspace()
         if not workspace_id:
             return _error("workspace required", 401)
-        if not _can(workspace_id, "read_workspace"):
+        if not _can(workspace_id, "read"):
             return _error("workspace access denied", 403)
         library = get_library(library_id)
         if not library or library["workspace_id"] != workspace_id:
@@ -93,7 +93,7 @@ def build_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blueprint
         workspace_id = _workspace()
         if not workspace_id:
             return _error("workspace required", 401)
-        if not _can(workspace_id, "write_workspace"):
+        if not _can(workspace_id, "manage_workspace"):
             return _error("workspace management denied", 403)
         library = get_library(library_id)
         if not library or library["workspace_id"] != workspace_id:

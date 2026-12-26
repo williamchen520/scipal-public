@@ -1,4 +1,4 @@
-﻿"""Uploader propagation from import session to paper."""
+"""Uploader propagation from import session to paper."""
 
 import unittest
 from unittest import mock

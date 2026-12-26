@@ -6,6 +6,18 @@ import unittest
 from pathlib import Path
 
 from services.security.path_guard import PathGuardError, resolve_within, safe_filename, validate_id, validate_pmcid
+from tests.support.env_gate import env_gated
+
+
+def _symlink_available() -> bool:
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.txt"
+            source.write_text("x", encoding="utf-8")
+            (Path(tmp) / "link.txt").symlink_to(source)
+        return True
+    except OSError:
+        return False
 
 
 class PathGuardTest(unittest.TestCase):
@@ -25,6 +37,7 @@ class PathGuardTest(unittest.TestCase):
             with self.assertRaises(PathGuardError):
                 resolve_within(tmp, "../outside.pdf")
 
+    @env_gated(_symlink_available())
     def test_symlink_escape_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "root"

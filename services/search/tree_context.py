@@ -40,9 +40,9 @@ class TreeContextBuilder:
         if conn_factory is not None:
             self.conn_factory = conn_factory
         else:
-            from services.db.pg_sqlite_compat import PGReadCompat
+            from services.db.pg_pool import main_read_connection
 
-            self.conn_factory = PGReadCompat
+            self.conn_factory = main_read_connection
 
     def build(
         self,
@@ -67,7 +67,7 @@ class TreeContextBuilder:
                     "SELECT p.para_id, p.paper_id, p.section_id, p.text, p.sequence, p.page, "
                     "s.path, s.title FROM paragraphs p "
                     "LEFT JOIN sections s ON s.section_id = p.section_id "
-                    "WHERE p.para_id = ?",
+                    "WHERE p.para_id = %s",
                     (para_id,),
                 ).fetchone()
                 if not row:
@@ -94,7 +94,7 @@ class TreeContextBuilder:
                     break
                 paragraphs = conn.execute(
                     "SELECT para_id, text, sequence, page FROM paragraphs "
-                    "WHERE section_id = ? ORDER BY sequence",
+                    "WHERE section_id = %s ORDER BY sequence",
                     (section["section_id"],),
                 ).fetchall() if section["section_id"] else []
                 if not paragraphs:
@@ -116,7 +116,7 @@ class TreeContextBuilder:
                 for paragraph in ordered:
                     sentences = conn.execute(
                         "SELECT sentence_id, text, page FROM sentences "
-                        "WHERE para_id = ? ORDER BY sequence",
+                        "WHERE para_id = %s ORDER BY sequence",
                         (paragraph["para_id"],),
                     ).fetchall()
                     if not sentences:
@@ -208,14 +208,14 @@ class TreeContextBuilder:
                     "SELECT p.para_id, p.paper_id, p.section_id, p.text, p.sequence, p.page, "
                     "s.path, s.title FROM paragraphs p "
                     "LEFT JOIN sections s ON s.section_id = p.section_id "
-                    "WHERE p.para_id = ?",
+                    "WHERE p.para_id = %s",
                     (para_id,),
                 ).fetchone()
                 if not row:
                     continue
                 sentences = conn.execute(
                     "SELECT sentence_id, text, page FROM sentences "
-                    "WHERE para_id = ? ORDER BY sequence",
+                    "WHERE para_id = %s ORDER BY sequence",
                     (para_id,),
                 ).fetchall()
                 if not sentences:
@@ -270,8 +270,8 @@ class TreeContextBuilder:
                     continue
                 extras = conn.execute(
                     "SELECT para_id, text, sequence, page FROM paragraphs "
-                    "WHERE section_id = ? AND para_id != ? "
-                    "ORDER BY abs(COALESCE(sequence, 0) - ?), sequence LIMIT ?",
+                    "WHERE section_id = %s AND para_id != %s "
+                    "ORDER BY abs(COALESCE(sequence, 0) - %s), sequence LIMIT %s",
                     (section_id, context["anchor_para_id"], context["anchor_sequence"],
                      max(context_paragraphs - 1, 0)),
                 ).fetchall()

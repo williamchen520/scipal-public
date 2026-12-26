@@ -27,7 +27,14 @@ from services.runtime.tool_releases import (
 from services.runtime.tool_contracts import ToolContractError, ToolContractRegistry, contract_body
 from services.runtime.bio_cases import BioCaseRegistry
 from services.runtime.validation_policy import ValidationPolicyError, check_l3_promotion
-from services.runtime.bio_workflow import EXECUTION_MODES, VALIDATION_TIERS
+from services.runtime.bio_workflow import (
+    EXECUTION_MODES,
+    VALIDATION_TIERS,
+    WorkflowContractError,
+    contract_hash,
+    validate_contract,
+)
+from services.provenance.analysis_manifest import build_analysis_manifest
 
 
 class BioRunError(ValueError):
@@ -136,7 +143,17 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
     execution_mode = str(payload.get("execution_mode") or "straight_through")
     if execution_mode not in EXECUTION_MODES:
         raise BioRunError("invalid execution mode")
-    workflow_contract_hash = str(payload.get("workflow_contract_hash") or "")
+    workflow_contract = payload.get("workflow_contract")
+    workflow_digest = ""
+    if workflow_contract is not None:
+        try:
+            workflow_contract = validate_contract(workflow_contract)
+            workflow_digest = contract_hash(workflow_contract)
+        except WorkflowContractError as exc:
+            raise BioRunError(str(exc)) from exc
+    workflow_contract_hash = str(payload.get("workflow_contract_hash") or workflow_digest)
+    if workflow_contract_hash and workflow_digest and workflow_contract_hash != workflow_digest:
+        raise BioRunError("workflow_contract_hash does not match workflow_contract")
     base_step_id = str(payload.get("base_step_id") or "")
     base_checkpoint_id = str(payload.get("base_checkpoint_id") or "")
     validation_tier = str(payload.get("validation_tier") or "L1").strip().upper()
@@ -217,6 +234,51 @@ def create_bio_run(workspace_id: str, user_id: str, payload: dict[str, Any]) -> 
             "contract_hash": contract.get("contract_hash"),
             "critical_parameters": list(contract_body(contract).get("critical_parameters") or []),
         }
+    skill_refs = payload.get("skill_refs") or []
+    if not isinstance(skill_refs, list):
+        raise BioRunError("skill_refs must be a list")
+    skill_bindings: list[dict[str, Any]] = []
+    if skill_refs:
+        from services.runtime.skill_versioning import resolve_skill_bindings
+        from services.runtime.tool_inspection_memory import ToolInspectionMemoryStore
+
+        try:
+            skill_bindings = resolve_skill_bindings(
+                ToolInspectionMemoryStore(),
+                workspace_id,
+                skill_refs,
+                tool_id=tool_id,
+                tool_version=tool_version,
+            )
+        except Exception as exc:
+            raise BioRunError(str(exc)) from exc
+        planned["skills"] = skill_bindings
+    planned["analysis_manifest"] = build_analysis_manifest(
+        workspace_id=workspace_id,
+        run_id=run_id,
+        experiment_id=experiment_id,
+        actor_id=user_id,
+        tool_id=tool_id,
+        tool_version=tool_version,
+        tool_contract_id=str(contract.get("contract_id") or "") if contract else "",
+        tool_contract_hash=str(contract.get("contract_hash") or "") if contract else "",
+        code_version=str(tool.get("version") or tool_version),
+        database_versions=payload.get("database_versions") or {},
+        parameters=request.parameters,
+        random_seed=payload.get("random_seed"),
+        input_artifact_refs=refs,
+        code_digest=str(tool.get("code_digest") or code_digest),
+        environment_digest=str(tool.get("environment_digest") or environment_digest),
+        evidence_digest=str(tool.get("evidence_digest") or evidence_digest),
+        image_digest=str(tool.get("image_digest") or ""),
+        parameter_set_id=parameter_set_id,
+        parameter_version=parameter_version,
+        runtime_digest=str(tool.get("environment_digest") or environment_digest),
+        skills=skill_bindings,
+    )
+    if workflow_contract is not None:
+        planned["workflow_contract"] = workflow_contract
+        planned["workflow_contract_hash"] = workflow_contract_hash
     try:
         data_asset_ids = payload.get("data_asset_ids") or []
         dataset_id = (

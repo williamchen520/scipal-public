@@ -40,17 +40,10 @@ class ParseServiceTests(unittest.TestCase):
         self.assertEqual(exc.stage, "排队期间")
 
     def test_running_count_returns_zero_for_empty_db(self) -> None:
-        import sqlite3
-        import tempfile
-        from pathlib import Path
-
-        with tempfile.TemporaryDirectory() as tmp:
-            db = Path(tmp) / "t.db"
-            conn = sqlite3.connect(db)
-            conn.execute("CREATE TABLE tasks (id TEXT, type TEXT, status TEXT)")
-            conn.commit()
-            conn.close()
-            self.assertEqual(parse_running_count(db), 0)
+        with mock.patch(
+            "services.review.pg_tasks.PGTaskManager.count_running", return_value=0
+        ):
+            self.assertEqual(parse_running_count("unused.db"), 0)
 
 
 if __name__ == "__main__":

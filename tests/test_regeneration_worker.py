@@ -1,5 +1,6 @@
 import os
 import unittest
+from tests.support.env_gate import env_gated
 from uuid import uuid4
 
 from services.proposals.worker import next_status
@@ -12,7 +13,7 @@ class RegenerationPolicyTest(unittest.TestCase):
         self.assertEqual(next_status(3, 3), "dead")
 
 
-@unittest.skipUnless(os.environ.get("SCIPAL_PROPOSAL_TEST_DB"), "explicit proposal test DB not configured")
+@env_gated(os.environ.get("SCIPAL_PROPOSAL_TEST_DB"), "explicit proposal test DB not configured")
 class RegenerationWorkerDbTest(unittest.TestCase):
     def test_run_once_creates_one_draft_in_transaction(self):
         from services.db.pg_pool import core_connection

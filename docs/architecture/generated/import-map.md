@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          729
-internal imports: 1384
-cycles:           7
-parse errors:     11
-source SHA-256:   9781a0180a57ab694fa525242a364f28cac582baf038f4d50cd45a3c60594caf
+modules:          702
+internal imports: 1432
+cycles:           1
+parse errors:     0
+source SHA-256:   317d5e799b8516655e6aa9251878c89fcfb0dff1f92da4fba598b2e351d13490
 ```
 
 ## Package graph
@@ -29,51 +29,22 @@ flowchart LR
 
 | from | to |
 |---|---|
-| `build_db.backfill_grobid_mentions` | `build_db.parsers.grobid_parser` |
-| `build_db.backfill_grobid_mentions` | `build_db.parsers.pipeline` |
-| `build_db.backfill_grobid_mentions` | `build_db.rebuild_sentence_links` |
-| `build_db.backfill_jats_figure_links` | `build_db.mention_patterns` |
-| `build_db.backfill_metadata` | `services.search.metadata_sources` |
-| `build_db.build_chunks` | `services.search.chunker` |
-| `build_db.build_claims` | `build_db.claims_schema` |
-| `build_db.build_database` | `build_db.doi` |
-| `build_db.build_database` | `build_db.parsers.grobid_parser` |
 | `build_db.build_database_pg` | `build_db.parse_service` |
 | `build_db.build_database_pg` | `services.db.pg_pool` |
-| `build_db.build_domain_profiles` | `services.search.domain_taxonomy` |
-| `build_db.build_embeddings` | `build_db.build_embeddings_pg` |
 | `build_db.build_embeddings_pg` | `services.db.pg_pool` |
 | `build_db.build_embeddings_pg` | `services.ingest_quality.paragraph_filter` |
-| `build_db.build_external_edges` | `services.search.metadata_sources` |
-| `build_db.build_figure_links` | `services.search.reference_filter` |
 | `build_db.build_fts_pg` | `services.db.pg_pool` |
-| `build_db.build_llm_summaries` | `services.search.summary_llm` |
 | `build_db.build_paper` | `build_db.db_writer` |
 | `build_db.build_paper` | `build_db.parsers.parser_orchestrator` |
-| `build_db.build_sections_tree` | `build_db.structure_v3` |
-| `build_db.build_sections_tree` | `services.db.pg_pool` |
-| `build_db.build_sections_tree` | `services.papers.pg_writes` |
-| `build_db.build_sentences` | `services.papers.pg_writes` |
 | `build_db.build_sentences_pg` | `services.db.pg_pool` |
 | `build_db.build_unified_index_pg` | `services.db.pg_pool` |
 | `build_db.build_xml_db_pg` | `build_db.import_jats_pg` |
 | `build_db.build_xml_db_pg` | `services.db.pg_pool` |
-| `build_db.check_retractions` | `build_db.trust_schema` |
-| `build_db.check_retractions` | `services.trust.retraction` |
-| `build_db.citation_intent_schema` | `services.search.citation_intent` |
 | `build_db.db_writer` | `services.papers.library_identity` |
 | `build_db.db_writer` | `services.papers.pg_links` |
 | `build_db.db_writer` | `services.papers.pg_writes` |
-| `build_db.db_writer` | `services.papers.preflight` |
-| `build_db.fix_figure_numbers` | `build_db.mention_patterns` |
-| `build_db.fix_missing_dois` | `build_db.doi` |
 | `build_db.import_jats` | `build_db.import_jats_pg` |
 | `build_db.import_jats` | `build_db.jats_parser` |
-| `build_db.import_jats` | `build_db.mention_patterns` |
-| `build_db.import_jats` | `build_db.sentence_geometry` |
-| `build_db.import_jats` | `build_db.structure_v3` |
-| `build_db.import_jats` | `services.papers.pg_writes` |
-| `build_db.import_jats` | `services.papers.preflight` |
 | `build_db.import_jats_copy` | `build_db.jats_parser` |
 | `build_db.import_jats_copy` | `build_db.sentence_geometry` |
 | `build_db.import_jats_copy` | `services.papers.article_types` |
@@ -87,32 +58,45 @@ flowchart LR
 | `build_db.parse_service` | `build_db.db_writer` |
 | `build_db.parse_service` | `build_db.parsers.parser_orchestrator` |
 | `build_db.parse_service` | `build_db.parsers.pipeline` |
+| `build_db.parse_service` | `services.review.pg_tasks` |
 | `build_db.parsers.grobid_parser` | `build_db.doi` |
 | `build_db.parsers.mineru_parser` | `build_db.parsers.base_parser` |
-| … | 1324 more |
+| `build_db.parsers.parser_orchestrator` | `build_db.parsers.pipeline` |
+| `build_db.parsers.pdfplumber_parser` | `build_db.parsers.base_parser` |
+| `build_db.parsers.pipeline` | `build_db.parsers.docling_parser` |
+| `build_db.parsers.pipeline` | `build_db.parsers.grobid_parser` |
+| `build_db.parsers.pipeline` | `build_db.parsers.journal_optimizer` |
+| `build_db.parsers.pipeline` | `build_db.parsers.mineru_parser` |
+| `build_db.parsers.pipeline` | `build_db.parsers.pdf_metadata` |
+| `build_db.pg_v2_import_xml` | `build_db.jats_parser` |
+| `build_db.pg_v2_import_xml` | `build_db.sentence_geometry` |
+| `build_db.test_intext_citations` | `build_db.parsers.grobid_parser` |
+| `code_rag.api` | `code_rag.authz` |
+| `code_rag.api` | `code_rag.bm25` |
+| `code_rag.api` | `code_rag.context` |
+| `code_rag.api` | `code_rag.db` |
+| `code_rag.api` | `code_rag.executions` |
+| `code_rag.api` | `code_rag.feedback` |
+| `code_rag.api` | `code_rag.hybrid` |
+| `code_rag.api` | `code_rag.query` |
+| `code_rag.api` | `code_rag.repomap` |
+| `code_rag.api` | `code_rag.rerank` |
+| `code_rag.api` | `code_rag.search` |
+| `code_rag.api` | `code_rag.service` |
+| `code_rag.api` | `code_rag.source_link` |
+| `code_rag.api` | `code_rag.trace` |
+| `code_rag.api` | `code_rag.zoekt` |
+| `code_rag.authz` | `code_rag.db` |
+| `code_rag.bio_rules` | `code_rag.package_profile` |
+| `code_rag.bm25` | `code_rag.db` |
+| … | 1372 more |
 
 ## Parse errors
 
-- `build_db.pmc_oa`: invalid non-printable character U+FEFF (pmc_oa.py, line 1)
-- `code_rag.rerank`: invalid non-printable character U+FEFF (rerank.py, line 1)
-- `services.experiments.runs`: invalid non-printable character U+FEFF (runs.py, line 1)
-- `services.experiments.service`: invalid non-printable character U+FEFF (service.py, line 1)
-- `services.llm`: invalid non-printable character U+FEFF (__init__.py, line 1)
-- `services.papers`: invalid non-printable character U+FEFF (__init__.py, line 1)
-- `services.papers.access_policy`: invalid non-printable character U+FEFF (access_policy.py, line 1)
-- `services.papers.retention`: invalid non-printable character U+FEFF (retention.py, line 1)
-- `services.platform`: invalid non-printable character U+FEFF (__init__.py, line 1)
-- `services.runtime`: invalid non-printable character U+FEFF (__init__.py, line 1)
-- `services.utils.retry_utils`: invalid non-printable character U+FEFF (retry_utils.py, line 1)
+None.
 
 ## Cycles
 
-- `services.db.pg_pool` ↔ `services.observability.trace_store` ↔ `services.observability.tracing`
-- `services.claims.pg_write` ↔ `services.claims.service`
-- `services.runtime.bio_incidents` ↔ `services.runtime.bio_steps`
-- `services.agents.bio_code` ↔ `services.agents.dsh_acp` ↔ `services.agents.ts_agent`
-- `services.search.hybrid_search` ↔ `services.search.pg_paragraph_retriever` ↔ `services.search.reranker`
-- `services.search.agentic_search` ↔ `services.search.unified_retriever`
-- `services.imports.paper_lane` ↔ `services.pipeline.builtin` ↔ `services.pipeline.registry`
+- `services.security.authorization` ↔ `services.tenancy.pg_service`
 
 Full data: `import-map.json`.

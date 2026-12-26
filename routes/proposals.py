@@ -4,10 +4,17 @@ from __future__ import annotations
 from flask import Blueprint, jsonify, request
 
 from services.security.human_action import require_human_action
+from services.security.principal import actor_for_write, current
 
 
 def build_proposals_blueprint() -> Blueprint:
     bp = Blueprint("proposal_review", __name__, url_prefix="/api/claim-proposals")
+
+    def workspace_id() -> str:
+        principal = current()
+        if principal is not None and principal.workspace_id:
+            return principal.workspace_id
+        return str(request.headers.get("X-SCIPAL-Workspace-Id") or "ws_default")
 
     @bp.get("")
     def list_proposals_route():
@@ -56,8 +63,8 @@ def build_proposals_blueprint() -> Blueprint:
                 origin=str(data.get("origin") or "initial"),
                 root_proposal_id=data.get("root_proposal_id"),
                 parent_proposal_id=data.get("parent_proposal_id"),
-                actor=str(data.get("actor") or "human"),
-                workspace_id=str(request.headers.get("X-SCIPAL-Workspace-Id") or "ws_default"),
+                actor=actor_for_write("human"),
+                workspace_id=workspace_id(),
             )
         except ValueError as exc:
             if idem_key:
@@ -74,7 +81,7 @@ def build_proposals_blueprint() -> Blueprint:
         from services.proposals.drafts import submit_draft
 
         try:
-            result = submit_draft(draft_id, actor=str((request.get_json(silent=True) or {}).get("actor") or "human"))
+            result = submit_draft(draft_id, actor=actor_for_write("human"))
         except ValueError as exc:
             return jsonify({"ok": False, "error": str(exc)}), 400
         return jsonify({"ok": True, **result}), 200
@@ -90,7 +97,7 @@ def build_proposals_blueprint() -> Blueprint:
                 batch_op_id=str(data.get("batch_op_id") or ""),
                 action=str(data.get("action") or ""),
                 items=data.get("items") if isinstance(data.get("items"), list) else [],
-                actor=str(data.get("actor") or "human"),
+                actor=actor_for_write("human"),
             )
         except ValueError as exc:
             code = 409 if str(exc) == "IDEMPOTENCY_MISMATCH" else 400

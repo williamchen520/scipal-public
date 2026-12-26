@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
-from services.agents.bio_code import (
+from services.agents.bio_code_contracts import (
     CodeAnalysisRequest,
     CodeAuthoringError,
     CodeAuthoringRequest,

@@ -5,18 +5,7 @@ blindly retrying a task that may have produced an external side effect.
 """
 from __future__ import annotations
 
-import errno
-import socket
-import subprocess
-
-TRANSIENT_ERRNOS = {
-    errno.ECONNRESET,
-    errno.ECONNREFUSED,
-    errno.ECONNABORTED,
-    errno.ETIMEDOUT,
-    errno.EHOSTUNREACH,
-    errno.ENETUNREACH,
-}
+from services.runtime.error_taxonomy import TRANSIENT_ERRNOS, classify_exception
 
 
 class TaskUnknownOutcomeError(RuntimeError):
@@ -28,20 +17,7 @@ class TaskSideEffectConflictError(RuntimeError):
 
 
 def classify_task_error(exc: BaseException) -> str:
-    code = str(getattr(exc, "code", "") or "")
-    if code == "side_effect_conflict":
-        return "side_effect_conflict"
-    if code == "unknown_outcome":
-        return "unknown_outcome"
-    if isinstance(exc, TaskSideEffectConflictError):
-        return "side_effect_conflict"
-    if isinstance(exc, TaskUnknownOutcomeError):
-        return "unknown_outcome"
-    if isinstance(exc, (TimeoutError, ConnectionError, socket.timeout, subprocess.TimeoutExpired)):
-        return "transient"
-    if isinstance(exc, OSError) and exc.errno in TRANSIENT_ERRNOS:
-        return "transient"
-    return "permanent"
+    return classify_exception(exc).legacy_class
 
 
 def should_retry(attempts: int, error_class: str, max_attempts: int) -> bool:
