@@ -189,8 +189,8 @@ Personal 运维：[Personal Runbook](docs/ops/Personal-Runbook.md)。
 ```text
 Concept DOI: 10.5281/zenodo.24753778
 Concept URL: https://doi.org/10.5281/zenodo.24753778
-Current archived release DOI: 10.5281/zenodo.24753779
-Current archived release URL: https://doi.org/10.5281/zenodo.24753779
+Current archived release DOI: 10.5281/zenodo.25687510
+Current archived release URL: https://doi.org/10.5281/zenodo.25687510
 ```
 
 机器可读引用信息见 [CITATION.cff](CITATION.cff)。
