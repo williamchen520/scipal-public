@@ -4,7 +4,9 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import os
+import secrets
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -128,14 +130,33 @@ def new_event(
 
 
 GENESIS = "0" * 64
+LOGGER = logging.getLogger(__name__)
+_DEV_AUDIT_KEY: bytes | None = None
+_DEV_AUDIT_KEY_WARNED = False
+
+
+def _production_mode() -> bool:
+    scipal_env = os.environ.get("SCIPAL_ENV", "").strip().lower()
+    app_mode = os.environ.get("APP_MODE", "").strip().lower()
+    return scipal_env in {"prod", "production"} or app_mode in {
+        "prod", "prod_mode", "production",
+    }
 
 
 def _audit_key() -> bytes:
     value = os.environ.get("SCIPAL_AUDIT_HMAC_KEY", "").strip()
     if not value:
-        if os.environ.get("SCIPAL_ENV", "").strip().lower() in {"prod", "production"}:
+        if _production_mode():
             raise RuntimeError("SCIPAL_AUDIT_HMAC_KEY is required in production")
-        value = "dev-only-audit-key-change-me"
+        global _DEV_AUDIT_KEY, _DEV_AUDIT_KEY_WARNED
+        if _DEV_AUDIT_KEY is None:
+            _DEV_AUDIT_KEY = secrets.token_bytes(32)
+        if not _DEV_AUDIT_KEY_WARNED:
+            LOGGER.warning(
+                "SCIPAL_AUDIT_HMAC_KEY is not configured; using a process-local random development key"
+            )
+            _DEV_AUDIT_KEY_WARNED = True
+        return _DEV_AUDIT_KEY
     return value.encode("utf-8")
 
 
@@ -193,10 +214,14 @@ def event_hash(event: AuditEvent, prev_hash: str) -> str:
 
 def append_audit(conn, event: AuditEvent) -> None:
     """Insert the event in the caller's transaction; never commit here."""
+    conn.execute(
+        "SELECT pg_advisory_xact_lock(hashtext(%s))",
+        (f"audit_chain:{event.workspace_id}",),
+    )
     last = conn.execute(
         "SELECT event_hash FROM public.audit_events "
         "WHERE workspace_id=%s AND event_hash<>'' "
-        "ORDER BY created_at DESC, event_id DESC LIMIT 1",
+        "ORDER BY chain_seq DESC LIMIT 1",
         (event.workspace_id,),
     ).fetchone()
     prev_hash = str(last["event_hash"]) if last else GENESIS

@@ -43,6 +43,20 @@ jobs:
                   missingRules.map(([, label]) => label).join("\n")
               );
             }
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              ...context.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+            const touchesFrontend = files.some((file) =>
+              file.filename.startsWith("web/") || file.filename.startsWith("frontend/")
+            );
+            if (touchesFrontend && !body.includes("前端治理检查")) {
+              core.setFailed(
+                "该 PR 修改用户可见前端，正文必须包含“前端治理检查”章节。\n" +
+                "请使用 .github/pull_request_template.md 并参考 docs/ops/Frontend-Governance-Checklist.md。"
+              );
+            }
             const docsOnly = /文档-?only|docs-only/.test(body);
             if (!docsOnly && (!/\|\s*指标\s*\|/.test(body) || !/Recall@10|MRR|nDCG/.test(body))) {
               core.setFailed(

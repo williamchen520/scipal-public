@@ -31,7 +31,8 @@ mcp = MCPServer(
     SERVER_NAME,
     version=SERVER_VERSION,
     instructions=(
-        "SciPal durable agent task tools. Create/query/cancel/decide tasks. "
+        "SciPal durable agent task and external execution tools. "
+        "Create/query/cancel/decide tasks and submit execution-api/v1 requests. "
         "No worker or scheduler runs inside this MCP server."
     ),
 )
@@ -52,6 +53,8 @@ def task_create(
     type: str,
     input_json: str = "{}",
     idempotency_key: str = "",
+    priority: str = "",
+    project_id: str = "",
 ) -> str:
     try:
         payload = {
@@ -63,7 +66,25 @@ def task_create(
         return json.dumps({"ok": False, "status": 400, "error": str(exc)}, ensure_ascii=False)
     if idempotency_key:
         payload["idempotency_key"] = idempotency_key
+    if priority:
+        payload["priority"] = priority
+    if project_id:
+        payload["project_id"] = project_id
     return _call("POST", "/api/agent-tasks", payload)
+
+
+@mcp.tool(description="Submit an execution-api/v1 request (POST /api/bio/runs).")
+def execution_submit(request_json: str) -> str:
+    try:
+        payload = _parse_input(request_json)
+    except (ValueError, json.JSONDecodeError) as exc:
+        return json.dumps({"ok": False, "status": 400, "error": str(exc)}, ensure_ascii=False)
+    if not str(payload.get("api_version") or "").strip():
+        return json.dumps(
+            {"ok": False, "status": 400, "error": "api_version is required"},
+            ensure_ascii=False,
+        )
+    return _call("POST", "/api/bio/runs", payload)
 
 
 @mcp.tool(description="Get a durable agent task (GET /api/agent-tasks/<id>).")

@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          702
-internal imports: 1432
+modules:          704
+internal imports: 1443
 cycles:           1
 parse errors:     0
-source SHA-256:   317d5e799b8516655e6aa9251878c89fcfb0dff1f92da4fba598b2e351d13490
+source SHA-256:   189c0cbace44e8011a7f31b70058f31bbe58623f6094fa1942c8685d70e5d239
 ```
 
 ## Package graph
@@ -89,7 +89,7 @@ flowchart LR
 | `code_rag.authz` | `code_rag.db` |
 | `code_rag.bio_rules` | `code_rag.package_profile` |
 | `code_rag.bm25` | `code_rag.db` |
-| … | 1372 more |
+| … | 1383 more |
 
 ## Parse errors
 

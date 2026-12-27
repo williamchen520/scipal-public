@@ -230,6 +230,20 @@ scripts/check_boundaries.py
 docs/architecture/boundary-map.json
 ```
 
+B1 boundary extension (2026-12-27):
+
+```text
+mcp-direct-db-readonly       warning -> error
+site-runner-no-control-db    SiteRunner cannot import DB/routes/API modules
+dsh-no-direct-db             DSH package cannot import DB or service modules
+```
+
+The SiteRunner rule covers `site_runner.py`, `site_runner_client.py` and
+`site_bundle.py`; the central SiteJob registry remains a separate control-plane
+owner. DSH package checks are future-facing because the package currently has
+no Python implementation; their configuration boundary remains covered by
+`check_dsh_secret_exposure.py`.
+
 Current result:
 
 ```text

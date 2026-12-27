@@ -40,6 +40,86 @@ class BioRouteTest(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(create.call_args.args[0:2], ("ws_1", "u1"))
 
+    def test_create_run_accepts_execution_api_v1_envelope(self):
+        self._session()
+        body = {
+            "api_version": "v1",
+            "workspace_id": "ws_1",
+            "run_id": "external_run_1",
+            "trace_id": "trace_ext_1",
+            "idempotency_key": "idem_ext_1",
+            "tool": {"tool_id": "t1", "tool_version": "1.0.0"},
+            "inputs": [{
+                "contract_version": "1.1", "format": "vcf",
+                "uri": "sample.vcf", "checksum": "sha256:" + "a" * 64,
+                "artifact_id": "a1",
+            }],
+        }
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.create_bio_run", return_value={"run_id": "bio_1", "status": "queued"}) as create:
+            response = self.client.post("/api/bio/runs", json=body)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json["api_version"], "execution-api/v1")
+        self.assertEqual(response.json["run_id"], "bio_1")
+        self.assertEqual(response.json["external_run_id"], "external_run_1")
+        self.assertEqual(response.json["correlation_id"], "external_run_1")
+        self.assertEqual(response.json["trace_id"], "trace_ext_1")
+        self.assertEqual(create.call_args.args[0:2], ("ws_1", "u1"))
+
+    def test_create_run_external_api_error_preserves_code(self):
+        self._session()
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.create_bio_run") as create:
+            response = self.client.post("/api/bio/runs", json={
+                "api_version": "execution-api/v2",
+            })
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json["code"], "unsupported_api_version")
+        create.assert_not_called()
+
+    def test_create_run_external_accepts_waiting_human_status(self):
+        self._session()
+        body = {
+            "api_version": "v1",
+            "workspace_id": "ws_1",
+            "run_id": "external_run_3",
+            "idempotency_key": "idem_ext_3",
+            "tool": {"tool_id": "t1", "tool_version": "1.0.0"},
+            "inputs": [{
+                "contract_version": "1.1", "format": "vcf",
+                "uri": "sample.vcf", "checksum": "sha256:" + "a" * 64,
+                "artifact_id": "a1",
+            }],
+        }
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch(
+                 "routes.bio.create_bio_run",
+                 return_value={"run_id": "bio_1", "status": "waiting_human"},
+             ):
+            response = self.client.post("/api/bio/runs", json=body)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json["status"], "waiting_human")
+
+    def test_create_run_external_workspace_mismatch_preserves_code(self):
+        self._session()
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.create_bio_run") as create:
+            response = self.client.post("/api/bio/runs", json={
+                "api_version": "v1",
+                "workspace_id": "ws_2",
+                "run_id": "external_run_2",
+                "idempotency_key": "idem_ext_2",
+                "tool": {"tool_id": "t1", "tool_version": "1.0.0"},
+                "inputs": [{
+                    "contract_version": "1.1", "format": "vcf",
+                    "uri": "sample.vcf", "checksum": "sha256:" + "a" * 64,
+                    "artifact_id": "a1",
+                }],
+            })
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json["code"], "workspace_mismatch")
+        create.assert_not_called()
+
     def test_get_run_not_found(self):
         self._session()
         with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \

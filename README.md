@@ -1,4 +1,37 @@
-# SciPal — Human-in-the-Loop Research Agent Workbench
+<div align="center">
+
+# SciPal
+
+**A local-first, human-in-the-loop research workbench for auditable evidence, execution and governance.**
+
+<p>
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" />
+  <img alt="Flask" src="https://img.shields.io/badge/Flask-3-000000?style=flat-square&logo=flask&logoColor=white" />
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
+  <img alt="Vue" src="https://img.shields.io/badge/Vue-3-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white" />
+  <img alt="License" src="https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square" />
+  <a href="https://doi.org/10.5281/zenodo.24753778">
+    <img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24753778.svg" />
+  </a>
+</p>
+
+<p>
+  <a href="#overview">Overview</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#capabilities">Capabilities</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#status">Status</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#citation">Citation</a>
+</p>
+
+<p>
+  <a href="README.zh-CN.md">简体中文</a> | <strong>English</strong>
+</p>
+
+</div>
+
+<hr>
 
 > **Status:** architecture stable; Personal Edition baseline tagged `personal-baseline-2026-12-18`; engineering governance plan E1–E16 complete.
 > SciPal is a local-first research workbench: literature/code RAG, claims and evidence,
@@ -7,8 +40,7 @@
 >
 > Positioning: [Scientific Evidence, Execution and Governance Substrate](docs/architecture/SciPal-Positioning.md) — SciPal is governance-first, not a model-first agent framework.
 
-[简体中文](README.zh-CN.md) | **English**
-
+<a id="overview"></a>
 ## What SciPal is
 
 SciPal is not a single chatbot and not a Harness-only framework. It is a **workbench plus independent control planes**:
@@ -64,6 +96,7 @@ After restoring `sub()`, the same test passed. SciPal's claim is not that the ag
 - Browser page: `/hero-case.html`
 - One-command demo: `python scripts/run_hero_case_demo.py`
 
+<a id="architecture"></a>
 ## Architecture in two views
 
 ### Functional map
@@ -80,6 +113,7 @@ After restoring `sub()`, the same test passed. SciPal's claim is not that the ag
 
 More diagrams are indexed in [Architecture diagrams](docs/architecture/README.md): detailed human-in-the-loop architecture, Bio platform overview and detailed architecture, and the Personal baseline architecture. The [Functional Map](docs/architecture/Functional-Map.md) explains how to read them.
 
+<a id="capabilities"></a>
 ## Core capabilities
 
 - **Research and evidence** — literature/code RAG, claims, evidence refs, review surfaces, artifacts and publication renditions.
@@ -97,44 +131,45 @@ Detailed architecture and Bio-specific views:
 - [Bio platform detailed architecture](docs/architecture/assets/bio-platform-detailed.svg)
 - [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md)
 
+<a id="quick-start"></a>
 ## Quick start
 
 ```bash
-# Python environment
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+# PostgreSQL 16 + pgvector is required.
+# Create venv, install Python + web dependencies, create .env, run doctor/smoke.
+python scripts/dev.py bootstrap
 
-# PostgreSQL 16 + pgvector, then:
-python scripts/migration_status.py --check
+# Edit .env DSNs if needed, then start API + Vite workbench (Ctrl+C stops web).
+python scripts/dev.py up
 
-# Personal configuration / doctor / smoke
-python scripts/config_template.py --check
-python scripts/bootstrap_personal.py --init
-python scripts/bootstrap_personal.py --doctor
-python scripts/bootstrap_personal.py --smoke
-
-# Web
-python api_server_factory.py
-
-# Harness MCP (stdio)
-python mcp_server/harness_server.py
+# Optional: inspect local prerequisites and service health.
+python scripts/dev.py status
 ```
+
+The API is served at `http://127.0.0.1:5000`; the Vue workbench is at
+`http://127.0.0.1:5173`. For API-only development use
+`python scripts/dev.py up --no-web`. Database DSNs and migrations still require
+environment-specific configuration.
+
+New to the workbench? Read the [Researcher User Guide](docs/guides/USER-GUIDE.md).
 
 Personal operations: [Personal Runbook](docs/ops/Personal-Runbook.md).  
 Deployment and recovery: [RUNBOOK.md](docs/RUNBOOK.md).
 
+<a id="status"></a>
 ## Status and limits
 
 - **Personal Edition baseline:** `personal-baseline-2026-12-18` (`7fcb834e`), with the [Personal baseline architecture](docs/architecture/assets/personal-baseline-architecture.svg), [release note](docs/releases/Personal-Baseline-2026-12-18.md) and [completion review](docs/audits/Personal-Baseline-Completion-Review.md). The baseline is a protocol/module baseline, not an end-to-end production wiring claim.
 - **Engineering governance:** E1–E16 complete (PR #2151–#2166), with the [Engineering retrospective](docs/plans/2026-12-26-engineering-retrospective.xlsx).
-- **Verification snapshot (2026-12-26):** 456 endpoint paths · 470 route+method · 42 blueprint groups · 147 locked migrations · 2892 unit/integration tests (0 skipped); local merge gate green.
+- **Verification snapshot (2026-12-27):** 456 endpoint paths · 470 route+method · 42 blueprint groups · 150 locked migrations · 2957 unit/integration tests (0 skipped); local merge gate green.
 
 The full delivery evidence, known limits and non-goals are in [Status, limits and verification](docs/status/README.md). Do not treat “module/protocol implemented and tested” as “every production path is fully wired”.
 
+<a id="documentation"></a>
 ## Documentation
 
 - [Documentation index](docs/README.md) and [Architecture diagrams](docs/architecture/README.md)
+- [Developer guides](docs/guides/README.md) / [API reference](docs/api/README.md) / [Contract index](docs/contracts/README.md)
 - [ARCHITECTURE.md](ARCHITECTURE.md) / [English Architecture](docs/en/Architecture.md)
 - [Functional Map](docs/architecture/Functional-Map.md)
 - [Bio Platform Architecture](docs/architecture/Bio-Platform-Architecture.md)
@@ -147,3 +182,18 @@ The full delivery evidence, known limits and non-goals are in [Status, limits an
 - [Full design-document index](docs/README.md)
 
 License: see [docs/许可证说明.md](docs/许可证说明.md).
+
+<a id="citation"></a>
+## Citation
+
+If you use SciPal in research, please cite the archived software release:
+
+```text
+Concept DOI: 10.5281/zenodo.24753778
+Concept URL: https://doi.org/10.5281/zenodo.24753778
+Current archived release DOI: 10.5281/zenodo.24753779
+Current archived release URL: https://doi.org/10.5281/zenodo.24753779
+```
+
+Machine-readable citation metadata is available in
+[CITATION.cff](CITATION.cff).

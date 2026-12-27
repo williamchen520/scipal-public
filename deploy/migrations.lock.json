@@ -736,6 +736,21 @@
       "version": "146_ts_agent_context_snapshots",
       "file": "deploy/sql/146_ts_agent_context_snapshots.sql",
       "sha256": "ad8db2960eb1d737f4ca1e6b95f1c1ea277dbb5264d4bae93f526f51be3af45e"
+    },
+    {
+      "version": "147_project_quotas",
+      "file": "deploy/sql/147_project_quotas.sql",
+      "sha256": "865acd9c69382ff399aceb7a0903064c0a7b8144dae6f0f90d63ad7ef1b90955"
+    },
+    {
+      "version": "148_agent_tasks_project_index",
+      "file": "deploy/sql/148_agent_tasks_project_index.sql",
+      "sha256": "86d5138b8d5d87d6d3f51b2ef1c46d3023eabb4c46c965be143a35efdf4d5c3b"
+    },
+    {
+      "version": "149_audit_chain_sequence",
+      "file": "deploy/sql/149_audit_chain_sequence.sql",
+      "sha256": "9e06d3e12c14e8c79fa9d9a06770b4d34fd2b1423dbe4c7e9c953179ab39acbf"
     }
   ]
 }

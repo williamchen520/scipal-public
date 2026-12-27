@@ -6,9 +6,9 @@ import logging
 import os
 import re
 
-from flask import abort, request
+from flask import abort, current_app, request
 
-from services.security.authorization import AuthorizationDenied, authorize
+from services.security.authorization import AuthorizationDenied, Decision, POLICY, authorize
 from services.security.principal import (
     Principal,
     current,
@@ -16,6 +16,10 @@ from services.security.principal import (
     require_principal,
 )
 from services.security.policy_audit import POLICY_VERSION, record_policy_decision, rollout_mode
+from services.security.route_authorization import (
+    is_public_mutation,
+    route_policy,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +44,7 @@ def auth_required() -> bool:
 
 
 def action_for(method: str, path: str) -> str:
+    """Legacy helper retained for authorization inventory inspections."""
     text = f"{method} {path}".lower()
     parts = [token for token in re.split(r"[^a-z0-9]+", text) if token]
     tokens = set(parts)
@@ -125,29 +130,64 @@ def require_service_authorization(action: str, resource: str | None = None):
 
 
 def enforce_request():
-    """Enforce high-risk route mutations after authentication has resolved."""
+    """Enforce all mutating API routes by default with explicit metadata."""
     if not auth_required():
         return None
-    resource = request.blueprint or ""
-    if resource not in HIGH_RISK_RESOURCES or request.method.upper() not in MUTATING:
+    method = request.method.upper()
+    if method not in MUTATING or not request.path.startswith("/api/"):
+        return None
+    endpoint = request.endpoint or ""
+    if not endpoint:
+        return None
+    if is_public_mutation(method, endpoint, request.path):
         return None
     principal = current()
     if principal is None:
         abort(401, description="principal required")
-    action = action_for(request.method, request.path)
+    policy = route_policy(
+        method,
+        endpoint,
+        current_app.view_functions.get(endpoint),
+    )
+    if policy is None:
+        decision = Decision(
+            False,
+            "unclassified_route",
+            POLICY,
+            principal.user_id,
+            "write",
+            str(request.url_rule or request.path),
+        )
+        record_policy_decision(
+            layer="route",
+            decision=decision,
+            action="write",
+            resource=decision.resource,
+            actor_id=principal.user_id,
+            workspace_id=principal.workspace_id,
+            audit=decision.allowed,
+            path=request.path,
+        )
+        if rollout_mode() == "shadow":
+            logger.warning("authorization shadow deny: unclassified route %s", request.path)
+            return None
+        audit_denial(principal, "write", decision.resource, "unclassified_route")
+        abort(403, description="authorization denied: unclassified_route")
+    action, route_resource = policy
     decision = authorize(policy_principal(principal), action, _scope(principal))
+    resource_label = f"{route_resource}:{request.url_rule or request.path}"
     record_policy_decision(
         layer="route",
         decision=decision,
         action=action,
-        resource=str(request.url_rule or request.path),
+        resource=resource_label,
         actor_id=principal.user_id,
         workspace_id=principal.workspace_id,
         audit=decision.allowed,
         path=request.path,
     )
     if not decision.allowed:
-        audit_denial(principal, decision.action, decision.resource, decision.reason)
+        audit_denial(principal, decision.action, resource_label, decision.reason)
         if rollout_mode() == "shadow":
             logger.warning("authorization shadow deny: %s %s", decision.action, decision.resource)
             return None

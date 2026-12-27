@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from io import BytesIO
 
@@ -20,7 +20,13 @@ from services.db.pg_pool import core_connection
 from services.db.tenant_pilot import set_search_path
 
 
-def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: Any = None) -> Blueprint:
+def build_projects_blueprint(
+    *,
+    db_path: str | Path,
+    log: Any = None,
+    backend: Any = None,
+    quota_reader: Callable[[str], dict[str, Any]] | None = None,
+) -> Blueprint:
     bp = Blueprint("projects", __name__)
     db = str(db_path)
     service = backend or project_pg
@@ -30,6 +36,21 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
         if not user_id:
             return None, None
         return user_id, resolve_workspace(db_path=db)
+
+    def _include_quota() -> bool:
+        return str(request.args.get("include_quota") or "").strip().lower() in {
+            "1", "true", "yes", "on",
+        }
+
+    def _quota(project_id: str) -> dict[str, Any]:
+        if quota_reader is None:
+            return {"available": False}
+        try:
+            return quota_reader(project_id)
+        except Exception:  # noqa: BLE001 - quota read must not break project reads
+            if log is not None:
+                log.exception("project quota snapshot failed for %s", project_id)
+            return {"available": False}
 
     @bp.get("/api/projects")
     def projects_list():
@@ -46,6 +67,9 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
             owner_key="owner_user_id",
             default_visibility="workspace",
         )
+        if quota_reader is not None and _include_quota():
+            for row in rows:
+                row["quota"] = _quota(str(row.get("project_id") or ""))
         return jsonify({"projects": rows})
 
     @bp.post("/api/projects")
@@ -95,6 +119,8 @@ def build_projects_blueprint(*, db_path: str | Path, log: Any = None, backend: A
         membership = get_membership(workspace_id, user_id, db_path=db)
         if membership and membership.role == "pi":
             audit(workspace_id, user_id, "pi.read", target=project_id, db_path=db)
+        if quota_reader is not None and _include_quota():
+            project["quota"] = _quota(project_id)
         return jsonify(project)
 
     @bp.post("/api/projects/<project_id>/copy")

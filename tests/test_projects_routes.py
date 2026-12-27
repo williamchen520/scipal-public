@@ -69,6 +69,36 @@ class ProjectRouteTests(unittest.TestCase):
             404,
         )
 
+    def test_project_quota_snapshot_is_opt_in(self) -> None:
+        self.login(self.alice, self.ws_a)
+        project_id = self.client.post("/api/projects", json={"name": "A"}).get_json()["project_id"]
+        snapshot = {
+            "available": True,
+            "configured": True,
+            "quota": {"priority": 0, "max_running": 2},
+            "usage": {"queued": 1, "running": 2, "running_by_type": {"paper_analysis": 2}},
+        }
+        app = Flask(__name__)
+        app.secret_key = "test"
+        app.register_blueprint(
+            build_projects_blueprint(
+                db_path=self.db,
+                backend=MemoryProjects(self.db),
+                quota_reader=lambda _project_id: snapshot,
+            )
+        )
+        client = app.test_client()
+        self.login(self.alice, self.ws_a)
+        with client.session_transaction() as session:
+            session["user_id"] = self.alice["user_id"]
+            session["workspace_id"] = self.ws_a
+        plain = client.get(f"/api/projects/{project_id}")
+        self.assertNotIn("quota", plain.get_json())
+        detail = client.get(f"/api/projects/{project_id}?include_quota=1")
+        self.assertEqual(detail.get_json()["quota"], snapshot)
+        listing = client.get("/api/projects?include_quota=1")
+        self.assertEqual(listing.get_json()["projects"][0]["quota"], snapshot)
+
 
 if __name__ == "__main__":
     unittest.main()

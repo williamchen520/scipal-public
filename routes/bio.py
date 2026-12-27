@@ -17,6 +17,8 @@ from services.experiments.bio_runs import (
 from services.security.principal import current
 from services.tenancy.web import resolve_workspace
 from services.runtime.execution_sites import SiteRegistry, SiteRegistryError
+from services.runtime.execution_api_contract import ExecutionApiError, validate_response
+from services.runtime.external_execution import adapt_execution_request
 from services.runtime.site_jobs import SiteJobError, SiteJobRegistry
 from services.runtime.operations import OperationError, OperationRegistry
 from services.runtime.code_workspaces import CodeWorkspaceError, CodeWorkspaceRegistry
@@ -86,6 +88,36 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         if not workspace_id:
             return error("workspace access denied", 403)
         payload = request.get_json(silent=True) or {}
+        if payload.get("api_version"):
+            try:
+                adapted = adapt_execution_request(payload, workspace_id=workspace_id)
+                row = create_bio_run(workspace_id, user_id, adapted["bio_run_payload"])
+            except (ExecutionApiError, BioRunError, ValueError) as exc:
+                status = 403 if getattr(exc, "code", "") == "workspace_mismatch" else 400
+                body = {"error": str(exc)}
+                code = getattr(exc, "code", "")
+                if code:
+                    body["code"] = code
+                return jsonify(body), status
+            response = {
+                "api_version": adapted["api_version"],
+                "run_id": str(row.get("run_id") or ""),
+                "external_run_id": adapted["external_run_id"],
+                "correlation_id": str(
+                    adapted["bio_run_payload"].get("correlation_id") or ""
+                ),
+                "trace_id": adapted["trace_id"],
+                "status": str(row.get("status") or "queued"),
+                "receipt": row,
+            }
+            try:
+                response = validate_response(response)
+            except ExecutionApiError as exc:
+                return jsonify({
+                    "error": "execution response contract violation",
+                    "code": exc.code,
+                }), 500
+            return jsonify(response), 201
         try:
             row = create_bio_run(workspace_id, user_id, payload)
         except (BioRunError, ValueError) as exc:

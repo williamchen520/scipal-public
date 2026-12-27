@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import unittest
+import json
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest import mock
 
 from services.tenancy.capabilities import Principal
 from services.tenancy.lifecycle import (
@@ -11,9 +15,14 @@ from services.tenancy.lifecycle import (
     TenantQuota,
     quota_allows,
 )
+from scripts.project_quota import main as project_quota_main
+from scripts.project_quota import parse_task_type_limits
 from services.scheduler.project_quota import (
+    PostgresProjectQuotaStore,
+    ProjectAdmissionDecision,
     ProjectQuota,
     ProjectQuotaError,
+    ProjectQuotaService,
     ProjectQuotaRegistry,
     admit,
     order_queue,
@@ -147,6 +156,149 @@ class ProjectQuotaTest(unittest.TestCase):
             {"task_id": "high", "project_id": "high-project", "created_at": 2},
         ])
         self.assertEqual([item["task_id"] for item in ordered], ["high", "low"])
+
+    def test_persistent_quota_service_uses_store_counts_for_admission(self):
+        class Store:
+            def __init__(self):
+                self.quota = ProjectQuota("p1", max_queued=2, max_running=1)
+                self.admissions = []
+
+            def get_quota(self, project_id):
+                return self.quota if project_id == "p1" else None
+
+            def set_quota(self, quota, *, actor=""):
+                self.quota = quota
+                return quota
+
+            def counts(self, project_id):
+                return {"queued": 2, "running": 0, "running_by_type": {}}
+
+            def record_admission(self, decision, *, actor=""):
+                self.admissions.append((decision, actor))
+
+        store = Store()
+        service = ProjectQuotaService(store)
+        decision = service.admission("p1", task_type="paper_analysis", actor="u1")
+        self.assertEqual(decision.action, "reject")
+        self.assertEqual(decision.reason, "project_queue_quota_exceeded")
+        self.assertEqual(store.admissions[-1][1], "u1")
+
+    def test_quota_service_uses_transactional_store_when_available(self):
+        class Store:
+            def admission_in_transaction(self, pg, project_id, **kwargs):
+                self.pg = pg
+                self.kwargs = kwargs
+                return ProjectAdmissionDecision(
+                    project_id=project_id, action="admit", reason="ok", priority=5,
+                )
+
+        store = Store()
+        service = ProjectQuotaService(store)
+        with mock.patch("services.scheduler.project_quota.core_connection") as connection:
+            pg = connection.return_value.__enter__.return_value
+            decision = service.admission("p1", task_type="paper_analysis", actor="u1")
+        self.assertEqual(decision.action, "admit")
+        self.assertIs(store.pg, pg)
+        self.assertEqual(store.kwargs["actor"], "u1")
+        pg.commit.assert_called_once()
+
+    def test_quota_service_snapshot_includes_defaults_and_usage(self):
+        class Store:
+            def get_quota(self, project_id):
+                return None
+
+            def counts(self, project_id):
+                return {
+                    "queued": 2,
+                    "running": 1,
+                    "running_by_type": {"paper_analysis": 1},
+                }
+
+        snapshot = ProjectQuotaService(Store()).snapshot("p1")
+        self.assertTrue(snapshot["available"])
+        self.assertFalse(snapshot["configured"])
+        self.assertEqual(snapshot["quota"]["priority"], 5)
+        self.assertEqual(snapshot["usage"]["queued"], 2)
+        self.assertEqual(snapshot["usage"]["running_by_type"], {"paper_analysis": 1})
+
+    def test_quota_cli_parses_task_type_limits(self):
+        self.assertEqual(
+            parse_task_type_limits(["paper_analysis=3", "code_rag=1"]),
+            {"paper_analysis": 3, "code_rag": 1},
+        )
+        with self.assertRaises(ProjectQuotaError):
+            parse_task_type_limits(["paper_analysis"])
+
+    def test_store_preserves_zero_priority(self):
+        quota = PostgresProjectQuotaStore._quota({
+            "project_id": "p1",
+            "max_queued": 1,
+            "max_running": 2,
+            "priority": 0,
+            "task_type_limits": "{}",
+            "updated_by": "ops",
+        })
+        self.assertEqual(quota.priority, 0)
+
+    def test_quota_cli_set_preserves_unspecified_fields(self):
+        class Store:
+            def __init__(self):
+                self.value = ProjectQuota(
+                    "p1", max_queued=5, max_running=2, priority=7,
+                    task_type_limits={"paper_analysis": 3},
+                )
+                self.saved = None
+
+            def get_quota(self, project_id):
+                return self.value if project_id == "p1" else None
+
+            def set_quota(self, quota, *, actor=""):
+                self.saved = quota
+                return quota
+
+        store = Store()
+        with mock.patch("scripts.project_quota.PostgresProjectQuotaStore", return_value=store), \
+             redirect_stdout(StringIO()):
+            code = project_quota_main([
+                "set", "--project", "p1", "--max-queued", "9", "--actor", "ops",
+            ])
+        self.assertEqual(code, 0)
+        self.assertEqual(store.saved.max_queued, 9)
+        self.assertEqual(store.saved.max_running, 2)
+        self.assertEqual(store.saved.priority, 7)
+        self.assertEqual(store.saved.task_type_limits, {"paper_analysis": 3})
+
+    def test_quota_cli_list_outputs_json(self):
+        class Store:
+            def list_quotas(self):
+                return [
+                    ProjectQuota("p1", max_queued=1, max_running=2, priority=3),
+                ]
+
+        store = Store()
+        output = StringIO()
+        with mock.patch("scripts.project_quota.PostgresProjectQuotaStore", return_value=store), \
+             redirect_stdout(output):
+            code = project_quota_main(["list"])
+        self.assertEqual(code, 0)
+        values = json.loads(output.getvalue())
+        self.assertEqual(values[0]["project_id"], "p1")
+        self.assertEqual(values[0]["max_running"], 2)
+
+    def test_quota_cli_delete_outputs_deleted(self):
+        class Store:
+            def delete_quota(self, project_id, *, actor=""):
+                self.deleted = (project_id, actor)
+                return True
+
+        store = Store()
+        output = StringIO()
+        with mock.patch("scripts.project_quota.PostgresProjectQuotaStore", return_value=store), \
+             redirect_stdout(output):
+            code = project_quota_main(["delete", "--project", "p1", "--actor", "ops"])
+        self.assertEqual(code, 0)
+        self.assertEqual(store.deleted, ("p1", "ops"))
+        self.assertEqual(json.loads(output.getvalue())["deleted"], True)
 
 
 if __name__ == "__main__":

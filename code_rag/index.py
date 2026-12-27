@@ -8,7 +8,6 @@ import os
 from typing import Any
 
 from code_rag.db import connection
-from sentence_transformers import SentenceTransformer
 
 MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", "models/bge-small-zh-v1.5")
 SKIP_TYPES = ("file",)
@@ -30,6 +29,7 @@ def index_library(
     model_name = model_name or MODEL
     device = device or os.environ.get("SCIPAL_CODE_DEVICE", "cuda")
     batch_size = max(1, min(int(batch_size), 256))
+    from sentence_transformers import SentenceTransformer
 
     with connection(dsn) as conn:
         run = conn.execute(

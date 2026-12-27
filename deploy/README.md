@@ -4,6 +4,12 @@
 
 > 目标：实验室 Linux 服务器，单节点起步；数据留在本机/外挂盘，不把私有数据发到公网。
 
+发布前检查见 [Release Checklist](../docs/ops/Release-Checklist.md)；一键预检：
+
+```bash
+python scripts/release_preflight.py
+```
+
 ## 1. 准备
 
 - Linux 服务器，Docker + Compose；
@@ -24,6 +30,7 @@ cp deploy/.env.example deploy/.env
 
 ```text
 SCIPAL_SECRET_KEY=<长随机字符串>
+SCIPAL_AUDIT_HMAC_KEY=<长随机字符串>
 SCIPAL_LLM_*=<公网或本地/超算端点>
 SCIPAL_AUTH_REQUIRED=1
 ```

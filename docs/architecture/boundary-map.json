@@ -34,13 +34,30 @@
     },
     {
       "id": "mcp-direct-db-readonly",
-      "severity": "warning",
+      "severity": "error",
       "paths": ["mcp_server"],
       "forbidden_imports": ["psycopg", "sqlite3"]
+    },
+    {
+      "id": "site-runner-no-control-db",
+      "severity": "error",
+      "paths": [
+        "services/runtime/site_runner.py",
+        "services/runtime/site_runner_client.py",
+        "services/runtime/site_bundle.py"
+      ],
+      "forbidden_imports": ["psycopg", "sqlite3", "subprocess", "routes", "api_server"]
+    },
+    {
+      "id": "dsh-no-direct-db",
+      "severity": "error",
+      "paths": ["packages/dsh-scipal"],
+      "forbidden_imports": ["psycopg", "sqlite3", "services", "routes", "api_server"],
+      "forbidden_sql": ["INSERT", "UPDATE", "DELETE", "CREATE TABLE", "DROP TABLE"]
     }
   ],
   "notes": [
-    "Warnings are reported but do not fail CI.",
+    "B1 promotes MCP direct DB to an error and adds SiteRunner/DSH no-control-DB checks.",
     "B5 side_check is not implemented yet; no check exists.",
     "B4 backend bulk writes are not statically distinguishable from arbitrary SQL; audit is required."
   ]

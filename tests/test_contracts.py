@@ -35,6 +35,7 @@ from services.runtime.execution_api_contract import (
     validate_request,
     validate_response,
 )
+from services.runtime.external_execution import adapt_execution_request
 
 
 class EnvelopeTests(unittest.TestCase):
@@ -175,6 +176,40 @@ class ExternalExecutionContractTests(unittest.TestCase):
             self.assertEqual(ctx.exception.code, "invalid_data_file")
             with self.assertRaises(DataContractError):
                 inspect_format(good, "bam")
+
+    def test_external_execution_adapter_maps_to_bio_run_payload(self):
+        adapted = adapt_execution_request({
+            "api_version": "v1",
+            "workspace_id": "ws_1",
+            "run_id": "external_run_1",
+            "idempotency_key": "idem_ext_1",
+            "tool": {"tool_id": "t1", "tool_version": "1.0.0"},
+            "parameters": {"min_genes": 10},
+            "inputs": [self._contract(artifact_id="a1")],
+        }, workspace_id="ws_1")
+        payload = adapted["bio_run_payload"]
+        self.assertEqual(payload["tool_id"], "t1")
+        self.assertEqual(payload["tool_version"], "1.0.0")
+        self.assertEqual(payload["input_artifact_refs"][0]["artifact_id"], "a1")
+        self.assertEqual(payload["input_artifact_refs"][0]["sha256"], "a" * 64)
+        self.assertEqual(payload["correlation_id"], "external_run_1")
+
+    def test_external_execution_adapter_rejects_reserved_fields(self):
+        base = {
+            "api_version": "v1",
+            "workspace_id": "ws_1",
+            "run_id": "external_run_reserved",
+            "idempotency_key": "idem_reserved",
+            "tool": {"tool_id": "t1", "tool_version": "1.0.0"},
+            "inputs": [self._contract(artifact_id="a1")],
+        }
+        for field, value in (
+            ("priority", 0),
+            ("output_contract", {"format": "vcf"}),
+        ):
+            with self.assertRaises(ExecutionApiError) as ctx:
+                adapt_execution_request({**base, field: value}, workspace_id="ws_1")
+            self.assertEqual(ctx.exception.code, "unsupported_execution_field")
 
 
 class FlaskBindingTests(unittest.TestCase):

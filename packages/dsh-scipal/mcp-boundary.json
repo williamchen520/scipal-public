@@ -90,6 +90,7 @@
       "paper_sources"
     ],
     "scipal-scheduler": [
+      "execution_submit",
       "task_cancel",
       "task_create",
       "task_decide",
@@ -173,6 +174,7 @@
       "paper_import_local"
     ],
     "scipal-scheduler": [
+      "execution_submit",
       "task_cancel",
       "task_create"
     ],

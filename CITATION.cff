@@ -2,12 +2,12 @@ cff-version: 1.2.0
 message: "If you use this software, please cite this metadata."
 title: "SciPal: an auditable scientific RAG and evidence workbench"
 type: software
-version: "V33.96"
-doi: "10.5281/zenodo.24546120"
-date-released: "2026-11-26"
+version: "V33.97"
+doi: "10.5281/zenodo.24753778"
+date-released: "2026-12-27"
 license: "AGPL-3.0-only"
 repository-code: "https://github.com/williamchen520/sci-pal"
-url: "https://doi.org/10.5281/zenodo.24546120"
+url: "https://doi.org/10.5281/zenodo.24753778"
 abstract: >-
   SciPal is a local-first scientific retrieval and evidence workbench with
   claim/evidence ledgers, provenance, evidence audits, human review actions,

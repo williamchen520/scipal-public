@@ -10,10 +10,26 @@ import json
 from pathlib import Path
 from typing import Any
 
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, Response, jsonify, request, session
 
 from services.papers.paper_store import PaperStore
+from services.security.principal import current as current_principal
+from services.tenancy import get_membership
 from services.tenancy.web import resolve_workspace
+
+AUDIT_ADMIN_ROLES = frozenset({"owner", "pi"})
+
+
+def _audit_identity(workspace_id: str, db_path: Path) -> tuple[str | None, bool] | None:
+    principal = current_principal()
+    user_id = session.get("user_id") or (principal.user_id if principal else None)
+    if not user_id:
+        # Auth-disabled local mode keeps the pre-existing single-user behavior.
+        return None, True
+    membership = get_membership(workspace_id, user_id, db_path=db_path)
+    if membership is None:
+        return None
+    return user_id, membership.role in AUDIT_ADMIN_ROLES
 
 
 def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
@@ -54,6 +70,10 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
         workspace_id = resolve_workspace(db_path=db_path)
         if not workspace_id:
             return jsonify({"error": "workspace access denied"}), 401
+        identity = _audit_identity(workspace_id, Path(db_path))
+        if identity is None:
+            return jsonify({"error": "audit access denied"}), 403
+        user_id, can_view_workspace = identity
         try:
             since = _bound(str(request.args.get("since") or ""), end=False)
             until = _bound(str(request.args.get("until") or ""), end=True)
@@ -64,8 +84,13 @@ def build_audit_blueprint(*, db_path: Path, store: Any = None) -> Blueprint:
             cursor_created, cursor_id = _decode_cursor(str(request.args.get("cursor") or ""))
         except ValueError:
             return jsonify({"error": "invalid cursor"}), 400
+        requested_actor = str(request.args.get("actor") or "")
+        if not can_view_workspace:
+            if requested_actor and requested_actor != user_id:
+                return jsonify({"error": "audit scope denied"}), 403
+            requested_actor = user_id or ""
         filters = {
-            "actor": str(request.args.get("actor") or ""),
+            "actor": requested_actor,
             "action": str(request.args.get("action") or ""),
             "since": since,
             "until": until,

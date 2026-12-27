@@ -1,11 +1,13 @@
-# SciPal MCP Server（薄转发，按业务流拆三个服务）
+# SciPal MCP Server（薄转发，按业务流拆多个服务）
 
 把 SciPal 已有的 Flask API 暴露成 MCP 工具，供 DSH Desktop 调用。
 
 **它不承载任何业务逻辑**：所有工具只做一次 HTTP 转发，不 import SciPal 内部模块。
 
-当前挂载 **3 个 stdio 服务 / 共 20 个工具**：
-`scipalhello`（哨兵 1）+ `scipal-search`（10）+ `scipal-generate`（9）。
+当前挂载 **10 个 stdio 服务 / 共 103 个工具**，权威清单见
+[bridge-contract](../packages/dsh-scipal/bridge-contract.json)。
+其中 `scipal-scheduler` 已包含 `execution_submit`；本文后续章节保留早期
+search/generate 的详细说明与自检记录。
 
 ---
 
@@ -40,8 +42,9 @@
 | 文件 | 作用 |
 |---|---|
 | `_forward.py` | 公共薄转发层：HTTP 请求 + 错误映射，**零业务逻辑** |
-| `search_server.py` | 检索类 server `scipal-search`（6 工具） |
+| `search_server.py` | 检索类 server `scipal-search`（35 工具） |
 | `generate_server.py` | 生成/查询类 server `scipal-generate`（9 工具） |
+| `scheduler_server.py` | durable task + `execution_submit`（`scipal-scheduler`，5 工具） |
 | `scipal_server.py` | **旧单进程 server（5 工具），已从 bundle 摘除，保留作回退**，不要重新挂载 |
 | `selftest.py` | 自检：拉起 3 个独立 stdio 子进程跑完整协议链路，逐工具 PASS/FAIL |
 | `README.md` | 本文 |
@@ -112,7 +115,7 @@ cd d:\sciPal
 
 ---
 
-## 5. 工具清单（20 个）
+## 5. 早期工具清单（search/generate 详细说明）
 
 ### 5.1 `scipal-search`（10）
 

@@ -1,4 +1,37 @@
-# SciPal — 人在回路的科研智能体工作台
+<div align="center">
+
+# SciPal
+
+**可本地部署、证据可追溯、由人负责最终判断的科研工作台。**
+
+<p>
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" />
+  <img alt="Flask" src="https://img.shields.io/badge/Flask-3-000000?style=flat-square&logo=flask&logoColor=white" />
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
+  <img alt="Vue" src="https://img.shields.io/badge/Vue-3-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white" />
+  <img alt="License" src="https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square" />
+  <a href="https://doi.org/10.5281/zenodo.24753778">
+    <img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24753778.svg" />
+  </a>
+</p>
+
+<p>
+  <a href="#overview">简介</a> ·
+  <a href="#architecture">架构</a> ·
+  <a href="#capabilities">核心能力</a> ·
+  <a href="#quick-start">快速开始</a> ·
+  <a href="#status">状态与边界</a> ·
+  <a href="#documentation">文档</a> ·
+  <a href="#citation">引用</a>
+</p>
+
+<p>
+  <strong>简体中文</strong> | <a href="README.md">English</a>
+</p>
+
+</div>
+
+<hr>
 
 > **状态：** 架构已稳定；Personal Edition baseline 已于 `personal-baseline-2026-12-18` 打 tag；工程化治理计划 E1–E16 已完成。
 > SciPal 是可本地部署的科研工作台：文献/代码 RAG、Claims 与证据、综述与 artifact、
@@ -6,8 +39,7 @@
 >
 > 定位说明：[科研证据、执行与治理基座](docs/architecture/SciPal-Positioning.md) — SciPal 是治理优先，不是模型优先的 agent 框架。
 
-**简体中文** | [English](README.md)
-
+<a id="overview"></a>
 ## SciPal 是什么
 
 SciPal 不是单一聊天机器人，也不是把主系统改造成 Harness。它是**工作台 + 独立控制面**：
@@ -63,6 +95,7 @@ AttributeError: module 'mathmod' has no attribute 'sub'
 - 浏览器页面：`/hero-case.html`
 - 一条命令 demo：`python scripts/run_hero_case_demo.py`
 
+<a id="architecture"></a>
 ## 两张图看架构
 
 ### 功能图
@@ -79,6 +112,7 @@ AttributeError: module 'mathmod' has no attribute 'sub'
 
 更多图见 [架构图索引](docs/architecture/README.md)：详细人在回路架构、Bio 平台总览/详细架构、Personal baseline 架构。读图方法见 [功能图说明](docs/architecture/Functional-Map.md)。
 
+<a id="capabilities"></a>
 ## 核心能力
 
 - **研究与证据**：文献/代码 RAG、claims、evidence refs、review、artifacts 与 publication renditions。
@@ -96,44 +130,44 @@ Bio 平台详细视图：
 - [Bio 平台详细架构](docs/architecture/assets/bio-platform-detailed.svg)
 - [Bio-Platform-Architecture.md](docs/architecture/Bio-Platform-Architecture.md)
 
+<a id="quick-start"></a>
 ## 快速开始
 
 ```bash
-# Python 环境
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+# 需要 PostgreSQL 16 + pgvector
+# 创建 venv，安装 Python/Web 依赖，创建 .env，运行 doctor/smoke
+python scripts/dev.py bootstrap
 
-# PostgreSQL 16 + pgvector
-python scripts/migration_status.py --check
+# 如有需要编辑 .env DSN，然后启动 API 和 Vite workbench（Ctrl+C 停止 Web）
+python scripts/dev.py up
 
-# Personal 配置 / doctor / smoke
-python scripts/config_template.py --check
-python scripts/bootstrap_personal.py --init
-python scripts/bootstrap_personal.py --doctor
-python scripts/bootstrap_personal.py --smoke
-
-# Web
-python api_server_factory.py
-
-# Harness MCP（stdio）
-python mcp_server/harness_server.py
+# 可选：检查本地前置条件和健康状态
+python scripts/dev.py status
 ```
+
+API 地址为 `http://127.0.0.1:5000`，Vue workbench 地址为
+`http://127.0.0.1:5173`。只启动 API 可用
+`python scripts/dev.py up --no-web`。数据库 DSN 和 migration 仍需按环境配置。
+
+第一次使用？请阅读 [研究员用户指南](docs/guides/USER-GUIDE.md)。
 
 Personal 运维：[Personal Runbook](docs/ops/Personal-Runbook.md)。  
 部署与恢复：[RUNBOOK.md](docs/RUNBOOK.md)。
 
+<a id="status"></a>
 ## 状态与边界
 
 - **Personal Edition baseline：** `personal-baseline-2026-12-18`（`7fcb834e`），见 [Personal baseline 架构](docs/architecture/assets/personal-baseline-architecture.svg)、[发布说明](docs/releases/Personal-Baseline-2026-12-18.md) 和 [completion review](docs/audits/Personal-Baseline-Completion-Review.md)。该 tag 是协议/模块 baseline，不表示所有生产路径均已端到端接线。
 - **工程化治理：** E1–E16 全部完成（PR #2151–#2166），见 [工程化复盘表](docs/plans/2026-12-26-engineering-retrospective.xlsx)。
-- **验证快照（2026-12-26）：** 456 endpoint paths · 470 route+method · 42 blueprint groups · 147 locked migrations · 2892 unit/integration tests（0 skipped）；本地合并门禁通过。
+- **验证快照（2026-12-27）：** 456 endpoint paths · 470 route+method · 42 blueprint groups · 150 locked migrations · 2957 unit/integration tests（0 skipped）；本地合并门禁通过。
 
 完整交付证据、已知边界和非目标见 [状态、边界与验证](docs/status/README.zh-CN.md)。不要把“模块/协议已实现并测试”等同于“每条生产路径都已完整接线”。
 
+<a id="documentation"></a>
 ## 文档
 
 - [文档索引](docs/README.md) / [架构图索引](docs/architecture/README.md)
+- [开发指南](docs/guides/README.md) / [API 参考](docs/api/README.md) / [契约索引](docs/contracts/README.md)
 - [架构说明](ARCHITECTURE.md) / [详细架构](docs/架构说明.md)
 - [功能图说明](docs/architecture/Functional-Map.md)
 - [Bio 平台架构](docs/architecture/Bio-Platform-Architecture.md)
@@ -146,3 +180,17 @@ Personal 运维：[Personal Runbook](docs/ops/Personal-Runbook.md)。
 - [完整设计文档索引](docs/README.md)
 
 许可证：[docs/许可证说明.md](docs/许可证说明.md)。
+
+<a id="citation"></a>
+## 引用
+
+如果在研究中使用 SciPal，请引用归档的软件版本：
+
+```text
+Concept DOI: 10.5281/zenodo.24753778
+Concept URL: https://doi.org/10.5281/zenodo.24753778
+Current archived release DOI: 10.5281/zenodo.24753779
+Current archived release URL: https://doi.org/10.5281/zenodo.24753779
+```
+
+机器可读引用信息见 [CITATION.cff](CITATION.cff)。

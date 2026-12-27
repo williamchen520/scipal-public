@@ -62,7 +62,7 @@ route-only: 17
 | GET | `/api/artifacts/<artifact_id>/revisions/<int:revision>/payload` | `routes.artifacts` | `services.artifacts.kb_bundle`<br>`services.artifacts.manifest`<br>`services.artifacts.pdf` |  | direct-import |
 | POST | `/api/artifacts/<artifact_id>/revisions/<int:revision>/restore` | `routes.artifacts` | `services.artifacts.kb_bundle`<br>`services.artifacts.manifest`<br>`services.artifacts.pdf` |  | direct-import |
 | POST | `/api/artifacts/<artifact_id>/scope` | `routes.artifacts` | `services.artifacts.kb_bundle`<br>`services.artifacts.manifest`<br>`services.artifacts.pdf` |  | direct-import |
-| GET | `/api/audit` | `routes.audit` | `services.papers.paper_store`<br>`services.tenancy.web` | `paper_links`<br>`papers`<br>`supplementary_files` | direct-import+sql-literal |
+| GET | `/api/audit` | `routes.audit` | `services.papers.paper_store`<br>`services.security.principal`<br>`services.tenancy` | `paper_links`<br>`papers`<br>`supplementary_files` | direct-import+sql-literal |
 | GET | `/api/audit/errors` | `routes.ledger` | `services.audit.error_lifecycle`<br>`services.audit.event_chain`<br>`services.audit.ledger_revision` |  | direct-import |
 
 Full data: `route-flow.json`.

@@ -9,7 +9,8 @@ data-collection entrypoints.
 Gates / checks
   local_merge_gate.py, local_ci.py, validate_arch.py,
   check_baselines.py, check_boundaries.py, bio_boundary_guard.py,
-  audit_sqlite.py, check_scale_counters.py
+  audit_sqlite.py, check_scale_counters.py, release_preflight.py,
+  ci_attestation.py, publish_gate_status.py, approve_exception.py
 
 Test execution
   run_tests.py (canonical), run_env_tests.py, select_tests.py,
@@ -18,7 +19,8 @@ Test execution
 
 Generated artifacts
   generate_all.py, export_code_graph.py, export_codemap.py,
-  export_code_map.py, export_routes.py, build_project_release.py
+  export_code_map.py, export_routes.py, build_project_release.py,
+  audit_chain_anchor.py
 
 Data collection
   data_collection/  (NCBI, PMC, protocols, bioinformatics methods)

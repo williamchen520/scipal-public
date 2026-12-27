@@ -15,6 +15,7 @@ CHECKS = (
     ("architecture", ["scripts/validate_arch.py"]),
     ("generated artifacts", ["scripts/generate_all.py", "--check"]),
     ("code graph", ["scripts/export_code_graph.py", "--check"]),
+    ("openapi", ["scripts/export_openapi.py", "--check"]),
     ("test layers", ["scripts/check_test_layers.py", "--check"]),
     ("import boundaries", ["scripts/check_import_boundaries.py", "--strict"]),
     ("frontend boundary", ["scripts/check_frontend_boundary.py"]),

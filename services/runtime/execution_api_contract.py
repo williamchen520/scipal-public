@@ -26,9 +26,15 @@ EXECUTION_REQUEST_SCHEMA: dict[str, Any] = {
         "site_id": {"type": "string"},
         "tool": {"type": "object"},
         "parameters": {"type": "object"},
-        "output_contract": {"type": "object"},
+        "output_contract": {
+            "type": "object",
+            "description": "Reserved; non-empty values are rejected by execution-api/v1.",
+        },
         "trace_id": {"type": "string"},
-        "priority": {"type": ["integer", "string"]},
+        "priority": {
+            "type": ["integer", "string"],
+            "description": "Reserved; non-empty values are rejected by execution-api/v1.",
+        },
         "inputs": {"type": "array", "minItems": 1, "items": {"type": "object"}},
     },
 }
@@ -39,7 +45,15 @@ EXECUTION_RESPONSE_SCHEMA: dict[str, Any] = {
     "properties": {
         "api_version": {"type": "string"},
         "run_id": {"type": "string", "minLength": 1},
-        "status": {"type": "string", "enum": ["queued", "running", "completed", "failed", "cancelled"]},
+        "external_run_id": {"type": "string"},
+        "correlation_id": {"type": "string"},
+        "status": {
+            "type": "string",
+            "enum": [
+                "queued", "running", "paused", "waiting_human",
+                "completed", "failed", "cancelled",
+            ],
+        },
         "receipt": {"type": "object"},
         "artifacts": {"type": "array", "items": {"type": "object"}},
         "trace_id": {"type": "string"},

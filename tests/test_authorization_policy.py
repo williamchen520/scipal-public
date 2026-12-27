@@ -33,6 +33,13 @@ from services.security.enforcement import (
     enforce_request,
     require_service_authorization,
 )
+from services.security.route_authorization import (
+    is_public_mutation,
+    public_mutations,
+    route_policy,
+)
+from services.security.route_authorization import authorize_route
+from scripts.export_authorization_inventory import ACTION_ALIASES
 from services.security.object_acl import ObjectRef, authorize_object, visible_rows
 from services.security import policy_audit
 from services.security.principal import Principal as RequestPrincipal, bind_principal, set_current
@@ -138,6 +145,7 @@ class AuthorizationEnforcementTest(unittest.TestCase):
         bp = Blueprint("claims", __name__)
 
         @bp.post("/api/claims/x")
+        @authorize_route("write", "claims")
         def endpoint():
             return {"ok": True}
 
@@ -159,6 +167,57 @@ class AuthorizationEnforcementTest(unittest.TestCase):
         ):
             self.assertEqual(self._client("owner").post("/api/claims/x").status_code, 200)
             self.assertEqual(self._client("viewer").post("/api/claims/x").status_code, 403)
+
+    def test_unclassified_mutating_route_is_denied_by_default(self):
+        app = Flask(__name__)
+        bp = Blueprint("unknown_route", __name__)
+
+        @bp.post("/api/unknown_route/write")
+        def write():
+            return {"ok": True}
+
+        app.register_blueprint(bp)
+
+        @app.before_request
+        def _principal():
+            set_current(RequestPrincipal(user_id="u1", workspace_id="ws1", roles=("owner",)))
+
+        @app.before_request
+        def _guard():
+            return enforce_request()
+
+        with mock.patch.dict(os.environ, {"SCIPAL_AUTH_REQUIRED": "1"}, clear=False), mock.patch(
+            "services.security.enforcement.audit_denial"
+        ):
+            response = app.test_client().post("/api/unknown_route/write")
+        self.assertEqual(response.status_code, 403)
+        self.assertIn("unclassified_route", response.get_data(as_text=True))
+
+    def test_route_authorization_metadata_matches_inventory(self):
+        root = Path(__file__).resolve().parent.parent
+        with (root / "docs/plans/authorization/authorization-inventory.csv").open(encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        expected = {}
+        for row in rows:
+            if row["method"] in {"POST", "PUT", "PATCH", "DELETE"}:
+                expected[(row["method"], row["endpoint"])] = (
+                    ACTION_ALIASES[row["action"]],
+                    row["resource"],
+                )
+        actual = {}
+        for (method, endpoint), value in expected.items():
+            policy = route_policy(method, endpoint)
+            self.assertIsNotNone(policy, (method, endpoint))
+            actual[(method, endpoint)] = policy
+        self.assertEqual(actual, expected)
+        self.assertEqual(
+            public_mutations(),
+            frozenset({
+                ("POST", "tenancy.login", "/api/auth/login"),
+                ("POST", "webhooks.h5_digest", "/api/webhooks/h5-digest"),
+            }),
+        )
+        self.assertTrue(is_public_mutation("POST", "tenancy.login", "/api/auth/login"))
 
     def test_service_guard_rejects_viewer_before_database(self):
         with mock.patch.dict(os.environ, {"SCIPAL_AUTH_REQUIRED": "1"}, clear=False), mock.patch(

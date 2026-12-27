@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "317d5e799b8516655e6aa9251878c89fcfb0dff1f92da4fba598b2e351d13490"
+    "source_sha256": "189c0cbace44e8011a7f31b70058f31bbe58623f6094fa1942c8685d70e5d239"
   },
   "cycles": [
     [
@@ -514,6 +514,14 @@
     },
     {
       "from": "routes.audit",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "routes.audit",
+      "to": "services.tenancy"
+    },
+    {
+      "from": "routes.audit",
       "to": "services.tenancy.web"
     },
     {
@@ -574,7 +582,15 @@
     },
     {
       "from": "routes.bio",
+      "to": "services.runtime.execution_api_contract"
+    },
+    {
+      "from": "routes.bio",
       "to": "services.runtime.execution_sites"
+    },
+    {
+      "from": "routes.bio",
+      "to": "services.runtime.external_execution"
     },
     {
       "from": "routes.bio",
@@ -3134,6 +3150,10 @@
     },
     {
       "from": "services.plugins.runner",
+      "to": "services.runtime.decision_trace"
+    },
+    {
+      "from": "services.plugins.runner",
       "to": "services.security.enforcement"
     },
     {
@@ -4221,6 +4241,10 @@
       "to": "services.db.tenant_pilot"
     },
     {
+      "from": "services.runtime.external_execution",
+      "to": "services.runtime.execution_api_contract"
+    },
+    {
       "from": "services.runtime.hpc_runner",
       "to": "services.artifacts.store"
     },
@@ -4295,6 +4319,10 @@
     {
       "from": "services.runtime.orchestrator",
       "to": "services.plugins.contracts"
+    },
+    {
+      "from": "services.runtime.orchestrator",
+      "to": "services.runtime.decision_trace"
     },
     {
       "from": "services.runtime.parameter_memory",
@@ -4593,6 +4621,14 @@
       "to": "services.governance.personal_approval"
     },
     {
+      "from": "services.scheduler.project_quota",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.scheduler.project_quota",
+      "to": "services.governance.audit"
+    },
+    {
       "from": "services.scheduler.retry",
       "to": "services.runtime.error_taxonomy"
     },
@@ -4687,6 +4723,10 @@
     {
       "from": "services.scheduler.worker",
       "to": "services.scheduler.hitl"
+    },
+    {
+      "from": "services.scheduler.worker",
+      "to": "services.scheduler.project_quota"
     },
     {
       "from": "services.scheduler.worker",
@@ -5187,6 +5227,10 @@
     {
       "from": "services.security.enforcement",
       "to": "services.security.principal"
+    },
+    {
+      "from": "services.security.enforcement",
+      "to": "services.security.route_authorization"
     },
     {
       "from": "services.security.human_action",
@@ -6259,6 +6303,7 @@
     "services.runtime.execution_api_contract",
     "services.runtime.execution_backend",
     "services.runtime.execution_sites",
+    "services.runtime.external_execution",
     "services.runtime.hpc_runner",
     "services.runtime.incident_worker",
     "services.runtime.inspection_memory_consolidation",
@@ -6386,6 +6431,7 @@
     "services.security.principal",
     "services.security.prompt_guard",
     "services.security.pseudonymization",
+    "services.security.route_authorization",
     "services.security.signed_url",
     "services.security.threat_model",
     "services.sources",
@@ -6474,8 +6520,8 @@
   "parse_errors": [],
   "stats": {
     "cycles": 1,
-    "internal_imports": 1432,
-    "modules": 702,
+    "internal_imports": 1443,
+    "modules": 704,
     "parse_errors": 0
   }
 }

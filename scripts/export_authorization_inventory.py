@@ -14,6 +14,7 @@ ROUTES = ROOT / "docs" / "architecture" / "generated" / "routes.json"
 OUT_DIR = ROOT / "docs" / "plans" / "authorization"
 CSV_PATH = OUT_DIR / "authorization-inventory.csv"
 SUMMARY_PATH = OUT_DIR / "authorization-inventory-summary.json"
+ROUTE_POLICY_PATH = ROOT / "services" / "security" / "route_authorization.json"
 
 MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
 HIGH_RESOURCES = {
@@ -25,6 +26,24 @@ HIGH_RESOURCES = {
     "papers_actions", "search_downloads", "protocols", "webhooks", "audit_queue",
     "ledger",
 }
+ACTION_ALIASES = {
+    "read": "read",
+    "write": "write",
+    "execute": "execute_run",
+    "review": "review",
+    "approve": "review",
+    "import": "write",
+    "delete": "write",
+    "cancel": "write",
+    "release": "release",
+    "export": "export_data",
+    "publish": "publish",
+    "finalize": "finalize",
+}
+PUBLIC_MUTATIONS = (
+    {"method": "POST", "endpoint": "tenancy.login", "path": "/api/auth/login"},
+    {"method": "POST", "endpoint": "webhooks.h5_digest", "path": "/api/webhooks/h5-digest"},
+)
 
 
 def _guards() -> dict[str, set[str]]:
@@ -155,6 +174,32 @@ def main() -> int:
         ],
     }
     SUMMARY_PATH.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    policy_routes = []
+    for row in rows:
+        if row["method"] not in MUTATING:
+            continue
+        action = ACTION_ALIASES.get(row["action"])
+        if action is None:
+            raise ValueError(f"unknown inventory action: {row['action']}")
+        policy_routes.append({
+            "method": row["method"],
+            "endpoint": row["endpoint"],
+            "action": action,
+            "resource": row["resource"],
+        })
+    policy_routes.sort(key=lambda item: (item["method"], item["endpoint"]))
+    ROUTE_POLICY_PATH.write_text(
+        json.dumps(
+            {
+                "schema": "scipal.route_authorization.v1",
+                "routes": policy_routes,
+                "public_mutations": list(PUBLIC_MUTATIONS),
+            },
+            ensure_ascii=False,
+            indent=2,
+        ) + "\n",
+        encoding="utf-8",
+    )
     print(json.dumps({key: value for key, value in summary.items() if key != "high_with_neither"}, ensure_ascii=False))
     return 0
 

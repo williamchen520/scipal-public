@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from services.plugins import PluginRegistry, PluginRunner
+from services.runtime.decision_trace import validate_decision_trace
 from services.runtime.orchestrator import (
     OrchestrationError,
     Orchestrator,
@@ -71,6 +72,8 @@ class RuntimeOrchestratorTest(unittest.TestCase):
         self.assertEqual(by_id["bad"].status, "failed")
         self.assertEqual(by_id["dependent"].status, "skipped")
         self.assertEqual(by_id["independent"].status, "succeeded")
+        self.assertEqual(validate_decision_trace(by_id["bad"].decision_trace), [])
+        self.assertEqual(validate_decision_trace(by_id["dependent"].decision_trace), [])
 
     def test_timeout_is_reported_and_does_not_break_independent_node(self):
         invocations = [
@@ -93,6 +96,11 @@ class RuntimeOrchestratorTest(unittest.TestCase):
         by_id = {item.invocation_id: item for item in result["results"]}
         self.assertEqual(by_id["slow"].status, "timeout")
         self.assertEqual(by_id["fast"].status, "succeeded")
+        self.assertEqual(validate_decision_trace(by_id["slow"].decision_trace), [])
+        self.assertTrue(any(
+            step["decision_type"] == "result" and step["selected"] == "timeout"
+            for step in by_id["slow"].decision_trace["steps"]
+        ))
 
     def test_cycle_and_unknown_dependency_are_rejected(self):
         with self.assertRaises(OrchestrationError):
@@ -126,6 +134,11 @@ class RuntimeOrchestratorTest(unittest.TestCase):
                 ])
             self.assertTrue(result["ok"], result)
             self.assertEqual(result["results"][0].attempts, 3)
+            self.assertEqual(validate_decision_trace(result["results"][0].decision_trace), [])
+            self.assertTrue(any(
+                step["decision_type"] == "retry"
+                for step in result["results"][0].decision_trace["steps"]
+            ))
 
             with mock.patch.object(
                 orchestrator.runner, "run", side_effect=RuntimeError("permanent"),
@@ -139,6 +152,11 @@ class RuntimeOrchestratorTest(unittest.TestCase):
             self.assertFalse(failed["ok"])
             self.assertEqual(failed["results"][0].status, "failed")
             self.assertEqual(failed["results"][0].attempts, 2)
+            self.assertEqual(validate_decision_trace(failed["results"][0].decision_trace), [])
+            self.assertTrue(any(
+                step["decision_type"] == "retry"
+                for step in failed["results"][0].decision_trace["steps"]
+            ))
 
     def test_cache_key_reuses_successful_result(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -159,6 +177,10 @@ class RuntimeOrchestratorTest(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertFalse(result["results"][0].cached)
         self.assertTrue(result["results"][1].cached)
+        self.assertTrue(any(
+            step["decision_type"] == "policy" and step["selected"] == "cache_hit"
+            for step in result["results"][1].decision_trace["steps"]
+        ))
 
     def test_idempotency_key_reuses_successful_result(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -179,6 +201,10 @@ class RuntimeOrchestratorTest(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(result["results"][1].status, "succeeded")
         self.assertTrue(result["results"][1].cached)
+        self.assertTrue(any(
+            step["decision_type"] == "policy" and step["selected"] == "idempotency_hit"
+            for step in result["results"][1].decision_trace["steps"]
+        ))
 
     def test_dag_json_roundtrip_preserves_retry_and_dependency_fields(self):
         invocations = [

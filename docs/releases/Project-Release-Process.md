@@ -8,6 +8,16 @@ VERSION
 reports/project-release-tests.json
 ```
 
+## Preflight
+
+```powershell
+python scripts/release_preflight.py
+```
+
+This runs the local merge gate, Vue tests/build and the snapshot dry-run.
+See [Release Checklist](../ops/Release-Checklist.md) for the full release,
+backup/restore and offline-bundle sequence.
+
 ## Build
 
 ```powershell

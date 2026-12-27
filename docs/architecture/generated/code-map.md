@@ -8,11 +8,11 @@
 ```text
 layers:              5
 API groups:          18
-blueprints:          31
-architecture routes: 243
+blueprints:          42
+architecture routes: 470
 endpoints:           456
 retrieval stages:    7
-source SHA-256:      b476f147cab1c0b42c44758a7fee3c8f19f80035f90788db7c733926beb9f1e5
+source SHA-256:      1a7ec204090f599029b2d4e26525409a4394518a83e5ee071c25c58ecc597ad8
 ```
 
 ## Layers

@@ -1,7 +1,7 @@
 {
   "schema_version": "4.1",
   "generated_for": "SciPal",
-  "generated_at": "2026-12-16",
+  "generated_at": "2026-12-27",
   "project": {
     "name": "SciPal",
     "description": "Local-first retrieval-augmented research workbench for literature search, structured evidence, systematic review and traceable writing.",
@@ -182,7 +182,7 @@
     ],
     "startup": [
       "load env",
-      "create Flask app and register 26 blueprints",
+      "create Flask app and register 42 blueprints",
       "skip SQLite migrations when SCIPAL_SQLITE_QUERY_ONLY=1",
       "warm embedding/reranker models on first use",
       "serve /api/health"
@@ -290,9 +290,9 @@
     "/bio/incidents/:incident_id"
   ],
   "api": {
-    "blueprints": 31,
-    "routes": 243,
-    "get_routes": 142,
+    "blueprints": 42,
+    "routes": 470,
+    "get_routes": 248,
     "groups": [
       {
         "name": "core/system",

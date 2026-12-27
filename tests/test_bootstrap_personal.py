@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from scripts.bootstrap_personal import doctor, smoke
-from scripts.config_template import write_env
+from scripts.config_template import parse_template, write_env
 from scripts.offline_release import (
     OfflineReleaseError,
     air_gap_report,
@@ -24,6 +24,12 @@ class BootstrapPersonalTest(unittest.TestCase):
             env = write_env(Path(tmp) / ".env")
             report = doctor(env)
         self.assertTrue(report["ok"], report)
+
+    def test_write_env_generates_audit_hmac_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = write_env(Path(tmp) / ".env")
+            values = parse_template(env)
+        self.assertEqual(len(values["SCIPAL_AUDIT_HMAC_KEY"]), 64)
 
     def test_doctor_rejects_missing_env(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -102,13 +108,13 @@ class OfflineReleaseTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = Path(tmp) / ".env"
             env.write_text(
-                "SCIPAL_SECRET_KEY=super-secret-value\nSCIPAL_LLM_API_KEY=\n# comment\n",
+                "SCIPAL_SECRET_KEY=example-secret-value\nSCIPAL_LLM_API_KEY=\n# comment\n",
                 encoding="utf-8",
             )
             report = environment_fingerprint(env)
         self.assertIn("SCIPAL_SECRET_KEY", report["keys"])
         self.assertNotIn("SCIPAL_LLM_API_KEY", report["nonempty_keys"])
-        self.assertNotIn("super-secret-value", str(report))
+        self.assertNotIn("example-secret-value", str(report))
         self.assertEqual(len(report["fingerprint"]), 64)
 
 

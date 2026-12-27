@@ -1,1 +1,0 @@
-"""SciPal Agent plugin roots."""

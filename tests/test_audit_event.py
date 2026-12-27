@@ -40,8 +40,10 @@ class AuditEventTest(unittest.TestCase):
         class FakeConn:
             def __init__(self):
                 self.params = None
+                self.sql = []
 
             def execute(self, sql, params):
+                self.sql.append(sql)
                 self.params = params
                 return FakeCursor()
 
@@ -56,6 +58,9 @@ class AuditEventTest(unittest.TestCase):
         self.assertTrue(conn.params[15])
         self.assertTrue(conn.params[16])
         self.assertEqual(conn.params[20], 2)
+        joined = "\n".join(conn.sql)
+        self.assertIn("pg_advisory_xact_lock", joined)
+        self.assertIn("ORDER BY chain_seq DESC", joined)
 
     def test_proposal_and_artifact_paths_emit_audit(self):
         proposal = Path("services/proposals/review.py").read_text(encoding="utf-8")

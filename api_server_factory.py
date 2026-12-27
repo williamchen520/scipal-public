@@ -19,6 +19,7 @@ from services.observability.alerting import register_alerting
 from services.observability.logging_setup import configure_logging, init_request_context
 from services.observability.tracing import register_tracing
 from services.review.task_manager import task_manager
+from services.scheduler.project_quota import ProjectQuotaService
 from services.security.principal import Principal, from_api_token, set_current
 from services.security import csrf
 
@@ -305,7 +306,13 @@ def _register_blueprints(app: Flask) -> None:
     )
     app.register_blueprint(build_rag_control_blueprint())
     app.register_blueprint(build_notes_blueprint(db_path=DB_PATH, log=app.logger))
-    app.register_blueprint(build_projects_blueprint(db_path=DB_PATH, log=app.logger))
+    app.register_blueprint(
+        build_projects_blueprint(
+            db_path=DB_PATH,
+            log=app.logger,
+            quota_reader=ProjectQuotaService().snapshot,
+        )
+    )
     app.register_blueprint(build_experiments_blueprint(db_path=DB_PATH, log=app.logger))
     app.register_blueprint(build_runs_blueprint(db_path=DB_PATH, log=app.logger))
     app.register_blueprint(build_bio_blueprint(db_path=DB_PATH, log=app.logger))

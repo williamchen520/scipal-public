@@ -30,13 +30,14 @@ Default workflow: propose JSON change if needed → implement → run `validate_
 
 - Fix failures yourself and rerun until the suite is green.
 - Stop only for an unsolvable loop, unapproved JSON changes, core auth/tenancy changes, irreversible data operations, research decisions, or a >300-line refactor.
-- Write `worklogs/YYYY-MM-DD-<topic>.md` and include modules, business-logic changes, test pass rate, and external-API/data risks.
+- Worklogs are required for LARGE changes, research decisions, incidents/rollbacks and governance rewrites; ordinary PR bodies are the report. See `.dsh_rules`.
 - PRs are opened as `Pending Review`. **Do not merge until a human replies exactly “批准合并”.**
 - PRs with more than 300 net changed lines must be marked `[LARGE]` and require dedicated review.
 
 ## Before You Start
 
 - Read the [README](README.md) and the [architecture overview](ARCHITECTURE.md).
+- Read the [Developer Guide](docs/guides/DEVELOPER-GUIDE.md) and [Extension Guide](docs/guides/EXTENSION-GUIDE.md).
 - Search existing issues and pull requests first.
 - For a bug report, include a minimal reproduction, the expected result, the actual result, and your environment (OS, Python version, database backend, model provider).
 - For a feature request, describe the problem and the proposed behavior before proposing an implementation.

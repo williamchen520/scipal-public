@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
 from services.scheduler.retry import (
     TaskSideEffectConflictError,
@@ -10,7 +11,7 @@ from services.scheduler.retry import (
     classify_task_error,
     should_retry,
 )
-from services.scheduler.worker import backoff_seconds, validate_paper_input
+from services.scheduler.worker import backoff_seconds, claim, validate_paper_input
 from services.runtime.error_taxonomy import classify_error_code, classify_exception
 
 
@@ -40,6 +41,46 @@ class WorkerHelpersTests(unittest.TestCase):
         self.assertEqual(classify_task_error(TaskSideEffectConflictError("conflict")), "side_effect_conflict")
         self.assertFalse(should_retry(1, "unknown_outcome", 3))
         self.assertFalse(should_retry(1, "side_effect_conflict", 3))
+
+    def test_claim_serializes_with_project_quota_filters(self) -> None:
+        class _Cursor:
+            def __init__(self, row):
+                self.row = row
+
+            def fetchone(self):
+                return self.row
+
+        class _Pg:
+            def __init__(self):
+                self.queries = []
+                self.commits = 0
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def execute(self, query, params=None):
+                self.queries.append(query)
+                if "UPDATE agent_tasks" in query:
+                    return _Cursor({"task_id": "t1", "status": "running"})
+                return _Cursor(None)
+
+            def commit(self):
+                self.commits += 1
+
+        pg = _Pg()
+        with mock.patch("services.scheduler.worker.core_connection", return_value=pg):
+            row = claim("w1")
+        self.assertEqual(row["task_id"], "t1")
+        self.assertEqual(pg.commits, 1)
+        self.assertEqual(len(pg.queries), 2)
+        self.assertIn("pg_advisory_xact_lock", pg.queries[0])
+        self.assertIn("project_quotas", pg.queries[1])
+        self.assertIn("max_running", pg.queries[1])
+        self.assertIn("task_type_limits", pg.queries[1])
+        self.assertIn("high", pg.queries[1])
 
 
 class ErrorTaxonomyTests(unittest.TestCase):

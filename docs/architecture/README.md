@@ -19,7 +19,7 @@ Personal baseline 入口：
 | DSH 配置：模型分层与数据隔离 | { | [DSH-模型分层配置.md](../DSH-模型分层配置.md) |
 | DSH（DeepSeek Harness）契约要点 — 核对于官方文档 | --- | [DSH契约要点.md](../DSH契约要点.md) |
 | Git 分支保护与本地钩子 | 入口： | [Git-分支保护与钩子.md](../Git-分支保护与钩子.md) |
-| GitHub 主仓 + Gitee 镜像 | - GitHub 仓库：https://github.com/williamchen520/sci-pal （public） | [GitHub主仓与Gitee镜像.md](../GitHub主仓与Gitee镜像.md) |
+| GitHub 私有主仓 + 公开快照 + Gitee 镜像 | - `github` 私有主仓；`public` = scipal-public 脱敏快照；`origin` = Gitee | [GitHub主仓与Gitee镜像.md](../GitHub主仓与Gitee镜像.md) |
 | Project Handover Guide | This document is the first thing a new maintainer should read after .dshrules | [HANDOVER.md](../HANDOVER.md) |
 | SciPal MCP 化与 DSH 大脑：总方案 | --- | [MCP化与DSH大脑-总方案.md](../MCP化与DSH大脑-总方案.md) |
 | SciPal MCP 化与 DSH 大脑：细化策略 | --- | [MCP化与DSH大脑-细化策略.md](../MCP化与DSH大脑-细化策略.md) |

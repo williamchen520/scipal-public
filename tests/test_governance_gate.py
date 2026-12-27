@@ -4,7 +4,44 @@ from __future__ import annotations
 
 import unittest
 
+from scripts.check_governance_exceptions import validate_text
 from scripts.governance_gate import check, format_block, main
+
+
+def _exception_section(pr: int, reason: str) -> str:
+    return (
+        f"## 2026-12-27 — PR #{pr} policy check\n\n"
+        "```text\n"
+        f"PR: #{pr}\n"
+        "base: dev\n"
+        "approved_by: human (test)\n"
+        "merge_method: squash\n"
+        f"reason: {reason}\n"
+        "local_evidence:\n  tests OK\n"
+        "accepted_by_human: true\n"
+        "```\n\n"
+        "Follow-up:\n\n```text\nnone\n```\n"
+    )
+
+
+class GovernanceExceptionPolicyTests(unittest.TestCase):
+    def test_legacy_actions_reason_through_cutoff_is_allowed(self) -> None:
+        _, errors = validate_text(_exception_section(
+            2214, "GitHub Actions billing/spending limit prevented checks"),
+        )
+        self.assertEqual(errors, [])
+
+    def test_actions_quota_reason_after_cutoff_is_rejected(self) -> None:
+        _, errors = validate_text(_exception_section(
+            2215, "GitHub Actions quota prevented checks"), legacy_actions_reason_max_pr=2214,
+        )
+        self.assertTrue(any("GitHub Actions" in item for item in errors))
+
+    def test_non_actions_exception_after_cutoff_is_allowed(self) -> None:
+        _, errors = validate_text(_exception_section(
+            2215, "protected gate change requires human approval"),
+        )
+        self.assertEqual(errors, [])
 
 
 class GovernanceGateTests(unittest.TestCase):

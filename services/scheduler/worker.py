@@ -44,6 +44,7 @@ from services.review.llm_client import create_llm_client
 from services.scheduler.sandbox import run_code_rag
 from services.scheduler.hitl import request_human
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
+from services.scheduler.project_quota import PROJECT_QUOTA_CLAIM_LOCK_KEY
 from services.scheduler.task_trace import trace_event
 
 MAX_ATTEMPTS = 3
@@ -601,6 +602,10 @@ def _heartbeat_loop(task_id: str, worker: str, stop: threading.Event) -> None:
 
 def claim(worker: str) -> dict[str, Any] | None:
     with core_connection() as pg:
+        pg.execute(
+            "SELECT pg_advisory_xact_lock(hashtext(%s)::bigint)",
+            (PROJECT_QUOTA_CLAIM_LOCK_KEY,),
+        )
         row = pg.execute(
             """
             UPDATE agent_tasks
@@ -608,16 +613,47 @@ def claim(worker: str) -> dict[str, Any] | None:
                 lease_until=now()+interval '60 seconds',
                 attempts=attempts+1, updated_at=now()
             WHERE task_id = (
-                SELECT task_id FROM agent_tasks
-                WHERE status='queued'
-                  AND (lease_until IS NULL OR lease_until < now())
+                SELECT t.task_id FROM agent_tasks t
+                WHERE t.status='queued'
+                  AND (t.lease_until IS NULL OR t.lease_until < now())
+                  AND (
+                    COALESCE(t.input_json->>'project_id', '') = ''
+                    OR NOT EXISTS (
+                      SELECT 1 FROM project_quotas q
+                      WHERE q.project_id = t.input_json->>'project_id'
+                        AND (
+                          (
+                            q.max_running > 0
+                            AND (
+                              SELECT count(*) FROM agent_tasks r
+                              WHERE r.status='running'
+                                AND r.input_json->>'project_id' = q.project_id
+                            ) >= q.max_running
+                          )
+                          OR (
+                            (q.task_type_limits ? t.type)
+                            AND (q.task_type_limits->>t.type) ~ '^[0-9]+$'
+                            AND (q.task_type_limits->>t.type)::int > 0
+                            AND (
+                              SELECT count(*) FROM agent_tasks r
+                              WHERE r.status='running'
+                                AND r.input_json->>'project_id' = q.project_id
+                                AND r.type = t.type
+                            ) >= (q.task_type_limits->>t.type)::int
+                          )
+                        )
+                    )
+                  )
                 ORDER BY
                   CASE
-                    WHEN (input_json->>'priority') ~ '^[0-9]+$'
-                    THEN (input_json->>'priority')::int
+                    WHEN lower(t.input_json->>'priority') = 'high' THEN 0
+                    WHEN lower(t.input_json->>'priority') IN ('normal', 'medium') THEN 5
+                    WHEN lower(t.input_json->>'priority') = 'low' THEN 9
+                    WHEN (t.input_json->>'priority') ~ '^[0-9]+$'
+                    THEN (t.input_json->>'priority')::int
                     ELSE 5
                   END,
-                  created_at
+                  t.created_at
                 FOR UPDATE SKIP LOCKED
                 LIMIT 1
             )

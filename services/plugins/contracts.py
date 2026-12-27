@@ -354,6 +354,7 @@ class PluginRun:
     started_at: str = field(default_factory=now_utc)
     task_id: str = ""
     correlation_id: str = ""
+    decision_trace: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -366,6 +367,7 @@ class PluginRun:
             "config": self.config,
             "task_id": self.task_id,
             "correlation_id": self.correlation_id,
+            "decision_trace": self.decision_trace,
             "input": self.input,
             "output": self.output,
             "latency_ms": self.latency_ms,

@@ -22,17 +22,30 @@ def verify_workspace(conn, workspace_id: str) -> dict[str, Any]:
         "object_digest,code_digest,patch_hash,parameter_digest,environment_digest,evidence_refs,"
         "gate_id,rule_id,gate_status,approval_id,approval_scope,approval_expires,checkpoint_id,"
         "parent_event_id,policy_version "
-        "FROM public.audit_events WHERE workspace_id=%s ORDER BY created_at,event_id",
+        "FROM public.audit_events WHERE workspace_id=%s ORDER BY chain_seq",
         (workspace_id,),
     ).fetchall()
     expected = GENESIS
     checked = 0
     skipped = 0
+    seen_hashed = False
     for index, row in enumerate(rows):
         stored_hash = str(row.get("event_hash") or "")
         if not stored_hash:
+            if seen_hashed:
+                return {
+                    "ok": False,
+                    "workspace_id": workspace_id,
+                    "events": len(rows),
+                    "checked": checked,
+                    "skipped_legacy": skipped,
+                    "broken_at": index,
+                    "event_id": str(row.get("event_id") or ""),
+                    "reason": "empty_hash_after_chain_start",
+                }
             skipped += 1
             continue
+        seen_hashed = True
         event = AuditEvent(
             event_id=str(row["event_id"]),
             workspace_id=str(row["workspace_id"]),

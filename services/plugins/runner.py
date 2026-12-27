@@ -24,6 +24,7 @@ from .contracts import (
 from .registry import PluginRegistry
 from .audit import plugin_audit_event
 from services.observability.execution_metrics import record_execution
+from services.runtime.decision_trace import DecisionTraceBuilder
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_RUN_LOG = PROJECT_ROOT / "logs" / "plugin_runs.jsonl"
@@ -91,6 +92,31 @@ class PluginRunner:
             error=error,
             started_at=started_at,
         )
+        builder = DecisionTraceBuilder(
+            trace_id=run.run_id,
+            task_id=task_id,
+            run_id=run.run_id,
+            stage="plugin",
+        )
+        builder.add_decision(
+            "tool_selection", manifest.id,
+            reason="plugin id selected by caller", source="plugin_registry",
+        )
+        for key in sorted(str(item) for item in payload if str(item)):
+            builder.add_decision(
+                "parameter", key,
+                reason="provided by plugin invocation payload", source="plugin_input",
+            )
+        for key in sorted(str(item) for item in config if str(item)):
+            builder.add_decision(
+                "parameter", key,
+                reason="provided by plugin configuration", source="plugin_config",
+            )
+        builder.add_decision(
+            "result", "failed" if error else "succeeded",
+            reason=error or "output schema validated", source="plugin_runner",
+        )
+        run.decision_trace = builder.build().as_dict()
         self._append(run)
         record_execution(
             kind="plugin",

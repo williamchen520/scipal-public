@@ -41,5 +41,6 @@ def plugin_audit_event(
             "evidence_refs": list(evidence_refs),
             "human_gate": human_gate,
             "status": result,
+            "decision_trace_digest": str((run.decision_trace or {}).get("digest") or ""),
         },
     )

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import os
 import unittest
+from unittest import mock
 
 from services.audit.chain import verify_workspace
-from services.governance.audit import AuditEvent, GENESIS, event_hash
+from services.governance.audit import AuditEvent, GENESIS, _audit_key, event_hash
 
 
 def _event(event_id: str, created_at: str) -> AuditEvent:
@@ -63,6 +65,23 @@ class FakeConn:
 
 
 class AuditChainTests(unittest.TestCase):
+    def test_audit_hmac_key_modes(self):
+        for env in ({"APP_MODE": "PROD_MODE"}, {"SCIPAL_ENV": "production"}):
+            with self.subTest(env=env):
+                with mock.patch.dict(
+                    os.environ,
+                    {**env, "SCIPAL_AUDIT_HMAC_KEY": ""},
+                    clear=True,
+                ):
+                    with self.assertRaises(RuntimeError):
+                        _audit_key()
+        with mock.patch.dict(
+            os.environ,
+            {"APP_MODE": "DEV_MODE", "SCIPAL_ENV": "", "SCIPAL_AUDIT_HMAC_KEY": ""},
+            clear=True,
+        ):
+            self.assertEqual(len(_audit_key()), 32)
+
     def test_event_hash_changes_with_prev(self):
         event = _event("e1", "2026-12-08T00:00:00+00:00")
         self.assertNotEqual(event_hash(event, GENESIS), event_hash(event, "a" * 64))
@@ -79,6 +98,35 @@ class AuditChainTests(unittest.TestCase):
         result = verify_workspace(FakeConn(rows), "ws_a")
         self.assertTrue(result["ok"])
         self.assertEqual(result["checked"], 2)
+
+    def test_verify_allows_legacy_empty_prefix_only(self):
+        legacy = _row(
+            _event("legacy", "2026-12-08T00:00:00+00:00"), "", "",
+        )
+        first = _event("e1", "2026-12-08T00:00:01+00:00")
+        first_hash = event_hash(first, GENESIS)
+        rows = [
+            legacy,
+            _row(first, GENESIS, first_hash),
+        ]
+        result = verify_workspace(FakeConn(rows), "ws_a")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["skipped_legacy"], 1)
+        self.assertEqual(result["checked"], 1)
+
+    def test_verify_rejects_empty_hash_after_chain_start(self):
+        first = _event("e1", "2026-12-08T00:00:00+00:00")
+        first_hash = event_hash(first, GENESIS)
+        late_empty = _row(
+            _event("late-empty", "2026-12-08T00:00:01+00:00"), "", "",
+        )
+        result = verify_workspace(
+            FakeConn([_row(first, GENESIS, first_hash), late_empty]),
+            "ws_a",
+        )
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["reason"], "empty_hash_after_chain_start")
+        self.assertEqual(result["broken_at"], 1)
 
     def test_verify_rejects_tampered_row(self):
         event = _event("e1", "2026-12-08T00:00:00+00:00")

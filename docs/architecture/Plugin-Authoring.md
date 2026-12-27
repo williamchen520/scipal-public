@@ -9,8 +9,11 @@
 ## 1. 生成
 
 ```bash
-python scripts/new_plugin.py --id my_plugin
+python scripts/new_plugin.py --legacy --id my_plugin
 ```
+
+这是 legacy Flask 插件脚手架；新工具/运行时插件请使用默认 SDK 布局并阅读
+`Plugin-SDK.md`。
 
 生成：
 

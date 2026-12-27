@@ -1,4 +1,4 @@
-﻿name: web-real
+name: web-real
 
 on:
   workflow_dispatch:
@@ -42,6 +42,6 @@ jobs:
         shell: powershell
         run: |
           if (-not $env:SCIPAL_LLM_API_KEY) { throw "DEEPSEEK_API_KEY secret is missing" }
-          "SCIPAL_LLM_API_KEY=$env:SCIPAL_LLM_API_KEY" | Out-File -FilePath .env.llm.local -Encoding utf8
+          "SCIPAL_LLM_API_KEY=$env:SCIPAL_LLM_API_KEY" | Out-File -FilePath .env.llm.local -Encoding utf8  # example mapping
       - name: Real backend E2E
         run: npx playwright test --config playwright.real.config.ts

@@ -14,6 +14,7 @@ from typing import Any, Iterable
 from services.plugins import PluginRegistry, PluginRunner
 from services.plugins.audit import plugin_audit_event
 from services.plugins.contracts import PluginExecutionError, PluginManifest
+from services.runtime.decision_trace import DecisionTraceBuilder
 
 
 class OrchestrationError(ValueError):
@@ -136,6 +137,99 @@ class PluginResult:
     error: str = ""
     attempts: int = 1
     cached: bool = False
+    decision_trace: dict[str, Any] = field(default_factory=dict)
+
+
+def _trace_builder(invocation: PluginInvocation, *, stage: str = "orchestrator") -> DecisionTraceBuilder:
+    trace_id = invocation.run_id or invocation.invocation_id or "orchestrator"
+    return DecisionTraceBuilder(
+        trace_id=trace_id,
+        task_id=invocation.task_id,
+        run_id=invocation.run_id,
+        stage=stage,
+    )
+
+
+def _trace_for_result(invocation: PluginInvocation, result: PluginResult, *, selected: str = "") -> dict[str, Any]:
+    builder = _trace_builder(invocation)
+    builder.add_decision(
+        "tool_selection",
+        selected or result.plugin_id or invocation.plugin_id or invocation.capability or "unresolved",
+        reason="plugin selected by orchestrator" if result.plugin_id else "plugin selection recorded",
+        source="orchestrator.resolve",
+        evidence_refs=invocation.evidence_refs,
+    )
+    for key in sorted(str(item) for item in invocation.payload if str(item)):
+        builder.add_decision(
+            "parameter", key,
+            reason="provided by plugin invocation payload", source="invocation.payload",
+        )
+    if invocation.retry_policy.max_attempts > 1 and result.attempts > 1:
+        builder.add_decision(
+            "retry", f"attempts={result.attempts}/{invocation.retry_policy.max_attempts}",
+            reason="result obtained after retry attempts", source="orchestrator.retry",
+        )
+    if invocation.human_gate:
+        builder.add_decision(
+            "approval", invocation.human_gate,
+            reason="human gate requested", source="invocation",
+            evidence_refs=invocation.evidence_refs,
+        )
+    if result.cached:
+        builder.add_decision(
+            "policy", "cache_hit",
+            reason="reused successful result", source="orchestrator.cache",
+        )
+    builder.add_decision(
+        "result", result.status,
+        reason=result.error or "orchestrator completed without error",
+        source="orchestrator",
+        evidence_refs=invocation.evidence_refs,
+    )
+    return builder.build().as_dict()
+
+
+def _extend_trace(
+    trace: dict[str, Any],
+    invocation: PluginInvocation,
+    result: PluginResult,
+    *,
+    decision_type: str,
+    selected: str,
+    reason: str,
+    source: str,
+    evidence_refs: Iterable[str] = (),
+) -> dict[str, Any]:
+    if not isinstance(trace, dict) or not trace.get("trace_id"):
+        return _trace_for_result(invocation, result)
+    builder = DecisionTraceBuilder(
+        trace_id=str(trace.get("trace_id")),
+        task_id=str(trace.get("task_id") or invocation.task_id),
+        run_id=str(trace.get("run_id") or invocation.run_id),
+        workspace_id=str(trace.get("workspace_id") or ""),
+        stage=str(trace.get("stage") or "orchestrator"),
+    )
+    for step in trace.get("steps") or []:
+        if not isinstance(step, dict):
+            continue
+        try:
+            builder.add_decision(
+                str(step.get("decision_type") or ""),
+                str(step.get("selected") or ""),
+                alternatives=step.get("alternatives") or (),
+                reason=str(step.get("reason") or ""),
+                source=str(step.get("source") or ""),
+                evidence_refs=step.get("evidence_refs") or (),
+                parameters=step.get("parameters") or {},
+                attributes=step.get("attributes") or {},
+            )
+        except Exception:  # noqa: BLE001 - preserve a usable trace for malformed old rows
+            continue
+    builder.add_decision(
+        decision_type, selected,
+        reason=reason, source=source, evidence_refs=evidence_refs,
+    )
+    return builder.build().as_dict()
 
 
 def topological_order(invocations: Iterable[PluginInvocation]) -> list[PluginInvocation]:
@@ -227,12 +321,14 @@ class Orchestrator:
                 if results[dep].status != "succeeded"
             ]
             if blocked:
-                results[invocation.invocation_id] = PluginResult(
+                skipped = PluginResult(
                     invocation_id=invocation.invocation_id,
                     status="skipped",
                     correlation_id=invocation.correlation_id,
                     error=f"dependency not succeeded: {blocked}",
                 )
+                skipped.decision_trace = _trace_for_result(invocation, skipped)
+                results[invocation.invocation_id] = skipped
                 continue
             results[invocation.invocation_id] = self._run_one(invocation)
         ordered = [results[item.invocation_id] for item in order]
@@ -246,18 +342,31 @@ class Orchestrator:
     def _run_one(self, invocation: PluginInvocation) -> PluginResult:
         cache_key = invocation.cache_key
         if cache_key and cache_key in self._cache:
-            return replace(
+            cached = replace(
                 self._cache[cache_key],
                 invocation_id=invocation.invocation_id,
                 cached=True,
             )
+            cached.decision_trace = _extend_trace(
+                cached.decision_trace, invocation, cached,
+                decision_type="policy", selected="cache_hit",
+                reason="reused successful cached result", source="orchestrator.cache",
+            )
+            return cached
         idempotency_key = invocation.idempotency_key
         if idempotency_key and idempotency_key in self._idempotency:
-            return replace(
+            cached = replace(
                 self._idempotency[idempotency_key],
                 invocation_id=invocation.invocation_id,
                 cached=True,
             )
+            cached.decision_trace = _extend_trace(
+                cached.decision_trace, invocation, cached,
+                decision_type="policy", selected="idempotency_hit",
+                reason="reused successful result for idempotency key",
+                source="orchestrator.idempotency",
+            )
+            return cached
         attempts = max(1, int(invocation.retry_policy.max_attempts))
         result = PluginResult(invocation_id=invocation.invocation_id)
         for attempt in range(1, attempts + 1):
@@ -269,7 +378,30 @@ class Orchestrator:
             result.attempts = attempt
             if result.status not in {"failed", "timeout"}:
                 break
+        if result.status in {"failed", "timeout"}:
+            result.decision_trace = _trace_for_result(invocation, result)
+        elif result.attempts > 1:
+            result.decision_trace = _extend_trace(
+                result.decision_trace, invocation, result,
+                decision_type="retry", selected=f"attempts={result.attempts}",
+                reason="succeeded after retry attempts", source="orchestrator.retry",
+            )
         if result.status == "succeeded":
+            if invocation.human_gate:
+                result.decision_trace = _extend_trace(
+                    result.decision_trace, invocation, result,
+                    decision_type="approval", selected=invocation.human_gate,
+                    reason="human gate requested", source="invocation",
+                    evidence_refs=invocation.evidence_refs,
+                )
+            if result.evidence_refs:
+                result.decision_trace = _extend_trace(
+                    result.decision_trace, invocation, result,
+                    decision_type="artifact", selected="evidence_refs",
+                    reason=f"{len(result.evidence_refs)} evidence refs attached",
+                    source="orchestrator",
+                    evidence_refs=result.evidence_refs,
+                )
             if cache_key:
                 self._cache[cache_key] = result
             if idempotency_key:
@@ -346,4 +478,5 @@ class Orchestrator:
             model_metadata=dict(event.metadata.get("model") or {}),
             audit_event_id=event.event_id,
             correlation_id=invocation.correlation_id,
+            decision_trace=dict(run.decision_trace),
         )

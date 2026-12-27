@@ -10,7 +10,11 @@ from flask import Blueprint, jsonify, request
 
 from services.db.pg_pool import core_connection
 from services.scheduler.task_trace import reconstruct, trace_event
-from services.scheduler.project_quota import ProjectQuotaError, parse_priority
+from services.scheduler.project_quota import (
+    ProjectQuotaError,
+    ProjectQuotaService,
+    parse_priority,
+)
 from services.security.human_action import require_human_action
 from services.security.principal import actor_for_write, current
 
@@ -92,12 +96,29 @@ def build_agent_tasks_blueprint() -> Blueprint:
                 payload = {**(payload or {}), "priority": parse_priority(data.get("priority"))}
             except ProjectQuotaError as exc:
                 return _error(str(exc), 400)
-        timeout = int(data.get("timeout_seconds") or 3600)
+        elif (payload or {}).get("priority") is not None:
+            try:
+                payload = {**payload, "priority": parse_priority(payload.get("priority"))}
+            except ProjectQuotaError as exc:
+                return _error(str(exc), 400)
+        principal = current()
+        created_by = principal.user_id if principal is not None else "local"
+        project_id = str(data.get("project_id") or (payload or {}).get("project_id") or "").strip()
+        priority_value = (
+            data.get("priority") if data.get("priority") is not None
+            else (payload or {}).get("priority")
+        )
+        raw_timeout = data.get("timeout_seconds")
+        if raw_timeout in (None, ""):
+            timeout = 3600
+        else:
+            try:
+                timeout = int(raw_timeout)
+            except (TypeError, ValueError):
+                return _error("timeout_seconds must be an integer 1..86400")
         if timeout < 1 or timeout > 86400:
             return _error("timeout_seconds must be 1..86400")
         key = str(data.get("idempotency_key") or "").strip() or None
-        principal = current()
-        created_by = principal.user_id if principal is not None else "local"
         with core_connection() as pg:
             if key:
                 existing = pg.execute(
@@ -105,6 +126,29 @@ def build_agent_tasks_blueprint() -> Blueprint:
                 ).fetchone()
                 if existing:
                     return jsonify(_row(existing)), 200
+            if project_id:
+                try:
+                    admission = ProjectQuotaService().admission_in_transaction(
+                        pg,
+                        project_id,
+                        task_type=task_type,
+                        priority=priority_value,
+                        actor=created_by,
+                    )
+                except ProjectQuotaError as exc:
+                    return _error(str(exc), 400)
+                if admission.action == "reject":
+                    return jsonify({
+                        "error": "project queue quota exceeded",
+                        "code": admission.reason,
+                        "decision": admission.as_dict(),
+                    }), 429
+                payload = {
+                    **(payload or {}),
+                    "project_id": project_id,
+                    "priority": admission.priority,
+                    "quota_admission": admission.as_dict(),
+                }
             task_id = "task_" + uuid.uuid4().hex[:16]
             run_id = "run_" + uuid.uuid4().hex[:16]
             row = pg.execute(
@@ -112,10 +156,19 @@ def build_agent_tasks_blueprint() -> Blueprint:
                 INSERT INTO agent_tasks
                   (task_id,run_id,mode,type,status,input_json,idempotency_key,created_by)
                 VALUES (%s,%s,%s,%s,'queued',%s::jsonb,%s,%s)
+                ON CONFLICT (idempotency_key) DO NOTHING
                 RETURNING *
                 """,
                 (task_id, run_id, mode, task_type, json.dumps(payload or {}), key, created_by),
             ).fetchone()
+            if row is None and key:
+                pg.rollback()
+                existing = pg.execute(
+                    "SELECT * FROM agent_tasks WHERE idempotency_key=%s", (key,)
+                ).fetchone()
+                if existing:
+                    return jsonify(_row(existing)), 200
+                return _error("task idempotency conflict; retry", 409)
             pg.commit()
             _trace(_row(row), "created")
             return jsonify(_row(row)), 201

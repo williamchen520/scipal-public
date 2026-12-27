@@ -10,6 +10,10 @@ case "$MODE" in
     exec python api_server.py
     ;;
   PROD_MODE|prod)
+    if [ -z "${SCIPAL_AUDIT_HMAC_KEY:-}" ]; then
+      echo "SCIPAL_AUDIT_HMAC_KEY is required in PROD_MODE" >&2
+      exit 1
+    fi
     echo "SciPal mode: PROD_MODE (gunicorn)"
     exec gunicorn \
       --bind "0.0.0.0:${PORT}" \

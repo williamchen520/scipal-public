@@ -44,6 +44,7 @@ class PluginInfraTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["plugin_id"], "echo")
         self.assertEqual(rows[0]["dataset_hash"], "sha256:demo")
+        self.assertEqual(validate_decision_trace(run.decision_trace), [])
 
     def test_runner_records_execution_metric(self) -> None:
         reset_execution_metrics()

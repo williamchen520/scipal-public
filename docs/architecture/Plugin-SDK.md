@@ -21,6 +21,17 @@ docs/examples/plugin-sdk/port.json
 docs/examples/plugin-sdk/adapter.py
 ```
 
+Or scaffold the same SDK layout directly:
+
+```bash
+python scripts/new_plugin.py --id my_tool
+```
+
+The SDK scaffold writes `plugins/manifests/my_tool.yaml`,
+`plugins/ports/my_tool.json` and `plugins/adapters/my_tool.py` with
+`status: candidate`; review it before changing the lifecycle state. The SDK
+layout is the default; `--sdk` remains accepted as an explicit alias.
+
 Template fields:
 
 ```yaml
@@ -61,12 +72,13 @@ python -m unittest tests.test_plugin_manifest_registry
 ## 2. Flask plugin scaffold (legacy/local UI extension)
 
 ```bash
-python scripts/new_plugin.py --id my_plugin
+python scripts/new_plugin.py --legacy --id my_plugin
 ```
 
 This creates `plugins/my_plugin/plugin.toml`, `plugin.py`, `__init__.py`.
-The generated plugin is disabled by default (`enabled = false`); its
-`register(ctx)` function returns a Flask Blueprint.
+The legacy scaffold is disabled by default (`enabled = false`); its
+`register(ctx)` function returns a Flask Blueprint. Use this only for legacy
+local UI extensions.
 
 Boundary rules:
 

@@ -21,6 +21,7 @@ from routes.agent_tasks import build_agent_tasks_blueprint
 from routes.hypotheses import build_hypotheses_blueprint
 from routes.systematic_review import build_systematic_review_blueprint
 from scripts.check_invariants import run as run_invariants
+from scripts.check_boundaries import check_map
 from scripts.check_dsh_secret_exposure import check as check_dsh_secret_exposure
 from scripts.dsh_bridge_smoke import parse_dsh_version
 from scripts.precheck_dsh_bundle import Checks, check_dsh_version
@@ -140,6 +141,35 @@ class InvariantCoverageTest(unittest.TestCase):
         self.assertEqual(check_dsh_secret_exposure(), [])
 
 
+class BoundaryMapCoverageTest(unittest.TestCase):
+    def test_current_boundary_map_has_no_errors(self) -> None:
+        data = json.loads((ROOT / "docs" / "architecture" / "boundary-map.json").read_text(encoding="utf-8"))
+        errors = [item for item in check_map(data) if item["severity"] == "error"]
+        self.assertEqual(errors, [])
+        checks = {item["id"]: item for item in data["checks"]}
+        self.assertEqual(checks["mcp-direct-db-readonly"]["severity"], "error")
+        self.assertIn("site-runner-no-control-db", checks)
+        self.assertIn("dsh-no-direct-db", checks)
+
+    def test_site_runner_direct_db_import_is_detected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "services" / "runtime" / "site_runner.py"
+            target.parent.mkdir(parents=True)
+            target.write_text("import psycopg\n", encoding="utf-8")
+            with mock.patch("scripts.check_boundaries.ROOT", root):
+                findings = check_map({
+                    "checks": [{
+                        "id": "site-runner-no-control-db",
+                        "severity": "error",
+                        "paths": ["services/runtime/site_runner.py"],
+                        "forbidden_imports": ["psycopg"],
+                    }]
+                })
+        self.assertEqual(len(findings), 1)
+        self.assertIn("forbidden import", findings[0]["message"])
+
+
 class DataArtifactHumanGateTest(unittest.TestCase):
     def test_agent_cannot_update_data_artifact(self):
         with tempfile.TemporaryDirectory() as tmp, \
@@ -231,7 +261,7 @@ class McpEnvIsolationTest(unittest.TestCase):
             env_file.write_text(
                 "\n".join([
                     "SCIPAL_API_BASE=http://127.0.0.1:5000",
-                    "SCIPAL_API_TOKEN=api-token",
+                    "SCIPAL_API_TOKEN=example-api-token",
                     "SCIPAL_CORE_DSN=postgresql://secret@example/core",
                     "SCIPAL_CODE_DSN=postgresql://secret@example/code",
                 ]) + "\n",
@@ -241,7 +271,7 @@ class McpEnvIsolationTest(unittest.TestCase):
                 loaded = load_api_env_file()
                 self.assertIn("SCIPAL_API_BASE", loaded)
                 self.assertIn("SCIPAL_API_TOKEN", loaded)
-                self.assertEqual(os.environ["SCIPAL_API_TOKEN"], "api-token")
+                self.assertEqual(os.environ["SCIPAL_API_TOKEN"], "example-api-token")
                 self.assertNotIn("SCIPAL_CORE_DSN", os.environ)
                 self.assertNotIn("SCIPAL_CODE_DSN", os.environ)
 

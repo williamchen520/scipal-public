@@ -123,6 +123,7 @@
       "server": "scipal-scheduler",
       "script": "mcp_server/scheduler_server.py",
       "tools": [
+        "execution_submit",
         "task_cancel",
         "task_create",
         "task_decide",

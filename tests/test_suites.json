@@ -575,6 +575,38 @@
       "test": "test_pmc_adapter",
       "suite": "env-runtime",
       "condition": "env_gated(SAMPLE.exists(), 'sample JATS missing')"
+    },
+    {
+      "id": "test_worker_quota_claim_pg.WorkerQuotaClaimPGTest.test_max_running_claim_skips_blocked_project",
+      "file": "tests/test_worker_quota_claim_pg.py",
+      "class": "WorkerQuotaClaimPGTest",
+      "test": "test_max_running_claim_skips_blocked_project",
+      "suite": "env-pg",
+      "condition": "env_gated(bool(DSN), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_worker_quota_claim_pg.WorkerQuotaClaimPGTest.test_priority_aliases_order_claim_selection",
+      "file": "tests/test_worker_quota_claim_pg.py",
+      "class": "WorkerQuotaClaimPGTest",
+      "test": "test_priority_aliases_order_claim_selection",
+      "suite": "env-pg",
+      "condition": "env_gated(bool(DSN), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_worker_quota_claim_pg.WorkerQuotaClaimPGTest.test_project_quota_counts_aggregate_by_status_and_type",
+      "file": "tests/test_worker_quota_claim_pg.py",
+      "class": "WorkerQuotaClaimPGTest",
+      "test": "test_project_quota_counts_aggregate_by_status_and_type",
+      "suite": "env-pg",
+      "condition": "env_gated(bool(DSN), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_worker_quota_claim_pg.WorkerQuotaClaimPGTest.test_task_type_limit_claim_skips_only_limited_type",
+      "file": "tests/test_worker_quota_claim_pg.py",
+      "class": "WorkerQuotaClaimPGTest",
+      "test": "test_task_type_limit_claim_skips_only_limited_type",
+      "suite": "env-pg",
+      "condition": "env_gated(bool(DSN), 'PostgreSQL DSN not configured')"
     }
   ]
 }

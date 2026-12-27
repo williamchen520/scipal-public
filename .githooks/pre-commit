@@ -77,6 +77,13 @@ if [ -n "$sql_changed" ] && command -v python >/dev/null 2>&1; then
     fi
 fi
 
+if command -v python >/dev/null 2>&1; then
+    python scripts/refresh_generated_artifacts.py --auto-staged || {
+        echo "pre-commit: generated-artifact refresh failed; refusing commit." >&2
+        exit 1
+    }
+fi
+
 staged_json=$(git diff --cached --name-only --diff-filter=ACMRD -- ARCHITECTURE.json)
 changed=$(git diff --cached --name-only --diff-filter=ACMR -- \
     ARCHITECTURE.json api_server.py routes scripts/validate_arch.py)
@@ -123,5 +130,4 @@ if command -v python >/dev/null 2>&1; then
 fi
 
 exit 0
-
 

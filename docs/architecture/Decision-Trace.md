@@ -57,6 +57,23 @@ print(render_summary(trace))
 `validate_decision_trace()` checks fields, decision types and digest. Changing
 the trace after build produces `digest mismatch`.
 
+## Automatic emission
+
+`PluginRunner` now builds a trace for every plugin run and stores it on
+`PluginRun.decision_trace`; it records tool selection, payload/config
+parameter names, a result step and the trace digest. `PluginResult.decision_trace`
+carries it through the orchestrator, and plugin audit metadata includes
+`decision_trace_digest`.
+
+The orchestrator also emits traces for failure, timeout, skipped,
+retry-exhausted/succeeded-after-retry and cache/idempotency-hit results. Cache
+hits preserve the original steps and append a `policy` step; failures and
+timeouts append a `result` step with the failure reason.
+Successful results with a human gate append an `approval` step, and successful
+results carrying evidence append an `artifact` step with the evidence refs.
+
+This is additive evidence; the audit event remains the durable authority.
+
 ## Secret boundary
 
 Reasons are secret-redacted. Sensitive parameters are stored as

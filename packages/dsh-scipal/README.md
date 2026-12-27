@@ -14,7 +14,7 @@
 | `mcp-scipal-data` | `scipal-data` | 12 | 本地数据沙箱（原始行不出本地） |
 | `mcp-scipal-code` | `scipal-code` | 9 | 独立 code RAG（只读代码检索） |
 | `mcp-scipal-paper` | `scipal-paper` | 17 | 单篇论文分析（只读/薄转发） |
-| `mcp-scipal-scheduler` | `scipal-scheduler` | 4 | durable agent task；`task_decide` 受 human gate |
+| `mcp-scipal-scheduler` | `scipal-scheduler` | 5 | durable agent task + external execution；`task_decide` 受 human gate |
 | `mcp-scipal-hypothesis` | `scipal-hypothesis` | 7 | 假说/候选；`hypothesis_action` 的 human 动作受 gate |
 | `mcp-scipal-artifact` | `scipal-artifact` | 5 | artifact manifest；scope/promote 受 human gate |
 
@@ -199,7 +199,7 @@ packages/dsh-scipal/
 
 ## scipal-scheduler
 
-`task_create` / `task_get` / `task_cancel` / `task_decide`，薄转发到
-`/api/agent-tasks`。MCP server 不运行 worker。
+`execution_submit` / `task_create` / `task_get` / `task_cancel` / `task_decide`，
+薄转发到 `/api/bio/runs` 或 `/api/agent-tasks`。MCP server 不运行 worker。
 
 修改 patch 后必须完整退出 DSH 再启动。
