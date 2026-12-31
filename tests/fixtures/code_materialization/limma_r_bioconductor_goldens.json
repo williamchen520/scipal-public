@@ -1,0 +1,160 @@
+{
+  "schema": "scipal.r_bioconductor_partial_edit_goldens.v1",
+  "contract_version": "2026-12-28.1",
+  "source_snapshot": {
+    "dist_snapshot": "tests/fixtures/code_materialization/snapshots/limma-4.1.5",
+    "distribution": "limma",
+    "version": "4.1.5",
+    "source_commit": "f1a5262ecd203a9cdc1269467c4a28932bb067bf",
+    "tree_sha256": "sha256:ca09c0310be7edb9a44052a1b451f63c1a0bc1c59567af3024bb2531d3f4364f",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "LICENSE",
+        "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+        "size": 17984
+      },
+      {
+        "path": "NAMESPACE",
+        "sha256": "04bb11c731a296c66e06038c6134830ed821941e206cd3d36ee3b8920a463350",
+        "size": 4790
+      },
+      {
+        "path": "R/chooseLowessSpan.R",
+        "sha256": "4a8d7e615739818afceb7a3968f0282e4c8370d6acecd6ad34dff707409938c9",
+        "size": 390
+      },
+      {
+        "path": "R/logsumexp.R",
+        "sha256": "d0bb49f0e32463bea7abc01e65624bb4110e8d3565f3c50cf779d6fd208685e9",
+        "size": 815
+      },
+      {
+        "path": "R/weightedmedian.R",
+        "sha256": "3d9f9626b71f6b0da0e67bc9ac51f10df7e69984456065aa6febae998ef6d18a",
+        "size": 965
+      },
+      {
+        "path": "SOURCE.json",
+        "sha256": "8c88dea1017da49ae27745bb9937d96574e8678a5036b8fbfee8ff29f304bf83",
+        "size": 540
+      }
+    ]
+  },
+  "image": {
+    "tag": "scipal-r-goldens:r-4.5.0",
+    "digest": "sha256:05d232d3ac066d50b9411b4d2d193cbb7f85a714127fe40a32945aa34b91f615",
+    "base_tag": "scipal-app:latest",
+    "base_digest": "sha256:567f2b8d75a5522ee846a7adf43b33d139db12060e2462df8ca33e19c607db5f",
+    "r": "4.5.0",
+    "testthat": "3.2.3",
+    "dplyr": "1.1.4"
+  },
+  "cases": [
+    {
+      "id": "threshold_logcosh_small",
+      "category": "threshold",
+      "title": "tighten logcosh small-x approximation threshold from 1e-4 to 1e-3",
+      "target_path": "R/logsumexp.R",
+      "base_sha256": "fe24e538d4d8e1725d926c4f0e58d89ca83a5f21a1fe642fcef679f42dd422e1",
+      "diff": "--- a/R/logsumexp.R\n+++ b/R/logsumexp.R\n@@ -3,7 +3,7 @@\n #\tGordon Smyth  8 Apr 2007\n {\n \ty <- abs(x)-log(2)\n-\ti <- abs(x) < 1e-4\n+\ti <- abs(x) < 1e-3\n \ty[i] <- 0.5*x[i]^2\n \ti <- !i & (abs(x) < 17)\n \ty[i] <- log(cosh(x[i]))\n",
+      "max_changed_lines": 4,
+      "expected": {
+        "new_sha256": "87d6cbbf3816819a1f96f4d723fcbeb11d7481ea9f604457b0d35fd2a6305edc",
+        "hunks": 1,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "unchanged_file_count": 5,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.R",
+        "entry_marker": "bio-limma-logcosh-ok:1e-3",
+        "test_dir": "tests/testthat",
+        "test_path": "tests/testthat/test-bio-limma-logcosh.R"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.R",
+          "content": "source(\"/workspace/R/logsumexp.R\")\nok <- identical(logcosh(5e-4), 0.5 * (5e-4)^2)\ncat(if (ok) \"bio-limma-logcosh-ok:1e-3\" else \"bio-limma-logcosh-failed\", \"\\n\", sep = \"\")\nquit(status = if (ok) 0L else 1L)\n",
+          "sha256": "bc7ac55005db528a511e999710260e5b32b9d5482eb075a8d1d21705ec133856",
+          "size": 205
+        },
+        {
+          "path": "tests/testthat/test-bio-limma-logcosh.R",
+          "content": "source(\"/workspace/R/logsumexp.R\")\n\ntestthat::test_that(\"logcosh uses the tighter small-x approximation\", {\n  testthat::expect_identical(logcosh(5e-4), 0.5 * (5e-4)^2)\n})\n",
+          "sha256": "0b09c8481aec9b77d11d395a18f50c36828da0e52301af58a49b64426456fc2e",
+          "size": 171
+        }
+      ]
+    },
+    {
+      "id": "parameter_lowess_span_max",
+      "category": "parameter_passing",
+      "title": "add explicit max.span parameter to chooseLowessSpan",
+      "target_path": "R/chooseLowessSpan.R",
+      "base_sha256": "8310628a545aaffa07cb29e406580ef304d0650412de072f536c16f62b5f64dc",
+      "diff": "--- a/R/chooseLowessSpan.R\n+++ b/R/chooseLowessSpan.R\n@@ -1,8 +1,8 @@\n-chooseLowessSpan <- function(n=1000, small.n=50, min.span=0.3, power=1/3)\n+chooseLowessSpan <- function(n=1000, small.n=50, min.span=0.3, power=1/3, max.span=1)\n #\tChoose an optimal span for lowess smoothing of variance trends as a function of the number of points.\n #\tLarge spans are used for small datasets and smaller spans for larger datasets.\n #\tGordon Smyth\n #\tCreated 12 Jul 2020. Last modified 3 Apr 2024.\n {\n-\tpmin( min.span + (1-min.span) * (small.n/n)^power, 1)\n+\tpmin( min.span + (1-min.span) * (small.n/n)^power, max.span)\n }\n",
+      "max_changed_lines": 6,
+      "expected": {
+        "new_sha256": "cc2230d472ce55fb9a800ec9de339a9ce41757ee75e96f8e57441c57ecfd32d6",
+        "hunks": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "unchanged_file_count": 5,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.R",
+        "entry_marker": "bio-limma-span-ok:0.5",
+        "test_dir": "tests/testthat",
+        "test_path": "tests/testthat/test-bio-limma-span.R"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.R",
+          "content": "source(\"/workspace/R/chooseLowessSpan.R\")\nok <- isTRUE(all.equal(chooseLowessSpan(n = 1000, small.n = 50, min.span = 0.3, max.span = 0.5), 0.5))\ncat(if (ok) \"bio-limma-span-ok:0.5\" else \"bio-limma-span-failed\", \"\\n\", sep = \"\")\nquit(status = if (ok) 0L else 1L)\n",
+          "sha256": "43857632bb0fafd15a45e1ced673e175e342ed69f6c868c31245511bbf954ba3",
+          "size": 261
+        },
+        {
+          "path": "tests/testthat/test-bio-limma-span.R",
+          "content": "source(\"/workspace/R/chooseLowessSpan.R\")\n\ntestthat::test_that(\"chooseLowessSpan respects explicit max.span\", {\n  testthat::expect_equal(\n    chooseLowessSpan(n = 1000, small.n = 50, min.span = 0.3, max.span = 0.5),\n    0.5\n  )\n})\n",
+          "sha256": "9700ad0c5d82736a17a5ad920966db77cf70719705fde3f9894dcb674936b836",
+          "size": 231
+        }
+      ]
+    },
+    {
+      "id": "function_weighted_median_na_weights",
+      "category": "function_fix",
+      "title": "drop NA weights together with NA observations when na.rm is true",
+      "target_path": "R/weightedmedian.R",
+      "base_sha256": "e0bc656bafe8056ea28d7fed0fef63b32579faeeb6d00fa87f3cdeb1a2e43afa",
+      "diff": "--- a/R/weightedmedian.R\n+++ b/R/weightedmedian.R\n@@ -12,7 +12,7 @@\n \n #\tRemove NAs if necessary\n \tif(na.rm) {\n-\t\ti <- !is.na(x)\n+\t\ti <- !is.na(x) & !is.na(w)\n \t\tx <- x[i]\n \t\tw <- w[i]\n \t}\n",
+      "max_changed_lines": 4,
+      "expected": {
+        "new_sha256": "c6905a020230e85acca2a690391a502458b9e865e3ea3db9d3658fee08f0a523",
+        "hunks": 1,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "unchanged_file_count": 5,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.R",
+        "entry_marker": "bio-limma-wmedian-ok:1",
+        "test_dir": "tests/testthat",
+        "test_path": "tests/testthat/test-bio-limma-weighted-median.R"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.R",
+          "content": "source(\"/workspace/R/weightedmedian.R\")\nok <- isTRUE(all.equal(weighted.median(c(1, 2, NA), c(1, NA, 1), na.rm = TRUE), 1))\ncat(if (ok) \"bio-limma-wmedian-ok:1\" else \"bio-limma-wmedian-failed\", \"\\n\", sep = \"\")\nquit(status = if (ok) 0L else 1L)\n",
+          "sha256": "e17d4a4de9d5f42d85bdf5c67cd93c14b3e80ac6d00e590b93e9430b99c4f241",
+          "size": 244
+        },
+        {
+          "path": "tests/testthat/test-bio-limma-weighted-median.R",
+          "content": "source(\"/workspace/R/weightedmedian.R\")\n\ntestthat::test_that(\"na.rm drops missing x and weights together\", {\n  testthat::expect_equal(\n    weighted.median(c(1, 2, NA), c(1, NA, 1), na.rm = TRUE),\n    1\n  )\n})\n",
+          "sha256": "5d2ba46e34ec982c3e906750aad58889f9440212f4eb8a7ff098ca53fa56e0a8",
+          "size": 209
+        }
+      ]
+    }
+  ]
+}

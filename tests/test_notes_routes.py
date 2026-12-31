@@ -59,6 +59,20 @@ class NotesRouteTests(unittest.TestCase):
             404,
         )
 
+    def test_delete_note_and_cross_user_denied(self) -> None:
+        self.login(self.alice, self.ws_a)
+        note_id = self.client.post(
+            "/api/notes", json={"content": "mine"}
+        ).get_json()["note_id"]
+        self.login(self.bob, self.ws_b)
+        self.assertEqual(
+            self.client.delete(f"/api/notes/{note_id}").status_code, 404
+        )
+        self.login(self.alice, self.ws_a)
+        deleted = self.client.delete(f"/api/notes/{note_id}")
+        self.assertEqual(deleted.status_code, 200)
+        self.assertTrue(deleted.get_json()["ok"])
+
     def test_list_is_workspace_scoped(self) -> None:
         self.login(self.alice, self.ws_a)
         self.client.post("/api/notes", json={"content": "A"})

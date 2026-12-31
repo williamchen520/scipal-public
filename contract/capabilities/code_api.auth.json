@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "code_api.auth",
+  "title": "Code-RAG API default authentication",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "service_token",
+    "internal_agent"
+  ],
+  "entrypoints": [
+    "http",
+    "code_api"
+  ],
+  "resources": [
+    "code_library"
+  ],
+  "actions": [
+    "read",
+    "write"
+  ],
+  "invariants": [
+    {
+      "id": "CODEAPI-001",
+      "statement": "Code-RAG 未配置内部 token 时 fail-closed，/health 也返回 503 code_auth_not_configured。",
+      "denial": "缺少 token 配置时仍允许请求或返回 200。",
+      "implementation": "code_rag/api.py",
+      "tests": [
+        "tests/test_code_rag_api.py::CodeRagApiTests.test_missing_token_configuration_fails_closed"
+      ]
+    },
+    {
+      "id": "CODEAPI-002",
+      "statement": "配置了内部 token 时请求必须携带匹配的 X-SCIPAL-Internal-Token。",
+      "denial": "缺失或错误 token 被放行时失败。",
+      "implementation": "code_rag/api.py",
+      "tests": [
+        "tests/test_code_rag_api.py::CodeRagApiTests.test_internal_token_required_when_configured"
+      ]
+    },
+    {
+      "id": "CODEAPI-003",
+      "statement": "Code-RAG 工作区绑定默认必填，缺失或错误工作区返回 403。",
+      "denial": "未提供或跨工作区访问被放行时失败。",
+      "implementation": [
+        "code_rag/api.py",
+        "code_rag/authz.py"
+      ],
+      "tests": [
+        "tests/test_code_rag_authz.py::CodeAuthzTests.test_code_api_requires_workspace_by_default",
+        "tests/test_code_rag_authz.py::CodeAuthzTests.test_code_api_requires_workspace_when_configured",
+        "tests/test_code_rag_authz.py::CodeAuthzTests.test_code_api_rejects_wrong_workspace"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不定义 SciPal 主 API 的通用 token 策略。",
+    "不覆盖 code API 业务读写实现。"
+  ],
+  "defaults": {
+    "missing_token_configuration": "fail-closed 503 code_auth_not_configured",
+    "workspace_required": "默认必填"
+  },
+  "migration": null
+}

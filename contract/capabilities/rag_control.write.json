@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "rag_control.write",
+  "title": "RAG control plane writes: plans, worker jobs, index bindings, ledger appends, query and multi-run adjudication",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "rag_plan",
+    "rag_job",
+    "rag_index_binding",
+    "rag_evidence",
+    "rag_artifact",
+    "rag_multi_run",
+    "rag_adjudication",
+    "rag_conflict",
+    "rag_assignment",
+    "rag_finalization"
+  ],
+  "actions": [
+    "plan_create",
+    "plan_approve",
+    "plan_dispatch",
+    "plan_cancel",
+    "job_lease",
+    "job_heartbeat",
+    "job_complete",
+    "job_fail",
+    "binding_register",
+    "evidence_append",
+    "artifact_append",
+    "rag_query",
+    "multi_adjudicate",
+    "multi_conflict",
+    "assignments_create",
+    "multi_finalize"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "rag_control.plan_create"},
+    {"method": "POST", "endpoint": "rag_control.plan_approve"},
+    {"method": "POST", "endpoint": "rag_control.plan_dispatch"},
+    {"method": "POST", "endpoint": "rag_control.plan_cancel"},
+    {"method": "POST", "endpoint": "rag_control.job_lease"},
+    {"method": "POST", "endpoint": "rag_control.job_heartbeat"},
+    {"method": "POST", "endpoint": "rag_control.job_complete"},
+    {"method": "POST", "endpoint": "rag_control.job_fail"},
+    {"method": "POST", "endpoint": "rag_control.binding_register"},
+    {"method": "POST", "endpoint": "rag_control.evidence_append"},
+    {"method": "POST", "endpoint": "rag_control.artifact_append"},
+    {"method": "POST", "endpoint": "rag_control.rag_query"},
+    {"method": "POST", "endpoint": "rag_control.multi_adjudicate"},
+    {"method": "POST", "endpoint": "rag_control.multi_conflict"},
+    {"method": "POST", "endpoint": "rag_control.assignments_create"},
+    {"method": "POST", "endpoint": "rag_control.multi_finalize"}
+  ],
+  "invariants": [
+    {
+      "id": "RAGCONTROL-001",
+      "statement": "plan_create 将 intent/steps/created_by（当前主体或 session，否则 internal）传给 create_plan；PlanError 映射 400，成功返回 201 与 plan。",
+      "denial": "PlanError 未映射 400、失败仍 201、或 created_by 未取服务端主体时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_plan_create_returns_201_and_maps_plan_error"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-002",
+      "statement": "plan_approve 与 plan_dispatch 将业务 PlanError 映射 400、缺失 plan 映射 404，成功返回 200 与 plan。",
+      "denial": "PlanError 未映射 400、未找到 plan 未映射 404、或成功状态码不符时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_plan_approve_returns_plan_and_maps_errors",
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_plan_dispatch_and_cancel_map_errors"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-003",
+      "statement": "plan_cancel 仅在 cancel_plan 返回真时返回 200 与 {ok, plan_id}；不可取消时返回 404。",
+      "denial": "不可取消 plan 仍返回 200、或成功响应缺少 plan_id 时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_plan_dispatch_and_cancel_map_errors"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-004",
+      "statement": "worker 作业端点（lease/heartbeat/complete/fail）要求 X-SCIPAL-RAG-Worker-Token 与环境 token 匹配（否则 403）；complete/fail 无归属返回 409，成功 200。",
+      "denial": "无 token 可调用、错误 token 被接受、归属失败未 409、或参数未委托时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_job_lease_heartbeat_complete_and_fail",
+        "tests/test_rag_plans.py::PlanRouteTests.test_worker_lease_requires_token"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-005",
+      "statement": "binding_register 仅 worker 可调用；委托 register_binding 全字段（schema_version 默认 1、status 默认 active）；ModelError 映射 400，成功 201。",
+      "denial": "非 worker 可注册、缺省字段未应用、ModelError 未映射 400、或成功状态码不符时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_binding_register_maps_model_error",
+        "tests/test_rag_models.py::RagModelRouteTests.test_binding_register_requires_worker"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-006",
+      "statement": "evidence_append 仅 worker 可调用；Idempotency-Key 走 SCOPE_RAG_EVIDENCE；幂等冲突 409、LedgerError 404、成功 201。",
+      "denial": "非 worker 可写证据、幂等冲突未 409、LedgerError 未 404、或成功状态码不符时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_evidence_append_results_and_errors"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-007",
+      "statement": "artifact_append 仅 worker 可调用；Idempotency-Key 走 SCOPE_RAG_ARTIFACT；幂等冲突 409、LedgerError 400、成功 201。",
+      "denial": "非 worker 可写 artifact、幂等冲突未 409、LedgerError 未 400、或成功状态码不符时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_artifact_append_results_and_errors"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-008",
+      "statement": "rag_query 对 capability=multi_search 调用 multi_query（rag_ids/library_id/query/top_k/timeout/created_by/workspace_id），其余 capability 调用 gateway_query；GatewayError 映射 400。",
+      "denial": "multi_search 未路由到 multi_query、参数默认值/来源错误、GatewayError 未映射 400、或成功状态码不符时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_rag_query_multi_and_gateway_errors"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-009",
+      "statement": "multi_adjudicate/multi_conflict 要求人类身份并通过 review 授权；adjudicate 附带 complete_assignment；AdjudicationError 含 finalized 映射 409，否则 400；成功 201。",
+      "denial": "非人类可裁决、未授权仍执行、finalized 未 409、其他领域错误未 400、或成功状态码不符时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_multi_adjudication_and_conflict_map_errors"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-010",
+      "statement": "assignments_create 需 manage_members 授权、multi_finalize 需 finalize 授权；AssignmentError 含 finalized 映射 409 否则 400，FinalizationError 映射 400；成功 201。",
+      "denial": "未授权仍可指派/定稿、finalized 未 409、其他错误未 400、或成功状态码不符时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_control_write_routes.py::RagControlWriteRouteTests.test_assignments_and_finalize_map_errors"
+      ]
+    },
+    {
+      "id": "RAGCONTROL-011",
+      "statement": "访问守卫：worker 仅可访问作业端点（其余 401）；非 user 主体不可调用 HUMAN_CONTROL 端点（403）；multi_run_id 工作区不匹配返回 404。",
+      "denial": "worker 可读/写其他端点、agent 可 dispatch/approve/裁决、或跨工作区 multi run 可访问时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_access.py::RagAccessTest.test_worker_cannot_read_providers",
+        "tests/test_rag_access.py::RagAccessTest.test_agent_cannot_dispatch",
+        "tests/test_rag_access.py::RagAccessTest.test_multi_other_workspace_is_404",
+        "tests/test_rag_plans.py::PlanRouteTests.test_approval_rejects_internal_agent_token",
+        "tests/test_rag_plans.py::PlanRouteTests.test_approval_requires_human_session",
+        "tests/test_rag_adjudication.py::AdjudicationRouteTests.test_conflict_requires_human",
+        "tests/test_rag_assignments.py::AssignmentRouteTests.test_assignment_requires_human",
+        "tests/test_rag_finalization.py::FinalizationRouteTests.test_finalize_requires_human"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 RAG 读取/导出/审计 CSV 路由与 provider 注册表实现。",
+    "不覆盖 plans/adjudication/ledger/assignments/finalization 的服务层状态机实现细节（另有服务层测试）。",
+    "不覆盖真实 PostgreSQL 事务/迁移与跨进程 worker 调度。"
+  ],
+  "defaults": {
+    "worker_header": "X-SCIPAL-RAG-Worker-Token 必须等于 SCIPAL_RAG_WORKER_TOKEN",
+    "lease_seconds": "默认 60",
+    "top_k": "默认 10",
+    "timeout": "默认 30",
+    "schema_version": "binding 默认 1",
+    "binding_status": "默认 active",
+    "human_required": "plan approve/dispatch/cancel 与 multi adjudicate/conflict/assignments/finalize 需要人类身份"
+  },
+  "migration": null
+}

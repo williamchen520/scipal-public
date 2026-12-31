@@ -18,6 +18,7 @@ from flask import Blueprint, jsonify, request
 from contracts import InternalError, NotFound, fail, ok
 from services.review.review_repository import ReviewRepository
 from services.security.principal import current
+from services.security.request_scope import current_actor_scope
 from services.security.object_acl import ObjectRef, authorize_object
 
 
@@ -40,17 +41,35 @@ def build_reviews_blueprint(
         principal = current()
         if principal is None:
             return True
+        workspace_id = str(row.get("workspace_id") or "")
+        if not workspace_id:
+            return False
         return authorize_object(
             principal,
             "read",
             ObjectRef(
                 "review",
                 review_id,
-                str(row.get("workspace_id") or _workspace()),
+                workspace_id,
                 str(row.get("owner_id") or ""),
                 "workspace",
             ),
         ).allowed
+
+    def _visible_store_entry(review_id: str) -> dict[str, Any] | None:
+        if get_review_store is None:
+            return None
+        entry = get_review_store().get(review_id)
+        if entry is None or not _visible(review_id, entry):
+            return None
+        return entry
+
+    def _public_entry(entry: dict[str, Any]) -> dict[str, Any]:
+        return {
+            key: value
+            for key, value in entry.items()
+            if key not in {"owner_id", "workspace_id", "visibility"}
+        }
 
     @bp.get("/reviews")
     def list_reviews():
@@ -87,11 +106,19 @@ def build_reviews_blueprint(
         return jsonify(ok(record))
 
     # ------------------------------------------------- review task / store
+    def _task_scope() -> tuple[str | None, str | None]:
+        return current_actor_scope(db_path)
+
     @bp.get("/review/running_task")
     def review_running_task():
         if get_task_manager is None:
             return jsonify({"running": False})
-        task = get_task_manager().get_running_task()
+        owner, workspace_id = _task_scope()
+        if not owner or not workspace_id:
+            return jsonify({"error": "authentication required"}), 401
+        task = get_task_manager().get_running_task(
+            owner=owner, workspace_id=workspace_id
+        )
         if not task:
             return jsonify({"running": False})
         return jsonify({"running": True, "task": task})
@@ -100,7 +127,12 @@ def build_reviews_blueprint(
     def review_task(task_id: str):
         if get_task_manager is None:
             return jsonify({"error": "Task not found"}), 404
-        task = get_task_manager().get_task(task_id)
+        owner, workspace_id = _task_scope()
+        if not owner or not workspace_id:
+            return jsonify({"error": "authentication required"}), 401
+        task = get_task_manager().get_task(
+            task_id, owner=owner, workspace_id=workspace_id
+        )
         if not task:
             return jsonify({"error": "Task not found"}), 404
         return jsonify(task)
@@ -109,7 +141,12 @@ def build_reviews_blueprint(
     def review_cancel(task_id: str):
         if get_task_manager is None:
             return jsonify({"error": "Task not found or already finished"}), 404
-        if not get_task_manager().cancel_task(task_id):
+        owner, workspace_id = _task_scope()
+        if not owner or not workspace_id:
+            return jsonify({"error": "authentication required"}), 401
+        if not get_task_manager().cancel_task(
+            task_id, owner=owner, workspace_id=workspace_id
+        ):
             return jsonify({"error": "Task not found or already finished"}), 404
         return jsonify({"success": True, "message": "Task cancelled"})
 
@@ -144,16 +181,14 @@ def build_reviews_blueprint(
 
     @bp.get("/review/<review_id>")
     def review_detail(review_id: str):
-        if get_review_store is None:
-            return jsonify({"error": "Review not found or expired"}), 404
-        entry = get_review_store().get(review_id)
+        entry = _visible_store_entry(review_id)
         if entry is None:
             return jsonify({"error": "Review not found or expired"}), 404
-        return jsonify(entry)
+        return jsonify(_public_entry(entry))
 
     @bp.get("/review/<review_id>/sentence/<sentence_id>")
     def review_sentence(review_id: str, sentence_id: str):
-        if get_review_store is None:
+        if _visible_store_entry(review_id) is None:
             return jsonify({"error": "Sentence not found"}), 404
         result = get_review_store().get_sentence(review_id, sentence_id)
         if result is None:

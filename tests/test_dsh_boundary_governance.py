@@ -15,7 +15,7 @@ from unittest import mock
 
 from flask import Flask, g
 
-from mcp_server._env import load_api_env_file
+from mcp_server._env import load_api_env_file, load_harness_env_file
 from plugins.data_sandbox.routes import build_data_blueprint
 from routes.agent_tasks import build_agent_tasks_blueprint
 from routes.hypotheses import build_hypotheses_blueprint
@@ -282,6 +282,27 @@ class McpEnvIsolationTest(unittest.TestCase):
             self.assertNotIn("SCIPAL_CORE_DSN", text, name)
             self.assertNotIn("SCIPAL_CODE_DSN", text, name)
 
+    def test_harness_env_file_loads_only_dedicated_harness_dsn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / "harness.env"
+            env_file.write_text(
+                "\n".join([
+                    "SCIPAL_HARNESS_DSN=postgresql://harness-role@example/harness",
+                    "SCIPAL_CORE_DSN=postgresql://core-role@example/core",
+                    "SCIPAL_PG_DSN=postgresql://other@example/pg",
+                ]) + "\n",
+                encoding="utf-8",
+            )
+            with mock.patch.dict(
+                os.environ,
+                {"SCIPAL_API_ENV_FILE": str(env_file)},
+                clear=True,
+            ):
+                loaded = load_harness_env_file()
+                self.assertIn("SCIPAL_HARNESS_DSN", loaded)
+                self.assertNotIn("SCIPAL_CORE_DSN", os.environ)
+                self.assertNotIn("SCIPAL_PG_DSN", os.environ)
+
 
 class McpBoundarySurfaceTest(unittest.TestCase):
     def _load_module(self, script: str):
@@ -299,7 +320,7 @@ class McpBoundarySurfaceTest(unittest.TestCase):
         mounted = set(re.findall(r"^\s*serverName:\s*([^\s]+)", CORDIS.read_text(encoding="utf-8"), re.M))
         self.assertEqual(mounted, set(policy["mounted_servers"]))
         self.assertEqual(mounted, {item["server"] for item in contract["servers"]})
-        self.assertEqual(len(contract["servers"]), 10)
+        self.assertEqual(len(contract["servers"]), 11)
         for item in contract["servers"]:
             self.assertEqual(set(item["tools"]), set(policy["allowed_tools"][item["server"]]), item["server"])
         for item in policy["human_gated"]:
@@ -336,6 +357,17 @@ class McpBoundarySurfaceTest(unittest.TestCase):
             for tool in tools
         }
         self.assertFalse(human_tools & write_tools)
+
+    def test_harness_evaluate_run_is_human_gated(self):
+        policy = json.loads(POLICY.read_text(encoding="utf-8"))
+        self.assertNotIn(
+            "harness_evaluate_run",
+            policy.get("allowed_write_tools", {}).get("scipal-harness", []),
+        )
+        human_tools = {
+            (item["server"], item["tool"]) for item in policy["human_gated"]
+        }
+        self.assertIn(("scipal-harness", "harness_evaluate_run"), human_tools)
 
     def test_version_lock_doc_matches_contract(self):
         contract = json.loads(CONTRACT.read_text(encoding="utf-8"))

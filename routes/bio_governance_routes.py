@@ -1,16 +1,21 @@
 """Bio contract, inspection, incident, and platform routes."""
 from __future__ import annotations
 
+from contracts.public_error import public_error
+
+
 def register_routes(bp, context, error, _bio) -> None:
     # route group
     def tool_contract_error(exc: _bio.ToolContractError):
         status = 404 if exc.code == "contract_not_found" else 409 if exc.code in {
             "invalid_contract_status", "contract_not_in_review"
         } else 400
-        return _bio.jsonify({"error": str(exc), "code": exc.code}), status
+        payload, status = public_error({"error": str(exc), "code": exc.code}, status)
+        return _bio.jsonify(payload), status
 
     @bp.post("/api/bio/tool-contracts")
     def tool_contract_create():
+        _bio.require_human_action()
         user_id, workspace_id = context()
         if not user_id:
             return error("authentication required", 401)
@@ -50,6 +55,7 @@ def register_routes(bp, context, error, _bio) -> None:
 
     @bp.post("/api/bio/tool-contracts/<contract_id>/submit")
     def tool_contract_submit(contract_id: str):
+        _bio.require_human_action()
         user_id, workspace_id = context()
         if not user_id:
             return error("authentication required", 401)
@@ -248,7 +254,8 @@ def register_routes(bp, context, error, _bio) -> None:
         status = 404 if exc.code in {"incident_not_found", "repair_not_found", "rerun_not_found"} else 409 if exc.code in {
             "incident_closed", "repair_not_proposed", "repair_not_approved", "rerun_not_completed", "closure_evidence_required"
         } else 400
-        return _bio.jsonify({"error": str(exc), "code": exc.code}), status
+        payload, status = public_error({"error": str(exc), "code": exc.code}, status)
+        return _bio.jsonify(payload), status
 
     @bp.post("/api/bio/incidents")
     def bio_incident_create():
@@ -396,7 +403,11 @@ def register_routes(bp, context, error, _bio) -> None:
                 approval_id=approval_id, approval_scope=approval_scope,
             )
         except _bio.ToolReleaseError as exc:
-            return _bio.jsonify({"error": str(exc), "code": exc.code}), 404 if exc.code == "tool_release_not_found" else 409
+            payload, status = public_error(
+                {"error": str(exc), "code": exc.code},
+                404 if exc.code == "tool_release_not_found" else 409,
+            )
+            return _bio.jsonify(payload), status
         return _bio.jsonify(row)
 
 
@@ -416,12 +427,11 @@ def register_routes(bp, context, error, _bio) -> None:
 
     @bp.post("/api/bio/platform/refresh-providers")
     def bio_platform_refresh_providers():
+        _bio.require_human_action()
         user_id, workspace_id = context()
         if not user_id:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
         return _bio.jsonify({"providers": _bio.refresh_provider_health()})
-
-
 

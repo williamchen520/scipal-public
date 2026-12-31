@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "id": "projects.write",
+  "title": "Project create, update, copy, membership and link writes",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "project",
+    "project_member",
+    "project_link"
+  ],
+  "actions": [
+    "create",
+    "update",
+    "copy",
+    "add_member",
+    "remove_member",
+    "link",
+    "unlink"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "projects.projects_create"},
+    {"method": "PUT", "endpoint": "projects.projects_update"},
+    {"method": "POST", "endpoint": "projects.projects_copy"},
+    {"method": "POST", "endpoint": "projects.projects_add_member"},
+    {"method": "DELETE", "endpoint": "projects.projects_remove_member"},
+    {"method": "POST", "endpoint": "projects.project_link_create"},
+    {"method": "DELETE", "endpoint": "projects.project_link_delete"}
+  ],
+  "invariants": [
+    {
+      "id": "PROJECT-001",
+      "statement": "项目创建/更新/复制需登录并绑定当前工作区：创建返回 201；owner 可更新，非 owner 更新返回 404；仅 workspace owner/pi 可复制，复制生成新 project_id、copied_from 与 'Copy of <name>'。",
+      "denial": "非 owner 可更新、复制未生成新 id/copied_from、或非 owner/pi 可复制时失败。",
+      "implementation": "routes/projects.py",
+      "tests": [
+        "tests/test_projects_routes.py::ProjectRouteTests.test_create_and_get",
+        "tests/test_projects_routes.py::ProjectRouteTests.test_non_owner_cannot_update",
+        "tests/test_projects_routes.py::ProjectRouteTests.test_owner_can_update_project",
+        "tests/test_projects_routes.py::ProjectRouteTests.test_owner_can_copy_project_and_member_cannot"
+      ]
+    },
+    {
+      "id": "PROJECT-002",
+      "statement": "项目成员管理：owner 可添加/移除项目成员；添加后成员可读项目，移除后不可读；移除最后一个 owner 必须被拒绝（400）。",
+      "denial": "被移除成员仍可读项目、非 owner 可改成员、或最后 owner 被移除时失败。",
+      "implementation": "routes/projects.py",
+      "tests": [
+        "tests/test_projects_routes.py::ProjectRouteTests.test_member_sees_joined_project",
+        "tests/test_projects_routes.py::ProjectRouteTests.test_owner_can_remove_member_and_last_owner_is_protected"
+      ]
+    },
+    {
+      "id": "PROJECT-003",
+      "statement": "项目链接写操作只接受 claim/review/artifact；目标必须属于当前 workspace，写入/删除按 project_id 与 workspace_id 过滤；非法 kind 返回 400；写链接前需 human action gate。",
+      "denial": "非法 kind 被接受、链接写入/删除缺少 workspace 过滤、或写链接绕过 human gate 时失败。",
+      "implementation": "routes/projects.py",
+      "tests": [
+        "tests/test_projects_routes.py::ProjectRouteTests.test_project_link_create_and_delete_are_workspace_scoped",
+        "tests/test_projects_routes.py::ProjectRouteTests.test_project_link_rejects_invalid_kind"
+      ]
+    },
+    {
+      "id": "PROJECT-004",
+      "statement": "项目创建/更新/复制/添加成员端点未登录返回 401。",
+      "denial": "未登录写请求返回 2xx/5xx 而不是 401 时失败。",
+      "implementation": "routes/projects.py",
+      "tests": [
+        "tests/test_projects_routes.py::ProjectRouteTests.test_project_writes_require_login"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖项目读取/导出与审计（见 audit.reports 及读取路由）。",
+    "不覆盖 human action 令牌语义本身（见 security.human_gate）。",
+    "不覆盖 PostgreSQL 真实事务/并发与迁移回滚。"
+  ],
+  "defaults": {
+    "membership": "owner 可更新/复制/管理成员；非 owner 更新返回 404",
+    "copy": "仅 workspace owner/pi；新 project 状态 planning，name='Copy of <source>'",
+    "link_kinds": "claim / review / artifact；非法 kind 400",
+    "human_gate": "project links 写操作先调用 require_human_action"
+  },
+  "migration": null
+}

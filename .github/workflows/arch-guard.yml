@@ -27,6 +27,7 @@ on:
       - "docs/architecture/generated/**"
       - "docs/architecture/baselines.json"
       - "docs/sdd/**"
+      - ".github/workflows/**"
       - "contract/spec.json"
       - "services/**"
       - "code_rag/**"
@@ -70,6 +71,8 @@ jobs:
         run: python scripts/bio_boundary_guard.py
       - name: Validate ARCHITECTURE.json against Flask routes
         run: python scripts/validate_arch.py
+      - name: Check ARCHITECTURE human approval marker
+        run: python scripts/check_architecture_approval.py --base origin/${{ github.base_ref || 'dev' }} --head HEAD
       - name: Check generated route manifest
         run: python scripts/export_routes.py --check
       - name: Check generated global code map
@@ -110,7 +113,7 @@ jobs:
         run: python scripts/check_frontend_boundary.py
       - name: Check stock module overwrite gate
         run: python scripts/precheck_stock_module.py --base origin/${{ github.base_ref || 'dev' }}
-      - name: Check PRE-002 change-size gate
+      - name: Check PRE-002 risk gate
         env:
-          SCIPAL_BULK_CHANGE_APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'BULK_CHANGE_APPROVED') && '1' || '0' }}
-        run: python scripts/precheck_change_size.py --base origin/${{ github.base_ref || 'dev' }}
+          SCIPAL_HUMAN_APPROVAL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'BULK_CHANGE_APPROVED') && '1' || '0' }}
+        run: python scripts/precheck_change_size.py --base origin/${{ github.base_ref || 'dev' }} --policy v2 --enforce-risk

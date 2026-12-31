@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "id": "review_projects.write",
+  "title": "Systematic review project writes: papers, screening, evidence, imports, members and webhooks",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "review_project",
+    "review_paper",
+    "review_evidence",
+    "review_webhook",
+    "review_member"
+  ],
+  "actions": [
+    "create_project",
+    "add_papers",
+    "screen",
+    "extract_evidence",
+    "extract_pico",
+    "risk_of_bias",
+    "from_watch",
+    "adjudicate",
+    "add_member",
+    "import_project",
+    "import_records",
+    "import_file",
+    "add_webhook",
+    "delete_webhook"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "review_projects.projects"},
+    {"method": "POST", "endpoint": "review_projects.papers"},
+    {"method": "POST", "endpoint": "review_projects.screen"},
+    {"method": "POST", "endpoint": "review_projects.evidence"},
+    {"method": "POST", "endpoint": "review_projects.extract_pico"},
+    {"method": "POST", "endpoint": "review_projects.rob"},
+    {"method": "POST", "endpoint": "review_projects.from_watch"},
+    {"method": "POST", "endpoint": "review_projects.adjudicate"},
+    {"method": "POST", "endpoint": "review_projects.project_members"},
+    {"method": "POST", "endpoint": "review_projects.import_project"},
+    {"method": "POST", "endpoint": "review_projects.import_records"},
+    {"method": "POST", "endpoint": "review_projects.import_file"},
+    {"method": "POST", "endpoint": "review_projects.webhooks"},
+    {"method": "DELETE", "endpoint": "review_projects.delete_webhook"}
+  ],
+  "invariants": [
+    {
+      "id": "REVIEWPROJECT-001",
+      "statement": "POST /api/review-projects 需要非空 name（缺失 400）；以 g.owner 创建项目并写 project_created 审计事件，成功返回 201 project_id。",
+      "denial": "缺 name 仍创建、owner 未绑定、或成功未返回 201 时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_projects_create_requires_name_and_audits"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-002",
+      "statement": "papers 写路由按其 paper_ids 数量 add_papers 并审计；evidence 写路由需项目存在/可访问（否则 404），逐篇 extract_evidence + add_evidence 并返回 added/rows。",
+      "denial": "缺项目仍写、evidence 未逐篇抽取或 added/rows 缺失时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_papers_and_evidence_add"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-003",
+      "statement": "screen/adjudicate 需要 human action；paper_id 与 decision 必填（缺失 400）；使用 server actor 而非客户端 reviewer/editor；成功返回 prisma/conflicts 结果。",
+      "denial": "缺 human action 可写、客户端可伪造 actor、缺字段仍处理、或成功未返回结果时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_screen_and_adjudicate_validate_and_return_results",
+        "tests/test_systematic_ownership.py::SystematicIdentityTest.test_screen_uses_server_actor_not_client_reviewer",
+        "tests/test_systematic_ownership.py::SystematicIdentityTest.test_adjudicate_uses_server_actor_not_client_editor",
+        "tests/test_dsh_boundary_governance.py::SystematicReviewHumanGateTest.test_agent_cannot_screen_or_adjudicate",
+        "tests/test_dsh_boundary_governance.py::SystematicReviewHumanGateTest.test_user_can_screen"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-004",
+      "statement": "extract_pico 需要项目存在且可访问（否则 404）；调用 pico.auto_pico_pg 返回结果并审计。",
+      "denial": "缺失项目仍抽取、或成功结果缺失时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_pico_extract_and_missing_project"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-005",
+      "statement": "risk-of-bias POST 与 project import 在离线模式下固定返回 410 FEATURE_OFFLINE_PG_ONLY。",
+      "denial": "离线端点返回 2xx 或非 410 时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_offline_endpoints_return_410"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-006",
+      "statement": "from-watch 需要项目存在/可访问与 run_id（缺失 400）；调用 add_from_watch 并返回 added。",
+      "denial": "缺 run_id 仍导入、或 added 缺失时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_from_watch_requires_run_id_and_imports"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-007",
+      "statement": "members 写路由仅项目 owner 可添加成员（否则 403）；member 必填（缺失 400）；成功返回 members。",
+      "denial": "非 owner 可添加、缺 member 仍添加、或成功未返回 members 时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_members_add_requires_owner"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-008",
+      "statement": "import-records 的 records 必须为列表且 <=1000（否则 413）；成功调用 import_records 并返回 matched/unmatched。",
+      "denial": "非列表/超 1000 被接受、或成功计数缺失时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_import_records_limits_and_imports"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-009",
+      "statement": "import-file 需要 file 字段（缺失 400）；<=5MB；parse_file 解析不到记录返回 400；成功返回 parsed 与 import 结果。",
+      "denial": "缺文件仍处理、无记录仍成功、或 parsed 缺失时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_import_file_requires_file_and_parses"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-010",
+      "statement": "webhooks 创建要求可访问项目与 http(s) URL（否则 400），成功返回 201 id；DELETE 仅在可访问项目下删除并返回 deleted id。",
+      "denial": "非法 URL 被接受、越权 webhook 被创建/删除、或成功状态码不符时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_write_routes.py::SystematicWriteRouteTests.test_webhook_create_requires_http_url_and_delete"
+      ]
+    },
+    {
+      "id": "REVIEWPROJECT-011",
+      "statement": "所有带 project_id 的 review_projects 端点共享 owner 可访问性守卫：不可访问返回 404。",
+      "denial": "不可访问项目仍可写读时失败。",
+      "implementation": "routes/systematic_review.py",
+      "tests": [
+        "tests/test_systematic_ownership.py::SystematicOwnershipTest.test_other_workspace_project_is_404"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 review_projects 读取/导出/报告端点与 pg_systematic 存储实现。",
+    "不覆盖真实 PostgreSQL 系统综述（原 SCIPAL_CORE_DSN/SCIPAL_PG_DSN 门控测试）。",
+    "不覆盖通知投递、webhook 发送与解析器内部实现。"
+  ],
+  "defaults": {
+    "owner": "g.owner；缺失时 default",
+    "human_gated": "screen/adjudicate 需要 human action",
+    "server_actor": "screen/adjudicate 使用 server principal，不接受客户端 reviewer/editor",
+    "offline": "risk-of-bias POST / project import 返回 410",
+    "limits": "import-records <=1000；import-file <=5MB"
+  },
+  "migration": null
+}

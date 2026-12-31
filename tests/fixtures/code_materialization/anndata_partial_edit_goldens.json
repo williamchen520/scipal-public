@@ -1,0 +1,397 @@
+{
+  "schema": "scipal.anndata_partial_edit_goldens.v1",
+  "contract_version": "2026-12-28.1",
+  "source_snapshot": {
+    "dist_snapshot": "tests/fixtures/code_materialization/snapshots/anndata-0.13.5",
+    "distribution": "anndata",
+    "version": "0.13.5",
+    "source_archive_sha256": "232fffabcfd91a520a405d1b1f7062df957a4c46e23bd039bc8fab4c72afd82b",
+    "tree_sha256": "sha256:d7a1a61afb4274dc33e8a34bb6b72fb22473f7997d8a24cce4448b329d836545",
+    "file_count": 54,
+    "files": [
+      {
+        "path": "LICENSE",
+        "sha256": "6d3e5988d3ac66cbc775aa86b9f43c52cfbd54c9417eb988a9112d3b222ae073",
+        "size": 1605
+      },
+      {
+        "path": "pyproject.toml",
+        "sha256": "db6f4db529e45907a524d9bf1c4a8d03ab8074d7318a5f24e834287e5b37d277",
+        "size": 9866
+      },
+      {
+        "path": "SOURCE.json",
+        "sha256": "76d7db88bc286e543819311d41459e9516e91eab4f3663515ce62871cb529d94",
+        "size": 669
+      },
+      {
+        "path": "src/anndata/__init__.py",
+        "sha256": "009e846944a1f19c047bbc2c19c0c1adc14ea8ddba465c139156f9352f57e4c0",
+        "size": 1755
+      },
+      {
+        "path": "src/anndata/_core/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      {
+        "path": "src/anndata/_core/access.py",
+        "sha256": "5ce82bb40e3cea59d5515a0638472d12239afb0ebaef7de836cf32537490b4e5",
+        "size": 926
+      },
+      {
+        "path": "src/anndata/_core/aligned_df.py",
+        "sha256": "621b2aabd92e9da6f038790880537784c0f051925e65452018ccc0d1e3b7c433",
+        "size": 4618
+      },
+      {
+        "path": "src/anndata/_core/aligned_mapping.py",
+        "sha256": "ac416f4e638de53b100f431fb7ebfde7c3efbfd934cf84fa3ae14b135d678dce",
+        "size": 19663
+      },
+      {
+        "path": "src/anndata/_core/anndata.py",
+        "sha256": "34b10e0b3e4d9eeafa2c46993c0e3bed676a08bace574963154fdcbbe2ee390b",
+        "size": 77306
+      },
+      {
+        "path": "src/anndata/_core/extensions.py",
+        "sha256": "24ff2d8cdf50ebef572f13186d7e32fe6abdc74f38344920778fb5ca21972db5",
+        "size": 260
+      },
+      {
+        "path": "src/anndata/_core/file_backing.py",
+        "sha256": "7e8e59f1eab2d25be9dbef8d4d7c08921bda6263ddd89fde93d7f6e7ffe1356c",
+        "size": 5845
+      },
+      {
+        "path": "src/anndata/_core/index.py",
+        "sha256": "281bf14fda73d472355c4ef89a177298347f64580358dbc30f2d2a8b0f6200c0",
+        "size": 20770
+      },
+      {
+        "path": "src/anndata/_core/merge.py",
+        "sha256": "ca072d872ec80e79874ae8960580de70e4d2c5f4f8a9b15e5769e436db6db73d",
+        "size": 65807
+      },
+      {
+        "path": "src/anndata/_core/raw.py",
+        "sha256": "970960d6899e05a85f22e83df8a458a59bb491b107a3c6be28098e1f3eb5cd8f",
+        "size": 9274
+      },
+      {
+        "path": "src/anndata/_core/sparse_dataset.py",
+        "sha256": "901d0a744cc130d775e7c3291daefef888997fc9da68a6450b27b3085d449288",
+        "size": 25339
+      },
+      {
+        "path": "src/anndata/_core/storage.py",
+        "sha256": "91ebdbed966b90251e9b9ab8d0b54b4014818628951a2e2f02b7b061c0ad875c",
+        "size": 4341
+      },
+      {
+        "path": "src/anndata/_core/views.py",
+        "sha256": "a6af47e0de4fe052110532e3d5fa1511f593fdf4c5eaa8b915b2a4dc5f092ccd",
+        "size": 20163
+      },
+      {
+        "path": "src/anndata/_core/xarray.py",
+        "sha256": "1796ec552017dde090897119f30af5a8e7d3528385cf1bf1ad3d504824657eb8",
+        "size": 19124
+      },
+      {
+        "path": "src/anndata/_io/__init__.py",
+        "sha256": "7e5d5d1a49a5ccc7e2d80418796b57c20d3c4c30c70288b4c137fd0da189e9e2",
+        "size": 349
+      },
+      {
+        "path": "src/anndata/_io/h5ad.py",
+        "sha256": "1c50c59c9a09aca2c94eaf501ebd31787cd1388cd6987fba4d3c5da3b4dcf955",
+        "size": 14554
+      },
+      {
+        "path": "src/anndata/_io/read.py",
+        "sha256": "2142dd72dd1f59bf9f443529d9614ff307c20a4e0d5d274ecec7099a60a0235b",
+        "size": 17267
+      },
+      {
+        "path": "src/anndata/_io/specs/__init__.py",
+        "sha256": "2a1c1042afc14ec9ab66d67993e54fee7e8499c974332c96498ae6bccd8fc133",
+        "size": 453
+      },
+      {
+        "path": "src/anndata/_io/specs/lazy_methods.py",
+        "sha256": "41816ec7c0891bc4e7088e3eae0ca402ec4ba19f9fcc4a312b819891f903e072",
+        "size": 14413
+      },
+      {
+        "path": "src/anndata/_io/specs/methods.py",
+        "sha256": "e98143ed9f207f082458476ca6cf74775e19f87e5236f13d52b2e81dc2dfe90a",
+        "size": 56706
+      },
+      {
+        "path": "src/anndata/_io/specs/registry.py",
+        "sha256": "baade201c1be549a4ef8cd0cb366eb8dbfe92df2623b2530d079a7f0dd50312f",
+        "size": 19694
+      },
+      {
+        "path": "src/anndata/_io/utils.py",
+        "sha256": "a317909b2c6f81145051accab6144387075b8d0c724299b032e748200a59e8fa",
+        "size": 11236
+      },
+      {
+        "path": "src/anndata/_io/write.py",
+        "sha256": "b53bea3ca45aa2327eb7f303961e8d61d445ab20786638082f6b61d781518808",
+        "size": 5192
+      },
+      {
+        "path": "src/anndata/_io/zarr.py",
+        "sha256": "476799a662f234754bb77bb426a32540733bc07d261e393b3a5cb7b54ae0fee5",
+        "size": 9380
+      },
+      {
+        "path": "src/anndata/_settings.py",
+        "sha256": "5bd856d68b2c48aba8622571ed2d669da9f18d76bb7b86a2aec5db94d5df7c1a",
+        "size": 3195
+      },
+      {
+        "path": "src/anndata/_types.py",
+        "sha256": "bd57e80b8034d069b4cc861e11f4e353ae0a989193a7cb8fc68486177fd88f62",
+        "size": 6732
+      },
+      {
+        "path": "src/anndata/_warnings.py",
+        "sha256": "40e540c41de26cdb68f87a9c55e87bb94df55c42c7246da0a232ab606128ce38",
+        "size": 1783
+      },
+      {
+        "path": "src/anndata/abc.py",
+        "sha256": "3f2465dbdce5bfad1f2b0cbc6d79d051a1b37b5a5524f35e6a65ade66bfc35a2",
+        "size": 1946
+      },
+      {
+        "path": "src/anndata/acc/__init__.py",
+        "sha256": "20ff9f731b878e9b777dedc3cc5d559355f74ec38f84ccd9d01b0ad20f379eab",
+        "size": 32206
+      },
+      {
+        "path": "src/anndata/acc/_parse_json.py",
+        "sha256": "055baa09e0ace025efc1a6e7d09841e7526d492ff33c0e620ad0432c048622ad",
+        "size": 2917
+      },
+      {
+        "path": "src/anndata/acc/_parse_str.py",
+        "sha256": "bddd36d967fe476d10a422ee5920d672dad6e6299b264ef9e54c0bcace95d1fb",
+        "size": 4921
+      },
+      {
+        "path": "src/anndata/acc/acc-schema-v1.json",
+        "sha256": "816fd92cd8b725d715c0b576a14c9e235b79019eb6d3743357b9a41ccc43b2ff",
+        "size": 4112
+      },
+      {
+        "path": "src/anndata/compat/__init__.py",
+        "sha256": "13686f80e2f01eea575a853f7a88a1faacecaecf9e6be7e94a8daf45edf9e8d2",
+        "size": 17733
+      },
+      {
+        "path": "src/anndata/experimental/__init__.py",
+        "sha256": "98b9029593adb640c78c0cf6244e10ec64896e3fdfeec7ee63e2915b404bc051",
+        "size": 1716
+      },
+      {
+        "path": "src/anndata/experimental/_dispatch_io.py",
+        "sha256": "a2ed738a4a785e3213b53b2b29043b5e6faef2e90c686dbfe8fc088286a5200a",
+        "size": 1934
+      },
+      {
+        "path": "src/anndata/experimental/backed/__init__.py",
+        "sha256": "f01724292def6ac0cc0df13cda328007dbfb81284d2050aac1a5358ca80b4d66",
+        "size": 237
+      },
+      {
+        "path": "src/anndata/experimental/backed/_compat.py",
+        "sha256": "e9421b9ef76187eb06f6a071fd51d3d0bff992da5e35086d0adf5efb5709c2e8",
+        "size": 537
+      },
+      {
+        "path": "src/anndata/experimental/backed/_io.py",
+        "sha256": "84c7c9a306617f4f4999991f190f712f431d310f710f6627c9e1e052e141012c",
+        "size": 6957
+      },
+      {
+        "path": "src/anndata/experimental/backed/_lazy_arrays.py",
+        "sha256": "bfe369bc03e7183322ceaf4e402d1c76ea10cace35cdb48b04296ded25a96f76",
+        "size": 7787
+      },
+      {
+        "path": "src/anndata/experimental/merge.py",
+        "sha256": "2d5a7c5bd564d6064b765295249aa6d030eb45669fcaef35ef54812e4fb230f9",
+        "size": 26072
+      },
+      {
+        "path": "src/anndata/experimental/multi_files/__init__.py",
+        "sha256": "029b2feb5ad9db67780557f17cc0bde610b3ba2621f73d8b10a7d11913c481f2",
+        "size": 112
+      },
+      {
+        "path": "src/anndata/experimental/multi_files/_anncollection.py",
+        "sha256": "c43452c0c6c6211ab0969c0d4875c5ebb9c0520a838c27c4b2f30b72c1824ca2",
+        "size": 37368
+      },
+      {
+        "path": "src/anndata/experimental/pytorch/__init__.py",
+        "sha256": "052effa1c5ac16d155ca6e82edb5646dcb4b7215e78bf963c09e9124bb36c6b7",
+        "size": 100
+      },
+      {
+        "path": "src/anndata/experimental/pytorch/_annloader.py",
+        "sha256": "af202139f5323aec80217cdaf03437eef7cb089ea823fd6afe97a7a1ed700b68",
+        "size": 8335
+      },
+      {
+        "path": "src/anndata/io.py",
+        "sha256": "c64ebcfe520532403ba8fd247e2c6bfc95281a7ce106930e326beafa296493e5",
+        "size": 724
+      },
+      {
+        "path": "src/anndata/logging.py",
+        "sha256": "f83abb3d2f460c14c7e06e0b1d45998865de653c99070b08fac5210b57910926",
+        "size": 1719
+      },
+      {
+        "path": "src/anndata/py.typed",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      {
+        "path": "src/anndata/types.py",
+        "sha256": "38d1b2ea25d4e66fa36c1993a0f7bd1660d49c92dbcca36de638c4cc42567895",
+        "size": 2070
+      },
+      {
+        "path": "src/anndata/typing.py",
+        "sha256": "d62e4578e10c585d30b91ecd027744f5f45ab0d0a612445ac8acff85e9588bef",
+        "size": 3479
+      },
+      {
+        "path": "src/anndata/utils.py",
+        "sha256": "c50e169730130b7ee90ba80bfef8087e2a8a8d67eb1b0fcc9a417a28bc75f5e8",
+        "size": 15603
+      }
+    ]
+  },
+  "image": {
+    "tag": "scipal-bio-goldens:scanpy-1.12.5",
+    "digest": "sha256:3aaeac980717ff4f7f8dfdc86b68fb9a9c1c49a5dcc2956f365304702469ae08",
+    "base_tag": "scipal-app:latest",
+    "base_digest": "sha256:567f2b8d75a5522ee846a7adf43b33d139db12060e2462df8ca33e19c607db5f",
+    "python": "3.12",
+    "scanpy": "1.12.5",
+    "anndata": "0.13.5"
+  },
+  "cases": [
+    {
+      "id": "threshold_h5_copy_min_rows",
+      "category": "threshold",
+      "title": "lower the chunked h5 copy row threshold from 1000 to 512",
+      "target_path": "src/anndata/_settings.py",
+      "base_sha256": "d8036653f7ad9f9e7565aa4e027c817b6e1113b0a9d936808f9457c02f2a363b",
+      "diff": "--- a/src/anndata/_settings.py\n+++ b/src/anndata/_settings.py\n@@ -45,7 +45,7 @@\n     use_sparse_array_on_read: bool = False\n     \"\"\"Whether or not to use :class:`scipy.sparse.sparray` as the default class when reading in data\"\"\"\n \n-    min_rows_for_chunked_h5_copy: Annotated[int, Field(gt=0)] = 1000\n+    min_rows_for_chunked_h5_copy: Annotated[int, Field(gt=0)] = 512\n     \"\"\"Minimum number of rows at a time to copy when writing out an H5 Dataset to a new location\"\"\"\n \n     disallow_forward_slash_in_h5ad: bool = True\n",
+      "max_changed_lines": 8,
+      "expected": {
+        "new_sha256": "96a914a1099db6bedc5e8b3d55701a098204102765d76239b1b935e343661c8c",
+        "hunks": 1,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "unchanged_file_count": 53,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.py",
+        "entry_marker": "bio-anndata-chunking-ok:512",
+        "test_path": "tests/bio_anndata/test_threshold.py"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.py",
+          "content": "import numpy as np\nfrom anndata._io.specs.methods import _iter_chunks_for_copy\n\n\nclass _Elem:\n    shape = (1500, 4)\n    chunks = None\n    dtype = np.dtype(\"float32\")\n\n\nclass _Dest:\n    chunks = None\n\n\ndef main():\n    chunks = list(_iter_chunks_for_copy(_Elem(), _Dest()))\n    ok = chunks == [slice(0, 512), slice(512, 1024), slice(1024, 1500)]\n    print(\"bio-anndata-chunking-ok:512\" if ok else \"bio-anndata-chunking-failed\")\n    return 0 if ok else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+          "sha256": "2d7e7e4160e2f1540abd3912d8a23cf61988288bc16dbb9666298d6ccffc00bd",
+          "size": 510
+        },
+        {
+          "path": "tests/bio_anndata/test_threshold.py",
+          "content": "import unittest\n\nimport numpy as np\n\nfrom anndata import settings\nfrom anndata._io.specs.methods import _iter_chunks_for_copy\n\n\nclass _Elem:\n    shape = (1500, 4)\n    chunks = None\n    dtype = np.dtype(\"float32\")\n\n\nclass _Dest:\n    chunks = None\n\n\nclass ChunkCopyThresholdTest(unittest.TestCase):\n    def test_default_chunk_rows_are_512(self):\n        self.assertEqual(settings.min_rows_for_chunked_h5_copy, 512)\n        chunks = list(_iter_chunks_for_copy(_Elem(), _Dest()))\n        self.assertEqual(\n            chunks,\n            [slice(0, 512), slice(512, 1024), slice(1024, 1500)],\n        )\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "sha256": "3a7c837194751e239fdcf3e120ff0787671fe9f2eb3f4fdaa6515929d0681998",
+          "size": 647
+        }
+      ]
+    },
+    {
+      "id": "parameter_index_unique_start",
+      "category": "parameter_passing",
+      "title": "add a start parameter to make_index_unique suffix numbering",
+      "target_path": "src/anndata/utils.py",
+      "base_sha256": "024a1c26296c0db007d8fda0ddbb8305d66ebadbaf6326ed5f725657ab04900f",
+      "diff": "--- a/src/anndata/utils.py\n+++ b/src/anndata/utils.py\n@@ -223,7 +223,7 @@\n     pass\n \n \n-def make_index_unique(index: pd.Index[str], join: str = \"-\") -> pd.Index[str]:\n+def make_index_unique(index: pd.Index[str], join: str = \"-\", start: int = 1) -> pd.Index[str]:\n     \"\"\"\n     Makes the index unique by appending a number string to each duplicate index element:\n     '1', '2', etc.\n@@ -237,6 +237,8 @@\n     ----------\n     join\n          The connecting string between name and integer.\n+    start\n+         The integer at which suffix numbering begins.\n \n     Examples\n     --------\n@@ -262,7 +264,7 @@\n     for i, v in enumerate(values_dup):\n         while True:\n             counter[v] += 1\n-            tentative_new_name = v + join + str(counter[v])\n+            tentative_new_name = v + join + str(counter[v] + start - 1)\n             if tentative_new_name not in values_set:\n                 values_set.add(tentative_new_name)\n                 values_dup[i] = tentative_new_name\n",
+      "max_changed_lines": 8,
+      "expected": {
+        "new_sha256": "21a7426acded900fadf243daff94084a1eeddf10e571ee56e3e8a9371c474f02",
+        "hunks": 3,
+        "lines_added": 4,
+        "lines_removed": 2,
+        "unchanged_file_count": 53,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.py",
+        "entry_marker": "bio-anndata-index-unique-ok:2",
+        "test_path": "tests/bio_anndata/test_parameter.py"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.py",
+          "content": "import warnings\n\nimport pandas as pd\n\nfrom anndata.utils import make_index_unique\n\n\ndef main():\n    with warnings.catch_warnings():\n        warnings.simplefilter(\"ignore\")\n        result = list(make_index_unique(pd.Index([\"a\", \"a\", \"a-2\"]), start=2))\n    ok = result == [\"a\", \"a-3\", \"a-2\"]\n    print(\"bio-anndata-index-unique-ok:2\" if ok else \"bio-anndata-index-unique-failed\")\n    return 0 if ok else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+          "sha256": "724813b13b6c8639542f396e87632e03a7d60ad37f553389fe210660b5dd2af0",
+          "size": 462
+        },
+        {
+          "path": "tests/bio_anndata/test_parameter.py",
+          "content": "import unittest\nimport warnings\n\nimport pandas as pd\n\nfrom anndata.utils import make_index_unique\n\n\nclass IndexUniqueStartParameterTest(unittest.TestCase):\n    def test_start_passes_through_to_suffix_numbering(self):\n        with warnings.catch_warnings():\n            warnings.simplefilter(\"ignore\")\n            result = make_index_unique(pd.Index([\"a\", \"a\", \"a-2\"]), start=2)\n        self.assertEqual(list(result), [\"a\", \"a-3\", \"a-2\"])\n\n    def test_default_start_keeps_first_suffix(self):\n        self.assertEqual(\n            list(make_index_unique(pd.Index([\"a\", \"a\"]))),\n            [\"a\", \"a-1\"],\n        )\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "sha256": "d13356246afadfb193c353767e3157b6f4971207e0fe878fbeb87140e9007763",
+          "size": 662
+        }
+      ]
+    },
+    {
+      "id": "function_ensure_df_empty_sparse",
+      "category": "function_fix",
+      "title": "do not treat an empty DataFrame as all-sparse in ensure_df_homogeneous",
+      "target_path": "src/anndata/utils.py",
+      "base_sha256": "024a1c26296c0db007d8fda0ddbb8305d66ebadbaf6326ed5f725657ab04900f",
+      "diff": "--- a/src/anndata/utils.py\n+++ b/src/anndata/utils.py\n@@ -309,7 +309,7 @@\n     df: pd.DataFrame, name: str\n ) -> np.ndarray | sparse.csr_matrix:\n     # TODO: rename this function, I would not expect this to return a non-dataframe\n-    if all(isinstance(dt, pd.SparseDtype) for dt in df.dtypes):\n+    if len(df.dtypes) and all(isinstance(dt, pd.SparseDtype) for dt in df.dtypes):\n         arr = df.sparse.to_coo().tocsr()\n     else:\n         arr = df.to_numpy()\n",
+      "max_changed_lines": 8,
+      "expected": {
+        "new_sha256": "a01ccebc2eda91050c81880832ba891f87a305ea2c82ba3543bee36c44cb51ab",
+        "hunks": 1,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "unchanged_file_count": 53,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.py",
+        "entry_marker": "bio-anndata-empty-df-ok",
+        "test_path": "tests/bio_anndata/test_function.py"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.py",
+          "content": "import warnings\n\nimport pandas as pd\n\nfrom anndata.utils import ensure_df_homogeneous\n\n\ndef main():\n    with warnings.catch_warnings():\n        warnings.simplefilter(\"ignore\")\n        arr = ensure_df_homogeneous(pd.DataFrame(), \"obs\")\n    ok = arr.shape == (0, 0) and arr.dtype == \"float64\"\n    print(\"bio-anndata-empty-df-ok\" if ok else \"bio-anndata-empty-df-failed\")\n    return 0 if ok else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+          "sha256": "913bdba25329f182133b7de00e48887cb5f56c515526d1f64eb50f1c844d6f9d",
+          "size": 453
+        },
+        {
+          "path": "tests/bio_anndata/test_function.py",
+          "content": "import unittest\nimport warnings\n\nimport pandas as pd\nfrom scipy import sparse\n\nfrom anndata.utils import ensure_df_homogeneous\n\n\nclass EnsureDfHomogeneousEmptyTest(unittest.TestCase):\n    def test_empty_dataframe_is_not_treated_as_all_sparse(self):\n        with warnings.catch_warnings():\n            warnings.simplefilter(\"ignore\")\n            arr = ensure_df_homogeneous(pd.DataFrame(), \"obs\")\n        self.assertEqual(arr.shape, (0, 0))\n        self.assertEqual(arr.dtype, \"float64\")\n\n    def test_all_sparse_dataframe_still_converts_to_csr(self):\n        df = pd.DataFrame({\"a\": pd.arrays.SparseArray([1.0, 0.0], fill_value=0.0)})\n        arr = ensure_df_homogeneous(df, \"obs\")\n        self.assertTrue(sparse.issparse(arr))\n        self.assertEqual(arr.shape, (2, 1))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "sha256": "893e60a069674873458259831e7b3c1275199f2b1d53772c4f4583f95267cb82",
+          "size": 821
+        }
+      ]
+    }
+  ]
+}

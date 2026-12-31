@@ -2,14 +2,37 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
 from services.runtime.async_tasks import AsyncCapacityError, submit_background
 from services.runtime.llm_gate import LLMBusy
+from services.security.enforcement import auth_required
+from services.security.login_limiter import LoginLimiterUnavailable
+from services.security.request_rate_limit import (
+    SharedWindowRateLimiter,
+    limits as rate_limits,
+    request_actor,
+)
 from services.tenancy.scoping import allowed_paper_ids
 from services.tenancy.web import resolve_workspace
+
+LOGGER = logging.getLogger(__name__)
+
+
+def _bounded_int(source, name: str, default: int, minimum: int, maximum: int) -> int:
+    raw = source.get(name, default)
+    if isinstance(raw, bool):
+        raise ValueError(name)
+    try:
+        value = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(name) from exc
+    if value < minimum or value > maximum:
+        raise ValueError(name)
+    return value
 
 
 def build_qa_blueprint(
@@ -23,6 +46,24 @@ def build_qa_blueprint(
 
     db = db_path or DATABASE_PATH
     bp = Blueprint("qa", __name__)
+    rate_limiter = SharedWindowRateLimiter()
+
+    def _rate_gate(bucket: str):
+        limit, window = rate_limits()
+        try:
+            allowed = rate_limiter.allow(
+                f"{bucket}:{request_actor()}", limit, window
+            )
+        except LoginLimiterUnavailable:
+            LOGGER.exception("rate limit store unavailable")
+            return jsonify({"error": "rate limit store unavailable"}), 503
+        if allowed:
+            return None
+        return (
+            jsonify({"error": "rate limit exceeded"}),
+            429,
+            {"Retry-After": str(max(1, int(window)))},
+        )
 
     @bp.route("/api/qa/ask", methods=["POST"])
     def qa_ask():
@@ -46,6 +87,9 @@ def build_qa_blueprint(
             return jsonify({"error": "workspace access denied"}), 401
         if paper_id and paper_id not in allowed_paper_ids(workspace_id, db_path=db):
             return jsonify({"error": "Paper not found"}), 404
+        limited = _rate_gate("qa:ask")
+        if limited is not None:
+            return limited
 
         try:
             qa = get_qa_service()
@@ -59,8 +103,8 @@ def build_qa_blueprint(
         except LLMBusy:
             return jsonify({"error": "LLM is busy, retry shortly"}), 429
         except Exception as e:
-            print(f"[ERROR] Q&A failed: {e}")
-            return jsonify({"error": f"问答失败: {str(e)}"}), 500
+            LOGGER.exception("Q&A failed")
+            return jsonify({"error": "问答失败"}), 500
 
 
     @bp.route("/api/qa/ask_async", methods=["POST"])
@@ -94,6 +138,9 @@ def build_qa_blueprint(
             return jsonify({"error": "workspace access denied"}), 401
         if paper_id and paper_id not in allowed_paper_ids(workspace_id, db_path=db):
             return jsonify({"error": "Paper not found"}), 404
+        limited = _rate_gate("qa:ask_async")
+        if limited is not None:
+            return limited
 
         task_id = get_task_manager().create_task("qa_ask")
 
@@ -145,7 +192,8 @@ def build_qa_blueprint(
             status = qa.get_llm_status()
             return jsonify(status)
         except Exception as e:
-            return jsonify({"available": False, "error": str(e)}), 500
+            LOGGER.exception("LLM status check failed")
+            return jsonify({"available": False, "error": "LLM status check failed"}), 500
 
 
     @bp.route("/api/agentic/search", methods=["GET", "POST"])
@@ -163,19 +211,54 @@ def build_qa_blueprint(
         if request.method == "POST":
             data = request.get_json(silent=True) or {}
             q = data.get("q", "").strip()
-            max_hops = min(int(data.get("max_hops", 3)), 5)
-            min_coverage = float(data.get("min_coverage", 0.6))
-            top_paragraphs = int(data.get("top_paragraphs", 6))
+            try:
+                max_hops = _bounded_int(data, "max_hops", 3, 1, 5)
+                top_paragraphs = _bounded_int(data, "top_paragraphs", 6, 1, 50)
+                min_coverage = float(data.get("min_coverage", 0.6))
+            except (TypeError, ValueError):
+                return jsonify(
+                    {
+                        "error": (
+                            "max_hops must be an integer 1-5 and "
+                            "top_paragraphs an integer 1-50"
+                        )
+                    }
+                ), 400
             paper_id = data.get("paper_id") or None
         else:
             q = request.args.get("q", "").strip()
-            max_hops = min(int(request.args.get("max_hops", 3)), 5)
-            min_coverage = float(request.args.get("min_coverage", 0.6))
-            top_paragraphs = int(request.args.get("top_paragraphs", 6))
+            try:
+                max_hops = _bounded_int(request.args, "max_hops", 3, 1, 5)
+                top_paragraphs = _bounded_int(
+                    request.args, "top_paragraphs", 6, 1, 50
+                )
+                min_coverage = float(request.args.get("min_coverage", 0.6))
+            except (TypeError, ValueError):
+                return jsonify(
+                    {
+                        "error": (
+                            "max_hops must be an integer 1-5 and "
+                            "top_paragraphs an integer 1-50"
+                        )
+                    }
+                ), 400
             paper_id = request.args.get("paper_id") or None
 
         if not q:
             return jsonify({"error": "Query parameter 'q' is required"}), 400
+
+        workspace_id = resolve_workspace(db_path=db)
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 401
+        scoped = auth_required()
+        allowed = (
+            set(allowed_paper_ids(workspace_id, db_path=db)) if scoped else None
+        )
+        if scoped and paper_id and paper_id not in allowed:
+            return jsonify({"error": "Paper not found"}), 404
+        limited = _rate_gate("qa:agentic")
+        if limited is not None:
+            return limited
 
         try:
             from services.search.agentic_search import AgenticSearcher
@@ -184,11 +267,17 @@ def build_qa_blueprint(
             agentic = AgenticSearcher(
                 retriever=get_retriever(),
                 max_hops=max_hops, min_coverage=min_coverage)
-            result = agentic.search(
-                q, paper_id=paper_id, top_paragraphs=top_paragraphs)
+            search_kwargs = {
+                "paper_id": paper_id,
+                "top_paragraphs": top_paragraphs,
+            }
+            if allowed is not None:
+                search_kwargs["allowed_paper_ids"] = allowed
+            result = agentic.search(q, **search_kwargs)
             return jsonify(result)
         except Exception as e:
-            return jsonify({"error": f"Agentic search failed: {str(e)}"}), 500
+            LOGGER.exception("agentic search failed")
+            return jsonify({"error": "Agentic search failed"}), 500
 
 
     @bp.route("/api/agentic/search_async", methods=["POST"])
@@ -210,13 +299,36 @@ def build_qa_blueprint(
         """
         data = request.get_json(silent=True) or {}
         q = str(data.get("q", "")).strip()
-        max_hops = max(1, min(int(data.get("max_hops", 3)), 5))
-        min_coverage = float(data.get("min_coverage", 0.6))
-        top_paragraphs = int(data.get("top_paragraphs", 6))
+        try:
+            max_hops = _bounded_int(data, "max_hops", 3, 1, 5)
+            top_paragraphs = _bounded_int(data, "top_paragraphs", 6, 1, 50)
+            min_coverage = float(data.get("min_coverage", 0.6))
+        except (TypeError, ValueError):
+            return jsonify(
+                {
+                    "error": (
+                        "max_hops must be an integer 1-5 and "
+                        "top_paragraphs an integer 1-50"
+                    )
+                }
+            ), 400
         paper_id = data.get("paper_id") or None
 
         if not q:
             return jsonify({"error": "Query parameter 'q' is required"}), 400
+
+        workspace_id = resolve_workspace(db_path=db)
+        if not workspace_id:
+            return jsonify({"error": "workspace access denied"}), 401
+        scoped = auth_required()
+        allowed = (
+            set(allowed_paper_ids(workspace_id, db_path=db)) if scoped else None
+        )
+        if scoped and paper_id and paper_id not in allowed:
+            return jsonify({"error": "Paper not found"}), 404
+        limited = _rate_gate("qa:agentic_async")
+        if limited is not None:
+            return limited
 
         task_id = get_task_manager().create_task("agentic_search")
 
@@ -238,7 +350,13 @@ def build_qa_blueprint(
                     min_coverage=min_coverage,
                 )
                 get_task_manager().update_progress(task_id, "执行多跳检索（不可中断）...")
-                result = agentic.search(q, paper_id=paper_id, top_paragraphs=top_paragraphs)
+                search_kwargs = {
+                    "paper_id": paper_id,
+                    "top_paragraphs": top_paragraphs,
+                }
+                if allowed is not None:
+                    search_kwargs["allowed_paper_ids"] = allowed
+                result = agentic.search(q, **search_kwargs)
 
                 if get_task_manager().is_cancelled(task_id):
                     get_task_manager().cancel_task(task_id)

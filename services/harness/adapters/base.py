@@ -15,6 +15,7 @@ class AdapterError(RuntimeError):
 class ExecutionResult:
     actual: Any
     trace: tuple[TraceEvent, ...] = ()
+    metrics: dict[str, Any] = field(default_factory=dict)
 
 
 class ExecutionAdapter(Protocol):

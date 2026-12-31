@@ -9,7 +9,7 @@
 
 | # | 信号 | 现状 | 处置 |
 |---|---|---|---|
-| 1 | 变更行数 300 warn / 500 block | 已有 `precheck_change_size.py` | 保留 |
+| 1 | 变更体量与风险分级 | 已有 `precheck_change_size.py` v2；P1-P4 已实现 | 体量只报告；路径/测试完整性风险需人工批准 |
 | 2 | 覆盖 stock module | 已有 `precheck_stock_module.py` | 保留 |
 | 3 | 新模块无任何 import | **缺失** | 本轮补 |
 | 4 | 新函数名与现有函数相似 | **缺失** | 本轮补 |

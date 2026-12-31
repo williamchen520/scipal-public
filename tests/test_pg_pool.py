@@ -7,7 +7,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from services.db.pg_pool import PooledConnection, pg_connection, pool_settings
+from services.db.pg_pool import (
+    PooledConnection,
+    harness_connection,
+    pg_connection,
+    pool_settings,
+)
 
 
 class FakeConnection:
@@ -109,6 +114,14 @@ class PgPoolTests(unittest.TestCase):
         with patch.dict(os.environ, {"SCIPAL_PG_DSN": ""}, clear=False):
             with self.assertRaises(RuntimeError):
                 pg_connection()
+
+    def test_harness_connection_prefers_dedicated_dsn(self):
+        with patch.dict(os.environ, {
+            "SCIPAL_HARNESS_DSN": "postgresql://harness",
+            "SCIPAL_CORE_DSN": "postgresql://core",
+        }), patch("services.db.pg_pool.pg_connection") as connect:
+            harness_connection()
+        connect.assert_called_once_with("postgresql://harness")
 
     def test_execute_emits_sql_statement_span(self):
         with tempfile.TemporaryDirectory() as tmp:

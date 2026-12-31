@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "hypotheses.write",
+  "title": "Hypothesis creation and candidate actions",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "hypothesis",
+    "hypothesis_candidate"
+  ],
+  "actions": [
+    "create",
+    "add_version",
+    "add_mechanism",
+    "collect",
+    "assess",
+    "review",
+    "reopen",
+    "promote"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "hypotheses.create_hypothesis"},
+    {"method": "POST", "endpoint": "hypotheses.action"}
+  ],
+  "invariants": [
+    {
+      "id": "HYPOTHESIS-001",
+      "statement": "create_hypothesis 接受 JSON object，使用 principal 的 user_id 与 workspace_id 创建假设，返回 201 ok+hypothesis；body 非对象或服务层校验失败（title/statement）返回 400。",
+      "denial": "非法 body 被接受、owner/workspace 未绑定、或成功未返回 201 时失败。",
+      "implementation": "routes/hypotheses.py",
+      "tests": [
+        "tests/test_hypotheses_write_routes.py::HypothesesWriteRouteTests.test_create_hypothesis_success_and_validation"
+      ]
+    },
+    {
+      "id": "HYPOTHESIS-002",
+      "statement": "action 支持 add_version/add_mechanism/collect/assess/review/reopen/promote；不支持 action 返回 400；'not found' 错误返回 404；assess/review/reopen/promote 需 human action（agent 403），agent 持 human header 可 promote，agent 可 add_version。",
+      "denial": "不支持 action 被接受、not found 未 404、或 human-gated action 绕过人类门禁时失败。",
+      "implementation": "routes/hypotheses.py",
+      "tests": [
+        "tests/test_hypotheses_write_routes.py::HypothesesWriteRouteTests.test_action_unsupported_and_delegates",
+        "tests/test_dsh_boundary_governance.py::HypothesisHumanGateTest.test_agent_cannot_review_reopen_assess_or_promote",
+        "tests/test_dsh_boundary_governance.py::HypothesisHumanGateTest.test_agent_with_human_header_can_promote",
+        "tests/test_dsh_boundary_governance.py::HypothesisHumanGateTest.test_agent_can_still_add_version"
+      ]
+    },
+    {
+      "id": "HYPOTHESIS-003",
+      "statement": "hypothesis 写/读路由共享对象 ACL：跨 workspace 或不可见 hypothesis 返回 404；可见 owner 的操作通过。",
+      "denial": "跨 workspace 可操作 hypothesis、或可见 owner 被拒时失败。",
+      "implementation": "routes/hypotheses.py",
+      "tests": [
+        "tests/test_hypothesis_ownership.py::HypothesisOwnershipTest.test_other_workspace_is_404",
+        "tests/test_hypotheses_write_routes.py::HypothesesWriteRouteTests.test_action_unsupported_and_delegates"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 hypothesis 列表/详情/候选/覆盖度/证据读取端点。",
+    "不覆盖候选抽取算法、promote 的 claim 创建实现与存储后端。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "owner": "principal.user_id；缺失时 local",
+    "workspace": "principal.workspace_id；缺失时 ws_default",
+    "human_gated": "assess/review/reopen/promote",
+    "collect_limit": "默认 10"
+  },
+  "migration": null
+}

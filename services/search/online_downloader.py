@@ -23,6 +23,7 @@ import uuid
 from pathlib import Path
 
 from services.papers import pg_writes as paper_pg_writes
+from services.security.path_guard import PathGuardError, resolve_within, validate_pmcid
 from typing import Dict, List, Optional
 
 # Windows 控制台编码修复
@@ -403,7 +404,7 @@ class OnlineDownloader:
     def _get_pmc_downloader(self):
         """懒加载 PMC XML 下载器。"""
         if self._downloader is None:
-            from download_pmc_xml import PMCXMLDownloader
+            from services.search.pmc_downloader import PMCXMLDownloader
             self._downloader = PMCXMLDownloader(
                 output_dir=XML_OUTPUT_DIR,
                 verbose=self.verbose,
@@ -463,8 +464,17 @@ class OnlineDownloader:
                 if self.verbose:
                     logger.info(f"  [{i}/{len(task.pmc_ids)}] {pmc_id}")
 
+                try:
+                    pmc_id = validate_pmcid(pmc_id)
+                    xml_file = resolve_within(XML_OUTPUT_DIR, f"{pmc_id}.xml")
+                except PathGuardError:
+                    if self.verbose:
+                        logger.warning("跳过非法 PMCID: %r", pmc_id)
+                    task.download_failed += 1
+                    task.failed_pmc_ids.append(str(pmc_id))
+                    continue
+
                 # 检查是否已存在
-                xml_file = Path(XML_OUTPUT_DIR) / f"{pmc_id}.xml"
                 if xml_file.exists() and xml_file.stat().st_size > 1024:
                     if self.verbose:
                         logger.info("⏭️  已存在，跳过")
@@ -542,12 +552,16 @@ class OnlineDownloader:
 
         def flush() -> None:
             if paper_rows:
-                flush()
+                paper_pg_writes.write_papers_batch(list(paper_rows), list(children))
                 paper_rows.clear()
                 children.clear()
 
         for i, pmc_id in enumerate(task.new_paper_ids, 1):
-            xml_file = Path(XML_OUTPUT_DIR) / f"{pmc_id}.xml"
+            try:
+                pmc_id = validate_pmcid(pmc_id)
+                xml_file = resolve_within(XML_OUTPUT_DIR, f"{pmc_id}.xml")
+            except PathGuardError:
+                continue
             if not xml_file.exists():
                 continue
             try:

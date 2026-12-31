@@ -95,6 +95,60 @@ class CodeLibraryProxyTests(unittest.TestCase):
             response = self.client.get("/api/code/libraries/lib_1/status")
         self.assertEqual(response.status_code, 404)
 
+    def test_write_rejects_other_workspace(self) -> None:
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.get_library", return_value=self._library(workspace="ws2")):
+            response = self.client.post(
+                "/api/code/libraries/lib_1/feedback", json={"verdict": "up"}
+            )
+        self.assertEqual(response.status_code, 404)
+
+    def test_answer_requires_query(self) -> None:
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.get_library", return_value=self._library()):
+            response = self.client.post("/api/code/libraries/lib_1/answer", json={})
+        self.assertEqual(response.status_code, 400)
+
+    def test_answer_refuses_without_evidence(self) -> None:
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.get_library", return_value=self._library()), \
+             mock.patch("routes.code_libraries.urllib.request.urlopen", return_value=_JsonResponse({"hits": []})):
+            response = self.client.post(
+                "/api/code/libraries/lib_1/answer", json={"query": "what?"}
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["answer_mode"], "refusal")
+        self.assertEqual(response.get_json()["citations"], [])
+
+    def test_feedback_proxies_payload(self) -> None:
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.get_library", return_value=self._library()), \
+             mock.patch("routes.code_libraries.urllib.request.urlopen", return_value=_JsonResponse({"ok": True})) as urlopen:
+            response = self.client.post(
+                "/api/code/libraries/lib_1/feedback",
+                json={"event_id": "evt_1", "verdict": "up", "note": "good"},
+            )
+        self.assertEqual(response.status_code, 200)
+        request_obj = urlopen.call_args.args[0]
+        self.assertIn("/libraries/lib_1/feedback", request_obj.full_url)
+        self.assertIn(b'"verdict": "up"', request_obj.data or b"")
+
+    def test_execution_create_proxies_payload(self) -> None:
+        with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
+             mock.patch("routes.code_libraries.authorize", return_value=True), \
+             mock.patch("routes.code_libraries.get_library", return_value=self._library()), \
+             mock.patch("routes.code_libraries.urllib.request.urlopen", return_value=_JsonResponse({"execution_id": "exec_1"})):
+            response = self.client.post(
+                "/api/code/libraries/lib_1/executions",
+                json={"command": "python -V", "library_id": "lib_1"},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["execution_id"], "exec_1")
+
     def test_implement_execute_requires_human_action(self) -> None:
         with mock.patch("routes.code_libraries.resolve_workspace", return_value="ws1"), \
              mock.patch("routes.code_libraries.authorize", return_value=True), \

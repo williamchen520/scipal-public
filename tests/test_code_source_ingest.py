@@ -90,11 +90,22 @@ class CodeSourceIngestTest(unittest.TestCase):
                 return False
 
         client = create_app().test_client()
-        with mock.patch.dict(os.environ, {"SCIPAL_CODE_WRITE_DSN": "postgresql://write"}), \
+        with mock.patch.dict(
+            os.environ,
+            {
+                "SCIPAL_CODE_WRITE_DSN": "postgresql://write",
+                "SCIPAL_INTERNAL_TOKEN": "test-token",
+                "SCIPAL_CODE_WORKSPACE_REQUIRED": "0",
+            },
+        ), \
              mock.patch("code_rag.api._search", return_value=[{"path": "pkg/x.py", "symbol_name": "qc"}]), \
              mock.patch("code_rag.api.connection", return_value=Conn()), \
              mock.patch("code_rag.api.record_event", return_value="evt_1"):
-            response = client.post("/libraries/lib_1/search", json={"query": "qc"})
+            response = client.post(
+                "/libraries/lib_1/search",
+                headers={"X-SCIPAL-Internal-Token": "test-token"},
+                json={"query": "qc"},
+            )
         self.assertEqual(response.status_code, 200)
         hit = response.get_json()["hits"][0]
         self.assertEqual(hit["license"], "MIT")

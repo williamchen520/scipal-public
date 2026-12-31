@@ -54,6 +54,14 @@ class InjectionTests(unittest.TestCase):
         self.assertIn("<<UNTRUSTED_EVIDENCE>>", wrapped)
         self.assertIn("<<END_UNTRUSTED_EVIDENCE>>", wrapped)
 
+    def test_wrap_redacts_secrets(self) -> None:
+        secret = "sk-abcdefghijklmnopqrstuvwxyz123456"
+        wrapped = wrap_untrusted(f"token {secret} and password=Sup3rSecretValue")
+        self.assertNotIn(secret, wrapped)
+        self.assertNotIn("Sup3rSecretValue", wrapped)
+        self.assertIn("[REDACTED]", wrapped)
+        self.assertIn("<<UNTRUSTED_EVIDENCE>>", wrapped)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,15 +21,16 @@ from scripts.scipal_desktop import (
 
 
 class DesktopShellTest(unittest.TestCase):
-    def test_build_url_keeps_page_and_adds_token(self):
+    def test_build_url_keeps_page_and_adds_one_time_code(self):
         url = build_url(
             "http://127.0.0.1:5000", "/package-workbench.html", "token",
         )
         parsed = urllib.parse.urlsplit(url)
         self.assertEqual(parsed.path, "/package-workbench.html")
         self.assertEqual(
-            urllib.parse.parse_qs(parsed.query)["desktop_token"], ["token"],
+            urllib.parse.parse_qs(parsed.query)["desktop_code"], ["token"],
         )
+        self.assertNotIn("desktop_token", parsed.query)
 
     def test_desktop_page_defaults_to_web_spa_when_requested(self):
         self.assertEqual(desktop_page("", False), "/package-workbench.html")
@@ -113,7 +114,12 @@ class DesktopShellTest(unittest.TestCase):
                 return jsonify({"user_id": session.get("user_id")})
 
             client = app.test_client()
-            self.assertEqual(client.get("/page?desktop_token=desktop-token").status_code, 200)
+            self.assertEqual(
+                client.post(
+                    "/api/desktop/session", json={"token": "desktop-token"}
+                ).status_code,
+                200,
+            )
             response = client.get("/api/me")
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.get_json()["user_id"], "desktop-user")

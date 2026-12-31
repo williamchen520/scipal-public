@@ -109,6 +109,8 @@ def docker_command(
         "-v", f"{workdir.resolve()}:/workspace:ro",
         "-w", "/workspace",
     ]
+    if str(language or "python").lower() == "python":
+        command.extend(["-e", "PYTHONPATH=/workspace/src:/workspace"])
     if artifact_dir is not None:
         command.extend([
             "-v", f"{artifact_dir.resolve()}:/artifacts:rw",

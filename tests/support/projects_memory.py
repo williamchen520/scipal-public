@@ -209,6 +209,34 @@ def copy_project(
     return get_project(new_id, workspace_id, actor_user_id, db_path=db_path)
 
 
+def remove_member(
+    project_id: str,
+    workspace_id: str,
+    actor_user_id: str,
+    target_user_id: str,
+    *,
+    db_path="unused",
+) -> dict | None:
+    project = _state(db_path)["projects"].get(project_id)
+    if not project or project["workspace_id"] != workspace_id:
+        return None
+    if _project_role(project_id, actor_user_id, db_path) != "owner":
+        return None
+    role = _state(db_path)["members"].get((project_id, target_user_id))
+    if role is None:
+        raise ValueError("target user is not a project member")
+    if role == "owner":
+        owners = sum(
+            1
+            for (pid, _uid), member_role in _state(db_path)["members"].items()
+            if pid == project_id and member_role == "owner"
+        )
+        if owners <= 1:
+            raise ValueError("cannot remove the last owner")
+    del _state(db_path)["members"][(project_id, target_user_id)]
+    return {"project_id": project_id, "user_id": target_user_id, "removed": True}
+
+
 def set_data_class(project_id: str, data_class: str, *, db_path) -> None:
     project = _state(db_path)["projects"].get(project_id)
     if project:
@@ -247,6 +275,15 @@ class MemoryProjects:
     def add_member(self, project_id, workspace_id, user_id, target_user_id, role):
         return add_member(
             project_id, workspace_id, user_id, target_user_id, role, db_path=self.db_path
+        )
+
+    def remove_member(self, project_id, workspace_id, actor_user_id, target_user_id):
+        return remove_member(
+            project_id,
+            workspace_id,
+            actor_user_id,
+            target_user_id,
+            db_path=self.db_path,
         )
 
     def copy_project(self, project_id, workspace_id, user_id):

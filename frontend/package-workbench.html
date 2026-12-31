@@ -1,31 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SciPal · Package Workbench</title>
-  <style>
-    body { margin: 0; background: #0b1020; color: #e2e8f0; font-family: system-ui, "Microsoft YaHei", sans-serif; }
-    header { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 16px 28px; border-bottom: 1px solid #1e3a5f; }
-    header a { color: #7dd3fc; text-decoration: none; font-size: 13px; }
-    header .brand { color: #f5c542; font-size: 20px; font-weight: 800; }
-    main { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; }
-    section { background: #131c31; border: 1px solid #1e3a5f; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
-    h2 { font-size: 16px; margin: 0 0 10px; }
-    .hint, .muted { color: #94a3b8; font-size: 12px; line-height: 1.7; }
-    .error { color: #f87171; font-size: 13px; min-height: 20px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    input[type=file], textarea { background: #0f1a2e; color: #e2e8f0; border: 1px solid #1e3a5f; border-radius: 6px; padding: 6px 8px; }
-    textarea { width: 100%; min-height: 60px; margin: 8px 0; }
-    button { background: #1a5fb4; color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; margin-right: 8px; }
-    button.reject { background: #7f1d1d; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1e3a5f; vertical-align: top; }
-    th { color: #94a3b8; background: #0f1a2e; }
-    pre { white-space: pre-wrap; background: #0f1a2e; padding: 10px; border-radius: 6px; font-size: 12px; overflow: auto; }
-    .pill { display: inline-block; border-radius: 99px; padding: 2px 8px; font-size: 12px; background: #1e3a5f; color: #bae6fd; }
-    .pass { color: #4ade80; } .fail, .breaking, .blocked { color: #f87171; } .incomplete { color: #fbbf24; }
-  </style>
+  <link rel="stylesheet" href="/css/package-workbench.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
 <header>

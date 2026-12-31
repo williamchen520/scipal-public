@@ -305,6 +305,7 @@ def main() -> int:
             "pattern": args.pattern,
             "suite": args.suite,
             "layer": args.layer,
+            "require_test_db": bool(args.require_test_db),
             "workers_requested": requested_workers,
             "workers": args.workers,
             "shard": args.shard or (f"1/1" if args.workers == 1 else f"1-{args.workers}/{args.workers}"),

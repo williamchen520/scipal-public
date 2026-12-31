@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 from typing import Any, Callable
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, session
 
 from services.search.ingest import IngestQueueFull
 from services.security.principal import current
@@ -28,12 +28,13 @@ def build_ingest_blueprint(
         if principal is not None and principal.workspace_id:
             return principal.user_id or "system", principal.workspace_id
         requested_by = (
-            request.headers.get("X-SCIPAL-User-Id", "").strip()
+            str(session.get("user_id") or "")
             or os.environ.get("SCIPAL_INTERNAL_USER_ID", "").strip()
             or "system"
         )
         workspace_id = (
             request.headers.get("X-SCIPAL-Workspace-Id", "").strip()
+            or str(session.get("workspace_id") or "")
             or os.environ.get("SCIPAL_INTERNAL_WORKSPACE_ID", "").strip()
             or "ws_default"
         )
@@ -66,7 +67,7 @@ def build_ingest_blueprint(
             count = embed_rows(rows)
         except Exception as exc:  # noqa: BLE001
             log.exception("embed failed")
-            return jsonify({"ok": False, "error": str(exc)}), 500
+            return jsonify({"ok": False, "error": "embed failed"}), 500
         return jsonify({"ok": True, "count": count})
 
     @bp.post("/ingest")
@@ -90,7 +91,8 @@ def build_ingest_blueprint(
                 workspace_id=workspace_id,
             )
         except IngestQueueFull as exc:
-            return jsonify({"ok": False, "error": str(exc)}), 503
+            log.warning("ingest queue full: %s", exc)
+            return jsonify({"ok": False, "error": "ingest queue is full"}), 503
         except PathGuardError as exc:
             return jsonify({"ok": False, "error": str(exc)}), 400
         except (TypeError, ValueError) as exc:

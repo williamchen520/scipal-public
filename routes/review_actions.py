@@ -14,6 +14,13 @@ from flask import Blueprint, jsonify, request
 
 from services.runtime.async_tasks import AsyncCapacityError, submit_background
 from services.runtime.llm_gate import LLMBusy
+from services.security.login_limiter import LoginLimiterUnavailable
+from services.security.request_rate_limit import (
+    SharedWindowRateLimiter,
+    limits as rate_limits,
+    request_actor,
+)
+from services.security.request_scope import current_actor_scope
 
 
 def build_review_actions_blueprint(
@@ -29,6 +36,24 @@ def build_review_actions_blueprint(
 ) -> Blueprint:
     bp = Blueprint("review_actions", __name__)
     _lock = threading.Lock()
+    rate_limiter = SharedWindowRateLimiter()
+
+    def _rate_gate(bucket: str):
+        limit, window = rate_limits()
+        try:
+            allowed = rate_limiter.allow(
+                f"{bucket}:{request_actor()}", limit, window
+            )
+        except LoginLimiterUnavailable:
+            log.exception("rate limit store unavailable")
+            return jsonify({"error": "rate limit store unavailable"}), 503
+        if allowed:
+            return None
+        return (
+            jsonify({"error": "rate limit exceeded"}),
+            429,
+            {"Retry-After": str(max(1, int(window)))},
+        )
 
     @bp.route("/api/review/outline", methods=["GET", "POST"])
     def generate_outline():
@@ -60,6 +85,9 @@ def build_review_actions_blueprint(
         valid_review_types = {"narrative", "comparative", "systematic"}
         if review_type.lower() not in valid_review_types:
             review_type = "narrative"
+        limited = _rate_gate("review:outline")
+        if limited is not None:
+            return limited
 
         # V26.3: 创建任务
         task_id = get_task_manager().create_task("generate_outline")
@@ -136,10 +164,8 @@ def build_review_actions_blueprint(
             updated_outline = assign_papers_to_outline(outline, papers, evidence_cards)
             return jsonify({"outline": updated_outline})
         except Exception as e:
-            print(f"[ERROR] Assign papers failed: {e}")
-            import traceback
-            traceback.print_exc()
-            return jsonify({"error": f"Assign papers failed: {str(e)}"}), 500
+            log.exception("assign papers failed")
+            return jsonify({"error": "Assign papers failed"}), 500
 
 
     # ── V31.75: 按大纲搜索并分配论文 ──
@@ -166,6 +192,9 @@ def build_review_actions_blueprint(
             return jsonify({"error": "outline is required"}), 400
         if not topic:
             return jsonify({"error": "topic is required"}), 400
+        limited = _rate_gate("review:search_and_assign")
+        if limited is not None:
+            return limited
 
         try:
             from services.review.review_generator import search_and_assign_papers
@@ -178,10 +207,8 @@ def build_review_actions_blueprint(
             )
             return jsonify({"outline": updated_outline, "papers": papers})
         except Exception as e:
-            print(f"[ERROR] Search and assign failed: {e}")
-            import traceback
-            traceback.print_exc()
-            return jsonify({"error": f"Search and assign failed: {str(e)}"}), 500
+            log.exception("search and assign failed")
+            return jsonify({"error": "Search and assign failed"}), 500
 
 
     # ── V25.9: 大纲保存/加载路由 ──
@@ -194,7 +221,8 @@ def build_review_actions_blueprint(
             outlines = store.list()
             return jsonify({"count": len(outlines), "outlines": outlines})
         except Exception as e:
-            return jsonify({"error": f"Failed to list outlines: {str(e)}"}), 500
+            log.exception("list outlines failed")
+            return jsonify({"error": "Failed to list outlines"}), 500
 
 
     @bp.route("/api/review/outline/saved/<name>", methods=["GET"])
@@ -207,7 +235,8 @@ def build_review_actions_blueprint(
                 return jsonify({"error": f"Outline '{name}' not found"}), 404
             return jsonify(record)
         except Exception as e:
-            return jsonify({"error": f"Failed to load outline: {str(e)}"}), 500
+            log.exception("load outline failed")
+            return jsonify({"error": "Failed to load outline"}), 500
 
 
     @bp.route("/api/review/outline/save", methods=["POST"])
@@ -243,7 +272,8 @@ def build_review_actions_blueprint(
         except ValueError as e:
             return jsonify({"error": str(e)}), 400
         except Exception as e:
-            return jsonify({"error": f"Failed to save outline: {str(e)}"}), 500
+            log.exception("save outline failed")
+            return jsonify({"error": "Failed to save outline"}), 500
 
 
     @bp.route("/api/review/outline/saved/<name>", methods=["DELETE"])
@@ -256,7 +286,8 @@ def build_review_actions_blueprint(
                 return jsonify({"error": f"Outline '{name}' not found"}), 404
             return jsonify({"status": "deleted", "name": name})
         except Exception as e:
-            return jsonify({"error": f"Failed to delete outline: {str(e)}"}), 500
+            log.exception("delete outline failed")
+            return jsonify({"error": "Failed to delete outline"}), 500
 
 
     @bp.route("/api/review/generate", methods=["GET", "POST"])
@@ -305,6 +336,10 @@ def build_review_actions_blueprint(
         custom_outline = json_body.get("custom_outline") if isinstance(json_body, dict) else None
         if custom_outline is not None and not isinstance(custom_outline, dict):
             return jsonify({"error": "custom_outline must be a JSON object"}), 400
+        limited = _rate_gate("review:generate")
+        if limited is not None:
+            return limited
+        owner_id, workspace_id = current_actor_scope(db_path)
 
         try:
             llm = get_llm_client()
@@ -345,6 +380,8 @@ def build_review_actions_blueprint(
                         review_output=output,
                         draft=generator._last_draft,
                         evidence_cards=generator._last_evidence_cards,
+                        owner_id=owner_id,
+                        workspace_id=workspace_id,
                     )
                 except Exception as store_err:
                     # 暂存失败不影响综述返回
@@ -363,7 +400,8 @@ def build_review_actions_blueprint(
         except LLMBusy:
             return jsonify({"error": "LLM is busy, retry shortly"}), 429
         except Exception as e:
-            return jsonify({"error": f"Review generation failed: {str(e)}"}), 500
+            log.exception("review generation failed")
+            return jsonify({"error": "Review generation failed"}), 500
 
 
     @bp.route("/api/review/generate_async", methods=["POST"])
@@ -412,6 +450,10 @@ def build_review_actions_blueprint(
         custom_outline = json_body.get("custom_outline") if isinstance(json_body, dict) else None
         if custom_outline is not None and not isinstance(custom_outline, dict):
             return jsonify({"error": "custom_outline must be a JSON object"}), 400
+        limited = _rate_gate("review:generate_async")
+        if limited is not None:
+            return limited
+        owner_id, workspace_id = current_actor_scope(db_path)
 
         task_id = get_task_manager().create_task("generate_review")
 
@@ -454,6 +496,8 @@ def build_review_actions_blueprint(
                         review_output=output,
                         draft=generator._last_draft,
                         evidence_cards=generator._last_evidence_cards,
+                        owner_id=owner_id,
+                        workspace_id=workspace_id,
                     )
                 except Exception as store_err:
                     print(f"[WARN] Review store failed: {store_err}")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import urllib.error
@@ -28,6 +29,8 @@ from services.tenancy.service import authorize
 from services.tenancy.web import auth_required, resolve_workspace
 from code_rag.answer import build_prompt, evidence, extractive_answer, validate_citations
 from code_rag.implement import validate_files
+
+LOGGER = logging.getLogger(__name__)
 
 
 def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm=None) -> Blueprint:
@@ -58,7 +61,10 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
     def _fetch(method: str, path: str, payload: dict[str, Any] | None = None):
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
         headers = {"Content-Type": "application/json"} if data else {}
-        internal = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+        internal = (
+            os.environ.get("SCIPAL_CODE_TOKEN", "").strip()
+            or os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+        )
         if internal:
             headers["X-SCIPAL-Internal-Token"] = internal
         workspace = _workspace()
@@ -74,10 +80,11 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
             with urllib.request.urlopen(request_obj, timeout=60) as response:
                 return json.loads(response.read().decode("utf-8")), getattr(response, "status", 200)
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
-            return {"error": "code service rejected request", "detail": detail}, 502
+            LOGGER.warning("code service rejected request: %s", exc)
+            return {"error": "code service rejected request"}, 502
         except Exception as exc:  # noqa: BLE001
-            return {"error": f"code service unavailable: {exc}"}, 502
+            LOGGER.exception("code service unavailable")
+            return {"error": "code service unavailable"}, 502
 
     def _call(method: str, path: str, payload: dict[str, Any] | None = None):
         data, status_code = _fetch(method, path, payload)
@@ -279,7 +286,8 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
         except ValueError as exc:
             return jsonify({"error": str(exc)[:500], "status": "rejected"}), 422
         except Exception as exc:  # noqa: BLE001
-            return jsonify({"error": str(exc)[:300], "status": "error"}), 502
+            LOGGER.exception("code proposal review failed")
+            return jsonify({"error": "code proposal review failed", "status": "error"}), 502
 
     @bp.post("/api/code/libraries/<library_id>/implement/execute")
     def implement_execute(library_id: str):
@@ -345,10 +353,11 @@ def build_code_libraries_blueprint(*, db_path: str = str(DATABASE_PATH), get_llm
             with urllib.request.urlopen(req, timeout=75) as response:
                 result = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
-            return jsonify({"error": "sandbox rejected request", "detail": detail}), exc.code
+            LOGGER.warning("sandbox rejected request: %s", exc)
+            return jsonify({"error": "sandbox rejected request"}), exc.code
         except Exception as exc:  # noqa: BLE001
-            return jsonify({"error": f"sandbox unavailable: {exc}"}), 502
+            LOGGER.exception("sandbox unavailable")
+            return jsonify({"error": "sandbox unavailable"}), 502
         derivation_id = str(body.get("derivation_id") or "").strip()
         if derivation_id:
             try:

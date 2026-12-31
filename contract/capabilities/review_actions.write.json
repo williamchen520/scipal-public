@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "id": "review_actions.write",
+  "title": "Review outline assign, saved outline save/delete and route registration",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "review_outline",
+    "saved_outline"
+  ],
+  "actions": [
+    "assign_papers",
+    "save_outline",
+    "delete_saved_outline"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "review_actions.assign_papers_to_outline_route"},
+    {"method": "POST", "endpoint": "review_actions.save_outline"},
+    {"method": "DELETE", "endpoint": "review_actions.delete_saved_outline"}
+  ],
+  "invariants": [
+    {
+      "id": "REVIEWACTION-001",
+      "statement": "assign_papers 必须提供含 sections 的 outline 与非空 papers（缺失 400）；成功调用 assign_papers_to_outline 返回 outline；异常映射 500。",
+      "denial": "缺 outline/papers 仍处理、分配未执行、或异常未 500 时失败。",
+      "implementation": "routes/review_actions.py",
+      "tests": [
+        "tests/test_review_actions_routes.py::ReviewActionRouteTests.test_assign_papers",
+        "tests/test_review_actions_routes.py::ReviewActionRouteTests.test_assign_papers_requires_outline_and_papers",
+        "tests/test_review_actions_routes.py::ReviewActionRouteTests.test_assign_papers_failure_returns_500"
+      ]
+    },
+    {
+      "id": "REVIEWACTION-002",
+      "statement": "save_outline 必须提供非空 name 与含 sections 字段的 outline（缺失 400）；成功保存返回 status=saved、name、updated_at；store ValueError 映射 400。",
+      "denial": "缺 name/outline 仍保存、成功响应缺字段、或 store 校验错误未 400 时失败。",
+      "implementation": "routes/review_actions.py",
+      "tests": [
+        "tests/test_review_actions_routes.py::ReviewActionRouteTests.test_saved_outline_crud",
+        "tests/test_review_actions_routes.py::ReviewActionRouteTests.test_save_outline_validation_400"
+      ]
+    },
+    {
+      "id": "REVIEWACTION-003",
+      "statement": "delete_saved_outline 删除已存在大纲返回 200 status=deleted；不存在返回 404。",
+      "denial": "缺失大纲未 404、或删除未生效时失败。",
+      "implementation": "routes/review_actions.py",
+      "tests": [
+        "tests/test_review_actions_routes.py::ReviewActionRouteTests.test_saved_outline_crud",
+        "tests/test_review_actions_routes.py::ReviewActionRouteTests.test_delete_missing_outline_returns_404"
+      ]
+    },
+    {
+      "id": "REVIEWACTION-004",
+      "statement": "review_actions 蓝图必须注册所有既有 review 路由（outline/assign/search_and_assign/saved/save/generate/generate_async 等）。",
+      "denial": "任一 review 路由缺失导致链接失效时失败。",
+      "implementation": "routes/review_actions.py",
+      "tests": [
+        "tests/test_review_actions_routes.py::ReviewActionRouteTests.test_all_nine_rules_registered"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 outline/generate 的 LLM 生成与异步任务内容（相关失败语义见 rate_limit.llm 契约与既有测试）。",
+    "不覆盖 saved outline 存储后端与前端页面。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "assign_papers": "outline 需 sections，papers 非空",
+    "save_outline": "name 与含 sections 的 outline 必填",
+    "delete_saved_outline": "缺失返回 404",
+    "error_mapping": "assign 异常 500；save store ValueError 400"
+  },
+  "migration": null
+}

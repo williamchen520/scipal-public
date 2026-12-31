@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "id": "agent_tasks.write",
+  "title": "Durable agent task creation, cancellation and human decisions",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "agent_task"
+  ],
+  "actions": [
+    "create",
+    "cancel",
+    "decide"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "agent_tasks.create"},
+    {"method": "POST", "endpoint": "agent_tasks.cancel"},
+    {"method": "POST", "endpoint": "agent_tasks.decision"}
+  ],
+  "invariants": [
+    {
+      "id": "AGENTTASK-001",
+      "statement": "agent_tasks 蓝图所有端点要求已认证 principal；无 principal 返回 401 unauthorized。",
+      "denial": "无 principal 仍可创建/取消/决策任务时失败。",
+      "implementation": "routes/agent_tasks.py",
+      "tests": [
+        "tests/test_agent_tasks.py::AgentTaskWriteRouteTests.test_requires_principal"
+      ]
+    },
+    {
+      "id": "AGENTTASK-002",
+      "statement": "create 只接受 mode=research/engineering 与已实现 type（否则 400）；timeout 必须在 1..86400 且先于配额准入校验；配额拒绝返回 429；相同 idempotency_key 重放返回已有任务且不重新准入；并发幂等冲突回滚并返回已存在任务。",
+      "denial": "非法 mode/type/timeout 被接受、配额拒绝未返回 429、或幂等重放重复准入/产生重复任务时失败。",
+      "implementation": "routes/agent_tasks.py",
+      "tests": [
+        "tests/test_agent_tasks.py::AgentTaskWriteRouteTests.test_invalid_mode_and_type_rejected",
+        "tests/test_agent_tasks.py::AgentTaskHelpersTests.test_invalid_timeout_is_rejected_before_quota_admission",
+        "tests/test_agent_tasks.py::AgentTaskHelpersTests.test_project_quota_rejection_blocks_task_creation",
+        "tests/test_agent_tasks.py::AgentTaskHelpersTests.test_idempotency_replay_returns_before_quota_admission",
+        "tests/test_agent_tasks.py::AgentTaskHelpersTests.test_concurrent_idempotency_conflict_returns_existing_task"
+      ]
+    },
+    {
+      "id": "AGENTTASK-003",
+      "statement": "cancel 只允许非终态且非 running 的任务：queued 任务置为 cancelled 并返回 200；不存在 404；终态返回 409 且提示已处于该状态；running 返回 409（Phase 1 不支持协作取消）。",
+      "denial": "终态/running 任务被取消、缺失任务未 404、或 queued 任务未置 cancelled 时失败。",
+      "implementation": "routes/agent_tasks.py",
+      "tests": [
+        "tests/test_agent_tasks.py::AgentTaskWriteRouteTests.test_cancel_queued_task",
+        "tests/test_agent_tasks.py::AgentTaskWriteRouteTests.test_cancel_missing_terminal_and_running"
+      ]
+    },
+    {
+      "id": "AGENTTASK-004",
+      "statement": "decision 需 human action：agent 不能决策（403），user 可决策（200）；personal_self_approval 标记传给 hitl.decide；decide 的 ValueError 映射 409。",
+      "denial": "非人类绕过决策、标记未传递、或非法决策未映射 409 时失败。",
+      "implementation": "routes/agent_tasks.py",
+      "tests": [
+        "tests/test_dsh_boundary_governance.py::AgentTaskHumanGateTest.test_agent_cannot_decide_waiting_task",
+        "tests/test_dsh_boundary_governance.py::AgentTaskHumanGateTest.test_user_can_decide_waiting_task",
+        "tests/test_dsh_boundary_governance.py::AgentTaskHumanGateTest.test_personal_self_approval_flag_is_passed_to_decide",
+        "tests/test_agent_tasks.py::AgentTaskWriteRouteTests.test_decision_value_error_returns_409"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖任务的详情/查询/worker 执行与 trace 重建。",
+    "不覆盖项目配额算法与 scheduler hitl 状态机内部实现。",
+    "不覆盖 PostgreSQL 真实事务/并发与迁移回滚。"
+  ],
+  "defaults": {
+    "mode": "research 或 engineering",
+    "type": "仅已实现类型集合",
+    "timeout_seconds": "默认 3600，范围 1..86400",
+    "idempotency": "同 key 返回已有任务，不重复准入",
+    "decision": "需 human action；agent 403"
+  },
+  "migration": null
+}

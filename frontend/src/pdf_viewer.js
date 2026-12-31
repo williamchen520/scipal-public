@@ -16,6 +16,12 @@
 (function() {
   'use strict';
 
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[ch]));
+  }
+
   /**
    * 创建 PDF 阅读器（iframe 版）
    * @param {Object} config
@@ -77,12 +83,12 @@
         .then(function(response) { return response.json(); })
         .then(function(data) {
           if (config.container) {
-            let html = '<div class="abstract-viewer" style="background:#fff; padding:24px; overflow-y:auto; height:100%; box-sizing:border-box;">';
-            html += '<h2 style="margin-top:0; color:#1a1a1a;">' + (data.title || paperId) + '</h2>';
-            html += '<p style="color:#666; margin:8px 0 16px 0;">' + (data.journal || '') + ' · ' + (data.year || '') + '</p>';
-            html += '<div style="color:#333; line-height:1.8;">';
-            html += '<h3 style="color:#1a1a1a;">摘要</h3>';
-            html += '<p style="color:#333; line-height:1.8;">' + (data.abstract || '没有找到摘要内容。') + '</p>';
+            let html = '<div class="abstract-viewer u-background-fff u-padding-24px u-overflow-y-auto u-height-100 u-box-sizing-border-box">';
+            html += '<h2 class="u-margin-top-0 u-color-1a1a1a">' + escapeHtml(data.title || paperId) + '</h2>';
+            html += '<p class="u-color-666 u-margin-8px-0-16px-0">' + escapeHtml(data.journal || '') + ' · ' + escapeHtml(data.year || '') + '</p>';
+            html += '<div class="u-color-333 u-line-height-1-8">';
+            html += '<h3 class="u-color-1a1a1a">摘要</h3>';
+            html += '<p class="u-color-333 u-line-height-1-8">' + escapeHtml(data.abstract || '没有找到摘要内容。') + '</p>';
             html += '</div></div>';
             config.container.innerHTML = html;
           }
@@ -91,7 +97,7 @@
         .catch(function(error) {
           console.error('加载摘要失败:', error);
           if (config.container) {
-            config.container.innerHTML = '<div style="background:#fff; padding:24px; color:#c00;">加载摘要失败，请稍后重试。</div>';
+            config.container.innerHTML = '<div class="u-background-fff u-padding-24px u-color-c00">加载摘要失败，请稍后重试。</div>';
           }
           if (config.onPaperLoaded) config.onPaperLoaded();
         });
@@ -104,12 +110,12 @@
         .then(function(data) {
           if (config.container) {
             let html = '<div class="fulltext-viewer">';
-            html += '<h2>' + (data.title || paperId) + '</h2>';
+            html += '<h2>' + escapeHtml(data.title || paperId) + '</h2>';
             html += '<div class="fulltext-content">';
             // 分段显示
             if (data.paragraphs && data.paragraphs.length > 0) {
               data.paragraphs.forEach(function(p) {
-                html += '<p class="fulltext-paragraph">' + p.text + '</p>';
+                html += '<p class="fulltext-paragraph">' + escapeHtml(p.text) + '</p>';
               });
             } else {
               html += '<p>没有找到全文内容。</p>';

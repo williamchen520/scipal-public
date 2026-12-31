@@ -8,6 +8,7 @@ from typing import Any, Dict, Optional
 
 from services.db.pg_pool import pg_connection
 from services.db.tenant_pilot import set_search_path
+from services.security.request_scope import current_actor_scope
 
 
 def _pg():
@@ -34,9 +35,21 @@ class PGTaskManager:
         finally:
             pg.close()
 
-    def create_task(self, task_type: str, params: Optional[dict] = None) -> str:
+    def create_task(
+        self,
+        task_type: str,
+        params: Optional[dict] = None,
+        *,
+        owner: Optional[str] = None,
+        workspace_id: Optional[str] = None,
+    ) -> str:
         task_id = str(uuid.uuid4())
         now = _now()
+        scope_owner, scope_workspace = current_actor_scope()
+        if owner is None:
+            owner = scope_owner
+        if workspace_id is None:
+            workspace_id = scope_workspace or "ws_default"
         params_text = None
         if params is not None:
             try:
@@ -47,9 +60,9 @@ class PGTaskManager:
         try:
             pg.execute(
                 "INSERT INTO tasks (task_id, type, status, progress_text, result, error, "
-                "created_at, started_at, progress_pct, params) "
-                "VALUES (%s, %s, 'queued', '排队中...', NULL, NULL, %s, NULL, 0, %s)",
-                (task_id, task_type, now, params_text),
+                "created_at, started_at, progress_pct, params, owner, workspace_id) "
+                "VALUES (%s, %s, 'queued', '排队中...', NULL, NULL, %s, NULL, 0, %s, %s, %s)",
+                (task_id, task_type, now, params_text, owner, workspace_id),
             )
             pg.commit()
         finally:
@@ -69,23 +82,70 @@ class PGTaskManager:
         finally:
             pg.close()
 
-    def get_task(self, task_id: str) -> Optional[Dict[str, Any]]:
+    def _scope_filters(
+        self, owner: Optional[str], workspace_id: Optional[str]
+    ) -> tuple[str, list[str]]:
+        clauses: list[str] = []
+        args: list[str] = []
+        if owner is not None:
+            clauses.append("owner = %s")
+            args.append(owner)
+        if workspace_id is not None:
+            clauses.append("workspace_id = %s")
+            args.append(workspace_id)
+        return ("".join(f" AND {clause}" for clause in clauses), args)
+
+    def get_task(
+        self,
+        task_id: str,
+        *,
+        owner: Optional[str] = None,
+        workspace_id: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        scope_sql, scope_args = self._scope_filters(owner, workspace_id)
         pg = _pg()
         try:
             row = pg.execute(
-                f"SELECT {_SELECT_COLUMNS} FROM tasks WHERE task_id = %s", (task_id,)
+                f"SELECT {_SELECT_COLUMNS} FROM tasks WHERE task_id = %s{scope_sql}",
+                (task_id, *scope_args),
             ).fetchone()
             return _row_to_task(row) if row else None
         finally:
             pg.close()
 
-    def cancel_task(self, task_id: str) -> bool:
+    def get_task_scope(self, task_id: str) -> Optional[Dict[str, Any]]:
+        pg = _pg()
+        try:
+            row = pg.execute(
+                "SELECT owner, workspace_id FROM tasks WHERE task_id = %s",
+                (task_id,),
+            ).fetchone()
+            if not row:
+                return None
+            return {
+                "owner": row.get("owner") if isinstance(row, dict) else row[0],
+                "workspace_id": (
+                    row.get("workspace_id") if isinstance(row, dict) else row[1]
+                ),
+            }
+        finally:
+            pg.close()
+
+    def cancel_task(
+        self,
+        task_id: str,
+        *,
+        owner: Optional[str] = None,
+        workspace_id: Optional[str] = None,
+    ) -> bool:
+        scope_sql, scope_args = self._scope_filters(owner, workspace_id)
         pg = _pg()
         try:
             row = pg.execute(
                 "UPDATE tasks SET status='cancelled', finished_at=%s "
-                "WHERE task_id = %s AND status IN ('queued','running') RETURNING task_id",
-                (_now(), task_id),
+                "WHERE task_id = %s AND status IN ('queued','running')"
+                f"{scope_sql} RETURNING task_id",
+                (_now(), task_id, *scope_args),
             ).fetchone()
             pg.commit()
             return bool(row)
@@ -140,15 +200,22 @@ class PGTaskManager:
         finally:
             pg.close()
 
-    def get_running_task(self) -> Optional[Dict[str, Any]]:
+    def get_running_task(
+        self,
+        *,
+        owner: Optional[str] = None,
+        workspace_id: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
         placeholders = ",".join("%s" for _ in PERSISTED_TASK_TYPES)
+        scope_sql, scope_args = self._scope_filters(owner, workspace_id)
         pg = _pg()
         try:
             row = pg.execute(
                 f"SELECT {_SELECT_COLUMNS} FROM tasks "
                 f"WHERE status IN ('queued','running') AND type IN ({placeholders}) "
+                f"{scope_sql} "
                 "ORDER BY created_at ASC LIMIT 1",
-                PERSISTED_TASK_TYPES,
+                (*PERSISTED_TASK_TYPES, *scope_args),
             ).fetchone()
             return _row_to_task(row) if row else None
         finally:

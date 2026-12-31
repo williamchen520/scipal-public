@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any, Callable
 
 from flask import Blueprint, Response, jsonify, request
@@ -24,6 +25,12 @@ def build_protocols_blueprint(
             return principal.workspace_id
         return request.headers.get("X-SCIPAL-Workspace-Id", "").strip() or "ws_default"
 
+    def actor_id() -> str:
+        principal = current()
+        if principal is not None and principal.user_id:
+            return principal.user_id
+        return os.environ.get("SCIPAL_INTERNAL_USER_ID", "").strip() or "system"
+
     @bp.post("/protocols/import")
     def import_protocol():
         body = request.get_json(silent=True) or {}
@@ -41,7 +48,7 @@ def build_protocols_blueprint(
             return jsonify({"ok": False, "error": str(exc)}), 400
         except Exception as exc:  # noqa: BLE001
             log.exception("protocol import failed")
-            return jsonify({"ok": False, "error": str(exc)}), 500
+            return jsonify({"ok": False, "error": "protocol import failed"}), 500
         return jsonify({"ok": True, **result})
 
     @bp.get("/protocols")
@@ -82,7 +89,7 @@ def build_protocols_blueprint(
             notes=str(body.get("notes") or ""),
             done_steps=body.get("done_steps"),
             workspace_id=workspace_id(),
-            created_by=request.headers.get("X-SCIPAL-User-Id", "").strip() or "system",
+            created_by=actor_id(),
         )
         return jsonify({"ok": True, "run": run})
 
@@ -130,7 +137,7 @@ def build_protocols_blueprint(
                 upload.mimetype or "application/octet-stream",
                 upload.read(),
                 workspace_id=workspace_id(),
-                created_by=request.headers.get("X-SCIPAL-User-Id", "").strip() or "system",
+                created_by=actor_id(),
             )
         except ValueError as exc:
             return jsonify({"ok": False, "error": str(exc)}), 400

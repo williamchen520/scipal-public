@@ -93,6 +93,12 @@
     },
     {
       "method": "POST",
+      "endpoint": "_desktop_session",
+      "action": "write",
+      "resource": "_desktop_session"
+    },
+    {
+      "method": "POST",
       "endpoint": "agent_tasks.cancel",
       "action": "write",
       "resource": "agent_tasks"
@@ -333,7 +339,25 @@
     },
     {
       "method": "POST",
+      "endpoint": "bio.code_derivation_materialize",
+      "action": "write",
+      "resource": "bio"
+    },
+    {
+      "method": "POST",
       "endpoint": "bio.code_derivations_create",
+      "action": "write",
+      "resource": "bio"
+    },
+    {
+      "method": "POST",
+      "endpoint": "bio.code_materialization_harness",
+      "action": "write",
+      "resource": "bio"
+    },
+    {
+      "method": "POST",
+      "endpoint": "bio.code_materialization_validate",
       "action": "write",
       "resource": "bio"
     },
@@ -1344,6 +1368,11 @@
       "method": "POST",
       "endpoint": "webhooks.h5_digest",
       "path": "/api/webhooks/h5-digest"
+    },
+    {
+      "method": "POST",
+      "endpoint": "_desktop_session",
+      "path": "/api/desktop/session"
     }
   ]
 }

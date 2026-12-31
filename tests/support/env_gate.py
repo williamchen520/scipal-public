@@ -1,13 +1,14 @@
 """Explicit environment-gated tests.
 
-When the condition is false, the decorator removes the test object from the
-module namespace instead of reporting it as skipped. Environment-dependent
-tests remain runnable with the required env file.
+Environment-dependent tests are marked as skipped (not hidden) when their
+condition is false, so default test output reports the real skipped count.
 """
 from __future__ import annotations
 
+import unittest
 
-def env_gated(condition, *_args, **_kwargs):
+
+def env_gated(condition, reason="environment not available"):
     if condition:
         return lambda value: value
-    return lambda _value: None
+    return unittest.skipUnless(False, reason)

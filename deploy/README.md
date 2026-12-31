@@ -19,6 +19,22 @@ python scripts/release_preflight.py
   - `logs/`；
 - GPU 可选；本地模型/解析服务单独部署。
 
+## 1.1 容器用户与挂载权限
+
+运行时镜像创建系统用户 `scipal`（UID/GID `10001`），并以该用户运行
+（`Dockerfile`、`Dockerfile.app`、`Dockerfile.base` 最终均为 `USER scipal`）。
+entrypoint 拒绝 root 启动，并在 `data/`、`documents/`、`documents_xml/`、`logs/`
+不可写时给出 chown 指引。
+
+compose 的命名卷会继承镜像内目录属主；使用宿主机 bind mount 时，需要把宿主目录
+交给容器用户（或使用等价的 UID 映射）：
+
+```bash
+sudo chown -R 10001:10001 data documents documents_xml logs
+```
+
+只读挂载（模型、前端 dist、Caddyfile）不需要写权限。
+
 ## 2. 配置
 
 ```bash

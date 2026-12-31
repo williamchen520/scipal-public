@@ -177,7 +177,7 @@ def status() -> int:
 
 
 def refresh() -> int:
-    return _run(["scripts/refresh_generated_artifacts.py"])
+    return _run(["scripts/sync_generated.py"])
 
 
 def openapi() -> int:

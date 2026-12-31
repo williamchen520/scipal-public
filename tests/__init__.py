@@ -1,12 +1,15 @@
 import os
 
-os.environ.setdefault("SCIPAL_WATCH_ALLOW_SQLITE_REPO", "1")
-
 # Runtime tenancy defaults to PG; tests inject the SQLite fixture.
 import services.tenancy.service as _tenancy_service
 import tests.support.tenancy_memory as _tenancy_memory
 
 _tenancy_service.configure(_tenancy_memory)
+
+# Login rate limiting defaults to PostgreSQL when a DSN is configured; tests
+# always use the in-process limiter unless a test injects its own store.
+import services.security.login_limiter as _login_limiter
+_login_limiter.configure(_login_limiter.default_memory_limiter())
 
 from services.tenancy import pg_writes as _tenancy_writes
 _tenancy_writes.audit_event = lambda *args, **kwargs: None

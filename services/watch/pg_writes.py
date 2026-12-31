@@ -13,6 +13,52 @@ from pathlib import Path
 
 LOGGER = logging.getLogger(__name__)
 
+PROFILE_UPDATABLE_FIELDS = frozenset(
+    {
+        "name",
+        "field_text",
+        "keywords",
+        "openalex_topic_ids",
+        "interval_days",
+        "window_days",
+        "top_journal_count",
+        "max_items",
+        "same_journal_limit",
+        "metric_type",
+        "metric_min",
+        "language",
+        "delivery",
+        "enabled",
+        "last_run_at",
+        "next_run_at",
+        "last_push_at",
+        "last_heartbeat_at",
+    }
+)
+RUN_UPDATABLE_FIELDS = frozenset(
+    {
+        "status",
+        "found",
+        "selected",
+        "imported_full",
+        "imported_abstract",
+        "skipped",
+        "digest_md",
+        "heartbeat",
+        "error",
+        "finished_at",
+    }
+)
+ITEM_UPDATABLE_FIELDS = frozenset(
+    {"status", "read_at", "feedback", "feedback_at"}
+)
+
+
+def _require_allowed_fields(updates: dict, allowed: frozenset[str]) -> None:
+    unknown = sorted(set(updates) - allowed)
+    if unknown:
+        raise WatchWriteError(f"unsupported watch update field(s): {', '.join(unknown)}")
+
 
 class WatchWriteError(RuntimeError):
     pass
@@ -73,11 +119,13 @@ def create_profile(data: dict) -> int:
             _ensure_id_sequence(pg, "watch_profiles")
             row = pg.execute(
                 "INSERT INTO watch_profiles "
-                "(owner,name,field_text,keywords,openalex_topic_ids,interval_days,window_days,"
+                "(owner,workspace_id,name,field_text,keywords,openalex_topic_ids,interval_days,window_days,"
                 "top_journal_count,max_items,same_journal_limit,metric_type,metric_min,language,delivery,enabled,created_at) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
                 (
-                    data.get("owner") or "default", data.get("name"), data.get("field_text"),
+                    data.get("owner") or "default",
+                    data.get("workspace_id") or "ws_default",
+                    data.get("name"), data.get("field_text"),
                     data.get("keywords"), data.get("openalex_topic_ids"), data.get("interval_days"),
                     data.get("window_days"), data.get("top_journal_count"), data.get("max_items"),
                     data.get("same_journal_limit"), data.get("metric_type"), data.get("metric_min"),
@@ -93,6 +141,7 @@ def create_profile(data: dict) -> int:
 
 
 def update_profile(profile_id: int, updates: dict) -> None:
+    _require_allowed_fields(updates, PROFILE_UPDATABLE_FIELDS)
     assignments = ", ".join(f"{key} = %s" for key in updates)
     try:
         with _pg() as pg:
@@ -124,8 +173,8 @@ def create_run(row: dict) -> int:
         with _pg() as pg:
             _ensure_id_sequence(pg, "watch_runs")
             out = pg.execute(
-                "INSERT INTO watch_runs (owner, profile_id, window_start, window_end, status, started_at) "
-                "VALUES (%(owner)s, %(profile_id)s, %(window_start)s, %(window_end)s, 'running', %(started_at)s) "
+                "INSERT INTO watch_runs (owner, workspace_id, profile_id, window_start, window_end, status, started_at) "
+                "VALUES (%(owner)s, %(workspace_id)s, %(profile_id)s, %(window_start)s, %(window_end)s, 'running', %(started_at)s) "
                 "RETURNING id",
                 row,
             ).fetchone()
@@ -136,6 +185,7 @@ def create_run(row: dict) -> int:
 
 
 def update_run(run_id: int, updates: dict) -> None:
+    _require_allowed_fields(updates, RUN_UPDATABLE_FIELDS)
     assignments = ", ".join(f"{key} = %s" for key in updates)
     try:
         with _pg() as pg:
@@ -158,9 +208,9 @@ def create_item(row: dict) -> int:
             _ensure_id_sequence(pg, "watch_items")
             out = pg.execute(
                 "INSERT INTO watch_items "
-                "(owner, run_id, profile_id, paper_id, doi, title, journal, abstract, published, "
+                "(owner, workspace_id, run_id, profile_id, paper_id, doi, title, journal, abstract, published, "
                 "score, reason, acquisition, status) "
-                "VALUES (%(owner)s, %(run_id)s, %(profile_id)s, %(paper_id)s, %(doi)s, %(title)s, "
+                "VALUES (%(owner)s, %(workspace_id)s, %(run_id)s, %(profile_id)s, %(paper_id)s, %(doi)s, %(title)s, "
                 "%(journal)s, %(abstract)s, %(published)s, %(score)s, %(reason)s, %(acquisition)s, 'new') "
                 "RETURNING id",
                 row,
@@ -172,6 +222,7 @@ def create_item(row: dict) -> int:
 
 
 def update_item(item_id: int, updates: dict) -> None:
+    _require_allowed_fields(updates, ITEM_UPDATABLE_FIELDS)
     assignments = ", ".join(f"{key} = %s" for key in updates)
     try:
         with _pg() as pg:
@@ -185,8 +236,8 @@ def mark_seen(row: dict) -> None:
     try:
         with _pg() as pg:
             pg.execute(
-                "INSERT INTO watch_seen (profile_id, dedup_key, paper_id, first_seen_at, status) "
-                "VALUES (%(profile_id)s, %(dedup_key)s, %(paper_id)s, %(first_seen_at)s, 'new') "
+                "INSERT INTO watch_seen (profile_id, dedup_key, paper_id, first_seen_at, status, workspace_id) "
+                "VALUES (%(profile_id)s, %(dedup_key)s, %(paper_id)s, %(first_seen_at)s, 'new', %(workspace_id)s) "
                 "ON CONFLICT DO NOTHING",
                 row,
             )
@@ -195,15 +246,29 @@ def mark_seen(row: dict) -> None:
         raise WatchWriteError("watch write backend unavailable") from exc
 
 
-def replace_journals(profile_id: int, entries: list[dict], added_at: str) -> None:
+def replace_journals(
+    profile_id: int,
+    entries: list[dict],
+    added_at: str,
+    *,
+    workspace_id: str = "ws_default",
+) -> None:
     try:
         with _pg() as pg:
             pg.execute("DELETE FROM watch_profile_journals WHERE profile_id=%s", (profile_id,))
             for entry in entries:
                 pg.execute(
-                    "INSERT INTO watch_profile_journals (profile_id, issn_l, name, source, added_at) "
-                    "VALUES (%s, %s, %s, %s, %s)",
-                    (profile_id, entry.get("issn_l"), entry.get("name"), entry.get("source", "auto"), added_at),
+                    "INSERT INTO watch_profile_journals "
+                    "(profile_id, issn_l, name, source, added_at, workspace_id) "
+                    "VALUES (%s, %s, %s, %s, %s, %s)",
+                    (
+                        profile_id,
+                        entry.get("issn_l"),
+                        entry.get("name"),
+                        entry.get("source", "auto"),
+                        added_at,
+                        workspace_id,
+                    ),
                 )
     except Exception as exc:  # noqa: BLE001
         LOGGER.error("PG watch journals replace failed; refusing SQLite fallback: %s", exc)

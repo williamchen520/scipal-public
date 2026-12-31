@@ -1,37 +1,26 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sci-Pal PDF Viewer</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'PingFang SC','Segoe UI',Roboto,sans-serif; background: #525659; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  .toolbar { background: #323639; padding: 8px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #1e1e1e; flex-shrink: 0; }
-  .toolbar .title { font-size: 13px; color: #ccc; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .toolbar button { background: #4a4d50; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; transition: background .15s; }
-  .toolbar button:hover { background: #5c6063; }
-  .toolbar button:disabled { opacity: .4; cursor: not-allowed; }
-  .toolbar .page-info { font-size: 13px; color: #aaa; min-width: 70px; text-align: center; }
-  .toolbar input[type="number"] { width: 50px; padding: 4px 6px; border: 1px solid #555; border-radius: 4px; background: #4a4d50; color: #fff; font-size: 13px; text-align: center; }
-  .viewer-container { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 20px; }
-  .pdf-page { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); margin-bottom: 20px; }
-  .pdf-page canvas { display: block; max-width: 100%; height: auto; }
-  .loading { display: flex; align-items: center; justify-content: center; height: 100%; color: #aaa; font-size: 14px; }
-  .zoom-controls { display: flex; align-items: center; gap: 4px; }
-  .zoom-controls span { font-size: 12px; color: #aaa; min-width: 42px; text-align: center; }
-</style>
+<link rel="stylesheet" href="/css/viewer.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
 <div class="toolbar">
-  <button id="prevBtn" onclick="prevPage()">◀ 上一页</button>
-  <input type="number" id="pageInput" min="1" value="1" onchange="goToPage(this.value)">
+  <button id="prevBtn" data-action-click="prevPage">◀ 上一页</button>
+  <input type="number" id="pageInput" min="1" value="1" data-action-change="goToPage" data-value="1">
   <span class="page-info" id="pageInfo">1 / 1</span>
-  <button id="nextBtn" onclick="nextPage()">下一页 ▶</button>
+  <button id="nextBtn" data-action-click="nextPage">下一页 ▶</button>
   <div class="zoom-controls">
-    <button onclick="zoomOut()">−</button>
+    <button data-action-click="zoomOut">−</button>
     <span id="zoomLabel">100%</span>
-    <button onclick="zoomIn()">+</button>
+    <button data-action-click="zoomIn">+</button>
   </div>
   <div class="title" id="docTitle">Loading...</div>
 </div>
@@ -39,9 +28,13 @@
   <div class="loading">⏳ Loading PDF...</div>
 </div>
 
-<script src="/vendor/pdf.min.js"></script>
-<script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js';
+<script type="module">
+import * as pdfjsLib from '/vendor/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.mjs';
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
 
 let pdfDoc = null;
 let currentPage = 1;
@@ -82,7 +75,7 @@ async function loadPdf(url) {
     pageInput.value = currentPage;
     renderPage(currentPage);
   } catch (e) {
-    viewer.innerHTML = `<div class="loading">❌ Failed to load PDF: ${e.message}</div>`;
+    viewer.innerHTML = `<div class="loading">❌ Failed to load PDF: ${esc(e.message)}</div>`;
   }
 }
 
@@ -106,7 +99,7 @@ async function renderPage(num) {
     document.getElementById('prevBtn').disabled = num <= 1;
     document.getElementById('nextBtn').disabled = num >= pdfDoc.numPages;
   } catch (e) {
-    viewer.innerHTML = `<div class="loading">❌ Render error: ${e.message}</div>`;
+    viewer.innerHTML = `<div class="loading">❌ Render error: ${esc(e.message)}</div>`;
   }
 }
 
@@ -121,6 +114,9 @@ document.addEventListener('keydown', function(e) {
   if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevPage();
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextPage();
 });
+
+// Inline onclick handlers resolve names on window; module scope is not global.
+Object.assign(window, { prevPage, nextPage, goToPage, zoomIn, zoomOut });
 </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -34,7 +35,8 @@ class PaperImportUploadTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "paper.html"
             path.write_bytes(b"<html>paper</html>")
-            with mock.patch.object(paper_server, "_upload", return_value='{"ok":true}') as upload:
+            with mock.patch.dict(os.environ, {"SCIPAL_MCP_IMPORT_ROOT": tmp}, clear=False), \
+                 mock.patch.object(paper_server, "_upload", return_value='{"ok":true}') as upload:
                 result = paper_server.paper_import_local([str(path)])
         self.assertEqual(result, '{"ok":true}')
         upload.assert_called_once()
@@ -44,9 +46,25 @@ class PaperImportUploadTests(unittest.TestCase):
         self.assertEqual(args[2]["origin"], "dsh")
 
     def test_missing_file_is_rejected_before_network(self) -> None:
-        result = json.loads(paper_server.paper_import_local(["missing-file.html"]))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ, {"SCIPAL_MCP_IMPORT_ROOT": tmp}, clear=False
+        ):
+            result = json.loads(
+                paper_server.paper_import_local([str(Path(tmp) / "missing-file.html")])
+            )
         self.assertFalse(result["ok"])
         self.assertIn("file not found", result["error"])
+
+    def test_import_rejects_path_outside_configured_root(self) -> None:
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as outside:
+            path = Path(outside) / "outside.html"
+            path.write_text("<html>outside</html>", encoding="utf-8")
+            with mock.patch.dict(os.environ, {"SCIPAL_MCP_IMPORT_ROOT": root}, clear=False), \
+                 mock.patch.object(paper_server, "_upload") as upload:
+                result = json.loads(paper_server.paper_import_local([str(path)]))
+        self.assertFalse(result["ok"])
+        self.assertIn("configured import root", result["error"])
+        upload.assert_not_called()
 
 
 if __name__ == "__main__":

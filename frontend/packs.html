@@ -1,41 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SciPal · 领域包</title>
-  <style>
-    :root { color-scheme: dark; --bg:#0b1020; --panel:#131c31; --line:#1e3a5f; --text:#e2e8f0; --muted:#94a3b8; --gold:#f5c542; --blue:#38bdf8; --red:#f87171; --green:#4ade80; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Microsoft YaHei",sans-serif; }
-    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
-    h1 { margin:0; font-size:18px; color:var(--gold); white-space:nowrap; }
-    main { max-width:1200px; margin:0 auto; padding:20px 18px 60px; }
-    .grid { display:grid; grid-template-columns:340px 1fr; gap:18px; align-items:start; }
-    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
-    .stack { display:flex; flex-direction:column; gap:9px; }
-    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    button { padding:8px 13px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
-    button.secondary { background:#1e3a5f; color:var(--text); }
-    button.small { padding:6px 10px; font-size:13px; }
-    a { color:var(--blue); text-decoration:none; }
-    .muted { color:var(--muted); font-size:13px; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
-    .pack-item { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
-    .pack-item:hover, .pack-item.active { border-color:var(--gold); }
-    .pack-item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
-    h2 { margin:0 0 8px; font-size:17px; }
-    h3 { margin:16px 0 8px; font-size:15px; color:#cbd5e1; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
-    th { color:var(--muted); font-weight:600; }
-    pre { white-space:pre-wrap; background:#0f1a2e; border:1px solid var(--line); border-radius:9px; padding:10px; font-size:12px; max-height:220px; overflow:auto; }
-    .status { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; font-size:13px; }
-    .status.ok { border-color:var(--green); }
-    .status.bad { border-color:var(--red); }
-    .hidden { display:none !important; }
-    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
-  </style>
+  <link rel="stylesheet" href="/css/packs.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
 <header>
@@ -52,7 +26,7 @@
     <section class="panel">
       <div id="empty" class="muted">选择一个领域包查看。</div>
       <div id="detail" class="hidden">
-        <div class="row" style="justify-content:space-between">
+        <div class="row u-justify-content-space-between">
           <div>
             <h2 id="pack-name"></h2>
             <div class="muted" id="pack-meta"></div>
@@ -62,7 +36,7 @@
             <a id="use-watch" class="pill" href="/watch.html">用于监控</a>
           </div>
         </div>
-        <div class="status" id="status" style="margin-top:10px">未校验</div>
+        <div class="status u-margin-top-10px" id="status">未校验</div>
 
         <h3>术语</h3>
         <table><thead><tr><th>ID</th><th>名称</th><th>别名</th><th>类型</th></tr></thead><tbody id="terms"></tbody></table>
@@ -106,7 +80,7 @@ function renderPacks() {
     <div class="pack-item ${state.current?.id === pack.id ? "active" : ""}" data-pack="${esc(pack.id)}">
       <strong>${esc(pack.name)}</strong>
       <div class="meta">${esc(pack.id)} · v${esc(pack.version)} · ${esc(pack.discipline || "")}</div>
-      <div class="meta">${pack.term_count || 0} 术语 · ${esc((pack.section_types || []).join(" / "))}</div>
+      <div class="meta">${esc(pack.term_count || 0)} 术语 · ${esc((pack.section_types || []).join(" / "))}</div>
     </div>`).join("") : '<p class="muted">没有领域包。</p>';
   document.querySelectorAll("[data-pack]").forEach((el) => {
     el.addEventListener("click", () => loadPack(el.dataset.pack));

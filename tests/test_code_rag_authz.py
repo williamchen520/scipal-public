@@ -30,6 +30,17 @@ class CodeAuthzTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 403)
 
+    def test_code_api_requires_workspace_by_default(self) -> None:
+        client = create_app().test_client()
+        with mock.patch.dict(os.environ, {"SCIPAL_INTERNAL_TOKEN": "t"}, clear=False):
+            os.environ.pop("SCIPAL_CODE_WORKSPACE_REQUIRED", None)
+            response = client.post(
+                "/libraries/lib_1/search",
+                headers={"X-SCIPAL-Internal-Token": "t"},
+                json={"query": "f"},
+            )
+        self.assertEqual(response.status_code, 403)
+
     def test_code_api_rejects_wrong_workspace(self) -> None:
         client = create_app().test_client()
         env = {

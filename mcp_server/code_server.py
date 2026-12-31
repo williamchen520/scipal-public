@@ -21,9 +21,13 @@ import urllib.request  # noqa: E402
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
 
-from _env import load_api_env_file  # noqa: E402
+from _env import api_url, code_api_url, load_api_env_file  # noqa: E402
 
 load_api_env_file()
+
+
+def _seg(value: object) -> str:
+    return urllib.parse.quote(str(value), safe="")
 
 def _workspace_id() -> str:
     return (
@@ -34,8 +38,11 @@ def _workspace_id() -> str:
 
 def _code_api(path: str, method: str = "GET", payload: dict | None = None) -> dict:
     """Thin HTTP forwarding to the independent code-rag service."""
-    base = (os.environ.get("SCIPAL_CODE_API_URL") or "http://127.0.0.1:5010").rstrip("/")
-    token = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+    base = code_api_url()
+    token = (
+        os.environ.get("SCIPAL_CODE_TOKEN", "").strip()
+        or os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+    )
     if not token:
         raise ToolError("SCIPAL_INTERNAL_TOKEN is not configured")
     headers = {"Accept": "application/json", "X-SCIPAL-Internal-Token": token}
@@ -64,7 +71,8 @@ mcp = MCPServer(
         "只读代码库工具，按 library_id 隔离。"
         "code_search 返回符号/路径/行号/片段；code_context 返回 unit + import + 邻居；"
         "code_trace 只做 1–3 跳图扩展；code_status 返回索引状态。"
-        "rag_plan 只提案，必须由人类审批；rag_dispatch 只派发已批准计划。不要自动改代码。"
+        "rag_plan 只提案，必须由人类审批；rag_dispatch 为人类审批界面专用，"
+        "agent 调用会返回人工审批指引。不要自动改代码。"
     ),
 )
 
@@ -78,7 +86,7 @@ mcp = MCPServer(
 def code_search(query: str, library_id: str, top_k: int = 10, snapshot_id: str = "") -> str:
     try:
         result = _code_api(
-            f"/libraries/{urllib.parse.quote(library_id)}/search",
+            f"/libraries/{_seg(library_id)}/search",
             "POST",
             {
                 "query": query,
@@ -107,7 +115,7 @@ def code_search(query: str, library_id: str, top_k: int = 10, snapshot_id: str =
 def code_status(library_id: str = "") -> str:
     try:
         path = (
-            f"/libraries/{urllib.parse.quote(library_id)}/status"
+            f"/libraries/{_seg(library_id)}/status"
             if library_id
             else "/health"
         )
@@ -131,7 +139,7 @@ def code_context(unit_id: str, library_id: str, max_neighbors: int = 10, directi
             "direction": direction,
         })
         result = _code_api(
-            f"/libraries/{urllib.parse.quote(library_id)}/context?{params}"
+            f"/libraries/{_seg(library_id)}/context?{params}"
         )
         return json.dumps(result, ensure_ascii=False)
     except Exception as exc:  # noqa: BLE001
@@ -158,7 +166,7 @@ def code_trace(
             "max_nodes": max_nodes,
         })
         result = _code_api(
-            f"/libraries/{urllib.parse.quote(library_id)}/trace?{params}"
+            f"/libraries/{_seg(library_id)}/trace?{params}"
         )
         return json.dumps(result, ensure_ascii=False)
     except Exception as exc:  # noqa: BLE001
@@ -166,7 +174,7 @@ def code_trace(
 
 
 def _api(path: str, method: str = "GET", payload: dict | None = None) -> dict:
-    base = os.environ.get("SCIPAL_API_URL", "http://127.0.0.1:5001").rstrip("/")
+    base = api_url()
     token = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
     if not token:
         raise ToolError("SCIPAL_INTERNAL_TOKEN is not configured")
@@ -209,7 +217,7 @@ def rag_plan(intent: str, steps_json: str) -> str:
 @mcp.tool(description="查询 plan 状态与步骤；只读。")
 def rag_plan_status(plan_id: str) -> str:
     try:
-        return json.dumps(_api(f"/api/rag/plans/{plan_id}"), ensure_ascii=False)
+        return json.dumps(_api(f"/api/rag/plans/{_seg(plan_id)}"), ensure_ascii=False)
     except ToolError:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -218,24 +226,21 @@ def rag_plan_status(plan_id: str) -> str:
 
 @mcp.tool(
     description=(
-        "派发已经由人类批准的 plan。只接受 approved 状态；不能批准 plan。"
+        "[人类专属] 派发已批准 plan。Agent/DSH 不得调用；请由人类在 Web "
+        "RAG 审批界面确认 plan 后执行 dispatch。本工具不会为 agent 转发请求。"
     )
 )
 def rag_dispatch(plan_id: str) -> str:
-    try:
-        return json.dumps(
-            _api(f"/api/rag/plans/{plan_id}/dispatch", "POST", {}), ensure_ascii=False
-        )
-    except ToolError:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        raise ToolError(f"rag_dispatch failed: {exc}") from None
+    raise ToolError(
+        "rag_dispatch is human-only. Ask a human to approve and dispatch the "
+        "plan in the Web RAG approval UI; agent calls are not forwarded."
+    )
 
 
 @mcp.tool(description="查询 RAG job 状态；只读。")
 def rag_job_status(job_id: str) -> str:
     try:
-        return json.dumps(_api(f"/api/rag/jobs/{job_id}"), ensure_ascii=False)
+        return json.dumps(_api(f"/api/rag/jobs/{_seg(job_id)}"), ensure_ascii=False)
     except ToolError:
         raise
     except Exception as exc:  # noqa: BLE001

@@ -133,6 +133,16 @@ class ReferenceRoutesTests(unittest.TestCase):
         self.assertEqual(body["format"], "ris")
         self.assertEqual(body["added"], 1)
 
+    def test_import_rejects_oversize_and_unsupported_format(self) -> None:
+        too_large = self.client.post(
+            "/api/references/import", json={"content": "x" * 5_000_001}
+        )
+        self.assertEqual(too_large.status_code, 400)
+        unsupported = self.client.post(
+            "/api/references/import", json={"content": "abc", "format": "bibtex"}
+        )
+        self.assertEqual(unsupported.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

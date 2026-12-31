@@ -22,8 +22,10 @@ class RuntimeDependencyTests(unittest.TestCase):
 
     def test_code_model_is_relative(self) -> None:
         text = Path("code_rag/index.py").read_text(encoding="utf-8")
+        paths = Path("config/paths.py").read_text(encoding="utf-8")
         self.assertNotIn("G:/models", text)
-        self.assertIn("models/bge-small-zh-v1.5", text)
+        self.assertIn("CODE_EMBEDDING_MODEL", text)
+        self.assertIn("models/bge-small-zh-v1.5", paths)
 
 
 if __name__ == "__main__":

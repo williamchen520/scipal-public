@@ -176,6 +176,29 @@ class DeleteAuditTest(unittest.TestCase):
             PaperStore().audit_export("ws1", action="delete")
         self.assertEqual(pg.params, ("ws1", "delete", 10000))
 
+    def test_audit_stats_filters_workspace(self):
+        class StatsPg:
+            def __init__(self):
+                self.calls = []
+
+            def execute(self, sql, params=None):
+                self.calls.append(params)
+                return self
+
+            def fetchone(self):
+                return {"n": 0}
+
+            def fetchall(self):
+                return []
+
+            def close(self):
+                pass
+
+        pg = StatsPg()
+        with mock.patch("services.papers.paper_store.main_read_connection", return_value=pg):
+            PaperStore().audit_stats("ws1", action="delete")
+        self.assertEqual(pg.calls[0], ("ws1", "delete"))
+
 
 if __name__ == "__main__":
     unittest.main()

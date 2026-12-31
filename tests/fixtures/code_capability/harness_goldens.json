@@ -1,0 +1,198 @@
+{
+  "contract_version": "2026-12-27.1",
+  "cases": [
+    {
+      "id": "local_propose_new_code",
+      "operation": "propose",
+      "task": "add normalize",
+      "target_paths": [
+        "src/a.py"
+      ],
+      "hits": [
+        {
+          "unit_id": "u1",
+          "symbol_name": "normalize",
+          "path": "src/a.py",
+          "start_line": 1,
+          "end_line": 2,
+          "snippet": "def normalize(x):\n    return x",
+          "ref": "v1",
+          "package_version": "1.0"
+        }
+      ],
+      "completion": {
+        "summary": "adds normalize",
+        "files": [
+          {
+            "path": "src/a.py",
+            "content": "def normalize(x):\n    return x\n"
+          }
+        ],
+        "citations": [
+          "E1"
+        ]
+      },
+      "assertions": [
+        {
+          "name": "provider",
+          "kind": "exact",
+          "path": "provider",
+          "expected": "local_model"
+        },
+        {
+          "name": "status",
+          "kind": "exact",
+          "path": "status",
+          "expected": "proposed"
+        },
+        {
+          "name": "file_count",
+          "kind": "range",
+          "path": "file_count",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "name": "file_path",
+          "kind": "contains",
+          "path": "file_paths",
+          "expected": "src/a.py"
+        }
+      ],
+      "expected": {
+        "file_paths": [
+          "src/a.py"
+        ],
+        "provider": "local_model"
+      }
+    },
+    {
+      "id": "local_repair_failed_code",
+      "operation": "repair",
+      "task": "fix normalize",
+      "logs": "TypeError: x is None",
+      "target_paths": [
+        "src/a.py"
+      ],
+      "hits": [
+        {
+          "unit_id": "u1",
+          "symbol_name": "normalize",
+          "path": "src/a.py",
+          "start_line": 1,
+          "end_line": 2,
+          "snippet": "def normalize(x):\n    return x",
+          "ref": "v1",
+          "package_version": "1.0"
+        }
+      ],
+      "completion": {
+        "summary": "guards None input",
+        "files": [
+          {
+            "path": "src/a.py",
+            "content": "def normalize(x):\n    if x is None:\n        return None\n    return x\n"
+          }
+        ],
+        "citations": [
+          "E1"
+        ]
+      },
+      "assertions": [
+        {
+          "name": "provider",
+          "kind": "exact",
+          "path": "provider",
+          "expected": "local_model"
+        },
+        {
+          "name": "status",
+          "kind": "exact",
+          "path": "status",
+          "expected": "proposed"
+        },
+        {
+          "name": "file_path",
+          "kind": "contains",
+          "path": "file_paths",
+          "expected": "src/a.py"
+        },
+        {
+          "name": "failure_log",
+          "kind": "contains",
+          "path": "task",
+          "expected": "Failure logs:"
+        }
+      ],
+      "expected": {
+        "file_paths": [
+          "src/a.py"
+        ],
+        "provider": "local_model"
+      }
+    },
+    {
+      "id": "local_propose_tests",
+      "operation": "propose_tests",
+      "task": "add normalize tests",
+      "target_paths": [
+        "tests/test_normalize.py"
+      ],
+      "hits": [
+        {
+          "unit_id": "u1",
+          "symbol_name": "normalize",
+          "path": "src/a.py",
+          "start_line": 1,
+          "end_line": 2,
+          "snippet": "def normalize(x):\n    return x",
+          "ref": "v1",
+          "package_version": "1.0"
+        }
+      ],
+      "completion": {
+        "summary": "adds normalize tests",
+        "files": [
+          {
+            "path": "tests/test_normalize.py",
+            "content": "def test_normalize():\n    assert True\n"
+          }
+        ],
+        "citations": [
+          "E1"
+        ]
+      },
+      "assertions": [
+        {
+          "name": "provider",
+          "kind": "exact",
+          "path": "provider",
+          "expected": "local_model"
+        },
+        {
+          "name": "status",
+          "kind": "exact",
+          "path": "status",
+          "expected": "proposed"
+        },
+        {
+          "name": "test_path",
+          "kind": "contains",
+          "path": "file_paths",
+          "expected": "tests/test_normalize.py"
+        }
+      ],
+      "expected": {
+        "file_paths": [
+          "tests/test_normalize.py"
+        ],
+        "provider": "local_model"
+      }
+    }
+  ],
+  "quality_thresholds": {
+    "case_pass_rate": 1.0,
+    "file_path_exact_rate": 1.0,
+    "provider_match_rate": 1.0
+  }
+}

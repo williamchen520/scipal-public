@@ -12,6 +12,7 @@ Hard rules:
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from urllib.parse import urlencode
@@ -28,6 +29,8 @@ load_api_env_file()
 
 SERVER_NAME = "scipal-paper"
 SERVER_VERSION = "0.1.0"
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_IMPORT_ROOT = ROOT / "documents"
 
 mcp = MCPServer(
     SERVER_NAME,
@@ -45,23 +48,45 @@ def _paper(paper_id: str) -> str:
     return _path_segment(paper_id)
 
 
+def _import_root() -> Path:
+    configured = os.environ.get("SCIPAL_MCP_IMPORT_ROOT", "").strip()
+    root = Path(configured).expanduser() if configured else DEFAULT_IMPORT_ROOT
+    return root.resolve()
+
+
 @mcp.tool(
     description=(
         "上传本地文件内容到 SciPal（POST /api/imports/upload）。"
+        "仅允许配置的导入根目录下的文件（SCIPAL_MCP_IMPORT_ROOT，默认 documents/）；"
         "客户端不传服务器路径；服务端负责 staging 和 ImportSession。"
     )
 )
 def paper_import_local(paths: list[str], library_id: str = "lib_papers") -> str:
+    root = _import_root()
     files = []
     for raw in paths:
         path = Path(raw).expanduser()
-        if not path.is_file():
+        try:
+            resolved = path.resolve(strict=False)
+        except OSError:
             return json.dumps(
-                {"ok": False, "status": 400, "error": f"file not found: {path}"},
+                {"ok": False, "status": 400, "error": "file is not available within the configured import root"},
                 ensure_ascii=False,
                 indent=2,
             )
-        files.append(path)
+        if not resolved.is_relative_to(root):
+            return json.dumps(
+                {"ok": False, "status": 400, "error": "file is not available within the configured import root"},
+                ensure_ascii=False,
+                indent=2,
+            )
+        if not resolved.is_file():
+            return json.dumps(
+                {"ok": False, "status": 400, "error": "file not found"},
+                ensure_ascii=False,
+                indent=2,
+            )
+        files.append(resolved)
     if not files:
         return json.dumps(
             {"ok": False, "status": 400, "error": "no files"},

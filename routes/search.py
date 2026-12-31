@@ -93,11 +93,15 @@ def build_search_blueprint(
                         result.get("online_papers") or [], query=query
                     )
                 except Exception as exc:  # noqa: BLE001 - search must not fail
-                    result["online_ingest"] = {"error": str(exc)[:200], "candidates": []}
+                    log.exception("online ingest enqueue failed")
+                    result["online_ingest"] = {
+                        "error": "online ingest enqueue failed",
+                        "candidates": [],
+                    }
             return jsonify(result)
         except Exception as exc:  # noqa: BLE001
             log.exception("hybrid search failed")
-            return jsonify({"error": f"混合搜索失败: {str(exc)}"}), 500
+            return jsonify({"error": "混合搜索失败"}), 500
 
     def _get_federated_retriever():
         from services.search.federated_retriever import FederatedRetriever
@@ -154,7 +158,7 @@ def build_search_blueprint(
             )
         except Exception as exc:  # noqa: BLE001
             log.exception("federated search failed")
-            return jsonify({"error": f"联邦检索失败: {str(exc)}"}), 500
+            return jsonify({"error": "联邦检索失败"}), 500
 
     @bp.route("/search/online", methods=["GET", "POST"])
     def online_search():
@@ -194,7 +198,7 @@ def build_search_blueprint(
             )
         except Exception as exc:  # noqa: BLE001
             log.exception("online search failed")
-            return jsonify({"error": f"在线搜索失败: {str(exc)}"}), 500
+            return jsonify({"error": "在线搜索失败"}), 500
 
     @bp.get("/search/download_status")
     def download_status():

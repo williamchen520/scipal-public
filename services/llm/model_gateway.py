@@ -13,6 +13,7 @@ import re
 from typing import Any
 
 from services.llm.export_policy import is_cloud, require_exportable
+from services.security.prompt_guard import assess_prompt_injection, redact_secrets
 from services.security.pseudonymization import IDENTIFIER_FIELDS, Pseudonymizer
 
 DATA_CLASSES = {"public", "internal", "sensitive", "raw", "phi", "unknown"}
@@ -120,7 +121,7 @@ class ModelGateway:
                 f"model input denied for data_class={data_class}",
                 "data_class_denied",
             )
-        cloud = is_cloud(self.provider)
+        cloud = is_cloud(self.provider, self.host)
         if cloud and self.local_only:
             raise ModelGatewayError(
                 "cloud model provider is disabled in local-only mode",
@@ -154,6 +155,22 @@ class ModelGateway:
                 "raw identifier field in model input; use chat_record/allowlist",
                 "raw_identifier_in_model_input",
             )
+
+    @staticmethod
+    def _guard_prompts(
+        system_prompt: str,
+        user_prompt: str,
+    ) -> tuple[str, str]:
+        """Redact secrets and block high-risk prompt injection at the LLM boundary."""
+        system_prompt = redact_secrets(system_prompt)
+        user_prompt = redact_secrets(user_prompt)
+        risk = assess_prompt_injection(system_prompt + "\n" + user_prompt)
+        if risk["blocked"]:
+            raise ModelGatewayError(
+                "prompt injection signal detected: " + ", ".join(risk["reasons"]),
+                "prompt_injection_blocked",
+            )
+        return system_prompt, user_prompt
 
     def _pseudonymize_prompts(
         self,
@@ -197,6 +214,9 @@ class ModelGateway:
         self._check_model_input(
             system_prompt, user_prompt, deidentified=deidentified
         )
+        system_prompt, user_prompt = self._guard_prompts(
+            system_prompt, user_prompt
+        )
         return self.client.chat(
             system_prompt,
             user_prompt,
@@ -224,6 +244,9 @@ class ModelGateway:
         )
         self._check_model_input(
             system_prompt, user_prompt, deidentified=deidentified
+        )
+        system_prompt, user_prompt = self._guard_prompts(
+            system_prompt, user_prompt
         )
         return self.client.chat_json(system_prompt, user_prompt, temperature=temperature)
 

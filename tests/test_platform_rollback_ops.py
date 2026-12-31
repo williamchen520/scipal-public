@@ -83,6 +83,42 @@ class RetireRouteTest(unittest.TestCase):
             response = self.client.post("/api/bio/tool-releases/scanpy.qc/1.0.0/retire", json={})
         self.assertEqual(response.status_code, 403)
 
+    def test_contract_and_release_retire(self):
+        with self.client.session_transaction() as sess:
+            sess["user_id"] = "u1"
+        with mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.ToolContractRegistry") as contracts, \
+             mock.patch("routes.bio.ToolReleaseRegistry") as releases:
+            contracts.return_value.retire.return_value = {
+                "contract_id": "tc_1",
+                "status": "retired",
+            }
+            releases.return_value.retire.return_value = {
+                "tool_id": "scanpy.qc",
+                "version": "1.0.0",
+                "release_status": "retired",
+            }
+            contract_response = self.client.post(
+                "/api/bio/tool-contracts/tc_1/retire", json={}
+            )
+            release_response = self.client.post(
+                "/api/bio/tool-releases/scanpy.qc/1.0.0/retire",
+                json={"approval_id": "appr_1"},
+            )
+        self.assertEqual(contract_response.status_code, 200)
+        self.assertEqual(release_response.status_code, 200)
+        self.assertEqual(release_response.json["release_status"], "retired")
+        contracts.return_value.retire.assert_called_once_with("ws_1", "u1", "tc_1")
+        releases.return_value.retire.assert_called_once_with(
+            "ws_1",
+            "u1",
+            "scanpy.qc",
+            "1.0.0",
+            approval_id="appr_1",
+            approval_scope="",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

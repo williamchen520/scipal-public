@@ -9,6 +9,7 @@ from typing import Any
 from services.imports.orchestrator import process_import
 from services.imports.paper_lane import PaperLaneAdapter
 from services.imports.session import create_import
+from services.imports.upload import stage_trusted_file
 
 
 def enabled() -> bool:
@@ -26,6 +27,7 @@ def stage_jats(
     path = Path(xml_path)
     if not path.is_file():
         raise FileNotFoundError(path)
+    staged = stage_trusted_file(path, tenant_id=tenant_id, validate_content=False)
     created = create_import(
         tenant_id=tenant_id,
         library_id=library_id,
@@ -33,11 +35,12 @@ def stage_jats(
         items=[
             {
                 "uri": str(candidate.get("doi") or path.name),
-                "staged_path": str(path),
-                "content_hash": "",
+                "staged_path": staged["staged_path"],
+                "content_hash": staged["content_hash"],
             }
         ],
         created_by=owner,
+        allow_absolute_paths=True,
     )
     result = process_import(
         created["import_id"], paper_adapter=PaperLaneAdapter(build=True)

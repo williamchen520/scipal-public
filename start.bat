@@ -39,6 +39,20 @@ REM 检查数据目录
 if not exist "data" mkdir data
 if not exist "documents" mkdir documents
 
+REM ── PostgreSQL / DSN 启动预检 ────────────────────────────────
+echo [检查] PostgreSQL 与 DSN 配置...
+python scripts\preflight_pg.py
+if errorlevel 1 (
+    echo.
+    echo [错误] 启动前检查未通过：请先配置并启动 PostgreSQL。
+    echo 1. 复制 .env.example 为 .env
+    echo 2. 填写 SCIPAL_CORE_DSN 为 .env
+    echo 3. 确认 PostgreSQL 服务已启动且数据库存在
+    echo 完成后重新运行 start.bat
+    pause
+    exit /b 1
+)
+
 echo [启动] 正在启动 Sci-Pal 服务...
 echo [提示] 浏览器将自动打开 http://127.0.0.1:5000
 echo [提示] 按 Ctrl+C 停止服务
@@ -48,6 +62,8 @@ REM 延迟2秒后打开浏览器
 start "" cmd /c "timeout /t 2 /nobreak >nul && start http://127.0.0.1:5000"
 
 REM 启动服务（单线程，避免 PyTorch 死锁）
+REM 默认只监听本机 127.0.0.1；局域网/容器访问需显式取消下一行注释
+REM set SCIPAL_HOST=0.0.0.0
 python api_server.py
 
 pause

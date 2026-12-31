@@ -37,6 +37,27 @@ class ImportAuthTests(unittest.TestCase):
         self.assertEqual(response.headers.get("Deprecation"), "true")
         self.assertIn("/api/imports/upload", response.headers.get("Link", ""))
 
+    def test_all_import_writes_require_auth_and_hint(self) -> None:
+        endpoints = [
+            ("POST", "/api/imports/upload"),
+            ("POST", "/api/imports/local"),
+            ("POST", "/api/imports"),
+            ("POST", "/api/imports/i1/enqueue"),
+            ("POST", "/api/imports/i1/process"),
+            ("PATCH", "/api/imports/i1/items/item_0001/metadata"),
+            ("POST", "/api/imports/i1/retry"),
+        ]
+        with mock.patch("routes.imports.auth_required", return_value=True), mock.patch(
+            "routes.imports.current", return_value=None
+        ):
+            for method, path in endpoints:
+                with self.subTest(method=method, path=path):
+                    response = self.client.open(path, method=method, json={})
+                    self.assertEqual(response.status_code, 401)
+                    body = response.get_json()
+                    self.assertEqual(body["code"], "auth_required")
+                    self.assertIn("SCIPAL_INTERNAL_TOKEN", body["hint"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -81,7 +81,7 @@ async function loadStatus() {
       `<span>${body.ok ? "healthy" : "degraded"}</span>`,
     ].join("");
   } catch (error) {
-    $("status").innerHTML = `<span style="color:#fca5a5">${escapeHtml(error.message)}</span>`;
+    $("status").innerHTML = `<span class="u-color-fca5a5">${escapeHtml(error.message)}</span>`;
   }
 }
 
@@ -127,7 +127,7 @@ async function runSearch() {
       const div = document.createElement("div");
       div.className = "hit";
       div.innerHTML = `<strong>${escapeHtml(hit.symbol_name)}</strong>
-        <span class="muted"> ${escapeHtml(hit.unit_type)} · ${escapeHtml(hit.path)}:${hit.start_line}-${hit.end_line}</span>
+        <span class="muted"> ${escapeHtml(hit.unit_type)} · ${escapeHtml(hit.path)}:${escapeHtml(hit.start_line)}-${escapeHtml(hit.end_line)}</span>
         <pre>${escapeHtml(hit.snippet)}</pre>`;
       const traceButton = document.createElement("button");
       traceButton.className = "secondary";

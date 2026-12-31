@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "id": "audit.ledger",
+  "title": "Evidence ledger actions, revisions, errors and per-answer event chain",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "audit_ledger",
+    "ledger_action",
+    "ledger_error",
+    "event_chain"
+  ],
+  "actions": [
+    "read",
+    "record_action",
+    "revise",
+    "rewrite",
+    "transition_error",
+    "verify"
+  ],
+  "routes": [
+    {"method": "GET", "endpoint": "ledger.ledger_list"},
+    {"method": "GET", "endpoint": "ledger.ledger_detail"},
+    {"method": "GET", "endpoint": "ledger.ledger_actions"},
+    {"method": "POST", "endpoint": "ledger.ledger_action"},
+    {"method": "GET", "endpoint": "ledger.ledger_chain"},
+    {"method": "POST", "endpoint": "ledger.ledger_revision"},
+    {"method": "POST", "endpoint": "ledger.ledger_rewrite"},
+    {"method": "GET", "endpoint": "ledger.error_list"},
+    {"method": "POST", "endpoint": "ledger.error_create"},
+    {"method": "POST", "endpoint": "ledger.error_transition"}
+  ],
+  "invariants": [
+    {
+      "id": "AUDITLEDGER-001",
+      "statement": "所有 ledger/error 端点必须先校验登录会话；未登录访问任一端点返回 401。",
+      "denial": "未登录请求触及 ledger/error 读写逻辑或返回非 401 时失败。",
+      "implementation": "routes/ledger.py",
+      "tests": [
+        "tests/test_ledger_api.py::LedgerApiTest.test_requires_login",
+        "tests/test_ledger_api.py::LedgerApiTest.test_all_endpoints_require_login"
+      ]
+    },
+    {
+      "id": "AUDITLEDGER-002",
+      "statement": "PG 审计模式下 ledger 列表/详情查询带 session workspace_id 过滤；本地 JSONL 模式保持单用户本地语义。缺失 ledger 详情返回 404。",
+      "denial": "PG 模式缺少 workspace_id 过滤、或访问不存在 ledger 未返回 404 时失败。",
+      "implementation": "routes/ledger.py",
+      "tests": [
+        "tests/test_audit_workspace_scope.py::AuditWorkspaceScopeTests.test_store_and_route_filter_workspace",
+        "tests/test_ledger_api.py::LedgerApiTest.test_list_and_get"
+      ]
+    },
+    {
+      "id": "AUDITLEDGER-003",
+      "statement": "记录 ledger action 时写入动作日志并可读回；动作会追加到 per-answer 事件链，GET chain 返回 verification。",
+      "denial": "action 记录不可读回、事件链未追加、或 chain 验证缺失时失败。",
+      "implementation": "services/audit/review_actions.py",
+      "tests": [
+        "tests/test_ledger_api.py::LedgerApiTest.test_record_action",
+        "tests/test_ledger_api.py::LedgerApiTest.test_chain_verification",
+        "tests/test_review_actions.py::ReviewActionsTest.test_record_and_list"
+      ]
+    },
+    {
+      "id": "AUDITLEDGER-004",
+      "statement": "不在允许集合内的 action 必须被拒绝：服务层抛 ValueError，路由返回 400。",
+      "denial": "非法 action 被记录、或路由返回 2xx/5xx 而不是 400 时失败。",
+      "implementation": "routes/ledger.py",
+      "tests": [
+        "tests/test_review_actions.py::ReviewActionsTest.test_invalid_action",
+        "tests/test_ledger_api.py::LedgerApiTest.test_invalid_action_returns_400"
+      ]
+    },
+    {
+      "id": "AUDITLEDGER-005",
+      "statement": "每条 answer 的事件链按 hash 链式绑定：append 后 verify 通过且事件计数正确；篡改 payload 必须使 verify 失败。",
+      "denial": "合法链验证失败、或 payload 被篡改后仍验证通过时失败。",
+      "implementation": "services/audit/event_chain.py",
+      "tests": [
+        "tests/test_event_chain.py::EventChainTest.test_append_verify",
+        "tests/test_event_chain.py::EventChainTest.test_tamper"
+      ]
+    },
+    {
+      "id": "AUDITLEDGER-006",
+      "statement": "ledger 修订不可变：remove_claim 不改原 ledger 且生成新 answer_id + parent_answer_id；add_evidence/rewrite_claim/flag_missing 按动作更新；越界改写与非法 action 抛 ValueError。",
+      "denial": "原 ledger 被原地修改、新 ledger 缺少 parent 链接、越界改写或非法 action 未被拒绝时失败。",
+      "implementation": "services/audit/ledger_revision.py",
+      "tests": [
+        "tests/test_ledger_revision.py::LedgerRevisionTest.test_remove_claim_keeps_original",
+        "tests/test_ledger_revision.py::LedgerRevisionTest.test_add_evidence",
+        "tests/test_ledger_revision.py::LedgerRevisionTest.test_rewrite_claim",
+        "tests/test_ledger_revision.py::LedgerRevisionTest.test_rewrite_out_of_scope_rejected",
+        "tests/test_ledger_revision.py::LedgerRevisionTest.test_flag_missing",
+        "tests/test_ledger_revision.py::LedgerRevisionTest.test_invalid_action"
+      ]
+    },
+    {
+      "id": "AUDITLEDGER-007",
+      "statement": "路由层修订返回 201：新 ledger 带 parent_answer_id，并创建绑定 revision_answer_id 的 repaired 错误；改写端点通过 LLM 返回 draft。",
+      "denial": "修订响应缺少 parent/error 绑定、状态非 repaired、或 rewrite 未返回 draft 时失败。",
+      "implementation": "routes/ledger.py",
+      "tests": [
+        "tests/test_ledger_api.py::LedgerApiTest.test_revision_returns_repaired_error",
+        "tests/test_ledger_api.py::LedgerApiTest.test_rewrite_returns_draft"
+      ]
+    },
+    {
+      "id": "AUDITLEDGER-008",
+      "statement": "错误生命周期单向流转：detected→triaged→repair_proposed→repaired→verified→closed；关闭必须绑定 revision 与 verification_ok，否则抛 ValueError；关闭路由会计算验证结果。",
+      "denial": "跳过阶段、缺少关闭绑定仍关闭、或关闭响应未计算验证时失败。",
+      "implementation": "services/audit/error_lifecycle.py",
+      "tests": [
+        "tests/test_error_lifecycle.py::ErrorLifecycleTest.test_lifecycle",
+        "tests/test_error_lifecycle.py::ErrorLifecycleTest.test_invalid_transition",
+        "tests/test_error_lifecycle.py::ErrorLifecycleTest.test_close_requires_bindings",
+        "tests/test_ledger_api.py::LedgerApiTest.test_close_computes_verification"
+      ]
+    },
+    {
+      "id": "AUDITLEDGER-009",
+      "statement": "ledger 验证检查每个 claim 的引用可追溯：全部引用存在为 ok；无引用为 not ok；diff 报告变更。",
+      "denial": "无引用 claim 仍验证通过、或 diff 未报告文本变更时失败。",
+      "implementation": "services/audit/ledger_verification.py",
+      "tests": [
+        "tests/test_ledger_verification.py::LedgerVerificationTest.test_ok",
+        "tests/test_ledger_verification.py::LedgerVerificationTest.test_uncited",
+        "tests/test_ledger_verification.py::LedgerVerificationTest.test_diff"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 /api/audit 列表读取与角色作用域（见 audit.read_scope）。",
+    "不覆盖统一 audit_events 的 HMAC 链与外部 anchor（见 audit.chain）。",
+    "本地 JSONL 模式不做多租户 workspace 隔离；仅 PG 审计模式按 workspace_id 过滤。"
+  ],
+  "defaults": {
+    "authentication": "所有 ledger/error 端点要求 session user_id，未登录 401",
+    "workspace_id": "路由传 session workspace_id（缺失时 ws_default）；PG 模式按它过滤",
+    "invalid_action": "服务层 ValueError，路由 400",
+    "error_close": "必须绑定 revision_answer_id 且 verification_ok 才允许关闭"
+  },
+  "migration": null
+}

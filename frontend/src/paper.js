@@ -19,16 +19,13 @@ async function load() {
         if (!resp.ok) throw new Error(body.error || `HTTP ${resp.status}`);
         const paper = body.paper || {};
         document.title = `${paper.title || paperId} - Sci-Pal`;
-        const doiLink = paper.doi
-            ? `<a href="https://doi.org/${encodeURIComponent(paper.doi)}" target="_blank" rel="noreferrer">${escapeHtml(paper.doi)}</a>`
-            : '';
         contentEl.innerHTML = `
             <h1>${escapeHtml(paper.title || paperId)}</h1>
             <div class="meta">
                 ${escapeHtml(paper.authors || '')}
                 ${paper.journal ? ` · ${escapeHtml(paper.journal)}` : ''}
                 ${paper.year ? ` · ${escapeHtml(paper.year)}` : ''}
-                ${doiLink ? ` · ${doiLink}` : ''}
+                ${paper.doi ? ` · <a href="https://doi.org/${encodeURIComponent(paper.doi)}" target="_blank" rel="noreferrer">${escapeHtml(paper.doi)}</a>` : ''}
             </div>
             <div class="abstract">${escapeHtml(paper.abstract || '（无摘要）')}</div>`;
     } catch (err) {

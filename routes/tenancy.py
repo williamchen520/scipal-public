@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-import threading
-import time
 from pathlib import Path
 from typing import Any
 
-from flask import Blueprint, jsonify, request, session
+from flask import Blueprint, current_app, jsonify, request, session
 
+from contracts.public_error import public_error
 from services.security.principal import current
 from services.security.authorization import legacy_actions_for_role
+from services.security import login_limiter
 
 from services.tenancy import (
     TenancyError,
@@ -26,36 +26,8 @@ from services.tenancy import (
 )
 from services.tenancy.web import resolve_workspace
 
-_LOGIN_LOCK = threading.Lock()
-_LOGIN_FAILURES: dict[str, tuple[int, float]] = {}
-_LOGIN_WINDOW = 300.0
-_LOGIN_MAX = 5
-
-
-def _login_blocked(username: str) -> bool:
-    key = (username or "").strip().lower()
-    now = time.time()
-    with _LOGIN_LOCK:
-        count, reset = _LOGIN_FAILURES.get(key, (0, 0.0))
-        if now >= reset:
-            _LOGIN_FAILURES.pop(key, None)
-            return False
-        return count >= _LOGIN_MAX
-
-
-def _login_failed(username: str) -> None:
-    key = (username or "").strip().lower()
-    now = time.time()
-    with _LOGIN_LOCK:
-        count, reset = _LOGIN_FAILURES.get(key, (0, 0.0))
-        if now >= reset:
-            count, reset = 0, now + _LOGIN_WINDOW
-        _LOGIN_FAILURES[key] = (count + 1, reset)
-
-
-def _login_succeeded(username: str) -> None:
-    with _LOGIN_LOCK:
-        _LOGIN_FAILURES.pop((username or "").strip().lower(), None)
+# Backward-compatible test hook: the default in-process limiter's buckets.
+_LOGIN_FAILURES = login_limiter.default_memory_limiter().buckets
 
 
 def build_tenancy_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
@@ -66,30 +38,42 @@ def build_tenancy_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprin
         return session.get("user_id")
 
     def error(message: str, status: int = 400):
-        return jsonify({"error": message}), status
+        payload, code = public_error(
+            {"error": message}, status, fallback="login temporarily unavailable"
+        )
+        return jsonify(payload), code
 
     @bp.post("/api/auth/login")
     def login():
         body = request.get_json(silent=True) or {}
         username = str(body.get("username") or "")
-        if _login_blocked(username):
-            return error("too many login attempts; retry later", 429)
+        client_ip = request.remote_addr or "unknown"
+        try:
+            user_decision, ip_decision = login_limiter.reserve_attempt(
+                username, client_ip
+            )
+        except login_limiter.LoginLimiterUnavailable:
+            current_app.logger.warning("login rate limiter unavailable")
+            return error("login temporarily unavailable", 503)
+        if not user_decision.allowed or not ip_decision.allowed:
+            retry_after = max(user_decision.retry_after, ip_decision.retry_after)
+            response = error("too many login attempts; retry later", 429)
+            response[0].headers["Retry-After"] = str(max(1, int(retry_after + 0.999)))
+            return response
         user = authenticate(username, str(body.get("password") or ""), db_path=db)
         if not user:
-            _login_failed(username)
             return error("invalid username or password", 401)
-        _login_succeeded(username)
+        try:
+            login_limiter.record_success(username, client_ip)
+        except login_limiter.LoginLimiterUnavailable:
+            current_app.logger.warning("login rate limiter could not record success")
         session.clear()
         session["user_id"] = user["user_id"]
         session.permanent = False
         workspaces = list_workspaces(user["user_id"], db_path=db)
-        session["roles"] = []
         if workspaces:
             workspace_id = workspaces[0]["workspace_id"]
             session["workspace_id"] = workspace_id
-            membership = get_membership(workspace_id, user["user_id"], db_path=db)
-            if membership is not None:
-                session["roles"] = [membership.role]
         return jsonify({"user": user, "workspaces": workspaces})
 
     @bp.post("/api/auth/logout")

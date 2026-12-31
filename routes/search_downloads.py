@@ -21,6 +21,19 @@ _PARSED_PAPER_ORDER = (
 )
 
 
+def _normalize_pmc_ids(values) -> list[str]:
+    """Validate and normalize user-supplied PMCIDs before any task is created."""
+    normalized: list[str] = []
+    for value in values:
+        pid = str(value or "").strip()
+        if not pid:
+            continue
+        if not pid.upper().startswith("PMC"):
+            pid = f"PMC{pid}"
+        normalized.append(validate_pmcid(pid))
+    return normalized
+
+
 def _find_parsed_paper(filename: str, conn=None):
     from services.papers.lookup import find_parsed_paper
 
@@ -64,15 +77,11 @@ def build_search_downloads_blueprint(
         if not pmc_ids:
             return jsonify({"error": "ç¼ºå°‘ pmc_ids å‚æ•°ï¼ˆPMCID åˆ—è¡¨ï¼‰"}), 400
 
-        # è§„èŒƒåŒ– PMCID æ ¼å¼
-        normalized_ids = []
-        for pid in pmc_ids:
-            pid = str(pid).strip()
-            if not pid:
-                continue
-            if not pid.upper().startswith("PMC"):
-                pid = f"PMC{pid}"
-            normalized_ids.append(pid.upper())
+        # 规范并校验 PMCID 格式
+        try:
+            normalized_ids = _normalize_pmc_ids(pmc_ids)
+        except PathGuardError:
+            return jsonify({"error": "invalid PMCID format"}), 400
 
         if not normalized_ids:
             return jsonify({"error": "pmc_ids åˆ—è¡¨ä¸ºç©º"}), 400
@@ -91,7 +100,7 @@ def build_search_downloads_blueprint(
         except Exception as e:
             import traceback
             traceback.print_exc()
-            return jsonify({"error": f"å¯åŠ¨ä¸‹è½½ä»»åŠ¡å¤±è´¥: {str(e)}"}), 500
+            return jsonify({"error": "failed to start download task"}), 500
 
 
     # download_status å·²è¿å…¥ routes/search.pyï¼ˆB3cï¼‰
@@ -143,20 +152,16 @@ def build_search_downloads_blueprint(
                 if not pmc_ids:
                     return jsonify({"error": "è¯¥ä»»åŠ¡æ²¡æœ‰å¤±è´¥çš„æ–‡çŒ®"}), 400
             except Exception as e:
-                return jsonify({"error": f"èŽ·å–ä»»åŠ¡å¤±è´¥: {str(e)}"}), 500
+                return jsonify({"error": "failed to load download task"}), 500
 
         if not pmc_ids:
             return jsonify({"error": "ç¼ºå°‘ pmc_ids æˆ– task_id å‚æ•°"}), 400
 
-        # è§„èŒƒåŒ– PMCID
-        normalized_ids = []
-        for pid in pmc_ids:
-            pid = str(pid).strip()
-            if not pid:
-                continue
-            if not pid.upper().startswith("PMC"):
-                pid = f"PMC{pid}"
-            normalized_ids.append(pid.upper())
+        # 规范并校验 PMCID 格式
+        try:
+            normalized_ids = _normalize_pmc_ids(pmc_ids)
+        except PathGuardError:
+            return jsonify({"error": "invalid PMCID format"}), 400
 
         if not normalized_ids:
             return jsonify({"error": "PMCID åˆ—è¡¨ä¸ºç©º"}), 400
@@ -174,7 +179,7 @@ def build_search_downloads_blueprint(
         except Exception as e:
             import traceback
             traceback.print_exc()
-            return jsonify({"error": f"å¯åŠ¨é‡è¯•ä»»åŠ¡å¤±è´¥: {str(e)}"}), 500
+            return jsonify({"error": "failed to start retry task"}), 500
 
 
     @bp.route("/api/search/clear_download_history", methods=["POST"])
@@ -197,11 +202,10 @@ def build_search_downloads_blueprint(
         except Exception as e:
             import traceback
             traceback.print_exc()
-            return jsonify({"error": f"æ¸…ç©ºåŽ†å²å¤±è´¥: {str(e)}"}), 500
+            return jsonify({"error": "failed to clear download history"}), 500
 
 
 
 
 
     return bp
-

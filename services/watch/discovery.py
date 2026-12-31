@@ -5,6 +5,7 @@ from __future__ import annotations
 from config.contact import user_agent
 
 import json
+import math
 import re
 import urllib.parse
 import urllib.request
@@ -99,7 +100,54 @@ def openalex_topic_search(query: str, limit: int = 10) -> List[Dict[str, Any]]:
 
 
 def _store():
-    return pg_store if pg_store.enabled() else repo
+    return pg_store
+
+
+def merge_journal_lists(existing, auto):
+    """Merge auto/manual journals while preserving and honoring exclusions."""
+    excluded = {
+        row["issn_l"]: row
+        for row in existing
+        if (row.get("source") or "").lower() == "exclude"
+    }
+    manual = {
+        row["issn_l"]: row
+        for row in existing
+        if (row.get("source") or "").lower() == "manual"
+    }
+    merged = {
+        entry["issn_l"]: {**entry, "source": entry.get("source", "auto")}
+        for entry in auto
+    }
+    merged.update(manual)
+    for issn in excluded:
+        merged.pop(issn, None)
+    rows = [
+        {
+            "issn_l": issn,
+            "name": entry.get("name"),
+            "source": entry.get("source", "auto"),
+        }
+        for issn, entry in merged.items()
+    ]
+    rows.extend(
+        {
+            "issn_l": issn,
+            "name": entry.get("name"),
+            "source": "exclude",
+        }
+        for issn, entry in excluded.items()
+    )
+    return rows
+
+
+def active_journals(journals):
+    """Rows that are eligible for search/ingest (exclude is config only)."""
+    return [
+        row
+        for row in journals
+        if (row.get("source") or "").lower() != "exclude"
+    ]
 
 
 def discover_journals(conn, profile: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -107,11 +155,6 @@ def discover_journals(conn, profile: Dict[str, Any]) -> List[Dict[str, Any]]:
     store = _store()
     profile_id = profile["id"]
     existing = {row["issn_l"]: row for row in store.list_journals(conn, profile_id)}
-    manual = {
-        issn: entry
-        for issn, entry in existing.items()
-        if entry.get("source") in ("manual", "exclude")
-    }
     auto = []
     if profile.get("field_text") or profile.get("openalex_topic_ids"):
         topic_ids = profile.get("openalex_topic_ids")
@@ -123,19 +166,24 @@ def discover_journals(conn, profile: Dict[str, Any]) -> List[Dict[str, Any]]:
         sources = openalex_sources(
             profile.get("field_text") or "",
             topic_ids or [],
-            limit=max(profile.get("top_journal_count") or 30, 1) * 2,
+            limit=pg_store.profile_int(profile, "top_journal_count", 30, 1, 200) * 2,
         )
         sources.sort(
             key=lambda item: item.get("openalex_metric") or item.get("works_count") or 0,
             reverse=True,
         )
-        auto = sources[: int(profile.get("top_journal_count") or 30)]
+        auto = sources[: pg_store.profile_int(profile, "top_journal_count", 30, 1, 200)]
         allowed = {entry.get("issn_l") for entry in auto}
-        if profile.get("metric_min"):
+        metric_min = profile.get("metric_min")
+        try:
+            metric_min = float(metric_min) if metric_min is not None else None
+        except (TypeError, ValueError):
+            metric_min = None
+        if metric_min is not None and math.isfinite(metric_min) and metric_min >= 0:
             auto = [
                 entry
                 for entry in auto
-                if (entry.get("openalex_metric") or 0) >= float(profile["metric_min"])
+                if (entry.get("openalex_metric") or 0) >= metric_min
             ]
         for entry in auto:
             store.upsert_journal(
@@ -158,15 +206,11 @@ def discover_journals(conn, profile: Dict[str, Any]) -> List[Dict[str, Any]]:
                         "DELETE FROM watch_profile_journals WHERE profile_id = ? AND issn_l = ?",
                         (profile_id, issn),
                     )
-    merged = {entry["issn_l"]: {**entry, "source": entry.get("source", "auto")} for entry in auto}
-    merged.update(manual)
+    merged = merge_journal_lists(list(existing.values()), auto)
     store.set_journals(
         conn,
         profile_id,
-        [
-            {"issn_l": issn, "name": entry.get("name"), "source": entry.get("source", "auto")}
-            for issn, entry in merged.items()
-        ],
+        merged,
     )
     if store is not pg_store:
         conn.commit()

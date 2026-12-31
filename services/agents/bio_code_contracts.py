@@ -301,8 +301,15 @@ class LocalCodeAuthoringProvider:
         )
 
     def propose(self, request: CodeAuthoringRequest) -> CodeProposal:
-        target_paths = [str(path) for path in request.target_paths if str(path).strip()]
         items = self._items(request.task, request.top_k)
+        return self._propose(request, items)
+
+    def _propose(
+        self,
+        request: CodeAuthoringRequest,
+        items: list[dict[str, Any]],
+    ) -> CodeProposal:
+        target_paths = [str(path) for path in request.target_paths if str(path).strip()]
         system, user = build_prompt(request.task, target_paths, items)
         system = redact_secrets(system)
         user = redact_secrets(user)
@@ -383,17 +390,21 @@ class LocalCodeAuthoringProvider:
         task = request.task
         if request.logs.strip():
             task = f"{task}\n\nFailure logs:\n{request.logs.strip()}"
+        target_paths = [str(path) for path in request.target_paths if str(path).strip()] or [
+            str(item.get("path") or "") for item in request.files
+            if str(item.get("path") or "")
+        ]
         repair_request = CodeAuthoringRequest(
             task=task,
-            target_paths=request.target_paths or tuple(
-                str(item.get("path") or "") for item in request.files
-                if str(item.get("path") or "")
-            ),
+            target_paths=tuple(target_paths),
             base_snapshot=request.base_snapshot,
             top_k=request.top_k,
             context_pack=request.context_pack,
         )
-        return self.propose(repair_request)
+        # Retrieve evidence with the original task: failure logs are execution
+        # output, not a useful CodeRAG query. They still reach the model prompt.
+        items = self._items(request.task, request.top_k)
+        return self._propose(repair_request, items)
 
     def propose_tests(self, request: CodeAuthoringRequest) -> CodeProposal:
         """Return a test-only proposal; production files still need author review."""

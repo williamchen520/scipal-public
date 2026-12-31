@@ -105,6 +105,21 @@ class ExperimentRouteTests(unittest.TestCase):
         self.assertEqual(updated.status_code, 200)
         self.assertEqual(updated.get_json()["status"], "completed")
 
+    def test_other_member_cannot_update_experiment(self) -> None:
+        self.login(self.alice)
+        experiment_id = self.client.post(
+            f"/api/projects/{self.project_id}/experiments",
+            json={"title": "A", "protocol_id": "proto_1", "protocol_version": "1"},
+        ).get_json()["experiment_id"]
+        self.login(self.bob)
+        self.assertEqual(
+            self.client.put(
+                f"/api/experiments/{experiment_id}",
+                json={"status": "completed", "content": "hacked"},
+            ).status_code,
+            404,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

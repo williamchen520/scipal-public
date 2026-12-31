@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from services.harness.contracts import TrialRun
+from services.harness.materialization import compare_materialization_actuals
 
 
 def compare_runs(left: TrialRun, right: TrialRun) -> dict[str, Any]:
@@ -32,4 +33,7 @@ def compare_runs(left: TrialRun, right: TrialRun) -> dict[str, Any]:
         "same_status": left.status == right.status,
         "assertions": assertions,
         "changed_assertions": sum(1 for item in assertions if item["changed"]),
+        "materialization": compare_materialization_actuals(
+            left.result.get("actual"), right.result.get("actual")
+        ),
     }

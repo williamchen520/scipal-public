@@ -1,0 +1,47 @@
+name: docker-goldens
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: "all or comma-separated: packaging,scanpy,anndata,r,r_bioc,nextflow"
+        required: false
+        default: "all"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-goldens
+  cancel-in-progress: false
+
+jobs:
+  docker-goldens:
+    # Self-hosted Windows runner with Docker Desktop and the pinned images
+    # (scipal-app:latest, scipal-bio-goldens, scipal-r-goldens,
+    # scipal-nextflow-goldens).
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Docker
+        run: docker version
+
+      - name: Run Docker goldens
+        shell: pwsh
+        env:
+          SCIPAL_DOCKER_GOLDENS_SUITES: ${{ inputs.suites || 'all' }}
+        run: |
+          python scripts/run_docker_goldens.py --suites "$env:SCIPAL_DOCKER_GOLDENS_SUITES" --output artifacts/docker-goldens-latest.json
+
+      - name: Upload Docker goldens report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-goldens-report
+          path: artifacts/docker-goldens-latest.json
+          if-no-files-found: warn

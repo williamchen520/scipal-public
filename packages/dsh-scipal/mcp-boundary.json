@@ -11,7 +11,8 @@
     "scipal-paper",
     "scipal-scheduler",
     "scipal-hypothesis",
-    "scipal-artifact"
+    "scipal-artifact",
+    "scipal-harness"
   ],
   "allowed_tools": {
     "scipalhello": [
@@ -136,6 +137,16 @@
       "artifact_list",
       "artifact_promote",
       "artifact_set_scope"
+    ],
+    "scipal-harness": [
+      "harness_cancel_run",
+      "harness_evaluate_run",
+      "harness_get_run",
+      "harness_get_trace",
+      "harness_get_trial",
+      "harness_list_trials",
+      "harness_replay_run",
+      "harness_submit_trial"
     ]
   },
   "allowed_write_tools": {
@@ -180,6 +191,11 @@
     ],
     "scipal-hypothesis": [
       "hypothesis_create"
+    ],
+    "scipal-harness": [
+      "harness_cancel_run",
+      "harness_replay_run",
+      "harness_submit_trial"
     ]
   },
   "human_gated": [
@@ -223,6 +239,11 @@
       "server": "scipal-search",
       "tool": "review_adjudicate",
       "reason": "human conflict adjudication decision"
+    },
+    {
+      "server": "scipal-harness",
+      "tool": "harness_evaluate_run",
+      "reason": "human-confirmed evaluation input; agent self-reported actual can overwrite a run result"
     }
   ]
 }

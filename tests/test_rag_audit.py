@@ -32,6 +32,23 @@ class AuditRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/csv", response.mimetype)
 
+    def test_audit_conflicts(self) -> None:
+        with mock.patch(
+            "routes.rag_control.list_conflicts",
+            return_value=[{"conflict_id": "c"}],
+        ) as conflicts:
+            response = self.client.get("/api/rag/audit/conflicts?rag_id=code&limit=5")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["conflicts"][0]["conflict_id"], "c")
+        conflicts.assert_called_once_with(rag_id="code", limit=5)
+
+    def test_conflicts_csv(self) -> None:
+        with mock.patch("routes.rag_control.conflicts_csv", return_value="a,b\n1,2\n"):
+            response = self.client.get("/api/rag/audit/conflicts.csv")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/csv", response.mimetype)
+        self.assertIn("attachment", response.headers.get("Content-Disposition", ""))
+
     def test_evidence_csv(self) -> None:
         with mock.patch("routes.rag_control.evidence_csv", return_value="a,b\n1,2\n"):
             response = self.client.get("/api/rag/multi/m/export/evidence.csv")

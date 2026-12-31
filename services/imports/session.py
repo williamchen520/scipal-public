@@ -3,18 +3,25 @@
 from __future__ import annotations
 from services.security.enforcement import require_service_authorization
 
+import hashlib
 import re
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Iterable
 
 from services.db.pg_pool import core_connection
 from services.imports.detector import detect
 from services.imports.router import route
 from services.imports.libraries import resolve_library_id
+from services.imports.staging import tenant_staging_root
+from services.security.path_guard import PathGuardError, resolve_within
 
 
-TENANT_RE = re.compile(r"^[a-z][a-z0-9-]{2,40}$")
+# Workspace ids (ws_default, ws_1) are accepted as the tenant boundary so an
+# import session can be bound to the caller's principal workspace.
+TENANT_RE = re.compile(r"^[a-z][a-z0-9_-]{2,63}$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 class ImportSessionError(ValueError):
@@ -32,6 +39,58 @@ def _new_id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:16]}"
 
 
+def _staging_root(tenant_id: str) -> Path:
+    return tenant_staging_root(_validate_tenant(tenant_id))
+
+
+def resolve_staged_path(
+    tenant_id: str,
+    value: str | Path,
+    *,
+    allow_absolute: bool = False,
+) -> Path:
+    """Resolve an import path inside this tenant's controlled staging root.
+
+    Client payloads may only use relative paths without ``..`` components.
+    Symlinks are followed by ``resolve()`` and rejected when they escape.
+    """
+    text = str(value or "").strip()
+    if not text:
+        raise ImportSessionError("import path is required")
+    if "\x00" in text:
+        raise ImportSessionError("import path contains NUL")
+    raw = Path(text)
+    if ".." in raw.parts:
+        raise ImportSessionError("path traversal is not allowed")
+    if raw.is_absolute() and not allow_absolute:
+        raise ImportSessionError("absolute paths are not allowed")
+    try:
+        resolved = resolve_within(
+            _staging_root(tenant_id), raw, allow_absolute=allow_absolute,
+        )
+    except PathGuardError as exc:
+        raise ImportSessionError(str(exc)) from exc
+    if not resolved.exists():
+        raise ImportSessionError("staged path not found")
+    return resolved
+
+
+def _content_hash(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_item_paths(tenant_id: str, item: dict[str, Any]) -> None:
+    """Re-check stored paths when an import is processed later."""
+    for field in ("staged_path", "fallback_path"):
+        value = str(item.get(field) or "").strip()
+        if value:
+            resolve_staged_path(tenant_id, value, allow_absolute=True)
+
+
 def create_import(
     *,
     tenant_id: str,
@@ -39,6 +98,7 @@ def create_import(
     origin: str,
     items: Iterable[dict[str, Any]],
     created_by: str = "",
+    allow_absolute_paths: bool = False,
 ) -> dict[str, Any]:
     require_service_authorization("write")
     rows = list(items)
@@ -57,8 +117,36 @@ def create_import(
     import_id = _new_id("imp")
     prepared = []
     for index, item in enumerate(rows, start=1):
+        if not isinstance(item, dict):
+            raise ImportSessionError(f"item {index} must be an object")
         uri = str(item.get("uri") or "").strip()
-        detection = detect(str(item.get("staged_path") or uri).strip())
+        staged = ""
+        if str(item.get("staged_path") or "").strip():
+            staged = str(
+                resolve_staged_path(
+                    tenant_id,
+                    str(item.get("staged_path") or ""),
+                    allow_absolute=allow_absolute_paths,
+                )
+            )
+        fallback = ""
+        if str(item.get("fallback_path") or "").strip():
+            fallback = str(
+                resolve_staged_path(
+                    tenant_id,
+                    str(item.get("fallback_path") or ""),
+                    allow_absolute=allow_absolute_paths,
+                )
+            )
+        content_hash = str(item.get("content_hash") or "").strip().lower()
+        if content_hash and not SHA256_RE.fullmatch(content_hash):
+            raise ImportSessionError("content_hash must be a sha256 hex digest")
+        if staged and Path(staged).is_file():
+            actual = _content_hash(Path(staged))
+            if content_hash and content_hash != actual:
+                raise ImportSessionError("content_hash does not match staged file")
+            content_hash = actual
+        detection = detect(staged or uri)
         routed = route(detection.source_kind)
         status = "quarantined" if routed.lane == "quarantine" else "detected"
         prepared.append(
@@ -67,9 +155,9 @@ def create_import(
                 "kind": detection.kind,
                 "source_kind": detection.source_kind,
                 "source_uri": uri,
-                "staged_path": str(item.get("staged_path") or ""),
-                "fallback_path": str(item.get("fallback_path") or ""),
-                "content_hash": str(item.get("content_hash") or ""),
+                "staged_path": staged,
+                "fallback_path": fallback,
+                "content_hash": content_hash,
                 "paper_id_override": str(item.get("paper_id_override") or ""),
                 "status": status,
                 "error": "" if status == "detected" else "format not recognized",

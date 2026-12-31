@@ -43,6 +43,7 @@ ACTION_ALIASES = {
 PUBLIC_MUTATIONS = (
     {"method": "POST", "endpoint": "tenancy.login", "path": "/api/auth/login"},
     {"method": "POST", "endpoint": "webhooks.h5_digest", "path": "/api/webhooks/h5-digest"},
+    {"method": "POST", "endpoint": "_desktop_session", "path": "/api/desktop/session"},
 )
 
 

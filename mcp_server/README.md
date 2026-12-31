@@ -45,7 +45,7 @@ search/generate 的详细说明与自检记录。
 | `search_server.py` | 检索类 server `scipal-search`（35 工具） |
 | `generate_server.py` | 生成/查询类 server `scipal-generate`（9 工具） |
 | `scheduler_server.py` | durable task + `execution_submit`（`scipal-scheduler`，5 工具） |
-| `scipal_server.py` | **旧单进程 server（5 工具），已从 bundle 摘除，保留作回退**，不要重新挂载 |
+| `scipal_server.py` | 已删除；旧的单进程回退入口不再提供 |
 | `selftest.py` | 自检：拉起 3 个独立 stdio 子进程跑完整协议链路，逐工具 PASS/FAIL |
 | `README.md` | 本文 |
 
@@ -246,6 +246,10 @@ mcp__scipal-generate__health / list_saved_outlines / get_saved_outline /
 **环境清洗提醒**：stdio 子进程会删除所有匹配 `/KEY|PASSWORD|SECRET|TOKEN/i` 的环境变量以及 `DSH_*`。
 `SCIPAL_BASE_URL` / `PYTHONUTF8` 不含上述模式，可安全声明；若后续要传
 `SCIPAL_PROTOCOLS_IO_TOKEN`、`NCBI_API_KEY` 之类，必须在 `env:` 里**显式写值**。
+
+`scipal-paper` 的 `paper_import_local` 只上传 **`SCIPAL_MCP_IMPORT_ROOT`（默认
+项目根 `documents/`）内的文件**；服务端会解析路径并拒绝 `..`、根外绝对路径和
+指向根外的 symlink。需要导入其他目录时，把该变量配置为明确的本地导入根目录。
 
 ---
 

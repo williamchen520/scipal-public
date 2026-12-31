@@ -1,0 +1,90 @@
+{
+  "schema": "scipal.nextflow_partial_edit_goldens.v1",
+  "contract_version": "2026-12-28.1",
+  "source_snapshot": {
+    "dist_snapshot": "tests/fixtures/code_materialization/snapshots/nf-core-scrnaseq-4.2.0",
+    "distribution": "nf-core-scrnaseq",
+    "version": "4.2.0",
+    "source_commit": "1136d995c7a6477de437bc8581cbb7bf34905ed9",
+    "tree_sha256": "sha256:153ad4356a36308f64bd681e6e433a4c72f3c837d3dff87a6d9400d920e424bd",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "assets/cellranger_barcodes_samplesheet.csv",
+        "sha256": "d8b84a6aad3829cb8a1d6032153596a5e63b4f877c5f3d3e1d4f390e8a3a9065",
+        "size": 617
+      },
+      {
+        "path": "bin/check_cellrangermulti.py",
+        "sha256": "ca480f55a532e6be1aa0c696e0e9e12761c70b96e1f5274a4e33b70c74dd83f0",
+        "size": 3318
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "caf95a0a699bf82a6fe4b1c68095d3bdfdfe4b1b98997113aa6a692b3232a076",
+        "size": 1077
+      },
+      {
+        "path": "main.nf",
+        "sha256": "00fc0c627261ecdc23b87fce4567180da4f8f35dfc0edd24af67ce6d1af9a289",
+        "size": 5753
+      },
+      {
+        "path": "modules/local/parse_cellrangermulti_samplesheet/main.nf",
+        "sha256": "f931fa8a453d185c144ed6673184dcefa17429162dcc9cb0a81fc46dea74d1f3",
+        "size": 993
+      },
+      {
+        "path": "SOURCE.json",
+        "sha256": "f5e70b755494272ba62922a6d5141eb1ee6bcb660fcd5cb82b2e72fdee413810",
+        "size": 496
+      }
+    ]
+  },
+  "image": {
+    "tag": "scipal-nextflow-goldens:nf-test-0.9.5-nxf-25.10.4",
+    "digest": "sha256:aef337e4315c9325d51e97c0851663f646c831cc75b0dae1fc5464a20a6e1187",
+    "base_tag": "nextflow/nextflow:25.10.4",
+    "base_digest": "sha256:95df9c353ec6cac0d3a6627f1363da53fceef9e570526b0bed2c1c01de279dc4",
+    "nextflow": "25.10.4",
+    "nf_test": "0.9.5",
+    "nf_schema": "2.5.1"
+  },
+  "cases": [
+    {
+      "id": "function_parse_cellrangermulti_exec",
+      "category": "function_fix",
+      "title": "invoke the CellRanger Multi samplesheet parser through python3 from projectDir",
+      "target_path": "modules/local/parse_cellrangermulti_samplesheet/main.nf",
+      "base_sha256": "836aa8a0447d6bf5512d7843fc09730289937ea56fa7c33dcf94e9814cef2246",
+      "diff": "--- a/modules/local/parse_cellrangermulti_samplesheet/main.nf\n+++ b/modules/local/parse_cellrangermulti_samplesheet/main.nf\n@@ -25,7 +25,7 @@\n \n     script:\n     \"\"\"\n-    check_cellrangermulti.py $samplesheet\n+    python3 ${projectDir}/bin/check_cellrangermulti.py $samplesheet\n     \"\"\"\n \n     stub:\n",
+      "max_changed_lines": 4,
+      "expected": {
+        "new_sha256": "e73ba7e3fc767f2d973f09f6d9f54a46e49d639221e1e711c2449c82e1ed2187",
+        "hunks": 1,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "unchanged_file_count": 5,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.nf",
+        "entry_marker": "bio-nf-entry-ok",
+        "test_dir": "tests",
+        "test_path": "tests/test_bio_nextflow.nf.test"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.nf",
+          "content": "#!/usr/bin/env nextflow\n\ninclude { PARSE_CELLRANGERMULTI_SAMPLESHEET } from './modules/local/parse_cellrangermulti_samplesheet/main.nf'\n\nworkflow {\n    PARSE_CELLRANGERMULTI_SAMPLESHEET(\n        Channel.value(file(\"${projectDir}/assets/cellranger_barcodes_samplesheet.csv\"))\n    )\n    println(\"bio-nf-entry-ok\")\n}\n",
+          "sha256": "63181b97f212bfa767e3db8ccbe8c1268e8e842a72caa5343381f241e5e8d97b",
+          "size": 314
+        },
+        {
+          "path": "tests/test_bio_nextflow.nf.test",
+          "content": "nextflow_process {\n    name \"Test PARSE_CELLRANGERMULTI_SAMPLESHEET\"\n    script \"../modules/local/parse_cellrangermulti_samplesheet/main.nf\"\n    process \"PARSE_CELLRANGERMULTI_SAMPLESHEET\"\n\n    test(\"parses the real barcode samplesheet\") {\n        when {\n            process {\n                \"\"\"\n                input[0] = file(\"$projectDir/assets/cellranger_barcodes_samplesheet.csv\")\n                \"\"\"\n            }\n        }\n        then {\n            assert process.success\n            assert process.out.cmo.size() == 1\n            assert process.out.frna.size() == 1\n            assert process.out.ocm.size() == 0\n        }\n    }\n}\n",
+          "sha256": "1a30fbf9802ea01542626101e6db9d572775cb3296413b2103c5db50b2550440",
+          "size": 641
+        }
+      ]
+    }
+  ]
+}

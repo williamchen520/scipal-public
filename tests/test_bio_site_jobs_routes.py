@@ -18,6 +18,12 @@ class BioSiteJobRouteTest(unittest.TestCase):
         self.app.secret_key = "test"
         self.app.register_blueprint(build_bio_blueprint(db_path="test.db"))
         self.client = self.app.test_client()
+        self.human_patch = mock.patch("routes.bio.require_human_action")
+        self.human_patch.start()
+        self.addCleanup(self.human_patch.stop)
+        self.manage_patch = mock.patch("routes.bio.require_service_authorization")
+        self.manage_patch.start()
+        self.addCleanup(self.manage_patch.stop)
 
     def _session(self):
         with self.client.session_transaction() as sess:

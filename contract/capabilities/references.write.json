@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "references.write",
+  "title": "Reference library import (RIS / EndNote XML)",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "reference"
+  ],
+  "actions": [
+    "import"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "references.import_references"}
+  ],
+  "invariants": [
+    {
+      "id": "REFERENCES-001",
+      "statement": "import 支持 JSON body content 与 multipart 文件；content 为空或超 5,000,000 字节返回 400；format 仅 ris/endnote_xml（auto 检测），其它 400；解析不到记录 400；成功返回 200 ok/format/parsed/added。",
+      "denial": "空/超大/不支持格式内容被导入、无记录仍成功、或成功未返回计数时失败。",
+      "implementation": "routes/references.py",
+      "tests": [
+        "tests/test_references_interchange.py::ReferenceRoutesTests.test_import_ris_returns_counts",
+        "tests/test_references_interchange.py::ReferenceRoutesTests.test_empty_content_rejected",
+        "tests/test_references_interchange.py::ReferenceRoutesTests.test_multipart_file_upload",
+        "tests/test_references_interchange.py::ReferenceRoutesTests.test_import_rejects_oversize_and_unsupported_format"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 references 列表读取与 ReferenceLibrary 去重/存储实现。",
+    "不覆盖 RIS/EndNote 解析细节与导出路由。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "content": "必填；<=5,000,000 字节",
+    "format": "auto 检测或显式 ris/endnote_xml",
+    "no_records": "400",
+    "success": "200 ok/format/parsed + library import result"
+  },
+  "migration": null
+}

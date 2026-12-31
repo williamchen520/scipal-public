@@ -1,28 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Code Workbench Hero Case · SciPal</title>
-  <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f5f6f8; color: #202124; }
-    header { padding: 18px 24px; background: #fff; border-bottom: 1px solid #e3e5e8; }
-    header a { color: #1a5fb4; text-decoration: none; }
-    main { max-width: 960px; margin: 24px auto; padding: 0 18px; }
-    .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    h1 { font-size: 24px; margin: 0 0 8px; }
-    h2 { font-size: 17px; margin: 0 0 10px; }
-    .muted { color: #6b7280; font-size: 13px; line-height: 1.6; }
-    .pill { background: #eef2f8; color: #1a5fb4; border-radius: 99px; padding: 2px 8px; font-size: 12px; }
-    .fail { color: #b42318; font-weight: 600; }
-    .pass { color: #067647; font-weight: 600; }
-    pre { white-space: pre-wrap; background: #f7f8fa; padding: 12px; border-radius: 8px; font-size: 12px; line-height: 1.5; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 8px; border-top: 1px solid #eef0f3; vertical-align: top; }
-    th { color: #6b7280; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  </style>
+  <link rel="stylesheet" href="/css/hero-case.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
 <header><a href="/index.html">← SciPal</a> <strong>Code Workbench Hero Case</strong></header>

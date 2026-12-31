@@ -5,6 +5,8 @@ Extracted from papers_actions.py; endpoint names and URLs must stay stable.
 
 from __future__ import annotations
 
+import logging
+
 from flask import Blueprint, jsonify, request
 
 from contracts.limits import clamp_int
@@ -23,6 +25,8 @@ from services.papers.reader import paper_first_paragraph, paper_outline, paper_p
 from services.papers.replication import replication_plan
 from services.papers.sections import paper_section
 from services.papers.sources import list_sources
+
+LOGGER = logging.getLogger(__name__)
 
 
 def register(bp: Blueprint) -> None:
@@ -128,7 +132,8 @@ def register(bp: Blueprint) -> None:
         except LookupError as exc:
             return jsonify({"error": str(exc)}), 409
         except RuntimeError as exc:
-            return jsonify({"error": str(exc)}), 503
+            LOGGER.exception("paper binding unavailable")
+            return jsonify({"error": "paper binding unavailable"}), 503
         return jsonify({"paper_id": paper_id, "binding": binding}), 201
 
     @bp.route("/api/papers/<paper_id>/data-flow", methods=["GET"])

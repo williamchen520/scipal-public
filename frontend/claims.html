@@ -1,57 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SciPal · Claim 试点</title>
-  <style>
-    :root { color-scheme: dark; --bg:#0b1020; --panel:#131c31; --line:#1e3a5f; --text:#e2e8f0; --muted:#94a3b8; --gold:#f5c542; --blue:#38bdf8; --red:#f87171; --green:#4ade80; --orange:#fb923c; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Microsoft YaHei",sans-serif; }
-    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
-    h1 { margin:0; font-size:18px; color:var(--gold); white-space:nowrap; }
-    main { max-width:1200px; margin:0 auto; padding:20px 18px 60px; }
-    .grid { display:grid; grid-template-columns:360px 1fr; gap:18px; align-items:start; }
-    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
-    .stack { display:flex; flex-direction:column; gap:9px; }
-    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    button { padding:8px 13px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
-    button.secondary { background:#1e3a5f; color:var(--text); }
-    button.small { padding:5px 9px; font-size:12px; }
-    button:disabled { opacity:.5; cursor:wait; }
-    a { color:var(--blue); text-decoration:none; }
-    .muted { color:var(--muted); font-size:13px; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
-    .pill.supported, .pill.accepted { background:#14532d; color:#86efac; }
-    .pill.contested, .pill.revised { background:#713f12; color:#fde68a; }
-    .pill.underdetermined, .pill.draft { background:#334155; color:#cbd5e1; }
-    .pill.rejected { background:#7f1d1d; color:#fecaca; }
-    .pill.working { background:#78350f; color:#fde68a; }
-    .pill.formal { background:#14532d; color:#86efac; }
-    .working-banner { border:1px solid #b45309; background:#2a1a07; color:#fde68a; padding:8px 11px; border-radius:8px; font-weight:700; }
-    .gate-list { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; margin:8px 0; font-size:13px; }
-    .gate-ok { color:var(--green); } .gate-bad { color:var(--red); }
-    input[type=password] { padding:7px 9px; border-radius:7px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); width:180px; }
-    .claim-item { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
-    .claim-item:hover, .claim-item.active { border-color:var(--gold); }
-    .claim-item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
-    h2 { margin:0 0 8px; font-size:17px; }
-    h3 { margin:16px 0 8px; font-size:15px; color:#cbd5e1; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
-    th { color:var(--muted); font-weight:600; }
-    .claim-text { font-size:16px; line-height:1.65; background:#0f1a2e; border-left:3px solid var(--gold); padding:10px 12px; border-radius:6px; }
-    .candidate { padding:9px; border:1px solid var(--line); border-radius:8px; background:#0f1a2e; margin-bottom:7px; }
-    .candidate .quote { font-size:13px; line-height:1.5; }
-    .candidate .meta { font-size:12px; color:var(--muted); margin-bottom:4px; }
-    .status { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; font-size:13px; }
-    .status.ok { border-color:var(--green); }
-    .status.bad { border-color:var(--red); }
-    textarea { width:100%; min-height:60px; padding:9px; border-radius:8px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); font:inherit; }
-    .hidden { display:none !important; }
-    .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    @media (max-width:900px) { .grid, .two { grid-template-columns:1fr; } }
-  </style>
+  <link rel="stylesheet" href="/css/claims.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
 <header>
@@ -68,7 +26,7 @@
     <section class="panel">
       <div id="empty" class="muted">选择一个 claim。</div>
       <div id="detail" class="hidden">
-        <div class="row" style="justify-content:space-between">
+        <div class="row u-justify-content-space-between">
           <div>
             <h2 id="claim-title"></h2>
             <div class="muted" id="claim-meta"></div>
@@ -76,24 +34,24 @@
           <span class="pill" id="claim-status"></span>
         </div>
         <div class="claim-text" id="claim-text"></div>
-        <div id="scope-panel" class="status" style="margin-top:10px">
-          <div class="row" style="justify-content:space-between">
+        <div id="scope-panel" class="status u-margin-top-10px">
+          <div class="row u-justify-content-space-between">
             <div><span class="pill" id="scope-badge">working</span> <span class="muted" id="scope-note"></span></div>
-            <button class="small" id="formalize-btn" onclick="formalizeClaim()">设为 formal</button>
-            <button class="small hidden" id="signoff-btn" onclick="signoffClaim()">生成 sign-off artifact</button>
+            <button class="small" id="formalize-btn" data-action-click="formalizeClaim">设为 formal</button>
+            <button class="small hidden" id="signoff-btn" data-action-click="signoffClaim">生成 sign-off artifact</button>
           </div>
-          <div id="scope-working-banner" class="working-banner" style="margin-top:8px">WORKING — not for citation / not for external release</div>
-          <div class="muted" id="scope-gate-hint" style="margin-top:6px">Formal gate 未检查</div>
+          <div id="scope-working-banner" class="working-banner u-margin-top-8px">WORKING — not for citation / not for external release</div>
+          <div class="muted u-margin-top-6px" id="scope-gate-hint">Formal gate 未检查</div>
           <div id="scope-gate" class="gate-list"></div>
           <div class="status hidden" id="signoff-status"></div>
         </div>
-        <div id="writing-brief" class="hidden" style="margin-top:12px">
+        <div id="writing-brief" class="hidden u-margin-top-12px">
           <h3>写作口径</h3>
           <div class="status" id="brief-safe"></div>
           <p class="muted">必须包含：<span id="brief-include"></span></p>
           <p class="muted">不能写：<span id="brief-exclude"></span></p>
         </div>
-        <div class="status" id="status" style="margin-top:10px">未裁决</div>
+        <div class="status u-margin-top-10px" id="status">未裁决</div>
 
         <h3>限定条件</h3>
         <table><thead><tr><th>字段</th><th>值</th></tr></thead><tbody id="qualifiers"></tbody></table>
@@ -114,13 +72,13 @@
         <div class="row">
           <button class="secondary" id="search-support">找支持证据</button>
           <button class="secondary" id="search-oppose">找反对证据</button>
-          <label class="muted"><input id="use-llm" type="checkbox" style="width:auto"> LLM 判定</label>
+          <label class="muted"><input id="use-llm" type="checkbox" class="u-width-auto"> LLM 判定</label>
         </div>
-        <div id="candidates" style="margin-top:10px"></div>
+        <div id="candidates" class="u-margin-top-10px"></div>
 
         <h3>裁决</h3>
         <textarea id="decision-note" placeholder="裁决理由（必填）"></textarea>
-        <div class="row" style="margin-top:8px">
+        <div class="row u-margin-top-8px">
           <button id="accept">接受</button>
           <button class="secondary" id="revise">退回修改</button>
           <button class="secondary" id="contest">保留争议</button>
@@ -136,7 +94,7 @@
             <option value="C">C. retire</option>
           </select>
           <input id="disposition-note" placeholder="处置理由（可选）">
-          <button class="secondary" onclick="saveDisposition()">记录处置</button>
+          <button class="secondary" data-action-click="saveDisposition">记录处置</button>
         </div>
         <div class="status" id="disposition-status">未记录处置</div>
 
@@ -149,20 +107,12 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const state = { claims: [], current: null, candidates: [] };
-document.addEventListener("DOMContentLoaded", () => {
-  const input = $("human-action");
-  if (input) {
-    input.value = sessionStorage.getItem("scipal-human-token") || "";
-    input.addEventListener("change", () => sessionStorage.setItem("scipal-human-token", input.value.trim()));
-  }
-});
-
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
 function humanToken() {
-  return ($("human-action")?.value || sessionStorage.getItem("scipal-human-token") || "").trim();
+  return ($("human-action")?.value || "").trim();
 }
 
 async function api(path, options = {}) {
@@ -200,7 +150,7 @@ function evidenceBlock(items, empty) {
     <div class="candidate">
       <div class="meta">${esc(item.paper_id)} · ${esc(item.relation)} · ${esc(item.rationale || "")}</div>
       <div class="quote">“${esc(item.quote)}”</div>
-    </div>`).join("") : `<p class="muted">${empty}</p>`;
+    </div>`).join("") : `<p class="muted">${esc(empty)}</p>`;
 }
 
 async function loadClaims() {
@@ -277,14 +227,17 @@ async function loadEvidenceAudit(claimId) {
       return `<div class="candidate">
         <div class="meta">${esc(row.evidence_id)} · ${esc(row.sentence_id || "")} · ${esc(row.relation)} · strength=${esc(row.strength ?? "")}</div>
         <div class="meta">${esc(row.paper_id)} · anchor=${esc(anchor.status || "missing")} · page=${esc(anchor.page ?? "—")} · ${esc(row.source_type || "")}</div>
-        ${(row.reanchor_candidates || []).length ? `<div class="meta">re-anchor 候选：${row.reanchor_candidates.map((c) => `${esc(c.sentence_id)} (p${esc(c.page ?? "—")}) <button class="secondary small" onclick="applyReanchor('${esc(row.evidence_id)}','${esc(c.sentence_id)}')">采用</button>`).join(" · ")}</div>` : ""}
+        ${(row.reanchor_candidates || []).length ? `<div class="meta">re-anchor 候选：${row.reanchor_candidates.map((c) => `${esc(c.sentence_id)} (p${esc(c.page ?? "—")}) <button class="secondary small" data-reanchor-evidence="${esc(row.evidence_id)}" data-reanchor-sentence="${esc(c.sentence_id)}">采用</button>`).join(" · ")}</div>` : ""}
         <div class="quote">“${esc(row.quote)}”</div>
       </div>`;
     }).join("") || '<p class="muted">没有证据行。</p>';
     const c = audit.counts || {};
     $("evidence-audit").className = `status ${audit.ok ? "ok" : "bad"}`;
-    $("evidence-audit").innerHTML = `${audit.ok ? "EVIDENCE AUDIT PASS" : "EVIDENCE AUDIT BLOCKED"} · total=${c.total ?? 0} supports=${c.supports ?? 0} opposes=${c.opposes ?? 0} missing_anchor=${c.missing_anchor ?? 0}<br>${checks}${rows}`;
+    $("evidence-audit").innerHTML = `${audit.ok ? "EVIDENCE AUDIT PASS" : "EVIDENCE AUDIT BLOCKED"} · total=${esc(c.total ?? 0)} supports=${esc(c.supports ?? 0)} opposes=${esc(c.opposes ?? 0)} missing_anchor=${esc(c.missing_anchor ?? 0)}<br>${checks}${rows}`;
     $("evidence-audit").classList.remove("hidden");
+    $("evidence-audit").querySelectorAll("[data-reanchor-evidence]").forEach((btn) => {
+      btn.addEventListener("click", () => applyReanchor(btn.dataset.reanchorEvidence, btn.dataset.reanchorSentence));
+    });
   } catch (error) {
     $("evidence-audit").textContent = `证据审计不可用：${error.message}`;
     $("evidence-audit").className = "status bad";
@@ -410,9 +363,9 @@ async function search(direction) {
       <div class="candidate">
         <div class="meta">${esc(candidate.paper_title || candidate.paper_id)} · ${esc(candidate.sentence_id)} · ${esc(candidate.retrieval || "fts")}</div>
         <div class="quote">“${esc(candidate.quote)}”</div>
-        <div class="meta" style="margin-top:5px">分数 ${esc(candidate.score ?? "")} · 限定命中 ${esc(candidate.qualifier_score ?? "")} · 方向词 ${esc(candidate.direction_cues ?? 0)}</div>
-        ${candidate.suggested_relation ? `<div class="meta" style="margin-top:5px">判定：<span class="pill ${esc(candidate.suggested_relation)}">${esc(candidate.suggested_relation)}</span> ${esc(candidate.reason || "")}</div>` : ""}
-        <div class="row" style="margin-top:5px">
+        <div class="meta u-margin-top-5px">分数 ${esc(candidate.score ?? "")} · 限定命中 ${esc(candidate.qualifier_score ?? "")} · 方向词 ${esc(candidate.direction_cues ?? 0)}</div>
+        ${candidate.suggested_relation ? `<div class="meta u-margin-top-5px">判定：<span class="pill ${esc(candidate.suggested_relation)}">${esc(candidate.suggested_relation)}</span> ${esc(candidate.reason || "")}</div>` : ""}
+        <div class="row u-margin-top-5px">
           <button class="small" data-add="${esc(candidate.sentence_id)}" data-rel="supports">加为支持</button>
           <button class="secondary small" data-add="${esc(candidate.sentence_id)}" data-rel="refutes">加为反对</button>
         </div>
@@ -451,6 +404,29 @@ async function decide(decision) {
     });
     await loadClaims();
   } catch (error) { showError(error); }
+}
+
+async function saveDisposition() {
+  if (!state.current) return;
+  try {
+    const body = await api(
+      `/api/claims/${encodeURIComponent(state.current.claim_id)}/disposition`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          choice: $("disposition-choice").value,
+          note: $("disposition-note").value.trim(),
+        }),
+      }
+    );
+    $("disposition-status").textContent =
+      `已记录处置：${body.disposition.label}（${body.disposition.choice}）`;
+    $("disposition-status").className = "status ok";
+    await loadClaim(state.current.claim_id);
+  } catch (error) {
+    $("disposition-status").textContent = error?.message || "";
+    $("disposition-status").className = "status bad";
+  }
 }
 
 $("search-support").addEventListener("click", () => search("support"));

@@ -1,29 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>标注与引用 · SciPal</title>
-  <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f5f6f8; color: #202124; }
-    header { padding: 18px 24px; background: #fff; border-bottom: 1px solid #e3e5e8; display: flex; gap: 18px; align-items: center; }
-    header a { color: #1a5fb4; text-decoration: none; }
-    main { max-width: 1100px; margin: 24px auto; padding: 0 18px; }
-    .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    input, select, textarea { padding: 8px 10px; border: 1px solid #cfd3d8; border-radius: 7px; font: inherit; }
-    input[type=text] { min-width: 220px; }
-    textarea { width: 100%; min-height: 64px; }
-    button { padding: 8px 14px; border: 0; border-radius: 7px; background: #1a5fb4; color: #fff; cursor: pointer; }
-    button.secondary { background: #e9edf3; color: #1a5fb4; }
-    .muted { color: #6b7280; font-size: 13px; }
-    .error { color: #b42318; white-space: pre-wrap; }
-    .item { border-top: 1px solid #eef0f3; padding: 12px 0; }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; background: #eef2f8; color: #1a5fb4; font-size: 12px; margin-right: 6px; }
-    .empty { color: #6b7280; padding: 16px 0; }
-    svg { width: 100%; height: 340px; background: #fbfcfe; border: 1px solid #eef0f3; border-radius: 10px; }
-    .legend { font-size: 12px; color: #6b7280; margin-top: 6px; }
-  </style>
+  <link rel="stylesheet" href="/css/annotations.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
 <header><a href="/index.html">← SciPal</a><strong>标注与引用</strong></header>
@@ -52,7 +38,7 @@
       <input id="para" type="text" placeholder="para_id（可选）">
     </div>
     <textarea id="comment" placeholder="批注 / 问题"></textarea>
-    <div class="row" style="margin-top:8px">
+    <div class="row u-margin-top-8px">
       <input id="tags" type="text" placeholder="tags，逗号分隔">
       <button id="add">添加标注</button>
     </div>
@@ -119,10 +105,10 @@ function renderGraph(refs, cites) {
   refsShown.forEach((row, i) => nodes.push({ x: 120, y: 30 + i * 28, label: (row.dst_title || row.dst_doi || "ref").slice(0, 28), kind: 'ref' }));
   nodes.push({ x: cx, y: cy, label: '当前论文', kind: 'center' });
   citesShown.forEach((row, i) => nodes.push({ x: 820, y: 30 + i * 28, label: (row.src_doi || row.src_external_id || "cite").slice(0, 28), kind: 'cite' }));
-  const lines = nodes.filter((n) => n.kind === 'ref').map((n) => `<line x1="${n.x + 120}" y1="${n.y + 8}" x2="${cx - 80}" y2="${cy + 8}" stroke="#c8d3e2"/>`).join("")
-    + nodes.filter((n) => n.kind === 'cite').map((n) => `<line x1="${cx + 80}" y1="${cy + 8}" x2="${n.x - 10}" y2="${n.y + 8}" stroke="#c8d3e2"/>`).join("");
-  const dots = nodes.map((n) => `<circle cx="${n.x}" cy="${n.y + 8}" r="${n.kind === 'center' ? 10 : 5}" fill="${n.kind === 'center' ? '#1a5fb4' : '#8aa4c8'}"/>`).join("");
-  const labels = nodes.map((n) => `<text x="${n.x}" y="${n.y}" font-size="11" fill="#334155" text-anchor="${n.kind === 'ref' ? 'end' : n.kind === 'cite' ? 'start' : 'middle'}">${esc(n.label)}</text>`).join("");
+  const lines = nodes.filter((n) => n.kind === 'ref').map((n) => `<line x1="${esc(n.x + 120)}" y1="${esc(n.y + 8)}" x2="${esc(cx - 80)}" y2="${esc(cy + 8)}" stroke="#c8d3e2"/>`).join("")
+    + nodes.filter((n) => n.kind === 'cite').map((n) => `<line x1="${esc(cx + 80)}" y1="${esc(cy + 8)}" x2="${esc(n.x - 10)}" y2="${esc(n.y + 8)}" stroke="#c8d3e2"/>`).join("");
+  const dots = nodes.map((n) => `<circle cx="${esc(n.x)}" cy="${esc(n.y + 8)}" r="${n.kind === 'center' ? 10 : 5}" fill="${n.kind === 'center' ? '#1a5fb4' : '#8aa4c8'}"/>`).join("");
+  const labels = nodes.map((n) => `<text x="${esc(n.x)}" y="${esc(n.y)}" font-size="11" fill="#334155" text-anchor="${n.kind === 'ref' ? 'end' : n.kind === 'cite' ? 'start' : 'middle'}">${esc(n.label)}</text>`).join("");
   svg.innerHTML = lines + dots + labels;
 }
 

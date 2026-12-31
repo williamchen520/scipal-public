@@ -50,6 +50,30 @@ class CitationTests(unittest.TestCase):
         self.assertEqual(sources["paragraphs"][0]["paragraph_id"], "p1")
         self.assertEqual(sources["paragraphs"][0]["sentence_ids"], ["s1", "s2"])
 
+    def test_build_sources_marks_fallback_citations(self) -> None:
+        from services.qa.qa_service import QAService
+
+        service = object.__new__(QAService)
+        retrieval = {
+            "paragraphs": [{"para_id": "p1", "paper_id": "paper", "text": "body"}]
+        }
+        with mock.patch(
+            "services.qa.qa_service.paragraph_citation",
+            return_value={"paragraph_id": "p1", "sentence_ids": []},
+        ):
+            sources = service._build_sources(
+                retrieval,
+                [
+                    {
+                        "type": "P",
+                        "num": 1,
+                        "raw": "[P1]",
+                        "fallback": True,
+                    }
+                ],
+            )
+        self.assertTrue(sources["paragraphs"][0]["fallback"])
+
     def test_fallback_citations(self) -> None:
         from services.qa.citations import fallback_citations
 

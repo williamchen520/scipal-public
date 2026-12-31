@@ -7,7 +7,12 @@ from unittest.mock import patch
 
 import requests
 
-from services.review.llm_client import LLMClient, LLMError
+from services.review.llm_client import (
+    LLMClient,
+    LLMError,
+    create_llm_client,
+    resolve_max_retries,
+)
 
 
 class LLMTimeoutTests(unittest.TestCase):
@@ -46,10 +51,43 @@ class LLMTimeoutTests(unittest.TestCase):
     def test_defaults_come_from_env(self) -> None:
         import os
 
-        with patch.dict(os.environ, {"SCIPAL_LLM_TIMEOUT": "42", "SCIPAL_LLM_RETRIES": "3"}):
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ["SCIPAL_LLM_TIMEOUT"] = "42"
+            os.environ["SCIPAL_LLM_RETRIES"] = "3"
+            os.environ.pop("SCIPAL_LLM_MAX_RETRIES", None)
             client = LLMClient()
         self.assertEqual(client.timeout, 42)
         self.assertEqual(client.max_retries, 3)
+
+    def test_retry_override_precedence(self) -> None:
+        import os
+
+        with patch.dict(
+            os.environ,
+            {"SCIPAL_LLM_MAX_RETRIES": "4", "SCIPAL_LLM_RETRIES": "3"},
+            clear=False,
+        ):
+            self.assertEqual(LLMClient(max_retries=2).max_retries, 2)
+            self.assertEqual(LLMClient().max_retries, 4)
+            self.assertEqual(create_llm_client().max_retries, 4)
+        with patch.dict(os.environ, {"SCIPAL_LLM_RETRIES": "3"}, clear=False):
+            os.environ.pop("SCIPAL_LLM_MAX_RETRIES", None)
+            self.assertEqual(LLMClient().max_retries, 3)
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("SCIPAL_LLM_MAX_RETRIES", None)
+            os.environ.pop("SCIPAL_LLM_RETRIES", None)
+            self.assertEqual(LLMClient().max_retries, 1)
+
+    def test_retry_value_bounds_and_invalid_env(self) -> None:
+        self.assertEqual(resolve_max_retries(0), 1)
+        self.assertEqual(resolve_max_retries(99), 10)
+        self.assertEqual(resolve_max_retries("bad"), 1)
+        self.assertEqual(
+            resolve_max_retries(
+                environ={"SCIPAL_LLM_MAX_RETRIES": "nope"}
+            ),
+            1,
+        )
 
 
 if __name__ == "__main__":

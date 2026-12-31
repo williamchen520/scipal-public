@@ -16,6 +16,9 @@ class BioRouteTest(unittest.TestCase):
         self.app.secret_key = "test"
         self.app.register_blueprint(build_bio_blueprint(db_path="test.db"))
         self.client = self.app.test_client()
+        self.human_patch = mock.patch("routes.bio.require_human_action")
+        self.human_patch.start()
+        self.addCleanup(self.human_patch.stop)
 
     def _session(self):
         with self.client.session_transaction() as sess:
@@ -135,6 +138,29 @@ class BioRouteTest(unittest.TestCase):
             response = self.client.post("/api/bio/sites", json={"site_id": "site_1"})
         self.assertEqual(response.status_code, 201)
         cls.return_value.register_site.assert_called_once_with("ws_1", "u1", {"site_id": "site_1"})
+
+    def test_register_data_asset(self):
+        from services.runtime.execution_sites import SiteRegistryError
+
+        self._session()
+        payload = {"site_id": "site_1", "uri": "s3://bucket/x.vcf"}
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.SiteRegistry") as registry:
+            registry.return_value.register_data_asset.return_value = {"asset_id": "da_1"}
+            response = self.client.post("/api/bio/data-assets", json=payload)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json["asset_id"], "da_1")
+        registry.return_value.register_data_asset.assert_called_once_with(
+            "ws_1", "u1", payload
+        )
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.SiteRegistry") as registry:
+            registry.return_value.register_data_asset.side_effect = SiteRegistryError(
+                "site missing", "site_not_found"
+            )
+            failed = self.client.post("/api/bio/data-assets", json=payload)
+        self.assertEqual(failed.status_code, 400)
+        self.assertEqual(failed.json["code"], "site_not_found")
 
     def test_list_sites(self):
         self._session()

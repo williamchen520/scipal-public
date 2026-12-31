@@ -18,6 +18,14 @@ class WatchImportSessionTests(unittest.TestCase):
             xml.write_text("<article/>", encoding="utf-8")
             with mock.patch.object(
                 import_session,
+                "stage_trusted_file",
+                return_value={
+                    "uri": "PMC1.xml",
+                    "staged_path": str(xml),
+                    "content_hash": "a" * 64,
+                },
+            ), mock.patch.object(
+                import_session,
                 "create_import",
                 return_value={"import_id": "imp_watch"},
             ), mock.patch.object(

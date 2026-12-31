@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "id": "audit.chain",
+  "title": "Tamper-evident audit event chain and external anchoring",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token",
+    "internal_agent",
+    "system"
+  ],
+  "entrypoints": [
+    "service",
+    "cli"
+  ],
+  "resources": [
+    "audit_event",
+    "audit_chain",
+    "audit_anchor"
+  ],
+  "actions": [
+    "append",
+    "verify",
+    "anchor"
+  ],
+  "invariants": [
+    {
+      "id": "AUDIT-001",
+      "statement": "审计事件必须显式绑定 workspace_id；new_event 填充默认值（event_id、before 空对象），AuditEvent 构造后不可变。",
+      "denial": "缺少 workspace_id、未填默认值或事件可被原地修改时失败。",
+      "implementation": "services/governance/audit.py",
+      "tests": [
+        "tests/test_audit_event.py::AuditEventTest.test_workspace_is_required",
+        "tests/test_audit_event.py::AuditEventTest.test_new_event_has_defaults",
+        "tests/test_audit_event.py::AuditEventTest.test_event_is_frozen"
+      ]
+    },
+    {
+      "id": "AUDIT-002",
+      "statement": "event_hash 绑定 prev_hash 与规范化事件内容；映射键顺序不影响哈希；v2 扩展字段只在 event_version>=2 时参与哈希，v1 哈希保持兼容。",
+      "denial": "prev 变化不改变哈希、映射顺序改变哈希、v2 字段泄漏进 v1 哈希或 object_digest 未参与 v2 哈希时失败。",
+      "implementation": "services/governance/audit.py",
+      "tests": [
+        "tests/test_audit_chain.py::AuditChainTests.test_event_hash_changes_with_prev",
+        "tests/test_audit_event.py::AuditEventTest.test_event_hash_is_stable_across_mapping_order",
+        "tests/test_audit_event.py::AuditEventTest.test_v2_event_hash_includes_object_digest",
+        "tests/test_audit_event.py::AuditEventTest.test_v1_event_hash_is_unchanged_by_v2_fields"
+      ]
+    },
+    {
+      "id": "AUDIT-003",
+      "statement": "verify_workspace 逐行重算哈希链：合法链通过；仅允许链启动前的 legacy 空 hash 前缀跳过；链启动后出现空 hash 或事件内容被篡改必须判坏链并给出 broken_at 与 reason。",
+      "denial": "合法链被拒、legacy 前缀被误判、链启动后空 hash 被放过或篡改行未被检出时失败。",
+      "implementation": "services/audit/chain.py",
+      "tests": [
+        "tests/test_audit_chain.py::AuditChainTests.test_verify_accepts_valid_chain",
+        "tests/test_audit_chain.py::AuditChainTests.test_verify_allows_legacy_empty_prefix_only",
+        "tests/test_audit_chain.py::AuditChainTests.test_verify_rejects_empty_hash_after_chain_start",
+        "tests/test_audit_chain.py::AuditChainTests.test_verify_rejects_tampered_row"
+      ]
+    },
+    {
+      "id": "AUDIT-004",
+      "statement": "生产模式缺少 SCIPAL_AUDIT_HMAC_KEY 时必须 fail-closed 抛错；开发模式允许使用进程内随机密钥（长度 32 字节）。",
+      "denial": "生产模式缺密钥仍静默签发哈希，或开发模式无法生成稳定长度密钥时失败。",
+      "implementation": "services/governance/audit.py",
+      "tests": [
+        "tests/test_audit_chain.py::AuditChainTests.test_audit_hmac_key_modes"
+      ]
+    },
+    {
+      "id": "AUDIT-005",
+      "statement": "外部 anchor 按 workspace_id 排序并对链头生成确定性 manifest_sha256；任一 workspace 链不 ok 时 anchor 必须 not ok 并保留 broken_at。",
+      "denial": "排序或 digest 不稳定、坏链仍产出 ok anchor 时失败。",
+      "implementation": "scripts/audit_chain_anchor.py",
+      "tests": [
+        "tests/test_audit_chain_anchor.py::AuditChainAnchorTests.test_anchor_sorts_workspaces_and_digests_heads",
+        "tests/test_audit_chain_anchor.py::AuditChainAnchorTests.test_broken_chain_makes_anchor_not_ok"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖审计 HTTP 读取/分页/导出的授权与过滤语义。",
+    "不覆盖真实 PostgreSQL 上的迁移/回滚、外部不可变存储归档与调度；这些属于发布前真实环境证据。"
+  ],
+  "defaults": {
+    "workspace_id": "必填，无默认值",
+    "SCIPAL_AUDIT_HMAC_KEY": "生产模式必填；缺失时 fail-closed；开发模式使用进程内随机密钥",
+    "legacy_empty_hash_prefix": "仅允许链启动前的空 hash 行；链启动后空 hash 一律判坏链"
+  },
+  "migration": null
+}

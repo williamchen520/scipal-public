@@ -1,0 +1,10 @@
+{
+  "schema": "scipal.source_snapshot.v1",
+  "distribution": "nf-core-scrnaseq",
+  "version": "4.2.0",
+  "origin": "pinned git source snapshot",
+  "source_repo": "https://github.com/nf-core/scrnaseq",
+  "source_commit": "1136d995c7a6477de437bc8581cbb7bf34905ed9",
+  "license": "MIT",
+  "note": "Pipeline source subset (main.nf, nextflow.config, nextflow_schema.json, workflows, subworkflows, modules, conf, lib, bin, assets) from nf-core/scrnaseq 4.2.0; excludes tests/docs/.github, whitelist gzip assets and frna_probeset_subset.csv. LF-normalized so the offline stub-run executes cleanly."
+}

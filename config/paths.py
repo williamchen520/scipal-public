@@ -9,6 +9,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from services.security.model_lock import model_revision, validate_local_model_files
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -45,12 +47,21 @@ EMBEDDING_MODEL = _model(
 RERANK_MODEL = _model(
     "SCIPAL_RERANK_MODEL", "BAAI/bge-reranker-base", "bge-reranker-base"
 )
-EMBEDDING_REVISION = os.environ.get(
-    "SCIPAL_EMBEDDING_REVISION", "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a"
-).strip()
-RERANK_REVISION = os.environ.get(
-    "SCIPAL_RERANK_REVISION", "2cfc18c9415c912f9d8155881c133215df768a70"
-).strip()
-CODE_EMBEDDING_REVISION = os.environ.get(
-    "SCIPAL_CODE_EMBED_REVISION", "7999e1d3359715c523056ef9478215996d62a620"
-).strip()
+EMBEDDING_REVISION = model_revision(
+    "BAAI/bge-base-en-v1.5", env_name="SCIPAL_EMBEDDING_REVISION",
+)
+RERANK_REVISION = model_revision(
+    "BAAI/bge-reranker-base", env_name="SCIPAL_RERANK_REVISION",
+)
+CODE_EMBEDDING_REVISION = model_revision(
+    "BAAI/bge-small-zh-v1.5", env_name="SCIPAL_CODE_EMBED_REVISION",
+)
+CODE_EMBEDDING_MODEL = os.environ.get(
+    "SCIPAL_CODE_EMBED_MODEL", "models/bge-small-zh-v1.5"
+)
+
+validate_local_model_files(EMBEDDING_MODEL, "BAAI/bge-base-en-v1.5")
+validate_local_model_files(RERANK_MODEL, "BAAI/bge-reranker-base")
+validate_local_model_files(
+    CODE_EMBEDDING_MODEL, "BAAI/bge-small-zh-v1.5",
+)

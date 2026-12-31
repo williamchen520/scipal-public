@@ -1,6 +1,12 @@
 name: dependency-audit
 
 on:
+  pull_request:
+    paths:
+      - "requirements*.txt"
+      - "requirements.lock"
+      - "web/package.json"
+      - "web/package-lock.json"
   schedule:
     - cron: "0 3 * * 1"
   workflow_dispatch:
@@ -28,12 +34,34 @@ jobs:
           pip-audit -r requirements.txt \
             --format json \
             --output reports/dependency-audit-latest.json \
-            --progress-spinner off || true
+            --progress-spinner off
           pip-audit -r requirements.txt \
-            --format columns --desc --progress-spinner off || true
+            --format columns --desc --progress-spinner off
+          pip-audit -r requirements.lock \
+            --format json \
+            --output reports/dependency-audit-lock-latest.json \
+            --progress-spinner off
+          pip-audit -r requirements.lock \
+            --format columns --desc --progress-spinner off
 
       - name: Upload audit report
         uses: actions/upload-artifact@v4
         with:
           name: dependency-audit-report
-          path: reports/dependency-audit-latest.json
+          path: |
+            reports/dependency-audit-latest.json
+            reports/dependency-audit-lock-latest.json
+
+  npm-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Audit web package lock (blocking)
+        working-directory: web
+        run: npm ci --ignore-scripts && npm audit --audit-level=high

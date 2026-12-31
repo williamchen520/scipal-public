@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "id": "audit.read_scope",
+  "title": "Workspace- and actor-scoped audit read API",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "audit_event"
+  ],
+  "actions": [
+    "read",
+    "export",
+    "stats"
+  ],
+  "routes": [
+    {"method": "GET", "endpoint": "audit.list_audit"}
+  ],
+  "invariants": [
+    {
+      "id": "AUDITREAD-001",
+      "statement": "/api/audit 必须先解析工作区并校验实时 membership：未解析工作区 401、无 membership 403；拒绝时不得调用存储层。非 owner/pi 只能查询自己且不能指定他人 actor（403），owner/pi 可按 actor 过滤。",
+      "denial": "未解析工作区或无 membership 仍读取审计、member 可查询他人 actor、或拒绝后仍调用存储层时失败。",
+      "implementation": "routes/audit.py",
+      "tests": [
+        "tests/test_tenancy_routes.py::AuditRoleScopeTests.test_unresolved_workspace_returns_401",
+        "tests/test_tenancy_routes.py::AuditRoleScopeTests.test_missing_membership_cannot_read_audit",
+        "tests/test_tenancy_routes.py::AuditRoleScopeTests.test_member_cannot_query_another_actor",
+        "tests/test_tenancy_routes.py::AuditRoleScopeTests.test_member_query_is_forced_to_self",
+        "tests/test_tenancy_routes.py::AuditRoleScopeTests.test_workspace_owner_can_query_workspace_actor_filter"
+      ]
+    },
+    {
+      "id": "AUDITREAD-002",
+      "statement": "审计读查询（query/page/export/stats）始终以 workspace_id 作为过滤条件，不得跨工作区读取；服务层 SQL 不得写入字面量默认 workspace。",
+      "denial": "任一读路径缺少 workspace_id 过滤、或注入字面量默认 workspace 时失败。",
+      "implementation": "services/papers/paper_store.py",
+      "tests": [
+        "tests/test_delete_audit.py::DeleteAuditTest.test_audit_query_filters",
+        "tests/test_delete_audit.py::DeleteAuditTest.test_audit_query_can_read_code_review_events",
+        "tests/test_delete_audit.py::DeleteAuditTest.test_audit_page_uses_keyset",
+        "tests/test_delete_audit.py::DeleteAuditTest.test_audit_export_has_no_page_offset",
+        "tests/test_delete_audit.py::DeleteAuditTest.test_audit_stats_filters_workspace",
+        "tests/test_audit_workspace_literals.py::AuditWorkspaceLiteralTests.test_no_sql_values_default_workspace"
+      ]
+    },
+    {
+      "id": "AUDITREAD-003",
+      "statement": "审计分页采用 keyset（cursor created_at+event_id，查询 limit+1 判断 has_more），不依赖 OFFSET；CSV 导出无分页 offset 且上限 10000 行。",
+      "denial": "分页退回 OFFSET、cursor 不参与查询、或导出带上 offset/超过上限时失败。",
+      "implementation": "services/papers/paper_store.py",
+      "tests": [
+        "tests/test_delete_audit.py::DeleteAuditTest.test_audit_page_uses_keyset",
+        "tests/test_delete_audit.py::DeleteAuditTest.test_audit_export_has_no_page_offset"
+      ]
+    },
+    {
+      "id": "AUDITREAD-004",
+      "statement": "审计统计返回 total、按 action/actor/day 的分组结果，其中 action 分组按数量聚合。",
+      "denial": "统计缺少 total、分组缺失或 SQL 未按 action 聚合时失败。",
+      "implementation": "services/papers/paper_store.py",
+      "tests": [
+        "tests/test_delete_audit.py::DeleteAuditTest.test_audit_stats"
+      ]
+    },
+    {
+      "id": "AUDITREAD-005",
+      "statement": "读取参数校验：非法 since/until 或 cursor 返回 400 且不调用存储层；limit 经转换后钳制到 1..200。",
+      "denial": "非法日期/游标被放行、校验失败后仍调用存储层、或 limit 未被钳制时失败。",
+      "implementation": "routes/audit.py",
+      "tests": [
+        "tests/test_tenancy_routes.py::AuditRoleScopeTests.test_invalid_date_and_cursor_return_400",
+        "tests/test_tenancy_routes.py::AuditRoleScopeTests.test_limit_is_clamped"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖审计链哈希完整性、外部 anchor 与写入不可变性（见 audit.chain）。",
+    "不覆盖 ledger/claim/experiment 等其它审计子系统的读取授权。"
+  ],
+  "defaults": {
+    "workspace_id": "必须由 resolve_workspace 解析，不提供默认值",
+    "actor_scope": "非 owner/pi 强制 actor=当前用户；owner/pi 可按 actor 过滤",
+    "limit": "默认 50，钳制范围 1..200",
+    "export_max_rows": "10000"
+  },
+  "migration": null
+}

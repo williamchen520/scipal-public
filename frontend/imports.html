@@ -1,37 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>批量导入 · SciPal</title>
-  <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f5f6f8; color: #202124; }
-    header { padding: 18px 24px; background: #fff; border-bottom: 1px solid #e3e5e8; display: flex; gap: 18px; align-items: center; }
-    header a { color: #1a5fb4; text-decoration: none; }
-    main { max-width: 920px; margin: 28px auto; padding: 0 18px; }
-    .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 20px; margin-bottom: 18px; }
-    label { display: block; font-weight: 600; margin: 10px 0 6px; }
-    input[type=text] { width: 360px; padding: 9px 10px; border: 1px solid #cfd3d8; border-radius: 7px; }
-    input[type=file] { margin: 6px 0; }
-    button { padding: 9px 16px; border: 0; border-radius: 7px; background: #1a5fb4; color: #fff; cursor: pointer; margin-right: 8px; }
-    button.secondary { background: #e9edf3; color: #1a5fb4; }
-    button:disabled { opacity: .45; cursor: default; }
-    pre { background: #0f1720; color: #d7e2ee; padding: 14px; border-radius: 8px; overflow: auto; max-height: 420px; }
-    .muted { color: #6b7280; font-size: 13px; }
-    .error { color: #b42318; white-space: pre-wrap; }
-    .timeline { display: grid; gap: 10px; }
-    .item { border: 1px solid #e3e5e8; border-radius: 8px; padding: 12px; }
-    .item.needs_review { border-color: #d97706; background: #fffbeb; }
-    .item.failed { border-color: #b42318; background: #fef3f2; }
-    .item.built, .item.indexed { border-color: #15803d; background: #f0fdf4; }
-    .item-head { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
-    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e9edf3; color: #1a5fb4; }
-    .stage { color: #6b7280; font-size: 12px; }
-    .item-error { color: #b42318; font-size: 13px; margin-top: 6px; }
-    .history { display: grid; gap: 8px; }
-    .history-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid #e3e5e8; border-radius: 8px; }
-    .history-item button { margin: 0; }
-  </style>
+  <link rel="stylesheet" href="/css/imports.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
 <header>
@@ -45,7 +23,7 @@
     <input id="library" type="text" value="lib_papers">
     <label for="files">选择文件（可多选）</label>
     <input id="files" type="file" multiple accept=".html,.htm,.pdf,.xml">
-    <div style="margin-top:14px">
+    <div class="u-margin-top-14px">
       <button id="upload">上传并创建会话</button>
       <button id="process" class="secondary" disabled>开始处理</button>
     </div>
@@ -55,11 +33,11 @@
   <section class="card">
     <h3>会话</h3>
     <p id="session" class="muted">尚未上传。</p>
-    <div style="margin:10px 0">
+    <div class="u-margin-10px-0">
       <button id="retry" class="secondary" disabled>重试可修复项</button>
     </div>
     <div id="timeline" class="timeline"><p class="muted">尚未创建会话。</p></div>
-    <details style="margin-top:12px"><summary class="muted">原始响应</summary><pre id="output">{}</pre></details>
+    <details class="u-margin-top-12px"><summary class="muted">原始响应</summary><pre id="output">{}</pre></details>
   </section>
 
   <section class="card">
@@ -90,6 +68,10 @@ async function request(url, options = {}) {
 const stageText = (item) => item.stage || item.status || 'unknown';
 const errorText = (item) => item.error || item.error_code || '';
 
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
 function loadHistory() {
   try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
 }
@@ -111,9 +93,12 @@ function renderHistory() {
   const rows = loadHistory();
   if (!rows.length) { $('history').innerHTML = '<p class="muted">暂无历史。</p>'; return; }
   $('history').innerHTML = rows.map((row) => `<div class="history-item">
-    <span><code>${row.import_id}</code> · ${row.status} · ${row.items} items</span>
-    <button class="secondary" onclick="loadHistoryItem('${row.import_id}')">打开</button>
+    <span><code>${esc(row.import_id)}</code> · ${esc(row.status)} · ${esc(row.items)} items</span>
+    <button class="secondary" data-open-history="${esc(row.import_id)}">打开</button>
   </div>`).join('');
+  $('history').querySelectorAll('[data-open-history]').forEach((btn) => {
+    btn.addEventListener('click', () => loadHistoryItem(btn.dataset.openHistory));
+  });
 }
 
 async function loadHistoryItem(id) {
@@ -154,19 +139,19 @@ function renderSession(body) {
   $('timeline').innerHTML = items.map((item) => {
     const cls = ['needs_review','failed','built','indexed'].includes(item.status) ? item.status : '';
     const err = errorText(item);
-    const fix = item.status === 'needs_review'
-      ? `<button class="secondary" onclick="fixMetadata('${item.item_id}')">修正元数据</button>`
-      : '';
-    return `<div class="item ${cls}">
+    return `<div class="item ${esc(cls)}">
       <div class="item-head">
-        <strong>${item.item_id}</strong>
-        <span class="badge">${item.status}</span>
+        <strong>${esc(item.item_id)}</strong>
+        <span class="badge">${esc(item.status)}</span>
       </div>
-      <div class="stage">stage=${stageText(item)} · kind=${item.source_kind || ''} · ${item.source_uri || ''}</div>
-      ${err ? `<div class="item-error">${err}${item.error_code ? ` (${item.error_code})` : ''}</div>` : ''}
-      <div style="margin-top:8px">${fix}</div>
+      <div class="stage">stage=${esc(stageText(item))} · kind=${esc(item.source_kind || '')} · ${esc(item.source_uri || '')}</div>
+      ${err ? `<div class="item-error">${esc(err)}${item.error_code ? ` (${esc(item.error_code)})` : ''}</div>` : ''}
+      <div class="u-margin-top-8px">${item.status === 'needs_review' ? `<button class="secondary" data-fix-metadata="${esc(item.item_id)}">修正元数据</button>` : ''}</div>
     </div>`;
   }).join('');
+  $('timeline').querySelectorAll('[data-fix-metadata]').forEach((btn) => {
+    btn.addEventListener('click', () => fixMetadata(btn.dataset.fixMetadata));
+  });
   schedulePoll(status);
 }
 
@@ -185,7 +170,7 @@ function schedulePoll(status) {
 async function refresh() {
   if (!importId) return;
   try {
-    const body = await request(`/api/imports/${importId}`);
+    const body = await request(`/api/imports/${encodeURIComponent(importId)}`);
     renderSession(body);
   } catch (err) {
     $('error').textContent = err.message;
@@ -218,7 +203,7 @@ async function fixMetadata(itemId) {
   if (abstract.trim()) fields.abstract = abstract.trim();
   if (!Object.keys(fields).length) { $('error').textContent = '至少填写一个字段'; return; }
   try {
-    await request(`/api/imports/${importId}/items/${itemId}/metadata`, {
+    await request(`/api/imports/${encodeURIComponent(importId)}/items/${encodeURIComponent(itemId)}/metadata`, {
       method: 'PATCH',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(fields),
@@ -232,7 +217,7 @@ async function fixMetadata(itemId) {
 async function refreshBatch() {
   if (!importId) return;
   try {
-    const response = await fetch(`/api/ingest-tracking/batches/${importId}`);
+    const response = await fetch(`/api/ingest-tracking/batches/${encodeURIComponent(importId)}`);
     if (response.status === 404 || response.status === 503) {
       $('batch-status').textContent = 'P7 tracking 未启用或尚未创建 batch。';
       $('batch-output').textContent = '{}';
@@ -277,7 +262,7 @@ $('process').addEventListener('click', async () => {
   $('error').textContent = '';
   $('process').disabled = true;
   try {
-    const body = await request(`/api/imports/${importId}/process`, { method: 'POST' });
+    const body = await request(`/api/imports/${encodeURIComponent(importId)}/process`, { method: 'POST' });
     renderSession(body);
     await refreshBatch();
   } catch (err) {
@@ -293,7 +278,7 @@ $('retry').addEventListener('click', async () => {
   if (!importId) return;
   $('error').textContent = '';
   try {
-    const body = await request(`/api/imports/${importId}/retry`, { method: 'POST' });
+    const body = await request(`/api/imports/${encodeURIComponent(importId)}/retry`, { method: 'POST' });
     renderSession(body);
   } catch (err) {
     $('error').textContent = err.message;

@@ -30,14 +30,39 @@ def _pg_write(sql: str, params: tuple) -> None:
         pg.close()
 
 
-def create_task(task_type: str, params: Optional[Dict] = None, task_id: Optional[str] = None) -> str:
+def create_task(
+    task_type: str,
+    params: Optional[Dict] = None,
+    task_id: Optional[str] = None,
+    *,
+    owner: Optional[str] = None,
+    workspace_id: Optional[str] = None,
+) -> str:
+    from services.security.request_scope import current_actor_scope
+
+    if owner is None or workspace_id is None:
+        scope_owner, scope_workspace = current_actor_scope()
+        if owner is None:
+            owner = scope_owner
+        if workspace_id is None:
+            workspace_id = scope_workspace or "ws_default"
     if task_id is None:
         task_id = f"task_{uuid.uuid4().hex[:12]}"
     now = datetime.now().isoformat()
     _pg_write(
-        "INSERT INTO tasks (task_id, type, status, progress_text, progress_pct, params, created_at, started_at) "
-        "VALUES (%s,%s,'running','initializing',0,%s,%s,%s) ON CONFLICT (task_id) DO NOTHING",
-        (task_id, task_type, json.dumps(params or {}, ensure_ascii=False), now, now),
+        "INSERT INTO tasks (task_id, type, status, progress_text, progress_pct, params, "
+        "created_at, started_at, owner, workspace_id) "
+        "VALUES (%s,%s,'running','initializing',0,%s,%s,%s,%s,%s) "
+        "ON CONFLICT (task_id) DO NOTHING",
+        (
+            task_id,
+            task_type,
+            json.dumps(params or {}, ensure_ascii=False),
+            now,
+            now,
+            owner,
+            workspace_id,
+        ),
     )
     _broadcast(task_id, "created", {"task_id": task_id, "type": task_type})
     return task_id

@@ -11,7 +11,7 @@ class LicenseInventoryTest(unittest.TestCase):
     def test_notice_and_third_party_exist(self) -> None:
         self.assertTrue(Path("NOTICE").is_file())
         text = Path("THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
-        for name in ("PyMuPDF", "psycopg", "pdf.min.js", "csl_styles", "MinerU"):
+        for name in ("PyMuPDF", "psycopg", "pdf.min.mjs", "csl_styles", "MinerU"):
             self.assertIn(name, text)
 
     def test_vendor_manifest_has_hashes(self) -> None:

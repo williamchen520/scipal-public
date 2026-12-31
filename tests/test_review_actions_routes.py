@@ -83,7 +83,7 @@ OUTLINE = {"sections": [{"title": "Intro", "paragraphs": []}]}
 PAPERS = [{"paper_id": "p1", "title": "T"}]
 
 
-def make_app(available=False):
+def make_app(available=False, generator=None):
     tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
     app = Flask(__name__)
     store = FakeOutlineStore()
@@ -91,7 +91,7 @@ def make_app(available=False):
         build_review_actions_blueprint(
             get_task_manager=lambda: FakeTaskManager(),
             get_llm_client=lambda: FakeLLM(available=available),
-            get_review_generator=lambda: None,
+            get_review_generator=lambda: generator,
             get_review_store=lambda: None,
             get_outline_store=lambda: store,
             get_retriever=lambda: object(),
@@ -155,6 +155,51 @@ class ReviewActionRouteTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 200)
         self.assertIn("outline", response.get_json())
+
+    def test_assign_papers_requires_outline_and_papers(self) -> None:
+        self.assertEqual(
+            self.client.post("/api/review/assign_papers", json={}).status_code, 400
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/review/assign_papers", json={"outline": OUTLINE}
+            ).status_code,
+            400,
+        )
+
+    def test_assign_papers_failure_returns_500(self) -> None:
+        with patch(
+            "services.review.review_generator.assign_papers_to_outline",
+            side_effect=RuntimeError("boom"),
+        ):
+            response = self.client.post(
+                "/api/review/assign_papers",
+                json={"outline": OUTLINE, "papers": PAPERS},
+            )
+        self.assertEqual(response.status_code, 500)
+
+    def test_save_outline_validation_400(self) -> None:
+        self.assertEqual(
+            self.client.post("/api/review/outline/save", json={}).status_code, 400
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/review/outline/save", json={"name": "o1"}
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/review/outline/save",
+                json={"name": "o1", "outline": []},
+            ).status_code,
+            400,
+        )
+
+    def test_delete_missing_outline_returns_404(self) -> None:
+        self.assertEqual(
+            self.client.delete("/api/review/outline/saved/missing").status_code, 404
+        )
 
     def test_search_and_assign(self) -> None:
         with patch(

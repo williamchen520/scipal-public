@@ -6,107 +6,107 @@
 ## Snapshot
 
 ```text
-bindings:          742
-unresolved target: 285
+bindings:          763
+unresolved target: 297
 unresolved dynamic: 21
-source SHA-256:    ce84b36c5fa908e9ea873a53b00383597635bae13d28333c3f992de9a7568c50
+source SHA-256:    2d4e82f1126cf30f334387ab41fb93da3b87e14fa93d71667f5b65942e2cc03e
 ```
 
 ## By kind
 
 ```text
-decorator: 119
-dynamic_getattr: 117
+decorator: 114
+dynamic_getattr: 133
 dynamic_import: 6
-env: 457
-registry: 43
+env: 466
+registry: 44
 ```
 
 ## Bindings
 
 | kind | name | source | target | file:line | confidence |
 |---|---|---|---|---|---|
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_list` | `mcp_server\artifact_server.py:33` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_get` | `mcp_server\artifact_server.py:39` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_export` | `mcp_server\artifact_server.py:44` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_set_scope` | `mcp_server\artifact_server.py:49` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_promote` | `mcp_server\artifact_server.py:54` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `code_search` | `mcp_server\code_server.py:78` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `code_status` | `mcp_server\code_server.py:107` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `code_context` | `mcp_server\code_server.py:126` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `code_trace` | `mcp_server\code_server.py:146` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_plan` | `mcp_server\code_server.py:196` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_plan_status` | `mcp_server\code_server.py:210` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_dispatch` | `mcp_server\code_server.py:224` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_job_status` | `mcp_server\code_server.py:236` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_query` | `mcp_server\code_server.py:252` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `open_session` | `mcp_server\data_server.py:38` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `data_classify` | `mcp_server\data_server.py:43` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `data_profile` | `mcp_server\data_server.py:53` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `data_aggregate` | `mcp_server\data_server.py:67` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `data_sample` | `mcp_server\data_server.py:86` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_list` | `mcp_server\data_server.py:95` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_read` | `mcp_server\data_server.py:100` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_update` | `mcp_server\data_server.py:113` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_validate` | `mcp_server\data_server.py:122` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `cloud_gate` | `mcp_server\data_server.py:135` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `cloud_send` | `mcp_server\data_server.py:148` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_audit` | `mcp_server\data_server.py:157` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.generate_server` | `health` | `mcp_server\generate_server.py:65` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.generate_server` | `list_saved_outlines` | `mcp_server\generate_server.py:71` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.generate_server` | `get_saved_outline` | `mcp_server\generate_server.py:77` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.generate_server` | `get_review` | `mcp_server\generate_server.py:88` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.generate_server` | `paper_citation_graph` | `mcp_server\generate_server.py:99` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.generate_server` | `review_task_status` | `mcp_server\generate_server.py:124` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.generate_server` | `generate_outline` | `mcp_server\generate_server.py:137` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.generate_server` | `cancel_review_task` | `mcp_server\generate_server.py:163` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.generate_server` | `generate_review` | `mcp_server\generate_server.py:178` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_check` | `mcp_server\guard_server.py:48` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_term` | `mcp_server\guard_server.py:59` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_stats` | `mcp_server\guard_server.py:65` | heuristic |
-| decorator | `mcp.resource` | `mcp_server.harness_server` | `trial_resource` | `mcp_server\harness_server.py:132` | heuristic |
-| decorator | `mcp.resource` | `mcp_server.harness_server` | `run_resource` | `mcp_server\harness_server.py:138` | heuristic |
-| decorator | `mcp.resource` | `mcp_server.harness_server` | `trace_resource` | `mcp_server\harness_server.py:144` | heuristic |
-| decorator | `mcp.resource` | `mcp_server.harness_server` | `compare_resource` | `mcp_server\harness_server.py:153` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_list_trials` | `mcp_server\harness_server.py:77` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_trial` | `mcp_server\harness_server.py:82` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_submit_trial` | `mcp_server\harness_server.py:90` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_run` | `mcp_server\harness_server.py:95` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_cancel_run` | `mcp_server\harness_server.py:103` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_trace` | `mcp_server\harness_server.py:111` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_evaluate_run` | `mcp_server\harness_server.py:119` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_replay_run` | `mcp_server\harness_server.py:127` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_create` | `mcp_server\hypothesis_server.py:38` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_list` | `mcp_server\hypothesis_server.py:52` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_get` | `mcp_server\hypothesis_server.py:57` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_action` | `mcp_server\hypothesis_server.py:62` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_candidates` | `mcp_server\hypothesis_server.py:74` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_coverage` | `mcp_server\hypothesis_server.py:80` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_evidence` | `mcp_server\hypothesis_server.py:85` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_import_local` | `mcp_server\paper_server.py:54` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_health` | `mcp_server\paper_server.py:79` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_outline` | `mcp_server\paper_server.py:84` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_first_paragraph` | `mcp_server\paper_server.py:94` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_analysis` | `mcp_server\paper_server.py:102` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_evidence` | `mcp_server\paper_server.py:126` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_code_links` | `mcp_server\paper_server.py:135` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_code_libraries` | `mcp_server\paper_server.py:140` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_section` | `mcp_server\paper_server.py:150` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_sources` | `mcp_server\paper_server.py:171` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_jats` | `mcp_server\paper_server.py:176` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_federated` | `mcp_server\paper_server.py:181` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_pdf` | `mcp_server\paper_server.py:188` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_html` | `mcp_server\paper_server.py:194` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_modules` | `mcp_server\paper_server.py:200` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_data_flow` | `mcp_server\paper_server.py:205` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_replication_plan` | `mcp_server\paper_server.py:215` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_list` | `mcp_server\artifact_server.py:34` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_get` | `mcp_server\artifact_server.py:42` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_export` | `mcp_server\artifact_server.py:47` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_set_scope` | `mcp_server\artifact_server.py:52` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.artifact_server` | `artifact_promote` | `mcp_server\artifact_server.py:57` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `code_search` | `mcp_server\code_server.py:86` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `code_status` | `mcp_server\code_server.py:115` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `code_context` | `mcp_server\code_server.py:134` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `code_trace` | `mcp_server\code_server.py:154` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_plan` | `mcp_server\code_server.py:204` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_plan_status` | `mcp_server\code_server.py:218` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_dispatch` | `mcp_server\code_server.py:233` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_job_status` | `mcp_server\code_server.py:241` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.code_server` | `rag_query` | `mcp_server\code_server.py:257` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `open_session` | `mcp_server\data_server.py:42` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `data_classify` | `mcp_server\data_server.py:47` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `data_profile` | `mcp_server\data_server.py:57` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `data_aggregate` | `mcp_server\data_server.py:71` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `data_sample` | `mcp_server\data_server.py:90` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_list` | `mcp_server\data_server.py:99` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_read` | `mcp_server\data_server.py:104` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_update` | `mcp_server\data_server.py:117` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_validate` | `mcp_server\data_server.py:126` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `cloud_gate` | `mcp_server\data_server.py:139` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `cloud_send` | `mcp_server\data_server.py:152` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.data_server` | `artifact_audit` | `mcp_server\data_server.py:161` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.generate_server` | `health` | `mcp_server\generate_server.py:69` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.generate_server` | `list_saved_outlines` | `mcp_server\generate_server.py:75` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.generate_server` | `get_saved_outline` | `mcp_server\generate_server.py:81` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.generate_server` | `get_review` | `mcp_server\generate_server.py:92` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.generate_server` | `paper_citation_graph` | `mcp_server\generate_server.py:103` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.generate_server` | `review_task_status` | `mcp_server\generate_server.py:128` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.generate_server` | `generate_outline` | `mcp_server\generate_server.py:141` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.generate_server` | `cancel_review_task` | `mcp_server\generate_server.py:167` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.generate_server` | `generate_review` | `mcp_server\generate_server.py:182` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_check` | `mcp_server\guard_server.py:52` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_term` | `mcp_server\guard_server.py:63` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.guard_server` | `guard_stats` | `mcp_server\guard_server.py:69` | heuristic |
+| decorator | `mcp.resource` | `mcp_server.harness_server` | `trial_resource` | `mcp_server\harness_server.py:139` | heuristic |
+| decorator | `mcp.resource` | `mcp_server.harness_server` | `run_resource` | `mcp_server\harness_server.py:145` | heuristic |
+| decorator | `mcp.resource` | `mcp_server.harness_server` | `trace_resource` | `mcp_server\harness_server.py:151` | heuristic |
+| decorator | `mcp.resource` | `mcp_server.harness_server` | `compare_resource` | `mcp_server\harness_server.py:160` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_list_trials` | `mcp_server\harness_server.py:81` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_trial` | `mcp_server\harness_server.py:86` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_submit_trial` | `mcp_server\harness_server.py:94` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_run` | `mcp_server\harness_server.py:99` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_cancel_run` | `mcp_server\harness_server.py:107` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_get_trace` | `mcp_server\harness_server.py:118` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_evaluate_run` | `mcp_server\harness_server.py:126` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.harness_server` | `harness_replay_run` | `mcp_server\harness_server.py:134` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_create` | `mcp_server\hypothesis_server.py:39` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_list` | `mcp_server\hypothesis_server.py:53` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_get` | `mcp_server\hypothesis_server.py:58` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_action` | `mcp_server\hypothesis_server.py:63` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_candidates` | `mcp_server\hypothesis_server.py:75` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_coverage` | `mcp_server\hypothesis_server.py:83` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.hypothesis_server` | `hypothesis_evidence` | `mcp_server\hypothesis_server.py:88` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_import_local` | `mcp_server\paper_server.py:64` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_health` | `mcp_server\paper_server.py:104` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_outline` | `mcp_server\paper_server.py:109` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_first_paragraph` | `mcp_server\paper_server.py:119` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_analysis` | `mcp_server\paper_server.py:127` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_evidence` | `mcp_server\paper_server.py:151` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_code_links` | `mcp_server\paper_server.py:160` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_code_libraries` | `mcp_server\paper_server.py:165` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_section` | `mcp_server\paper_server.py:175` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_sources` | `mcp_server\paper_server.py:196` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_jats` | `mcp_server\paper_server.py:201` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_federated` | `mcp_server\paper_server.py:206` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_pdf` | `mcp_server\paper_server.py:213` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_html` | `mcp_server\paper_server.py:219` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_modules` | `mcp_server\paper_server.py:225` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_data_flow` | `mcp_server\paper_server.py:230` | heuristic |
+| decorator | `mcp.tool` | `mcp_server.paper_server` | `paper_replication_plan` | `mcp_server\paper_server.py:240` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_create` | `mcp_server\scheduler_server.py:51` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `execution_submit` | `mcp_server\scheduler_server.py:77` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_get` | `mcp_server\scheduler_server.py:91` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_cancel` | `mcp_server\scheduler_server.py:96` | heuristic |
 | decorator | `mcp.tool` | `mcp_server.scheduler_server` | `task_decide` | `mcp_server\scheduler_server.py:101` | heuristic |
-| decorator | `mcp.tool` | `mcp_server.scipal_server` | `health` | `mcp_server\scipal_server.py:163` | heuristic |
-| … | 662 more | | | | |
+| decorator | `mcp.tool` | `mcp_server.search_server` | `health` | `mcp_server\search_server.py:66` | heuristic |
+| … | 683 more | | | | |
 
 ## Unresolved dynamic dispatch
 
@@ -123,7 +123,7 @@ registry: 43
 | `getattr` | `services.db.pg_pool` | `services\db\pg_pool.py:155` | non-literal attribute name |
 | `getattr` | `services.experiments.tool_registry` | `services\experiments\tool_registry.py:82` | non-literal attribute name |
 | `getattr` | `services.governance.code_proposal_gate` | `services\governance\code_proposal_gate.py:21` | non-literal attribute name |
-| `getattr` | `services.llm.model_gateway` | `services\llm\model_gateway.py:107` | non-literal attribute name |
+| `getattr` | `services.llm.model_gateway` | `services\llm\model_gateway.py:108` | non-literal attribute name |
 | `getattr` | `services.papers.paper_store` | `services\papers\paper_store.py:14` | non-literal attribute name |
 | `getattr` | `services.plugins.registry` | `services\plugins\registry.py:178` | non-literal attribute name |
 | `import_module` | `services.plugins.registry` | `services\plugins\registry.py:172` | non-literal module argument |

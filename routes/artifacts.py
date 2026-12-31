@@ -5,6 +5,7 @@ from io import BytesIO
 
 from flask import Blueprint, Response, jsonify, request, send_file
 
+from contracts.public_error import public_error
 from services.artifacts.manifest import (
     add_revision, append_event, content_hash, create_manifest, get_manifest, list_events,
     list_manifests, list_revisions, promote, set_content_hash, set_scope, set_storage_ref,
@@ -17,7 +18,8 @@ from services.artifacts.store import get as get_payload, get_revision, put as pu
 
 
 def _error(message: str, code: int = 400):
-    return jsonify({"ok": False, "error": message}), code
+    payload, status = public_error({"ok": False, "error": message}, code)
+    return jsonify(payload), status
 
 
 def _release_required(artifact_id: str):

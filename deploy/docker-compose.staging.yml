@@ -10,6 +10,7 @@ services:
       SCIPAL_ENV: "staging"
       SCIPAL_AUDIT_HMAC_KEY: "${SCIPAL_AUDIT_HMAC_KEY:?SCIPAL_AUDIT_HMAC_KEY is required}"
       SCIPAL_AUTH_REQUIRED: "1"
+      # Containers must bind all interfaces; host exposure is controlled by ports.
       SCIPAL_HOST: "0.0.0.0"
       SCIPAL_CODE_API_URL: "http://code-api:5010"
     ports:

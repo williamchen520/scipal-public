@@ -43,7 +43,7 @@ class BioRunWorkflowContractTest(unittest.TestCase):
             "engine_ref": "local:scanpy",
             "container_image": "",
             "resource_profile": {},
-            "release_status": "legacy",
+            "release_status": "approved",
         }
         first = mock.MagicMock()
         first.fetchone.return_value = None

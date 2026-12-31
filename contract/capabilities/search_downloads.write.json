@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "id": "search_downloads.write",
+  "title": "Online paper download, retry and download history clearing",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "download_task",
+    "download_history"
+  ],
+  "actions": [
+    "download_online",
+    "retry_download",
+    "clear_history"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "search_downloads.download_online_papers"},
+    {"method": "POST", "endpoint": "search_downloads.retry_download"},
+    {"method": "POST", "endpoint": "search_downloads.clear_download_history"}
+  ],
+  "invariants": [
+    {
+      "id": "SEARCHDL-001",
+      "statement": "download_online 需要非空 pmc_ids（400）；PMCID 必须通过 PathGuard 校验（非法 400，不创建任务）；数字 ID 补 PMC 前缀并规范大写；成功返回 task_id/status=running/total；下载器异常映射 500。",
+      "denial": "缺/非法 PMCID 仍创建任务、未规范化 ID、或成功/异常状态码不符时失败。",
+      "implementation": "routes/search_downloads.py",
+      "tests": [
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_download_online_requires_pmc_ids",
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_download_online_rejects_path_traversal_pmcid",
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_download_online_normalizes_pmcids_and_returns_task",
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_download_online_start_failure_returns_500"
+      ]
+    },
+    {
+      "id": "SEARCHDL-002",
+      "statement": "retry_download 支持 task_id（未知任务 404、无失败项 400）或直接 pmc_ids；非法 PMCID 400；成功返回新 task_id 与 retry_count；下载器异常映射 500。",
+      "denial": "未知/无失败项任务仍重试、非法 PMCID 被接受、或成功/异常映射错误时失败。",
+      "implementation": "routes/search_downloads.py",
+      "tests": [
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_retry_download_rejects_invalid_pmcid",
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_retry_unknown_task_returns_error",
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_retry_download_from_failed_task_and_direct_ids"
+      ]
+    },
+    {
+      "id": "SEARCHDL-003",
+      "statement": "clear_download_history 调用 task manager clear_history 并返回 cleared 计数；异常映射 500。",
+      "denial": "清理未执行、返回计数缺失、或异常未 500 时失败。",
+      "implementation": "routes/search_downloads.py",
+      "tests": [
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_clear_download_history_success_and_error"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖下载任务进度/历史/队列读取端点与在线检索（见 search/其它契约）。",
+    "不覆盖下载器内部网络抓取、XML 解析与速率限制实现。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "pmc_ids": "非空列表；数字 ID 自动补 PMC；大写规范化；非法 400",
+    "download_online": "成功 status=running，返回 task_id/total",
+    "retry": "task_id 或 pmc_ids 二选一；成功返回 task_id/retry_count",
+    "clear_history": "返回 cleared 计数；异常 500"
+  },
+  "migration": null
+}

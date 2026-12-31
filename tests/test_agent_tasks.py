@@ -224,5 +224,126 @@ class AgentTaskHelpersTests(unittest.TestCase):
         connection.assert_not_called()
 
 
+class AgentTaskWriteRouteTests(unittest.TestCase):
+    def _client(self, principal=True):
+        app = Flask(__name__)
+        app.register_blueprint(build_agent_tasks_blueprint())
+        if principal:
+            @app.before_request
+            def _set_principal():
+                set_current(Principal(user_id="alice", kind="user"))
+        return app.test_client()
+
+    def test_requires_principal(self) -> None:
+        client = self._client(principal=False)
+        self.assertEqual(
+            client.post(
+                "/api/agent-tasks",
+                json={"mode": "research", "type": "paper_analysis", "input": {}},
+            ).status_code,
+            401,
+        )
+        self.assertEqual(client.post("/api/agent-tasks/t1/cancel").status_code, 401)
+        self.assertEqual(
+            client.post(
+                "/api/agent-tasks/t1/decision", json={"decision": "approve"}
+            ).status_code,
+            401,
+        )
+
+    def test_invalid_mode_and_type_rejected(self) -> None:
+        client = self._client()
+        with mock.patch("routes.agent_tasks.core_connection") as connection:
+            bad_mode = client.post(
+                "/api/agent-tasks",
+                json={"mode": "ops", "type": "paper_analysis", "input": {}},
+            )
+            bad_type = client.post(
+                "/api/agent-tasks",
+                json={"mode": "research", "type": "literal", "input": {}},
+            )
+        self.assertEqual(bad_mode.status_code, 400)
+        self.assertEqual(bad_type.status_code, 400)
+        connection.assert_not_called()
+
+    def _cancel_pg(self, status, updated_status=None):
+        class _Cursor:
+            def __init__(self, row):
+                self.row = row
+
+            def fetchone(self):
+                return self.row
+
+        class _Pg:
+            def __init__(self):
+                self.committed = False
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def execute(self, sql, params=None):
+                if "FOR UPDATE" in sql:
+                    if status is None:
+                        return _Cursor(None)
+                    return _Cursor({
+                        "task_id": "task_1", "status": status,
+                        "input_json": "{}", "result_json": None,
+                    })
+                return _Cursor({
+                    "task_id": "task_1", "status": updated_status or "cancelled",
+                    "input_json": "{}", "result_json": None,
+                })
+
+            def commit(self):
+                self.committed = True
+
+        return _Pg()
+
+    def test_cancel_queued_task(self) -> None:
+        client = self._client()
+        pg = self._cancel_pg("queued")
+        with mock.patch("routes.agent_tasks.core_connection", return_value=pg):
+            response = client.post("/api/agent-tasks/task_1/cancel")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["status"], "cancelled")
+        self.assertTrue(pg.committed)
+
+    def test_cancel_missing_terminal_and_running(self) -> None:
+        client = self._client()
+        with mock.patch(
+            "routes.agent_tasks.core_connection", return_value=self._cancel_pg(None)
+        ):
+            missing = client.post("/api/agent-tasks/task_1/cancel")
+        self.assertEqual(missing.status_code, 404)
+        with mock.patch(
+            "routes.agent_tasks.core_connection",
+            return_value=self._cancel_pg("completed"),
+        ):
+            terminal = client.post("/api/agent-tasks/task_1/cancel")
+        self.assertEqual(terminal.status_code, 409)
+        self.assertIn("already completed", terminal.get_json()["error"])
+        with mock.patch(
+            "routes.agent_tasks.core_connection",
+            return_value=self._cancel_pg("running"),
+        ):
+            running = client.post("/api/agent-tasks/task_1/cancel")
+        self.assertEqual(running.status_code, 409)
+        self.assertIn("cooperative cancel", running.get_json()["error"])
+
+    def test_decision_value_error_returns_409(self) -> None:
+        client = self._client()
+        with mock.patch(
+            "services.scheduler.hitl.decide",
+            side_effect=ValueError("task is not waiting for decision"),
+        ):
+            response = client.post(
+                "/api/agent-tasks/t1/decision", json={"decision": "approve"}
+            )
+        self.assertEqual(response.status_code, 409)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,10 +2,18 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
+from services.agents.bio_code import (
+    CodeAuthoringRequest,
+    CodeRepairRequest,
+    LocalCodeAuthoringProvider,
+    build_code_authoring_provider,
+)
 from services.evidence.ref import EvidenceRef
 from services.experiments.tool_registry import ToolRegistry
 from services.harness.evaluator import evaluate
@@ -85,6 +93,67 @@ class _Approvals:
 
 def _check(checks: list[dict], check_id: str, ok: bool, detail: str = "") -> None:
     checks.append({"id": check_id, "ok": bool(ok), "detail": detail})
+
+
+def _local_code_authoring_checks(checks: list[dict]) -> None:
+    hits = [{
+        "unit_id": "u1",
+        "symbol_name": "normalize",
+        "path": "src/a.py",
+        "start_line": 1,
+        "end_line": 2,
+        "snippet": "def normalize(x):\n    return x",
+        "ref": "v1",
+        "package_version": "1.0",
+    }]
+    completion = json.dumps({
+        "summary": "adds normalize",
+        "files": [{
+            "path": "src/a.py",
+            "content": "def normalize(x):\n    return x\n",
+        }],
+        "citations": ["E1"],
+    })
+    with mock.patch.dict(
+        os.environ,
+        {"SCIPAL_BIO_CODE_PROVIDER": "", "SCIPAL_DSH_ACP_COMMAND": ""},
+    ):
+        provider = build_code_authoring_provider(
+            lambda query, top_k: hits,
+            lambda system, user: completion,
+        )
+    _check(
+        checks,
+        "local_code_provider_default",
+        isinstance(provider, LocalCodeAuthoringProvider)
+        and provider.provider == "local_model",
+        "local code authoring selected without DSH configuration",
+    )
+    proposal = provider.propose(CodeAuthoringRequest(
+        task="add normalize",
+        target_paths=("src/a.py",),
+    ))
+    _check(
+        checks,
+        "local_code_proposal",
+        proposal.status == "proposed"
+        and proposal.provider == "local_model"
+        and proposal.files[0]["path"] == "src/a.py",
+        "local provider proposes code without DSH",
+    )
+    repair = provider.repair(CodeRepairRequest(
+        task="fix normalize",
+        logs="TypeError: x is None",
+        target_paths=("src/a.py",),
+    ))
+    _check(
+        checks,
+        "local_code_repair",
+        repair.status == "proposed"
+        and "Failure logs:" in repair.task
+        and repair.files[0]["path"] == "src/a.py",
+        "local provider repairs code without DSH",
+    )
 
 
 def run_scenarios() -> dict[str, Any]:
@@ -177,6 +246,7 @@ def run_scenarios() -> dict[str, Any]:
     results = evaluate(assertions, actual)
     _check(checks, "bio_harness_assertions", all(item.passed for item in results),
            ",".join(item.name for item in results if not item.passed))
+    _local_code_authoring_checks(checks)
     return {"ok": all(item["ok"] for item in checks), "checks": checks}
 
 

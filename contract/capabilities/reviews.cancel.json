@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "reviews.cancel",
+  "title": "Review task cancellation with owner/workspace scope",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "review_task"
+  ],
+  "actions": [
+    "cancel"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "reviews.review_cancel"}
+  ],
+  "invariants": [
+    {
+      "id": "REVIEWCANCEL-001",
+      "statement": "review cancel 需要 task manager 与 owner/workspace scope（缺失 401）；仅能取消当前 owner/workspace 的任务（不存在/他人/已结束 404）；成功返回 200 success=True。",
+      "denial": "缺 scope 可取消、跨 owner/workspace 可取消、或成功未返回 200/success 时失败。",
+      "implementation": "routes/reviews.py",
+      "tests": [
+        "tests/test_review_read_routes.py::ReviewReadRouteTests.test_cancel",
+        "tests/test_task_ownership.py::ReviewTaskRouteOwnershipTests.test_task_routes_pass_subject_and_workspace",
+        "tests/test_task_ownership.py::ReviewTaskRouteOwnershipTests.test_other_owner_gets_404_from_all_task_routes",
+        "tests/test_task_ownership.py::ReviewTaskRouteOwnershipTests.test_missing_scope_returns_401"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 review 任务读取/列表/状态端点与 task manager 实现。",
+    "不覆盖 review 生成/取消的后台线程实现。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "scope": "owner/workspace 必须非空，否则 401",
+    "not_found": "不存在/他人/已结束返回 404",
+    "success": "200 success=True message='Task cancelled'"
+  },
+  "migration": null
+}

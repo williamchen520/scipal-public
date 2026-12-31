@@ -16,7 +16,8 @@ class BioB9AcceptanceTest(unittest.TestCase):
         for required in ("site_locality", "no_raw_cross_site", "plan_hash",
                          "code_derivation_candidate", "tool_release_requires_approval",
                          "draft_rejected", "approved_runnable", "computed_evidence",
-                         "bio_harness_assertions"):
+                         "bio_harness_assertions", "local_code_provider_default",
+                         "local_code_proposal", "local_code_repair"):
             self.assertIn(required, ids)
 
     def test_b4_remains_preresearch(self):

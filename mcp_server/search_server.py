@@ -33,6 +33,10 @@ from pathlib import Path
 # 公共薄转发层与本文件同目录；用 __file__ 推导，避免 cwd 变化导致 import 失败
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _env import load_api_env_file  # noqa: E402
+
+load_api_env_file()
+
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
 from _forward import _call, _path_segment  # noqa: E402
@@ -381,13 +385,18 @@ def get_context(
 
 @mcp.tool(
     description=(
-        "强制校验（POST /api/verify）：生成后回传 answer 与 evidence_ids，"
+        "强制校验（POST /api/verify）：生成后回传 answer 与 search_evidence "
+        "返回的 evidence_set_id（服务端证据快照，勿自行构造），"
         "返回 ok/missing_ids/uncited_claims/quote_mismatch；ok=false 时不得作为正式结论。"
     )
 )
-def verify_answer(answer: str, evidence_ids: list[str]) -> str:
+def verify_answer(answer: str, evidence_set_id: str) -> str:
     """确定性校验答案引用与冲突结构。"""
-    return _call("POST", "/api/verify", {"answer": answer, "evidence_ids": evidence_ids})
+    return _call(
+        "POST",
+        "/api/verify",
+        {"answer": answer, "evidence_set_id": evidence_set_id},
+    )
 
 
 @mcp.tool(description="列出文献监测 profile（GET /api/watch/profiles）。")

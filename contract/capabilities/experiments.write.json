@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "experiments.write",
+  "title": "Experiment create, update, access requests and signing",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "experiment",
+    "experiment_revision",
+    "experiment_access_request",
+    "experiment_signature"
+  ],
+  "actions": [
+    "create",
+    "update",
+    "request_access",
+    "decide_access",
+    "sign"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "experiments.experiments_create"},
+    {"method": "PUT", "endpoint": "experiments.experiments_update"},
+    {"method": "POST", "endpoint": "experiments.experiment_request_access"},
+    {"method": "POST", "endpoint": "experiments.experiment_decide_access"},
+    {"method": "POST", "endpoint": "experiments.experiment_sign"}
+  ],
+  "invariants": [
+    {
+      "id": "EXPERIMENT-001",
+      "statement": "创建实验需登录、工作区可解析且为项目成员；必须提供已注册的 protocol_id 与 protocol_version（缺失 400、未注册 404）；成功返回 201 并出现在实验列表中。",
+      "denial": "非项目成员可创建、缺失/未注册协议被接受、或成功创建不可见时失败。",
+      "implementation": "routes/experiments.py",
+      "tests": [
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_protocol_required",
+        "tests/test_experiments_routes.py::ExperimentRouteTests.test_create_and_list_own",
+        "tests/test_experiments_routes.py::ExperimentRouteTests.test_non_member_cannot_create"
+      ]
+    },
+    {
+      "id": "EXPERIMENT-002",
+      "statement": "仅实验 owner 可更新；更新生成新 current_revision 并写入 revision 与 audit（create/update 顺序、detail 为变更字段名）；非 owner 更新返回 404。",
+      "denial": "非 owner 可更新、更新未产生新 revision 或未写 audit、或 detail 缺失时失败。",
+      "implementation": "routes/experiments.py",
+      "tests": [
+        "tests/test_experiments_routes.py::ExperimentRouteTests.test_owner_updates_own_record",
+        "tests/test_experiments_routes.py::ExperimentRouteTests.test_other_member_cannot_update_experiment",
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_update_creates_revision_and_audit"
+      ]
+    },
+    {
+      "id": "EXPERIMENT-003",
+      "statement": "项目成员（PI）可申请临时访问（201）；owner 批准后 PI 可读实验，拒绝后仍 404；审计记录 pi.request/pi.approve/pi.read；工作区请求列表对 PI 与 owner 可见。",
+      "denial": "未批准即可读、拒绝后仍可读、审计动作缺失、或请求列表对 PI/owner 不可见时失败。",
+      "implementation": "services/experiments/service.py",
+      "tests": [
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_pi_request_approve_then_read",
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_owner_can_deny",
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_workspace_request_list_for_pi_and_owner"
+      ]
+    },
+    {
+      "id": "EXPERIMENT-004",
+      "statement": "签名要求重新输入正确密码（错误密码 401），仅实验 owner 可签（非 owner 404），签名绑定 current_revision 并记录 64 位 record_hash。",
+      "denial": "错误密码被接受、非 owner 可签、或签名未绑定 revision/哈希时失败。",
+      "implementation": "services/experiments/service.py",
+      "tests": [
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_sign_requires_password_and_binds_revision",
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_non_owner_cannot_sign"
+      ]
+    },
+    {
+      "id": "EXPERIMENT-005",
+      "statement": "实验创建/更新/访问申请/审批/签名五个写端点未登录均返回 401。",
+      "denial": "未登录写请求返回 2xx/5xx 而不是 401 时失败。",
+      "implementation": "routes/experiments.py",
+      "tests": [
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_experiment_writes_require_login"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖实验读取/修订/审计/列表端点（见 audit.reports 与读取路由）。",
+    "不覆盖 PostgreSQL 真实事务/并发与迁移回滚。",
+    "不覆盖协议注册表本身。"
+  ],
+  "defaults": {
+    "protocol": "必须提供已注册 protocol_id + protocol_version",
+    "owner": "实验 owner 独占更新与签名；PI 需通过 access request 临时访问",
+    "access_request": "批准后临时可读，拒绝后 404；默认 hours=24",
+    "sign": "需重新输入密码；签名绑定 current_revision"
+  },
+  "migration": null
+}

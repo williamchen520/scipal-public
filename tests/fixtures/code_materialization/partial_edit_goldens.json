@@ -1,0 +1,252 @@
+{
+  "schema": "scipal.partial_edit_goldens.v1",
+  "contract_version": "2026-12-28.1",
+  "source_snapshot": {
+    "dist_snapshot": "tests/fixtures/code_materialization/snapshots/packaging-26.3",
+    "distribution": "packaging",
+    "version": "26.3",
+    "tree_sha256": "sha256:5de05609b01e9403a8d1a67bd27bc22cf5a0a3ff9268ed896c7404be46a9643d",
+    "file_count": 27,
+    "files": [
+      {
+        "path": "LICENSES/LICENSE",
+        "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+        "size": 197
+      },
+      {
+        "path": "LICENSES/LICENSE.APACHE",
+        "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+        "size": 10174
+      },
+      {
+        "path": "LICENSES/LICENSE.BSD",
+        "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+        "size": 1344
+      },
+      {
+        "path": "packaging/__init__.py",
+        "sha256": "6e758cdd0028b2cad74c739b9adc9c9f06f054932306280b878bfe59d39219b5",
+        "size": 494
+      },
+      {
+        "path": "packaging/_elffile.py",
+        "sha256": "1f025f54c573f1a85740c4fbd908cc1d1fb0c177c14377ebf5f09d6cd5368780",
+        "size": 3236
+      },
+      {
+        "path": "packaging/_manylinux.py",
+        "sha256": "5b6e84324c42538ab4cdb148e2430fdba36f04427b0efda55bea083a35fa6136",
+        "size": 10000
+      },
+      {
+        "path": "packaging/_musllinux.py",
+        "sha256": "0328fb827b1170c77df4c107d49be8df8d37262103490a61e8acad8a2f9cadff",
+        "size": 2774
+      },
+      {
+        "path": "packaging/_parser.py",
+        "sha256": "88a348115209327497e453b635e5db099fd592f9335d710c7313b29cdb30c50c",
+        "size": 12639
+      },
+      {
+        "path": "packaging/_ranges.py",
+        "sha256": "b7b595f2e692aeb3697c545b85c24cbbcb4552f2adc6d9059aa82d0877e816b7",
+        "size": 30850
+      },
+      {
+        "path": "packaging/_structures.py",
+        "sha256": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+        "size": 1109
+      },
+      {
+        "path": "packaging/_tokenizer.py",
+        "sha256": "cc25e57c0d564c89e15073471d6e1c264299ca946fb17c0e1e4af54ef7713ee6",
+        "size": 5573
+      },
+      {
+        "path": "packaging/dependency_groups.py",
+        "sha256": "5309cc564ca3022dfb594816e9d593bb09cdf34208c1fb8c5ec9afb6c670278c",
+        "size": 11224
+      },
+      {
+        "path": "packaging/direct_url.py",
+        "sha256": "843baa95d04cbb49288de9d9fd77ee946e862cb603123e7e46a69e171fa7d06b",
+        "size": 11645
+      },
+      {
+        "path": "packaging/errors.py",
+        "sha256": "ea17c461701ff2ffc817ae7e94569d24e30889e04fdb120ab721178c6d67188b",
+        "size": 2680
+      },
+      {
+        "path": "packaging/licenses/__init__.py",
+        "sha256": "590d12eee73ddbec53b4e9ee5bfc64d9cb3aacb4940e8ebcba260757ce56740b",
+        "size": 7859
+      },
+      {
+        "path": "packaging/licenses/_spdx.py",
+        "sha256": "596ec35e2ca0ebcba9fd8343ff0a51625af548786257815f24b41f7e08613314",
+        "size": 51122
+      },
+      {
+        "path": "packaging/markers.py",
+        "sha256": "6cbe860d35d98d2b599e7f0ec73feab124e015711b30be9045e678c92940d9cc",
+        "size": 20554
+      },
+      {
+        "path": "packaging/metadata.py",
+        "sha256": "934149f420a5449e6f376aa61d6f26a0823eb82cc7c6a1c8cde5aa7be43d0f63",
+        "size": 42059
+      },
+      {
+        "path": "packaging/py.typed",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      {
+        "path": "packaging/pylock.py",
+        "sha256": "1bce0a9fe63e42b87e8ced05da272baf16a68aa704b3718405e2735a6112467c",
+        "size": 35232
+      },
+      {
+        "path": "packaging/ranges.py",
+        "sha256": "b4781ce913e5dff9e07906f20585c54c3028e1f7ff56341828e79d522ddbfab6",
+        "size": 83054
+      },
+      {
+        "path": "packaging/requirements.py",
+        "sha256": "459476eb2107fe30e6b1310051a5bdb44c7d3b7f78e0e87bada268282cba62f5",
+        "size": 7040
+      },
+      {
+        "path": "packaging/specifiers.py",
+        "sha256": "661ad31ddf45ffb861d2626734f4e3d66966029b8fdb79586bb105825d8d9d59",
+        "size": 52798
+      },
+      {
+        "path": "packaging/tags.py",
+        "sha256": "0e717a082a79620d79cf0321b420df15593c4916fcda03c27cb9d82e07ef5d6e",
+        "size": 38302
+      },
+      {
+        "path": "packaging/utils.py",
+        "sha256": "a13742cd9994eeca5adfb0249d126408c478026eb1f48cb97afbf2fe9f28ecc6",
+        "size": 12215
+      },
+      {
+        "path": "packaging/version.py",
+        "sha256": "558b2fb50fd198c660a4c082f96b8919c565911b6b4b6e07f34b6b60c074be97",
+        "size": 39040
+      },
+      {
+        "path": "SOURCE.json",
+        "sha256": "0fab499448ae5bf92965db0cc7a5d0eed2f4d5f4f922dbfe1fc2e8ba1fcbfcde",
+        "size": 331
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "threshold_glibc_minor",
+      "category": "threshold",
+      "title": "raise the default glibc minor threshold from 50 to 51",
+      "target_path": "packaging/_manylinux.py",
+      "base_sha256": "5b6e84324c42538ab4cdb148e2430fdba36f04427b0efda55bea083a35fa6136",
+      "diff": "--- a/packaging/_manylinux.py\n+++ b/packaging/_manylinux.py\n@@ -78,5 +78,5 @@\n # be 50 for testing. Once this actually happens, update the dictionary\n # with the actual value.\n-_LAST_GLIBC_MINOR: dict[int, int] = collections.defaultdict(lambda: 50)\n+_LAST_GLIBC_MINOR: dict[int, int] = collections.defaultdict(lambda: 51)\n \n \n",
+      "expected": {
+        "new_sha256": "01c8985fa357af1254c8f738d3cde74b7300b283beaf94b961883fc68f62ba11",
+        "hunks": 1,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "unchanged_file_count": 26,
+        "test_status": "passed",
+        "entrypoint_target": "h57_entry.py",
+        "entry_marker": "h57-threshold-ok:51",
+        "test_path": "tests/h57/test_threshold.py"
+      },
+      "max_changed_lines": 2,
+      "added_files": [
+        {
+          "path": "h57_entry.py",
+          "sha256": "159a8b23277352e78e6cb692a09088f9c4f95a194b776eb9607724b8811d24c8",
+          "size": 230,
+          "content": "from packaging._manylinux import _LAST_GLIBC_MINOR\n\n\ndef main():\n    minor = _LAST_GLIBC_MINOR[2]\n    print(f\"h57-threshold-ok:{minor}\")\n    return 0 if minor == 51 else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+        },
+        {
+          "path": "tests/h57/test_threshold.py",
+          "sha256": "27305c008c798b02df3d0bbc420e21ccc59a5bee2815fc7a705f8e9c279ad9b1",
+          "size": 256,
+          "content": "import unittest\n\nfrom packaging._manylinux import _LAST_GLIBC_MINOR\n\n\nclass ThresholdGoldenTest(unittest.TestCase):\n    def test_default_glibc_minor(self):\n        self.assertEqual(_LAST_GLIBC_MINOR[2], 51)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ]
+    },
+    {
+      "id": "parameter_parse_wheel_limit",
+      "category": "parameter_passing",
+      "title": "forward the new tag limit through parse_wheel_filename",
+      "target_path": "packaging/utils.py",
+      "base_sha256": "a13742cd9994eeca5adfb0249d126408c478026eb1f48cb97afbf2fe9f28ecc6",
+      "diff": "--- a/packaging/utils.py\n+++ b/packaging/utils.py\n@@ -202,4 +202,5 @@\n     *,\n     validate_order: bool = False,\n+    limit: int | None = None,\n ) -> tuple[NormalizedName, Version, BuildTag, frozenset[Tag]]:\n     \"\"\"\n@@ -223,4 +224,5 @@\n     :param bool validate_order: Check whether compressed tag set components\n         are in sorted order.\n+    :param int | None limit: Maximum number of tags to parse.\n     :raises InvalidWheelFilename: If the filename in question\n         does not follow the :ref:`wheel specification\n@@ -291,5 +293,5 @@\n     tag_str = parts[-1]\n     try:\n-        tags = parse_tag(tag_str, validate_order=validate_order)\n+        tags = parse_tag(tag_str, validate_order=validate_order, limit=limit)\n     except UnsortedTagsError:\n         raise InvalidWheelFilename(\n",
+      "expected": {
+        "new_sha256": "3002f7370a16c2dc8f131ed7154c001c8308a8731234dbaed99233662c0b84b7",
+        "hunks": 3,
+        "lines_added": 3,
+        "lines_removed": 1,
+        "unchanged_file_count": 26,
+        "test_status": "passed",
+        "entrypoint_target": "h57_entry.py",
+        "entry_marker": "h57-parameter-ok:demo:2",
+        "test_path": "tests/h57/test_parameter.py"
+      },
+      "max_changed_lines": 6,
+      "added_files": [
+        {
+          "path": "h57_entry.py",
+          "sha256": "ffcb5fb4736099475447b4d5db4bda0f82049964f1f7714b8a2e58e238a575cf",
+          "size": 507,
+          "content": "from packaging.tags import TooManyTagsError\nfrom packaging.utils import parse_wheel_filename\n\n\ndef main():\n    name, _version, _build, tags = parse_wheel_filename(\n        \"demo-1.0-py2.py3-none-any.whl\", limit=10\n    )\n    print(f\"h57-parameter-ok:{name}:{len(tags)}\")\n    if len(tags) != 2:\n        return 1\n    try:\n        parse_wheel_filename(\"demo-1.0-py2.py3-none-any.whl\", limit=1)\n    except TooManyTagsError:\n        return 0\n    return 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+        },
+        {
+          "path": "tests/h57/test_parameter.py",
+          "sha256": "376737741f7abd3701dc5fb3b34d2fb03b36e5b743299f118f6a68aecd3830bc",
+          "size": 674,
+          "content": "import unittest\n\nfrom packaging.tags import TooManyTagsError\nfrom packaging.utils import parse_wheel_filename\n\n\nclass ParameterPassingGoldenTest(unittest.TestCase):\n    def test_limit_is_forwarded_to_parse_tag(self):\n        name, version, build, tags = parse_wheel_filename(\n            \"demo-1.0-py2.py3-none-any.whl\", limit=10\n        )\n        self.assertEqual(name, \"demo\")\n        self.assertEqual(str(version), \"1.0\")\n        self.assertEqual(build, ())\n        self.assertEqual(len(tags), 2)\n        with self.assertRaises(TooManyTagsError):\n            parse_wheel_filename(\"demo-1.0-py2.py3-none-any.whl\", limit=1)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ]
+    },
+    {
+      "id": "function_empty_platform_tags",
+      "category": "function_fix",
+      "title": "preserve explicit empty platform lists in tag generators",
+      "target_path": "packaging/tags.py",
+      "base_sha256": "0e717a082a79620d79cf0321b420df15593c4916fcda03c27cb9d82e07ef5d6e",
+      "diff": "--- a/packaging/tags.py\n+++ b/packaging/tags.py\n@@ -449,5 +449,5 @@\n             pass\n \n-    platforms = list(platforms or platform_tags())\n+    platforms = list(platform_tags() if platforms is None else platforms)\n     for abi in abis:\n         for platform_ in platforms:\n@@ -556,5 +556,5 @@\n         interpreter = f\"{interp_name}{interp_version}\"\n     abis = _generic_abi() if abis is None else list(abis)\n-    platforms = list(platforms or platform_tags())\n+    platforms = list(platform_tags() if platforms is None else platforms)\n     if \"none\" not in abis:\n         abis.append(\"none\")\n@@ -630,5 +630,5 @@\n     if not python_version:\n         python_version = sys.version_info[:2]\n-    platforms = list(platforms or platform_tags())\n+    platforms = list(platform_tags() if platforms is None else platforms)\n     for version in _py_interpreter_range(python_version):\n         for platform_ in platforms:\n",
+      "expected": {
+        "new_sha256": "e3d56c4f8dbe2a7a547ae3467520c1544390835d9f27b7079e8e9308fb710666",
+        "hunks": 3,
+        "lines_added": 3,
+        "lines_removed": 3,
+        "unchanged_file_count": 26,
+        "test_status": "passed",
+        "entrypoint_target": "h57_entry.py",
+        "entry_marker": "h57-function-ok:0",
+        "test_path": "tests/h57/test_function.py"
+      },
+      "max_changed_lines": 6,
+      "added_files": [
+        {
+          "path": "h57_entry.py",
+          "sha256": "51c5a217d66cf0f3187776aff464c97a0d7c70f6b9978b6667b950b95dd41ae3",
+          "size": 254,
+          "content": "from packaging.tags import generic_tags\n\n\ndef main():\n    tags = list(generic_tags(\"py3\", abis=[\"none\"], platforms=[]))\n    print(f\"h57-function-ok:{len(tags)}\")\n    return 0 if tags == [] else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+        },
+        {
+          "path": "tests/h57/test_function.py",
+          "sha256": "02a4338640aba3c25faca34ec13a48fe1e5daddf85574df9278a4b9881c47b3d",
+          "size": 337,
+          "content": "import unittest\n\nfrom packaging.tags import generic_tags\n\n\nclass FunctionFixGoldenTest(unittest.TestCase):\n    def test_explicit_empty_platforms_is_not_replaced(self):\n        self.assertEqual(\n            list(generic_tags(\"py3\", abis=[\"none\"], platforms=[])),\n            [],\n        )\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ]
+    }
+  ]
+}

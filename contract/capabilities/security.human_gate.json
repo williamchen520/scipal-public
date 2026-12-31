@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "security.human_gate",
+  "title": "Human confirmation and bound approval gate",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "human_gate"
+  ],
+  "actions": [
+    "human_action",
+    "approval"
+  ],
+  "invariants": [
+    {
+      "id": "HUMAN-001",
+      "statement": "human-gated 操作在未配置人工令牌时 fail-closed 503；缺失/错误令牌 403；正确令牌通过。",
+      "denial": "配置缺失被放行、错误令牌通过或正确令牌被拒时失败。",
+      "implementation": "services/security/human_action.py",
+      "tests": [
+        "tests/test_human_action.py::HumanActionTests.test_missing_configuration_fails_closed",
+        "tests/test_human_action.py::HumanActionTests.test_wrong_or_missing_token_is_forbidden",
+        "tests/test_human_action.py::HumanActionTests.test_correct_token_passes"
+      ]
+    },
+    {
+      "id": "HUMAN-002",
+      "statement": "内部 agent/service token 即使拥有业务 membership，也不能绕过 human gate；user 主体按 token 规则直接通过。",
+      "denial": "内部 agent 不携带独立人工令牌仍可执行 human-gated 操作时失败。",
+      "implementation": "services/security/human_action.py",
+      "tests": [
+        "tests/test_hitl_invariants.py::HitlInvariantTests.test_i8_human_action_token_required",
+        "tests/test_authorization_chain.py::AuthorizationChainTests.test_internal_agent_membership_does_not_satisfy_human_gate"
+      ]
+    },
+    {
+      "id": "HUMAN-003",
+      "statement": "绑定的审批必须校验 actor、action、target、digest、nonce 与单次使用；错误 actor/target 或重放必须拒绝；本地无 principal 模式保持 noop。",
+      "denial": "跨 actor、错误 target、重放或缺失 nonce 被接受时失败。",
+      "implementation": [
+        "services/security/human_action.py",
+        "services/governance/approvals.py"
+      ],
+      "tests": [
+        "tests/test_human_action.py::HumanActionTests.test_bound_approval_checks_actor_target_nonce_and_replay",
+        "tests/test_human_action.py::HumanActionTests.test_bound_approval_rejects_wrong_actor_and_target",
+        "tests/test_human_action.py::HumanActionTests.test_bound_approval_local_mode_without_principal_is_noop"
+      ]
+    },
+    {
+      "id": "HUMAN-004",
+      "statement": "human action 拒绝必须写入安全审计事件；审计失败不得把拒绝变成 500。",
+      "denial": "拒绝未写审计或审计异常泄露成服务器错误时失败。",
+      "implementation": "services/security/human_action.py",
+      "tests": [
+        "tests/test_human_action.py::HumanActionTests.test_denied_audit_writes_security_event"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不替代 workspace/角色授权（见 auth.workspace_write）。",
+    "不定义 HITL 业务状态机（见 contract/hitl.spec.json I1–I11）。"
+  ],
+  "defaults": {
+    "SCIPAL_HUMAN_ACTION_TOKEN": "未配置时 human-gated 操作 fail-closed 503",
+    "user_principal": "用户主体可直接通过 human action",
+    "agent_or_service_token": "需要独立人工令牌"
+  },
+  "migration": null
+}

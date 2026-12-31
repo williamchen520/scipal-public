@@ -151,6 +151,9 @@ The API is served at `http://127.0.0.1:5000`; the Vue workbench is at
 `python scripts/dev.py up --no-web`. Database DSNs and migrations still require
 environment-specific configuration.
 
+The API binds to `127.0.0.1` by default. For LAN or container access, set
+`SCIPAL_HOST=0.0.0.0` explicitly (container compose files do this).
+
 New to the workbench? Read the [Researcher User Guide](docs/guides/USER-GUIDE.md).
 
 Personal operations: [Personal Runbook](docs/ops/Personal-Runbook.md).  
@@ -161,7 +164,7 @@ Deployment and recovery: [RUNBOOK.md](docs/RUNBOOK.md).
 
 - **Personal Edition baseline:** `personal-baseline-2026-12-18` (`7fcb834e`), with the [Personal baseline architecture](docs/architecture/assets/personal-baseline-architecture.svg), [release note](docs/releases/Personal-Baseline-2026-12-18.md) and [completion review](docs/audits/Personal-Baseline-Completion-Review.md). The baseline is a protocol/module baseline, not an end-to-end production wiring claim.
 - **Engineering governance:** E1–E16 complete (PR #2151–#2166), with the [Engineering retrospective](docs/plans/2026-12-26-engineering-retrospective.xlsx).
-- **Verification snapshot (2026-12-27):** 456 endpoint paths · 470 route+method · 42 blueprint groups · 150 locked migrations · 2957 unit/integration tests (0 skipped); local merge gate green.
+- **Verification snapshot (2026-12-31):** 462 endpoint paths · 476 route+method · 43 blueprint groups · 156 locked migrations · 3790 unit/integration tests (77 skipped); default suite separated from environment suites. Environment-gated PostgreSQL/runtime tests are reported as skipped unless run with their explicit suite (`scripts/run_tests.py --require-test-db`); counts are generated in `reports/test-suite-map.json`.
 
 The full delivery evidence, known limits and non-goals are in [Status, limits and verification](docs/status/README.md). Do not treat “module/protocol implemented and tested” as “every production path is fully wired”.
 

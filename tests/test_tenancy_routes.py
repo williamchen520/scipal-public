@@ -153,6 +153,27 @@ class AuditRoleScopeTests(unittest.TestCase):
         response = self._get("/api/audit", None)
         self.assertEqual(response.status_code, 403)
 
+    def test_unresolved_workspace_returns_401(self) -> None:
+        with mock.patch("routes.audit.resolve_workspace", return_value=None):
+            response = self.client.get("/api/audit")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(self.store.calls, [])
+
+    def test_invalid_date_and_cursor_return_400(self) -> None:
+        self.assertEqual(
+            self._get("/api/audit?since=not-a-date", "owner").status_code, 400
+        )
+        self.assertEqual(
+            self._get("/api/audit?cursor=@@@", "owner").status_code, 400
+        )
+        self.assertEqual(self.store.calls, [])
+
+    def test_limit_is_clamped(self) -> None:
+        self.assertEqual(self._get("/api/audit?limit=999", "owner").status_code, 200)
+        self.assertEqual(self.store.calls[-1][1]["limit"], 200)
+        self.assertEqual(self._get("/api/audit?limit=0", "owner").status_code, 200)
+        self.assertEqual(self.store.calls[-1][1]["limit"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

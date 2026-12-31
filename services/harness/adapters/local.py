@@ -27,5 +27,9 @@ class LocalAdapter:
         if isinstance(value, ExecutionResult):
             return value
         if isinstance(value, dict) and "actual" in value:
-            return ExecutionResult(value["actual"], tuple(value.get("trace") or ()))
+            return ExecutionResult(
+                value["actual"],
+                tuple(value.get("trace") or ()),
+                dict(value.get("metrics") or {}),
+            )
         return ExecutionResult(value)

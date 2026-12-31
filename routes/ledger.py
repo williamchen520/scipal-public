@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import logging
 
 from flask import Blueprint, jsonify, request, session
 
@@ -12,6 +13,8 @@ from services.audit.ledger_revision import revise
 from services.audit.ledger_verification import diff_ledgers, verify_ledger
 from services.audit.ledger_store import get_ledger, list_ledgers, save
 from services.audit.review_actions import list_actions, record
+
+LOGGER = logging.getLogger(__name__)
 
 
 def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
@@ -77,7 +80,8 @@ def build_ledger_blueprint(*, get_qa_service=None) -> Blueprint:
                 instruction=str(body.get("instruction") or ""),
             )
         except Exception as exc:
-            return jsonify({"error": str(exc)[:300]}), 503
+            LOGGER.exception("evidence rewrite failed")
+            return jsonify({"error": "evidence rewrite failed"}), 503
         return jsonify(result)
 
     @bp.post("/api/audit/ledgers/<answer_id>/revisions")

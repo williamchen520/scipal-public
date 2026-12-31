@@ -98,3 +98,29 @@ class LedgerApiTest(unittest.TestCase):
         client = Flask(__name__).test_client()
         client.application.register_blueprint(build_ledger_blueprint())
         self.assertEqual(client.get("/api/audit/ledgers").status_code, 401)
+
+    def test_all_endpoints_require_login(self):
+        client = Flask(__name__).test_client()
+        client.application.register_blueprint(build_ledger_blueprint())
+        endpoints = [
+            ("GET", "/api/audit/ledgers"),
+            ("GET", "/api/audit/ledgers/a1"),
+            ("GET", "/api/audit/ledgers/a1/actions"),
+            ("GET", "/api/audit/ledgers/a1/chain"),
+            ("POST", "/api/audit/ledgers/a1/actions"),
+            ("POST", "/api/audit/ledgers/a1/revisions"),
+            ("POST", "/api/audit/ledgers/a1/rewrite"),
+            ("GET", "/api/audit/errors"),
+            ("POST", "/api/audit/errors"),
+            ("POST", "/api/audit/errors/e1/transition"),
+        ]
+        for method, path in endpoints:
+            with self.subTest(method=method, path=path):
+                response = client.open(path, method=method, json={})
+                self.assertEqual(response.status_code, 401)
+
+    def test_invalid_action_returns_400(self):
+        response = self.client.post(
+            "/api/audit/ledgers/a1/actions", json={"action": "delete"}
+        )
+        self.assertEqual(response.status_code, 400)

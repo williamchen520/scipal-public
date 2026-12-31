@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import logging
+
 from flask import Blueprint, jsonify, request
 
 from services.papers import annotations as paper_annotations
 
 from routes.papers_actions_context import PaperActionsContext
+
+LOGGER = logging.getLogger(__name__)
 
 
 def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
@@ -46,7 +50,7 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
             result = annotator.add_annotation(paper_id, page, annot_type, rect, color, text)
 
         if not result.get("success"):
-            return jsonify({"error": result.get("error", "æ ‡æ³¨æ“ä½œå¤±è´¥")}), 500
+                        return jsonify({"error": "annotation operation failed"}), 500
 
         return jsonify(result)
 
@@ -84,6 +88,6 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
         result = annotator.list_annotations(paper_id, page)
 
         if not result.get("success"):
-            return jsonify({"error": result.get("error", "èŽ·å–æ ‡æ³¨åˆ—è¡¨å¤±è´¥")}), 500
+                        return jsonify({"error": "failed to list annotations"}), 500
 
         return jsonify(result)

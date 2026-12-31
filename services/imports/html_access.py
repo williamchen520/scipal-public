@@ -5,9 +5,6 @@ from __future__ import annotations
 import re
 from typing import Any
 
-import requests
-
-
 class HtmlAccessError(RuntimeError):
     """The URL cannot be parsed as article HTML."""
 
@@ -89,13 +86,11 @@ def assert_html_access(status: int, body: bytes | str, *, url: str = "") -> None
 
 
 def fetch_html(url: str, *, timeout: float = 30.0, headers: dict[str, str] | None = None) -> str:
-    response = requests.get(
-        url,
-        timeout=timeout,
-        headers={
-            "User-Agent": "SciPal/1.0 (open-access research ingestion)",
-            **(headers or {}),
-        },
-    )
-    assert_html_access(response.status_code, response.content, url=url)
-    return response.text
+    """Fetch article HTML through the public-URL-only, manual-redirect fetcher."""
+    from services.online.ingest import _fetch
+
+    bounded = max(1.0, min(float(timeout), 30.0))
+    body, _content_type = _fetch(url, timeout=bounded, headers=headers)
+    text = body.decode("utf-8", errors="replace")
+    assert_html_access(200, text, url=url)
+    return text

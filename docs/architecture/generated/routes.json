@@ -1,6 +1,6 @@
 {
   "generated_from": "Flask url_map",
-  "count": 470,
+  "count": 476,
   "routes": [
     {
       "rule": "/",
@@ -444,6 +444,36 @@
       "rule": "/api/bio/code-derivations/<derivation_id>",
       "method": "GET",
       "endpoint": "bio.code_derivations_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-derivations/<derivation_id>/materializations",
+      "method": "GET",
+      "endpoint": "bio.code_derivation_materializations_list",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-derivations/<derivation_id>/materialize",
+      "method": "POST",
+      "endpoint": "bio.code_derivation_materialize",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-materializations/<materialization_id>",
+      "method": "GET",
+      "endpoint": "bio.code_materialization_detail",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-materializations/<materialization_id>/harness",
+      "method": "POST",
+      "endpoint": "bio.code_materialization_harness",
+      "blueprint": "bio"
+    },
+    {
+      "rule": "/api/bio/code-materializations/<materialization_id>/validate",
+      "method": "POST",
+      "endpoint": "bio.code_materialization_validate",
       "blueprint": "bio"
     },
     {
@@ -1201,6 +1231,12 @@
       "method": "POST",
       "endpoint": "data.open_session",
       "blueprint": "data"
+    },
+    {
+      "rule": "/api/desktop/session",
+      "method": "POST",
+      "endpoint": "_desktop_session",
+      "blueprint": "_desktop_session"
     },
     {
       "rule": "/api/domain-packs",

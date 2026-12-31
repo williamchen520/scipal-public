@@ -1,7 +1,6 @@
 """公共薄转发层（阶段五-B）。
 
-从 `mcp_server/scipal_server.py` **原样抽出**的 HTTP 传输层，供 `search_server.py`
-与 `generate_server.py` 复用。逻辑与旧文件逐字一致，未做任何行为改动。
+供 `search_server.py`、`generate_server.py` 等 MCP server 复用的 HTTP 传输层。
 
 三条铁律（违反即设计失效）
     1. 只依赖标准库 + `mcp` SDK；**绝不 import 任何 SciPal 内部模块**
@@ -29,7 +28,12 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-DEFAULT_BASE_URL = "http://127.0.0.1:5000"
+try:  # script mode (mcp_server/ is on sys.path)
+    from _env import DEFAULT_API_URL, api_url
+except ModuleNotFoundError:  # package mode (tests import mcp_server._forward)
+    from mcp_server._env import DEFAULT_API_URL, api_url
+
+DEFAULT_BASE_URL = DEFAULT_API_URL
 
 # 单次 HTTP 读超时。MCP 侧 toolCallTimeoutMs 上限 60 秒，此处留 15 秒余量。
 HTTP_TIMEOUT_SECONDS = 55.0
@@ -37,10 +41,7 @@ HTTP_TIMEOUT_SECONDS = 55.0
 
 def base_url() -> str:
     """当前 SciPal API 基址（不含尾部斜杠）。"""
-    return (
-        os.environ.get("SCIPAL_API_BASE")
-        or os.environ.get("SCIPAL_BASE_URL", DEFAULT_BASE_URL)
-    ).rstrip("/")
+    return api_url()
 
 
 def _not_running_error(detail: str) -> ToolError:

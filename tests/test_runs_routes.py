@@ -79,6 +79,58 @@ class RunRouteTests(unittest.TestCase):
         self.assertEqual(updated.status_code, 200)
         self.assertEqual(updated.get_json()["status"], "completed")
 
+    def test_runs_write_requires_login(self) -> None:
+        app = Flask(__name__)
+        app.secret_key = "test"
+        app.register_blueprint(build_runs_blueprint(db_path=self.db))
+        client = app.test_client()
+        self.assertEqual(
+            client.post(
+                f"/api/experiments/{self.experiment_id}/runs",
+                json={"title": "Run"},
+            ).status_code,
+            401,
+        )
+        self.assertEqual(
+            client.put("/api/runs/r1", json={"status": "completed"}).status_code,
+            401,
+        )
+
+    def test_other_member_cannot_update_run(self) -> None:
+        self.login(self.alice)
+        run_id = self.client.post(
+            f"/api/experiments/{self.experiment_id}/runs", json={"title": "Run"}
+        ).get_json()["run_id"]
+        self.login(self.bob)
+        self.assertEqual(
+            self.client.put(
+                f"/api/runs/{run_id}", json={"status": "completed"}
+            ).status_code,
+            404,
+        )
+
+    def test_create_run_rejects_invalid_status(self) -> None:
+        self.login(self.alice)
+        self.assertEqual(
+            self.client.post(
+                f"/api/experiments/{self.experiment_id}/runs",
+                json={"title": "Run", "status": "bogus"},
+            ).status_code,
+            400,
+        )
+
+    def test_update_run_rejects_invalid_status(self) -> None:
+        self.login(self.alice)
+        run_id = self.client.post(
+            f"/api/experiments/{self.experiment_id}/runs", json={"title": "Run"}
+        ).get_json()["run_id"]
+        self.assertEqual(
+            self.client.put(
+                f"/api/runs/{run_id}", json={"status": "bogus"}
+            ).status_code,
+            400,
+        )
+
     def test_other_member_cannot_read_runs(self) -> None:
         self.login(self.alice)
         run_id = self.client.post(

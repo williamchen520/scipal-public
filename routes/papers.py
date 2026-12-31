@@ -167,10 +167,10 @@ def build_papers_blueprint(
                         )
                 except Exception as inner:
                     log.exception("paper_graph failed")
-                    return jsonify({"error": f"Graph traversal failed: {inner}"}), 500
+                    return jsonify({"error": "Graph traversal failed"}), 500
             else:
                 log.exception("paper_graph failed")
-                return jsonify({"error": f"Graph traversal failed: {exc}"}), 500
+                return jsonify({"error": "Graph traversal failed"}), 500
 
         response = jsonify(
             {

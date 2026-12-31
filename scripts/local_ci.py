@@ -16,12 +16,15 @@ CHECKS = (
     ("generated artifacts", ["scripts/generate_all.py", "--check"]),
     ("code graph", ["scripts/export_code_graph.py", "--check"]),
     ("openapi", ["scripts/export_openapi.py", "--check"]),
+    ("generated sync", ["scripts/sync_generated.py", "--check"]),
     ("test layers", ["scripts/check_test_layers.py", "--check"]),
     ("import boundaries", ["scripts/check_import_boundaries.py", "--strict"]),
     ("frontend boundary", ["scripts/check_frontend_boundary.py"]),
     ("boundary map", ["scripts/check_boundaries.py", "--strict"]),
     ("dsh secret exposure", ["scripts/check_dsh_secret_exposure.py"]),
     ("spec compile", ["scripts/spec_compile.py", "--check"]),
+    ("capability contracts", ["scripts/check_contract_trace.py", "--check"]),
+    ("route matrix", ["scripts/check_route_matrix.py", "--check"]),
     ("code budget", ["scripts/code_budget.py", "--strict"]),
 )
 

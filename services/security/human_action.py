@@ -11,6 +11,7 @@ import os
 
 from flask import abort, request
 
+from services.security.compare import safe_equals
 from services.security.principal import current
 
 TOKEN_ENV = "SCIPAL_HUMAN_ACTION_TOKEN"
@@ -58,7 +59,7 @@ def require_human_action() -> None:
         _audit_denial("human_action_token_not_configured")
         abort(503, description=f"{TOKEN_ENV} is not configured")
     supplied = request.headers.get(HEADER, "")
-    if not supplied or not hmac.compare_digest(supplied, expected):
+    if not supplied or not safe_equals(supplied, expected):
         _audit_denial("human_action_required")
         abort(403, description="human confirmation required")
 

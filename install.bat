@@ -43,14 +43,24 @@ REM 网络慢可加清华镜像：pip install -r requirements.txt -i https://pyp
 pip install -r requirements.txt
 
 echo.
+echo [检查] PostgreSQL 与 DSN 配置...
+python scripts\preflight_pg.py
+if errorlevel 1 (
+    echo [提示] 当前 PostgreSQL/DSN 尚未就绪，请按下面的说明配置 .env 后再启动。
+) else (
+    echo [OK] PostgreSQL 预检通过
+)
+
+echo.
 echo ============================================================
 echo   安装完成！
 echo ============================================================
 echo.
 echo 下一步:
 echo   1. 有旧机备份时，把 data\ 和 documents\ 放到项目目录
-echo   2. 配置 LLM：默认本地 Ollama（见 start.bat 注释），或改 openai 走云端
-echo   3. 双击 start.bat 启动服务，浏览器打开 http://127.0.0.1:5000
+echo   2. 复制 .env.example 为 .env，并填写 PostgreSQL DSN 与 LLM 配置
+echo   3. 确认 PostgreSQL 服务已启动且数据库存在
+echo   4. 双击 start.bat 启动服务，浏览器打开 http://127.0.0.1:5000
 echo.
 echo LLM 详细配置见 .env.example 与 README-WINDOWS.md
 echo.

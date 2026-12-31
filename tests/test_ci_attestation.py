@@ -148,6 +148,8 @@ class CiAttestationTests(unittest.TestCase):
         calls: list[tuple] = []
         def fake_request(*args, **kwargs):
             calls.append((args, kwargs))
+            if kwargs.get("method", "GET") == "GET":
+                return 200, []
             return 201, {"id": 1}
         result = publish_comment(
             repo="williamchen520/sci-pal",
@@ -158,9 +160,13 @@ class CiAttestationTests(unittest.TestCase):
             request=fake_request,
         )
         self.assertEqual(result["status"], 201)
-        self.assertEqual(calls[0][0], ("tok", "/repos/williamchen520/sci-pal/issues/1/comments"))
-        self.assertEqual(calls[0][1]["method"], "POST")
-        self.assertIn("body", calls[0][1]["payload"])
+        posts = [call for call in calls if call[1].get("method") == "POST"]
+        self.assertEqual(len(posts), 1)
+        self.assertEqual(
+            posts[0][0],
+            ("tok", "/repos/williamchen520/sci-pal/issues/1/comments"),
+        )
+        self.assertIn("body", posts[0][1]["payload"])
 
 
 if __name__ == "__main__":

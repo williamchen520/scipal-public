@@ -21,6 +21,7 @@ def process_import(
     code_adapter: SlotAdapter | None = None,
 ) -> dict[str, Any]:
     payload = session.get_import(import_id)
+    tenant_id = str(payload.get("tenant_id") or "")
     processed = 0
     failed = 0
     review = 0
@@ -28,6 +29,17 @@ def process_import(
         status = item["status"]
         if status in {"draft", "indexed", "failed", "quarantined", "needs_review"}:
             continue
+        if tenant_id:
+            # Re-check the boundary at processing time so a tampered DB row or
+            # a path swapped after creation cannot be read.
+            try:
+                session.validate_item_paths(tenant_id, item)
+            except session.ImportSessionError as exc:
+                failed += 1
+                session.set_item_status(
+                    import_id, item["item_id"], "failed", str(exc)[:500],
+                )
+                continue
         routed = route(item["source_kind"])
         if routed.lane == "quarantine":
             session.set_item_status(import_id, item["item_id"], "quarantined", routed.reason)

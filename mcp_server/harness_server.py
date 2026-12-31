@@ -16,8 +16,12 @@ if str(ROOT) not in sys.path:
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
+from mcp_server._env import load_harness_env_file  # noqa: E402
+
 from services.harness.contracts import TrialRun, TrialSpec  # noqa: E402
 from services.harness.service import TrialService  # noqa: E402
+
+load_harness_env_file()
 
 SERVER_NAME = "scipal-harness"
 SERVER_VERSION = "0.1.0"
@@ -107,9 +111,12 @@ def harness_cancel_run(run_id: str) -> str:
     return _safe(go)
 
 
-@mcp.tool(name="harness_get_trace", description="读取 run 的 trace 事件。")
-def harness_get_trace(run_id: str) -> str:
-    return _safe(lambda: TrialService().trace(run_id))
+@mcp.tool(
+    name="harness_get_trace",
+    description="读取 run 的 trace 事件；默认一页 200 条，可用 after_seq/limit 分页。",
+)
+def harness_get_trace(run_id: str, after_seq: int = 0, limit: int = 200) -> str:
+    return _safe(lambda: TrialService().trace(run_id, after_seq=after_seq, limit=limit))
 
 
 @mcp.tool(

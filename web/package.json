@@ -1,0 +1,33 @@
+{
+  "name": "scipal-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "generate:api": "openapi-typescript openapi.yaml -o src/api/generated.ts",
+    "check:api": "node scripts/check-openapi.mjs",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:real": "npm run build && playwright test --config playwright.real.config.ts"
+  },
+  "dependencies": {
+    "pdfjs-dist": "4.2.67",
+    "pinia": "3.0.3",
+    "vue": "3.5.22",
+    "vue-router": "4.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.0",
+    "@vitejs/plugin-vue": "6.0.1",
+    "@vue/test-utils": "2.4.6",
+    "jsdom": "26.1.0",
+    "openapi-typescript": "7.8.0",
+    "typescript": "5.9.2",
+    "vite": "7.1.7",
+    "vitest": "3.2.4",
+    "vue-tsc": "3.0.6"
+  }
+}

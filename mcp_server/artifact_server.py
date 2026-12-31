@@ -6,6 +6,7 @@ HTTP API and the DSH bundle policy.
 from __future__ import annotations
 
 import sys
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -31,7 +32,9 @@ mcp = MCPServer(
 
 @mcp.tool(description="List artifact manifests (GET /api/artifacts).")
 def artifact_list(owner: str = "", state: str = "", limit: int = 50) -> str:
-    query = f"?owner={owner}&state={state}&limit={max(1, min(limit, 500))}"
+    query = "?" + urllib.parse.urlencode(
+        {"owner": owner, "state": state, "limit": max(1, min(limit, 500))}
+    )
     return _call("GET", "/api/artifacts" + query)
 
 

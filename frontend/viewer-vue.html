@@ -1,43 +1,20 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SciPal PDF Viewer (Vue 3)</title>
-<style>
-  :root { --bg:#f6f7f9; --panel:#fff; --line:#d9dde3; --text:#1f2937; --muted:#6b7280; --accent:#2563eb; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
-  .toolbar { position:sticky; top:0; z-index:10; display:flex; gap:8px; align-items:center; padding:10px 14px; background:var(--panel); border-bottom:1px solid var(--line); }
-  .title { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
-  .btn { border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 10px; cursor:pointer; }
-  .btn:disabled { opacity:.45; cursor:not-allowed; }
-  .meta { color:var(--muted); font-size:13px; min-width:70px; text-align:center; }
-  .license { padding:8px 14px; background:#fff7ed; border-bottom:1px solid #fed7aa; color:#9a3412; font-size:13px; }
-  .stage { display:flex; justify-content:center; padding:20px; }
-  canvas { max-width:100%; height:auto; box-shadow:0 2px 12px rgba(0,0,0,.12); background:#fff; }
-  .status { text-align:center; color:var(--muted); padding:24px; }
-</style>
+<link rel="stylesheet" href="/css/viewer-vue.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
-<div id="app">
-  <div class="toolbar">
-    <button class="btn" :disabled="pageNumber <= 1" @click="prev">上一页</button>
-    <span class="meta">{{ pageNumber }} / {{ totalPages || '-' }}</span>
-    <button class="btn" :disabled="pageNumber >= totalPages" @click="next">下一页</button>
-    <button class="btn" @click="zoomOut">−</button>
-    <span class="meta">{{ Math.round(scale * 100) }}%</span>
-    <button class="btn" @click="zoomIn">+</button>
-    <div class="title" :title="title">{{ title || 'PDF' }}</div>
-  </div>
-  <div v-if="license" class="license">许可：{{ license }}。仅限当前工作空间阅读，请勿再分发。</div>
-  <div v-if="error" class="status">❌ {{ error }}</div>
-  <div v-else class="stage">
-    <canvas ref="canvasEl"></canvas>
-  </div>
-</div>
+<div id="app"></div>
 <script type="module">
-import { createApp, ref, onMounted, onBeforeUnmount } from '/vendor/vue.esm-browser.prod.js';
+import { createApp, h, ref, onMounted, onBeforeUnmount } from '/vendor/vue.esm-browser.prod.js';
 import * as pdfjsLib from '/vendor/pdf.min.mjs';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.mjs';
@@ -123,7 +100,33 @@ createApp({
       loadingTask = null;
     });
 
-    return { title, pageNumber, totalPages, scale, license, error, canvasEl, prev, next, zoomIn, zoomOut, Math };
+    return () => h("div", [
+      h("div", { class: "toolbar" }, [
+        h("button", {
+          class: "btn",
+          disabled: pageNumber.value <= 1,
+          onClick: prev,
+        }, "上一页"),
+        h("span", { class: "meta" }, `${pageNumber.value} / ${totalPages.value || '-'}`),
+        h("button", {
+          class: "btn",
+          disabled: pageNumber.value >= totalPages.value,
+          onClick: next,
+        }, "下一页"),
+        h("button", { class: "btn", onClick: zoomOut }, "−"),
+        h("span", { class: "meta" }, `${Math.round(scale.value * 100)}%`),
+        h("button", { class: "btn", onClick: zoomIn }, "+"),
+        h("div", { class: "title", title }, title || "PDF"),
+      ]),
+      license.value
+        ? h("div", { class: "license" }, `许可：${license.value}。仅限当前工作空间阅读，请勿再分发。`)
+        : null,
+      error.value
+        ? h("div", { class: "status" }, `❌ ${error.value}`)
+        : h("div", { class: "stage" }, [
+          h("canvas", { ref: canvasEl }),
+        ]),
+    ]);
   },
 }).mount('#app');
 </script>

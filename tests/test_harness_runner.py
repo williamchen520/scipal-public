@@ -1,7 +1,9 @@
 """H3 runner and local adapter tests."""
 from __future__ import annotations
 
+import os
 import unittest
+from unittest import mock
 
 from services.harness.adapters import LocalAdapter
 from services.harness.contracts import TrialRun, TrialSpec
@@ -59,6 +61,48 @@ class HarnessRunnerTest(unittest.TestCase):
         result = TrialRunner(store, LocalAdapter()).run_once("r1")
         self.assertEqual(result.status, "failed")
         self.assertIn("no local handler", result.error)
+
+    def test_runner_records_latency_and_adapter_metrics(self):
+        trial = TrialSpec(
+            "t1",
+            "mapping",
+            agent_ref="local.mapping",
+            assertions=({"name": "m", "kind": "range", "path": "mapping_rate", "min": 0.8},),
+        )
+        store = FakeStore(trial)
+        store.runs["r1"] = TrialRun("r1", "t1", "queued")
+        adapter = LocalAdapter({
+            "local.mapping": lambda _trial, _snapshot: {
+                "actual": {"mapping_rate": 0.91},
+                "metrics": {"cost_usd": 0.01},
+            }
+        })
+        result = TrialRunner(store, adapter).run_once("r1")
+        self.assertEqual(result.status, "completed")
+        self.assertEqual(result.result["metrics"], {"cost_usd": 0.01})
+        self.assertIn("elapsed_ms", result.result)
+        self.assertIsNone(result.result["latency_budget_ms"])
+        self.assertTrue(any(event.kind == "timing" for _run_id, event in store.trace))
+
+    def test_runner_marks_latency_budget_exceeded(self):
+        trial = TrialSpec(
+            "t1",
+            "mapping",
+            agent_ref="local.mapping",
+            assertions=({"name": "m", "kind": "range", "path": "mapping_rate", "min": 0.8},),
+        )
+        store = FakeStore(trial)
+        store.runs["r1"] = TrialRun("r1", "t1", "queued")
+        adapter = LocalAdapter({"local.mapping": lambda _trial, _snapshot: {"mapping_rate": 0.91}})
+        with mock.patch.dict(os.environ, {"SCIPAL_HARNESS_LATENCY_BUDGET_RUN_MS": "100"}), \
+             mock.patch("services.harness.runner.time.perf_counter", side_effect=[0.0, 1.0]):
+            result = TrialRunner(store, adapter).run_once("r1")
+        self.assertEqual(result.status, "completed")
+        self.assertEqual(result.result["elapsed_ms"], 1000.0)
+        self.assertEqual(result.result["latency_budget_ms"], 100.0)
+        self.assertTrue(result.result["budget_exceeded"])
+        timing = next(event for _run_id, event in store.trace if event.kind == "timing")
+        self.assertTrue(timing.payload["budget_exceeded"])
 
 
 if __name__ == "__main__":

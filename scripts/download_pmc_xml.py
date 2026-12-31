@@ -32,6 +32,12 @@ from pathlib import Path
 
 import requests
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from services.security.path_guard import PathGuardError, resolve_within, validate_pmcid
+
 # ============================================================
 # NCBI E-utilities 配置
 # ============================================================
@@ -211,8 +217,13 @@ class PMCXMLDownloader:
         Returns:
             是否下载成功
         """
-        # 输出文件名
-        output_file = self.output_dir / f"{pmc_id}.xml"
+        try:
+            pmc_id = validate_pmcid(pmc_id)
+            output_file = resolve_within(self.output_dir, f"{pmc_id}.xml")
+        except PathGuardError:
+            self.stats["failed"] += 1
+            self.stats["failed_ids"].append(str(pmc_id))
+            return False
 
         # 断点续传：已存在且大小合理就跳过
         if output_file.exists():

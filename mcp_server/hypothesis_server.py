@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import sys
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -72,7 +73,9 @@ def hypothesis_action(hypothesis_id: str, action: str, payload_json: str = "{}")
 
 @mcp.tool(description="List candidates for a hypothesis (GET .../candidates).")
 def hypothesis_candidates(hypothesis_id: str, status: str = "") -> str:
-    suffix = f"?status={status}" if status else ""
+    suffix = (
+        "?" + urllib.parse.urlencode({"status": status}) if status else ""
+    )
     return _call("GET", f"/api/hypotheses/{_path_segment(hypothesis_id)}/candidates{suffix}")
 
 

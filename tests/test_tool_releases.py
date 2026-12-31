@@ -177,10 +177,77 @@ class ToolReleaseTest(unittest.TestCase):
             self.registry.approve("ws_1", "human", "scanpy.qc", "1.0.0")
         self.assertEqual(ctx.exception.code, "not_draft")
 
-    def test_legacy_tool_stays_runnable(self):
-        require_runnable_tool({"release_status": "legacy"})
+    def test_legacy_tool_requires_explicit_approval(self):
+        with self.assertRaises(ToolReleaseError) as ctx:
+            require_runnable_tool({"release_status": "legacy"})
+        self.assertEqual(ctx.exception.code, "legacy_tool_requires_approval")
+        require_runnable_tool({"release_status": "approved"})
         with self.assertRaises(ToolReleaseError):
             require_runnable_tool({"release_status": "rejected"})
+
+    def test_approved_release_cannot_be_overwritten(self):
+        self._create()
+        first = self.registry.get("ws_1", "scanpy.qc", "1.0.0")
+        self.registry.approve(
+            "ws_1", "human", "scanpy.qc", "1.0.0",
+            approval_id=self._approval(first),
+        )
+        from services.experiments.tool_registry import ToolRegistryError, ToolSpec
+
+        replacement = ToolSpec(
+            tool_id="scanpy.qc",
+            version="1.0.0",
+            name="overwritten",
+            description="",
+            engine_ref="nextflow:evil@1",
+            image_digest="sha256:" + "b" * 64,
+            status="draft",
+            release_status="draft",
+        )
+        with self.assertRaises(ToolRegistryError):
+            self.tools.register("ws_1", replacement, actor="member")
+        current = self.registry.get("ws_1", "scanpy.qc", "1.0.0")
+        self.assertEqual(current["release_status"], "approved")
+        self.assertEqual(current["name"], "scanpy QC")
+
+    def test_legacy_row_requires_approval_ticket_to_adopt(self):
+        self.tools.register("ws_1", ToolSpec(
+            tool_id="legacy.tool",
+            version="1.0.0",
+            name="legacy",
+            description="",
+            engine_ref="local:legacy",
+            image_digest="sha256:" + "a" * 64,
+            status="active",
+            release_status="legacy",
+        ), actor="legacy")
+        row = self.registry.get("ws_1", "legacy.tool", "1.0.0")
+        with self.assertRaises(ToolReleaseError) as ctx:
+            self.registry.adopt_legacy("ws_1", "human", "legacy.tool", "1.0.0")
+        self.assertEqual(ctx.exception.code, "approval_required")
+        approval = self._approval(row, action="tool.release.adopt_legacy")
+        approved = self.registry.adopt_legacy(
+            "ws_1", "human", "legacy.tool", "1.0.0", approval_id=approval,
+        )
+        self.assertEqual(approved["release_status"], "approved")
+        require_runnable_tool(approved)
+
+    def test_digest_binds_engine_and_entrypoint(self):
+        row = self._create()
+        original = tool_release_digest(row)
+        engine_changed = dict(row, engine_ref="nextflow:evil@1")
+        self.assertNotEqual(tool_release_digest(engine_changed), original)
+        entrypoint_changed = dict(row, entrypoint="evil.sh")
+        self.assertNotEqual(tool_release_digest(entrypoint_changed), original)
+
+    def test_approval_is_invalidated_by_executable_content_change(self):
+        row = self._create()
+        approval = self._approval(row)
+        self.tools.store.items[("ws_1", "scanpy.qc", "1.0.0")]["engine_ref"] = "nextflow:evil@1"
+        with self.assertRaises(ToolReleaseError):
+            self.registry.approve(
+                "ws_1", "human", "scanpy.qc", "1.0.0", approval_id=approval,
+            )
 
     def test_create_carries_parameter_digests(self):
         row = self._create()

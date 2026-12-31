@@ -101,9 +101,122 @@ class PapersDownloadTests(unittest.TestCase):
             self.client.post("/api/search/download_online", json={}).status_code, 400
         )
 
+    def test_download_online_rejects_path_traversal_pmcid(self) -> None:
+        response = self.client.post(
+            "/api/search/download_online",
+            json={"pmc_ids": ["PMC123/../../x"]},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("invalid PMCID", response.get_json()["error"])
+
+    def test_retry_download_rejects_invalid_pmcid(self) -> None:
+        response = self.client.post(
+            "/api/search/retry_download",
+            json={"pmc_ids": ["../x"]},
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_retry_unknown_task_returns_error(self) -> None:
         response = self.client.post("/api/search/retry_download", json={"task_id": "nope"})
         self.assertIn(response.status_code, (400, 404))
+
+    def test_download_online_normalizes_pmcids_and_returns_task(self) -> None:
+        with mock.patch(
+            "services.search.online_downloader.get_online_downloader"
+        ) as downloader:
+            downloader.return_value.start_download.return_value = "dl_1"
+            response = self.client.post(
+                "/api/search/download_online",
+                json={"pmc_ids": ["123", "PMC456"]},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["task_id"], "dl_1")
+        self.assertEqual(response.get_json()["total"], 2)
+        downloader.return_value.start_download.assert_called_once_with(
+            ["PMC123", "PMC456"]
+        )
+
+    def test_download_online_start_failure_returns_500(self) -> None:
+        with mock.patch(
+            "services.search.online_downloader.get_online_downloader"
+        ) as downloader:
+            downloader.return_value.start_download.side_effect = RuntimeError("boom")
+            response = self.client.post(
+                "/api/search/download_online", json={"pmc_ids": ["PMC123"]}
+            )
+        self.assertEqual(response.status_code, 500)
+
+    def test_retry_download_from_failed_task_and_direct_ids(self) -> None:
+        class Task:
+            failed_pmc_ids = ["PMC123"]
+
+        class Manager:
+            def get_task(self, task_id):
+                return Task() if task_id == "t1" else None
+
+        with mock.patch(
+            "services.search.online_downloader.get_task_manager",
+            return_value=Manager(),
+        ), mock.patch(
+            "services.search.online_downloader.get_online_downloader"
+        ) as downloader:
+            downloader.return_value.start_download.return_value = "dl_2"
+            response = self.client.post(
+                "/api/search/retry_download", json={"task_id": "t1"}
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["task_id"], "dl_2")
+        self.assertEqual(response.get_json()["retry_count"], 1)
+        downloader.return_value.start_download.assert_called_once_with(["PMC123"])
+
+        class EmptyTask:
+            failed_pmc_ids = []
+
+        class EmptyManager:
+            def get_task(self, task_id):
+                return EmptyTask()
+
+        with mock.patch(
+            "services.search.online_downloader.get_task_manager",
+            return_value=EmptyManager(),
+        ):
+            empty = self.client.post(
+                "/api/search/retry_download", json={"task_id": "t1"}
+            )
+        self.assertEqual(empty.status_code, 400)
+        with mock.patch(
+            "services.search.online_downloader.get_online_downloader"
+        ) as downloader:
+            downloader.return_value.start_download.return_value = "dl_3"
+            direct = self.client.post(
+                "/api/search/retry_download", json={"pmc_ids": ["42"]}
+            )
+        self.assertEqual(direct.status_code, 200)
+        self.assertEqual(direct.get_json()["retry_count"], 1)
+
+    def test_clear_download_history_success_and_error(self) -> None:
+        class Manager:
+            def clear_history(self):
+                return 3
+
+        with mock.patch(
+            "services.search.online_downloader.get_task_manager",
+            return_value=Manager(),
+        ):
+            response = self.client.post("/api/search/clear_download_history")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["cleared"], 3)
+
+        class BadManager:
+            def clear_history(self):
+                raise RuntimeError("boom")
+
+        with mock.patch(
+            "services.search.online_downloader.get_task_manager",
+            return_value=BadManager(),
+        ):
+            error = self.client.post("/api/search/clear_download_history")
+        self.assertEqual(error.status_code, 500)
 
     def test_annotations_unknown_paper_returns_404(self) -> None:
         self.assertEqual(self.client.get("/api/papers/nope/annotations").status_code, 404)

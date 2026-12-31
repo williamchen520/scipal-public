@@ -25,11 +25,10 @@
             }
             panel.innerHTML = reviews.map((review) => {
                 const rate = review.stats && review.stats.pass_rate != null
-                    ? `${Math.round(review.stats.pass_rate * 100)}%` : '—';
-                const href = `/reviews.html?review_id=${encodeURIComponent(review.review_id)}`;
-                return `<a class="history-item" href="${href}">
+                    ? `${escapeHtml(Math.round(review.stats.pass_rate * 100))}%` : '—';
+                return `<a class="history-item" href="/reviews.html?review_id=${encodeURIComponent(review.review_id)}">
                     <div class="history-title">${escapeHtml(review.topic || '(无标题)')}</div>
-                    <div class="history-meta">${formatTime(review.created_at)} · 通过率 ${rate}</div>
+                    <div class="history-meta">${escapeHtml(formatTime(review.created_at))} · 通过率 ${escapeHtml(rate)}</div>
                 </a>`;
             }).join('');
         } catch (err) {

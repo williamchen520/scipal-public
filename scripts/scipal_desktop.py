@@ -18,11 +18,11 @@ if str(ROOT) not in sys.path:
 from scripts.desktop_common import remote_target
 
 
-def build_url(base_url: str, page: str, token: str) -> str:
+def build_url(base_url: str, page: str, code: str) -> str:
     page = page if page.startswith("/") else "/" + page
     parsed = urllib.parse.urlsplit(base_url.rstrip("/") + page)
     query = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
-    query.append(("desktop_token", token))
+    query.append(("desktop_code", code))
     return urllib.parse.urlunsplit((
         parsed.scheme, parsed.netloc, parsed.path,
         urllib.parse.urlencode(query), parsed.fragment,
@@ -147,9 +147,12 @@ def main(argv: list[str] | None = None) -> int:
     server = make_server("127.0.0.1", args.port, app, threaded=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    from api_server_factory import create_desktop_exchange_code
+
+    exchange_code = create_desktop_exchange_code()
     url = build_url(
         f"http://127.0.0.1:{server.server_port}",
-        target_page, token,
+        target_page, exchange_code,
     )
     print(f"SCIPAL_DESKTOP url={url}", flush=True)
     if args.print_url:

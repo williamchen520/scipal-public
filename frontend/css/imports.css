@@ -1,0 +1,26 @@
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f5f6f8; color: #202124; }
+    header { padding: 18px 24px; background: #fff; border-bottom: 1px solid #e3e5e8; display: flex; gap: 18px; align-items: center; }
+    header a { color: #1a5fb4; text-decoration: none; }
+    main { max-width: 920px; margin: 28px auto; padding: 0 18px; }
+    .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin: 10px 0 6px; }
+    input[type=text] { width: 360px; padding: 9px 10px; border: 1px solid #cfd3d8; border-radius: 7px; }
+    input[type=file] { margin: 6px 0; }
+    button { padding: 9px 16px; border: 0; border-radius: 7px; background: #1a5fb4; color: #fff; cursor: pointer; margin-right: 8px; }
+    button.secondary { background: #e9edf3; color: #1a5fb4; }
+    button:disabled { opacity: .45; cursor: default; }
+    pre { background: #0f1720; color: #d7e2ee; padding: 14px; border-radius: 8px; overflow: auto; max-height: 420px; }
+    .muted { color: #6b7280; font-size: 13px; }
+    .error { color: #b42318; white-space: pre-wrap; }
+    .timeline { display: grid; gap: 10px; }
+    .item { border: 1px solid #e3e5e8; border-radius: 8px; padding: 12px; }
+    .item.needs_review { border-color: #d97706; background: #fffbeb; }
+    .item.failed { border-color: #b42318; background: #fef3f2; }
+    .item.built, .item.indexed { border-color: #15803d; background: #f0fdf4; }
+    .item-head { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e9edf3; color: #1a5fb4; }
+    .stage { color: #6b7280; font-size: 12px; }
+    .item-error { color: #b42318; font-size: 13px; margin-top: 6px; }
+    .history { display: grid; gap: 8px; }
+    .history-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid #e3e5e8; border-radius: 8px; }
+    .history-item button { margin: 0; }

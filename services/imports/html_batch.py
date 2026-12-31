@@ -147,11 +147,26 @@ def run_batch(
         return report
 
     if to_import:
+        from services.imports.upload import stage_trusted_file
+
+        staged_items = []
+        for item in to_import:
+            item = dict(item)
+            staged = stage_trusted_file(item["staged_path"], tenant_id=report["tenant_id"])
+            item["staged_path"] = staged["staged_path"]
+            item["content_hash"] = staged["content_hash"]
+            if item.get("fallback_path"):
+                item["fallback_path"] = stage_trusted_file(
+                    item["fallback_path"], tenant_id=report["tenant_id"],
+                )["staged_path"]
+            staged_items.append(item)
+        to_import = staged_items
         result = session.create_import(
             tenant_id=report["tenant_id"],
             library_id=report["library_id"],
             origin="api",
             items=to_import,
+            allow_absolute_paths=True,
         )
         report["import_id"] = result["import_id"]
         processed = process_import(

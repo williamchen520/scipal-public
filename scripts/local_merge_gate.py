@@ -11,6 +11,7 @@ import argparse
 import getpass
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -29,15 +30,21 @@ from scripts.approve_exception import (  # noqa: E402
     credential_digest,
     verify_credential,
 )
+from scripts.precheck_change_size import build_v2_report  # noqa: E402
+from scripts.governance_gate import check as governance_gate_check  # noqa: E402
 
 REPORT_SCHEMA = "scipal.local_merge_gate.v2"
 LEGACY_SCHEMA = "scipal.local_merge_gate.v1"
+GOVERNANCE_REPORT_SCHEMA = "scipal.local_merge_gate.governance.v1"
 BASELINE_REF = "github/dev"
 EXPECTED_GITHUB_REPO = "github.com/williamchen520/sci-pal"
 PYTHON_REQUIRED = (3, 12)
+COVERAGE_BASELINE_REL = "docs/security/capability-route-coverage-baseline.json"
 GATE_FILES = (
     "scripts/local_merge_gate.py",
     "scripts/local_ci.py",
+    "scripts/precheck_change_size.py",
+    "scripts/classify_changes.py",
     "scripts/run_tests.py",
     "scripts/test_runner_worker.py",
     "scripts/test_resources.py",
@@ -142,6 +149,67 @@ def gate_change_files(
     )
 
 
+def _changed_paths(merge_base: str) -> list[str]:
+    output = _git("diff", "--name-only", f"{merge_base}..HEAD")
+    return sorted(path for path in output.splitlines() if path.strip())
+
+
+def governance_gate_report(paths: list[str]) -> dict[str, Any]:
+    """Record the advisory governance preflight for the changed paths."""
+    try:
+        result = governance_gate_check(paths=paths, ops=())
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "schema": GOVERNANCE_REPORT_SCHEMA,
+            "blocked": True,
+            "approval_required": True,
+            "triggers": [],
+            "paths": list(paths),
+            "error": str(exc),
+        }
+    triggers = []
+    for trigger in result.get("triggers", []):
+        if not isinstance(trigger, dict):
+            continue
+        triggers.append(
+            {
+                "id": str(trigger.get("id") or ""),
+                "name": str(trigger.get("name") or ""),
+                "reason": str(trigger.get("reason") or ""),
+                "path_hit": bool(trigger.get("path_hit")),
+                "op_hit": bool(trigger.get("op_hit")),
+                "line_hit": bool(trigger.get("line_hit")),
+            }
+        )
+    return {
+        "schema": GOVERNANCE_REPORT_SCHEMA,
+        "blocked": bool(result.get("blocked")),
+        "approval_required": bool(result.get("approval_required")),
+        "triggers": triggers,
+        "paths": list(paths),
+    }
+
+
+def ratchet_increase_reasons(
+    current: Mapping[str, Any], baseline: Mapping[str, Any]
+) -> list[str]:
+    """Reasons the coverage debt ratchet increased relative to the base ref."""
+    reasons: list[str] = []
+    for key in ("uncovered_routes", "uncovered_ratchet"):
+        value = current.get(key)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            reasons.append(f"coverage baseline {key} is missing or invalid")
+            continue
+        previous = baseline.get(key) if isinstance(baseline, Mapping) else None
+        if (
+            isinstance(previous, int)
+            and not isinstance(previous, bool)
+            and value > previous
+        ):
+            reasons.append(f"coverage {key} increased from {previous} to {value}")
+    return reasons
+
+
 def _exception_audit_has_entry(
     audit_log: Path,
     credential: Mapping[str, Any],
@@ -175,6 +243,7 @@ def validate_exception_credential(
     passphrase: str,
     audit_log: Path,
     public_key_path: Path | None = None,
+    allowed_categories: set[str] | None = None,
 ) -> list[str]:
     errors: list[str] = []
     if credential.get("schema") != EXCEPTION_SCHEMA:
@@ -185,8 +254,10 @@ def validate_exception_credential(
         errors.append("exception credential base does not match gate base")
     if str(credential.get("entrypoint") or "") != "human-cli":
         errors.append("exception credential was not created by human-cli")
-    if str(credential.get("category") or "") not in {"gate_change", "bootstrap"}:
-        errors.append("exception credential category is not gate_change/bootstrap")
+    if allowed_categories is None:
+        allowed_categories = {"gate_change", "bootstrap"}
+    if str(credential.get("category") or "") not in allowed_categories:
+        errors.append("exception credential category is not allowed for this change")
     if not verify_credential(
         dict(credential),
         passphrase,
@@ -205,8 +276,10 @@ def test_manifest_policy_errors(
     current_suites: Mapping[str, Any],
 ) -> list[str]:
     errors: list[str] = []
-    for module, layer in baseline_layers.items():
-        if current_layers.get(module) != layer:
+    baseline_modules = baseline_layers.get("modules") or {}
+    current_modules = current_layers.get("modules") or {}
+    for module, layer in baseline_modules.items():
+        if current_modules.get(module) != layer:
             errors.append(f"tests/test_layers.json: removed or changed module {module}")
     if baseline_suites.get("schema") != current_suites.get("schema"):
         errors.append("tests/test_suites.json: schema changed")
@@ -263,6 +336,8 @@ def build_report(
     test_target_sha256: str,
     test_target_count: int,
     exception_approval: Mapping[str, Any] | None = None,
+    pre002: Mapping[str, Any] | None = None,
+    governance_gate: Mapping[str, Any] | None = None,
     generated_at: str = "",
 ) -> dict[str, Any]:
     report: dict[str, Any] = {
@@ -293,6 +368,10 @@ def build_report(
     }
     if exception_approval:
         report["exception_approval"] = dict(exception_approval)
+    if pre002 is not None:
+        report["pre002"] = dict(pre002)
+    if governance_gate is not None:
+        report["governance_gate"] = dict(governance_gate)
     report["report_sha256"] = _report_digest(report)
     return report
 
@@ -348,6 +427,42 @@ def verify_report(
         errors.append("gate report test_target_sha256 does not match selected tests")
     if int(report.get("test_target_count") or 0) != int(test_target_count):
         errors.append("gate report test_target_count does not match selected tests")
+    pre002 = report.get("pre002")
+    if pre002 is not None:
+        if not isinstance(pre002, Mapping):
+            errors.append("gate report pre002 is not an object")
+        else:
+            if pre002.get("policy_version") != "pre002-v2":
+                errors.append("gate report pre002 policy_version is invalid")
+            if pre002.get("decision") == "BLOCK" and not report.get("exception_approval"):
+                errors.append("gate report pre002 decision is BLOCK")
+            risk = pre002.get("risk")
+            if (
+                isinstance(risk, Mapping)
+                and risk.get("approval_required")
+                and not risk.get("approval_source")
+                and not report.get("exception_approval")
+            ):
+                errors.append("gate report pre002 has no approval source")
+    governance = report.get("governance_gate")
+    if governance is not None:
+        if not isinstance(governance, Mapping):
+            errors.append("gate report governance_gate is not an object")
+        else:
+            if governance.get("schema") != GOVERNANCE_REPORT_SCHEMA:
+                errors.append("gate report governance_gate schema is invalid")
+            if governance.get("blocked"):
+                approved = bool(report.get("exception_approval"))
+                if (
+                    isinstance(pre002, Mapping)
+                    and isinstance(pre002.get("risk"), Mapping)
+                    and pre002["risk"].get("approval_source")
+                ):
+                    approved = True
+                if not approved:
+                    errors.append(
+                        "gate report governance_gate blocked without approval source"
+                    )
     if str(report.get("report_sha256") or "") != _report_digest(report):
         errors.append("gate report report_sha256 does not match report content")
     return errors
@@ -364,6 +479,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--exception-credential", default="")
     parser.add_argument("--exception-audit-log", default=str(DEFAULT_EXCEPTION_AUDIT_LOG))
     parser.add_argument("--exception-public-key", default="")
+    parser.add_argument(
+        "--require-test-db",
+        action="store_true",
+        help="require the PostgreSQL-backed default test run (release gate)",
+    )
+    parser.add_argument(
+        "--env-file",
+        default="",
+        help="optional test environment file; forwarded to local_ci",
+    )
     args = parser.parse_args(argv)
     if sys.version_info[:2] != PYTHON_REQUIRED:
         print(
@@ -393,6 +518,14 @@ def main(argv: list[str] | None = None) -> int:
         baseline_suites = json.loads(
             _git_bytes("show", f"{BASELINE_REF}:tests/test_suites.json").decode("utf-8")
         )
+        try:
+            baseline_coverage = json.loads(
+                _git_bytes(
+                    "show", f"{BASELINE_REF}:{COVERAGE_BASELINE_REL}"
+                ).decode("utf-8")
+            )
+        except subprocess.CalledProcessError:
+            baseline_coverage = {}
     except (ValueError, subprocess.CalledProcessError) as exc:
         print(f"LOCAL_MERGE_GATE_FAILED baseline unavailable: {exc}", file=sys.stderr)
         return 1
@@ -402,6 +535,18 @@ def main(argv: list[str] | None = None) -> int:
     current_suites = json.loads(
         (ROOT / "tests" / "test_suites.json").read_text(encoding="utf-8")
     )
+    try:
+        current_coverage = json.loads(
+            (ROOT / COVERAGE_BASELINE_REL).read_text(encoding="utf-8")
+        )
+    except (OSError, json.JSONDecodeError):
+        current_coverage = {}
+    ratchet_reasons = ratchet_increase_reasons(current_coverage, baseline_coverage)
+    try:
+        changed_paths = _changed_paths(merge_base_sha)
+    except subprocess.CalledProcessError:
+        changed_paths = []
+    governance_report = governance_gate_report(changed_paths)
     test_manifest_errors = test_manifest_policy_errors(
         baseline_layers,
         current_layers,
@@ -412,10 +557,22 @@ def main(argv: list[str] | None = None) -> int:
         {path: gate_files[path] for path in GATE_GUARD_FILES},
         {path: baseline_gate_files[path] for path in GATE_GUARD_FILES},
     )
-    approval_reasons = changed_gate_files + test_manifest_errors
+    approval_reasons = changed_gate_files + test_manifest_errors + ratchet_reasons
+    try:
+        pre002 = build_v2_report(merge_base_sha)
+    except Exception as exc:  # noqa: BLE001
+        print(f"LOCAL_MERGE_GATE_FAILED pre002 risk report: {exc}", file=sys.stderr)
+        return 2
+    if pre002.get("decision") == "BLOCK":
+        approval_reasons.append("pre002-risk")
     exception_approval: dict[str, Any] | None = None
     if approval_reasons:
         if args.exception_credential:
+            allowed_categories = {"gate_change", "bootstrap"}
+            if ratchet_reasons:
+                allowed_categories.add("policy_exception")
+            if "pre002-risk" in approval_reasons:
+                allowed_categories.add("other")
             try:
                 credential = json.loads(
                     Path(args.exception_credential).read_text(encoding="utf-8-sig")
@@ -438,6 +595,7 @@ def main(argv: list[str] | None = None) -> int:
                     passphrase=passphrase,
                     audit_log=Path(args.exception_audit_log),
                     public_key_path=public_key_path,
+                    allowed_categories=allowed_categories,
                 )
             except (OSError, ValueError, json.JSONDecodeError) as exc:
                 print(f"LOCAL_MERGE_GATE_FAILED exception credential: {exc}", file=sys.stderr)
@@ -478,6 +636,7 @@ def main(argv: list[str] | None = None) -> int:
                 dependency_files=dependency_files,
                 test_target_sha256="",
                 test_target_count=0,
+                governance_gate=governance_report,
             )
             report_path.parent.mkdir(parents=True, exist_ok=True)
             report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -521,6 +680,36 @@ def main(argv: list[str] | None = None) -> int:
             f"schema={report.get('schema')}"
         )
         return 0
+    if governance_report.get("blocked") and not exception_approval:
+        report = build_report(
+            commit=commit,
+            tree=tree,
+            base=args.base,
+            merge_base_sha=merge_base_sha,
+            status="human_approval_required",
+            local_ci_exit_code=2,
+            summary={},
+            gate_files=gate_files,
+            dependency_files=dependency_files,
+            test_target_sha256="",
+            test_target_count=0,
+            pre002=pre002,
+            governance_gate=governance_report,
+        )
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(
+            "LOCAL_MERGE_GATE_HUMAN_APPROVAL_REQUIRED governance-gate",
+            file=sys.stderr,
+        )
+        print(
+            "obtain external human review approval (no env self-approval bypass)",
+            file=sys.stderr,
+        )
+        return 2
     if not clean:
         print("LOCAL_MERGE_GATE_FAILED tracked working tree is dirty", file=sys.stderr)
         return 1
@@ -531,8 +720,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"LOCAL_MERGE_GATE_FAILED {exc}", file=sys.stderr)
         return 1
     try:
+        test_command = [sys.executable, str(ROOT / "scripts" / "local_ci.py")]
+        if args.require_test_db:
+            test_command.append("--require-test-db")
+        if args.env_file:
+            test_command.extend(["--env-file", args.env_file])
         proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "local_ci.py")],
+            test_command,
             cwd=ROOT,
         )
         summary_path = ROOT / TEST_SUMMARY
@@ -564,6 +758,9 @@ def main(argv: list[str] | None = None) -> int:
             dependency_files=dependency_files,
             test_target_sha256=test_target_sha256,
             test_target_count=test_target_count,
+            exception_approval=exception_approval,
+            pre002=pre002,
+            governance_gate=governance_report,
         )
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

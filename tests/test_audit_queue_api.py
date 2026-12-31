@@ -47,6 +47,26 @@ class AuditQueueApiTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["status"], "reviewed")
 
+    def test_mark_requires_login(self):
+        response = self.client.post(
+            f"/api/audit/queue/{self.event['queue_id']}", json={"status": "reviewed"}
+        )
+        self.assertEqual(response.status_code, 401)
+
+    def test_mark_invalid_status_returns_400(self):
+        self._login()
+        response = self.client.post(
+            f"/api/audit/queue/{self.event['queue_id']}", json={"status": "done"}
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_mark_missing_item_returns_404(self):
+        self._login()
+        response = self.client.post(
+            "/api/audit/queue/aq_missing", json={"status": "reviewed"}
+        )
+        self.assertEqual(response.status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

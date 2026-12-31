@@ -20,11 +20,22 @@ import json
 import os
 import sys
 import time
-import urllib.error
-import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.github_api import (  # noqa: E402
+    DEFAULT_BACKOFF,
+    DEFAULT_RETRIES,
+    DEFAULT_TIMEOUT,
+    TRANSIENT_STATUS,
+    request_json,
+)
 
 API = "https://api.github.com"
 OK_CONCLUSIONS = {"success", "neutral", "skipped"}
@@ -91,21 +102,25 @@ def summarize_checks(runs: list[dict[str, Any]]) -> CheckSummary:
     )
 
 
-def _request(token: str, method: str, path: str, payload: dict[str, Any] | None = None) -> tuple[int, Any]:
-    data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-    if data is not None:
-        headers["Content-Type"] = "application/json"
-    request = urllib.request.Request(f"{API}{path}", data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=45) as response:
-            return response.status, json.loads(response.read() or b"null")
-    except urllib.error.HTTPError as exc:
-        return exc.code, json.loads(exc.read() or b"null")
+def _request(
+    token: str,
+    method: str,
+    path: str,
+    payload: dict[str, Any] | None = None,
+    *,
+    timeout: float = DEFAULT_TIMEOUT,
+    retries: int = DEFAULT_RETRIES,
+    backoff: float = DEFAULT_BACKOFF,
+) -> tuple[int, Any]:
+    return request_json(
+        token,
+        path,
+        method=method,
+        payload=payload,
+        timeout=timeout,
+        retries=retries,
+        backoff=backoff,
+    )
 
 
 def _labels(pr: dict[str, Any]) -> set[str]:
@@ -121,30 +136,66 @@ def wait_and_merge(
     timeout: int = 3600,
     interval: int = 30,
     merge: bool = False,
+    http_timeout: float = DEFAULT_TIMEOUT,
+    retries: int = DEFAULT_RETRIES,
+    backoff: float = DEFAULT_BACKOFF,
+    text: bool = False,
 ) -> int:
+    def emit(payload: dict[str, Any], line: str) -> None:
+        print(line if text else json.dumps(payload, ensure_ascii=False), flush=True)
+
     deadline = time.time() + max(1, timeout)
     initial_sha = ""
     while time.time() < deadline:
-        status, pr = _request(token, "GET", f"/repos/{repo}/pulls/{pr_number}")
-        if status >= 400:
-            print(json.dumps({"ok": False, "error": f"PR fetch HTTP {status}", "detail": pr}, ensure_ascii=False))
+        status, pr = _request(
+            token,
+            "GET",
+            f"/repos/{repo}/pulls/{pr_number}",
+            timeout=http_timeout,
+            retries=retries,
+            backoff=backoff,
+        )
+        if status >= 400 or status == 0 or not isinstance(pr, dict):
+            emit(
+                {"ok": False, "error": f"PR fetch HTTP {status}", "detail": pr},
+                f"MERGE_FAILED reason=pr_fetch status={status}",
+            )
             return 1
         sha = str(pr.get("head", {}).get("sha") or "")
         if not initial_sha:
             initial_sha = sha
             if approved_sha and approved_sha != sha:
-                print(json.dumps({"ok": False, "reason": "approved SHA mismatch", "approved": approved_sha, "head": sha}, ensure_ascii=False))
+                emit(
+                    {"ok": False, "reason": "approved SHA mismatch", "approved": approved_sha, "head": sha},
+                    f"MERGE_FAILED reason=sha_mismatch approved={approved_sha} head={sha}",
+                )
                 return 2
             if "merge-approved" not in _labels(pr):
-                print(json.dumps({"ok": False, "reason": "label merge-approved is required"}, ensure_ascii=False))
+                emit(
+                    {"ok": False, "reason": "label merge-approved is required"},
+                    f"MERGE_FAILED reason=label_required pr={pr_number}",
+                )
                 return 2
         elif sha != initial_sha:
-            print(json.dumps({"ok": False, "reason": "head SHA changed after approval", "old": initial_sha, "new": sha}, ensure_ascii=False))
+            emit(
+                {"ok": False, "reason": "head SHA changed after approval", "old": initial_sha, "new": sha},
+                f"MERGE_FAILED reason=head_changed old={initial_sha} new={sha}",
+            )
             return 2
 
-        status, runs = _request(token, "GET", f"/repos/{repo}/commits/{sha}/check-runs?per_page=100")
-        if status >= 400:
-            print(json.dumps({"ok": False, "error": f"check-runs HTTP {status}"}, ensure_ascii=False))
+        status, runs = _request(
+            token,
+            "GET",
+            f"/repos/{repo}/commits/{sha}/check-runs?per_page=100",
+            timeout=http_timeout,
+            retries=retries,
+            backoff=backoff,
+        )
+        if status >= 400 or status == 0 or not isinstance(runs, dict):
+            emit(
+                {"ok": False, "error": f"check-runs HTTP {status}"},
+                f"MERGE_FAILED reason=check_runs status={status}",
+            )
             return 1
         summary = summarize_checks((runs or {}).get("check_runs") or [])
         state = {
@@ -155,27 +206,89 @@ def wait_and_merge(
             "checks": summary.as_dict(),
             "at": datetime.now(timezone.utc).isoformat(),
         }
-        print(json.dumps(state, ensure_ascii=False), flush=True)
+        emit(
+            state,
+            f"MERGE_WAIT pr={pr_number} head={sha} mergeable={bool(pr.get('mergeable'))} "
+            f"pending={len(summary.pending)} red={len(summary.red)}",
+        )
         if summary.red:
-            print(json.dumps({"ok": False, "reason": "red checks", "red": summary.red}, ensure_ascii=False))
+            emit(
+                {"ok": False, "reason": "red checks", "red": summary.red},
+                f"MERGE_FAILED reason=red_checks red={','.join(summary.red)}",
+            )
             return 2
         if summary.green and pr.get("mergeable") is True and pr.get("mergeable_state") != "blocked":
             if not merge:
-                print(json.dumps({"ok": True, "reason": "ready; --merge not set"}, ensure_ascii=False))
+                emit(
+                    {"ok": True, "reason": "ready; --merge not set"},
+                    f"MERGE_READY pr={pr_number} head={sha}",
+                )
                 return 0
-            status, result = _request(
-                token,
-                "PUT",
-                f"/repos/{repo}/pulls/{pr_number}/merge",
-                {"merge_method": "squash", "sha": sha},
-            )
-            if status >= 400:
-                print(json.dumps({"ok": False, "reason": "merge rejected", "status": status, "detail": result}, ensure_ascii=False))
+            merge_payload = {"merge_method": "squash", "sha": sha}
+            last_status, last_result = 0, {}
+            for merge_attempt in range(max(0, retries) + 1):
+                status, result = _request(
+                    token,
+                    "PUT",
+                    f"/repos/{repo}/pulls/{pr_number}/merge",
+                    merge_payload,
+                    timeout=http_timeout,
+                    retries=0,
+                    backoff=backoff,
+                )
+                if (
+                    200 <= status < 300
+                    and isinstance(result, dict)
+                    and result.get("merged")
+                ):
+                    emit(
+                        {"ok": True, "merged": True, "sha": result.get("sha")},
+                        f"MERGE_DONE pr={pr_number} head={sha} merge_sha={result.get('sha') or ''}",
+                    )
+                    return 0
+                last_status, last_result = status, result
+                # A timeout or 405 may mean the merge actually landed. Read the
+                # PR back before retrying so we never duplicate the merge.
+                check_status, pr_now = _request(
+                    token,
+                    "GET",
+                    f"/repos/{repo}/pulls/{pr_number}",
+                    timeout=http_timeout,
+                    retries=retries,
+                    backoff=backoff,
+                )
+                if (
+                    check_status < 400
+                    and isinstance(pr_now, dict)
+                    and pr_now.get("merged")
+                ):
+                    merge_sha = str(pr_now.get("merge_commit_sha") or result.get("sha") or sha)
+                    emit(
+                        {"ok": True, "merged": True, "sha": merge_sha, "recovered": True},
+                        f"MERGE_DONE pr={pr_number} head={sha} merge_sha={merge_sha} recovered=True",
+                    )
+                    return 0
+                if status in TRANSIENT_STATUS or status == 0:
+                    if merge_attempt < retries:
+                        if backoff > 0:
+                            time.sleep(float(backoff) * (merge_attempt + 1))
+                        continue
+
+                emit(
+                    {"ok": False, "reason": "merge rejected", "status": status, "detail": result},
+                    f"MERGE_FAILED reason=merge_rejected status={status}",
+                )
                 return 1
-            print(json.dumps({"ok": True, "merged": result.get("merged"), "sha": result.get("sha")}, ensure_ascii=False))
-            return 0
+            emit(
+                {"ok": False, "reason": "merge request failed", "status": last_status, "detail": last_result},
+                f"MERGE_FAILED reason=merge_request status={last_status}",
+            )
+            return 1
         time.sleep(max(5, interval))
-    print(json.dumps({"ok": False, "reason": "timeout", "head": initial_sha}, ensure_ascii=False))
+    emit(
+        {"ok": False, "reason": "timeout", "head": initial_sha},
+        f"MERGE_FAILED reason=timeout head={initial_sha}",
+    )
     return 1
 
 
@@ -187,10 +300,18 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=3600)
     parser.add_argument("--interval", type=int, default=30)
     parser.add_argument("--merge", action="store_true", help="actually squash merge when green")
+    parser.add_argument("--http-timeout", type=float, default=DEFAULT_TIMEOUT)
+    parser.add_argument("--retries", type=int, default=DEFAULT_RETRIES)
+    parser.add_argument("--backoff", type=float, default=DEFAULT_BACKOFF)
+    parser.add_argument("--text", action="store_true", help="print plain-text lines instead of JSON")
     args = parser.parse_args()
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("SCIPAL_GITHUB_TOKEN") or ""
     if not token:
-        print(json.dumps({"ok": False, "error": "GITHUB_TOKEN or SCIPAL_GITHUB_TOKEN is required"}, ensure_ascii=False))
+        print(
+            "MERGE_FAILED reason=missing_token"
+            if args.text
+            else json.dumps({"ok": False, "error": "GITHUB_TOKEN or SCIPAL_GITHUB_TOKEN is required"}, ensure_ascii=False)
+        )
         return 2
     return wait_and_merge(
         args.repo,
@@ -200,6 +321,10 @@ def main() -> int:
         timeout=args.timeout,
         interval=args.interval,
         merge=args.merge,
+        http_timeout=args.http_timeout,
+        retries=args.retries,
+        backoff=args.backoff,
+        text=args.text,
     )
 
 

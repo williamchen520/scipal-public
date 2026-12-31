@@ -18,6 +18,10 @@ SKIP = {"BEGIN", "COMMIT"}
 
 def statements(sql: str) -> list[str]:
     """Return the migration as one script; never split on semicolons."""
+    # Some historical migrations contain UTF-8 BOMs, including mid-file BOMs
+    # from files that were concatenated. PostgreSQL treats U+FEFF as a syntax
+    # error, so remove it before sending the script.
+    sql = sql.replace("\ufeff", "")
     # sql_guard markers are tooling comments, not valid PostgreSQL comments.
     text = re.sub(r"^\s*#\s*sql_guard[^\n]*\n?", "", sql, flags=re.MULTILINE).strip()
     return [text] if text else []
@@ -48,7 +52,7 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--allow-destructive", action="store_true")
     args = parser.parse_args()
-    parts = statements(Path(args.sql).read_text(encoding="utf-8"))
+    parts = statements(Path(args.sql).read_text(encoding="utf-8-sig"))
     risks = destructive(parts[0]) if parts else []
     print(f"statements={len(parts)} apply={args.apply} destructive={risks or 'none'}")
     if risks and not args.allow_destructive:

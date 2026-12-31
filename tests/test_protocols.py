@@ -330,6 +330,24 @@ class ProtocolRoutesTests(unittest.TestCase):
             0,
         )
 
+    def test_attachment_upload_requires_file_and_delete_missing_404(self) -> None:
+        self.client.post("/api/protocols/import", json={"payload": FIXTURE})
+        run = self.client.post(
+            "/api/protocols/px_test_001/runs", json={"title": "R"}
+        ).get_json()["run"]
+        missing = self.client.post(
+            f"/api/experiments/{run['run_id']}/attachments",
+            data={},
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(missing.status_code, 400)
+        self.assertEqual(
+            self.client.delete(
+                f"/api/experiments/{run['run_id']}/attachments/nope"
+            ).status_code,
+            404,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

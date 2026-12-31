@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
 
@@ -16,27 +17,36 @@ class OnlineIngestTests(unittest.TestCase):
             with self.assertRaises(ingest.IngestError):
                 ingest._safe_url(value)
 
-    def test_redirect_revalidates_target(self) -> None:
-        calls = []
-
-        def safe(url):
-            calls.append(url)
-            if len(calls) > 1:
-                raise ingest.IngestError("blocked redirect target")
+    def test_fetch_uses_public_redirect_helper(self) -> None:
+        captured = {}
 
         class Response:
-            status_code = 302
-            headers = {"Location": "http://127.0.0.1/secret"}
+            status = 200
+            headers = {"Content-Type": "text/html"}
+            _offset = 0
 
-            def close(self):
-                pass
+            def read(self, size=-1):
+                body = b"<html></html>"
+                chunk = body[self._offset:self._offset + size]
+                self._offset += len(chunk)
+                return chunk
 
-        with mock.patch.object(ingest, "_safe_url", side_effect=safe), mock.patch.object(
-            ingest.requests, "get", return_value=Response()
-        ):
-            with self.assertRaises(ingest.IngestError):
-                ingest._fetch("https://public.example/paper")
-        self.assertEqual(len(calls), 2)
+            def getheader(self, name, default=""):
+                return self.headers.get(name, default)
+
+        @contextmanager
+        def fake_open(url, **kwargs):
+            captured["url"] = url
+            captured.update(kwargs)
+            yield Response()
+
+        with mock.patch.object(ingest, "open_public_url", side_effect=fake_open):
+            data, content_type = ingest._fetch("https://public.example/paper")
+        self.assertEqual(data, b"<html></html>")
+        self.assertEqual(content_type, "text/html")
+        self.assertEqual(captured["url"], "https://public.example/paper")
+        self.assertTrue(captured["follow_redirects"])
+        self.assertEqual(captured["max_redirects"], 5)
 
     def test_no_url_uses_abstract(self) -> None:
         with mock.patch.object(

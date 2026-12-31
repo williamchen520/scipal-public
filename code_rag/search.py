@@ -15,8 +15,10 @@ from code_rag.aliases import expand_query
 from code_rag.ranking import path_weight
 from code_rag.symbols import normalize_symbol
 
-MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", "models/bge-small-zh-v1.5")
-REVISION = os.environ.get("SCIPAL_CODE_EMBED_REVISION", "7999e1d3359715c523056ef9478215996d62a620")
+from config.paths import CODE_EMBEDDING_MODEL, CODE_EMBEDDING_REVISION
+
+MODEL = CODE_EMBEDDING_MODEL
+REVISION = CODE_EMBEDDING_REVISION
 _MODEL = None
 _MODEL_LOCK = threading.Lock()
 
@@ -200,9 +202,11 @@ def search(
         rows = conn.execute(
             """
             SELECT u.unit_id, u.library_id, u.snapshot_id, u.symbol_name, u.unit_type,
-                   u.text, u.start_line, u.end_line, f.path
+                   u.text, u.start_line, u.end_line, f.path, f.content_hash,
+                   s.source_id, s.commit_sha, s.ref, s.package_version
             FROM code_rag.code_units u
             JOIN code_rag.code_files f ON f.file_id=u.file_id
+            JOIN code_rag.code_snapshots s ON s.snapshot_id=u.snapshot_id
             WHERE u.unit_id = ANY(%s)
             """,
             (ids,),
@@ -241,6 +245,10 @@ def search(
                 "start_line": row["start_line"],
                 "end_line": row["end_line"],
                 "path": row["path"],
+                "content_hash": row["content_hash"] or "",
+                "source_id": row["source_id"] or "",
+                "commit_sha": row["commit_sha"] or "",
+                "package_version": row["package_version"] or row["ref"] or "",
                 "score": score,
             }
         )

@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "id": "imports.write",
+  "title": "Import session writes: upload, local paths, create, enqueue, process, metadata and retry",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "import_session",
+    "import_item",
+    "import_queue"
+  ],
+  "actions": [
+    "upload",
+    "import_local",
+    "create",
+    "enqueue",
+    "process",
+    "update_metadata",
+    "retry"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "imports.upload_import"},
+    {"method": "POST", "endpoint": "imports.import_local_paths"},
+    {"method": "POST", "endpoint": "imports.create_import"},
+    {"method": "POST", "endpoint": "imports.enqueue_import"},
+    {"method": "POST", "endpoint": "imports.process_import_route"},
+    {"method": "PATCH", "endpoint": "imports.update_item_metadata_route"},
+    {"method": "POST", "endpoint": "imports.retry_import"}
+  ],
+  "invariants": [
+    {
+      "id": "IMPORT-001",
+      "statement": "所有 import 写端点先做认证：未通过时返回 401、error=unauthorized、code=auth_required，并给出包含 SCIPAL_INTERNAL_TOKEN 的可操作提示。",
+      "denial": "未认证请求触及导入逻辑或返回非 401/缺少 hint 时失败。",
+      "implementation": "routes/imports.py",
+      "tests": [
+        "tests/test_imports_auth.py::ImportAuthTests.test_401_has_actionable_hint",
+        "tests/test_imports_auth.py::ImportAuthTests.test_all_import_writes_require_auth_and_hint"
+      ]
+    },
+    {
+      "id": "IMPORT-002",
+      "statement": "旧入口 /api/imports/local 与 POST /api/imports 标记 Deprecation=true 并给出 Link 指向 /api/imports/upload；/api/imports/upload 不标记。",
+      "denial": "旧入口未标记弃用或 Link 指向错误时失败。",
+      "implementation": "routes/imports.py",
+      "tests": [
+        "tests/test_imports_auth.py::ImportAuthTests.test_legacy_local_entry_is_deprecated",
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_local_route_returns_201_and_maps_error_to_400",
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_create_import_returns_201_deprecated_and_maps_session_error"
+      ]
+    },
+    {
+      "id": "IMPORT-003",
+      "statement": "upload/local 写路由成功返回 201 并委托服务层暂存；UploadError 映射 400；服务层拒绝缺失路径、非法扩展名、超大文件与超过文件数上限。",
+      "denial": "成功导入未暂存、UploadError 未映射 400、或非法文件被接受时失败。",
+      "implementation": "routes/imports.py",
+      "tests": [
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_upload_route_returns_201_and_maps_error_to_400",
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_local_route_returns_201_and_maps_error_to_400",
+        "tests/test_import_upload.py::UploadTests.test_valid_upload_stages_and_creates_session",
+        "tests/test_import_upload.py::UploadTests.test_extension_rejected",
+        "tests/test_import_upload.py::UploadTests.test_oversize_rejected",
+        "tests/test_import_upload.py::UploadTests.test_too_many_files_rejected",
+        "tests/test_import_local.py::LocalImportTests.test_local_paths_staged",
+        "tests/test_import_local.py::LocalImportTests.test_missing_path_rejected",
+        "tests/test_import_local.py::LocalImportTests.test_extension_rejected"
+      ]
+    },
+    {
+      "id": "IMPORT-004",
+      "statement": "create_import 成功返回 201；服务层拒绝空 items、非法 origin、缺失 library 与超过 item 上限时路由返回 400。",
+      "denial": "非法 import session 被创建、或错误未映射 400 时失败。",
+      "implementation": "routes/imports.py",
+      "tests": [
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_create_import_returns_201_deprecated_and_maps_session_error",
+        "tests/test_import_session.py::ImportSessionTests.test_empty_items_rejected",
+        "tests/test_import_session.py::ImportSessionTests.test_invalid_origin_rejected",
+        "tests/test_import_session.py::ImportSessionTests.test_missing_library_rejected",
+        "tests/test_import_session.py::ImportSessionTests.test_too_many_items_rejected"
+      ]
+    },
+    {
+      "id": "IMPORT-005",
+      "statement": "enqueue/process 在调用 requeue/process_import 前校验租户与对象权限：跨租户返回 404 且不触发变更；own import 成功 200；QueueError 映射 409；ImportSessionError 映射 404。",
+      "denial": "跨租户仍入队/处理、QueueError 未映射 409、或缺失 import 未返回 404 时失败。",
+      "implementation": "routes/imports.py",
+      "tests": [
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_enqueue_requeues_own_import_and_rejects_other_tenant",
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_enqueue_maps_queue_error_to_409",
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_process_runs_own_import_and_rejects_other_tenant"
+      ]
+    },
+    {
+      "id": "IMPORT-006",
+      "statement": "metadata PATCH：合法字段合并并写审计；未知字段与非法 year 400；跨租户在 update 前返回 404。",
+      "denial": "未知字段被写入、非法 year 被接受、或跨租户仍更新元数据时失败。",
+      "implementation": "routes/imports.py",
+      "tests": [
+        "tests/test_import_metadata_route.py::MetadataRouteTests.test_patch_metadata_returns_import",
+        "tests/test_import_metadata_route.py::MetadataRouteTests.test_unknown_field_is_400",
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_metadata_rejects_other_tenant_before_update",
+        "tests/test_import_session.py::ImportSessionTests.test_metadata_fields_merge_and_audit",
+        "tests/test_import_session.py::ImportSessionTests.test_metadata_rejects_unknown_field",
+        "tests/test_import_session.py::ImportSessionTests.test_metadata_rejects_bad_year"
+      ]
+    },
+    {
+      "id": "IMPORT-007",
+      "statement": "retry 在调用 retry_items 前校验租户：跨租户 404 且不触发重试；own import 返回 200；ImportSessionError 映射 404。",
+      "denial": "跨租户仍重试、或错误未映射 404 时失败。",
+      "implementation": "routes/imports.py",
+      "tests": [
+        "tests/test_imports_retry_owner.py::ImportRetryOrderTest.test_retry_checks_tenant_before_mutation",
+        "tests/test_imports_write_routes.py::ImportWriteRouteTests.test_retry_requeues_own_import_and_maps_missing"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖导入读取/列表/队列 worker 与原子上传去重实现。",
+    "不覆盖文件系统/对象存储真实写入与 PostgreSQL 事务/迁移。",
+    "不覆盖 routes/imports 之外的导入管线。"
+  ],
+  "defaults": {
+    "auth": "未认证 401 auth_required + SCIPAL_INTERNAL_TOKEN hint",
+    "legacy_endpoints": "/api/imports/local 与 POST /api/imports 标记 Deprecation",
+    "tenant": "调用服务前校验 import.tenant_id；跨租户 404",
+    "upload_limits": "扩展名白名单、MAX_FILE_BYTES、最多 50 文件；session item/元数据校验"
+  },
+  "migration": null
+}

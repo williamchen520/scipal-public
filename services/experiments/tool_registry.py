@@ -172,6 +172,8 @@ class PostgresToolStore:
                 "environment_digest=EXCLUDED.environment_digest, "
                 "evidence_digest=EXCLUDED.evidence_digest, "
                 "gate_results_json=EXCLUDED.gate_results_json, updated_at=now() "
+                "WHERE experiment_tools.release_status <> 'approved' "
+                "OR EXCLUDED.release_status = 'retired' "
                 "RETURNING *",
                 (
                     workspace_id, spec.tool_id, spec.version, spec.name, spec.description,
@@ -192,6 +194,10 @@ class PostgresToolStore:
                     json.dumps(spec.gate_results, ensure_ascii=False), actor,
                 ),
             ).fetchone()
+            if row is None:
+                raise ToolRegistryError(
+                    "approved tool release cannot be overwritten; create a new version"
+                )
             if row:
                 for gate in spec.gate_results:
                     append_audit(pg, new_event(
@@ -274,9 +280,25 @@ class ToolRegistry:
     def __init__(self, store: ToolStore | None = None) -> None:
         self.store = store or PostgresToolStore()
 
-    def register(self, workspace_id: str, spec: ToolSpec, *, actor: str = "") -> dict[str, Any]:
+    def register(
+        self,
+        workspace_id: str,
+        spec: ToolSpec,
+        *,
+        actor: str = "",
+        allow_override_approved: bool = False,
+    ) -> dict[str, Any]:
         if not str(workspace_id or "").strip():
             raise ToolRegistryError("workspace_id is required")
+        existing = self.store.get(workspace_id, spec.tool_id, spec.version)
+        if (
+            existing
+            and str(existing.get("release_status") or "") == "approved"
+            and not allow_override_approved
+        ):
+            raise ToolRegistryError(
+                "approved tool release cannot be overwritten; create a new version"
+            )
         return self.store.save(workspace_id, spec, actor=actor)
 
     def get(self, workspace_id: str, tool_id: str, version: str) -> dict[str, Any] | None:

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "id": "watch.actions",
+  "title": "Watch item feedback, read state, discovery and run actions",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "watch_item",
+    "watch_run",
+    "watch_profile"
+  ],
+  "actions": [
+    "feedback",
+    "mark_read",
+    "mark_all_read",
+    "discover",
+    "run"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "watch.feedback"},
+    {"method": "POST", "endpoint": "watch.read_item"},
+    {"method": "POST", "endpoint": "watch.read_all"},
+    {"method": "POST", "endpoint": "watch.discover"},
+    {"method": "POST", "endpoint": "watch.run"}
+  ],
+  "invariants": [
+    {
+      "id": "WATCHACTION-001",
+      "statement": "watch 写路由在认证开启且无 principal 时返回 401；run/item/profile 访问按当前 owner 与 workspace 作用域，跨 workspace run 返回 404。",
+      "denial": "未认证可用、或跨 workspace 访问 run/item/profile 未被拒绝时失败。",
+      "implementation": "routes/watch.py",
+      "tests": [
+        "tests/test_watch_tenancy.py::WatchRouteTenancyTests.test_auth_required_without_principal_is_401",
+        "tests/test_watch_tenancy.py::WatchRouteTenancyTests.test_cross_workspace_run_is_404",
+        "tests/test_watch_tenancy.py::WatchActionRouteTests.test_read_all_rejects_cross_workspace_run"
+      ]
+    },
+    {
+      "id": "WATCHACTION-002",
+      "statement": "item feedback 只接受 useful/not_useful（非法 400）；不可见/不存在 item 返回 404；合法反馈写入 store 并返回 feedback 值。",
+      "denial": "非法 feedback 被接受、不可见 item 仍写入、或合法反馈未落库时失败。",
+      "implementation": "routes/watch.py",
+      "tests": [
+        "tests/test_watch_tenancy.py::WatchActionRouteTests.test_feedback_validates_and_marks_visible_item"
+      ]
+    },
+    {
+      "id": "WATCHACTION-003",
+      "statement": "read_item 仅可标记可见 item（不可见 404）；read_all 遍历 owned run 的 items 并逐条标记为已读，跨 workspace run 404 且不标记。",
+      "denial": "不可见 item 被标记、read_all 未遍历 items、或跨 workspace run 仍标记时失败。",
+      "implementation": "routes/watch.py",
+      "tests": [
+        "tests/test_watch_tenancy.py::WatchActionRouteTests.test_read_item_marks_only_visible_item",
+        "tests/test_watch_tenancy.py::WatchActionRouteTests.test_read_all_marks_run_items"
+      ]
+    },
+    {
+      "id": "WATCHACTION-004",
+      "statement": "discover 调用 discovery.discover_journals(conn, profile) 返回 journals；缺失 profile 404；异常映射 502 且不泄漏异常文本。",
+      "denial": "缺失 profile 仍发现、异常泄漏内部信息、或成功发现不返回 journals 时失败。",
+      "implementation": "routes/watch.py",
+      "tests": [
+        "tests/test_watch_tenancy.py::WatchActionRouteTests.test_discover_returns_journals_and_missing_profile_404",
+        "tests/test_b4_watch_batch.py::WatchTopicsAndErrorTests.test_discover_and_run_errors_do_not_leak_exception_text"
+      ]
+    },
+    {
+      "id": "WATCHACTION-005",
+      "statement": "run 先校验 profile 归属（缺失 404），再调用 run_profile；ValueError 映射 404，其它异常映射 502 且不泄漏异常文本。",
+      "denial": "缺失 profile 仍运行、ValueError 未映射 404、或异常泄漏内部信息时失败。",
+      "implementation": "routes/watch.py",
+      "tests": [
+        "tests/test_watch_tenancy.py::WatchActionRouteTests.test_run_success_missing_profile_and_value_error",
+        "tests/test_b4_watch_batch.py::WatchTopicsAndErrorTests.test_discover_and_run_errors_do_not_leak_exception_text"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 watch profile 配置校验/清理（见 watch.profile_config）。",
+    "不覆盖 watch 发现源与 run 管线的内部实现。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "auth": "认证开启且无 principal 时 401",
+    "scope": "owner 与 workspace 匹配；跨 workspace 404",
+    "feedback": "useful 或 not_useful",
+    "errors": "discover/run 异常统一 502 文案，不泄漏异常文本"
+  },
+  "migration": null
+}

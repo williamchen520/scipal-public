@@ -128,6 +128,25 @@ class ExperimentAccessTests(unittest.TestCase):
         self.assertEqual([row["action"] for row in audit_rows], ["create", "update"])
         self.assertEqual(audit_rows[-1]["detail"], "content,status")
 
+    def test_audit_requires_login_and_project_membership(self) -> None:
+        experiment_id = self.create_experiment()
+        anonymous = Flask(__name__)
+        anonymous.secret_key = "test"
+        anonymous.register_blueprint(build_experiments_blueprint(db_path=self.db))
+        self.assertEqual(
+            anonymous.test_client()
+            .get(f"/api/experiments/{experiment_id}/audit")
+            .status_code,
+            401,
+        )
+        outsider = create_user("outsider", "long-enough-password", db_path=self.db)
+        add_member(self.ws, outsider["user_id"], "member", db_path=self.db)
+        self.login(outsider)
+        self.assertEqual(
+            self.client.get(f"/api/experiments/{experiment_id}/audit").status_code,
+            404,
+        )
+
     def test_other_member_cannot_read_revisions(self) -> None:
         experiment_id = self.create_experiment()
         self.login(self.pi)
@@ -180,6 +199,23 @@ class ExperimentAccessTests(unittest.TestCase):
         self.login(self.member)
         owner_rows = self.client.get("/api/experiment-access-requests").get_json()["requests"]
         self.assertEqual([row["request_id"] for row in owner_rows], [request_id])
+
+    def test_experiment_writes_require_login(self) -> None:
+        anonymous = Flask(__name__)
+        anonymous.secret_key = "test"
+        anonymous.register_blueprint(build_experiments_blueprint(db_path=self.db))
+        client = anonymous.test_client()
+        endpoints = [
+            ("POST", f"/api/projects/{self.project_id}/experiments"),
+            ("PUT", "/api/experiments/e1"),
+            ("POST", "/api/experiments/e1/access-requests"),
+            ("POST", "/api/experiments/e1/access-requests/r1/decide"),
+            ("POST", "/api/experiments/e1/sign"),
+        ]
+        for method, path in endpoints:
+            with self.subTest(method=method, path=path):
+                response = client.open(path, method=method, json={})
+                self.assertEqual(response.status_code, 401)
 
 
 if __name__ == "__main__":

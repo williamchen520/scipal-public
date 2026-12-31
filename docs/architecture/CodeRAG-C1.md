@@ -11,8 +11,8 @@
 ### HTTP code API
 
 ```text
-X-SCIPAL-Internal-Token   必填（生产）
-X-SCIPAL-Workspace-Id     library 路由必填
+X-SCIPAL-Internal-Token   必填（未配置 SCIPAL_INTERNAL_TOKEN 时服务返回 503）
+X-SCIPAL-Workspace-Id     library 路由默认必填（显式 0 才关闭）
 ```
 
 校验：
@@ -27,8 +27,8 @@ core.libraries(library_id).workspace_id == header workspace
 ### MCP
 
 ```text
-SCIPAL_CODE_WORKSPACE_ID 可选
-未设置 -> 本地开发放行
+SCIPAL_CODE_WORKSPACE_ID 需配置
+未设置 -> code API 默认拒绝 library 请求
 设置 -> 每次 code_search/context/trace/status 校验
 ```
 

@@ -1,0 +1,807 @@
+{
+  "schema": "scipal.bio_partial_edit_goldens.v1",
+  "contract_version": "2026-12-28.1",
+  "source_snapshot": {
+    "dist_snapshot": "tests/fixtures/code_materialization/snapshots/scanpy-1.12.5",
+    "distribution": "scanpy",
+    "version": "1.12.5",
+    "source_commit": "02513e1ac31a7e8fb4b0349ff9039cc66812f40c",
+    "tree_sha256": "sha256:1ecb8fc51b097cc552d6e26cf52195d8c5047b34e4bd5343936d4ac08364f8d9",
+    "file_count": 136,
+    "files": [
+      {
+        "path": "LICENSE",
+        "sha256": "43a3e2d414092bcefb8b5e445d57f64148237ebb28b6ef31594880a15d633440",
+        "size": 1598
+      },
+      {
+        "path": "pyproject.toml",
+        "sha256": "ac36bbc2778bb5e13307b40b8ce486307d4dc7ab44bb0b192681e588c8d16e63",
+        "size": 13187
+      },
+      {
+        "path": "SOURCE.json",
+        "sha256": "8ade6eba539d54e77391514f6bcc83eff02e182e11eb277b2bc4f3daeb50f521",
+        "size": 441
+      },
+      {
+        "path": "src/scanpy/__init__.py",
+        "sha256": "9276313c3d33084f758172d3b1c4442cc55d75b417472b485b99f77af4e770a9",
+        "size": 2300
+      },
+      {
+        "path": "src/scanpy/__main__.py",
+        "sha256": "bcc9e930ff61baebd66dc7402b3b62b713201780509fe430bcab6a0ae98ce18d",
+        "size": 120
+      },
+      {
+        "path": "src/scanpy/_compat.py",
+        "sha256": "1d9207514ca3abf4ab77dece769a50f5af7b67323c86a5f151890caace7733d5",
+        "size": 2903
+      },
+      {
+        "path": "src/scanpy/_settings/__init__.py",
+        "sha256": "a9ce9f55795cf8eafef85585ed38ada6dd67b5ec4efe8a399140254f1f3f568b",
+        "size": 16665
+      },
+      {
+        "path": "src/scanpy/_settings/verbosity.py",
+        "sha256": "80a057a431f95f78baf2bfb5fd7a8036f093c7e590fecd3a717a476f27f7bc61",
+        "size": 2670
+      },
+      {
+        "path": "src/scanpy/_singleton.py",
+        "sha256": "1ccc5ff9dc11c209c5466c121ad657fe347dbffc385b9e2768aa5b99e40fab71",
+        "size": 2361
+      },
+      {
+        "path": "src/scanpy/_types.py",
+        "sha256": "f79c1f9382b5255bc847e291550f21ca1ff0591dd52957920caf72d5f398ea43",
+        "size": 178
+      },
+      {
+        "path": "src/scanpy/_utils/__init__.py",
+        "sha256": "8edea3c1ff2ea06ee6d2b37f22df7e7f7c30b19c92db42ee5f6f093b47ac7275",
+        "size": 33887
+      },
+      {
+        "path": "src/scanpy/_utils/_docs.py",
+        "sha256": "c57956de59d4f3b0624b0e5a0199702af7b07df466e8bb487b160a960ff12766",
+        "size": 3948
+      },
+      {
+        "path": "src/scanpy/_utils/_doctests.py",
+        "sha256": "80695d01a70b30e12ff821e9b65022366f1797b3fbd7d13532c54d626ce50904",
+        "size": 941
+      },
+      {
+        "path": "src/scanpy/_utils/_numba.py",
+        "sha256": "305a33b5bea84b8c4a665215eca8a60703e6d1d305fce95c69bb4d34c205cf28",
+        "size": 642
+      },
+      {
+        "path": "src/scanpy/_utils/random.py",
+        "sha256": "101a3253276dea9d480abbe4204032a3c5a1a8bd41c644b5a261aa63dea9a893",
+        "size": 6230
+      },
+      {
+        "path": "src/scanpy/cli.py",
+        "sha256": "cd9ee295ee2417b68e62326006a2ed533e3dfdba4f4b5dbe01a1923f51c8474e",
+        "size": 4875
+      },
+      {
+        "path": "src/scanpy/datasets/10x_pbmc68k_reduced.h5ad",
+        "sha256": "863e19914ab2d4ba97edc9623ac3a343c0461f1e40b121bfb5fa92638b22e9bd",
+        "size": 1911295
+      },
+      {
+        "path": "src/scanpy/datasets/__init__.py",
+        "sha256": "0dd5960b4fc03860baa73e52edef1233a2e98f7f23abe4fa259d1d95037e67b9",
+        "size": 562
+      },
+      {
+        "path": "src/scanpy/datasets/_datasets.py",
+        "sha256": "ba4e300931d0413cd1c610ee759bda7cff1f083e2f996271adadb3382612a5b7",
+        "size": 21089
+      },
+      {
+        "path": "src/scanpy/datasets/_ebi_expression_atlas.py",
+        "sha256": "afacb8ba8a9f7e1b95440c4bddeaf1f7d140fb61ee01e70f13331243f652488c",
+        "size": 6019
+      },
+      {
+        "path": "src/scanpy/datasets/_utils.py",
+        "sha256": "7b512f94d7e75eb9f23b76ee5fc6a0173fdbed640fb54ee847be9b9a791a0cbb",
+        "size": 459
+      },
+      {
+        "path": "src/scanpy/datasets/krumsiek11.txt",
+        "sha256": "e96144bba60cc86d2cdb11e3635bb6aaf6986784acd930bbf062104427a12c7a",
+        "size": 60456
+      },
+      {
+        "path": "src/scanpy/datasets/toggleswitch.txt",
+        "sha256": "94da8719827b3ee5a30d714a5a7d81b33fd9ee8aa3f566beebba0609f5d7e123",
+        "size": 4400
+      },
+      {
+        "path": "src/scanpy/experimental/__init__.py",
+        "sha256": "ae0e29ed28ca162bdf9f86e0f82682aa9647f2bcd71edd130a851fa979fc2656",
+        "size": 121
+      },
+      {
+        "path": "src/scanpy/experimental/_docs.py",
+        "sha256": "be11c09b6737abccf967365e078bd87e19bf97bd424a8dec8b0fca3a9c9c9d7c",
+        "size": 2867
+      },
+      {
+        "path": "src/scanpy/experimental/pp/__init__.py",
+        "sha256": "25b04302872655029373c924d47f97eb1b4be4fd2e956d3ab3ab0fc4de9a83ab",
+        "size": 521
+      },
+      {
+        "path": "src/scanpy/experimental/pp/_highly_variable_genes.py",
+        "sha256": "fd7597265b99eb4c9251f86ceec5b691f0441495d8851acb78363f10c67da80b",
+        "size": 14398
+      },
+      {
+        "path": "src/scanpy/experimental/pp/_normalization.py",
+        "sha256": "13b0da6d35f1b831a380c8251c9f9bbcc8ecf90e351bab424f35d7cc3b62e002",
+        "size": 8481
+      },
+      {
+        "path": "src/scanpy/experimental/pp/_recipes.py",
+        "sha256": "b3f77de9f90071fe81fd50d341e92dca97919679ca933278bbd8566fc41cd112",
+        "size": 5235
+      },
+      {
+        "path": "src/scanpy/external/__init__.py",
+        "sha256": "f8c25631ff4e078b5bbee20b561f2606a8eeb59d41dcf51ecb9dff527ce38cd0",
+        "size": 307
+      },
+      {
+        "path": "src/scanpy/external/exporting.py",
+        "sha256": "db416d6bedc9c8319c809b30c952dd5299deefdd2e0e7238333270ae8214de33",
+        "size": 22238
+      },
+      {
+        "path": "src/scanpy/external/pl.py",
+        "sha256": "662cdc02c03c08a37c95f6cd7847d79a4bc3aeb721458ce9e3966f58539de8c2",
+        "size": 9779
+      },
+      {
+        "path": "src/scanpy/external/pp/__init__.py",
+        "sha256": "b9ac3c6749ac3bd399fbe4e5a11096da02dfa72150cf3f58502ff37df5fe35cf",
+        "size": 961
+      },
+      {
+        "path": "src/scanpy/external/pp/_bbknn.py",
+        "sha256": "ac7c2262207f3eb36105ba495c9517ec266296a96b56fc23912d20a4ac65b365",
+        "size": 6768
+      },
+      {
+        "path": "src/scanpy/external/pp/_dca.py",
+        "sha256": "c3eed23d2352a026dd88a774a48ff5a7159b1504aef4e197f8eb1a19ffe833df",
+        "size": 7420
+      },
+      {
+        "path": "src/scanpy/external/pp/_harmony_integrate.py",
+        "sha256": "0504db6d32cfa73a80cb5d50ab6f760a5ad59b95aae4e007066c798d13533e83",
+        "size": 3284
+      },
+      {
+        "path": "src/scanpy/external/pp/_hashsolo.py",
+        "sha256": "a9675eada4c210ea91dd2decd6f84b720e69af490aa3048dd49e9cbe7af80421",
+        "size": 17156
+      },
+      {
+        "path": "src/scanpy/external/pp/_magic.py",
+        "sha256": "3e9f7c57b0abdbd6da378004a143bcee0aff70b6c00db3908a3cd3a86bcbd311",
+        "size": 7567
+      },
+      {
+        "path": "src/scanpy/external/pp/_mnn_correct.py",
+        "sha256": "2b88d1410451f8c7a997ac5be6708d8e01a45b8b4a974d81b288598d1234da1a",
+        "size": 6120
+      },
+      {
+        "path": "src/scanpy/external/pp/_scanorama_integrate.py",
+        "sha256": "ef226f7ea43368d249485262a0063f949dae3355c47a5c22be8dfea989a517d6",
+        "size": 4781
+      },
+      {
+        "path": "src/scanpy/external/tl/__init__.py",
+        "sha256": "5861d66d746b1e35d429c70d8e592e4486d16e7bfe79ef999316236c33a83c84",
+        "size": 561
+      },
+      {
+        "path": "src/scanpy/external/tl/_harmony_timeseries.py",
+        "sha256": "04395c30b8419276aa51a898b7ea7cdb09f49d258a3849ac206cd93a0b515264",
+        "size": 6348
+      },
+      {
+        "path": "src/scanpy/external/tl/_palantir.py",
+        "sha256": "16a6f4f6808e16d80a42158171978c5a33ea22cae06ab968989098583cf32626",
+        "size": 10594
+      },
+      {
+        "path": "src/scanpy/external/tl/_phate.py",
+        "sha256": "1e175ac0d44d6dea29e07eacbd8c2e3957aee290ea4ff848f749b263cad00052",
+        "size": 5859
+      },
+      {
+        "path": "src/scanpy/external/tl/_phenograph.py",
+        "sha256": "7ce62d600756e28e0b8c5ecea44f2ebbed309858ad383dd1327b8549e519e0f7",
+        "size": 9558
+      },
+      {
+        "path": "src/scanpy/external/tl/_pypairs.py",
+        "sha256": "58a46cda90cf986e0ed12c3a0d5dbe2e72a20e03d3f48b29ef3ce6ebbc1168e7",
+        "size": 5154
+      },
+      {
+        "path": "src/scanpy/external/tl/_sam.py",
+        "sha256": "9614b5eed7082c5a07634fddc7d68f802ad048deecb7f81cb7e48ba8cba2732f",
+        "size": 8403
+      },
+      {
+        "path": "src/scanpy/external/tl/_trimap.py",
+        "sha256": "ee04f127944d37fdad7f5b4e7330bc6818c13138483591fc40d3b5a14337f041",
+        "size": 4648
+      },
+      {
+        "path": "src/scanpy/external/tl/_wishbone.py",
+        "sha256": "40143d7a4443b08b0835aef29499adf044f0949244edc6d79c85d6cb5320fb9f",
+        "size": 5252
+      },
+      {
+        "path": "src/scanpy/get/__init__.py",
+        "sha256": "5e52721c5eba82144a57fa17d7939e12eadce8f6506a9f295a033e2ec7f28a2b",
+        "size": 425
+      },
+      {
+        "path": "src/scanpy/get/_aggregated.py",
+        "sha256": "396f35e9dbf6f29836b32b3d607ff99dddcbf78049ec6110a4210ec589004051",
+        "size": 24904
+      },
+      {
+        "path": "src/scanpy/get/_kernels.py",
+        "sha256": "e6ef4d5fa6fb39430c054f1e39f0dd3b8727841ddc5f58831e7d0ab5c0f54120",
+        "size": 6579
+      },
+      {
+        "path": "src/scanpy/get/get.py",
+        "sha256": "4b8db8786c3c3f7a0facfa436c6b490c7747659fe56ca79956220bb9a0844ee0",
+        "size": 17333
+      },
+      {
+        "path": "src/scanpy/logging.py",
+        "sha256": "b2fe63426f0e0251f94d89c2c378bab950838fa2552cb431283faccc93ac8198",
+        "size": 7502
+      },
+      {
+        "path": "src/scanpy/metrics/__init__.py",
+        "sha256": "682cffb97520b37aeb70ec0a925f1737ff00ba2ae350ac3188a28aaa3d5fc03d",
+        "size": 246
+      },
+      {
+        "path": "src/scanpy/metrics/_common.py",
+        "sha256": "3e971ea699c27b8d68a01e8a41905783b460915f8918e6923e585f04db015f41",
+        "size": 4586
+      },
+      {
+        "path": "src/scanpy/metrics/_gearys_c.py",
+        "sha256": "d0a6f1313766533da88d26df0490b6583f29938929a1448cfcdaba66f520b7fd",
+        "size": 7916
+      },
+      {
+        "path": "src/scanpy/metrics/_metrics.py",
+        "sha256": "5bda2ee8b437362c3b1eb2185659e3d1d4abe412af28b8f8eb997e838342e5f1",
+        "size": 7296
+      },
+      {
+        "path": "src/scanpy/metrics/_morans_i.py",
+        "sha256": "d1020079c2bf1f2c1a08b668b247f17343decd823587c14130c0d19d34ba93b6",
+        "size": 5781
+      },
+      {
+        "path": "src/scanpy/neighbors/__init__.py",
+        "sha256": "1796f998002871891a158b90afc32afb492a2485d56788433a96f669414bde36",
+        "size": 39589
+      },
+      {
+        "path": "src/scanpy/neighbors/_backends/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      {
+        "path": "src/scanpy/neighbors/_backends/_common.py",
+        "sha256": "d991550399b73be93d51579f9e12b720fc0ef48d14e956d3ce14720bf43a2d00",
+        "size": 366
+      },
+      {
+        "path": "src/scanpy/neighbors/_backends/rapids.py",
+        "sha256": "79f109e05bc89df3c1bfae02ec0742d38c47c5db9f6220c0bc4e985966f85460",
+        "size": 3048
+      },
+      {
+        "path": "src/scanpy/neighbors/_common.py",
+        "sha256": "47d0c265e972800d7d31169bae8e883dcbfefeebe996b86d45561eb473d6a1bf",
+        "size": 5383
+      },
+      {
+        "path": "src/scanpy/neighbors/_connectivity.py",
+        "sha256": "75b656b1b806820844646bbfeac6aaab3f204058eb78ff601995f0e4986eda9c",
+        "size": 6411
+      },
+      {
+        "path": "src/scanpy/neighbors/_doc.py",
+        "sha256": "49e87df6362a10b0575c3fbb694ea44097db7f2283b5a6c753b757b91c3bd207",
+        "size": 873
+      },
+      {
+        "path": "src/scanpy/neighbors/_types.py",
+        "sha256": "b1de31e3cd94dd72222a9f2508285f76e09aa428c379f009820c0c381a916ac2",
+        "size": 1628
+      },
+      {
+        "path": "src/scanpy/plotting/__init__.py",
+        "sha256": "3b082cb313ec901b2fd3d0d3b9f9995a5ced8accb8ac03b40c80dec071a98f4b",
+        "size": 3276
+      },
+      {
+        "path": "src/scanpy/plotting/_anndata.py",
+        "sha256": "ac3f21e556a6ba70f1e00322554401466dcdb8fb8d38dfd5b58174d22b10d8ca",
+        "size": 95673
+      },
+      {
+        "path": "src/scanpy/plotting/_baseplot_class.py",
+        "sha256": "fdce2eb4abff1b6a2fc5f263002c3cb0287256e5eeb279cd23b34132d525ad86",
+        "size": 33869
+      },
+      {
+        "path": "src/scanpy/plotting/_docs.py",
+        "sha256": "5be84b73533cab9de9f54816d4ae0802c4b895667e0e706b3b3371645a05f640",
+        "size": 13782
+      },
+      {
+        "path": "src/scanpy/plotting/_dotplot.py",
+        "sha256": "8b09dc08b690babb271bd6936391e528cb8bcbbc1d07ebd3f7349ab8ba6f8519",
+        "size": 46926
+      },
+      {
+        "path": "src/scanpy/plotting/_easter_egg.py",
+        "sha256": "235150b8f604e8e232ff94ed4959eed36f954494d14c7f3aa3fedae7ff0c9e12",
+        "size": 538
+      },
+      {
+        "path": "src/scanpy/plotting/_matrixplot.py",
+        "sha256": "c8e1f33e2f525307901402fd77965fe00a5a2398260378dca7227670306c34fc",
+        "size": 14828
+      },
+      {
+        "path": "src/scanpy/plotting/_preprocessing.py",
+        "sha256": "f9e3981f9ff0558d1bec807fcb4b89e836ca23dc96e9bf7a8b1391466f480da7",
+        "size": 5350
+      },
+      {
+        "path": "src/scanpy/plotting/_qc.py",
+        "sha256": "2b82eec367fb4fa8d40d7c6a34b38b5871637a4569e4eaf45e6b9a9fdd45c190",
+        "size": 4151
+      },
+      {
+        "path": "src/scanpy/plotting/_rcmod.py",
+        "sha256": "fa7c30f96ff4fb0d3c067ab0f44fcdb214bf7428f3f8581f9525bbd818ede6dd",
+        "size": 2064
+      },
+      {
+        "path": "src/scanpy/plotting/_scrublet.py",
+        "sha256": "1cdd95187f5ee35a11cf58dc0ff55c1cd5ec23be72c0cd636e0b28d6133f6173",
+        "size": 5189
+      },
+      {
+        "path": "src/scanpy/plotting/_stacked_violin.py",
+        "sha256": "8031434ba3537cf2480684daa8bd2605ad3c987fb7c7cc022c4b7a32ceae91d6",
+        "size": 31753
+      },
+      {
+        "path": "src/scanpy/plotting/_tools/__init__.py",
+        "sha256": "cf318b5140e8fa79de2a65ae643762f44b4ee3f1149c5f00ec8b3473c7bd920a",
+        "size": 54822
+      },
+      {
+        "path": "src/scanpy/plotting/_tools/paga.py",
+        "sha256": "c7f8d1c1ebfd4713e4987f1ee70e27790777134d15ee8aacbef24281f5532fac",
+        "size": 52299
+      },
+      {
+        "path": "src/scanpy/plotting/_tools/scatterplots.py",
+        "sha256": "c7c9d6ee747394c7c3df13e27e5df45ea68566c447e45a5844b6b7dd63941158",
+        "size": 49143
+      },
+      {
+        "path": "src/scanpy/plotting/_utils.py",
+        "sha256": "b380c2ca3999abf2fe9baeb1514ce9a864f929af2dbd8001c1488397e28ac8ab",
+        "size": 38944
+      },
+      {
+        "path": "src/scanpy/plotting/dogplot_images/doggo_1.webp",
+        "sha256": "b0c0ce52399ed90082ab02f865c6a0bd7e6af6ddd923d6f58b59b42fe77e3469",
+        "size": 3974
+      },
+      {
+        "path": "src/scanpy/plotting/dogplot_images/doggo_2.webp",
+        "sha256": "30135e160fd0a44d8299ff8fc673b9fb16d7cf8987ca7a38005fffeddf46d224",
+        "size": 6858
+      },
+      {
+        "path": "src/scanpy/plotting/dogplot_images/doggo_3.webp",
+        "sha256": "654bba4564086a08c421cd27eda801813aaf34c9592bd6ef674b77e456e1ad56",
+        "size": 6492
+      },
+      {
+        "path": "src/scanpy/plotting/palettes.py",
+        "sha256": "335516162690dcdc94557450cac504296afe7f73b8bf0c6a7fa3dffc0945da99",
+        "size": 5016
+      },
+      {
+        "path": "src/scanpy/preprocessing/__init__.py",
+        "sha256": "ab074b19bfa62e5220a462091f68cfef660e4b244b70a6127ce30e9a4c6104b0",
+        "size": 1235
+      },
+      {
+        "path": "src/scanpy/preprocessing/_combat.py",
+        "sha256": "67953b05f4f31e0c346a9f3e54fa0a71f6f661cad72c787d385cb631e2280e0c",
+        "size": 12351
+      },
+      {
+        "path": "src/scanpy/preprocessing/_deprecated/__init__.py",
+        "sha256": "c9df9316374a368056e8bf5df260f1304dbbe6c67773fae5ebbe048215e09c9c",
+        "size": 2180
+      },
+      {
+        "path": "src/scanpy/preprocessing/_deprecated/highly_variable_genes.py",
+        "sha256": "a7a9c4a67c1242b0bfed57afc9348d3c03c8c6909ee5f18f256b7cd5a5f0108f",
+        "size": 10835
+      },
+      {
+        "path": "src/scanpy/preprocessing/_deprecated/sampling.py",
+        "sha256": "b57bc542745f1360c4ebc6339e7451928917964266a060e732d91f55510a8663",
+        "size": 1742
+      },
+      {
+        "path": "src/scanpy/preprocessing/_distributed.py",
+        "sha256": "ba2311b5276bf3d2a70af5d95ad65f3d4fc0c7fa27755b8ecbd270700be8d3b2",
+        "size": 1154
+      },
+      {
+        "path": "src/scanpy/preprocessing/_docs.py",
+        "sha256": "7e5f2c4b0bf4fea2f1d0fadd9b1da513c95f06743e08be988f141a7ff5bcfca7",
+        "size": 2911
+      },
+      {
+        "path": "src/scanpy/preprocessing/_highly_variable_genes.py",
+        "sha256": "d921c95c5dbbcd4b242935cb17f36e277e1912dfcf6617c65fb961524da470a6",
+        "size": 32265
+      },
+      {
+        "path": "src/scanpy/preprocessing/_normalization.py",
+        "sha256": "e7510bdcbe2d02eba2847cd656c1d9d2a15d9969a70da20f8cafdba229bee3e4",
+        "size": 11148
+      },
+      {
+        "path": "src/scanpy/preprocessing/_pca/__init__.py",
+        "sha256": "b3cc3490b860400049d85296134eb4f2fcb49a7b4d744b34c6c5ad46f01a5798",
+        "size": 22037
+      },
+      {
+        "path": "src/scanpy/preprocessing/_pca/_compat.py",
+        "sha256": "3d685a45382575fda3a9f5585f69e2ff48be39e923c00a5f9ffbecf696cacc96",
+        "size": 2311
+      },
+      {
+        "path": "src/scanpy/preprocessing/_pca/_dask.py",
+        "sha256": "02d3cefe84d83fbfb26b1901db5dcf26d7cedd781874f56538c5efea42cd6d07",
+        "size": 7576
+      },
+      {
+        "path": "src/scanpy/preprocessing/_pca/_kernels.py",
+        "sha256": "6f26b5f3fcbdc8628512cf0a9dad5f6d9a534eb88f29a4b151f188c67e8af17e",
+        "size": 1711
+      },
+      {
+        "path": "src/scanpy/preprocessing/_qc.py",
+        "sha256": "14d63320d63220d4121befd3775dcf7052c6fbc7c55a387fcb1a4fcd337eb246",
+        "size": 14839
+      },
+      {
+        "path": "src/scanpy/preprocessing/_recipes.py",
+        "sha256": "c4ae3676bd31bec80f8c4c7eb8d6a3d9774e123769ce2680f5969e20eb176cee",
+        "size": 6122
+      },
+      {
+        "path": "src/scanpy/preprocessing/_scale.py",
+        "sha256": "4da695ddb94f66a86001dbb88acaf99d30787d3b02af78a80f44cee8d905bd1e",
+        "size": 10359
+      },
+      {
+        "path": "src/scanpy/preprocessing/_scrublet/__init__.py",
+        "sha256": "02db1705f1033a366927f1d4de7c4cc83117aa48b529ef4dda5d509375e310da",
+        "size": 23065
+      },
+      {
+        "path": "src/scanpy/preprocessing/_scrublet/core.py",
+        "sha256": "a102de4caa9bba68dc9379400db947164c5d1e1abe7cb9e14732de95e128d55c",
+        "size": 17763
+      },
+      {
+        "path": "src/scanpy/preprocessing/_scrublet/pipeline.py",
+        "sha256": "5422097ab6e98af960f542bddb4d45c8f8f107963badc2120ba611839122f001",
+        "size": 2845
+      },
+      {
+        "path": "src/scanpy/preprocessing/_scrublet/sparse_utils.py",
+        "sha256": "d07260bac5d251256969f017c488c28f6e43b477ce8af211080540436527877f",
+        "size": 1946
+      },
+      {
+        "path": "src/scanpy/preprocessing/_simple.py",
+        "sha256": "c60926a3e4376bb4f49deaed5541b93b991251d012294ed3e4edd7ab8a3fcd4c",
+        "size": 42247
+      },
+      {
+        "path": "src/scanpy/preprocessing/_utils.py",
+        "sha256": "64d475470323e7311b81ed4ee5b15ef09aff5a9ae293cb90aab9fece091a668c",
+        "size": 803
+      },
+      {
+        "path": "src/scanpy/queries/__init__.py",
+        "sha256": "764da085411c0794fa8e912683079333dd1393d8e3a2728e31f05d8b71672be1",
+        "size": 315
+      },
+      {
+        "path": "src/scanpy/queries/_queries.py",
+        "sha256": "ba708194159d05d39ff14dec5f308048df2fa715977e9e33543f3af14a7bd6c0",
+        "size": 9512
+      },
+      {
+        "path": "src/scanpy/readwrite.py",
+        "sha256": "16b4f0beaf4a125c8194edb4ad0b0e9a8dccb79dab13733acf028be85dd98670",
+        "size": 41468
+      },
+      {
+        "path": "src/scanpy/sim_models/__init__.py",
+        "sha256": "93f515903f32dc7d7f40a7f2dd6e0809c7df8c96e3fafc3210040acfb4fa4810",
+        "size": 68
+      },
+      {
+        "path": "src/scanpy/sim_models/krumsiek11.txt",
+        "sha256": "bb8b8e11fda6baac1ee74c69071cde059e9fa31f735c9dd1139bb9a637fd0106",
+        "size": 1940
+      },
+      {
+        "path": "src/scanpy/sim_models/krumsiek11_params.txt",
+        "sha256": "280721ee79f9e6e738864db46cdad1c4ffa8d6e9e5a5c72cca3ea21187fa7d99",
+        "size": 149
+      },
+      {
+        "path": "src/scanpy/sim_models/toggleswitch.txt",
+        "sha256": "5e3c8014a4aa6999af49684f2f9c034db340847bcebfb07d1bc24a22ecab7bd9",
+        "size": 454
+      },
+      {
+        "path": "src/scanpy/sim_models/toggleswitch_params.txt",
+        "sha256": "5e51873469b061ae59ae4b6652f741803f396e1863f62345c8ae9ffa49ad6a92",
+        "size": 154
+      },
+      {
+        "path": "src/scanpy/tools/__init__.py",
+        "sha256": "f26853910380f3b75345ff17de362a811a9e91df8be89e1f3ab2c4309e5a7535",
+        "size": 1381
+      },
+      {
+        "path": "src/scanpy/tools/_dendrogram.py",
+        "sha256": "b5beec38ac097d9e0873917c084a5951acd70d60a51bc5d458727383b623e98e",
+        "size": 6936
+      },
+      {
+        "path": "src/scanpy/tools/_diffmap.py",
+        "sha256": "76288c0e082c02629743e55c3ffc9e4f371dd987a72c9afd6b6c63a22fd987de",
+        "size": 3416
+      },
+      {
+        "path": "src/scanpy/tools/_docs.py",
+        "sha256": "45588fbd8fb5c855e9d8296be3550d42839ecd0a63679a054b3c19f3632041b0",
+        "size": 1049
+      },
+      {
+        "path": "src/scanpy/tools/_dpt.py",
+        "sha256": "2052ff7515c85a60b7a99e20aaf53b9f9555a0a616d9841052ac17a79c87d130",
+        "size": 51215
+      },
+      {
+        "path": "src/scanpy/tools/_draw_graph.py",
+        "sha256": "1891167e2a802eb43aad2be52364283f2c85f623c1ab56e1d447203f4c2c6d24",
+        "size": 8129
+      },
+      {
+        "path": "src/scanpy/tools/_embedding_density.py",
+        "sha256": "79f2c60e6ec37558baf26b20a28d4dd48d2b04f87e5f4c7445d6d224bae4e939",
+        "size": 6520
+      },
+      {
+        "path": "src/scanpy/tools/_ingest.py",
+        "sha256": "a1695c1f72ec98174506ce4e600b25b7457023728f8bb952df9389a0454a51e1",
+        "size": 17764
+      },
+      {
+        "path": "src/scanpy/tools/_leiden.py",
+        "sha256": "ca1c840ea618a3d8fe015c2977fc9158da27a2f6ae40c85c4d2ad9c91bd1e105",
+        "size": 9836
+      },
+      {
+        "path": "src/scanpy/tools/_louvain.py",
+        "sha256": "b56cabff0f9c6babda1763e9d33101557dfbd28d313c479cd1b764e2f5e7fc00",
+        "size": 9684
+      },
+      {
+        "path": "src/scanpy/tools/_marker_gene_overlap.py",
+        "sha256": "132dcb6f9f8c9ec8791fae68aecc2854da8835e2cb3954737f70e8c7487c7c17",
+        "size": 11154
+      },
+      {
+        "path": "src/scanpy/tools/_paga.py",
+        "sha256": "ffa51384d8aaf5272b7055d6f370e2435e4223089b5a6eb99309980085646122",
+        "size": 25633
+      },
+      {
+        "path": "src/scanpy/tools/_rank_genes_groups.py",
+        "sha256": "9c8be2400b37f8dcfef0e5aa024eb46a7ed452d5e855089efead043a810e120c",
+        "size": 41539
+      },
+      {
+        "path": "src/scanpy/tools/_score_genes.py",
+        "sha256": "20fafc3cdb4b7bb4aec703e7e4d0fd605866fe254301ef50267c1f25cceacec9",
+        "size": 13090
+      },
+      {
+        "path": "src/scanpy/tools/_sim.py",
+        "sha256": "adeb68ce011e6bf25e568158a8f5371a7986a57b31ca58b8cd48c08f0c309ec3",
+        "size": 48931
+      },
+      {
+        "path": "src/scanpy/tools/_tsne.py",
+        "sha256": "bfdedb258a8d51d0a4934d9c94d1c1b2f67536dd4f08c243cf10f09281554f18",
+        "size": 7518
+      },
+      {
+        "path": "src/scanpy/tools/_umap.py",
+        "sha256": "cc70d48604f143fd2b7c48eb4141f1db496044de86b526c5e4a29d9062468d52",
+        "size": 10661
+      },
+      {
+        "path": "src/scanpy/tools/_utils.py",
+        "sha256": "9d53e01555eed3c6ee3fb06ca72b89dca05366092f6593d88b153348fc90b03c",
+        "size": 3953
+      },
+      {
+        "path": "src/scanpy/tools/_utils_clustering.py",
+        "sha256": "db8155c800dbbd300dc49bf4bc9838032bc78d999c702ab9d39e1960e919db85",
+        "size": 1621
+      }
+    ]
+  },
+  "image": {
+    "tag": "scipal-bio-goldens:scanpy-1.12.5",
+    "digest": "sha256:3aaeac980717ff4f7f8dfdc86b68fb9a9c1c49a5dcc2956f365304702469ae08",
+    "base_tag": "scipal-app:latest",
+    "base_digest": "sha256:567f2b8d75a5522ee846a7adf43b33d139db12060e2462df8ca33e19c607db5f",
+    "python": "3.12",
+    "scanpy": "1.12.5",
+    "anndata": "0.13.5"
+  },
+  "cases": [
+    {
+      "id": "threshold_normalize_max_fraction",
+      "category": "threshold",
+      "title": "raise normalize_total default max_fraction from 0.05 to 0.06",
+      "target_path": "src/scanpy/preprocessing/_normalization.py",
+      "base_sha256": "829229b3488f27343fb082e8b6c297dd610a2f440ba6a901e22316139bdf3213",
+      "diff": "--- a/src/scanpy/preprocessing/_normalization.py\n+++ b/src/scanpy/preprocessing/_normalization.py\n@@ -33,7 +33,7 @@\n     rows,\n     columns,\n     exclude_highly_expressed: bool = False,\n-    max_fraction: float = 0.05,\n+    max_fraction: float = 0.06,\n     n_threads: int = 10,\n ):\n     \"\"\"For sparse CSR matrix, compute the normalization factors.\"\"\"\n@@ -138,7 +138,7 @@\n     *,\n     target_sum: float | None = None,\n     exclude_highly_expressed: bool = False,\n-    max_fraction: float = 0.05,\n+    max_fraction: float = 0.06,\n     key_added: str | None = None,\n     layer: str | None = None,\n     obsm: str | None = None,\n",
+      "max_changed_lines": 6,
+      "expected": {
+        "new_sha256": "986b60b14852d2275c955141f1afabb3c304aa747631387cef02420419430417",
+        "hunks": 2,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "unchanged_file_count": 135,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.py",
+        "entry_marker": "bio-threshold-ok:100.00",
+        "test_path": "tests/bio_scanpy/test_threshold.py"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.py",
+          "content": "import warnings\n\nimport numpy as np\nimport scanpy as sc\nfrom anndata import AnnData\n\n\ndef main():\n    row = [5.6] + [4.72] * 20\n    adata = AnnData(np.array([row, row], dtype=np.float32))\n    with warnings.catch_warnings():\n        warnings.simplefilter(\"ignore\")\n        result = sc.pp.normalize_total(\n            adata,\n            exclude_highly_expressed=True,\n            target_sum=1.0,\n            inplace=False,\n        )\n    value = float(result[\"norm_factor\"][0])\n    ok = abs(value - 100.0) < 0.01\n    print(f\"bio-threshold-ok:{value:.2f}\" if ok else f\"bio-threshold-failed:{value:.2f}\")\n    return 0 if ok else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+          "sha256": "9db6ba89753c6bb933ed6b1e6f7129d7cf492e9abaa5b25ca117f9c7d3ec500a",
+          "size": 684
+        },
+        {
+          "path": "tests/bio_scanpy/test_threshold.py",
+          "content": "import unittest\nimport warnings\n\nimport numpy as np\nimport scanpy as sc\nfrom anndata import AnnData\n\n\nclass NormalizeThresholdTest(unittest.TestCase):\n    def test_default_max_fraction_keeps_5_6_percent_gene(self):\n        row = [5.6] + [4.72] * 20\n        adata = AnnData(np.array([row, row], dtype=np.float32))\n        with warnings.catch_warnings():\n            warnings.simplefilter(\"ignore\")\n            result = sc.pp.normalize_total(\n                adata,\n                exclude_highly_expressed=True,\n                target_sum=1.0,\n                inplace=False,\n            )\n        self.assertAlmostEqual(float(result[\"norm_factor\"][0]), 100.0, places=2)\n        self.assertAlmostEqual(float(result[\"X\"][0, 0]), 0.056, places=4)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "sha256": "62a677003ce6e850b77703bd58e37cf63ee7057299885c6cf948050f97a26980",
+          "size": 792
+        }
+      ]
+    },
+    {
+      "id": "parameter_sqrt_layer",
+      "category": "parameter_passing",
+      "title": "add layer support to pp.sqrt and forward it to the AnnData representation",
+      "target_path": "src/scanpy/preprocessing/_simple.py",
+      "base_sha256": "8c232f191432eb48dd8d4610a40addbf9bc2a888ae8ec851fad3e38c650069ed",
+      "diff": "--- a/src/scanpy/preprocessing/_simple.py\n+++ b/src/scanpy/preprocessing/_simple.py\n@@ -435,6 +435,7 @@\n     copy: bool = False,\n     chunked: bool = False,\n     chunk_size: int | None = None,\n+    layer: str | None = None,\n ) -> AnnData | CSBase | np.ndarray | None:\n     r\"\"\"Take square root of the data matrix.\n \n@@ -453,6 +454,8 @@\n         Applies only to :class:`~anndata.AnnData`.\n     chunk_size\n         `n_obs` of the chunks to process the data in.\n+    layer\n+        Entry of layers to transform.\n \n     Returns\n     -------\n@@ -462,10 +465,16 @@\n     if isinstance(data, AnnData):\n         adata = data.copy() if copy else data\n         if chunked:\n+            if layer is not None:\n+                msg = (\n+                    \"Currently cannot perform chunked operations on arrays not stored in X.\"\n+                )\n+                raise NotImplementedError(msg)\n             for chunk, start, end in adata.chunked_X(chunk_size):\n                 adata.X[start:end] = sqrt(chunk)\n         else:\n-            adata.X = sqrt(data.X)\n+            x = _get_obs_rep(adata, layer=layer)\n+            _set_obs_rep(adata, sqrt(x), layer=layer)\n         return adata if copy else None\n     x = data  # proceed with data matrix\n     return x.sqrt() if isinstance(x, CSBase) else np.sqrt(x)\n",
+      "max_changed_lines": 13,
+      "expected": {
+        "new_sha256": "3a8e82e6c6c67c05c45ed6e738e0f28b036fa8ef0578bcad353f493c417774e3",
+        "hunks": 3,
+        "lines_added": 10,
+        "lines_removed": 1,
+        "unchanged_file_count": 135,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.py",
+        "entry_marker": "bio-parameter-ok:layer",
+        "test_path": "tests/bio_scanpy/test_parameter.py"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.py",
+          "content": "import numpy as np\nimport scanpy as sc\nfrom anndata import AnnData\n\n\ndef main():\n    adata = AnnData(np.array([[1.0, 4.0], [9.0, 16.0]], dtype=np.float32))\n    adata.layers[\"counts\"] = adata.X.copy()\n    sc.pp.sqrt(adata, layer=\"counts\")\n    ok = (\n        np.allclose(adata.X, [[1.0, 4.0], [9.0, 16.0]])\n        and np.allclose(adata.layers[\"counts\"], [[1.0, 2.0], [3.0, 4.0]])\n    )\n    print(\"bio-parameter-ok:layer\" if ok else \"bio-parameter-failed\")\n    return 0 if ok else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+          "sha256": "9cf3b05710dce458b6523328991e07c3a559b0b7672e8c68a0852b4d9045268b",
+          "size": 539
+        },
+        {
+          "path": "tests/bio_scanpy/test_parameter.py",
+          "content": "import unittest\n\nimport numpy as np\nimport scanpy as sc\nfrom anndata import AnnData\n\n\nclass SqrtLayerTest(unittest.TestCase):\n    def test_sqrt_transforms_only_selected_layer(self):\n        adata = AnnData(np.array([[1.0, 4.0], [9.0, 16.0]], dtype=np.float32))\n        adata.layers[\"counts\"] = adata.X.copy()\n        sc.pp.sqrt(adata, layer=\"counts\")\n        np.testing.assert_allclose(adata.X, [[1.0, 4.0], [9.0, 16.0]])\n        np.testing.assert_allclose(adata.layers[\"counts\"], [[1.0, 2.0], [3.0, 4.0]])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "sha256": "c26fc32c16d95b1ce0fd36cc6daeecabb847da83934ea17aa23193d335efb22f",
+          "size": 556
+        }
+      ]
+    },
+    {
+      "id": "function_restore_verbosity",
+      "category": "function_fix",
+      "title": "restore settings verbosity even when representation lookup raises",
+      "target_path": "src/scanpy/tools/_utils.py",
+      "base_sha256": "7361e4786ab7a6f192818907e36acae1c8fb00111144ba880ad7d4cbc75a1013",
+      "diff": "--- a/src/scanpy/tools/_utils.py\n+++ b/src/scanpy/tools/_utils.py\n@@ -25,28 +25,30 @@\n     verbosity = settings.verbosity\n     if silent and settings.verbosity > 1:\n         settings.verbosity = 1\n-    if use_rep is None and n_pcs == 0:  # backwards compat for specifying `.X`\n-        use_rep = \"X\"\n-    if use_rep is None:\n-        x = _get_pca_or_small_x(adata, n_pcs)\n-    elif use_rep in adata.obsm and n_pcs is not None:\n-        if n_pcs > adata.obsm[use_rep].shape[1]:\n-            msg = (\n-                f\"{use_rep} does not have enough Dimensions. Provide a \"\n-                \"Representation with equal or more dimensions than\"\n-                \"`n_pcs` or lower `n_pcs` \"\n-            )\n+    try:\n+        if use_rep is None and n_pcs == 0:  # backwards compat for specifying `.X`\n+            use_rep = \"X\"\n+        if use_rep is None:\n+            x = _get_pca_or_small_x(adata, n_pcs)\n+        elif use_rep in adata.obsm and n_pcs is not None:\n+            if n_pcs > adata.obsm[use_rep].shape[1]:\n+                msg = (\n+                    f\"{use_rep} does not have enough Dimensions. Provide a \"\n+                    \"Representation with equal or more dimensions than\"\n+                    \"`n_pcs` or lower `n_pcs` \"\n+                )\n+                raise ValueError(msg)\n+            x = adata.obsm[use_rep][:, :n_pcs]\n+        elif use_rep in adata.obsm and n_pcs is None:\n+            x = adata.obsm[use_rep]\n+        elif use_rep == \"X\":\n+            x = adata.X\n+        else:\n+            msg = f\"Did not find {use_rep} in `.obsm.keys()`. You need to compute it first.\"\n             raise ValueError(msg)\n-        x = adata.obsm[use_rep][:, :n_pcs]\n-    elif use_rep in adata.obsm and n_pcs is None:\n-        x = adata.obsm[use_rep]\n-    elif use_rep == \"X\":\n-        x = adata.X\n-    else:\n-        msg = f\"Did not find {use_rep} in `.obsm.keys()`. You need to compute it first.\"\n-        raise ValueError(msg)\n-    settings.verbosity = verbosity  # resetting verbosity\n-    return x\n+        return x\n+    finally:\n+        settings.verbosity = verbosity  # resetting verbosity\n \n \n def _get_pca_or_small_x(adata: AnnData, n_pcs: int | None) -> np.ndarray | CSRBase:\n",
+      "max_changed_lines": 46,
+      "expected": {
+        "new_sha256": "9122ec046dec64fdddae631bd4680d2695fa8dbb60d546e19b417c28412d2c0d",
+        "hunks": 1,
+        "lines_added": 23,
+        "lines_removed": 21,
+        "unchanged_file_count": 135,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.py",
+        "entry_marker": "bio-function-ok:verbosity",
+        "test_path": "tests/bio_scanpy/test_function.py"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.py",
+          "content": "import numpy as np\nfrom anndata import AnnData\nfrom scanpy._settings import settings\nfrom scanpy.tools._utils import _choose_representation\n\n\ndef main():\n    adata = AnnData(np.zeros((3, 2), dtype=np.float32))\n    previous = settings.verbosity\n    settings.verbosity = 2\n    try:\n        raised = False\n        try:\n            _choose_representation(adata, use_rep=\"missing\", silent=True)\n        except ValueError:\n            raised = True\n        ok = raised and settings.verbosity == 2\n    finally:\n        settings.verbosity = previous\n    print(\"bio-function-ok:verbosity\" if ok else \"bio-function-failed\")\n    return 0 if ok else 1\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+          "sha256": "ddfa28077763fefa4bed3ac460dd9efa3c79c06767c82c7c7f93d8c85d90c903",
+          "size": 698
+        },
+        {
+          "path": "tests/bio_scanpy/test_function.py",
+          "content": "import unittest\n\nimport numpy as np\nfrom anndata import AnnData\nfrom scanpy._settings import settings\nfrom scanpy.tools._utils import _choose_representation\n\n\nclass VerbosityRestoreTest(unittest.TestCase):\n    def test_invalid_representation_restores_verbosity(self):\n        adata = AnnData(np.zeros((3, 2), dtype=np.float32))\n        previous = settings.verbosity\n        settings.verbosity = 2\n        try:\n            with self.assertRaises(ValueError):\n                _choose_representation(adata, use_rep=\"missing\", silent=True)\n            self.assertEqual(settings.verbosity, 2)\n        finally:\n            settings.verbosity = previous\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "sha256": "9239a4906f816bfcf1603ed0ab9d3033afa0c17a57b1c2c45e7a28ff194e76b2",
+          "size": 696
+        }
+      ]
+    }
+  ]
+}

@@ -4,9 +4,12 @@ from __future__ import annotations
 import unittest
 
 from services.runtime.code_attestation import (
+    materialization_result_sha256,
     proposal_sha256,
     proposal_sha256_from_patch,
+    sign_materialization_result,
     sign_result,
+    verify_materialization_result,
     verify_result,
 )
 
@@ -50,6 +53,53 @@ class CodeAttestationTest(unittest.TestCase):
         ]
         patch = '{"files": [{"path": "a.py", "content": "a = 1\\n"}, {"path": "b.py", "content": "b = 2\\n"}]}'
         self.assertEqual(proposal_sha256(files), proposal_sha256_from_patch(patch))
+
+    def test_materialization_signature_binds_patch_and_bundle(self):
+        result = {
+            "bundle_id": "bundle_abc",
+            "bundle_hash": "sha256:" + "a" * 64,
+            "status": "passed",
+            "failure_code": "",
+            "image": "scipal-app:latest",
+            "image_id": "sha256:img",
+            "dependencies": {
+                "status": "passed",
+                "checked": ["demo"],
+                "installed": {"demo": "1.0"},
+                "missing": [],
+            },
+            "entrypoint": {
+                "status": "passed", "failure_code": "", "exit_code": 0,
+                "executed": True,
+            },
+            "tests": {
+                "status": "passed", "failure_code": "", "exit_code": 0,
+                "executed": True, "targets": ["tests/test_demo.py"],
+            },
+            "artifacts": [{
+                "path": "result.txt", "sha256": "b" * 64, "size": 12,
+            }],
+        }
+        patch_hash = "sha256:" + "c" * 64
+        result["attestation"] = sign_materialization_result(
+            result, patch_hash=patch_hash, secret="secret"
+        )
+        self.assertTrue(verify_materialization_result(
+            result, patch_hash=patch_hash, secret="secret",
+        ))
+        self.assertFalse(verify_materialization_result(
+            result, patch_hash=patch_hash, secret="wrong",
+        ))
+        self.assertFalse(verify_materialization_result(
+            result, patch_hash="sha256:" + "d" * 64, secret="secret",
+        ))
+        result["bundle_hash"] = "sha256:" + "e" * 64
+        self.assertFalse(verify_materialization_result(
+            result, patch_hash=patch_hash, secret="secret",
+        ))
+        self.assertEqual(len(materialization_result_sha256(
+            result, patch_hash=patch_hash,
+        )), 64)
 
 
 if __name__ == "__main__":

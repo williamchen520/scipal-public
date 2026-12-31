@@ -1,0 +1,13 @@
+# Scientific Python golden execution image.
+#
+# Base image scipal-app:latest at build time:
+#   sha256:567f2b8d75a5522ee846a7adf43b33d139db12060e2462df8ca33e19c607db5f
+# Built golden image digest (scanpy-1.12.5, pinned requirements below):
+#   sha256:3aaeac980717ff4f7f8dfdc86b68fb9a9c1c49a5dcc2956f365304702469ae08
+#
+# Build from the repository root:
+#   docker build -f deploy/Dockerfile.bio-goldens -t scipal-bio-goldens:scanpy-1.12.5 deploy
+FROM scipal-app:latest
+
+COPY requirements-bio-goldens.txt /tmp/requirements-bio-goldens.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-bio-goldens.txt

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "id": "watch.profile_config",
+  "title": "Watch profile configuration validation and cleanup",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "scheduler"
+  ],
+  "resources": [
+    "watch_profile"
+  ],
+  "actions": [
+    "read",
+    "write",
+    "run"
+  ],
+  "invariants": [
+    {
+      "id": "WATCHCFG-001",
+      "statement": "watch profile/feedback 新写入在服务层拒绝非法语言、数值越界、非法 enabled/metric_min。",
+      "denial": "非法配置被写入时返回 400/ValueError，且不调用底层写入。",
+      "implementation": "services/watch/pg_store.py",
+      "tests": [
+        "tests/test_watch_config_postgres.py::ValidationTests.test_profile_config_validation",
+        "tests/test_watch_config_postgres.py::ValidationTests.test_profile_store_validates_before_write",
+        "tests/test_watch_config_postgres.py::ValidationTests.test_interval_bounds_and_types"
+      ]
+    },
+    {
+      "id": "WATCHCFG-002",
+      "statement": "GET watch profile 列表/详情不返回明显非法历史值，按安全默认值规范化。",
+      "denial": "历史非法值从 GET 原样返回时失败。",
+      "implementation": [
+        "services/watch/profile_config.py",
+        "services/watch/pg_read.py",
+        "routes/watch.py"
+      ],
+      "tests": [
+        "tests/test_watch_profile_cleanup.py::WatchRouteNormalizationTests.test_get_list_returns_normalized_profiles",
+        "tests/test_watch_profile_cleanup.py::WatchRouteNormalizationTests.test_pg_read_normalizes_rows"
+      ]
+    },
+    {
+      "id": "WATCHCFG-003",
+      "statement": "154 迁移先备份非法/需规范化行，再规范化 public/lib_ws_default，并支持快照回滚。",
+      "denial": "迁移前不备份、先更新后备份或回滚语句不成立时失败。",
+      "implementation": [
+        "deploy/sql/154_watch_profile_config_normalization.sql",
+        "scripts/restore_watch_profile_config.py"
+      ],
+      "tests": [
+        "tests/test_watch_profile_cleanup.py::WatchCleanupMigrationTests.test_migration_backs_up_before_updating_both_schemas",
+        "tests/test_watch_profile_cleanup.py::WatchCleanupMigrationTests.test_migration_is_locked_with_matching_checksum",
+        "tests/test_watch_profile_cleanup.py::WatchCleanupMigrationTests.test_restore_statement_targets_backup_rows"
+      ]
+    },
+    {
+      "id": "WATCHCFG-004",
+      "statement": "journals GET/PUT 仅在当前 owner/workspace 可访问 profile 时执行（缺失 404）；GET 返回 journals，PUT 条目补齐默认 source=manual 后写回并返回列表。",
+      "denial": "跨 owner/workspace 可读写 journals、缺 profile 仍成功、或 PUT 未补 source 时失败。",
+      "implementation": "routes/watch.py",
+      "tests": [
+        "tests/test_watch_tenancy.py::WatchRouteTenancyTests.test_journals_requires_profile_and_roundtrips"
+      ]
+    }
+  ],
+  "routes": [
+    {"method": "GET", "endpoint": "watch.profiles"},
+    {"method": "POST", "endpoint": "watch.profiles"},
+    {"method": "GET", "endpoint": "watch.profile"},
+    {"method": "PUT", "endpoint": "watch.profile"},
+    {"method": "DELETE", "endpoint": "watch.profile"},
+    {"method": "GET", "endpoint": "watch.journals"},
+    {"method": "PUT", "endpoint": "watch.journals"}
+  ],
+  "non_goals": [
+    "不定义 watch 发现/打分/投递算法。",
+    "不执行真实 PostgreSQL 迁移（需 DSN 运维环境验证）。"
+  ],
+  "defaults": {
+    "language": "zh",
+    "delivery": "dsh",
+    "metric_type": "openalex",
+    "interval_days": 3,
+    "window_days": 7,
+    "max_items": 3
+  },
+  "migration": "deploy/sql/154_watch_profile_config_normalization.sql"
+}

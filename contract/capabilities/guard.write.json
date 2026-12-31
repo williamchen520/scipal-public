@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "guard.write",
+  "title": "Guard entity-vocabulary check endpoint",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "guard_report"
+  ],
+  "actions": [
+    "check"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "guard.check"}
+  ],
+  "invariants": [
+    {
+      "id": "GUARD-001",
+      "statement": "guard check 要求 text.strip() 长度 >=20（否则 400）且 <=200000（否则 400）；成功返回 ok 与 counts 汇总；guard 校验异常映射 500。",
+      "denial": "过短/过长文本被接受、成功响应缺 summary、或异常未 500 时失败。",
+      "implementation": "routes/guard.py",
+      "tests": [
+        "tests/test_guard_routes.py::GuardRoutesTests.test_check_returns_summary",
+        "tests/test_guard_routes.py::GuardRoutesTests.test_short_text_rejected",
+        "tests/test_guard_routes.py::GuardRoutesTests.test_long_text_rejected",
+        "tests/test_guard_routes.py::GuardRoutesTests.test_check_failure_returns_500"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 guard 词表统计/术语查询端点与词表构建实现。",
+    "不覆盖实体抽取消歧算法。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "min_text_chars": "text.strip() >= 20",
+    "max_text_chars": "200000",
+    "errors": "校验失败 400；内部异常 500"
+  },
+  "migration": null
+}

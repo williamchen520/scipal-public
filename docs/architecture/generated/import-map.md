@@ -6,11 +6,11 @@
 ## Snapshot
 
 ```text
-modules:          704
-internal imports: 1443
+modules:          730
+internal imports: 1546
 cycles:           1
 parse errors:     0
-source SHA-256:   189c0cbace44e8011a7f31b70058f31bbe58623f6094fa1942c8685d70e5d239
+source SHA-256:   a4d9e959b9c7d8ebca48479a24220be747f4c3d9b48c0ac60245cb8c40e9ac74
 ```
 
 ## Package graph
@@ -77,6 +77,7 @@ flowchart LR
 | `code_rag.api` | `code_rag.db` |
 | `code_rag.api` | `code_rag.executions` |
 | `code_rag.api` | `code_rag.feedback` |
+| `code_rag.api` | `code_rag.full_file` |
 | `code_rag.api` | `code_rag.hybrid` |
 | `code_rag.api` | `code_rag.query` |
 | `code_rag.api` | `code_rag.repomap` |
@@ -88,8 +89,7 @@ flowchart LR
 | `code_rag.api` | `code_rag.zoekt` |
 | `code_rag.authz` | `code_rag.db` |
 | `code_rag.bio_rules` | `code_rag.package_profile` |
-| `code_rag.bm25` | `code_rag.db` |
-| … | 1383 more |
+| … | 1486 more |
 
 ## Parse errors
 

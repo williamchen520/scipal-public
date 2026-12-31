@@ -79,6 +79,7 @@ class ToolContractRouteTest(unittest.TestCase):
 
     def test_create_list_detail(self):
         with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.require_human_action"), \
              mock.patch("routes.bio.ToolContractRegistry") as registry:
             registry.return_value.create.return_value = {"contract_id": "tc_1", "status": "draft"}
             registry.return_value.list.return_value = [{"contract_id": "tc_1"}]
@@ -92,11 +93,22 @@ class ToolContractRouteTest(unittest.TestCase):
 
     def test_submit(self):
         with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.require_human_action"), \
              mock.patch("routes.bio.ToolContractRegistry") as registry:
             registry.return_value.submit.return_value = {"status": "in_review"}
             response = self.client.post("/api/bio/tool-contracts/tc_1/submit")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["status"], "in_review")
+
+    def test_create_requires_human(self):
+        with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
+            response = self.client.post("/api/bio/tool-contracts", json=payload())
+        self.assertEqual(response.status_code, 403)
+
+    def test_submit_requires_human(self):
+        with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
+            response = self.client.post("/api/bio/tool-contracts/tc_1/submit")
+        self.assertEqual(response.status_code, 403)
 
     def test_approve_requires_human(self):
         with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):

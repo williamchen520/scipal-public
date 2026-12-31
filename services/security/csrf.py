@@ -8,6 +8,8 @@ import secrets
 
 from flask import Flask, jsonify, request, session
 
+from services.security.compare import safe_equals
+
 COOKIE = "scipal_csrf"
 HEADER = "X-CSRF-Token"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -15,7 +17,9 @@ EXEMPT_PATHS = {"/api/auth/login", "/api/auth/logout"}
 
 
 def required() -> bool:
-    return os.environ.get("SCIPAL_CSRF_REQUIRED", "0") == "1"
+    # Fail closed: CSRF stays enabled unless an operator explicitly opts out.
+    value = os.environ.get("SCIPAL_CSRF_REQUIRED", "1").strip().lower()
+    return value not in {"0", "false", "no", "off"}
 
 
 def issue(response):
@@ -39,7 +43,7 @@ def issue(response):
 def valid() -> bool:
     cookie = request.cookies.get(COOKIE, "")
     header = request.headers.get(HEADER, "")
-    return bool(cookie) and hmac.compare_digest(cookie, header)
+    return safe_equals(cookie, header)
 
 
 def check():

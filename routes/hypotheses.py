@@ -8,6 +8,7 @@ from __future__ import annotations
 from flask import Blueprint, jsonify, request
 from werkzeug.exceptions import HTTPException
 
+from contracts.public_error import public_error
 from services.hypothesis import candidates, registry
 from services.security.human_action import require_human_action
 from services.security.object_acl import ObjectRef, authorize_object, visible_rows
@@ -27,7 +28,8 @@ def _body() -> dict:
 def _error(exc: Exception):
     text = str(exc)
     code = 404 if "not found" in text.lower() else 400
-    return jsonify({"ok": False, "error": text}), code
+    payload, status = public_error({"ok": False, "error": text}, code)
+    return jsonify(payload), status
 
 
 def build_hypotheses_blueprint() -> Blueprint:

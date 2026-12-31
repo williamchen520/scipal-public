@@ -101,6 +101,28 @@ timeout 只杀 docker client + container name
 
 在接入 API 前，不能宣称“生成代码可在线验证”。
 
+## H5.5 RunnableScriptBundle validation
+
+`code_rag/sandbox_validation.py` 在现有 Docker 隔离边界上增加 bundle 级验证：
+
+```text
+校验 bundle hash/id 与 workspace 精确文件集
+校验每个文件的 size/sha256，拒绝 symlink 和未列出文件
+检查本地镜像（不拉取）及可选 image_digest
+检查必需依赖，可选 pyproject extras 默认跳过
+执行 bundle run_command 与受影响测试
+收集 /artifacts 下的受限 artifact 清单
+```
+
+安全约束沿用现有 sandbox：`--network none`、只读 rootfs 与 workspace、
+非 root 用户、capability drop、资源限制、无宿主环境变量、无宿主密钥、
+不挂载 Docker socket。`artifact_dir` 必须为空且位于 workspace 之外。
+
+返回结果是独立的 `scipal.sandbox_validation.v1` 文档，不修改不可变的
+RunnableScriptBundle。显式失败码包括 `dependencies_missing`、
+`entrypoint_failed`、`entrypoint_timeout`、`tests_failed`、
+`tests_timeout` 和 `tests_not_executed`。
+
 ## 7. 独立 worker + API
 
 ```text

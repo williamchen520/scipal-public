@@ -1,0 +1,284 @@
+[build-system]
+build-backend = "hatchling.build"
+requires = [ "hatchling", "hatch-vcs" ]
+
+[project]
+name = "anndata"
+description = "Annotated data."
+requires-python = ">=3.12"
+license = "BSD-3-Clause"
+authors = [
+    { name = "Philipp Angerer" },
+    { name = "Alex Wolf" },
+    { name = "Isaac Virshup" },
+    { name = "Sergei Rybakov" },
+    { name = "Ilan Gold" },
+]
+maintainers = [
+    { name = "Philipp Angerer", email = "philipp.angerer@helmholtz-munich.de" },
+    { name = "Ilan Gold", email = "ilan.gold@helmholtz-munich.de" },
+]
+readme = "README.md"
+classifiers = [
+    "Environment :: Console",
+    "Framework :: Jupyter",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "pandas >=2.3",
+    "numpy>=2.1",
+    "scipy >=1.14,!=1.17.0",
+    "h5py>=3.11",
+    "natsort",
+    "packaging>=24.2",
+    "array-api-compat>=1.7.1",
+    "legacy-api-wrap",
+    "zarr >=3.1",
+    "typing-extensions>=4.16; python_version<='3.14'",
+    "scverse-misc[settings]>=0.1.0",
+]
+dynamic = [ "version" ]
+
+[project.urls]
+Documentation = "https://anndata.readthedocs.io/"
+Source = "https://github.com/scverse/anndata"
+Home-page = "https://github.com/scverse/anndata"
+
+[dependency-groups]
+dev = [
+    { include-group = "dev-doc" },
+]
+doc = [
+    "awkward>=2.6.3",
+    "ipython",                          # For syntax highlighting in notebooks
+    "myst-nb>=1.4",
+    "scverse-doc[full]>=0.2.3",
+    "scverse-misc[sphinx]",
+    "sphinx>=9.1",
+    "sphinx-autodoc-typehints>=3.13.6",
+    "sphinx-issues>=5.0.1",
+    "anndata[dask]",
+    "pandas>=3",
+    "mudata",
+    # for unreleased changes
+    { include-group = "dev-doc" },
+]
+dev-doc = [
+    "towncrier>=24.8.0", # release notes tool
+    "types-array-api",   # for dev and linking in the docs
+]
+test = [
+    "fast-array-utils>=1.2.3",
+    "anndata[lazy]",
+    { include-group = "test-min" },
+]
+test-min = [
+    "pytest",
+    "pytest-cov",           # only for VS Code
+    "pytest-randomly",
+    "pytest-memray",
+    "pytest-mock",
+    "pytest-xdist[psutil]",
+    "filelock",
+    "jsonschema",
+    "matplotlib",
+    "scikit-learn",
+    "openpyxl",
+    "joblib",
+    "boltons",
+    "scanpy>=1.10",
+    "dask[distributed]",
+    "awkward>=2.6.3",
+    "pyarrow",
+    "pooch",
+    "anndata[dask]",
+]
+test-array-api = [
+    { include-group = "test-min" },
+    { include-group = "test-jax" },
+]
+test-jax = [
+    "jax>=0.6.0",
+    "jaxlib>=0.6.0",
+]
+[project.optional-dependencies]
+gpu = [ "cupy" ]
+cu13 = [ "cupy-cuda13x" ]
+cu12 = [ "cupy-cuda12x" ]
+cu11 = [ "cupy-cuda11x" ]
+# requests and aiohttp needed for zarr remote data
+lazy = [ "xarray>=2025.06.1", "aiohttp", "requests", "anndata[dask]" ]
+# https://github.com/dask/dask/issues/11290
+# https://github.com/dask/dask/issues/11752
+dask = [
+    "dask[array]>=2024.5.1,!=2024.8.*,!=2024.9.*,!=2025.2.*,!=2025.3.*,!=2025.4.*,!=2025.5.*,!=2025.6.*,!=2025.7.*,!=2025.8.*",
+]
+
+[tool.hatch.version]
+source = "vcs"
+raw-options.version_scheme = "release-branch-semver"
+[tool.hatch.build.targets.wheel]
+packages = [ "src/anndata", "src/testing" ]
+
+[tool.coverage.run]
+data_file = "test-data/raw-coverage"
+source_pkgs = [ "anndata" ]
+omit = [ "src/anndata/_version.py", "**/test_*.py" ]
+patch = [ "subprocess" ]
+[tool.coverage.xml]
+output = "test-data/coverage.xml"
+[tool.coverage.paths]
+source = [ "./src", "**/site-packages" ]
+[tool.coverage.report]
+exclude_also = [
+    "if TYPE_CHECKING:",
+]
+
+[tool.pytest]
+strict = true
+addopts = [
+    "--import-mode=importlib",
+    "--doctest-modules",
+    "--pyargs",
+    "-ptesting.anndata._pytest",
+    "--dist=loadgroup",
+]
+filterwarnings = [
+    "ignore::anndata._warnings.OldFormatWarning",
+    "ignore::anndata._warnings.ExperimentalFeatureWarning",
+    # scanpy 1.10.x
+    "ignore:.*first_column_names:FutureWarning:scanpy",
+    "ignore:Importing read_.* from `anndata` is deprecated:FutureWarning:scanpy",
+    "ignore:`__version__` is deprecated:FutureWarning:scanpy",
+    # https://github.com/matplotlib/matplotlib/pull/30589
+    "ignore:.*'(oneOf|parseString|resetCache|enablePackrat)'.*'(one_of|parse_string|reset_cache|enable_packrat)':DeprecationWarning:matplotlib",
+    # TODO: remove when https://github.com/scikit-hep/awkward/issues/4078 is resolved
+    "ignore:Setting the shape on a NumPy array has been deprecated:DeprecationWarning",
+]
+# When `--strict-warnings` is used, all warnings are treated as errors, except those:
+filterwarnings_when_strict = [
+    "default::anndata._warnings.ImplicitModificationWarning",
+    "default:Transforming to str index:UserWarning",
+    "default:(Observation|Variable) names are not unique. To make them unique:UserWarning",
+    "default::scipy.sparse.SparseEfficiencyWarning",
+    "default::dask.array.core.PerformanceWarning",
+    # TODO: Remove when https://github.com/zarr-developers/zarr-python/pull/3979 becomes min
+    "default:.*FixedLengthUTF32:zarr.core.dtype.common.UnstableSpecificationWarning",
+]
+python_files = [ "test_*.py" ]
+testpaths = [
+    "anndata",      # docstrings (module name due to --pyargs)
+    "./tests",      # unit tests
+    "./ci/scripts", # CI script tests
+    # further doctests
+    "./docs/accessors.rst",
+    "./docs/tutorials/concatenation.rst",
+]
+# For some reason this effects how logging is shown when tests are run
+markers = [
+    "gpu: mark test to run on GPU",
+    "zarr_io: mark tests that involve zarr io",
+    "dask_distributed: tests that need a distributed client with multiple processes",
+    "array_api: tests specific to the array-api",
+]
+
+[tool.ruff]
+src = [ "src" ]
+
+[tool.ruff.format]
+preview = true
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = [
+    "B",    # Likely bugs and design issues
+    "BLE",  # Blind except
+    "C4",   # Comprehensions
+    "E",    # Error detected by Pycodestyle
+    "EM",   # Traceback-friendly error messages
+    "F",    # Errors detected by Pyflakes
+    "FBT",  # Boolean positional arguments
+    "I",    # isort
+    "ICN",  # Follow import conventions
+    "ISC",  # Implicit string concatenation
+    "PERF", # Performance
+    "PIE",  # Syntax simplifications
+    "PTH",  # Pathlib instead of os.path
+    "PT",   # Pytest conventions
+    "PL",   # Pylint
+    "PYI",  # Typing
+    "RUF",  # Unused noqa
+    "SIM",  # Code simplifications
+    "TC",   # manage type checking blocks
+    "TID",  # Banned imports
+    "UP",   # pyupgrade
+    "W",    # Warning detected by Pycodestyle
+]
+ignore = [
+    "C408",    # dict() syntax is preferable for dicts used as kwargs
+    "E501",    # line too long -> we accept long comment lines; formatter gets rid of long code lines
+    "E731",    # Do not assign a lambda expression, use a def -> AnnData allows lambda expression assignments,
+    "E741",    # allow I, O, l as variable names -> I is the identity matrix, i, j, k, l is reasonable indexing notation
+    "TID252",  # We use relative imports from parent modules
+    "PLC0415", # We use a lot of non-top-level imports
+    "PLR2004", # “2” is often not too “magic” a number
+    "PLW2901", # Shadowing loop variables isn’t a big deal
+]
+allowed-confusables = [ "×", "’", "–", "α" ]
+[tool.ruff.lint.per-file-ignores]
+# E721 comparing types, but we specifically are checking that we aren't getting subtypes (views)
+"tests/test_readwrite.py" = [ "E721" ]
+# PLR0913, PLR0917: tests can use a lot of “arguments” that are actually fixtures
+"tests/**/*.py" = [ "PLR0913", "PLR0917" ]
+[tool.ruff.lint.isort]
+known-first-party = [ "anndata" ]
+required-imports = [ "from __future__ import annotations" ]
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [ "slice" ]
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"subprocess.call".msg = "Use `subprocess.run([…])` instead"
+"subprocess.check_call".msg = "Use `subprocess.run([…], check=True)` instead"
+"subprocess.check_output".msg = "Use `subprocess.run([…], check=True, capture_output=True)` instead"
+"legacy_api_wrap.legacy_api".msg = "Use anndata.compat.old_positionals instead"
+"warnings.warn".msg = "Use anndata.utils.warn instead"
+[tool.ruff.lint.flake8-type-checking]
+exempt-modules = [  ]
+runtime-evaluated-base-classes = [ "scverse_misc.Settings" ]
+strict = true
+[tool.ruff.lint.pylint]
+max-args = 7
+max-positional-args = 5
+
+[tool.codespell]
+skip = ".git,*.pdf,*.svg"
+ignore-words-list = "theis,coo,homogenous,GroupT"
+
+[tool.towncrier]
+package = "anndata"
+directory = "docs/release-notes"
+filename = "docs/release-notes/{version}.md"
+single_file = false
+package_dir = "src"
+issue_format = "{{pr}}`{issue}`"
+title_format = "(v{version})=\n### {version} {{small}}`{project_date}`"
+# Valid fragments should be a subset of conventional commit types (except for `breaking`):
+# https://github.com/commitizen/conventional-commit-types/blob/master/index.json
+# style, refactor, test, build, ci: should not go into changelog
+fragment.feat.name = "Features"
+fragment.fix.name = "Bug fixes"
+fragment.docs.name = "Documentation"
+fragment.perf.name = "Performance"
+fragment.chore.name = "Miscellaneous changes"
+fragment.revert.name = "Revert"
+fragment.breaking.name = "Breaking changes"   # add `!` to commit type (e.g. “feature!:”)

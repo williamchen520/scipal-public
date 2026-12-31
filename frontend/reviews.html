@@ -1,61 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SciPal · 综述写作</title>
-  <style>
-    :root { color-scheme: dark; --bg:#0b1020; --panel:#131c31; --line:#1e3a5f; --text:#e2e8f0; --muted:#94a3b8; --gold:#f5c542; --blue:#38bdf8; --red:#f87171; --green:#4ade80; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Microsoft YaHei",sans-serif; }
-    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
-    h1 { margin:0; font-size:18px; color:var(--gold); white-space:nowrap; }
-    main { max-width:1200px; margin:0 auto; padding:20px 18px 60px; }
-    .grid { display:grid; grid-template-columns:360px 1fr; gap:18px; align-items:start; }
-    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
-    .stack { display:flex; flex-direction:column; gap:10px; }
-    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    input, textarea, select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); font:inherit; }
-    textarea { min-height:90px; resize:vertical; }
-    button { padding:9px 14px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
-    button.secondary { background:#1e3a5f; color:var(--text); }
-    button.small { padding:6px 10px; font-size:13px; }
-    button:disabled { opacity:.5; cursor:wait; }
-    a { color:var(--blue); text-decoration:none; }
-    .muted { color:var(--muted); font-size:13px; }
-    .error { color:var(--red); min-height:20px; font-size:13px; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
-    .status { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#0f1a2e; font-size:13px; }
-    .status.running { border-color:var(--gold); }
-    .status.done { border-color:var(--green); }
-    .status.failed { border-color:var(--red); }
-    .list { display:flex; flex-direction:column; gap:8px; }
-    .item { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
-    .item:hover { border-color:var(--blue); }
-    .item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
-    .outline-section { border-left:3px solid var(--blue); padding:8px 12px; margin:10px 0; background:#0f1a2e; }
-    .outline-section h4 { margin:0 0 4px; font-size:14px; }
-    .outline-section p { margin:3px 0; font-size:13px; color:#cbd5e1; }
-    pre.markdown { white-space:pre-wrap; word-break:break-word; background:#0f1a2e; border:1px solid var(--line); border-radius:10px; padding:14px; line-height:1.6; font-size:13px; max-height:620px; overflow:auto; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
-    th { color:var(--muted); font-weight:600; }
-    .sentence { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#0f1a2e; cursor:pointer; font-size:13px; line-height:1.5; }
-    .sentence:hover { border-color:var(--gold); }
-    .sentence .meta { color:var(--muted); font-size:12px; margin-top:4px; }
-    .sentence.verified { border-left:3px solid var(--green); }
-    .sentence.rejected { border-left:3px solid var(--red); }
-    .sentence.weak { border-left:3px solid var(--orange); }
-    .section-block { border:1px solid var(--line); border-radius:9px; padding:8px 10px; background:#0b1020; }
-    .section-block summary { cursor:pointer; color:#cbd5e1; font-weight:700; font-size:13px; }
-    .section-block .stack { margin-top:8px; }
-    .evidence-card { padding:9px 11px; border-left:3px solid var(--blue); background:#0f1a2e; border-radius:6px; margin:8px 0; font-size:13px; line-height:1.55; }
-    .evidence-card .meta { color:var(--muted); font-size:12px; margin-top:4px; }
-    .cite { color:var(--gold); cursor:pointer; border-bottom:1px dotted var(--gold); }
-    .cite:hover { color:#fff; background:#713f12; }
-    .hidden { display:none !important; }
-    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
-  </style>
+  <link rel="stylesheet" href="/css/reviews.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
 <header>
@@ -67,38 +21,38 @@
   <div class="error" id="error"></div>
   <div class="grid">
     <section class="panel">
-      <h2 style="margin-top:0">新建综述</h2>
+      <h2 class="u-margin-top-0">新建综述</h2>
       <form id="review-form" class="stack">
         <input id="topic" placeholder="综述主题" required>
         <div class="row">
-          <select id="review-type" style="flex:1">
+          <select id="review-type" class="u-flex-1">
             <option value="narrative">narrative</option>
             <option value="comparative">comparative</option>
             <option value="systematic">systematic</option>
           </select>
-          <select id="language" style="flex:1">
+          <select id="language" class="u-flex-1">
             <option value="zh">中文</option>
             <option value="en">English</option>
           </select>
         </div>
         <div class="row">
           <input id="max-papers" type="number" min="1" max="100" value="20" title="max_papers">
-          <select id="citation-style" style="flex:1">
+          <select id="citation-style" class="u-flex-1">
             <option value="apa">APA</option>
             <option value="nature">Nature</option>
             <option value="vancouver">Vancouver</option>
           </select>
         </div>
-        <label class="muted"><input id="verify" type="checkbox" style="width:auto"> LLM 深度校验</label>
+        <label class="muted"><input id="verify" type="checkbox" class="u-width-auto"> LLM 深度校验</label>
         <div class="row">
           <button type="button" id="outline-btn">生成大纲</button>
           <button type="button" id="review-btn">生成综述</button>
           <button type="button" class="secondary" id="cancel-btn" disabled>取消</button>
         </div>
       </form>
-      <div class="status" id="status" style="margin-top:12px">就绪</div>
+      <div class="status u-margin-top-12px" id="status">就绪</div>
 
-      <h3 style="margin-top:18px">历史综述</h3>
+      <h3 class="u-margin-top-18px">历史综述</h3>
       <div class="list" id="history"><p class="muted">加载中…</p></div>
     </section>
 
@@ -106,17 +60,17 @@
       <p class="muted">先生成大纲，再生成综述；也可以直接生成综述。</p>
 
       <div id="outline-panel" class="hidden">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">大纲</h2>
+        <div class="row u-justify-content-space-between">
+          <h2 class="u-margin-0">大纲</h2>
           <button class="secondary small" id="outline-json-toggle">查看 JSON</button>
         </div>
         <div id="outline-view"></div>
-        <textarea id="outline-json" class="hidden" spellcheck="false" style="min-height:240px"></textarea>
+        <textarea id="outline-json" class="hidden u-min-height-240px" spellcheck="false"></textarea>
       </div>
 
-      <div id="review-panel" class="hidden" style="margin-top:18px">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">综述草稿</h2>
+      <div id="review-panel" class="hidden u-margin-top-18px">
+        <div class="row u-justify-content-space-between">
+          <h2 class="u-margin-0">综述草稿</h2>
           <div class="row">
             <button class="secondary small" id="download-btn">下载 Markdown</button>
             <button class="secondary small" id="copy-btn">复制</button>
@@ -136,19 +90,14 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const state = { taskId: null, outline: null, result: null, reviewRecord: null, poll: null };
-document.addEventListener("DOMContentLoaded", () => {
-  const input = $("human-action");
-  if (input) input.value = sessionStorage.getItem("scipal-human-token") || "";
-});
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
 function humanToken() {
-  return ($("human-action")?.value || sessionStorage.getItem("scipal-human-token") || "").trim();
+  return ($("human-action")?.value || "").trim();
 }
-$("human-action")?.addEventListener("change", () => sessionStorage.setItem("scipal-human-token", humanToken()));
 
 async function api(path, options = {}) {
   const headers = options.body ? { "Content-Type": "application/json" } : {};
@@ -244,7 +193,7 @@ function renderOutline(result) {
   $("outline-view").innerHTML = outline.sections?.length
     ? outline.sections.map((section, index) => `
       <div class="outline-section">
-        <h4>${index + 1}. ${esc(section.title)}</h4>
+        <h4>${esc(index + 1)}. ${esc(section.title)}</h4>
         <p>${esc(section.description || "")}</p>
         ${(section.paragraphs || []).map((p) => `<p>· ${esc(p.topic)} — ${esc(p.description || "")}</p>`).join("")}
       </div>`).join("")
@@ -309,7 +258,7 @@ function renderReview(result) {
   $("verify-refs-btn").disabled = !refs.length;
   $("verify-refs-btn").onclick = verifyReferences;
   $("references").innerHTML = refs.length
-    ? refs.map((ref, index) => `<tr><td>${index + 1}</td><td>${esc(ref.title || ref.paper_id || "")}</td><td>${esc(ref.year || "")}</td><td>${esc(ref.doi || "")}</td><td data-ref-check="${index}">未核验</td></tr>`).join("")
+    ? refs.map((ref, index) => `<tr><td>${esc(index + 1)}</td><td>${esc(ref.title || ref.paper_id || "")}</td><td>${esc(ref.year || "")}</td><td>${esc(ref.doi || "")}</td><td data-ref-check="${esc(index)}">未核验</td></tr>`).join("")
     : '<tr><td colspan="5" class="muted">无参考文献</td></tr>';
   const stats = result.stats || {};
   const coverage = $("markdown").dataset.coverage || "0/0";
@@ -355,14 +304,14 @@ function renderEvidence(record) {
   }
   $("sentences").innerHTML = [...groups.entries()].map(([sectionId, rows]) => `
     <details class="section-block" open>
-      <summary>${esc(sectionId)} · ${rows.length} sentences</summary>
+      <summary>${esc(sectionId)} · ${esc(rows.length)} sentences</summary>
       <div class="stack">
         ${rows.map((sentence) => {
           const count = (sentence.evidence_ids || []).length;
           const cls = sentence.status === "rejected" ? "rejected" : (count ? "verified" : "weak");
-          return `<div class="sentence ${cls}" data-sentence="${esc(sentence.sentence_id)}">
+          return `<div class="sentence ${esc(cls)}" data-sentence="${esc(sentence.sentence_id)}">
             <div>${esc(sentence.text)}</div>
-            <div class="meta">${esc(sentence.sentence_id)} · ${esc(sentence.status)} · evidence=${count}${count ? "" : " · NO EVIDENCE"}</div>
+            <div class="meta">${esc(sentence.sentence_id)} · ${esc(sentence.status)} · evidence=${esc(count)}${count ? "" : " · NO EVIDENCE"}</div>
           </div>`;
         }).join("")}
       </div>

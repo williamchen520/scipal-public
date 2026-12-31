@@ -1,0 +1,11 @@
+{
+  "schema": "scipal.source_snapshot.v1",
+  "distribution": "anndata",
+  "version": "0.13.5",
+  "origin": "PyPI source distribution anndata-0.13.5.tar.gz",
+  "source_repo": "https://github.com/scverse/anndata",
+  "source_archive": "https://files.pythonhosted.org/packages/source/a/anndata/anndata-0.13.5.tar.gz",
+  "source_archive_sha256": "232fffabcfd91a520a405d1b1f7062df957a4c46e23bd039bc8fab4c72afd82b",
+  "license": "BSD-3-Clause",
+  "note": "src/anndata minus tests, LICENSE and pyproject.toml copied from the anndata 0.13.5 PyPI sdist; pure-Python source subset that imports under the pinned Python 3.12 image. No bytecode or repository metadata."
+}

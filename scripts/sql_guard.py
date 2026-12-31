@@ -151,6 +151,10 @@ def scan_paths(
     for path in paths:
         if path.suffix.lower() not in {".py", ".sql"} or not path.is_file():
             continue
+        if _is_pinned_fixture_snapshot(path):
+            # Third-party source snapshots are hash-verified test fixtures, not
+            # executable migrations or application SQL.
+            continue
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -164,6 +168,15 @@ def scan_paths(
             )
         )
     return findings
+
+
+def _is_pinned_fixture_snapshot(path: Path) -> bool:
+    parts = [part.lower() for part in path.parts]
+    marker = ["tests", "fixtures", "code_materialization", "snapshots"]
+    return any(
+        parts[index:index + len(marker)] == marker
+        for index in range(len(parts) - len(marker) + 1)
+    )
 
 
 def _git_changed(staged: bool) -> List[Path]:

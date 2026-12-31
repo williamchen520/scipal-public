@@ -15,12 +15,18 @@ V25.6 - 综述结果暂存模块（ReviewStore）。
 
 from __future__ import annotations
 
+import json
+import os
+import re
 import threading
 import time
 import uuid
+from pathlib import Path
 from typing import Optional
 
 from .models import EvidenceCard, ReviewOutput, ReviewDraft
+
+REVIEW_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 
 
 class ReviewStore:
@@ -42,6 +48,9 @@ class ReviewStore:
         review_output: ReviewOutput,
         draft: ReviewDraft,
         evidence_cards: list[EvidenceCard],
+        *,
+        owner_id: str | None = None,
+        workspace_id: str | None = None,
     ) -> str:
         """暂存综述结果，返回 review_id。
 
@@ -49,10 +58,24 @@ class ReviewStore:
             review_output: 综述输出（含 markdown、stats、warnings 等）
             draft: 综述初稿（含 sentences，用于溯源）
             evidence_cards: 证据卡片列表（用于溯源）
+            owner_id: 请求主体；缺省时从当前请求上下文解析
+            workspace_id: 所属 workspace；缺省时从当前请求上下文解析
 
         Returns:
             review_id: 综述唯一 ID
         """
+        if owner_id is None or workspace_id is None:
+            try:
+                from services.security.request_scope import current_actor_scope
+
+                scope_owner, scope_workspace = current_actor_scope()
+            except Exception:  # noqa: BLE001 - background/non-request callers
+                scope_owner, scope_workspace = None, None
+            if owner_id is None:
+                owner_id = scope_owner or ""
+            if workspace_id is None:
+                workspace_id = scope_workspace or ""
+
         review_id = f"rev_{uuid.uuid4().hex[:12]}"
 
         # 构建证据卡片字典（短 ID -> 卡片）
@@ -72,6 +95,9 @@ class ReviewStore:
 
         entry = {
             "review_id": review_id,
+            "owner_id": str(owner_id or ""),
+            "workspace_id": str(workspace_id or ""),
+            "visibility": "workspace",
             "corpus_snapshot": review_output.corpus_snapshot,
             "created_at": time.time(),
             "topic": review_output.topic,
@@ -201,13 +227,158 @@ class ReviewStore:
             }
 
 
+class FileReviewStore:
+    """Shared, file-backed review store for multi-worker deployments.
+
+    Each review is one JSON file written atomically (temp file + replace) under
+    the shared data volume, so any worker can read a review created by another
+    and results survive a restart until their TTL expires.
+    """
+
+    def __init__(self, data_dir: str = "data/reviews", ttl_seconds: int = 3600,
+                 max_entries: int = 500):
+        self.data_dir = Path(data_dir).expanduser()
+        self.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        try:
+            os.chmod(self.data_dir, 0o700)
+        except OSError:
+            pass
+        self.ttl = ttl_seconds
+        self.max_entries = max_entries
+
+    def _path(self, review_id: str) -> Optional[Path]:
+        if not REVIEW_ID_RE.fullmatch(str(review_id or "")):
+            return None
+        return self.data_dir / f"{review_id}.json"
+
+    def _write(self, review_id: str, entry: dict) -> None:
+        path = self._path(review_id)
+        if path is None:
+            raise ValueError("invalid review_id")
+        tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+        try:
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                json.dump(entry, handle, ensure_ascii=False, default=str)
+            os.replace(tmp, path)
+        finally:
+            if tmp.exists():
+                tmp.unlink(missing_ok=True)
+
+    def store(
+        self,
+        review_output: ReviewOutput,
+        draft: ReviewDraft,
+        evidence_cards: list[EvidenceCard],
+        *,
+        owner_id: str | None = None,
+        workspace_id: str | None = None,
+    ) -> str:
+        memory = ReviewStore(ttl_seconds=self.ttl, max_entries=1)
+        review_id = memory.store(
+            review_output,
+            draft,
+            evidence_cards,
+            owner_id=owner_id,
+            workspace_id=workspace_id,
+        )
+        entry = memory.get(review_id)
+        if entry is None:
+            raise RuntimeError("review entry was not created")
+        self._write(review_id, entry)
+        self._prune()
+        return review_id
+
+    def get(self, review_id: str) -> Optional[dict]:
+        path = self._path(review_id)
+        if path is None or not path.is_file():
+            return None
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                entry = json.load(handle)
+        except (OSError, json.JSONDecodeError):
+            return None
+        if not isinstance(entry, dict):
+            return None
+        if time.time() - float(entry.get("created_at") or 0) > self.ttl:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            return None
+        return entry
+
+    def get_sentence(self, review_id: str, sentence_id: str) -> Optional[dict]:
+        entry = self.get(review_id)
+        if entry is None:
+            return None
+        sentence = next(
+            (item for item in entry.get("sentences", [])
+             if item.get("sentence_id") == sentence_id),
+            None,
+        )
+        if sentence is None:
+            return None
+        evidences = [
+            entry.get("evidence_cards", {}).get(eid)
+            for eid in sentence.get("evidence_ids", [])
+        ]
+        return {
+            "sentence": sentence,
+            "evidences": [item for item in evidences if item],
+        }
+
+    def get_evidence(self, review_id: str, evidence_id: str) -> Optional[dict]:
+        entry = self.get(review_id)
+        if entry is None:
+            return None
+        return entry.get("evidence_cards", {}).get(evidence_id)
+
+    def _prune(self) -> None:
+        entries = []
+        for path in self.data_dir.glob("rev_*.json"):
+            try:
+                with open(path, "r", encoding="utf-8") as handle:
+                    entry = json.load(handle)
+            except (OSError, json.JSONDecodeError):
+                continue
+            created = float((entry or {}).get("created_at") or 0)
+            if time.time() - created > self.ttl:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            else:
+                entries.append((created, path))
+        if len(entries) > self.max_entries:
+            entries.sort()
+            for _, path in entries[: len(entries) - self.max_entries]:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
+    def stats(self) -> dict:
+        files = list(self.data_dir.glob("rev_*.json"))
+        return {
+            "total_entries": len(files),
+            "ttl_seconds": self.ttl,
+            "max_entries": self.max_entries,
+            "backend": "file",
+        }
+
+
 # 全局单例
-_review_store: Optional[ReviewStore] = None
+_review_store = None
 
 
-def get_review_store() -> ReviewStore:
-    """获取全局综述暂存器单例。"""
+def get_review_store():
+    """获取全局综述暂存器单例（共享文件存储，支持多 worker）。"""
     global _review_store
     if _review_store is None:
-        _review_store = ReviewStore()
+        data_dir = os.environ.get("SCIPAL_REVIEW_STORE_DIR", "").strip()
+        if data_dir:
+            _review_store = FileReviewStore(data_dir=data_dir)
+        else:
+            _review_store = FileReviewStore()
     return _review_store

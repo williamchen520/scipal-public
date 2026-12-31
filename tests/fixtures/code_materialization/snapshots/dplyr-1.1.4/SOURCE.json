@@ -1,0 +1,10 @@
+{
+  "schema": "scipal.source_snapshot.v1",
+  "distribution": "dplyr",
+  "version": "1.1.4",
+  "origin": "CRAN source tarball dplyr_1.1.4.tar.gz",
+  "source_archive": "https://cran.r-project.org/src/contrib/Archive/dplyr/dplyr_1.1.4.tar.gz",
+  "source_archive_sha256": "cf730414d5d4ab387b4e9890a4b1df9d17a3903488e8da8df1cf2e11e44558cb",
+  "license": "MIT + file LICENSE",
+  "note": "DESCRIPTION, LICENSE, NAMESPACE and R/near.R plus R/utils-format.R from the CRAN dplyr 1.1.4 source tarball; minimal pure-base-R source subset for multi-language goldens."
+}

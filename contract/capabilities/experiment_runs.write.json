@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "experiment_runs.write",
+  "title": "Experiment run create and update endpoints",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "experiment_run"
+  ],
+  "actions": [
+    "create",
+    "update"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "experiment_runs.runs_create"},
+    {"method": "PUT", "endpoint": "experiment_runs.runs_update"}
+  ],
+  "invariants": [
+    {
+      "id": "EXPRUN-001",
+      "statement": "runs_create 需要登录（401）与可解析 workspace（403）；仅实验 owner 可创建（非 owner 404）；status 必须属于 planned/running/completed/failed/abandoned（非法 400）；成功返回 201 并可列表回读。",
+      "denial": "未登录/非 owner 仍创建、非法 status 被接受、或成功不可回读时失败。",
+      "implementation": "routes/runs.py",
+      "tests": [
+        "tests/test_runs_routes.py::RunRouteTests.test_create_and_list_run",
+        "tests/test_runs_routes.py::RunRouteTests.test_run_requires_experiment_owner",
+        "tests/test_runs_routes.py::RunRouteTests.test_runs_write_requires_login",
+        "tests/test_runs_routes.py::RunRouteTests.test_create_run_rejects_invalid_status"
+      ]
+    },
+    {
+      "id": "EXPRUN-002",
+      "statement": "runs_update 需要登录；仅 run owner 可更新（非 owner 404）；status 非法 400；成功更新字段并返回 200。",
+      "denial": "非 owner 可更新、非法 status 被接受、或成功更新未生效时失败。",
+      "implementation": "routes/runs.py",
+      "tests": [
+        "tests/test_runs_routes.py::RunRouteTests.test_update_run",
+        "tests/test_runs_routes.py::RunRouteTests.test_other_member_cannot_update_run",
+        "tests/test_runs_routes.py::RunRouteTests.test_runs_write_requires_login",
+        "tests/test_runs_routes.py::RunRouteTests.test_update_run_rejects_invalid_status"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 run 读取/列表/比较端点。",
+    "不覆盖 run 存储后端、协议 run 路由（见 protocols.write）与 PostgreSQL 事务/迁移。",
+    "不覆盖 comparison 偏差算法。"
+  ],
+  "defaults": {
+    "status": "默认 planned；仅 RUN_STATUSES 内允许",
+    "owner": "experiment owner 独占 create/update",
+    "auth": "未登录 401；无 workspace 403"
+  },
+  "migration": null
+}

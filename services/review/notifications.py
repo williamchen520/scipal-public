@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import json
-import urllib.request
 from datetime import datetime, timezone
 from typing import Callable, Dict, List, Optional
+
+from utils.safe_url import UnsafeUrlError, open_public_url
+
+MAX_RESPONSE_BYTES = 64 * 1024
+WEBHOOK_TIMEOUT_SECONDS = 5.0
 
 
 def _pg():
@@ -62,16 +66,26 @@ def delete_webhook(conn, project_id: str, webhook_id: int) -> None:
 
 def _post(hook: Dict, payload: Dict) -> None:
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    request = urllib.request.Request(
-        hook["url"],
-        data=data,
-        headers={
-            "Content-Type": "application/json; charset=utf-8",
-            "X-SciPal-Secret": hook.get("secret") or "",
-        },
+    headers = {
+        "Content-Type": "application/json; charset=utf-8",
+        "X-SciPal-Secret": hook.get("secret") or "",
+    }
+    with open_public_url(
+        str(hook.get("url") or ""),
         method="POST",
-    )
-    urllib.request.urlopen(request, timeout=5).read()
+        headers=headers,
+        body=data,
+        timeout=WEBHOOK_TIMEOUT_SECONDS,
+        follow_redirects=False,
+    ) as response:
+        if 300 <= response.status < 400:
+            raise UnsafeUrlError("webhook redirects are not followed")
+        body = response.read(MAX_RESPONSE_BYTES + 1)
+        status = response.status
+    if len(body) > MAX_RESPONSE_BYTES:
+        raise UnsafeUrlError("webhook response too large")
+    if status >= 400:
+        raise UnsafeUrlError(f"webhook returned HTTP {status}")
 
 
 def notify(

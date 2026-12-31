@@ -19,7 +19,12 @@ services:
       SCIPAL_REQUIRE_SIGNED_PDF: "1"
       SCIPAL_URL_SECRET: "${SCIPAL_URL_SECRET:?SCIPAL_URL_SECRET is required}"
       SCIPAL_AUDIT_HMAC_KEY: "${SCIPAL_AUDIT_HMAC_KEY:?SCIPAL_AUDIT_HMAC_KEY is required}"
+      # Containers must bind all interfaces; host exposure is controlled by ports/nginx.
       SCIPAL_HOST: "0.0.0.0"
+      # Caddy is the only published entrypoint and has a fixed address on the
+      # dedicated proxy network; no other application container is trusted.
+      SCIPAL_TRUSTED_PROXY_IPS: "${SCIPAL_TRUSTED_PROXY_IPS:-172.30.0.10/32}"
+      SCIPAL_TRUSTED_PROXY_HOPS: "1"
       SCIPAL_EMBEDDING_MODEL: "/models/models/BAAI--bge-base-en-v1.5"
       SCIPAL_RERANK_MODEL: "/models/models/BAAI--bge-reranker-base"
       SCIPAL_CODE_API_URL: "http://code-api:5010"
@@ -48,6 +53,9 @@ services:
       - F:/scipal_data/documents_xml:/app/documents_xml
       - ../logs:/app/logs
       - ../models:/models:ro
+    networks:
+      - default
+      - proxy
     expose:
       - "5000"
     logging: *default-logging
@@ -78,6 +86,7 @@ services:
     entrypoint: []
     command: ["python", "-m", "code_rag.api", "--host", "0.0.0.0", "--port", "5010"]
     environment:
+      APP_MODE: "${APP_MODE:-PROD_MODE}"
       SCIPAL_INTERNAL_TOKEN: "${SCIPAL_INTERNAL_TOKEN:?SCIPAL_INTERNAL_TOKEN is required}"
       SCIPAL_CODE_READ_DSN: "${SCIPAL_CODE_READ_DSN:?SCIPAL_CODE_READ_DSN is required}"
       SCIPAL_CODE_WRITE_DSN: "${SCIPAL_CODE_WRITE_DSN:-}"
@@ -86,6 +95,8 @@ services:
       SCIPAL_CODE_EMBED_MODEL: "/code-models/bge-small-zh-v1.5"
       SCIPAL_CODE_DEVICE: "cpu"
       SCIPAL_CODE_WORKSPACE_REQUIRED: "1"
+      SCIPAL_CODE_TOKEN: "${SCIPAL_CODE_TOKEN:-}"
+      SCIPAL_CODE_TOKENS: "${SCIPAL_CODE_TOKENS:-}"
       SCIPAL_CODE_SEARCH_BACKEND: "bm25_map"
       SCIPAL_ZOekt_URL: "http://zoekt:6070"
       SCIPAL_ZOekt_REPO_MAP: '{"lib_2c5709b07c77":"scanpy-1.12.5","lib_anndata":"anndata","lib_squidpy":"squidpy","lib_scvi_tools":"scvi-tools","lib_snakemake":"snakemake","lib_ggplot2":"ggplot2","lib_dplyr":"dplyr","lib_12473817b941":"rnaseq-3.28.0","lib_nfcore_scrnaseq":"nf-core-scrnaseq","lib_nfcore_atacseq":"nf-core-atacseq"}' 
@@ -99,7 +110,7 @@ services:
         - CMD
         - python
         - -c
-        - "import os,urllib.request; req=urllib.request.Request('http://127.0.0.1:5010/health', headers={'X-SCIPAL-Internal-Token': os.environ['SCIPAL_INTERNAL_TOKEN']}); urllib.request.urlopen(req, timeout=3)"
+        - "import os,urllib.request; req=urllib.request.Request('http://127.0.0.1:5010/health', headers={'X-SCIPAL-Internal-Token': os.environ.get('SCIPAL_CODE_TOKEN') or os.environ['SCIPAL_INTERNAL_TOKEN']}); urllib.request.urlopen(req, timeout=3)"
       interval: 30s
       timeout: 5s
       retries: 3
@@ -172,6 +183,9 @@ services:
       - ../web/dist:/srv/web:ro
       - caddy_data:/data
       - caddy_config:/config
+    networks:
+      proxy:
+        ipv4_address: 172.30.0.10
     logging: *default-logging
     restart: unless-stopped
 
@@ -233,3 +247,9 @@ volumes:
   caddy_data:
   caddy_config:
   minio_data:
+
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

@@ -22,7 +22,20 @@ _STOP = {
 
 
 def _pg_mode() -> bool:
-    return not pg_store.sqlite_repo_allowed()
+    return True
+
+
+def _interval_days(profile: Dict[str, Any]) -> int:
+    value = profile.get("interval_days")
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, bool) or not isinstance(value, int):
+        return 3
+    return value if 1 <= value <= 365 else 3
+
+
+def _profile_int(profile: Dict[str, Any], field: str, default: int, minimum: int, maximum: int) -> int:
+    return pg_store.profile_int(profile, field, default, minimum, maximum)
 
 
 def _store():
@@ -61,16 +74,42 @@ def _metric_score(metric: Optional[float], values: List[float]) -> float:
     return max(0.0, min(1.0, metric / hi))
 
 
-def _paper_id(doi: str, title: str) -> str:
+def _paper_id(doi: str, title: str, workspace_id: str = "ws_default") -> str:
     seed = doi or title
+    if workspace_id and workspace_id != "ws_default":
+        seed = f"{workspace_id}\x00{seed}"
     return "paper_watch_" + hashlib.sha1(seed.encode()).hexdigest()[:12]
 
 
-def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
+def _full_paper_id(pmcid: str, workspace_id: str = "ws_default") -> str:
+    pmcid = pmcid.lower()
+    if workspace_id and workspace_id != "ws_default":
+        prefix = hashlib.sha1(workspace_id.encode()).hexdigest()[:8]
+        return f"paper_watch_{prefix}_{pmcid}"
+    return f"paper_watch_{pmcid}"
+
+
+def _set_paper_workspace(paper_id: str, workspace_id: str, db_path) -> bool:
+    if not workspace_id or workspace_id == "ws_default":
+        return True
+    from services.papers.pg_writes import update_workspace
+
+    return update_workspace(paper_id, workspace_id, db_path=db_path)
+
+
+def ingest_abstract(
+    conn,
+    candidate: Dict[str, Any],
+    workspace_id: str = "ws_default",
+) -> str:
     """Store metadata + abstract only (acquisition='abstract')."""
     from services.papers.article_types import canonical_article_type
 
-    paper_id = _paper_id(candidate.get("doi") or "", candidate.get("title") or "")
+    paper_id = _paper_id(
+        candidate.get("doi") or "",
+        candidate.get("title") or "",
+        workspace_id,
+    )
     paper_type = canonical_article_type(candidate.get("article_type") or "other")
     if _pg_mode():
         from services.db.pg_pool import pg_connection
@@ -80,15 +119,15 @@ def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
             pg.execute(
                 "INSERT INTO papers "
                 "(paper_id, filename, title, authors, abstract, journal, year, doi, paper_type, parse_status, "
-                "parse_engine, acquisition, created_at, updated_at) "
-                "VALUES (%s, '', %s, %s, %s, %s, %s, %s, %s, 'abstract', 'watch', 'abstract', %s, %s) "
+                "parse_engine, acquisition, created_at, updated_at, workspace_id) "
+                "VALUES (%s, '', %s, %s, %s, %s, %s, %s, %s, 'abstract', 'watch', 'abstract', %s, %s, %s) "
                 "ON CONFLICT (paper_id) DO NOTHING",
                 (
                     paper_id, candidate.get("title"),
                     json.dumps(candidate.get("authors") or [], ensure_ascii=False),
                     candidate.get("abstract") or "", candidate.get("journal"),
                     (candidate.get("published") or "")[:4] or None, candidate.get("doi"),
-                    paper_type, repo.now_iso(), repo.now_iso(),
+                    paper_type, repo.now_iso(), repo.now_iso(), workspace_id,
                 ),
             )
             pg.commit()
@@ -98,8 +137,8 @@ def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
     conn.execute(
         "INSERT OR IGNORE INTO papers "
         "(paper_id, filename, title, authors, abstract, journal, year, doi, paper_type, parse_status, "
-        "parse_engine, acquisition, created_at, updated_at) "
-        "VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, 'abstract', 'watch', 'abstract', ?, ?)",
+        "parse_engine, acquisition, created_at, updated_at, workspace_id) "
+        "VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, 'abstract', 'watch', 'abstract', ?, ?, ?)",
         (
             paper_id,
             candidate.get("title"),
@@ -111,6 +150,7 @@ def ingest_abstract(conn, candidate: Dict[str, Any]) -> str:
             paper_type,
             repo.now_iso(),
             repo.now_iso(),
+            workspace_id,
         ),
     )
     conn.commit()
@@ -121,7 +161,7 @@ def _digest(profile: Dict[str, Any], run: Dict[str, Any], items: List[Dict[str, 
     lines = [
         f"【文献监测】{profile['name']} · {run['window_end'][:10]}",
         f"候选 {run['found']}，入选 {run['selected']}"
-        f"（同刊限 {profile.get('same_journal_limit') or 2}），"
+        f"（同刊限 {_profile_int(profile, 'same_journal_limit', 2, 1, 5)}），"
         f"新增全文 {run['imported_full']} / 摘要 {run['imported_abstract']}",
         "",
     ]
@@ -143,7 +183,13 @@ def _digest(profile: Dict[str, Any], run: Dict[str, Any], items: List[Dict[str, 
     return "\n".join(lines)
 
 
-def try_fulltext(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: str):
+def try_fulltext(
+    db_path,
+    conn,
+    candidate: Dict[str, Any],
+    abstract_paper_id: str,
+    workspace_id: str = "ws_default",
+):
     """Try Europe PMC OA JATS; on success replace the abstract-only record."""
     doi = candidate.get("doi")
     if _pg_mode():
@@ -171,7 +217,7 @@ def try_fulltext(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: st
             xml_dir.mkdir(parents=True, exist_ok=True)
             target = xml_dir / f"{pmcid.upper()}.xml"
             target.write_text(xml, encoding="utf-8")
-            if watch_import_sessions_enabled():
+            if watch_import_sessions_enabled() and workspace_id == "ws_default":
                 try:
                     from services.watch.import_session import stage_jats
 
@@ -188,8 +234,11 @@ def try_fulltext(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: st
                     return staged["paper_id"]
                 except Exception:  # noqa: BLE001 - fall back to direct JATS import
                     pass
-            full_id = f"paper_watch_{pmcid.lower()}"
-            return import_jats(target, full_id, abstract_paper_id)
+            full_id = _full_paper_id(pmcid, workspace_id)
+            imported_id = import_jats(target, full_id, abstract_paper_id)
+            if not _set_paper_workspace(imported_id, workspace_id, db_path):
+                return None
+            return imported_id
         except Exception:  # noqa: BLE001
             return None
     if not doi:
@@ -206,17 +255,23 @@ def try_fulltext(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: st
             pmcid = validate_pmcid(pmcid)
         except PathGuardError:
             return None
-        full_id = f"paper_watch_{pmcid.lower()}"
+        full_id = _full_paper_id(pmcid, workspace_id)
         conn.execute(
             "INSERT OR IGNORE INTO papers "
-            "(paper_id, filename, title, doi, parse_status, acquisition) "
-            "VALUES (?, ?, ?, ?, 'pending', 'abstract')",
-            (full_id, f"{pmcid.upper()}.xml", candidate.get("title"), doi),
+            "(paper_id, filename, title, doi, parse_status, acquisition, workspace_id) "
+            "VALUES (?, ?, ?, ?, 'pending', 'abstract', ?)",
+            (full_id, f"{pmcid.upper()}.xml", candidate.get("title"), doi, workspace_id),
         )
         conn.commit()
         result = client.download_and_import(pmcid, db_path=db_path)
         if result.get("status") != "imported":
             return None
+        if workspace_id != "ws_default":
+            conn.execute(
+                "UPDATE papers SET workspace_id = ? WHERE paper_id = ?",
+                (workspace_id, full_id),
+            )
+            conn.commit()
         if watch_pg_enabled():
             delete_paper_best_effort(abstract_paper_id, db_path=db_path)
         else:
@@ -231,11 +286,17 @@ def _heartbeat_digest(profile: Dict[str, Any], found: int, journals: int) -> str
     return (
         f"【文献监测】{profile['name']} · 本月无新增\n"
         f"候选 {found}，期刊 {journals}；"
-        f"下次 {int(profile.get('interval_days') or 3)} 天后继续。"
+        f"下次 {_interval_days(profile)} 天后继续。"
     )
 
 
-def try_oa_pdf(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: str):
+def try_oa_pdf(
+    db_path,
+    conn,
+    candidate: Dict[str, Any],
+    abstract_paper_id: str,
+    workspace_id: str = "ws_default",
+):
     """Unpaywall OA PDF fallback; requires SCIPAL_UNPAYWALL_EMAIL."""
     import json as _json
     import os
@@ -261,11 +322,16 @@ def try_oa_pdf(db_path, conn, candidate: Dict[str, Any], abstract_paper_id: str)
         from services.search.preprint_ingest import ingest_pdf
 
         filename = _re.sub(r"[^A-Za-z0-9]+", "_", doi)[:80] + ".pdf"
+        if workspace_id and workspace_id != "ws_default":
+            prefix = hashlib.sha1(workspace_id.encode()).hexdigest()[:8]
+            filename = f"{prefix}_{filename}"
         result = ingest_pdf(
             pdf_url, filename, candidate, db_path=db_path, parse=True
         )
         paper_id = result.get("paper_id") or (result.get("stats") or {}).get("paper_id")
         if not paper_id:
+            return None
+        if not _set_paper_workspace(str(paper_id), workspace_id, db_path):
             return None
         if _pg_mode():
             from services.db.pg_pool import pg_connection
@@ -301,17 +367,26 @@ def run_profile(
     if not profile:
         raise ValueError("profile not found")
     now = now or datetime.now(timezone.utc)
-    window_days = max(int(profile.get("window_days") or 7), int(profile.get("interval_days") or 3))
+    window_days = max(
+        _profile_int(profile, "window_days", 7, 1, 365), _interval_days(profile)
+    )
     start = now - timedelta(days=window_days)
     owner = profile.get("owner") or "default"
+    workspace_id = profile.get("workspace_id") or "ws_default"
     run_id = store.create_run(
-        conn, profile_id, start.isoformat(), now.isoformat(), owner=owner
+        conn,
+        profile_id,
+        start.isoformat(),
+        now.isoformat(),
+        owner=owner,
+        workspace_id=workspace_id,
     )
     stats = {"found": 0, "selected": 0, "imported_full": 0, "imported_abstract": 0, "skipped": 0, "quarantined": 0}
     try:
-        journals = store.list_journals(conn, profile_id)
-        if not journals and (profile.get("field_text") or profile.get("openalex_topic_ids")):
-            journals = discovery.discover_journals(conn, profile)
+        all_journals = store.list_journals(conn, profile_id)
+        if not all_journals and (profile.get("field_text") or profile.get("openalex_topic_ids")):
+            all_journals = discovery.discover_journals(conn, profile)
+        journals = discovery.active_journals(all_journals)
         issns = [row["issn_l"] for row in journals if row.get("issn_l")]
         metrics = store.journal_metrics(conn, issns)
         search = candidate_fn or source_bridge.candidates
@@ -334,7 +409,9 @@ def run_profile(
         scored = []
         for candidate in candidates:
             key = store.dedup_key(candidate.get("doi"), candidate.get("title"))
-            if store.seen(conn, profile_id, key) or store.paper_exists(conn, candidate.get("doi")):
+            if store.seen(conn, profile_id, key) or store.paper_exists(
+                conn, candidate.get("doi"), workspace_id
+            ):
                 stats["skipped"] += 1
                 continue
             title_abstract = f"{candidate.get('title', '')} {candidate.get('abstract', '')}"
@@ -352,8 +429,8 @@ def run_profile(
 
         selected: List[Dict[str, Any]] = []
         per_journal: Dict[str, int] = {}
-        limit = int(profile.get("max_items") or 3)
-        same_limit = int(profile.get("same_journal_limit") or 2)
+        limit = _profile_int(profile, "max_items", 3, 1, 5)
+        same_limit = _profile_int(profile, "same_journal_limit", 2, 1, 5)
         relaxed = False
         for position, (score, candidate) in enumerate(scored):
             if len(selected) >= limit:
@@ -385,17 +462,21 @@ def run_profile(
                 continue
             candidate["gate_decision"] = gate.decision
             candidate["gate_reasons"] = gate.reasons
-            paper_id = ingest_abstract(conn, candidate)
+            paper_id = ingest_abstract(conn, candidate, workspace_id)
             acquisition = "abstract"
-            full_paper_id = fulltext_fn(db_path, conn, candidate, paper_id)
+            full_paper_id = fulltext_fn(
+                db_path, conn, candidate, paper_id, workspace_id
+            )
             if not full_paper_id:
                 oa_pdf_fn = oa_pdf_fn or try_oa_pdf
-                full_paper_id = oa_pdf_fn(db_path, conn, candidate, paper_id)
+                full_paper_id = oa_pdf_fn(
+                    db_path, conn, candidate, paper_id, workspace_id
+                )
             if full_paper_id:
                 paper_id = full_paper_id
                 acquisition = "fulltext"
             key = store.dedup_key(candidate.get("doi"), candidate.get("title"))
-            store.mark_seen(conn, profile_id, key, paper_id)
+            store.mark_seen(conn, profile_id, key, paper_id, workspace_id)
             reason = (
                 f"领域匹配 {candidate['score']:.2f}；"
                 f"{candidate.get('journal') or '未知期刊'}；{candidate.get('published') or '日期未知'}"
@@ -410,6 +491,7 @@ def run_profile(
                 "reason": reason,
                 "acquisition": acquisition,
                 "owner": owner,
+                "workspace_id": workspace_id,
                 "abstract": candidate.get("abstract") or "",
             }
             store.add_item(conn, run_id, profile_id, item)
@@ -457,7 +539,7 @@ def run_profile(
         profile_updates = {
             "last_run_at": now.isoformat(),
             "next_run_at": (
-                now + timedelta(days=int(profile.get("interval_days") or 3))
+                now + timedelta(days=_interval_days(profile))
             ).isoformat(),
         }
         if pushed:

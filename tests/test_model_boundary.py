@@ -15,7 +15,11 @@ class FakeClient:
     def __init__(self, provider: str = "openai") -> None:
         self.provider = provider
         self.model = "boundary-model"
-        self.host = "http://model.test"
+        self.host = (
+            "https://8.8.8.8/v1"
+            if provider == "openai"
+            else "http://127.0.0.1:11434"
+        )
         self.api_key = "sk-never-log-this"
 
     def is_available(self) -> bool:

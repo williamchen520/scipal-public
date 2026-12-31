@@ -5,13 +5,18 @@ Extracted from papers_actions.py; endpoint names and URLs must stay stable.
 
 from __future__ import annotations
 
+import logging
+
 from flask import Blueprint, jsonify, request, session as flask_session
 
+from contracts.public_error import public_error
 from services.papers import annotations as paper_annotations
 from services.papers import citations as paper_citations
 from services.papers import enrich as paper_enrich
 from services.papers import external_ids as paper_external_ids
 from services.papers import review as paper_review
+
+LOGGER = logging.getLogger(__name__)
 
 
 def register(bp: Blueprint) -> None:
@@ -119,9 +124,11 @@ def register(bp: Blueprint) -> None:
             return jsonify(paper_enrich.enrich_paper(paper_id))
         except paper_enrich.EnrichError as exc:
             status = 404 if "not found" in str(exc) else 400
-            return jsonify({"error": str(exc), "ok": False}), status
+            payload, status = public_error({"error": str(exc), "ok": False}, status)
+            return jsonify(payload), status
         except Exception as exc:  # noqa: BLE001
-            return jsonify({"error": str(exc)[:300], "ok": False}), 502
+            LOGGER.exception("paper enrichment failed")
+            return jsonify({"error": "paper enrichment failed", "ok": False}), 502
 
     @bp.get("/api/papers/<paper_id>/references")
     def get_paper_references(paper_id: str):

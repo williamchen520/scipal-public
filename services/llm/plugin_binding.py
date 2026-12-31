@@ -5,7 +5,7 @@ import os
 from typing import Any, Mapping
 
 from services.llm.model_gateway import ModelGateway
-from services.review.llm_client import LLMClient
+from services.review.llm_client import LLMClient, resolve_max_retries
 
 
 def create_plugin_gateway(
@@ -36,7 +36,7 @@ def create_plugin_gateway(
         host=host,
         api_key=api_key or None,
         timeout=int(env.get("SCIPAL_LLM_TIMEOUT", "1800")),
-        max_retries=int(env.get("SCIPAL_LLM_MAX_RETRIES", "1")),
+        max_retries=resolve_max_retries(environ=env),
         temperature=float(env.get("SCIPAL_LLM_TEMPERATURE", "0.3")),
     )
     return ModelGateway(client, data_class=data_class, local_only=local_only)

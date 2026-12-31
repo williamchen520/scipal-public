@@ -24,22 +24,35 @@ def _now() -> str:
 
 
 def tool_release_digest(row: dict[str, Any]) -> str:
-    """Stable digest of the release object used for approval binding."""
+    """Stable digest of the executable release content used for approval.
+
+    Approval must bind everything that can change what a runner executes, not
+    just the identity fields.  Status/promotion fields are intentionally
+    excluded so a ticket remains valid across the draft -> approved transition.
+    """
+    spec = _spec_from_row(row)
     payload = {
-        key: row.get(key) or ""
-        for key in (
-            "tool_id", "version", "image_digest", "contract_hash",
-            "derivation_id", "license",
-        )
+        key: value
+        for key, value in spec.to_dict().items()
+        if key not in {
+            "status", "release_status", "approved_by", "approved_at", "gate_results",
+        }
     }
-    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    raw = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str,
+    )
     return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 def require_runnable_tool(tool: dict[str, Any]) -> None:
     status = str(tool.get("release_status") or "legacy")
-    if status in {"legacy", "approved"}:
+    if status == "approved":
         return
+    if status == "legacy":
+        raise ToolReleaseError(
+            "legacy tool release must be explicitly approved before running",
+            "legacy_tool_requires_approval",
+        )
     raise ToolReleaseError(f"tool release is not approved: {status}", "tool_release_not_approved")
 
 
@@ -326,6 +339,41 @@ class ToolReleaseRegistry:
         )
         return self.tools.register(workspace_id, approved, actor=actor)
 
+    def adopt_legacy(
+        self, workspace_id: str, actor: str, tool_id: str, version: str,
+        *, approval_id: str = "", approval_scope: str = "",
+    ) -> dict[str, Any]:
+        """Explicitly promote a pre-release-system (legacy) tool with a human ticket.
+
+        Legacy rows predate derivation/SBOM evidence, so this path does not reuse
+        the draft release gates; it still requires a single-use approval bound to
+        the exact release digest.
+        """
+        row = self.tools.get(workspace_id, tool_id, version)
+        if row is None:
+            raise ToolReleaseError("tool release not found", "tool_release_not_found")
+        if str(row.get("release_status") or "") != "legacy":
+            raise ToolReleaseError("only legacy tool releases can be adopted", "not_legacy")
+        self._require_approval(
+            approval_id=approval_id,
+            workspace_id=workspace_id,
+            action="tool.release.adopt_legacy",
+            tool_id=tool_id,
+            version=version,
+            row=row,
+            actor=actor,
+            scope=approval_scope,
+        )
+        spec = _spec_from_row(row)
+        adopted = ToolSpec(**{
+            **spec.__dict__,
+            "status": "active",
+            "release_status": "approved",
+            "approved_by": actor,
+            "approved_at": _now(),
+        })
+        return self.tools.register(workspace_id, adopted, actor=actor)
+
     def retire(
         self, workspace_id: str, actor: str, tool_id: str, version: str,
         *, approval_id: str = "", approval_scope: str = "",
@@ -349,7 +397,9 @@ class ToolReleaseRegistry:
         )
         spec = _spec_from_row(row)
         retired = ToolSpec(**{**spec.__dict__, "status": "retired", "release_status": "retired"})
-        return self.tools.register(workspace_id, retired, actor=actor)
+        return self.tools.register(
+            workspace_id, retired, actor=actor, allow_override_approved=True,
+        )
 
     def get(self, workspace_id: str, tool_id: str, version: str) -> dict[str, Any] | None:
         return self.tools.get(workspace_id, tool_id, version)

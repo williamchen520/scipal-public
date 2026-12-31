@@ -13,6 +13,8 @@ from services.runtime.hpc_runner import HpcBioRunner, SlurmScheduler, TesSchedul
 from services.runtime.operations import OperationRegistry
 from services.runtime.run_worker import backoff_seconds, build_request, record_run_parameter_memory
 from services.runtime.run_worker import configured_runner
+from services.runtime import run_worker
+from services.runtime.run_worker import run_once
 
 
 def row(**overrides):
@@ -126,6 +128,24 @@ class RunWorkerTest(unittest.TestCase):
         ):
             with self.assertRaises(RuntimeError):
                 configured_runner()
+
+    def test_legacy_release_is_not_submitted_by_worker(self):
+        queued = row(attempts=1)
+        runner = mock.Mock()
+        runner.kind = "fixture"
+        with mock.patch.object(run_worker, "requeue_retried_site_jobs"), \
+             mock.patch.object(run_worker, "requeue_retried_runs"), \
+             mock.patch.object(run_worker, "claim", return_value=queued), \
+             mock.patch.object(run_worker, "build_request", return_value=object()), \
+             mock.patch.object(run_worker, "ToolRegistry") as tools, \
+             mock.patch.object(run_worker, "validate_run_request") as validate, \
+             mock.patch.object(run_worker, "retry_or_fail", return_value="queued") as retry:
+            tools.return_value.get.return_value = {"release_status": "legacy"}
+            result = run_once("worker-1", runner)
+        self.assertEqual(result.status, "queued")
+        retry.assert_called_once()
+        validate.assert_not_called()
+        runner.submit.assert_not_called()
 
 
 if __name__ == "__main__":

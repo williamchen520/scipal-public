@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import unittest
+from unittest import mock
 
 from flask import Flask
 
@@ -109,6 +110,74 @@ class IngestRoutesTests(unittest.TestCase):
     def test_embed_disabled_returns_503(self) -> None:
         resp = self.client.post("/api/embed", json={"rows": [{"para_id": "p1"}]})
         self.assertEqual(resp.status_code, 503)
+
+    def test_internal_token_required_for_ingest_and_embed(self) -> None:
+        bare = make_app(self.service).test_client()
+        with mock.patch.dict(os.environ, {"SCIPAL_INTERNAL_TOKEN": ""}):
+            self.assertEqual(
+                bare.post("/api/ingest", json={"pmc_ids": ["PMC1"]}).status_code, 503
+            )
+        with mock.patch.dict(os.environ, {"SCIPAL_INTERNAL_TOKEN": "t"}):
+            self.assertEqual(
+                bare.post("/api/ingest", json={"pmc_ids": ["PMC1"]}).status_code, 401
+            )
+            self.assertEqual(
+                bare.post("/api/ingest/ing_test/cancel").status_code, 401
+            )
+            self.assertEqual(
+                bare.post("/api/embed", json={"rows": []}).status_code, 401
+            )
+            bare.environ_base["HTTP_X_SCIPAL_INTERNAL_TOKEN"] = "t"
+            self.assertEqual(
+                bare.post("/api/ingest", json={"pmc_ids": ["PMC1"]}).status_code, 202
+            )
+
+    def test_start_rejects_oversize_invalid_pmcid_and_queue_full(self) -> None:
+        self.assertEqual(
+            self.client.post(
+                "/api/ingest", json={"pmc_ids": ["PMC1"] * 2001}
+            ).status_code,
+            413,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/ingest", json={"pmc_ids": ["bad"]}
+            ).status_code,
+            400,
+        )
+        from services.search.ingest import IngestQueueFull
+
+        with mock.patch.object(
+            self.service, "start", side_effect=IngestQueueFull("full")
+        ):
+            self.assertEqual(
+                self.client.post(
+                    "/api/ingest", json={"pmc_ids": ["PMC1"]}
+                ).status_code,
+                503,
+            )
+
+    def test_embed_validates_rows_and_maps_errors(self) -> None:
+        def failing_rows(rows):
+            raise RuntimeError("boom secret")
+
+        client = make_app(self.service, embed_rows=failing_rows).test_client()
+        client.environ_base["HTTP_X_SCIPAL_INTERNAL_TOKEN"] = "test-token"
+        self.assertEqual(
+            client.post("/api/embed", json={"rows": []}).status_code, 400
+        )
+        self.assertEqual(
+            client.post(
+                "/api/embed", json={"rows": [{"para_id": "p"}] * 257}
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            client.post(
+                "/api/embed", json={"rows": [{"para_id": "p"}]}
+            ).status_code,
+            500,
+        )
 
 
 if __name__ == "__main__":

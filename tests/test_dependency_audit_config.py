@@ -14,6 +14,7 @@ class DependencyAuditConfigTests(unittest.TestCase):
         self.assertIn("schedule:", workflow)
         self.assertIn("cron:", workflow)
         self.assertIn("pip-audit -r requirements.txt", workflow)
+        self.assertIn("pip-audit -r requirements.lock", workflow)
         self.assertIn("dependency-audit-report", workflow)
 
     def test_doc_exists(self) -> None:

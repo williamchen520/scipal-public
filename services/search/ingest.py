@@ -16,7 +16,7 @@ the batch and rollback behaviour can be tested without network or models.
 
 from __future__ import annotations
 
-from services.security.path_guard import PathGuardError, validate_pmcid
+from services.security.path_guard import PathGuardError, resolve_within, validate_pmcid
 
 import json
 import os
@@ -375,9 +375,10 @@ class IngestService:
 
     # ----------------------------------------------------------------- real IO
     def _default_download(self, pmc_id: str) -> Path | None:
-        from download_pmc_xml import PMCXMLDownloader
+        from services.search.pmc_downloader import PMCXMLDownloader
 
-        target = self.xml_dir / f"{pmc_id}.xml"
+        pmc_id = validate_pmcid(pmc_id)
+        target = resolve_within(self.xml_dir, f"{pmc_id}.xml")
         if target.exists() and target.stat().st_size > 1024:
             return target
         downloader = PMCXMLDownloader(output_dir=str(self.xml_dir), verbose=False)

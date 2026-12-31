@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.test_resources import docker_container_name, docker_project_name, free_tcp_port
 DEFAULT_MIGRATIONS = (
+    "089_harness_schema.sql",
     "081_audit_events.sql",
     "097_audit_events_chain.sql",
     "109_bio_tool_registry.sql",
@@ -34,9 +35,14 @@ DEFAULT_MIGRATIONS = (
     "142_parameter_memory.sql",
     "143_human_approval_signature.sql",
     "144_human_approval_revocation_reason.sql",
-)
+    "149_audit_chain_sequence.sql",
+    "150_code_materializations.sql",
+  )
 DEFAULT_TESTS = (
+    "tests.test_harness_real_pg",
+    "tests.test_bioagent_real_service_e2e_pg",
     "tests.test_code_capability_e2e_pg",
+    "tests.test_code_materializations_pg",
     "tests.test_parameter_memory_e2e_pg",
 )
 AUDIT_CORRELATION_SQL = (

@@ -102,7 +102,10 @@ class PaperLaneAdapter:
         item["created_by"] = item.get("created_by") or session.created_by_for(
             str(item.get("import_id") or "")
         )
-        path = Path(item.get("staged_path") or item.get("source_uri") or "")
+        staged = str(item.get("staged_path") or "").strip()
+        if not staged:
+            raise AdapterUnavailable("staged paper path is required")
+        path = Path(staged)
         if not path.is_file():
             raise AdapterUnavailable("staged paper file not found")
         kind = item.get("source_kind")

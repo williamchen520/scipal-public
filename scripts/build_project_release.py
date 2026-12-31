@@ -21,10 +21,12 @@ ALLOWED_FILES = {
     ".dockerignore", ".dsh_rules", ".env.example", ".gitignore", ".vscode",
     "AGENTS.md", "ARCHITECTURE.json", "ARCHITECTURE.md", "ARCH_CONTRACT.json",
     "CITATION.cff", "CONTRIBUTING.md", "CONTRIBUTING.zh-CN.md", "LICENSE",
-    "README.md", "README.zh-CN.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md",
+    "README.md", "README.zh-CN.md", "SECURITY.md", "THIRD_PARTY_LICENSES.md",
     "VERSION", "api_server.py", "api_server_factory.py", "contract_app.py",
+    "models.lock.json", "NOTICE", "requirements.lock", ".gitattributes",
     "install.bat",
-    "requirements-contract.txt", "requirements.txt", "start.bat",
+    "requirements-contract.txt", "requirements-desktop.txt", "requirements-mcp.txt",
+    "requirements-optional.txt", "requirements.txt", "start.bat",
 }
 ALLOWED_DIRS = {
     ".githooks", ".github", "bio_viz", "build_db", "code_rag", "config", "contract",
@@ -49,6 +51,7 @@ SECRET_PATTERNS = [
     re.compile(r"sk-[A-Za-z0-9]{20,}"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
     re.compile(r"SCIPAL_[A-Z0-9_]*(?:TOKEN|KEY|SECRET)\s*=\s*[^\s#]+"),
+    re.compile(r"(?<![0-9a-fA-F])[0-9a-fA-F]{36}(?![0-9a-fA-F])"),
 ]
 PLACEHOLDERS = ("replace", "your_", "example", "dummy", "test", "xxx", "***", "...", "changeme", "change_me", "here", "${", "<", "你的", "填", "akiaabcdefghijklmnop")
 MAX_BYTES = 5 * 1024 * 1024

@@ -48,7 +48,10 @@ class CodeLaneAdapter:
         self.build = build
 
     def process(self, item: dict[str, Any]) -> str:
-        path = Path(item.get("staged_path") or item.get("source_uri") or "")
+        staged = str(item.get("staged_path") or "").strip()
+        if not staged:
+            raise AdapterUnavailable("staged code path is required")
+        path = Path(staged)
         if not path.exists():
             raise AdapterUnavailable("staged code path not found")
         if path.is_file():
@@ -62,9 +65,11 @@ class CodeLaneAdapter:
                     continue
                 if any(part in {".git", "__pycache__", "node_modules"} for part in candidate.parts):
                     continue
+                if not candidate.resolve().is_relative_to(path.resolve()):
+                    raise AdapterUnavailable("code path escapes the import root")
                 files.append(_parse_file(candidate))
-                if len(files) >= 200:
-                    break
+                if len(files) > 200:
+                    raise AdapterUnavailable("code directory has too many files (max 200)")
         else:
             raise AdapterUnavailable("staged code path not found")
         payload = {

@@ -21,6 +21,7 @@ class CodeSandboxTest(unittest.TestCase):
         self.assertIn("--user 65534:65534", text)
         self.assertIn("--memory 512m", text)
         self.assertIn("--pids-limit 128", text)
+        self.assertIn("PYTHONPATH=/workspace/src:/workspace", text)
         self.assertIn("test_x", text)
         self.assertTrue(name.startswith("scipal-sandbox-"))
 

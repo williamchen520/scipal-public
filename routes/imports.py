@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, request, session
 
+from contracts.public_error import public_error
 from services.imports import session as import_session
 from services.imports.code_lane import CodeLaneAdapter
 from services.imports.orchestrator import process_import
@@ -20,6 +21,13 @@ def build_imports_blueprint() -> Blueprint:
     bp = Blueprint("imports", __name__)
 
     def _tenant() -> str:
+        # Bind the import session to the caller's workspace.  Falling back to the
+        # process-wide SCIPAL_TENANT_ID made every workspace share one tenant and
+        # defeated the tenant isolation checks below.
+        principal = current()
+        workspace = str(getattr(principal, "workspace_id", "") or "").strip()
+        if workspace:
+            return workspace
         return context_from_env().tenant_id
 
     def _allowed() -> bool:
@@ -188,7 +196,8 @@ def build_imports_blueprint() -> Blueprint:
             )
         except import_session.ImportSessionError as exc:
             status = 404 if "not found" in str(exc) else 400
-            return jsonify({"error": str(exc)}), status
+            payload, status = public_error({"error": str(exc)}, status)
+            return jsonify(payload), status
         return jsonify(result)
 
     @bp.post("/api/imports/<import_id>/retry")

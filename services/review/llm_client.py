@@ -37,7 +37,7 @@ import json
 import os
 import sys
 import time
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
 try:
     import requests
@@ -48,6 +48,35 @@ except ImportError:
 class LLMError(Exception):
     """LLM 调用错误。"""
     pass
+
+
+DEFAULT_MAX_RETRIES = 1
+MAX_RETRIES_LIMIT = 10
+
+
+def resolve_max_retries(
+    value: Any = None,
+    environ: Mapping[str, str] | None = None,
+) -> int:
+    """Resolve retry attempts with one documented override policy.
+
+    Priority: explicit argument > SCIPAL_LLM_MAX_RETRIES > legacy
+    SCIPAL_LLM_RETRIES > default 1. Values are clamped to 1..10.
+    """
+    env = os.environ if environ is None else environ
+    if value is None:
+        for name in ("SCIPAL_LLM_MAX_RETRIES", "SCIPAL_LLM_RETRIES"):
+            candidate = env.get(name)
+            if candidate is not None and str(candidate).strip() != "":
+                value = candidate
+                break
+    if value is None:
+        return DEFAULT_MAX_RETRIES
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return DEFAULT_MAX_RETRIES
+    return max(1, min(parsed, MAX_RETRIES_LIMIT))
 
 
 class LLMClient:
@@ -84,9 +113,7 @@ class LLMClient:
         self.timeout = int(
             timeout if timeout is not None else os.environ.get("SCIPAL_LLM_TIMEOUT", "300")
         )
-        self.max_retries = int(
-            max_retries if max_retries is not None else os.environ.get("SCIPAL_LLM_RETRIES", "2")
-        )
+        self.max_retries = resolve_max_retries(max_retries)
         self.retry_delay = retry_delay
         self.temperature = temperature
         self._available: Optional[bool] = None
@@ -201,7 +228,7 @@ class LLMClient:
                 )
 
         temp = temperature if temperature is not None else self.temperature
-        if (license_value or source) and is_cloud(self.provider):
+        if (license_value or source) and is_cloud(self.provider, self.host):
             require_exportable(license_value, source=source)
         payload = self._build_payload(system_prompt, user_prompt, temp)
         url = self._get_url()
@@ -384,7 +411,7 @@ def create_llm_client(
         api_key=api_key,
         # V31.18: 工厂函数默认值也改成 1800 秒超时、1 次重试
         timeout=timeout if timeout is not None else int(os.environ.get("SCIPAL_LLM_TIMEOUT", "1800")),
-        max_retries=max_retries if max_retries is not None else int(os.environ.get("SCIPAL_LLM_MAX_RETRIES", "1")),
+        max_retries=max_retries,
         temperature=float(os.environ.get("SCIPAL_LLM_TEMPERATURE", "0.3")),
     )
     return ModelGateway(

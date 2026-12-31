@@ -473,21 +473,6 @@
       "sha256": "b0447c57d94c79326d350bb4838298b7ab7d7d5e3d70be1b490878918c876a8f"
     },
     {
-      "version": "scipal_auth_schema",
-      "file": "deploy/sql/scipal_auth_schema.sql",
-      "sha256": "15b26f2966570087eeb796fd4c330d19340617bcae861758bcaea363faadad9b"
-    },
-    {
-      "version": "scipal_core_schema",
-      "file": "deploy/sql/scipal_core_schema.sql",
-      "sha256": "bc1720255ccc8bf87aceb8aa68e3cda0e43032f1be7520c8d1b874de8dfc4683"
-    },
-    {
-      "version": "scipal_corpus_schema",
-      "file": "deploy/sql/scipal_corpus_schema.sql",
-      "sha256": "754140451ff2ae81ebd2c59a7feec860124436f767912e3944051016f5e6db79"
-    },
-    {
       "version": "097_audit_events_chain",
       "file": "deploy/sql/097_audit_events_chain.sql",
       "sha256": "9caff8fa70a623a0321d552d793e5d86df93fcff267979d79408d6f51e4114c6"
@@ -751,6 +736,51 @@
       "version": "149_audit_chain_sequence",
       "file": "deploy/sql/149_audit_chain_sequence.sql",
       "sha256": "9e06d3e12c14e8c79fa9d9a06770b4d34fd2b1423dbe4c7e9c953179ab39acbf"
+    },
+    {
+      "version": "150_code_materializations",
+      "file": "deploy/sql/150_code_materializations.sql",
+      "sha256": "a9a6e55c7461a769df1ebd176ddfb413a6d434b3baf6a865dfdb5b54644096f2"
+    },
+    {
+      "version": "151_login_rate_limits",
+      "file": "deploy/sql/151_login_rate_limits.sql",
+      "sha256": "4a4e155be5d28e66f860a08cdb33bd8189c6375a99516c6051ae5c442ab66824"
+    },
+    {
+      "version": "152_async_task_owner",
+      "file": "deploy/sql/152_async_task_owner.sql",
+      "sha256": "5f0192a7dd05b1166135950df174a2be593e92f99bc6c52eca82f19f85a29eaa"
+    },
+    {
+      "version": "153_verification_evidence_sets",
+      "file": "deploy/sql/153_verification_evidence_sets.sql",
+      "sha256": "323070cde3254de5f635be2f121606ea1497d69614515d43c3efcb7f31d214ba"
+    },
+    {
+      "version": "154_watch_profile_config_normalization",
+      "file": "deploy/sql/154_watch_profile_config_normalization.sql",
+      "sha256": "f7397b36b727a3267750aaf475e49c49b2ace7eb6852aa96c93468ca37e2eb31"
+    },
+    {
+      "version": "155_cross_paper_index",
+      "file": "deploy/sql/155_cross_paper_index.sql",
+      "sha256": "0a4c3ea4874d2ac2b618e7c126f87234fbaee8fbec22d35309f0d8f51d89253c"
+    },
+    {
+      "version": "scipal_auth_schema",
+      "file": "deploy/sql/scipal_auth_schema.sql",
+      "sha256": "15b26f2966570087eeb796fd4c330d19340617bcae861758bcaea363faadad9b"
+    },
+    {
+      "version": "scipal_core_schema",
+      "file": "deploy/sql/scipal_core_schema.sql",
+      "sha256": "bc1720255ccc8bf87aceb8aa68e3cda0e43032f1be7520c8d1b874de8dfc4683"
+    },
+    {
+      "version": "scipal_corpus_schema",
+      "file": "deploy/sql/scipal_corpus_schema.sql",
+      "sha256": "b45b6af36e411b1f49b6a8ad5349fe2d0b38b3ec0f0720798cc8c85e37d479a6"
     }
   ]
 }

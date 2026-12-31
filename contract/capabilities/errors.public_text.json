@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "errors.public_text",
+  "title": "Public error response text",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token",
+    "internal_agent"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "public_error"
+  ],
+  "actions": [
+    "respond"
+  ],
+  "invariants": [
+    {
+      "id": "ERR-001",
+      "statement": "5xx 与非法状态响应使用固定公开文案，嵌套 error/detail/message 等字段递归脱敏，不回传异常原文。",
+      "denial": "静态或行为测试发现异常 token、路径或内部细节时失败。",
+      "implementation": "contracts/public_error.py",
+      "tests": [
+        "tests/test_public_error_layer.py::PublicErrorRuleTests.test_5xx_is_fixed_and_nested_error_fields_are_redacted",
+        "tests/test_public_error_layer.py::PublicErrorRuleTests.test_invalid_status_becomes_500_and_is_redacted",
+        "tests/test_public_error_text.py::PublicErrorBehaviorTests.test_guard_5xx_hides_exception_text",
+        "tests/test_public_error_text.py::PublicErrorBehaviorTests.test_qa_5xx_hides_exception_text"
+      ]
+    },
+    {
+      "id": "ERR-002",
+      "statement": "显式领域校验的 4xx 业务文案允许保留；宽泛 except Exception 只能返回字符串字面量；字面量 5xx 与动态状态码错误文案必须走公共错误层。",
+      "denial": "AST/行为扫描发现异常原文、f-string 或未脱敏 error 字段时失败。",
+      "implementation": [
+        "contracts/public_error.py",
+        "routes/papers.py",
+        "routes/papers_actions_annotations.py",
+        "routes/papers_actions_parse.py"
+      ],
+      "tests": [
+        "tests/test_public_error_layer.py::PublicErrorRuleTests.test_4xx_business_message_is_preserved",
+        "tests/test_public_error_layer.py::PublicErrorStaticScanTests.test_literal_5xx_errors_are_string_literals",
+        "tests/test_public_error_layer.py::PublicErrorStaticScanTests.test_dynamic_status_error_text_goes_through_public_error",
+        "tests/test_public_error_layer.py::PublicErrorStaticScanTests.test_broad_exception_handlers_use_only_fixed_error_text",
+        "tests/test_public_error_text.py::RouteFiveXxSourceTests.test_routes_do_not_embed_str_in_5xx_returns"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不定义 4xx 全部业务文案字典或 i18n。",
+    "不清理全部历史 4xx 乱码文案。"
+  ],
+  "defaults": {
+    "DEFAULT_PUBLIC_5XX_ERROR": "Internal server error",
+    "4xx_explicit_business_text": "允许保留",
+    "broad_except_error": "仅允许字符串字面量"
+  },
+  "migration": null
+}

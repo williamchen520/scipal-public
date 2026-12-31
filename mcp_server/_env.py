@@ -23,14 +23,39 @@ API_ENV_KEYS = frozenset({
     "SCIPAL_WORKSPACE_ID",
     "SCIPAL_CODE_WORKSPACE_ID",
     "SCIPAL_CODE_WORKSPACE_REQUIRED",
+    "SCIPAL_MCP_IMPORT_ROOT",
     "NO_PROXY",
     "no_proxy",
     "PYTHONUTF8",
 })
 
+HARNESS_ENV_KEYS = frozenset({
+    "SCIPAL_HARNESS_DSN",
+    "PYTHONUTF8",
+    "NO_PROXY",
+    "no_proxy",
+})
 
-def load_api_env_file() -> list[str]:
-    """Load only API-facing keys and return the keys that were considered."""
+DEFAULT_API_URL = "http://127.0.0.1:5000"
+DEFAULT_CODE_API_URL = "http://127.0.0.1:5010"
+
+
+def api_url() -> str:
+    """One place for the main SciPal API base URL."""
+    return (
+        os.environ.get("SCIPAL_API_URL")
+        or os.environ.get("SCIPAL_API_BASE")
+        or os.environ.get("SCIPAL_BASE_URL")
+        or DEFAULT_API_URL
+    ).rstrip("/")
+
+
+def code_api_url() -> str:
+    """One place for the independent code-rag API base URL."""
+    return (os.environ.get("SCIPAL_CODE_API_URL") or DEFAULT_CODE_API_URL).rstrip("/")
+
+
+def _load_env_file(keys: frozenset[str]) -> list[str]:
     path = os.environ.get("SCIPAL_API_ENV_FILE", "")
     if not path or not Path(path).exists():
         return []
@@ -40,8 +65,18 @@ def load_api_env_file() -> list[str]:
             continue
         key, value = line.split("=", 1)
         key = key.strip()
-        if key not in API_ENV_KEYS:
+        if key not in keys:
             continue
         os.environ.setdefault(key, value.strip())
         loaded.append(key)
     return loaded
+
+
+def load_api_env_file() -> list[str]:
+    """Load only API-facing keys and return the keys that were considered."""
+    return _load_env_file(API_ENV_KEYS)
+
+
+def load_harness_env_file() -> list[str]:
+    """Load only the dedicated Harness DSN and proxy/encoding keys."""
+    return _load_env_file(HARNESS_ENV_KEYS)

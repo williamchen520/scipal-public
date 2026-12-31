@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "id": "audit.reports",
+  "title": "Domain audit reports and export endpoints (claim, experiment, project, data, bio, rag)",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "claim",
+    "experiment",
+    "project",
+    "data_artifact",
+    "platform_audit_report",
+    "rag_audit_export"
+  ],
+  "actions": [
+    "read",
+    "export"
+  ],
+  "routes": [
+    {"method": "GET", "endpoint": "claims.evidence_audit"},
+    {"method": "GET", "endpoint": "experiments.experiment_audit"},
+    {"method": "GET", "endpoint": "projects.project_audit"},
+    {"method": "GET", "endpoint": "data.audit_log"},
+    {"method": "GET", "endpoint": "bio.bio_platform_audit_report"},
+    {"method": "GET", "endpoint": "rag_control.audit_adjudications"},
+    {"method": "GET", "endpoint": "rag_control.audit_adjudications_csv"},
+    {"method": "GET", "endpoint": "rag_control.audit_conflicts"},
+    {"method": "GET", "endpoint": "rag_control.audit_conflicts_csv"}
+  ],
+  "invariants": [
+    {
+      "id": "AUDITREPORT-001",
+      "statement": "claim evidence-audit 路由返回 evidence_audit(claim_id, claim) 投影；claim 不存在或跨工作区不可见时，由 claim 对象 ACL 返回 404。",
+      "denial": "可见 claim 不返回投影、或不可见/缺失 claim 未返回 404 时失败。",
+      "implementation": "routes/claims.py",
+      "tests": [
+        "tests/test_claim_ownership.py::ClaimEvidenceAuditRouteTest.test_evidence_audit_returns_projection",
+        "tests/test_claim_ownership.py::ClaimOwnershipTest.test_other_workspace_is_404"
+      ]
+    },
+    {
+      "id": "AUDITREPORT-002",
+      "statement": "experiment audit 需要登录（401）与项目成员身份；返回按时间顺序的 audit 记录（create/update）及 detail。",
+      "denial": "未登录可读、非项目成员可读、或 audit 动作/细节缺失时失败。",
+      "implementation": "routes/experiments.py",
+      "tests": [
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_update_creates_revision_and_audit",
+        "tests/test_experiments_access.py::ExperimentAccessTests.test_audit_requires_login_and_project_membership"
+      ]
+    },
+    {
+      "id": "AUDITREPORT-003",
+      "statement": "project audit 需要登录（401）、工作区可解析（403）且项目可见（404）；查询 tenancy_audit 必须按 workspace_id 与 target=project_id 过滤并返回 events。",
+      "denial": "未登录/无项目权限可读、或审计查询缺少 workspace_id/target 过滤时失败。",
+      "implementation": "routes/projects.py",
+      "tests": [
+        "tests/test_projects_routes.py::ProjectRouteTests.test_project_audit_filters_workspace_and_denies_outsider",
+        "tests/test_projects_routes.py::ProjectRouteTests.test_project_audit_requires_login"
+      ]
+    },
+    {
+      "id": "AUDITREPORT-004",
+      "statement": "data audit 端点按当前 owner、project_id 与 limit 委托 audit.list_events 并返回 events；非默认 owner 不得读取默认 owner 事件。",
+      "denial": "audit 端点未按 owner 过滤、未透传 project_id/limit、或缺失 events 时失败。",
+      "implementation": "plugins/data_sandbox/routes.py",
+      "tests": [
+        "tests/test_data_write_routes.py::DataWriteRouteTests.test_audit_lists_events_with_project_filter"
+      ]
+    },
+    {
+      "id": "AUDITREPORT-005",
+      "statement": "平台审计报告聚合 workspace_id、readiness、counts、recent、audit_chain 与 gate_counts；路由按 workspace_id 与 limit 调用 platform_audit_report。",
+      "denial": "报告缺失关键字段、或路由未传 workspace_id/limit 时失败。",
+      "implementation": "services/runtime/platform_audit_report.py",
+      "tests": [
+        "tests/test_platform_audit_report.py::AuditReportTest.test_build_report_counts_and_readiness",
+        "tests/test_platform_audit_report.py::AuditReportRouteTest.test_route"
+      ]
+    },
+    {
+      "id": "AUDITREPORT-006",
+      "statement": "RAG 审计导出：adjudications/conflicts JSON 返回列表并支持 rag_id/limit 过滤；CSV 端点返回 text/csv 附件（带 BOM）。",
+      "denial": "JSON 列表缺失、过滤参数未传递、或 CSV 响应不是附件 text/csv 时失败。",
+      "implementation": "routes/rag_control.py",
+      "tests": [
+        "tests/test_rag_audit.py::AuditRouteTests.test_audit_adjudications",
+        "tests/test_rag_audit.py::AuditRouteTests.test_adjudications_csv",
+        "tests/test_rag_audit.py::AuditRouteTests.test_audit_conflicts",
+        "tests/test_rag_audit.py::AuditRouteTests.test_conflicts_csv"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 /api/audit、ledger、queue 的审计契约（见 audit.read_scope / audit.ledger / audit.queue / audit.chain）。",
+    "不定义各子系统审计事件的产生语义（由各领域测试覆盖）。",
+    "不覆盖 RAG 审计导出的多租户隔离；rag_control 蓝图当前没有登录要求。"
+  ],
+  "defaults": {
+    "authentication": "claim/experiment/project 需要登录与对象可见性；data 按 owner 隔离；rag 审计导出当前无登录要求",
+    "rag_limit": "默认 100；按调用参数传递",
+    "csv": "text/csv; charset=utf-8，带 BOM 与 attachment 头"
+  },
+  "migration": null
+}

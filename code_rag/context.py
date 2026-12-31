@@ -44,6 +44,7 @@ def build_context(
         row = conn.execute(
             """
             SELECT u.unit_id,u.symbol_name,u.unit_type,f.path,u.start_line,u.end_line,
+                   f.file_id,f.content_hash,s.snapshot_id,s.source_id,s.commit_sha,
                    s.ref,s.package_version,u.text
             FROM code_rag.code_units u
             JOIN code_rag.code_files f ON f.file_id=u.file_id
@@ -55,9 +56,10 @@ def build_context(
         if not row:
             raise ValueError("unit not found")
         file_row = conn.execute(
-            "SELECT u.text FROM code_rag.code_units u JOIN code_rag.code_files f ON f.file_id=u.file_id "
-            "WHERE u.library_id=%s AND f.path=%s AND u.unit_type='file' LIMIT 1",
-            (library_id, row["path"]),
+            "SELECT unit_id,text FROM code_rag.code_units "
+            "WHERE library_id=%s AND snapshot_id=%s AND file_id=%s AND unit_type='file' "
+            "ORDER BY unit_id LIMIT 1",
+            (library_id, row["snapshot_id"], row["file_id"]),
         ).fetchone()
         imports = parse_imports(file_row["text"] if file_row else "")
         if direction == "out":
@@ -105,6 +107,14 @@ def build_context(
             "start_line": row["start_line"],
             "end_line": row["end_line"],
             "ref": row["ref"] or row["package_version"] or "",
+            "file_id": row["file_id"],
+            "snapshot_id": row["snapshot_id"],
+            "source_id": row["source_id"],
+            "commit_sha": row["commit_sha"] or "",
+            "package_version": row["package_version"] or "",
+            "content_hash": row["content_hash"] or "",
+            "full_file_available": bool(file_row),
+            "full_file_unit_id": file_row["unit_id"] if file_row else "",
         },
         "direction": direction,
         "max_tokens": max(200, min(int(max_tokens), 20000)),

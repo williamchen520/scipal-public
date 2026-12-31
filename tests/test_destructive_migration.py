@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from scripts.apply_pg_migration import destructive
+from scripts.apply_pg_migration import destructive, statements
 
 
 class DestructiveMigrationTest(unittest.TestCase):
@@ -24,6 +24,16 @@ class DestructiveMigrationTest(unittest.TestCase):
 
     def test_plain_ddl_is_allowed(self):
         self.assertEqual(destructive("CREATE TABLE IF NOT EXISTS public.x (id text);"), [])
+
+    def test_statements_strip_utf8_bom(self):
+        self.assertEqual(
+            statements("\ufeffCREATE TABLE public.x (id text);"),
+            ["CREATE TABLE public.x (id text);"],
+        )
+        self.assertEqual(
+            statements("CREATE TABLE public.x (id text);\n\ufeffALTER TABLE public.x ADD COLUMN y text;"),
+            ["CREATE TABLE public.x (id text);\nALTER TABLE public.x ADD COLUMN y text;"],
+        )
 
 
 if __name__ == "__main__":

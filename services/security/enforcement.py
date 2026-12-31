@@ -8,12 +8,15 @@ import re
 
 from flask import abort, current_app, request
 
+from services.db.env_guard import LOOPBACK_HOSTS, is_production
 from services.security.authorization import AuthorizationDenied, Decision, POLICY, authorize
 from services.security.principal import (
     Principal,
     current,
     policy_principal,
     require_principal,
+    set_current,
+    with_workspace_membership,
 )
 from services.security.policy_audit import POLICY_VERSION, record_policy_decision, rollout_mode
 from services.security.route_authorization import (
@@ -41,6 +44,26 @@ def auth_required() -> bool:
     if not raw:
         return True
     return raw in {"1", "true", "yes", "on"}
+
+
+def validate_auth_configuration(host: str | None = None) -> None:
+    """Fail fast when auth is disabled outside a loopback development server."""
+    if auth_required():
+        return
+    if is_production():
+        raise RuntimeError("SCIPAL_AUTH_REQUIRED=0 is not allowed in production")
+    configured = host if host is not None else os.environ.get("SCIPAL_HOST")
+    if configured:
+        candidate = configured.strip().lower()
+        if candidate not in LOOPBACK_HOSTS:
+            raise RuntimeError(
+                "SCIPAL_AUTH_REQUIRED=0 is only allowed on a loopback "
+                "development host; set SCIPAL_HOST=127.0.0.1"
+            )
+        logger.warning(
+            "SCIPAL_AUTH_REQUIRED=0 enabled on loopback development host %s",
+            candidate,
+        )
 
 
 def action_for(method: str, path: str) -> str:
@@ -75,6 +98,16 @@ def action_for(method: str, path: str) -> str:
 
 def _scope(principal: Principal) -> str:
     return f"workspace:{principal.workspace_id or 'ws_default'}"
+
+
+def _requested_workspace() -> str | None:
+    """Return the workspace a mutation is actually targeting, if explicitly set."""
+    if request.endpoint == "tenancy.switch_workspace":
+        payload = request.get_json(silent=True) or {}
+        target = str(payload.get("workspace_id") or "").strip()
+        if target:
+            return target
+    return (request.headers.get("X-SciPal-Workspace") or "").strip() or None
 
 
 def audit_denial(principal: Principal | None, action: str, resource: str, reason: str) -> None:
@@ -144,6 +177,10 @@ def enforce_request():
     principal = current()
     if principal is None:
         abort(401, description="principal required")
+    target_workspace = _requested_workspace()
+    if target_workspace and target_workspace != principal.workspace_id:
+        principal = with_workspace_membership(principal, target_workspace)
+        set_current(principal)
     policy = route_policy(
         method,
         endpoint,
@@ -174,6 +211,11 @@ def enforce_request():
         audit_denial(principal, "write", decision.resource, "unclassified_route")
         abort(403, description="authorization denied: unclassified_route")
     action, route_resource = policy
+    if endpoint == "tenancy.switch_workspace":
+        # Switching into a readable workspace is a session transition, not a
+        # write to that workspace; subsequent writes are checked against its
+        # membership on their own requests.
+        action = "read"
     decision = authorize(policy_principal(principal), action, _scope(principal))
     resource_label = f"{route_resource}:{request.url_rule or request.path}"
     record_policy_decision(

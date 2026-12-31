@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import logging
+
 from flask import Blueprint, Response, jsonify, request
 
 from routes.papers_actions_context import PaperActionsContext
+
+LOGGER = logging.getLogger(__name__)
 
 
 def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
@@ -122,4 +126,5 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
                 pixmap = page.get_pixmap(clip=clip, dpi=200)
                 return Response(pixmap.tobytes("png"), mimetype="image/png")
         except Exception as exc:  # noqa: BLE001
-            return jsonify({"error": f"渲染失败: {str(exc)[:120]}"}), 500
+            LOGGER.exception("trace render failed")
+            return jsonify({"error": "渲染失败"}), 500

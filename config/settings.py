@@ -16,10 +16,17 @@ AI_MODEL = os.getenv("AI_MODEL", "qwen-plus")
 AI_API_KEY = os.getenv("AI_API_KEY", "")
 AI_BASE_URL = os.getenv("AI_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
 
-# Server config
-HOST = "0.0.0.0"
+# Server config: loopback by default; LAN/container deployments set SCIPAL_HOST=0.0.0.0.
+HOST = "127.0.0.1"
 PORT = 5000
 DEBUG = False
+
+
+def server_host(environ=None) -> str:
+    """Return the configured bind host, defaulting to loopback."""
+    env = os.environ if environ is None else environ
+    value = (env.get("SCIPAL_HOST") or "").strip()
+    return value or HOST
 
 # Upload config
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")

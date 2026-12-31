@@ -24,9 +24,16 @@ Old version DOI remains citable and unchanged.
 ## Current state
 
 ```text
-art_d77a7535c5ad457f
-DOI 10.5281/zenodo.24544884
-Concept DOI 10.5281/zenodo.24544883
+SciPal software release family:
+Concept DOI 10.5281/zenodo.24753778
+Current archived release: v0.1.5-preview
+Version DOI 10.5281/zenodo.25687510
+
+V33.97 is not archived yet. Its version DOI must be created by a human
+account holder after release approval; do not bind 25687510 to V33.97.
+
+The older claim-artifact records (for example 24544883/24544884) belong
+to a separate claim artifact, not to the software release family above.
 ```
 
 `scripts/zenodo_deposit.py --new-version <deposit-id> --confirm-new-version`

@@ -1,0 +1,10 @@
+{
+  "schema": "scipal.source_snapshot.v1",
+  "distribution": "scanpy",
+  "version": "1.12.5",
+  "origin": "pinned git source snapshot",
+  "source_repo": "https://github.com/scverse/scanpy",
+  "source_commit": "02513e1ac31a7e8fb4b0349ff9039cc66812f40c",
+  "license": "BSD-3-Clause",
+  "note": "src/scanpy, LICENSE and pyproject.toml copied from the pinned scanpy 1.12.5 checkout; no bytecode, tests, docs or repository metadata."
+}

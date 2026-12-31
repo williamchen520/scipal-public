@@ -67,6 +67,52 @@ class IncidentRouteTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["repairs"][0]["repair_id"], "rep_1")
 
+    def test_repair_create(self):
+        payload = {"kind": "retry"}
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.IncidentRegistry") as registry:
+            registry.return_value.add_repair.return_value = {"repair_id": "rep_1"}
+            response = self.client.post(
+                "/api/bio/incidents/inc_1/repairs", json=payload
+            )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json["repair_id"], "rep_1")
+        registry.return_value.add_repair.assert_called_once_with(
+            "ws_1", "u1", "inc_1", payload
+        )
+
+    def test_repair_approve_close_and_resume(self):
+        with mock.patch("routes.bio.require_human_action"), \
+             mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.IncidentRegistry") as registry:
+            registry.return_value.approve_repair.return_value = {
+                "repair_id": "rep_1",
+                "status": "approved",
+            }
+            registry.return_value.close_incident.return_value = {
+                "incident_id": "inc_1",
+                "status": "closed",
+            }
+            registry.return_value.resume_incident.return_value = {
+                "incident_id": "inc_1",
+                "status": "open",
+            }
+            approved = self.client.post("/api/bio/repairs/rep_1/approve", json={})
+            closed = self.client.post("/api/bio/incidents/inc_1/close", json={})
+            resumed = self.client.post("/api/bio/incidents/inc_1/resume", json={})
+        self.assertEqual(approved.status_code, 200)
+        self.assertEqual(closed.status_code, 200)
+        self.assertEqual(resumed.status_code, 201)
+        registry.return_value.approve_repair.assert_called_once_with(
+            "ws_1", "u1", "rep_1", {}
+        )
+        registry.return_value.close_incident.assert_called_once_with(
+            "ws_1", "u1", "inc_1", {}
+        )
+        registry.return_value.resume_incident.assert_called_once_with(
+            "ws_1", "u1", "inc_1", {}
+        )
+
     def test_repair_approve_requires_human(self):
         with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
             response = self.client.post("/api/bio/repairs/rep_1/approve", json={})

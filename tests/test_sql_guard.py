@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import tempfile
 import unittest
+from pathlib import Path
 
-from scripts.sql_guard import analyze_text
+from scripts.sql_guard import analyze_text, scan_paths
 
 
 class SqlGuardTests(unittest.TestCase):
@@ -47,6 +49,21 @@ class SqlGuardTests(unittest.TestCase):
     def test_allow_line(self) -> None:
         findings = analyze_text("# sql_guard: allow\nDROP TABLE papers;", allow_destructive=True)
         self.assertEqual(findings, [])
+
+    def test_pinned_source_snapshot_is_not_scanned(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            snapshot = (
+                root / "tests" / "fixtures" / "code_materialization"
+                / "snapshots" / "demo" / "src" / "demo" / "module.py"
+            )
+            snapshot.parent.mkdir(parents=True)
+            snapshot.write_text("TRUNCATE requires a flag\n", encoding="utf-8")
+            normal = root / "src" / "module.py"
+            normal.parent.mkdir(parents=True)
+            normal.write_text("DROP TABLE papers;\n", encoding="utf-8")
+            self.assertEqual(scan_paths([snapshot], allow_destructive=True), [])
+            self.assertTrue(scan_paths([normal]))
 
 
 if __name__ == "__main__":

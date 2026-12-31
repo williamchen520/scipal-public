@@ -5,19 +5,17 @@ from __future__ import annotations
 import hashlib
 import ipaddress
 import os
-import socket
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin, urlparse
 
 from services.db.pg_pool import pg_connection
-import requests
 
 from services.db.pg_pool import core_connection
 from services.imports.orchestrator import process_import
 from services.imports.paper_lane import PaperLaneAdapter
 from services.imports.session import create_import
 from services.online import abstract_paper, candidates, formats
+from utils.safe_url import UnsafeUrlError, open_public_url
 
 MAX_BYTES = 50 * 1024 * 1024
 SUFFIX = {"jats": ".xml", "html": ".html", "md": ".md", "pdf": ".pdf"}
@@ -37,8 +35,9 @@ class IngestError(RuntimeError):
 
 
 def _staging_root() -> Path:
-    raw = os.environ.get("SCIPAL_ONLINE_STAGING_ROOT", "").strip()
-    return Path(raw) if raw else Path("data/online/staging").resolve()
+    from services.imports.upload import staging_root
+
+    return staging_root("default")
 
 
 def _allowed_networks():
@@ -47,56 +46,50 @@ def _allowed_networks():
 
 
 def _safe_url(url: str) -> str:
-    parsed = urlparse(url or "")
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
-        raise IngestError("only public http(s) URLs are allowed")
+    from utils.safe_url import UnsafeUrlError, validate_public_url
+
     try:
-        infos = socket.getaddrinfo(parsed.hostname, None)
-    except OSError as exc:
-        raise IngestError(f"cannot resolve host: {exc}") from exc
-    allowed = _allowed_networks()
-    for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        if any(ip in network for network in allowed):
-            continue
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
-            raise IngestError("private/loopback URL is not allowed")
-    return url
+        return validate_public_url(url, allowed_networks=_allowed_networks())
+    except UnsafeUrlError as exc:
+        raise IngestError(str(exc)) from exc
 
 
-def _fetch(url: str) -> tuple[bytes, str]:
-    current = url
-    for _ in range(5):
-        _safe_url(current)
-        response = requests.get(
-            current,
-            timeout=30,
-            stream=True,
-            headers={"User-Agent": "SciPal/1.0 (open-access ingest)"},
-            allow_redirects=False,
-        )
-        try:
-            if response.status_code in {301, 302, 303, 307, 308}:
-                location = response.headers.get("Location", "")
-                if not location:
-                    raise IngestError("redirect without Location")
-                current = urljoin(current, location)
-                continue
-            if response.status_code in {401, 402, 403}:
-                raise IngestError(f"access denied: {response.status_code}")
-            response.raise_for_status()
-            ctype = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
+def _fetch(
+    url: str,
+    timeout: float = 30.0,
+    headers: dict[str, str] | None = None,
+) -> tuple[bytes, str]:
+    request_headers = {"User-Agent": "SciPal/1.0 (open-access ingest)"}
+    request_headers.update(headers or {})
+    try:
+        with open_public_url(
+            url,
+            method="GET",
+            headers=request_headers,
+            timeout=timeout,
+            follow_redirects=True,
+            max_redirects=5,
+        ) as response:
+            if response.status in {401, 402, 403}:
+                raise IngestError(f"access denied: {response.status}")
+            if 300 <= response.status < 400:
+                raise IngestError("unexpected redirect response")
+            if response.status >= 400:
+                raise IngestError(f"download failed: HTTP {response.status}")
+            ctype = (response.getheader("Content-Type") or "").split(";", 1)[0].lower()
             chunks: list[bytes] = []
             total = 0
-            for chunk in response.iter_content(1024 * 256):
+            while True:
+                chunk = response.read(1024 * 256)
+                if not chunk:
+                    break
                 total += len(chunk)
                 if total > MAX_BYTES:
                     raise IngestError("file too large")
                 chunks.append(chunk)
             return b"".join(chunks), ctype
-        finally:
-            response.close()
-    raise IngestError("too many redirects")
+    except UnsafeUrlError as exc:
+        raise IngestError(str(exc)) from exc
 
 
 def _format(candidate: dict[str, Any], content_type: str) -> str | None:
@@ -187,6 +180,7 @@ def ingest(candidate: dict[str, Any]) -> dict[str, Any]:
                     "paper_id_override": override,
                 }
             ],
+            allow_absolute_paths=True,
         )
         result = process_import(
             created["import_id"], paper_adapter=PaperLaneAdapter(build=True)

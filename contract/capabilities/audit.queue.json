@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "audit.queue",
+  "title": "Retrieval audit exception queue and review state",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "audit_queue_item"
+  ],
+  "actions": [
+    "enqueue",
+    "list",
+    "mark"
+  ],
+  "routes": [
+    {"method": "GET", "endpoint": "audit_queue.audit_queue"},
+    {"method": "POST", "endpoint": "audit_queue.audit_mark"}
+  ],
+  "invariants": [
+    {
+      "id": "AUDITQUEUE-001",
+      "statement": "仅当 audit coverage 或 claim audit 命中异常原因时才入队（如 facet partial、verification_failed）；完全干净且无 cause 的 audit 不入队；reasons 去重排序。",
+      "denial": "干净 audit 被入队、或命中部分覆盖/验证失败却未入队时失败。",
+      "implementation": "services/audit/queue.py",
+      "tests": [
+        "tests/test_audit_queue.py::AuditQueueTest.test_clean_audit_not_queued",
+        "tests/test_audit_queue.py::AuditQueueTest.test_facet_partial_queued",
+        "tests/test_audit_queue.py::AuditQueueTest.test_verification_failed_queued"
+      ]
+    },
+    {
+      "id": "AUDITQUEUE-002",
+      "statement": "队列项默认 status=open；mark 只接受 reviewed/dismissed 并回写状态，列表可读到最新状态；非法 status 返回 400，未知 queue_id 返回 404。",
+      "denial": "默认状态不是 open、非法状态被接受、状态不回写、或未知项未返回 404 时失败。",
+      "implementation": "services/audit/queue.py",
+      "tests": [
+        "tests/test_audit_queue.py::AuditQueueMarkTest.test_mark_reviewed",
+        "tests/test_audit_queue_api.py::AuditQueueApiTest.test_list_and_mark",
+        "tests/test_audit_queue_api.py::AuditQueueApiTest.test_mark_invalid_status_returns_400",
+        "tests/test_audit_queue_api.py::AuditQueueApiTest.test_mark_missing_item_returns_404"
+      ]
+    },
+    {
+      "id": "AUDITQUEUE-003",
+      "statement": "队列列表与标记端点都要求登录会话；未登录的 GET/POST 均返回 401。",
+      "denial": "未登录请求可读取或标记队列项时失败。",
+      "implementation": "routes/audit_queue.py",
+      "tests": [
+        "tests/test_audit_queue_api.py::AuditQueueApiTest.test_requires_login",
+        "tests/test_audit_queue_api.py::AuditQueueApiTest.test_mark_requires_login"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖证据检索本身的覆盖度计算。",
+    "不覆盖多租户 workspace 隔离（队列为本地单用户 JSONL 状态文件）。"
+  ],
+  "defaults": {
+    "status": "新入队项为 open；mark 只接受 reviewed/dismissed",
+    "list_limit": "默认 100，钳制 1..1000",
+    "queue_storage": "本地 JSONL（SCIPAL_AUDIT_QUEUE_PATH / SCIPAL_AUDIT_QUEUE_STATE_PATH）"
+  },
+  "migration": null
+}

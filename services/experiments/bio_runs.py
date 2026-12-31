@@ -61,7 +61,10 @@ def register_tool(workspace_id: str, actor: str, payload: dict[str, Any]) -> dic
         parameter_schema=payload.get("parameter_schema") or {},
         qc_contract=payload.get("qc_contract") or {},
         resource_profile=payload.get("resource_profile") or {},
-        status=str(payload.get("status") or "active").strip(),
+        # Client registration may only create a non-runnable draft. Status and
+        # release_status are always forced; promotion requires ToolRelease approval.
+        status="draft",
+        release_status="draft",
         contract_id=str(payload.get("contract_id") or ""),
         contract_hash=str(payload.get("contract_hash") or ""),
     )

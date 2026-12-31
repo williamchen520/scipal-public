@@ -71,6 +71,16 @@ class HybridRouteTests(unittest.TestCase):
         client = make_app(fail=True).test_client()
         self.assertEqual(client.post("/api/search/hybrid", json={"q": "x"}).status_code, 500)
 
+    def test_hybrid_and_federated_require_workspace(self) -> None:
+        client = make_app().test_client()
+        with mock.patch("routes.search.resolve_workspace", return_value=None):
+            self.assertEqual(
+                client.post("/api/search/hybrid", json={"q": "x"}).status_code, 401
+            )
+            self.assertEqual(
+                client.post("/api/search/federated", json={"q": "x"}).status_code, 401
+            )
+
 
 class OnlineRouteTests(unittest.TestCase):
     def test_online_search_counts_sources(self) -> None:
@@ -81,6 +91,19 @@ class OnlineRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(body["pubmed_count"], 1)
         self.assertEqual(body["total"], 1)
+
+    def test_online_search_requires_query_and_maps_error(self) -> None:
+        client = make_app().test_client()
+        self.assertEqual(
+            client.post("/api/search/online", json={}).status_code, 400
+        )
+        with patch(
+            "services.search.online_search.get_online_searcher",
+            side_effect=RuntimeError("boom"),
+        ):
+            self.assertEqual(
+                client.post("/api/search/online", json={"q": "x"}).status_code, 500
+            )
 
 
 if __name__ == "__main__":

@@ -15,8 +15,13 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = ROOT / "docs/architecture/code-budget.json"
 
 
-def _excluded(path: Path, config: dict) -> bool:
-    parts = set(path.parts)
+def _excluded(path: Path, config: dict, root: Path | None = None) -> bool:
+    # Use the path relative to the checkout root: the absolute path may itself
+    # contain excluded segments such as ".worktrees" for a task worktree.
+    try:
+        parts = set((path.relative_to(root) if root is not None else path).parts)
+    except ValueError:
+        parts = set(path.parts)
     if any(part in config.get("exclude_parts", []) for part in parts):
         return True
     return path.name in set(config.get("exclude_files", []))
@@ -41,7 +46,7 @@ def collect(root: Path, config: dict) -> dict:
                 item for item in path.rglob("*")
                 if item.is_file() and item.suffix.lower() in extensions
             )
-    files = [item for item in python | frontend if not _excluded(item, config)]
+    files = [item for item in python | frontend if not _excluded(item, config, root)]
     groups: dict[str, int] = {}
     total = 0
     for item in files:

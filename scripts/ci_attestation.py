@@ -9,8 +9,6 @@ import json
 import os
 import subprocess
 import sys
-import urllib.error
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -20,6 +18,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.merge_when_green import summarize_checks  # noqa: E402
+from scripts.github_api import (  # noqa: E402
+    DEFAULT_BACKOFF,
+    DEFAULT_RETRIES,
+    DEFAULT_TIMEOUT,
+    request_json,
+)
 
 API = "https://api.github.com"
 
@@ -36,24 +40,19 @@ def _request(
     *,
     method: str = "GET",
     payload: dict[str, Any] | None = None,
+    timeout: float = DEFAULT_TIMEOUT,
+    retries: int = DEFAULT_RETRIES,
+    backoff: float = DEFAULT_BACKOFF,
 ) -> tuple[int, Any]:
-    data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    request = urllib.request.Request(
-        f"{API}{path}",
-        data=data,
+    return request_json(
+        token,
+        path,
         method=method,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "Content-Type": "application/json",
-        },
+        payload=payload,
+        timeout=timeout,
+        retries=retries,
+        backoff=backoff,
     )
-    try:
-        with urllib.request.urlopen(request, timeout=45) as response:
-            return response.status, json.loads(response.read() or b"null")
-    except urllib.error.HTTPError as exc:
-        return exc.code, json.loads(exc.read() or b"null")
 
 
 def _check_run(row: dict[str, Any]) -> dict[str, Any]:

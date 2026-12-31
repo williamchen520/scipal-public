@@ -4,6 +4,21 @@ set -eu
 MODE="${APP_MODE:-PROD_MODE}"
 PORT="${PORT:-5000}"
 
+if [ "$(id -u)" = "0" ]; then
+  echo "SciPal refuses to run as root; use the image's scipal user (UID 10001)." >&2
+  exit 3
+fi
+
+for dir in data documents documents_xml logs; do
+  if [ ! -d "$dir" ]; then
+    mkdir -p "$dir" 2>/dev/null || true
+  fi
+  if [ ! -w "$dir" ]; then
+    echo "scipal cannot write /app/$dir. chown -R 10001:10001 <host-mounted-dir> and retry." >&2
+    exit 3
+  fi
+done
+
 case "$MODE" in
   DEV_MODE|dev)
     echo "WARNING: SciPal mode: DEV_MODE (Flask development server)"

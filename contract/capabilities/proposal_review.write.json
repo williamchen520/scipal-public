@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "proposal_review.write",
+  "title": "Claim proposal drafts, submission and batch review",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "claim_proposal",
+    "proposal_draft"
+  ],
+  "actions": [
+    "create_draft",
+    "submit_draft",
+    "batch_review"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "proposal_review.create_draft_route"},
+    {"method": "POST", "endpoint": "proposal_review.submit_draft_route"},
+    {"method": "POST", "endpoint": "proposal_review.batch_review_route"}
+  ],
+  "invariants": [
+    {
+      "id": "PROPOSAL-001",
+      "statement": "create_draft 需 human action；带 Idempotency-Key 时同 key/digest 重放返回已存响应（不重复创建），digest 冲突或进行中返回 409；服务层 ValueError 返回 400 并标记幂等失败；成功返回 201 ok+draft。",
+      "denial": "重放重复创建、冲突/进行中未 409、非法请求未 400、或成功未返回 201 时失败。",
+      "implementation": "routes/proposals.py",
+      "tests": [
+        "tests/test_proposal_review_write_routes.py::ProposalReviewWriteRouteTests.test_create_draft_success_and_replay",
+        "tests/test_proposal_review_write_routes.py::ProposalReviewWriteRouteTests.test_create_draft_conflict_in_progress_and_value_error",
+        "tests/test_idempotency.py::DraftIdempotencyRouteTests.test_replay_returns_stored_response",
+        "tests/test_idempotency.py::RequestHashTests.test_stable_and_sensitive"
+      ]
+    },
+    {
+      "id": "PROPOSAL-002",
+      "statement": "submit_draft 需 human action；submit_draft 成功返回 200 ok+结果，ValueError 映射 400；evidence tree 只接受合法结构化树（plain text 被拒绝）。",
+      "denial": "非法证据树被接受、提交失败未 400、或成功未返回 200 时失败。",
+      "implementation": "routes/proposals.py",
+      "tests": [
+        "tests/test_proposal_review_write_routes.py::ProposalReviewWriteRouteTests.test_submit_draft_success_and_value_error",
+        "tests/test_proposal_submit.py::ProposalTreeValidationTest.test_literature_tree",
+        "tests/test_proposal_submit.py::ProposalTreeValidationTest.test_rejects_plain_text"
+      ]
+    },
+    {
+      "id": "PROPOSAL-003",
+      "statement": "batch-review 需 human action；服务层拒绝非法 action 与重复 proposal_id；batch hash 与 item 顺序无关；路由将 ValueError 映射 400，IDEMPOTENCY_MISMATCH 映射 409，成功返回 200 ok+result。",
+      "denial": "非法 action/重复项被接受、IDEMPOTENCY_MISMATCH 未 409、或成功未返回 200 时失败。",
+      "implementation": "routes/proposals.py",
+      "tests": [
+        "tests/test_proposal_review_write_routes.py::ProposalReviewWriteRouteTests.test_batch_review_success_and_error_mapping",
+        "tests/test_proposal_batch_review.py::ProposalBatchReviewTest.test_item_hash_is_stable",
+        "tests/test_proposal_batch_review.py::ProposalBatchReviewTest.test_invalid_action_rejected_before_db",
+        "tests/test_proposal_batch_review.py::ProposalBatchReviewTest.test_duplicate_items_rejected_before_db",
+        "tests/test_proposal_batch_review.py::ProposalBatchReviewTest.test_batch_hash_is_order_independent"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 proposal 列表/投影读取端点。",
+    "不覆盖真实 PostgreSQL 事务中的 draft/submit 幂等性与 proposal_review 存储实现。",
+    "不覆盖前端审批界面。"
+  ],
+  "defaults": {
+    "human_gate": "create_draft/submit_draft/batch-review 需 human action",
+    "idempotency": "Idempotency-Key 同 digest 重放返回已存响应；冲突/进行中 409",
+    "batch_errors": "IDEMPOTENCY_MISMATCH -> 409；其它 ValueError -> 400",
+    "evidence": "仅合法结构化 evidence tree；plain text 拒绝"
+  },
+  "migration": null
+}

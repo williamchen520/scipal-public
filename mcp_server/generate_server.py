@@ -36,6 +36,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _env import load_api_env_file  # noqa: E402
+
+load_api_env_file()
+
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
 from _forward import _call, _path_segment  # noqa: E402

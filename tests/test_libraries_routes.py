@@ -78,6 +78,55 @@ class LibraryRouteTests(unittest.TestCase):
             response = self.client.get("/api/libraries/lib_other")
         self.assertEqual(response.status_code, 404)
 
+    def test_create_requires_workspace_and_write_permission(self) -> None:
+        with mock.patch("routes.libraries.resolve_workspace", return_value=None):
+            missing = self.client.post("/api/libraries", json={"name": "x"})
+        self.assertEqual(missing.status_code, 401)
+        with mock.patch(
+            "routes.libraries.resolve_workspace", return_value="ws_1"
+        ), mock.patch("routes.libraries.authorize", return_value=False):
+            denied = self.client.post("/api/libraries", json={"name": "x"})
+        self.assertEqual(denied.status_code, 403)
+
+    def test_create_maps_library_error_to_400(self) -> None:
+        from services.platform.libraries import LibraryError
+
+        with mock.patch(
+            "routes.libraries.resolve_workspace", return_value="ws_1"
+        ), mock.patch(
+            "routes.libraries.authorize", return_value=True
+        ), mock.patch(
+            "routes.libraries.create_library",
+            side_effect=LibraryError("duplicate library"),
+        ):
+            response = self.client.post("/api/libraries", json={"name": "x"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_delete_requires_manage_workspace_and_deletes_owned_library(self) -> None:
+        with mock.patch(
+            "routes.libraries.resolve_workspace", return_value="ws_1"
+        ), mock.patch("routes.libraries.authorize", return_value=False):
+            denied = self.client.delete("/api/libraries/lib_1")
+        self.assertEqual(denied.status_code, 403)
+        with mock.patch(
+            "routes.libraries.resolve_workspace", return_value="ws_1"
+        ), mock.patch("routes.libraries.authorize", return_value=True), mock.patch(
+            "routes.libraries.get_library",
+            return_value={"library_id": "lib_1", "workspace_id": "ws_1"},
+        ), mock.patch("routes.libraries.delete_library") as delete:
+            deleted = self.client.delete("/api/libraries/lib_1")
+        self.assertEqual(deleted.status_code, 200)
+        self.assertTrue(deleted.get_json()["ok"])
+        delete.assert_called_once_with("lib_1")
+        with mock.patch(
+            "routes.libraries.resolve_workspace", return_value="ws_1"
+        ), mock.patch("routes.libraries.authorize", return_value=True), mock.patch(
+            "routes.libraries.get_library",
+            return_value={"library_id": "lib_2", "workspace_id": "ws_2"},
+        ):
+            other = self.client.delete("/api/libraries/lib_2")
+        self.assertEqual(other.status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

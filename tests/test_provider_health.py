@@ -6,6 +6,7 @@ import unittest
 from unittest import mock
 
 from flask import Flask
+from werkzeug.exceptions import Forbidden
 
 from routes.bio import build_bio_blueprint
 from services.runtime.provider_health import refresh_provider_health
@@ -31,10 +32,19 @@ class ProviderHealthRouteTest(unittest.TestCase):
 
     def test_route(self):
         with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.require_human_action"), \
              mock.patch("routes.bio.refresh_provider_health", return_value=[{"rag_id": "docs", "status": "active"}]):
             response = self.client.post("/api/bio/platform/refresh-providers")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["providers"][0]["rag_id"], "docs")
+
+    def test_route_requires_human(self):
+        with mock.patch(
+            "routes.bio.require_human_action",
+            side_effect=Forbidden("human required"),
+        ):
+            response = self.client.post("/api/bio/platform/refresh-providers")
+        self.assertEqual(response.status_code, 403)
 
 
 if __name__ == "__main__":

@@ -15,12 +15,19 @@ from services.review import report as report_mod
 from services.review import risk_of_bias
 from services.review import evidence_rules, pico, pg_pdf, pg_report, pg_systematic
 from services.security.human_action import require_human_action
+from services.security.principal import current
 
 def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
     bp = Blueprint('review_projects', __name__, url_prefix='/api/review-projects')
 
     def _owner() -> str:
         return getattr(g, 'owner', 'default')
+
+    def _actor() -> str:
+        principal = current()
+        if principal is not None and principal.user_id:
+            return principal.user_id
+        return _owner()
 
     @bp.before_request
     def _project_owner():
@@ -95,7 +102,7 @@ def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
             data = request.get_json(silent=True) or {}
             if not data.get('paper_id') or not data.get('decision'):
                 return (jsonify({'error': 'paper_id and decision required'}), 400)
-            pg_systematic.screen(project_id, data['paper_id'], data['decision'], data.get('reason', ''), data.get('reviewer', ''), data.get('stage', 'title_abstract'))
+            pg_systematic.screen(project_id, data['paper_id'], data['decision'], data.get('reason', ''), _actor(), data.get('stage', 'title_abstract'))
             _audit(conn, project_id, 'screened', data['paper_id'], data['decision'])
             return jsonify(pg_systematic.prisma(project_id))
         finally:
@@ -272,7 +279,7 @@ def build_systematic_review_blueprint(*, db_path, log) -> Blueprint:
             data = request.get_json(silent=True) or {}
             if not data.get('paper_id') or not data.get('decision'):
                 return (jsonify({'error': 'paper_id and decision required'}), 400)
-            pg_systematic.adjudicate(project_id, data['paper_id'], data['decision'], data.get('reason', ''), data.get('editor', ''))
+            pg_systematic.adjudicate(project_id, data['paper_id'], data['decision'], data.get('reason', ''), _actor())
             _audit(conn, project_id, 'adjudicated', data['paper_id'], data['decision'])
             return jsonify({'prisma': pg_systematic.prisma(project_id), 'conflicts': pg_systematic.conflicts(project_id)})
         finally:

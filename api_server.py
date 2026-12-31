@@ -20,7 +20,7 @@ from typing import Optional, Dict
 PROJECT_ROOT = Path(__file__).parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from config.settings import APP_VERSION
+from config.settings import APP_VERSION, server_host
 
 # V26.3: 导入任务管理器
 from services.review.task_manager import task_manager
@@ -142,11 +142,12 @@ _review_store = None
 
 
 def get_review_store():
-    """Lazy-load ReviewStore（V25.6: 综述结果暂存，用于前端点击溯源）。"""
+    """Lazy-load the shared review store (V25.6: 综述结果暂存，用于前端点击溯源）。"""
     global _review_store
     if _review_store is None:
-        from services.review.review_store import ReviewStore
-        _review_store = ReviewStore(ttl_seconds=3600, max_entries=100)
+        from services.review.review_store import get_review_store as _shared_store
+
+        _review_store = _shared_store()
     return _review_store
 
 
@@ -488,9 +489,12 @@ def reconcile_stale_review_tasks() -> int:
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    host = os.environ.get("SCIPAL_HOST", "0.0.0.0")
+    host = server_host()
     port = int(os.environ.get("SCIPAL_PORT", "5000"))
     debug = os.environ.get("SCIPAL_DEBUG", "0") == "1"
+    from services.security.enforcement import validate_auth_configuration
+
+    validate_auth_configuration(host)
     print(f"🧪 Sci-Pal API {APP_VERSION} — http://{host}:{port}")
     print(f"   DB: {DB_PATH}")
     print(f"   Frontend: {FRONTEND_DIR}")

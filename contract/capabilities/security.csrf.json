@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "security.csrf",
+  "title": "CSRF protection for cookie sessions and legacy pages",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token",
+    "internal_agent"
+  ],
+  "entrypoints": [
+    "http",
+    "legacy_frontend",
+    "vue"
+  ],
+  "resources": [
+    "csrf_protection"
+  ],
+  "actions": [
+    "state_change"
+  ],
+  "invariants": [
+    {
+      "id": "CSRF-001",
+      "statement": "CSRF 默认开启；只有显式配置关闭值（0/false/no/off）才允许关闭。",
+      "denial": "未显式关闭时缺少 CSRF 校验或默认放行则失败。",
+      "implementation": "services/security/csrf.py",
+      "tests": [
+        "tests/test_csrf.py::CsrfTest.test_required_by_default",
+        "tests/test_csrf.py::CsrfTest.test_explicit_zero_disables"
+      ]
+    },
+    {
+      "id": "CSRF-002",
+      "statement": "cookie 会话的状态变更必须携带匹配的 X-CSRF-Token；Bearer/内部 token 请求按 token 认证豁免。",
+      "denial": "缺失或不匹配 token 必须 403，匹配时通过；Bearer 不得被 cookie CSRF 误拦。",
+      "implementation": "services/security/csrf.py",
+      "tests": [
+        "tests/test_csrf.py::CsrfTest.test_required_blocks_missing_token",
+        "tests/test_csrf.py::CsrfTest.test_required_accepts_matching_token",
+        "tests/test_csrf.py::CsrfTest.test_bearer_is_exempt",
+        "tests/test_csrf.py::CsrfTest.test_install_requires_token_for_cookie_session"
+      ]
+    },
+    {
+      "id": "CSRF-003",
+      "statement": "所有旧版页面在其它脚本之前加载共享 CSRF fetch 包装器，且包装器只对同源非安全方法补 X-CSRF-Token。",
+      "denial": "旧版页面漏加载包装器、顺序错误、跨源补头或对安全方法补头时失败。",
+      "implementation": "frontend/src/csrf.js",
+      "tests": [
+        "tests/test_legacy_frontend_csrf.py::LegacyFrontendCsrfTests.test_all_legacy_pages_load_helper_before_other_scripts",
+        "tests/test_legacy_frontend_csrf.py::LegacyFrontendCsrfTests.test_helper_adds_header_only_for_same_origin_unsafe_methods"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 XSS、认证 token 或授权策略本身。",
+    "不定义每个页面的错误展示 UX。"
+  ],
+  "defaults": {
+    "SCIPAL_CSRF_REQUIRED": "默认开启；仅显式 0/false/no/off 可关闭",
+    "bearer_or_internal_token": "按 token 认证路径豁免 cookie CSRF"
+  },
+  "migration": null
+}

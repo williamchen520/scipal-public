@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "webhooks.write",
+  "title": "Signed H5 digest webhook intake",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "service_token"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "webhook_delivery"
+  ],
+  "actions": [
+    "intake"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "webhooks.h5_digest"}
+  ],
+  "invariants": [
+    {
+      "id": "WEBHOOK-001",
+      "statement": "H5 digest webhook 需要配置 secret（否则 503）；payload 上限 256KiB（超限 413，且不读入内存）；必须通过 timestamp/signature 校验（失败 401）；delivery id 必填且 <=128（否则 400）；body 必须是 JSON 且 counts 为对象（否则 400）；成功存储 delivery 返回 204，重复 delivery 幂等 204，存储失败 503。",
+      "denial": "未配置 secret、超限/错误签名/缺 delivery id/非法 JSON 被接受、或成功/失败状态码不符时失败。",
+      "implementation": "routes/webhooks.py",
+      "tests": [
+        "tests/test_webhook_payload_limit.py::WebhookPayloadLimitTests.test_helper_rejects_oversize_stream",
+        "tests/test_webhook_payload_limit.py::WebhookPayloadLimitTests.test_route_rejects_oversize_body_with_413",
+        "tests/test_webhook_payload_limit.py::WebhookPayloadLimitTests.test_secret_missing_returns_503",
+        "tests/test_webhook_payload_limit.py::WebhookPayloadLimitTests.test_signature_delivery_and_payload_validation",
+        "tests/test_webhook_payload_limit.py::WebhookPayloadLimitTests.test_success_returns_204_and_store_failure_returns_503"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 webhook 投递存储实现与签名算法内部（由 services.h5_webhook 负责）。",
+    "不覆盖重放窗口之外的签名策略之外的行为。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "secret": "SCIPAL_H5_WEBHOOK_SECRET 或 SCIPAL_H5_DIGEST_WEBHOOK_SECRET；缺失 503",
+    "max_payload_bytes": "256*1024；超限 413",
+    "signature": "X-SciPal-Timestamp + X-SciPal-Signature（HMAC-SHA256），失败 401",
+    "delivery_id": "必填、<=128；重复幂等 204"
+  },
+  "migration": null
+}

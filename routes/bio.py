@@ -7,6 +7,7 @@ from typing import Any
 
 from flask import Blueprint, jsonify, request, session
 
+from contracts.public_error import public_error
 from services.experiments.bio_runs import (
     BioRunError,
     create_bio_run,
@@ -36,6 +37,7 @@ from services.runtime.platform_readiness import platform_readiness
 from services.runtime.platform_audit_report import platform_audit_report
 from services.runtime.provider_health import refresh_provider_health
 from services.security.human_action import require_human_action
+from services.security.enforcement import require_service_authorization
 from services.governance.approvals import ApprovalError, ApprovalRegistry
 
 
@@ -51,7 +53,16 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         return user_id, resolve_workspace(db_path=db)
 
     def error(message: str, status: int = 400):
-        return jsonify({"error": message}), status
+        payload, code = public_error({"error": message}, status)
+        return jsonify(payload), code
+
+    def require_workspace_manager():
+        """Require an owner-level workspace action for runner-token issuance."""
+        try:
+            require_service_authorization("manage_workspace")
+        except PermissionError:
+            return error("workspace management permission required", 403)
+        return None
 
     @bp.post("/api/bio/tools")
     def tools_create():
@@ -60,6 +71,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        require_human_action()
         payload = request.get_json(silent=True) or {}
         try:
             row = register_tool(workspace_id, user_id, payload)
@@ -87,6 +99,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        require_human_action()
         payload = request.get_json(silent=True) or {}
         if payload.get("api_version"):
             try:
@@ -98,7 +111,8 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
                 code = getattr(exc, "code", "")
                 if code:
                     body["code"] = code
-                return jsonify(body), status
+                payload, status = public_error(body, status)
+                return jsonify(payload), status
             response = {
                 "api_version": adapted["api_version"],
                 "run_id": str(row.get("run_id") or ""),
@@ -137,7 +151,8 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
         return jsonify(row)
 
     def site_error(exc: SiteRegistryError):
-        return jsonify({"error": str(exc), "code": exc.code}), 400
+        payload, status = public_error({"error": str(exc), "code": exc.code}, 400)
+        return jsonify(payload), status
 
     @bp.post("/api/bio/sites")
     def sites_create():
@@ -146,6 +161,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        require_human_action()
         payload = request.get_json(silent=True) or {}
         try:
             row = SiteRegistry().register_site(workspace_id, user_id, payload)
@@ -185,6 +201,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        require_human_action()
         payload = request.get_json(silent=True) or {}
         try:
             row = SiteRegistry().register_data_asset(workspace_id, user_id, payload)
@@ -214,6 +231,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        require_human_action()
         payload = request.get_json(silent=True) or {}
         try:
             result = SiteRegistry().schedule(workspace_id, payload)
@@ -226,7 +244,8 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
 
     def site_job_error(exc: SiteJobError):
         status = 401 if exc.code == "invalid_site_token" else 404 if exc.code == "job_not_found" else 400
-        return jsonify({"error": str(exc), "code": exc.code}), status
+        payload, status = public_error({"error": str(exc), "code": exc.code}, status)
+        return jsonify(payload), status
 
     def runner_token() -> str:
         return str(request.headers.get("X-SCIPAL-Runner-Token") or "").strip()
@@ -238,6 +257,10 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        require_human_action()
+        denied = require_workspace_manager()
+        if denied is not None:
+            return denied
         if SiteRegistry().get_site(workspace_id, site_id) is None:
             return error("site not found", 404)
         try:
@@ -253,6 +276,7 @@ def build_bio_blueprint(*, db_path: str | Path, log: Any = None) -> Blueprint:
             return error("authentication required", 401)
         if not workspace_id:
             return error("workspace access denied", 403)
+        require_human_action()
         payload = request.get_json(silent=True) or {}
         try:
             row = SiteJobRegistry(operations=OperationRegistry()).enqueue(workspace_id, user_id, payload)

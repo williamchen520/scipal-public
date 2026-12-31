@@ -1,6 +1,6 @@
 # Harness 边界与 MCP 契约
 
-> 状态：边界与 MCP 契约基线；H1–H4 已实现并通过验证记录见 §10；默认 DSH profile 尚未挂载 harness gateway，P1 凭证隔离待办。
+> 状态：边界与 MCP 契约基线；H1–H4 已实现并通过验证记录见 §10；bundle 已挂载 harness gateway，但安装后的 DSH profile 仍需重装/重启并用 `SCIPAL_HARNESS_DSN` 完成凭证隔离。
 > 基线：`dev@c2b5dbc2`
 > 前置：仲裁独立化 A–D 已完成
 > 目的：让项目和 Agent 更智能、更方便；不为 Harness 而 Harness。
@@ -403,3 +403,45 @@ MCP 是它的外部门。
 仲裁是它可选调用的领域服务。
 四者不能合成一个内核。
 ```
+
+## 14. H5.6 Materialization assertions
+
+`MaterializationAdapter` 连接 H5.4/H5.5 与 Harness：
+
+```text
+TrialSpec.fixture_ref -> H5.4 result JSON（bundle + workspace_path）
+  -> MaterializationAdapter
+  -> H5.5 validate_bundle_in_sandbox
+  -> scipal.harness_materialization.v1 actual
+  -> evaluator assertions / trace / replay / compare
+```
+
+新增断言：
+
+```text
+materialization_files
+materialization_entrypoint
+materialization_dependencies
+materialization_execution
+materialization_artifacts
+output_contains
+output_not_contains
+```
+
+`materialization_assertions(...)` 生成标准断言集。失败阶段写入 actual：
+
+```text
+materialization    bundle hash/id、workspace 文件集、size/hash 等预检失败
+execution          image、依赖、entrypoint、tests 等 sandbox 执行失败
+```
+
+`compare_runs` 返回额外的 `materialization`：
+
+```text
+same / same_bundle_hash / changed_fields
+left_fingerprint / right_fingerprint
+```
+
+指纹不包含耗时、duration 和原始 stdout；它绑定 bundle hash、失败阶段、依赖
+安装情况、entrypoint/tests 退出状态和 artifact hash。没有新增 MCP tool 或
+数据库表，现有 `harness_evaluate_run` 可直接评估这些断言。

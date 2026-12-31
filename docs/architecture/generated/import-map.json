@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "routes/services/code_rag/build_db",
-    "source_sha256": "189c0cbace44e8011a7f31b70058f31bbe58623f6094fa1942c8685d70e5d239"
+    "source_sha256": "a4d9e959b9c7d8ebca48479a24220be747f4c3d9b48c0ac60245cb8c40e9ac74"
   },
   "cycles": [
     [
@@ -206,6 +206,10 @@
     },
     {
       "from": "code_rag.api",
+      "to": "code_rag.full_file"
+    },
+    {
+      "from": "code_rag.api",
       "to": "code_rag.hybrid"
     },
     {
@@ -273,6 +277,22 @@
       "to": "code_rag.db"
     },
     {
+      "from": "code_rag.edit_context",
+      "to": "code_rag.context"
+    },
+    {
+      "from": "code_rag.edit_context",
+      "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.edit_context",
+      "to": "code_rag.full_file"
+    },
+    {
+      "from": "code_rag.edit_context",
+      "to": "code_rag.package_profile"
+    },
+    {
       "from": "code_rag.eval_search",
       "to": "code_rag.search"
     },
@@ -282,6 +302,10 @@
     },
     {
       "from": "code_rag.feedback",
+      "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.full_file",
       "to": "code_rag.db"
     },
     {
@@ -321,6 +345,14 @@
       "to": "code_rag.symbols"
     },
     {
+      "from": "code_rag.materializer",
+      "to": "code_rag.package_profile"
+    },
+    {
+      "from": "code_rag.materializer",
+      "to": "code_rag.patch_proposal"
+    },
+    {
       "from": "code_rag.package_graph",
       "to": "code_rag.package_profile"
     },
@@ -343,6 +375,10 @@
     {
       "from": "code_rag.package_profile",
       "to": "code_rag.source_meta"
+    },
+    {
+      "from": "code_rag.patch_proposal",
+      "to": "code_rag.full_file"
     },
     {
       "from": "code_rag.refactor_plan",
@@ -371,6 +407,10 @@
     {
       "from": "code_rag.resolve",
       "to": "code_rag.db"
+    },
+    {
+      "from": "code_rag.sandbox_validation",
+      "to": "code_rag.materializer"
     },
     {
       "from": "code_rag.search",
@@ -630,6 +670,10 @@
     },
     {
       "from": "routes.bio",
+      "to": "services.security.enforcement"
+    },
+    {
+      "from": "routes.bio",
       "to": "services.security.human_action"
     },
     {
@@ -639,6 +683,10 @@
     {
       "from": "routes.bio",
       "to": "services.tenancy.web"
+    },
+    {
+      "from": "routes.bio_code_routes",
+      "to": "services.runtime.code_materializations"
     },
     {
       "from": "routes.claims",
@@ -741,6 +789,10 @@
       "to": "services.db.pg_pool"
     },
     {
+      "from": "routes.core",
+      "to": "services.security.compare"
+    },
+    {
       "from": "routes.domain_packs",
       "to": "services.domain_packs"
     },
@@ -755,6 +807,10 @@
     {
       "from": "routes.evidence",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "routes.evidence",
+      "to": "services.qa.evidence_sets"
     },
     {
       "from": "routes.evidence",
@@ -1017,6 +1073,10 @@
       "to": "routes.papers_actions_context"
     },
     {
+      "from": "routes.papers_actions_parse",
+      "to": "services.tenancy.web"
+    },
+    {
       "from": "routes.papers_actions_pdf",
       "to": "routes.papers_actions_context"
     },
@@ -1218,6 +1278,18 @@
     },
     {
       "from": "routes.qa",
+      "to": "services.security.enforcement"
+    },
+    {
+      "from": "routes.qa",
+      "to": "services.security.login_limiter"
+    },
+    {
+      "from": "routes.qa",
+      "to": "services.security.request_rate_limit"
+    },
+    {
+      "from": "routes.qa",
       "to": "services.tenancy.scoping"
     },
     {
@@ -1301,6 +1373,18 @@
       "to": "services.runtime.llm_gate"
     },
     {
+      "from": "routes.review_actions",
+      "to": "services.security.login_limiter"
+    },
+    {
+      "from": "routes.review_actions",
+      "to": "services.security.request_rate_limit"
+    },
+    {
+      "from": "routes.review_actions",
+      "to": "services.security.request_scope"
+    },
+    {
       "from": "routes.reviews",
       "to": "services.review.review_repository"
     },
@@ -1311,6 +1395,10 @@
     {
       "from": "routes.reviews",
       "to": "services.security.principal"
+    },
+    {
+      "from": "routes.reviews",
+      "to": "services.security.request_scope"
     },
     {
       "from": "routes.runs",
@@ -1425,12 +1513,24 @@
       "to": "services.security.human_action"
     },
     {
+      "from": "routes.systematic_review",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "routes.tasks",
+      "to": "services.review.task_common"
+    },
+    {
       "from": "routes.tasks",
       "to": "services.security.principal"
     },
     {
       "from": "routes.tenancy",
       "to": "services.security.authorization"
+    },
+    {
+      "from": "routes.tenancy",
+      "to": "services.security.login_limiter"
     },
     {
       "from": "routes.tenancy",
@@ -1446,7 +1546,15 @@
     },
     {
       "from": "routes.watch",
+      "to": "services.security.request_scope"
+    },
+    {
+      "from": "routes.watch",
       "to": "services.watch.discovery"
+    },
+    {
+      "from": "routes.watch",
+      "to": "services.watch.errors"
     },
     {
       "from": "routes.watch",
@@ -1455,6 +1563,10 @@
     {
       "from": "routes.watch",
       "to": "services.watch.pg_store"
+    },
+    {
+      "from": "routes.watch",
+      "to": "services.watch.profile_config"
     },
     {
       "from": "routes.watch",
@@ -2129,11 +2241,19 @@
       "to": "services.observability.logging_setup"
     },
     {
+      "from": "services.db.evidence_set_store",
+      "to": "services.db.pg_pool"
+    },
+    {
       "from": "services.db.h5_webhook_store",
       "to": "services.db.pg_pool"
     },
     {
       "from": "services.db.idempotency",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.db.login_rate_limit_store",
       "to": "services.db.pg_pool"
     },
     {
@@ -2437,12 +2557,20 @@
       "to": "services.runtime.ts_agent_context"
     },
     {
+      "from": "services.h5_webhook",
+      "to": "services.security.compare"
+    },
+    {
       "from": "services.harness",
       "to": "services.harness.contracts"
     },
     {
       "from": "services.harness",
       "to": "services.harness.evaluator"
+    },
+    {
+      "from": "services.harness",
+      "to": "services.harness.materialization"
     },
     {
       "from": "services.harness",
@@ -2458,10 +2586,46 @@
     },
     {
       "from": "services.harness.adapters",
+      "to": "services.harness.adapters.bio_runner"
+    },
+    {
+      "from": "services.harness.adapters",
+      "to": "services.harness.adapters.code_model"
+    },
+    {
+      "from": "services.harness.adapters",
       "to": "services.harness.adapters.local"
     },
     {
+      "from": "services.harness.adapters",
+      "to": "services.harness.adapters.materialization"
+    },
+    {
       "from": "services.harness.adapters.base",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.adapters.bio_runner",
+      "to": "services.harness.adapters.base"
+    },
+    {
+      "from": "services.harness.adapters.bio_runner",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.adapters.bio_runner",
+      "to": "services.runtime.bio_runner"
+    },
+    {
+      "from": "services.harness.adapters.code_model",
+      "to": "services.agents.bio_code"
+    },
+    {
+      "from": "services.harness.adapters.code_model",
+      "to": "services.harness.adapters.base"
+    },
+    {
+      "from": "services.harness.adapters.code_model",
       "to": "services.harness.contracts"
     },
     {
@@ -2473,8 +2637,28 @@
       "to": "services.harness.contracts"
     },
     {
+      "from": "services.harness.adapters.materialization",
+      "to": "code_rag.sandbox_validation"
+    },
+    {
+      "from": "services.harness.adapters.materialization",
+      "to": "services.harness.adapters.base"
+    },
+    {
+      "from": "services.harness.adapters.materialization",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.adapters.materialization",
+      "to": "services.harness.materialization"
+    },
+    {
       "from": "services.harness.baselines",
       "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.bio_acceptance",
+      "to": "services.agents.bio_code"
     },
     {
       "from": "services.harness.bio_acceptance",
@@ -2509,8 +2693,36 @@
       "to": "services.runtime.tool_releases"
     },
     {
+      "from": "services.harness.code_model_regression",
+      "to": "code_rag.implement"
+    },
+    {
+      "from": "services.harness.code_model_regression",
+      "to": "services.agents.ts_agent_eval"
+    },
+    {
+      "from": "services.harness.code_model_regression",
+      "to": "services.harness.adapters.code_model"
+    },
+    {
+      "from": "services.harness.code_model_regression",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.code_model_regression",
+      "to": "services.harness.service"
+    },
+    {
+      "from": "services.harness.code_model_regression",
+      "to": "services.harness.store"
+    },
+    {
       "from": "services.harness.compare",
       "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.harness.compare",
+      "to": "services.harness.materialization"
     },
     {
       "from": "services.harness.evaluator",
@@ -2519,6 +2731,10 @@
     {
       "from": "services.harness.runner",
       "to": "services.harness.adapters.base"
+    },
+    {
+      "from": "services.harness.runner",
+      "to": "services.harness.budgets"
     },
     {
       "from": "services.harness.runner",
@@ -2531,6 +2747,10 @@
     {
       "from": "services.harness.runner",
       "to": "services.harness.store"
+    },
+    {
+      "from": "services.harness.service",
+      "to": "services.harness.budgets"
     },
     {
       "from": "services.harness.service",
@@ -2617,6 +2837,10 @@
       "to": "services.runtime.async_tasks"
     },
     {
+      "from": "services.imports.html_access",
+      "to": "services.online.ingest"
+    },
+    {
       "from": "services.imports.html_batch",
       "to": "services.db.pg_pool"
     },
@@ -2631,6 +2855,10 @@
     {
       "from": "services.imports.html_batch",
       "to": "services.imports.session"
+    },
+    {
+      "from": "services.imports.html_batch",
+      "to": "services.imports.upload"
     },
     {
       "from": "services.imports.orchestrator",
@@ -2746,6 +2974,10 @@
     },
     {
       "from": "services.imports.session",
+      "to": "services.imports.staging"
+    },
+    {
+      "from": "services.imports.session",
       "to": "services.imports.tracking"
     },
     {
@@ -2753,8 +2985,16 @@
       "to": "services.security.enforcement"
     },
     {
+      "from": "services.imports.session",
+      "to": "services.security.path_guard"
+    },
+    {
       "from": "services.imports.upload",
       "to": "services.imports.session"
+    },
+    {
+      "from": "services.imports.upload",
+      "to": "services.imports.staging"
     },
     {
       "from": "services.imports.upload",
@@ -2763,6 +3003,10 @@
     {
       "from": "services.llm.model_gateway",
       "to": "services.llm.export_policy"
+    },
+    {
+      "from": "services.llm.model_gateway",
+      "to": "services.security.prompt_guard"
     },
     {
       "from": "services.llm.model_gateway",
@@ -2843,6 +3087,10 @@
     {
       "from": "services.online.ingest",
       "to": "services.imports.session"
+    },
+    {
+      "from": "services.online.ingest",
+      "to": "services.imports.upload"
     },
     {
       "from": "services.online.ingest",
@@ -3317,6 +3565,10 @@
       "to": "services.db.pg_pool"
     },
     {
+      "from": "services.qa.evidence_sets",
+      "to": "services.db.evidence_set_store"
+    },
+    {
       "from": "services.qa.llm_grounding",
       "to": "services.qa.semantic_grounding"
     },
@@ -3395,6 +3647,10 @@
     {
       "from": "services.qa.sentence_retriever",
       "to": "services.search.sentence_hybrid"
+    },
+    {
+      "from": "services.qa.sentence_retriever",
+      "to": "services.trust.injection"
     },
     {
       "from": "services.quality.guard",
@@ -3741,6 +3997,10 @@
       "to": "services.review.task_common"
     },
     {
+      "from": "services.review.pg_tasks",
+      "to": "services.security.request_scope"
+    },
+    {
       "from": "services.review.pg_writes",
       "to": "services.db.pg_pool"
     },
@@ -3931,6 +4191,10 @@
     {
       "from": "services.review.review_store",
       "to": "services.review.models"
+    },
+    {
+      "from": "services.review.review_store",
+      "to": "services.security.request_scope"
     },
     {
       "from": "services.review.risk_of_bias",
@@ -4189,6 +4453,58 @@
       "to": "services.runtime.site_runner"
     },
     {
+      "from": "services.runtime.code_materializations",
+      "to": "code_rag.full_file"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "code_rag.materializer"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "code_rag.patch_proposal"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "code_rag.sandbox_validation"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "services.db.tenant_pilot"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "services.governance.audit"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "services.harness.adapters"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "services.harness.contracts"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "services.harness.materialization"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "services.harness.service"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "services.runtime.code_attestation"
+    },
+    {
+      "from": "services.runtime.code_materializations",
+      "to": "services.runtime.code_workspaces"
+    },
+    {
       "from": "services.runtime.code_workspaces",
       "to": "code_rag.implement"
     },
@@ -4423,6 +4739,10 @@
     {
       "from": "services.runtime.run_worker",
       "to": "services.runtime.parameter_memory"
+    },
+    {
+      "from": "services.runtime.run_worker",
+      "to": "services.runtime.tool_releases"
     },
     {
       "from": "services.runtime.run_worker",
@@ -4886,6 +5206,10 @@
     },
     {
       "from": "services.search.ingest",
+      "to": "services.search.pmc_downloader"
+    },
+    {
+      "from": "services.search.ingest",
       "to": "services.security.path_guard"
     },
     {
@@ -4907,6 +5231,14 @@
     {
       "from": "services.search.online_downloader",
       "to": "services.papers.pg_writes"
+    },
+    {
+      "from": "services.search.online_downloader",
+      "to": "services.search.pmc_downloader"
+    },
+    {
+      "from": "services.search.online_downloader",
+      "to": "services.security.path_guard"
     },
     {
       "from": "services.search.online_downloader",
@@ -4977,6 +5309,10 @@
       "to": "services.search.pg_fts"
     },
     {
+      "from": "services.search.pmc_downloader",
+      "to": "services.security.path_guard"
+    },
+    {
       "from": "services.search.preprint_ingest",
       "to": "build_db.parse_service"
     },
@@ -4987,6 +5323,10 @@
     {
       "from": "services.search.preprint_ingest",
       "to": "services.search.preprint_sources"
+    },
+    {
+      "from": "services.search.preprint_sources",
+      "to": "services.online.ingest"
     },
     {
       "from": "services.search.query_expander",
@@ -5209,6 +5549,14 @@
       "to": "services.tenancy.pg_service"
     },
     {
+      "from": "services.security.csrf",
+      "to": "services.security.compare"
+    },
+    {
+      "from": "services.security.enforcement",
+      "to": "services.db.env_guard"
+    },
+    {
       "from": "services.security.enforcement",
       "to": "services.db.pg_pool"
     },
@@ -5246,7 +5594,15 @@
     },
     {
       "from": "services.security.human_action",
+      "to": "services.security.compare"
+    },
+    {
+      "from": "services.security.human_action",
       "to": "services.security.principal"
+    },
+    {
+      "from": "services.security.login_limiter",
+      "to": "services.db.login_rate_limit_store"
     },
     {
       "from": "services.security.object_acl",
@@ -5270,11 +5626,39 @@
     },
     {
       "from": "services.security.principal",
+      "to": "services.tenancy"
+    },
+    {
+      "from": "services.security.principal",
       "to": "services.tenancy.capabilities"
     },
     {
       "from": "services.security.pseudonymization",
       "to": "services.db.pg_pool"
+    },
+    {
+      "from": "services.security.request_rate_limit",
+      "to": "services.db.login_rate_limit_store"
+    },
+    {
+      "from": "services.security.request_rate_limit",
+      "to": "services.security.login_limiter"
+    },
+    {
+      "from": "services.security.request_rate_limit",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "services.security.request_scope",
+      "to": "services.security.enforcement"
+    },
+    {
+      "from": "services.security.request_scope",
+      "to": "services.security.principal"
+    },
+    {
+      "from": "services.security.request_scope",
+      "to": "services.tenancy.web"
     },
     {
       "from": "services.sources",
@@ -5533,6 +5917,10 @@
       "to": "services.db.tenant_pilot"
     },
     {
+      "from": "services.unified_task_manager",
+      "to": "services.security.request_scope"
+    },
+    {
       "from": "services.watch.discovery",
       "to": "services.watch.pg_store"
     },
@@ -5557,6 +5945,10 @@
       "to": "services.imports.session"
     },
     {
+      "from": "services.watch.import_session",
+      "to": "services.imports.upload"
+    },
+    {
       "from": "services.watch.pg_fulltext",
       "to": "build_db.jats_parser"
     },
@@ -5577,6 +5969,14 @@
       "to": "services.db.tenant_pilot"
     },
     {
+      "from": "services.watch.pg_read",
+      "to": "services.watch.errors"
+    },
+    {
+      "from": "services.watch.pg_read",
+      "to": "services.watch.profile_config"
+    },
+    {
       "from": "services.watch.pg_store",
       "to": "services.db.pg_pool"
     },
@@ -5586,11 +5986,19 @@
     },
     {
       "from": "services.watch.pg_store",
+      "to": "services.watch.errors"
+    },
+    {
+      "from": "services.watch.pg_store",
       "to": "services.watch.pg_read"
     },
     {
       "from": "services.watch.pg_store",
       "to": "services.watch.pg_writes"
+    },
+    {
+      "from": "services.watch.pg_store",
+      "to": "services.watch.profile_config"
     },
     {
       "from": "services.watch.pg_store",
@@ -5611,6 +6019,10 @@
     {
       "from": "services.watch.runner",
       "to": "services.papers.article_types"
+    },
+    {
+      "from": "services.watch.runner",
+      "to": "services.papers.pg_writes"
     },
     {
       "from": "services.watch.runner",
@@ -5837,25 +6249,30 @@
     "code_rag.compatibility_gate",
     "code_rag.context",
     "code_rag.db",
+    "code_rag.edit_context",
     "code_rag.environments",
     "code_rag.eval_search",
     "code_rag.executions",
     "code_rag.feedback",
     "code_rag.freshness",
+    "code_rag.full_file",
     "code_rag.hybrid",
     "code_rag.implement",
     "code_rag.index",
     "code_rag.index_cache",
     "code_rag.ingest",
+    "code_rag.materializer",
     "code_rag.package_graph",
     "code_rag.package_profile",
     "code_rag.parsers",
+    "code_rag.patch_proposal",
     "code_rag.query",
     "code_rag.ranking",
     "code_rag.refactor_plan",
     "code_rag.repomap",
     "code_rag.rerank",
     "code_rag.resolve",
+    "code_rag.sandbox_validation",
     "code_rag.search",
     "code_rag.service",
     "code_rag.source_ingest",
@@ -6003,9 +6420,11 @@
     "services.data.version_manager",
     "services.db",
     "services.db.env_guard",
+    "services.db.evidence_set_store",
     "services.db.fallback_stats",
     "services.db.h5_webhook_store",
     "services.db.idempotency",
+    "services.db.login_rate_limit_store",
     "services.db.pg_pool",
     "services.db.read_router",
     "services.db.tenant_pilot",
@@ -6047,12 +6466,18 @@
     "services.harness",
     "services.harness.adapters",
     "services.harness.adapters.base",
+    "services.harness.adapters.bio_runner",
+    "services.harness.adapters.code_model",
     "services.harness.adapters.local",
+    "services.harness.adapters.materialization",
     "services.harness.baselines",
     "services.harness.bio_acceptance",
+    "services.harness.budgets",
+    "services.harness.code_model_regression",
     "services.harness.compare",
     "services.harness.contracts",
     "services.harness.evaluator",
+    "services.harness.materialization",
     "services.harness.runner",
     "services.harness.service",
     "services.harness.store",
@@ -6075,6 +6500,7 @@
     "services.imports.queue",
     "services.imports.router",
     "services.imports.session",
+    "services.imports.staging",
     "services.imports.tracking",
     "services.imports.upload",
     "services.ingest_quality",
@@ -6181,6 +6607,7 @@
     "services.qa.budget",
     "services.qa.citations",
     "services.qa.evidence_rewrite",
+    "services.qa.evidence_sets",
     "services.qa.grounding",
     "services.qa.llm_grounding",
     "services.qa.qa_service",
@@ -6293,6 +6720,7 @@
     "services.runtime.canonical_json",
     "services.runtime.code_attestation",
     "services.runtime.code_device_loop",
+    "services.runtime.code_materializations",
     "services.runtime.code_parameters",
     "services.runtime.code_workspaces",
     "services.runtime.data_contracts",
@@ -6386,6 +6814,7 @@
     "services.search.pg_fts",
     "services.search.pg_paragraph_retriever",
     "services.search.pg_vector",
+    "services.search.pmc_downloader",
     "services.search.preprint_ingest",
     "services.search.preprint_sources",
     "services.search.protocols_io_client",
@@ -6421,16 +6850,23 @@
     "services.search.unified_retriever",
     "services.security.agent_authorization",
     "services.security.authorization",
+    "services.security.compare",
+    "services.security.csp",
     "services.security.csrf",
     "services.security.enforcement",
     "services.security.human_action",
+    "services.security.login_limiter",
+    "services.security.model_lock",
     "services.security.object_acl",
     "services.security.path_guard",
     "services.security.permission_dimensions",
     "services.security.policy_audit",
     "services.security.principal",
     "services.security.prompt_guard",
+    "services.security.proxy_trust",
     "services.security.pseudonymization",
+    "services.security.request_rate_limit",
+    "services.security.request_scope",
     "services.security.route_authorization",
     "services.security.signed_url",
     "services.security.threat_model",
@@ -6472,11 +6908,13 @@
     "services.utils.retry_utils",
     "services.watch",
     "services.watch.discovery",
+    "services.watch.errors",
     "services.watch.import_session",
     "services.watch.pg_fulltext",
     "services.watch.pg_read",
     "services.watch.pg_store",
     "services.watch.pg_writes",
+    "services.watch.profile_config",
     "services.watch.repo",
     "services.watch.runner",
     "services.watch.scheduler",
@@ -6520,8 +6958,8 @@
   "parse_errors": [],
   "stats": {
     "cycles": 1,
-    "internal_imports": 1443,
-    "modules": 704,
+    "internal_imports": 1546,
+    "modules": 730,
     "parse_errors": 0
   }
 }

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "evidence.write",
+  "title": "Evidence bundle search and server-issued answer verification",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "evidence_bundle",
+    "evidence_set"
+  ],
+  "actions": [
+    "search",
+    "verify"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "evidence.evidence_search"},
+    {"method": "POST", "endpoint": "evidence.verify"}
+  ],
+  "invariants": [
+    {
+      "id": "EVIDENCE-001",
+      "statement": "evidence/search 需要可解析 workspace（否则 401）与非空 query（否则 400）；检索后端失败无 fallback 时返回 500；成功返回 bundle 并登记 server-issued evidence_set_id；audit 可 opt-in/默认关闭，required 模式下审计校验失败返回 503。",
+      "denial": "无 workspace/query 仍检索、失败未 500、未登记 evidence_set、或审计开关语义错误时失败。",
+      "implementation": "routes/evidence.py",
+      "tests": [
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_search_issues_server_evidence_set",
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_search_requires_workspace_and_query",
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_search_retriever_failure_without_fallback_returns_500",
+        "tests/test_evidence_audit.py::EvidenceAuditTest.test_audit_opt_in",
+        "tests/test_evidence_audit.py::EvidenceAuditTest.test_audit_default_off",
+        "tests/test_evidence_audit.py::EvidenceAuditTest.test_audit_get_flag",
+        "tests/test_evidence_audit.py::EvidenceAuditModeTest.test_default_on_without_query_flag",
+        "tests/test_evidence_audit.py::EvidenceAuditModeTest.test_explicit_off_overrides_default",
+        "tests/test_evidence_audit.py::EvidenceAuditModeTest.test_required_rejects_incomplete_provenance"
+      ]
+    },
+    {
+      "id": "EVIDENCE-002",
+      "statement": "/api/verify 需要非空 answer 与 evidence_set_id（缺失 400、未知 404）；只使用 server-issued evidence，忽略调用方提供的 evidence/evidence_ids；报告 ok/missing_ids/quote_mismatch/uncited_claims；中文无空格句子与短 bullet/table 行同样纳入引用校验。",
+      "denial": "调用方伪造 evidence 被接受、缺失集合仍验证、或未引用/引文不匹配未被报告时失败。",
+      "implementation": "routes/evidence.py",
+      "tests": [
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_verify_ignores_caller_supplied_evidence_ids_and_evidence",
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_forged_allowed_id_is_not_accepted",
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_quote_mismatch_cannot_be_laundered_by_caller_evidence",
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_chinese_sentences_split_without_whitespace",
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_short_bullet_and_table_lines_are_not_exempt",
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_missing_or_unknown_evidence_set_is_rejected",
+        "tests/test_verify_server_evidence.py::VerifyServerEvidenceTests.test_verify_requires_answer"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 evidence/context 读取端点与底层检索/验证算法实现。",
+    "不覆盖 MCP 传输层与客户端工具封装。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "workspace": "evidence/search 需要 resolve_workspace；无则 401",
+    "query": "evidence/search 必填；verify answer/evidence_set_id 必填",
+    "audit": "默认关闭；可 query/body 或 SCIPAL_EVIDENCE_AUDIT 开启；required 校验失败 503",
+    "evidence": "verify 只接受 server-issued evidence set；调用方 evidence 被忽略"
+  },
+  "migration": null
+}

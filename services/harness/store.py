@@ -5,18 +5,33 @@ import json
 import uuid
 from typing import Any
 
-from services.db.pg_pool import core_connection
+from services.db.pg_pool import harness_connection
 from services.db.tenant_pilot import set_search_path
 from services.harness.contracts import AssertionResult, Snapshot, TraceEvent, TrialRun, TrialSpec
+
+DEFAULT_TRACE_PAGE = 200
+MAX_TRACE_PAGE = 1000
 
 
 def _json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+def _trial_from_row(row: Any) -> TrialSpec:
+    return TrialSpec(
+        trial_id=str(row["trial_id"]),
+        name=str(row["name"]),
+        fixture_ref=str(row["fixture_ref"] or ""),
+        agent_ref=str(row["agent_ref"] or ""),
+        assertions=tuple(row["assertions"] or ()),
+        tool_policy=dict(row["tool_policy"] or {}),
+        snapshot_policy=dict(row["snapshot_policy"] or {}),
+    )
+
+
 class HarnessStore:
     def create_trial(self, spec: TrialSpec) -> TrialSpec:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             pg.execute(
                 "INSERT INTO harness.trials "
@@ -36,7 +51,7 @@ class HarnessStore:
         return self.get_trial(spec.trial_id) or spec
 
     def get_trial(self, trial_id: str) -> TrialSpec | None:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             row = pg.execute(
                 "SELECT trial_id,name,fixture_ref,agent_ref,assertions,tool_policy,snapshot_policy "
@@ -45,26 +60,19 @@ class HarnessStore:
             ).fetchone()
         if not row:
             return None
-        return TrialSpec(
-            trial_id=str(row["trial_id"]),
-            name=str(row["name"]),
-            fixture_ref=str(row["fixture_ref"] or ""),
-            agent_ref=str(row["agent_ref"] or ""),
-            assertions=tuple(row["assertions"] or ()),
-            tool_policy=dict(row["tool_policy"] or {}),
-            snapshot_policy=dict(row["snapshot_policy"] or {}),
-        )
+        return _trial_from_row(row)
 
     def list_trials(self) -> list[TrialSpec]:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             rows = pg.execute(
-                "SELECT trial_id FROM harness.trials ORDER BY created_at, trial_id"
+                "SELECT trial_id,name,fixture_ref,agent_ref,assertions,tool_policy,snapshot_policy "
+                "FROM harness.trials ORDER BY created_at, trial_id"
             ).fetchall()
-        return [trial for row in rows if (trial := self.get_trial(str(row["trial_id"])))]
+        return [_trial_from_row(row) for row in rows]
 
     def create_snapshot(self, snapshot: Snapshot) -> Snapshot:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             pg.execute(
                 "INSERT INTO harness.snapshots "
@@ -83,7 +91,7 @@ class HarnessStore:
         return self.get_snapshot(snapshot.snapshot_id) or snapshot
 
     def get_snapshot(self, snapshot_id: str) -> Snapshot | None:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             row = pg.execute(
                 "SELECT snapshot_id,dataset_hash,tool_versions,model_ref,prompt_hash,image_digest,seed "
@@ -108,7 +116,7 @@ class HarnessStore:
             if existing:
                 return existing
         run_id = f"hrun_{uuid.uuid4().hex[:16]}"
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             pg.execute(
                 "INSERT INTO harness.runs (run_id,trial_id,status,snapshot_id,idempotency_key) "
@@ -118,7 +126,7 @@ class HarnessStore:
         return self.get_run(run_id) or TrialRun(run_id, trial_id, "queued", snapshot_id, idempotency_key)
 
     def find_run(self, trial_id: str, idempotency_key: str) -> TrialRun | None:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             row = pg.execute(
                 "SELECT run_id FROM harness.runs WHERE trial_id=%s AND idempotency_key=%s",
@@ -127,7 +135,7 @@ class HarnessStore:
         return self.get_run(str(row["run_id"])) if row else None
 
     def get_run(self, run_id: str) -> TrialRun | None:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             row = pg.execute(
                 "SELECT run_id,trial_id,status,snapshot_id,idempotency_key,result,error "
@@ -163,7 +171,7 @@ class HarnessStore:
         )
 
     def claim_queued(self, run_id: str = "") -> TrialRun | None:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             if run_id:
                 row = pg.execute(
@@ -182,7 +190,7 @@ class HarnessStore:
         return self.get_run(str(row["run_id"])) if row else None
 
     def mark_running(self, run_id: str) -> None:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             pg.execute(
                 "UPDATE harness.runs SET status='running', started_at=now() WHERE run_id=%s AND status='queued'",
@@ -198,7 +206,7 @@ class HarnessStore:
         error: str = "",
         assertions: tuple[AssertionResult, ...] = (),
     ) -> TrialRun:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             pg.execute(
                 "UPDATE harness.runs SET status=%s, result=%s::jsonb, error=%s, finished_at=now() WHERE run_id=%s",
@@ -224,7 +232,7 @@ class HarnessStore:
         return self.get_run(run_id) or TrialRun(run_id, "", status)
 
     def cancel(self, run_id: str) -> TrialRun | None:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             pg.execute(
                 "UPDATE harness.runs SET status='cancelled', finished_at=now() "
@@ -234,7 +242,7 @@ class HarnessStore:
         return self.get_run(run_id)
 
     def add_trace(self, run_id: str, event: TraceEvent) -> None:
-        with core_connection() as pg:
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             pg.execute(
                 "INSERT INTO harness.trace_events (event_id,run_id,seq,kind,payload) "
@@ -242,12 +250,20 @@ class HarnessStore:
                 (f"tev_{uuid.uuid4().hex[:16]}", run_id, event.seq, event.kind, _json(event.payload)),
             )
 
-    def list_trace(self, run_id: str) -> list[dict[str, Any]]:
-        with core_connection() as pg:
+    def list_trace(
+        self,
+        run_id: str,
+        *,
+        after_seq: int = 0,
+        limit: int = DEFAULT_TRACE_PAGE,
+    ) -> list[dict[str, Any]]:
+        after = max(0, int(after_seq or 0))
+        page = max(1, min(int(limit or DEFAULT_TRACE_PAGE), MAX_TRACE_PAGE))
+        with harness_connection() as pg:
             set_search_path(pg, "harness")
             rows = pg.execute(
                 "SELECT seq,kind,payload,created_at FROM harness.trace_events "
-                "WHERE run_id=%s ORDER BY seq",
-                (run_id,),
+                "WHERE run_id=%s AND seq > %s ORDER BY seq LIMIT %s",
+                (run_id, after, page),
             ).fetchall()
         return [dict(row) for row in rows]

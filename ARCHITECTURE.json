@@ -291,8 +291,8 @@
   ],
   "api": {
     "blueprints": 42,
-    "routes": 470,
-    "get_routes": 248,
+    "routes": 475,
+    "get_routes": 250,
     "groups": [
       {
         "name": "core/system",
@@ -571,7 +571,12 @@
           "/api/bio/tool-contracts/<contract_id>/retire",
           "/api/bio/tool-releases/<tool_id>/<version>/retire",
           "/api/bio/platform/audit-report",
-          "/api/bio/platform/refresh-providers"
+          "/api/bio/platform/refresh-providers",
+          "/api/bio/code-derivations/<derivation_id>/materialize",
+          "/api/bio/code-derivations/<derivation_id>/materializations",
+          "/api/bio/code-materializations/<materialization_id>",
+          "/api/bio/code-materializations/<materialization_id>/validate",
+          "/api/bio/code-materializations/<materialization_id>/harness"
         ]
       }
     ],
@@ -629,6 +634,14 @@
           "POST"
         ],
         "endpoint": "qa.agentic_search_async",
+        "status": "implemented"
+      },
+      {
+        "rule": "/api/desktop/session",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "_desktop_session",
         "status": "implemented"
       },
       {
@@ -4954,6 +4967,61 @@
         "status": "implemented",
         "parameters": [
           "incident_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/code-derivations/<derivation_id>/materialize",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.code_derivation_materialize",
+        "status": "implemented",
+        "parameters": [
+          "derivation_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/code-derivations/<derivation_id>/materializations",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.code_derivation_materializations_list",
+        "status": "implemented",
+        "parameters": [
+          "derivation_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/code-materializations/<materialization_id>",
+        "methods": [
+          "GET"
+        ],
+        "endpoint": "bio.code_materialization_detail",
+        "status": "implemented",
+        "parameters": [
+          "materialization_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/code-materializations/<materialization_id>/validate",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.code_materialization_validate",
+        "status": "implemented",
+        "parameters": [
+          "materialization_id"
+        ]
+      },
+      {
+        "rule": "/api/bio/code-materializations/<materialization_id>/harness",
+        "methods": [
+          "POST"
+        ],
+        "endpoint": "bio.code_materialization_harness",
+        "status": "implemented",
+        "parameters": [
+          "materialization_id"
         ]
       }
     ]

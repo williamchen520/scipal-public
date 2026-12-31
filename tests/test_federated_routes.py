@@ -72,6 +72,22 @@ class FederatedRouteTests(unittest.TestCase):
         resp = self.app.test_client().get("/api/search/federated?q=x&library_scope=all")
         self.assertEqual(resp.status_code, 400)
 
+    def test_federated_retriever_error_returns_500(self) -> None:
+        def fail_retriever():
+            raise RuntimeError("boom")
+
+        app = Flask(__name__)
+        app.register_blueprint(
+            build_search_blueprint(
+                get_task_manager=lambda: None,
+                log=app.logger,
+                get_federated_retriever=lambda: fail_retriever(),
+                db_path=str(self.db),
+            )
+        )
+        resp = app.test_client().get("/api/search/federated?q=x")
+        self.assertEqual(resp.status_code, 500)
+
 
 if __name__ == "__main__":
     unittest.main()

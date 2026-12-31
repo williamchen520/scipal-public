@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "arbitration.write",
+  "title": "Arbitration ticket actions, case transitions and feedback",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "arbitration_ticket",
+    "arbitration_case",
+    "arbitration_feedback"
+  ],
+  "actions": [
+    "open_case",
+    "transition_ticket",
+    "transition_case",
+    "create_feedback"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "arbitration.action"},
+    {"method": "POST", "endpoint": "arbitration.case_action"},
+    {"method": "POST", "endpoint": "arbitration.feedback_create"}
+  ],
+  "invariants": [
+    {
+      "id": "ARBITRATION-001",
+      "statement": "arbitration 写路由共享对象 ACL：claim/case 必须存在且属于当前 workspace；跨 workspace 或不存在返回 404（写逻辑不执行）。",
+      "denial": "跨 workspace 可对 ticket/case 执行动作或反馈时失败。",
+      "implementation": "routes/arbitration.py",
+      "tests": [
+        "tests/test_arbitration_ownership.py::ArbitrationOwnershipTest.test_other_workspace_ticket_is_404",
+        "tests/test_arbitration_ownership.py::ArbitrationWriteRouteTests.test_write_cross_workspace_claim_is_404"
+      ]
+    },
+    {
+      "id": "ARBITRATION-002",
+      "statement": "ticket action 需 human action：action=open 为 claim 打开 pending case（ensure_claim_case），其它 action 走 transition_claim；ValueError 映射 400；冲突证据开案为 pending 且需要人类处理。",
+      "denial": "open 未开案、transition 未执行、非法转换未 400、或冲突未进入待人类处理状态时失败。",
+      "implementation": "routes/arbitration.py",
+      "tests": [
+        "tests/test_arbitration_ownership.py::ArbitrationWriteRouteTests.test_ticket_action_open_and_transition",
+        "tests/test_arbitration_ownership.py::ArbitrationWriteRouteTests.test_ticket_action_value_error_returns_400",
+        "tests/test_arbitration_contracts.py::ArbitrationContractTest.test_conflict_opens_pending_human_case",
+        "tests/test_arbitration_contracts.py::ArbitrationContractTest.test_transition_is_human_action"
+      ]
+    },
+    {
+      "id": "ARBITRATION-003",
+      "statement": "case action 需 human action 并调用 transition_case；返回 case_id/state；ValueError 映射 400。",
+      "denial": "case 转换未执行、或非法转换未 400 时失败。",
+      "implementation": "routes/arbitration.py",
+      "tests": [
+        "tests/test_arbitration_ownership.py::ArbitrationWriteRouteTests.test_case_action_and_feedback",
+        "tests/test_arbitration_contracts.py::ArbitrationContractTest.test_transition_is_human_action"
+      ]
+    },
+    {
+      "id": "ARBITRATION-004",
+      "statement": "feedback 创建：case 缺失 404；ArbitrationFeedback 校验失败（非法 bounds/参数）映射 400；成功 add_feedback 并返回 201；feedback cause 可选且校验。",
+      "denial": "缺失 case 仍创建反馈、非法反馈被接受、或成功未返回 201 时失败。",
+      "implementation": "routes/arbitration.py",
+      "tests": [
+        "tests/test_arbitration_ownership.py::ArbitrationWriteRouteTests.test_case_action_and_feedback",
+        "tests/test_arbitration_contracts.py::ArbitrationFeedbackCauseTest.test_feedback_cause_is_optional_and_validated"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 arbitration 读取/列表/详情端点。",
+    "不覆盖仲裁引擎算法、证据位置计算与 PostgreSQL 真实事务/迁移。",
+    "不覆盖 ticket 旧表 legacy 迁移逻辑。"
+  ],
+  "defaults": {
+    "human_gate": "ticket/case action 需 human action；feedback 创建不要求 human action",
+    "open": "为 claim 打开 pending case",
+    "invalid_transition": "服务层 ValueError -> 路由 400",
+    "feedback": "ArbitrationFeedback 构造/校验失败 -> 400"
+  },
+  "migration": null
+}

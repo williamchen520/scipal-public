@@ -24,6 +24,8 @@ from scripts.local_merge_gate import (
     _report_digest,
     build_report,
     gate_change_files,
+    governance_gate_report,
+    ratchet_increase_reasons,
     test_manifest_policy_errors,
     validate_exception_credential,
     verify_report,
@@ -38,7 +40,7 @@ def _dependency_files() -> dict[str, str]:
     return {path: "d" * 64 for path in DEPENDENCY_FILES}
 
 
-def _report() -> dict:
+def _report(pre002=None, governance_gate=None, exception_approval=None) -> dict:
     return build_report(
         commit="a" * 40,
         tree="b" * 40,
@@ -58,6 +60,9 @@ def _report() -> dict:
         dependency_files=_dependency_files(),
         test_target_sha256="e" * 64,
         test_target_count=3,
+        exception_approval=exception_approval,
+        pre002=pre002,
+        governance_gate=governance_gate,
         generated_at="2026-12-27T00:00:00+00:00",
     )
 
@@ -109,6 +114,103 @@ class LocalMergeGateTests(unittest.TestCase):
         errors = _verify(report)
         self.assertTrue(any("failures or errors" in item for item in errors))
 
+    def test_report_records_pre002_policy(self) -> None:
+        pre002 = {
+            "policy_version": "pre002-v2",
+            "decision": "PASS",
+            "risk": {"approval_required": False, "approval_source": ""},
+        }
+        report = _report(pre002)
+        self.assertEqual(report["pre002"], pre002)
+        self.assertEqual(_verify(report), [])
+
+    def test_verify_rejects_blocked_pre002_report(self) -> None:
+        pre002 = {
+            "policy_version": "pre002-v2",
+            "decision": "BLOCK",
+            "risk": {"approval_required": True, "approval_source": ""},
+        }
+        errors = _verify(_report(pre002))
+        self.assertTrue(any("pre002" in item for item in errors))
+
+    def test_signed_exception_approves_pre002_risk(self) -> None:
+        pre002 = {
+            "policy_version": "pre002-v2",
+            "decision": "BLOCK",
+            "risk": {"approval_required": True, "approval_source": ""},
+        }
+        report = _report(
+            pre002,
+            exception_approval={"category": "other", "entrypoint": "human-cli"},
+        )
+        self.assertEqual(_verify(report), [])
+
+    def test_report_records_governance_gate_and_requires_approval(self) -> None:
+        governance = {
+            "schema": "scipal.local_merge_gate.governance.v1",
+            "blocked": True,
+            "approval_required": True,
+            "triggers": [
+                {
+                    "id": "contract_lock",
+                    "name": "契约锁定",
+                    "reason": "API/表结构/JSON 契约变更",
+                    "path_hit": True,
+                    "op_hit": False,
+                    "line_hit": False,
+                }
+            ],
+            "paths": ["contract/capabilities/demo.json"],
+        }
+        report = _report(governance_gate=governance)
+        self.assertEqual(report["governance_gate"], governance)
+        errors = _verify(report)
+        self.assertTrue(
+            any("governance_gate blocked" in item for item in errors)
+        )
+        pre002 = {
+            "policy_version": "pre002-v2",
+            "decision": "PASS",
+            "risk": {"approval_required": True, "approval_source": "env"},
+        }
+        self.assertEqual(
+            _verify(_report(pre002, governance_gate=governance)), []
+        )
+        self.assertEqual(
+            _verify(
+                _report(
+                    governance_gate=governance,
+                    exception_approval={"category": "gate_change"},
+                )
+            ),
+            [],
+        )
+
+    def test_governance_gate_report_records_contract_lock(self) -> None:
+        report = governance_gate_report(["routes/bio.py"])
+        self.assertEqual(
+            report["schema"], "scipal.local_merge_gate.governance.v1"
+        )
+        self.assertTrue(report["blocked"])
+        self.assertIn(
+            "contract_lock", [item["id"] for item in report["triggers"]]
+        )
+
+    def test_ratchet_increase_reasons(self) -> None:
+        baseline = {"uncovered_routes": 4, "uncovered_ratchet": 4}
+        reasons = ratchet_increase_reasons(
+            {"uncovered_routes": 5, "uncovered_ratchet": 5}, baseline
+        )
+        self.assertTrue(any("uncovered_routes" in item for item in reasons))
+        self.assertTrue(any("uncovered_ratchet" in item for item in reasons))
+        self.assertEqual(
+            ratchet_increase_reasons(
+                {"uncovered_routes": 4, "uncovered_ratchet": 4}, baseline
+            ),
+            [],
+        )
+        self.assertTrue(ratchet_increase_reasons({}, baseline))
+
     def test_rejects_wrong_python_version(self) -> None:
         report = _report()
         report["python_version"] = "3.11.9"
@@ -128,14 +230,20 @@ class LocalMergeGateTests(unittest.TestCase):
         self.assertEqual(gate_change_files(baseline, baseline), [])
 
     def test_test_manifest_additions_are_allowed(self) -> None:
-        layers = {"test_a": "unit"}
+        layers = {
+            "schema": "scipal.test_layers.v1",
+            "default_layer": "unit",
+            "layers": {"unit": {"run_in_pr": True}},
+            "modules": {"test_a": "unit"},
+        }
         suites = {
             "schema": "scipal.test_suites.v1",
             "default_suite": "unit-default",
             "suites": {"unit-default": {"run_mode": "default"}},
             "env_gated": [{"id": "test_a.A.test_x", "suite": "env-pg"}],
         }
-        current_layers = dict(layers, test_b="unit")
+        current_layers = json.loads(json.dumps(layers))
+        current_layers["modules"]["test_b"] = "unit"
         current_suites = json.loads(json.dumps(suites))
         current_suites["env_gated"].append({"id": "test_b.B.test_y", "suite": "env-pg"})
         current_suites["suites"]["env-pg"] = {"run_mode": "explicit"}
@@ -145,14 +253,24 @@ class LocalMergeGateTests(unittest.TestCase):
         )
 
     def test_test_manifest_removals_or_changes_require_approval(self) -> None:
-        layers = {"test_a": "unit"}
+        layers = {
+            "schema": "scipal.test_layers.v1",
+            "default_layer": "unit",
+            "layers": {"unit": {"run_in_pr": True}},
+            "modules": {"test_a": "unit"},
+        }
         suites = {
             "schema": "scipal.test_suites.v1",
             "default_suite": "unit-default",
             "suites": {"unit-default": {"run_mode": "default"}},
             "env_gated": [{"id": "test_a.A.test_x", "suite": "env-pg"}],
         }
-        errors = test_manifest_policy_errors(layers, {}, suites, dict(suites, env_gated=[]))
+        errors = test_manifest_policy_errors(
+            layers,
+            {"schema": "scipal.test_layers.v1", "default_layer": "unit", "layers": {}, "modules": {}},
+            suites,
+            dict(suites, env_gated=[]),
+        )
         self.assertTrue(any("test_a" in item for item in errors))
         self.assertTrue(any("env gate" in item for item in errors))
 
@@ -288,6 +406,46 @@ class GateExceptionCredentialTests(unittest.TestCase):
                 audit_log=root / "missing-audit.jsonl",
             )
             self.assertTrue(any("audit entry" in item for item in errors))
+
+    def test_policy_exception_credential_requires_opt_in(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            passphrase = "correct horse battery staple"
+            credential = build_credential(
+                pr=1,
+                head_sha="a" * 40,
+                base="dev",
+                category="policy_exception",
+                reason="coverage ratchet increase requires human approval",
+                passphrase=passphrase,
+                actor="human",
+                created_at="2026-12-27T00:00:00+00:00",
+            )
+            audit = root / "audit.jsonl"
+            append_audit(audit, credential, root / "credential.json")
+            errors = validate_exception_credential(
+                credential,
+                commit="a" * 40,
+                base="dev",
+                passphrase=passphrase,
+                audit_log=audit,
+            )
+            self.assertTrue(any("category" in item for item in errors))
+            self.assertEqual(
+                validate_exception_credential(
+                    credential,
+                    commit="a" * 40,
+                    base="dev",
+                    passphrase=passphrase,
+                    audit_log=audit,
+                    allowed_categories={
+                        "gate_change",
+                        "bootstrap",
+                        "policy_exception",
+                    },
+                ),
+                [],
+            )
 
     def test_ed25519_credential_uses_external_public_key(self) -> None:
         key = Ed25519PrivateKey.generate()

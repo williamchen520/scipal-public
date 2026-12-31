@@ -91,12 +91,15 @@
 |---|---|---|
 | Tier 0 | 纯文档/注释，无代码、无契约、无 schema | 相关文档检查；可跳过全量测试 |
 | Tier 1 | 单模块，无契约/schema | 受影响测试 + CI |
-| Tier 2 | 跨 domain，或碰 contract/schema | 影响面报告 + 人类评审 + 全量测试 |
-| LARGE | 净变更 > 300 行 | 标题 `[LARGE]`，不得自动合并 |
+| Tier 2 | 跨 domain，或碰 contract/schema/auth/security/gate | 影响面报告 + 人类评审 + 全量测试 |
 
 - 分级不确定时按更高一级处理。
-- 预检编号：`PRE-002`（变更体量）、`PRE-006`（存量模块覆盖）。
-- 存量模块覆盖、变更体量、复用检查以 `scripts/precheck_*.py` 为准。
+- 有效变更行数、模块数和测试变化是 review 成本报告；总行数不单独触发
+  block。
+- 预检编号：`PRE-002`（变更风险与体量报告）、`PRE-006`（存量模块覆盖）。
+- 存量模块覆盖、变更风险、复用检查以 `scripts/precheck_*.py` 为准。
+- `PRE-002` 命中路径风险或测试完整性风险时，PR / local merge gate 必须
+  获得人类批准；人工批准不得由 agent 自批。
 
 ### 2.3.1 bugfix 证据
 
@@ -142,7 +145,7 @@
 未批准       不得 merge / squash / rebase
 ```
 
-- PR 正文至少包含：改了什么、证据、风险、净变更行数。
+- PR 正文至少包含：改了什么、证据、风险、变更体量报告与 PRE-002 风险类别。
 - 条件式批准：人类给 `merge-approved` + 精确 head SHA；AI 校验 SHA 与最新 checks 后执行。
 - physical-moat/新 service：先人类“批准执行” + `governance-approved` 标签，再等 gate 绿，最后“批准合并”。
 - 合并前必须列出观察到的 check 列表；“CI passed”不是证据。
@@ -151,7 +154,7 @@
 
 - 普通代码 PR：PR 正文即报告，不强制单独 Worklog。
 - 以下必须写 `worklogs/YYYY-MM-DD-<topic>.md`：
-  - LARGE 变更
+  - PRE-002 高风险变更
   - 研究裁决
   - 事故/回滚
   - 治理规则重写
@@ -194,7 +197,7 @@ queued / in_progress             -> 等待
 需要改核心鉴权 / tenancy / 权限判定
 需要删除或不可逆修改生产数据
 涉及研究裁决
-LARGE 变更需要专门评审
+PRE-002 高风险变更需要专门评审
 发现密钥泄露
 ```
 
@@ -219,7 +222,7 @@ LARGE 变更需要专门评审
 ```text
 [ ] 已读本文件
 [ ] 本轮只做一个主题
-[ ] 变更分级：Tier 0 / 1 / 2 / LARGE
+[ ] 变更分级：Tier 0 / 1 / 2；是否命中 PRE-002 高风险
 [ ] 是否触碰四条红线
 [ ] 是否有可核验证据
 [ ] 合并是否已获人类明确批准

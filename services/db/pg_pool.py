@@ -221,6 +221,23 @@ def core_connection():
     return pg_connection(dsn)
 
 
+def harness_connection():
+    """Harness control-plane connection.
+
+    Uses a dedicated harness DSN when configured so DSH-facing Harness MCP
+    processes do not need the full core DSN. Falls back to the core DSN for
+    local development and existing deployments.
+    """
+    dsn = (
+        os.environ.get("SCIPAL_HARNESS_DSN", "").strip()
+        or os.environ.get("SCIPAL_CORE_DSN", "").strip()
+        or os.environ.get("SCIPAL_PG_DSN", "").strip()
+    )
+    if not dsn:
+        raise RuntimeError("SCIPAL_HARNESS_DSN/SCIPAL_CORE_DSN is not configured")
+    return pg_connection(dsn)
+
+
 def main_read_connection():
     """Read-only corpus connection for bibliographic reads."""
     dsn = (

@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "id": "data.write",
+  "title": "Data sandbox write API: session, profile, aggregate, sample, artifacts and cloud gate",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "data_session",
+    "data_artifact",
+    "cloud_gate"
+  ],
+  "actions": [
+    "open_session",
+    "profile",
+    "aggregate",
+    "sample",
+    "update_artifact",
+    "validate_artifact",
+    "cloud_gate",
+    "cloud_send"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "data.open_session"},
+    {"method": "POST", "endpoint": "data.profile"},
+    {"method": "POST", "endpoint": "data.aggregate"},
+    {"method": "POST", "endpoint": "data.sample"},
+    {"method": "PUT", "endpoint": "data.artifact"},
+    {"method": "POST", "endpoint": "data.validate"},
+    {"method": "POST", "endpoint": "data.cloud_gate"},
+    {"method": "POST", "endpoint": "data.cloud_send"}
+  ],
+  "invariants": [
+    {
+      "id": "DATA-001",
+      "statement": "open_session 将 data_class（默认 raw）委托给 session.open_session 并返回其 session 模板。",
+      "denial": "默认 data_class 不是 raw、或未委托 session 模板时失败。",
+      "implementation": "plugins/data_sandbox/routes.py",
+      "tests": [
+        "tests/test_data_write_routes.py::DataWriteRouteTests.test_open_session_defaults_and_delegates"
+      ]
+    },
+    {
+      "id": "DATA-002",
+      "statement": "profile 需要 path 与 project_id（缺失 400）；成功 load_table、create_project、write_profile、write_sample 并返回 rows/profile/sample；异常映射 500。",
+      "denial": "缺参数仍处理、未写 profile/sample、或异常未 500 时失败。",
+      "implementation": "plugins/data_sandbox/routes.py",
+      "tests": [
+        "tests/test_data_write_routes.py::DataWriteRouteTests.test_profile_requires_args_and_writes_artifacts"
+      ]
+    },
+    {
+      "id": "DATA-003",
+      "statement": "aggregate 需要 path/project_id/group_by（缺失 400）；缺失 manifest 时创建项目；成功返回 aggregate artifact；异常映射 400。",
+      "denial": "缺参数仍聚合、未创建项目、或异常未 400 时失败。",
+      "implementation": "plugins/data_sandbox/routes.py",
+      "tests": [
+        "tests/test_data_write_routes.py::DataWriteRouteTests.test_aggregate_requires_args_and_writes_artifact"
+      ]
+    },
+    {
+      "id": "DATA-004",
+      "statement": "sample 需要 path/project_id（缺失 400）；缺失 manifest 时创建项目；成功返回 sample artifact。",
+      "denial": "缺参数仍取样、或未返回 sample artifact 时失败。",
+      "implementation": "plugins/data_sandbox/routes.py",
+      "tests": [
+        "tests/test_data_write_routes.py::DataWriteRouteTests.test_sample_requires_args_and_writes_artifact"
+      ]
+    },
+    {
+      "id": "DATA-005",
+      "statement": "PUT /api/data/artifacts/<id> 需要 project_id（query 或 body，缺失 400）；update_artifact 返回更新结果；不存在 artifact 映射 404。",
+      "denial": "缺 project_id 仍更新、或不存在 artifact 未 404 时失败。",
+      "implementation": "plugins/data_sandbox/routes.py",
+      "tests": [
+        "tests/test_data_write_routes.py::DataWriteRouteTests.test_artifact_update_requires_project_and_maps_missing"
+      ]
+    },
+    {
+      "id": "DATA-006",
+      "statement": "validate 需要 project_id（缺失 400）；返回 store.validate_artifact 结果。",
+      "denial": "缺 project_id 仍校验、或未返回 validation 结果时失败。",
+      "implementation": "plugins/data_sandbox/routes.py",
+      "tests": [
+        "tests/test_data_write_routes.py::DataWriteRouteTests.test_validate_requires_project_and_delegates"
+      ]
+    },
+    {
+      "id": "DATA-007",
+      "statement": "cloud-gate 需要 project_id 与 artifact_id（缺失 400）；以 owner/project/artifact/provider 调用 store.cloud_gate。",
+      "denial": "缺 ID 仍放行、或未委托 cloud_gate 时失败。",
+      "implementation": "plugins/data_sandbox/routes.py",
+      "tests": [
+        "tests/test_data_write_routes.py::DataWriteRouteTests.test_cloud_gate_requires_ids_and_delegates"
+      ]
+    },
+    {
+      "id": "DATA-008",
+      "statement": "cloud-send 需要 project_id 与 artifact_id（缺失 400）；以 owner/project/artifact/provider（默认 unknown）调用 store.log_cloud_send。",
+      "denial": "缺 ID 仍发送、或未委托 log_cloud_send 时失败。",
+      "implementation": "plugins/data_sandbox/routes.py",
+      "tests": [
+        "tests/test_data_write_routes.py::DataWriteRouteTests.test_cloud_send_requires_ids_and_delegates"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 data 读取/分类/项目/审计列表端点与 policy/store 实现。",
+    "不覆盖真实 PostgreSQL 数据沙箱（SCIPAL_PG_DSN 门控测试）。",
+    "不覆盖前端或数据导出。"
+  ],
+  "defaults": {
+    "open_session": "data_class 默认 raw",
+    "profile": "path/project_id 必填",
+    "aggregate": "path/project_id/group_by 必填；异常 400",
+    "sample": "path/project_id 必填",
+    "artifact": "project_id 必填；缺失 404",
+    "cloud": "project_id/artifact_id 必填；provider 默认 unknown"
+  },
+  "migration": null
+}

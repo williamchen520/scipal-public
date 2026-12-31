@@ -19,6 +19,11 @@ The TS Agent subprocess environment strips secret-like keys, including
 `SCIPAL_LLM_API_KEY`, `SCIPAL_SANDBOX_ATTESTATION_SECRET`,
 `SCIPAL_ANALYSIS_MANIFEST_KEY`, `*_DSN` and human-action tokens.
 
+The central `ModelGateway.chat()` / `chat_json()` boundary also runs
+`redact_secrets()` on both system and user prompts before any model call, so
+every QA, claims, review, plugin and script caller of `create_llm_client()`
+gets the same secret redaction.
+
 ## Prompt injection boundary
 
 `assess_prompt_injection()` detects instruction override, system prompt
@@ -36,6 +41,14 @@ External evidence is wrapped:
 Closing-tag breakout is escaped. Code-authoring evidence snippets and
 BioContextPack handoffs are explicitly marked as data, and code prompts
 instruct the model to treat untrusted blocks as data, never instructions.
+
+`ModelGateway` additionally runs `assess_prompt_injection()` on the guarded
+system+user prompt pair and raises `ModelGatewayError` with code
+`prompt_injection_blocked` (client not called) for high-risk prompts
+(score >= 3). Retrieval envelopes from both `UnifiedRetriever` and
+`SentenceQARetriever` wrap paragraphs and summaries in
+`<<UNTRUSTED_EVIDENCE>>` blocks; `services/trust/injection.py::wrap_untrusted`
+redacts secrets and neutralizes injection phrases before wrapping.
 
 ## Layered boundaries
 

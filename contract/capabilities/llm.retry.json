@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "llm.retry",
+  "title": "LLM retry override policy",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent"
+  ],
+  "entrypoints": [
+    "service"
+  ],
+  "resources": [
+    "llm_client"
+  ],
+  "actions": [
+    "chat",
+    "chat_json"
+  ],
+  "invariants": [
+    {
+      "id": "RETRY-001",
+      "statement": "LLM max_retries 优先级为显式参数 > SCIPAL_LLM_MAX_RETRIES > SCIPAL_LLM_RETRIES > 1，并限制在 1..10；非法值回退默认。",
+      "denial": "优先级、边界或非法值处理不一致时失败。",
+      "implementation": "services/review/llm_client.py",
+      "tests": [
+        "tests/test_llm_timeout.py::LLMTimeoutTests.test_retry_override_precedence",
+        "tests/test_llm_timeout.py::LLMTimeoutTests.test_defaults_come_from_env",
+        "tests/test_llm_timeout.py::LLMTimeoutTests.test_retry_value_bounds_and_invalid_env"
+      ]
+    },
+    {
+      "id": "RETRY-002",
+      "statement": "LLM 超时按 max_retries 重试，耗尽后抛出带可操作提示的 LLMError，不无限挂起。",
+      "denial": "超时不重试、无限重试或丢失可操作错误信息时失败。",
+      "implementation": "services/review/llm_client.py",
+      "tests": [
+        "tests/test_llm_timeout.py::LLMTimeoutTests.test_timeout_is_retried_then_raised"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不涉及导入重试覆盖已有数据（NS-01 已确认不属于 L-24 的口径）。",
+    "不定义各 provider 的网络超时配置。"
+  ],
+  "defaults": {
+    "precedence": "explicit param > SCIPAL_LLM_MAX_RETRIES > SCIPAL_LLM_RETRIES > 1",
+    "bounds": "1..10"
+  },
+  "migration": null
+}

@@ -8,10 +8,11 @@ import os
 from typing import Any
 
 from code_rag.db import connection
+from config.paths import CODE_EMBEDDING_MODEL, CODE_EMBEDDING_REVISION
 
-MODEL = os.environ.get("SCIPAL_CODE_EMBED_MODEL", "models/bge-small-zh-v1.5")
+MODEL = CODE_EMBEDDING_MODEL
+REVISION = CODE_EMBEDDING_REVISION
 SKIP_TYPES = ("file",)
-REVISION = os.environ.get("SCIPAL_CODE_EMBED_REVISION", "7999e1d3359715c523056ef9478215996d62a620")
 
 
 def index_library(

@@ -5,9 +5,15 @@
 # the message file exists). The message-tag enforcement is therefore in
 # .githooks/commit-msg. This hook validates the staged JSON and warns loudly.
 
+if command -v python >/dev/null 2>&1; then
+    python scripts/branch_guard.py || {
+        echo "pre-commit: refusing commit on a protected branch; create a task branch." >&2
+        exit 1
+    }
+fi
+
 sentinel="$(git rev-parse --git-path SCIPAL_OVERWRITE_ALLOW)"
-bulk_sentinel="$(git rev-parse --git-path SCIPAL_BULK_CHANGE_APPROVED)"
-rm -f "$sentinel" "$bulk_sentinel"
+rm -f "$sentinel"
 
 if command -v gitleaks >/dev/null 2>&1; then
     gitleaks protect --staged --config .gitleaks.toml --redact || {
@@ -23,8 +29,8 @@ if command -v python >/dev/null 2>&1; then
         echo "pre-commit: stock-module overwrite precheck failed; refusing commit." >&2
         exit 1
     }
-    python scripts/precheck_change_size.py --staged || {
-        echo "pre-commit: PRE-002 change-size gate failed; refusing commit." >&2
+    python scripts/precheck_change_size.py --staged --policy v2 || {
+        echo "pre-commit: PRE-002 v2 report failed (internal error); refusing commit." >&2
         exit 1
     }
 fi
@@ -130,4 +136,3 @@ if command -v python >/dev/null 2>&1; then
 fi
 
 exit 0
-

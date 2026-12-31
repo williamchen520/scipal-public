@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "code_libraries.write",
+  "title": "Code library proxy writes: search, feedback, answer, implement, executions and review decisions",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "code_library",
+    "code_answer",
+    "code_execution",
+    "code_proposal",
+    "code_review_decision"
+  ],
+  "actions": [
+    "search",
+    "feedback",
+    "answer",
+    "implement",
+    "implement_execute",
+    "create_execution",
+    "record_review_decision"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "code_libraries.search"},
+    {"method": "POST", "endpoint": "code_libraries.feedback"},
+    {"method": "POST", "endpoint": "code_libraries.answer"},
+    {"method": "POST", "endpoint": "code_libraries.implement"},
+    {"method": "POST", "endpoint": "code_libraries.implement_execute"},
+    {"method": "POST", "endpoint": "code_libraries.execution_create"},
+    {"method": "POST", "endpoint": "code_libraries.record_review_decision"}
+  ],
+  "invariants": [
+    {
+      "id": "CODELIB-001",
+      "statement": "所有 code_libraries 端点共享库守卫：library 必须存在、属于当前 workspace 且 kind=code；非 code 400，跨 workspace/不存在 404，无访问权限 403。",
+      "denial": "跨 workspace、非 code 库或无权限请求被代理到 code 服务时失败。",
+      "implementation": "routes/code_libraries.py",
+      "tests": [
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_rejects_non_code_library",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_rejects_other_workspace",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_write_rejects_other_workspace"
+      ]
+    },
+    {
+      "id": "CODELIB-002",
+      "statement": "search 与 answer 都必须提供非空 query（缺失 400）；answer 在检索无证据时返回 answer_mode=refusal 与空 citations；feedback 与 executions 原样代理请求体到 code 服务。",
+      "denial": "缺 query 仍代理、无证据仍编造答案、或 feedback/execution 未代理时失败。",
+      "implementation": "routes/code_libraries.py",
+      "tests": [
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_search_requires_query",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_answer_requires_query",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_answer_refuses_without_evidence",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_feedback_proxies_payload",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_execution_create_proxies_payload"
+      ]
+    },
+    {
+      "id": "CODELIB-003",
+      "statement": "implement 无 DSH 时使用本地模型 provider 生成提案并记录 code proposal 审计；implement/execute 需要 human action（拒绝 403），执行结果可记录 test attestation/derivation。",
+      "denial": "缺 DSH 时无本地降级、未记录提案审计、或绕过 human action 执行时失败。",
+      "implementation": "routes/code_libraries.py",
+      "tests": [
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_implement_uses_local_provider_without_dsh",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_implement_execute_requires_human_action",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_implement_execute_can_attest_derivation"
+      ]
+    },
+    {
+      "id": "CODELIB-004",
+      "statement": "review decision 写需要 human action；非法 decision 400；合法决策返回 201 与 event_id，并记录 workspace/actor/plan；bundle_digest 必须与上传 bundle 匹配。",
+      "denial": "非法 decision 被接受、未绑定 workspace/actor、或 digest 不匹配仍记录时失败。",
+      "implementation": "routes/code_libraries.py",
+      "tests": [
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_records_human_review_decision_in_audit_chain",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_review_decision_rejects_invalid_decision",
+        "tests/test_code_libraries_routes.py::CodeLibraryProxyTests.test_review_decision_verifies_bundle_digest"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 code_rag 内部检索/执行实现与 Code-RAG 服务 token 鉴权（见 code_api.auth）。",
+    "不覆盖 code_libraries 的读取/列表/status/tree 等端点。",
+    "不覆盖 PostgreSQL 真实事务/并发与迁移回滚。"
+  ],
+  "defaults": {
+    "library_guard": "workspace 必须匹配且 kind=code；否则 400/403/404",
+    "query": "search 与 answer 必填非空 query",
+    "no_evidence": "answer 返回 refusal，不调用 LLM",
+    "human_gate": "implement/execute 与 review-decision 写需 human action"
+  },
+  "migration": null
+}

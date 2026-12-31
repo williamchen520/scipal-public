@@ -1,0 +1,160 @@
+{
+  "schema": "scipal.r_partial_edit_goldens.v1",
+  "contract_version": "2026-12-28.1",
+  "source_snapshot": {
+    "dist_snapshot": "tests/fixtures/code_materialization/snapshots/dplyr-1.1.4",
+    "distribution": "dplyr",
+    "version": "1.1.4",
+    "source_commit": "cf730414d5d4ab387b4e9890a4b1df9d17a3903488e8da8df1cf2e11e44558cb",
+    "tree_sha256": "sha256:77f4638f3990f6a31453748fc03d211c6c83e891fb38d14693fdf66903bbf50f",
+    "file_count": 6,
+    "files": [
+      {
+        "path": "DESCRIPTION",
+        "sha256": "06ef8e6cc5733be9a25c0afef908a9a62977c0a0a8ae6b52c255f88bc20cf701",
+        "size": 2124
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "463f5c20fd1c0945ac0cfa18b8c2e914243cb4b940a6515e9edbac93578de03e",
+        "size": 43
+      },
+      {
+        "path": "NAMESPACE",
+        "sha256": "7af51a9164719dd99adf13c91eb6f171109edba7b6c79e7909f34edb8d52da34",
+        "size": 12292
+      },
+      {
+        "path": "R/near.R",
+        "sha256": "80f407ba3ef4c70acd4499ae948dd895c6e8f5d22a40374cfec87dc013b6d9a2",
+        "size": 434
+      },
+      {
+        "path": "R/utils-format.R",
+        "sha256": "ec2f1d2bfd79fcea32c14eaca4781b424823558714d6c57d3ba6ff20ad7cd8c5",
+        "size": 754
+      },
+      {
+        "path": "SOURCE.json",
+        "sha256": "79d90a0cdfda704abdfe854dceb06ee82031b8dac4aeb4d6c87e9da462b9061c",
+        "size": 566
+      }
+    ]
+  },
+  "image": {
+    "tag": "scipal-r-goldens:r-4.5.0",
+    "digest": "sha256:05d232d3ac066d50b9411b4d2d193cbb7f85a714127fe40a32945aa34b91f615",
+    "base_tag": "scipal-app:latest",
+    "base_digest": "sha256:567f2b8d75a5522ee846a7adf43b33d139db12060e2462df8ca33e19c607db5f",
+    "r": "4.5.0",
+    "testthat": "3.2.3",
+    "dplyr": "1.1.4"
+  },
+  "cases": [
+    {
+      "id": "threshold_near_tolerance",
+      "category": "threshold",
+      "title": "tighten near default tolerance exponent from 0.5 to 0.75",
+      "target_path": "R/near.R",
+      "base_sha256": "80f407ba3ef4c70acd4499ae948dd895c6e8f5d22a40374cfec87dc013b6d9a2",
+      "diff": "--- a/R/near.R\n+++ b/R/near.R\n@@ -10,6 +10,6 @@\n #' @examples\n #' sqrt(2) ^ 2 == 2\n #' near(sqrt(2) ^ 2, 2)\n-near <- function(x, y, tol = .Machine$double.eps^0.5) {\n+near <- function(x, y, tol = .Machine$double.eps^0.75) {\n   abs(x - y) < tol\n }\n",
+      "max_changed_lines": 4,
+      "expected": {
+        "new_sha256": "2c7514626c460f41c303fee58317f5bc0bdc9244d7ec185989be99bfca0d9055",
+        "hunks": 1,
+        "lines_added": 1,
+        "lines_removed": 1,
+        "unchanged_file_count": 5,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.R",
+        "entry_marker": "bio-r-near-ok:0.75",
+        "test_dir": "tests/testthat",
+        "test_path": "tests/testthat/test-bio-near.R"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.R",
+          "content": "source(\"/workspace/R/near.R\")\nok <- !near(1, 1 + 1e-10) && near(1, 1 + 1e-13)\ncat(if (ok) \"bio-r-near-ok:0.75\" else \"bio-r-near-failed\", \"\\n\", sep = \"\")\nquit(status = if (ok) 0L else 1L)\n",
+          "sha256": "dea47bbca585e300e6956c86fe5695a0a691d7d274b4319b07b6487f87e198f4",
+          "size": 187
+        },
+        {
+          "path": "tests/testthat/test-bio-near.R",
+          "content": "source(\"/workspace/R/near.R\")\n\ntestthat::test_that(\"default near tolerance uses the tighter exponent\", {\n  testthat::expect_false(near(1, 1 + 1e-10))\n  testthat::expect_true(near(1, 1 + 1e-13))\n})\n",
+          "sha256": "7b1bb6cafc18ba4b1d94c245234448a094fa2beb5475e679f29a59a4dc49a4f1",
+          "size": 197
+        }
+      ]
+    },
+    {
+      "id": "parameter_rule_width",
+      "category": "parameter_passing",
+      "title": "add explicit width parameter to rule()",
+      "target_path": "R/utils-format.R",
+      "base_sha256": "ec2f1d2bfd79fcea32c14eaca4781b424823558714d6c57d3ba6ff20ad7cd8c5",
+      "diff": "--- a/R/utils-format.R\n+++ b/R/utils-format.R\n@@ -23,6 +23,6 @@\n   formatC(x, big.mark = mark, ...)\n }\n \n-rule <- function(pad = \"-\", gap = 2L) {\n-  paste0(rep(pad, getOption(\"width\") - gap), collapse = \"\")\n+rule <- function(pad = \"-\", gap = 2L, width = getOption(\"width\")) {\n+  paste0(rep(pad, width - gap), collapse = \"\")\n }\n",
+      "max_changed_lines": 6,
+      "expected": {
+        "new_sha256": "6b4192c5326a33d5b3fd14029df7d1fc602d7a196a7e21bcac434eeeef5b5337",
+        "hunks": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "unchanged_file_count": 5,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.R",
+        "entry_marker": "bio-r-rule-width-ok:8",
+        "test_dir": "tests/testthat",
+        "test_path": "tests/testthat/test-bio-rule-width.R"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.R",
+          "content": "source(\"/workspace/R/utils-format.R\")\nn <- nchar(rule(pad = \"-\", gap = 2L, width = 10L))\nok <- identical(n, 8L)\ncat(if (ok) \"bio-r-rule-width-ok:8\" else \"bio-r-rule-width-failed\", \"\\n\", sep = \"\")\nquit(status = if (ok) 0L else 1L)\n",
+          "sha256": "19c5d0103416e75a9a47ae5b4f88284200f14e350827238b5383702483b42454",
+          "size": 230
+        },
+        {
+          "path": "tests/testthat/test-bio-rule-width.R",
+          "content": "source(\"/workspace/R/utils-format.R\")\n\ntestthat::test_that(\"rule accepts an explicit width\", {\n  testthat::expect_equal(rule(pad = \"-\", gap = 2L, width = 10L), \"--------\")\n})\n",
+          "sha256": "8e82175139f6fe113f14d9659c6d987376537ca52c8ab97e3c75b1af3b5c14da",
+          "size": 175
+        }
+      ]
+    },
+    {
+      "id": "function_rule_nonpositive_width",
+      "category": "function_fix",
+      "title": "clamp rule() width to zero when gap exceeds terminal width",
+      "target_path": "R/utils-format.R",
+      "base_sha256": "ec2f1d2bfd79fcea32c14eaca4781b424823558714d6c57d3ba6ff20ad7cd8c5",
+      "diff": "--- a/R/utils-format.R\n+++ b/R/utils-format.R\n@@ -24,5 +24,6 @@\n }\n \n rule <- function(pad = \"-\", gap = 2L) {\n-  paste0(rep(pad, getOption(\"width\") - gap), collapse = \"\")\n+  width <- max(0L, getOption(\"width\") - gap)\n+  paste0(rep(pad, width), collapse = \"\")\n }\n",
+      "max_changed_lines": 5,
+      "expected": {
+        "new_sha256": "70ed298fe2a56f6564fdbdccf2b62a29745df57acbac55504f45537d272ddb06",
+        "hunks": 1,
+        "lines_added": 2,
+        "lines_removed": 1,
+        "unchanged_file_count": 5,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.R",
+        "entry_marker": "bio-r-rule-guard-ok:empty",
+        "test_dir": "tests/testthat",
+        "test_path": "tests/testthat/test-bio-rule-guard.R"
+      },
+      "added_files": [
+        {
+          "path": "bio_entry.R",
+          "content": "source(\"/workspace/R/utils-format.R\")\nok <- identical(rule(pad = \"-\", gap = getOption(\"width\") + 100L), \"\")\ncat(if (ok) \"bio-r-rule-guard-ok:empty\" else \"bio-r-rule-guard-failed\", \"\\n\", sep = \"\")\nquit(status = if (ok) 0L else 1L)\n",
+          "sha256": "6ddf113cf95f35a1d1449692d25857f617820fce1463b66893e7842db3a85a2f",
+          "size": 230
+        },
+        {
+          "path": "tests/testthat/test-bio-rule-guard.R",
+          "content": "source(\"/workspace/R/utils-format.R\")\n\ntestthat::test_that(\"rule clamps non-positive widths to zero\", {\n  testthat::expect_equal(rule(pad = \"-\", gap = getOption(\"width\") + 100L), \"\")\n})\n",
+          "sha256": "a6a13e4d5a599cee6cea121a98ae478aa6936e45b422ba695321a15465abe21b",
+          "size": 186
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "id": "ingest.write",
+  "title": "Async ingest start/cancel and embed bridge",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "service_token",
+    "internal_agent"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "ingest_task",
+    "embedding_batch"
+  ],
+  "actions": [
+    "start",
+    "cancel",
+    "embed"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "ingest.start_ingest"},
+    {"method": "POST", "endpoint": "ingest.cancel_ingest"},
+    {"method": "POST", "endpoint": "ingest.embed"}
+  ],
+  "invariants": [
+    {
+      "id": "INGEST-001",
+      "statement": "ingest start/cancel 与 embed 端点要求 X-SCIPAL-Internal-Token：未配置 token 返回 503 internal endpoint disabled；缺失/错误 token 返回 401；正确 token 放行。",
+      "denial": "未配置或错误 token 仍执行入队/取消/embed 时失败。",
+      "implementation": "routes/ingest.py",
+      "tests": [
+        "tests/test_ingest_routes.py::IngestRoutesTests.test_internal_token_required_for_ingest_and_embed"
+      ]
+    },
+    {
+      "id": "INGEST-002",
+      "statement": "start_ingest 只接受非空 pmc_ids 列表（否则 400）；超过 2000 返回 413；非法 PMCID 400；队列满 503；成功返回 202 与 task_id，并按请求身份/workspace 记录任务。",
+      "denial": "空/非法/超限 PMCID 被接受、队列满未 503、或成功未返回 202/task_id 时失败。",
+      "implementation": "routes/ingest.py",
+      "tests": [
+        "tests/test_ingest_routes.py::IngestRoutesTests.test_submit_returns_202_and_task_id",
+        "tests/test_ingest_routes.py::IngestRoutesTests.test_empty_ids_rejected",
+        "tests/test_ingest_routes.py::IngestRoutesTests.test_start_rejects_oversize_invalid_pmcid_and_queue_full"
+      ]
+    },
+    {
+      "id": "INGEST-003",
+      "statement": "cancel_ingest 仅可取消当前 workspace 的任务（缺失/跨 workspace 404）；取消成功后状态为 cancelled；状态查询同样按 workspace 过滤。",
+      "denial": "跨 workspace 取消/读取成功、或取消后状态未变 cancelled 时失败。",
+      "implementation": "routes/ingest.py",
+      "tests": [
+        "tests/test_ingest_routes.py::IngestRoutesTests.test_cancel_and_status",
+        "tests/test_ingest_routes.py::IngestRoutesTests.test_workspace_scoped_status"
+      ]
+    },
+    {
+      "id": "INGEST-004",
+      "statement": "embed Bridge 在未配置 embed_rows 时返回 503；rows 必须为非空列表且不超过 256（否则 400）；callback 成功返回 count，异常返回 500 且不泄漏内部细节。",
+      "denial": "未配置仍嵌入、空/超限 rows 被接受、或 callback 异常未 500 时失败。",
+      "implementation": "routes/ingest.py",
+      "tests": [
+        "tests/test_ingest_routes.py::IngestRoutesTests.test_embed_bridge_writes_through_callback",
+        "tests/test_ingest_routes.py::IngestRoutesTests.test_embed_disabled_returns_503",
+        "tests/test_ingest_routes.py::IngestRoutesTests.test_embed_validates_rows_and_maps_errors"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 ingest 任务调度/队列实现与 embedding 存储后端。",
+    "不覆盖状态读取端点的鉴权契约（仅作为写路由的 workspace 语义参考）。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "auth": "X-SCIPAL-Internal-Token；未配置 503，缺失/错误 401",
+    "pmc_ids": "非空列表，最多 2000，格式 ^PMC\\d+$",
+    "batch_size": "服务默认 5",
+    "embed": "rows 非空且 <=256；未配置 callback 503"
+  },
+  "migration": null
+}

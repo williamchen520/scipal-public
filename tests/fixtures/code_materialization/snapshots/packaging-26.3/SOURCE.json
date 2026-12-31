@@ -1,0 +1,8 @@
+{
+  "schema": "scipal.source_snapshot.v1",
+  "distribution": "packaging",
+  "version": "26.3",
+  "origin": "installed Python distribution source snapshot",
+  "license": "Apache-2.0 OR BSD-2-Clause",
+  "note": "Unmodified package source and license files copied from the local installed distribution; no __pycache__ or bytecode."
+}

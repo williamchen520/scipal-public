@@ -32,6 +32,26 @@ def bootstrap_default_workspace(*args, **kwargs):
     return _impl().bootstrap_default_workspace(*args, **kwargs)
 
 
+def bootstrap_desktop_membership(user_id: str, workspace_id: str, *, role: str = "owner"):
+    """Create an explicit local desktop owner membership when none exists.
+
+    This is a bootstrap-only path, called from the desktop-token handler when
+    SCIPAL_DESKTOP_BOOTSTRAP_OWNER is explicitly enabled.  It deliberately
+    bypasses the normal manage_members service gate because no request
+    principal exists before the desktop session is established.
+    """
+    impl = _impl()
+    existing = impl.get_membership(workspace_id, user_id)
+    if existing is not None and getattr(existing, "status", "active") == "active":
+        return existing
+    return impl.add_member(
+        workspace_id=workspace_id,
+        user_id=user_id,
+        role=role,
+        actor_user_id="desktop_bootstrap",
+    )
+
+
 def create_workspace(*args, **kwargs):
     from services.security.enforcement import require_service_authorization
 

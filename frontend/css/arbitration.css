@@ -1,0 +1,52 @@
+:root { color-scheme: dark; --bg:#0b1020; --panel:#131c31; --line:#1e3a5f; --text:#e2e8f0; --muted:#94a3b8; --gold:#f5c542; --blue:#38bdf8; --red:#f87171; --green:#4ade80; --orange:#fb923c; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Microsoft YaHei",sans-serif; }
+    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
+    h1 { margin:0; font-size:18px; color:var(--gold); }
+    a { color:var(--blue); text-decoration:none; }
+    main { max-width:1320px; margin:0 auto; padding:20px 18px 60px; }
+    .grid { display:grid; grid-template-columns:380px 1fr; gap:18px; align-items:start; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .stack { display:flex; flex-direction:column; gap:9px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    button { padding:8px 13px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
+    button.secondary { background:#1e3a5f; color:var(--text); }
+    button.danger { background:#7f1d1d; color:#fecaca; }
+    button.small { padding:5px 9px; font-size:12px; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    input, textarea { padding:8px 10px; border-radius:8px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); font:inherit; }
+    input[type=password] { width:200px; }
+    textarea { width:100%; min-height:64px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
+    .pill.pending { background:#713f12; color:#fde68a; }
+    .pill.reviewing { background:#1e3a5f; color:#bae6fd; }
+    .pill.disputed, .pill.overdue { background:#7f1d1d; color:#fecaca; }
+    .pill.accepted_main, .pill.accepted_side { background:#14532d; color:#86efac; }
+    .pill.rejected_rerun { background:#78350f; color:#fdba74; }
+    .pill.none { background:#334155; color:#cbd5e1; }
+    .pill.working { background:#78350f; color:#fde68a; }
+    .pill.formal { background:#14532d; color:#86efac; }
+    .item { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
+    .item:hover, .item.active { border-color:var(--gold); }
+    .item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+    .claim-text { font-size:16px; line-height:1.65; background:#0f1a2e; border-left:3px solid var(--gold); padding:10px 12px; border-radius:6px; }
+    .status { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; font-size:13px; }
+    .status.ok { border-color:var(--green); } .status.bad { border-color:var(--red); }
+    .evidence-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .evidence-col { border:1px solid var(--line); border-radius:10px; padding:10px; background:#0f1a2e; }
+    .evidence-col h4 { margin:0 0 8px; font-size:13px; }
+    .quote { border-left:2px solid #334155; padding:7px 9px; margin:7px 0; background:#0b1020; border-radius:4px; font-size:13px; line-height:1.55; }
+    .quote.support { border-color:var(--green); } .quote.oppose { border-color:var(--red); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; }
+    .hidden { display:none !important; }
+    .filters button.active { outline:2px solid var(--gold); }
+    .digest { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0 10px; }
+    .digest button { text-align:left; background:#0f1a2e; color:var(--text); border:1px solid var(--line); padding:8px 10px; }
+    .digest button strong { display:block; font-size:20px; color:var(--gold); }
+    .digest button.overdue strong { color:var(--red); }
+    @media (max-width:700px) { .digest { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .template-row { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+    @media (max-width:1000px) { .grid, .evidence-grid { grid-template-columns:1fr; } }

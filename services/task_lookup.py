@@ -45,7 +45,18 @@ def _unified_get(task_id: str):
 def _review_get(task_id: str):
     from services.review.task_manager import task_manager
 
-    return task_manager.get_task(task_id)
+    task = task_manager.get_task(task_id)
+    scope_getter = getattr(task_manager, "get_task_scope", None)
+    if task and callable(scope_getter):
+        try:
+            scope = scope_getter(task_id)
+        except Exception:  # noqa: BLE001 - lookup must not fail on scope metadata
+            scope = None
+        if scope:
+            task = dict(task)
+            task.setdefault("owner", scope.get("owner"))
+            task.setdefault("workspace_id", scope.get("workspace_id"))
+    return task
 
 
 def _export_get(task_id: str):

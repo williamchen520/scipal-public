@@ -1,0 +1,18 @@
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f5f6f8; color: #202124; }
+    header { padding: 18px 24px; background: #fff; border-bottom: 1px solid #e3e5e8; display: flex; gap: 18px; align-items: center; }
+    header a { color: #1a5fb4; text-decoration: none; }
+    main { max-width: 1100px; margin: 24px auto; padding: 0 18px; }
+    .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea { padding: 8px 10px; border: 1px solid #cfd3d8; border-radius: 7px; font: inherit; }
+    input[type=text] { min-width: 220px; }
+    textarea { width: 100%; min-height: 64px; }
+    button { padding: 8px 14px; border: 0; border-radius: 7px; background: #1a5fb4; color: #fff; cursor: pointer; }
+    button.secondary { background: #e9edf3; color: #1a5fb4; }
+    .muted { color: #6b7280; font-size: 13px; }
+    .error { color: #b42318; white-space: pre-wrap; }
+    .item { border-top: 1px solid #eef0f3; padding: 12px 0; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; background: #eef2f8; color: #1a5fb4; font-size: 12px; margin-right: 6px; }
+    .empty { color: #6b7280; padding: 16px 0; }
+    svg { width: 100%; height: 340px; background: #fbfcfe; border: 1px solid #eef0f3; border-radius: 10px; }
+    .legend { font-size: 12px; color: #6b7280; margin-top: 6px; }

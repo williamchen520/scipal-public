@@ -29,6 +29,7 @@ from services.runtime.bio_runner import (
 from services.runtime.bio_incidents import IncidentRegistry, incident_id_for
 from services.runtime.operation_worker import requeue_retried_runs, requeue_retried_site_jobs
 from services.runtime.parameter_memory import ParameterMemoryRegistry
+from services.runtime.tool_releases import require_runnable_tool
 from services.scheduler.retry import classify_task_error, failure_error_code, should_retry
 from services.runtime.error_taxonomy import classify_exception
 
@@ -346,6 +347,10 @@ def run_once(worker: str, runner: BioRunnerPort) -> WorkerResult | None:
         if not job_id:
             request = build_request(row)
             tool = ToolRegistry().get(request.workspace_id, request.tool_id, request.tool_version)
+            # Enforce the release gate at the execution boundary too: a queued
+            # run created before an upgrade, or written outside create_bio_run,
+            # must not execute a legacy/rejected tool.
+            require_runnable_tool(tool or {})
             validate_run_request(request, tool)
             receipt = runner.submit(request)
             job_id = receipt.runner_job_id

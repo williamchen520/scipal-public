@@ -39,25 +39,17 @@ if hasattr(sys.stderr, "reconfigure"):
 from mcp import ClientSession, StdioServerParameters  # noqa: E402
 from mcp.client.stdio import stdio_client  # noqa: E402
 
+from _env import api_url, load_api_env_file  # noqa: E402
+
+load_api_env_file()
+
 HERE = Path(__file__).resolve().parent
-DEFAULT_BASE_URL = "http://127.0.0.1:5000"
+DEFAULT_BASE_URL = api_url()
 
 # 测试用「不存在的 id」：命中 404 即证明路由与参数名正确，且不产生副作用
 MISSING = "__selftest_missing__"
 
 SERVERS = [
-    {
-        "label": "scipal (legacy, 回退入口)",
-        "file": "scipal_server.py",
-        "expected": ["health", "search_papers", "get_paper", "get_abstract", "task_status"],
-        "calls": {
-            "health": {},
-            "search_papers": {"query": "CRISPR", "top_k": 3},
-            "get_paper": {"paper_id": MISSING},
-            "get_abstract": {"paper_id": MISSING},
-            "task_status": {"task_id": MISSING},
-        },
-    },
     {
         "label": "scipal-search",
         "file": "search_server.py",
@@ -132,7 +124,7 @@ SERVERS = [
 
 
 def _base_url() -> str:
-    return os.environ.get("SCIPAL_BASE_URL", DEFAULT_BASE_URL).rstrip("/")
+    return api_url()
 
 
 def _flask_running() -> bool:

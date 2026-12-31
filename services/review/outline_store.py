@@ -25,8 +25,11 @@ V25.9 - 大纲保存/加载存储（OutlineStore）。
 from __future__ import annotations
 
 import json
+import os
 import re
+import threading
 import time
+import uuid
 from pathlib import Path
 from typing import Optional
 
@@ -41,6 +44,7 @@ class OutlineStore:
         """
         self.data_dir = Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
 
     def save(
         self,
@@ -69,25 +73,42 @@ class OutlineStore:
 
         filepath = self.data_dir / f"{safe_name}.json"
 
-        # 检查是否已存在（保留 created_at）
-        existing = self._load_raw(safe_name)
-        now = time.strftime("%Y-%m-%d %H:%M:%S")
+        # Atomic replace avoids readers seeing a half-written outline when
+        # multiple workers update the same file concurrently.  In-process
+        # writers are serialized; Windows briefly refuses replace while a
+        # reader has the target open, so retry a few times.
+        with self._lock:
+            existing = self._load_raw(safe_name)
+            now = time.strftime("%Y-%m-%d %H:%M:%S")
 
-        record = {
-            "name": safe_name,
-            "display_name": name,
-            "topic": topic,
-            "review_type": review_type,
-            "outline": outline_data,
-            "paper_count": paper_count,
-            "created_at": existing.get("created_at", now) if existing else now,
-            "updated_at": now,
-        }
+            record = {
+                "name": safe_name,
+                "display_name": name,
+                "topic": topic,
+                "review_type": review_type,
+                "outline": outline_data,
+                "paper_count": paper_count,
+                "created_at": existing.get("created_at", now) if existing else now,
+                "updated_at": now,
+            }
 
-        with open(filepath, "w", encoding="utf-8") as f:
-            json.dump(record, f, ensure_ascii=False, indent=2)
+            tmp = filepath.with_name(f".{filepath.name}.{uuid.uuid4().hex}.tmp")
+            try:
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump(record, f, ensure_ascii=False, indent=2)
+                for attempt in range(5):
+                    try:
+                        os.replace(tmp, filepath)
+                        break
+                    except PermissionError:
+                        if attempt == 4:
+                            raise
+                        time.sleep(0.02)
+            finally:
+                if tmp.exists():
+                    tmp.unlink(missing_ok=True)
 
-        return record
+            return record
 
     def load(self, name: str) -> Optional[dict]:
         """

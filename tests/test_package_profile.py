@@ -22,7 +22,11 @@ class PackageProfileTest(unittest.TestCase):
 [project]
 name = "bio-demo"
 version = "1.2.3"
-dependencies = ["scanpy>=1.9", "anndata==0.10.0"]
+    dependencies = [
+        "scanpy>=1.9",
+        "anndata==0.10.0",
+        "typing-extensions>=4; python_version < '3.13'",
+    ]
 
 [project.scripts]
 bio-demo = "bio_demo.cli:main"
@@ -57,6 +61,14 @@ class Config:
                 {"name": "scanpy", "version": "1.9", "source": "pyproject.toml"},
                 profile.dependencies,
             )
+            self.assertIn(
+                {
+                    "name": "typing-extensions",
+                    "version": "4",
+                    "source": "pyproject.toml",
+                },
+                profile.dependencies,
+            )
             self.assertIn("tests/test_workflow.py", profile.tests)
             self.assertEqual(profile.license, "MIT")
             self.assertIn("pyproject.toml", [item["path"] for item in profile.manifests])
@@ -68,6 +80,7 @@ class Config:
             _write(root, "DESCRIPTION", """Package: biodemoR
 Version: 0.1.0
 License: MIT
+Depends: R (>= 4.1.0)
 Imports: limma, edgeR
 Suggests: testthat
 """)
@@ -87,6 +100,12 @@ Suggests: testthat
                 [item["name"] for item in profile.dependencies],
                 ["edgeR", "limma", "testthat"],
             )
+            sources = {
+                item["name"]: item["source"] for item in profile.dependencies
+            }
+            self.assertEqual(sources["limma"], "DESCRIPTION")
+            self.assertEqual(sources["edgeR"], "DESCRIPTION")
+            self.assertEqual(sources["testthat"], "DESCRIPTION-suggests")
             self.assertIn("tests/testthat", profile.tests)
             self.assertIn("limma", [item["name"] for item in profile.sbom["components"]])
 

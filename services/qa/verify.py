@@ -15,7 +15,9 @@ import re
 from typing import Any, Dict, Iterable, List, Optional
 
 CITE_RE = re.compile(r"\[([PFTARG])(\d+)\]")
-SENTENCE_RE = re.compile(r"(?<=[.!?。！？])\s+")
+# Split after Chinese sentence punctuation even without following whitespace,
+# and after Latin punctuation only when followed by whitespace (keeps decimals).
+SENTENCE_RE = re.compile(r"(?<=[。！？])|(?<=[.!?])(?=\s)")
 QUOTE_RE = re.compile(r"[“\"]([^”\"]{8,300})[”\"]")
 CONFLICT_HINT = re.compile(r"(冲突|矛盾|不一致|conflict|contradict)", re.IGNORECASE)
 
@@ -59,9 +61,11 @@ def verify_answer(
     uncited: List[str] = []
     if require_citations:
         for sentence in _split_sentences(answer):
-            if len(sentence) < 40 or CITE_RE.search(sentence):
+            if CITE_RE.search(sentence):
                 continue
-            if sentence.startswith(("#", "-", "*", "|")):
+            # Headings are structure, not factual claims. Bullet/table/quote
+            # lines are claims and must not be exempt by length or prefix.
+            if sentence.startswith("#"):
                 continue
             uncited.append(sentence[:240])
         uncited = uncited[:6]

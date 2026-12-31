@@ -3,7 +3,7 @@
 把 SciPal 的 MCP server 条目从「手写 profile patch」升级成**可单独安装/卸载的插件**。
 零代码：`package.json` / `cordis.patch.yml` / `locale/*.json` / `icon.svg` / `bridge-contract.json` / `mcp-boundary.json`。
 
-包含 **10 个 server 条目**（工具面以 `bridge-contract.json` / `mcp-boundary.json` 为准，当前 102 个工具）：
+包含 **11 个 server 条目**（工具面以 `bridge-contract.json` / `mcp-boundary.json` 为准，当前 110 个工具）：
 
 | id | serverName | 工具数 | 作用 |
 |---|---|---|---|
@@ -17,9 +17,10 @@
 | `mcp-scipal-scheduler` | `scipal-scheduler` | 5 | durable agent task + external execution；`task_decide` 受 human gate |
 | `mcp-scipal-hypothesis` | `scipal-hypothesis` | 7 | 假说/候选；`hypothesis_action` 的 human 动作受 gate |
 | `mcp-scipal-artifact` | `scipal-artifact` | 5 | artifact manifest；scope/promote 受 human gate |
+| `mcp-scipal-harness` | `scipal-harness` | 8 | Harness control plane；需要专用 `SCIPAL_HARNESS_DSN` |
 
 > 旧的单进程条目 `mcp-scipal`（serverName `scipal`）已在阶段五-B 移除 —— 它的 5 个工具
-> 与两个新 server 重复，白占模型上下文。`mcp_server/scipal_server.py` 仍保留作为**回退入口**。
+> 与两个新 server 重复，白占模型上下文。`mcp_server/scipal_server.py` 已删除，不再作为回退入口。
 
 ---
 
@@ -46,47 +47,19 @@ cd D:\sciPal
 
 ### 还原（改坏了怎么办）
 
-🔴 **不要用 `tests/cordis.patch.yml.bak` 整体还原。** 它只有 **297 字节**，内容仅为：
+仓库不再保留历史 `cordis.patch.yml` 备份（旧的 `tests/backups/` 文件与
+`tests/cordis.patch.yml.bak` 已清理）。体检脚本仍会在运行时按需把当前
+profile 快照写到 `tests/backups/cordis.patch.yml.<时间戳>.bak`（该目录被
+`.gitignore` 忽略，仓库不保留历史版本）。
 
-```yaml
-- id: locale
-  name: "@deepseek-ai/dsh-client-locale"
-  config:
-    preference: en
-```
+如果改坏了配置：
 
-而当前 profile 是 **916 字节 / 5 条顶层条目**（bundle 装好后已清场，无 `insert`），
-整体还原会一并抹掉：
-
-| # | id | 会被抹掉的内容 |
-|---|---|---|
-| 0 | `locale` | `preference: en` |
-| 1 | `agent-default-model` | 模型选择：`deepseek-account` / `deepseek-flash` / `reasoningEffort: high` |
-| 2 | **`ui-settings-account`** | 🔴 **DSH 账户引导状态**：`step: done`、`purpose`、`process`、`completion: skipped`、`usage: compact`、`developerTools` |
-| 3 | `ui-chat` | 界面偏好：`transcriptView: standard`、`performanceUsage: compact` |
-| 4 | `ui-settings` | `enabled: false` |
-
-第 2 条是**用户状态**（账户引导），不是可重建的配置 —— 丢了不会自动恢复。
-
-**推荐做法**：不要整体还原。若只是 MCP 条目出问题，只处理 `insert` 块
-（当前 profile 已无 `insert`，说明清场已完成）。行号一律以
-`scripts/precheck_dsh_bundle.py` 的**实时扫描结果**为准，不要照抄文档里的旧行号。
-
-**推荐的还原源：`tests/backups/`** —— 由体检脚本每次运行时生成的**完整快照**（含全部 6 条）：
-
-```powershell
-# 1) 看看有哪些备份
-Get-ChildItem D:\sciPal\tests\backups\
-
-# 2) 用其中一份还原（文件名换成实际的）
-Copy-Item "D:\sciPal\tests\backups\cordis.patch.yml.20261024-174734.bak" "$env:USERPROFILE\.dsh\profiles\desktop\cordis.patch.yml" -Force
-```
-
-`tests/cordis.patch.yml.bak`（297 B 基线）**仅当要彻底重置 profile**、且明确接受丢失账户状态时才用：
-
-```powershell
-Copy-Item "D:\sciPal\tests\cordis.patch.yml.bak" "$env:USERPROFILE\.dsh\profiles\desktop\cordis.patch.yml" -Force
-```
+1. 先运行 `scripts/precheck_dsh_bundle.py`；脚本会生成当前 profile 的快照，
+   并给出**实时扫描结果**。
+2. 只处理当前 profile 中出问题的 `insert` 块，行号以实时扫描结果为准，
+   不要照抄旧文档里的行号或旧备份文件名。
+3. 不要整体覆盖 profile —— 会抹掉 `ui-settings-account` 等账户状态和界面偏好。
+   若需要手工参考，使用刚生成的 `tests/backups/` 快照。
 
 ---
 
@@ -105,7 +78,7 @@ D:\sciPal\packages\dsh-scipal
 
 或走 DSH Desktop 的插件安装 UI（若提供该入口）。
 
-安装成功后重启 DSH，工具列表应与 `mcp-boundary.json` 完全一致（10 个 server / 102 个工具）：
+安装成功后重启 DSH，工具列表应与 `mcp-boundary.json` 完全一致（11 个 server / 110 个工具）：
 
 ```text
 # 校验实际工具面与策略（不会启动 DSH GUI）：
@@ -128,7 +101,7 @@ python scripts/dsh_bridge_smoke.py
 | 改 `locale/*.json` / `icon.svg` | ❌ 不需要 | ✅ 重启后界面才更新 |
 
 > 本机构型**没有 HMR**，profile 只在 DSH 启动时应用。改完文件不重启 = 没变。
-> 重启后按上面的 **102 个**工具核对（旧的单进程 `scipal` server 已不再挂载，
+> 重启后按上面的 **110 个**工具核对（旧的单进程 `scipal` server 已不再挂载，
 > `selftest.py` 会额外跑它 5 个工具做回退覆盖，那是自检数不是挂载数）；少了哪个，先看该 server 的 `health` 工具，
 > 再看 `python.exe` 进程数（10 条 server 命令 × 2 层进程 = 6 个）。
 
@@ -145,8 +118,8 @@ python scripts/dsh_bridge_smoke.py
 
 - `~/.dsh/profiles/desktop/cordis.patch.yml` **不会**被删除，SciPal 仓库也不会被改动。
 - 若想回到「手写配置」的老状态：把两条 MCP `insert` 重新加回 profile patch，
-  或从 `tests/backups/cordis.patch.yml.<时间戳>.bak` 里抄回第 5 条（该备份含全部 6 条）。
-- 🔴 **不要**用 297 B 的 `tests/cordis.patch.yml.bak` 整体覆盖 —— 会丢账户状态，详见上一节。
+  或先运行 `scripts/precheck_dsh_bundle.py` 生成当前快照，再从 `tests/backups/` 里手工抄回对应条目。
+- 仓库不保留历史 profile 备份；不要整体覆盖 profile —— 会丢账户状态，详见上一节。
 - 卸载后重启 DSH，`mcp__scipal*` 工具应消失。
 
 ---

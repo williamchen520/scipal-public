@@ -25,7 +25,7 @@ def build_guard_blueprint(*, get_guard: Callable[[], Any], log: Any) -> Blueprin
             report = get_guard().check(text)
         except Exception as exc:  # noqa: BLE001
             log.exception("guard check failed")
-            return jsonify({"ok": False, "error": str(exc)}), 500
+            return jsonify({"ok": False, "error": "guard check failed"}), 500
         return jsonify({"ok": True, **report.summary()})
 
     @bp.get("/stats")

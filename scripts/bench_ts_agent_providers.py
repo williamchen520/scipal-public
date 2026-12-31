@@ -102,6 +102,8 @@ def _sandbox_test_runner(proposal: Any, task: dict[str, Any]) -> dict[str, Any]:
         "status": str(result.get("status") or "failed"),
         "exit_code": result.get("exit_code"),
         "duration_seconds": result.get("duration_seconds"),
+        "stdout": str(result.get("stdout") or ""),
+        "stderr": str(result.get("stderr") or ""),
     }
 
 

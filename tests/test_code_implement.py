@@ -25,6 +25,8 @@ class CodeImplementTest(unittest.TestCase):
     def test_prompt_contains_task_and_evidence(self):
         system, user = build_prompt("add normalize", ["src/a.py"], CARDS)
         self.assertIn("JSON", system)
+        self.assertIn("preserve unrelated functions", system)
+        self.assertIn("test bootstrap", system)
         self.assertIn("add normalize", user)
         self.assertIn("[E1]", user)
 

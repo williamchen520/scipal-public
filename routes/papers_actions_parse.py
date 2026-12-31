@@ -6,6 +6,8 @@ import threading
 
 from flask import Blueprint, jsonify, request
 
+from services.tenancy.web import resolve_workspace
+
 from build_db.parse_service import (
     PARSE_MAX_CONCURRENT,
     ParseBusy,
@@ -125,26 +127,26 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
         # å…ˆæ£€æŸ¥ build_db ç›®å½•æ˜¯å¦å­˜åœ¨
         build_db_dir = ctx.project_root / "build_db"
         if not build_db_dir.exists():
-            return jsonify({"error": f"è§£æžå¤±è´¥: build_db ç›®å½•ä¸å­˜åœ¨ ({build_db_dir})ï¼Œè¯·ç¡®è®¤é¡¹ç›®ç»“æž„å®Œæ•´"}), 500
+            return jsonify({"error": "parse failed: build_db directory not found"}), 500
 
         try:
             # ä¸Žå¼‚æ­¥è·¯ç”±å…±ç”¨åŒä¸€æŠŠé”ï¼ˆ_parse_and_store å†…éƒ¨æŒæœ‰ï¼‰ï¼Œ
             # å‰ç«¯ã€Œè§£æžã€æŒ‰é’®ä¸Ž MCP æäº¤ä¸ä¼šå†æœ‰ä¸¤æ¬¡ docling å¹¶å‘ã€‚
-            result = parse_and_ctx.store(ctx.db_path, pdf_path, filename, grobid_mode=grobid_mode)
+            result = parse_and_store(ctx.db_path, pdf_path, filename, grobid_mode=grobid_mode)
         except ParseStoreError:
             # å­—æ®µä¸Žæ–‡æ¡ˆä¿æŒåŽŸæ ·ï¼ˆå‰ç«¯æŒ‰ error å±•ç¤ºï¼‰
-            return jsonify({"error": "è§£æžæˆåŠŸä½†å†™å…¥æ•°æ®åº“å¤±è´¥"}), 500
+            return jsonify({"error": "parse succeeded but database write failed"}), 500
         except ImportError as e:
             # å¯¼å…¥å¤±è´¥æ—¶ç»™å‡ºæ›´æ˜Žç¡®çš„è¯Šæ–­ï¼›æ­¤æ—¶å°šæœªå–é”ï¼Œä¸ä¼šå¡ä½é˜Ÿåˆ—
             import traceback
             print(f"âŒ è§£æžæ¨¡å—å¯¼å…¥å¤±è´¥: {e}")
             traceback.print_exc()
-            return jsonify({"error": f"è§£æžæ¨¡å—å¯¼å…¥å¤±è´¥: {str(e)}ã€‚è¯·ç¡®è®¤ build_db/ ç›®å½•å®Œæ•´ä¸” docling å·²å®‰è£…ï¼ˆpip install doclingï¼‰"}), 500
+            return jsonify({"error": "parse module import failed; install docling and verify build_db"}), 500
         except Exception as e:
             print(f"âŒ è§£æžå¤±è´¥: {filename} - {e}")
             import traceback
             traceback.print_exc()
-            return jsonify({"error": f"è§£æžå¤±è´¥: {str(e)}"}), 500
+            return jsonify({"error": "parse failed"}), 500
 
         print(f"âœ… è§£æžå®Œæˆ: {result['title']} ({result['paragraph_count']} æ®µè½)")
         ctx.assign_paper_workspace(result["paper_id"])
@@ -296,7 +298,7 @@ def register(bp: Blueprint, ctx: PaperActionsContext) -> None:
                 # ä»¥å‰è¿™é‡Œæ— æ¡ä»¶å†™ã€Œè§£æžä¸­ã€ï¼Œç´§æŽ¥å°±é˜»å¡žåœ¨é”ä¸Š â†’ æŽ’é˜Ÿä¸å¯è§‚æµ‹ï¼›
                 # è¯•æŠ¢ä¹Ÿä¸èƒ½æ”¾åœ¨è·¯ç”±å±‚ï¼š_parse_and_store é‡Œçš„ docling import é¦–æ¬¡è¦
                 # 10~15 ç§’ï¼Œé‚£æ—¶é”è¿˜æ˜¯ç©ºçš„ï¼Œä¼šæ¼æŠ¥æŽ’é˜Ÿã€‚
-                result = parse_and_ctx.store(
+                result = parse_and_store(
                     ctx.db_path,
                     pdf_path,
                     filename,

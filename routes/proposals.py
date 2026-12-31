@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, request
 
+from contracts.public_error import public_error
 from services.security.human_action import require_human_action
 from services.security.principal import actor_for_write, current
 
@@ -101,7 +102,8 @@ def build_proposals_blueprint() -> Blueprint:
             )
         except ValueError as exc:
             code = 409 if str(exc) == "IDEMPOTENCY_MISMATCH" else 400
-            return jsonify({"ok": False, "error": str(exc)}), code
+            payload, code = public_error({"ok": False, "error": str(exc)}, code)
+            return jsonify(payload), code
         return jsonify({"ok": True, **result}), 200
 
     return bp

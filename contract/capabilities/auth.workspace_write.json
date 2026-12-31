@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "id": "auth.workspace_write",
+  "title": "Workspace authorization chain",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "desktop_token",
+    "internal_agent",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp",
+    "desktop_session"
+  ],
+  "resources": [
+    "workspace",
+    "notes"
+  ],
+  "actions": [
+    "read",
+    "write",
+    "switch"
+  ],
+  "invariants": [
+    {
+      "id": "AUTH-001",
+      "statement": "写操作按目标工作区的实时 membership 授权；拒绝时不得产生副作用。",
+      "denial": "无写入权限时返回 403，且不得调用写入服务。",
+      "implementation": "services/security/enforcement.py",
+      "tests": [
+        "tests/test_authorization_chain.py::AuthorizationChainTests.test_header_target_workspace_uses_target_membership",
+        "tests/test_authorization_chain.py::AuthorizationChainTests.test_switch_to_readable_workspace_allows_read_but_blocks_write",
+        "tests/test_authorization_chain.py::RealAppFactoryGoldenTests.test_create_app_workspace_switch_denies_write"
+      ]
+    },
+    {
+      "id": "AUTH-002",
+      "statement": "桌面令牌会话不依赖 session roles，按真实 membership 解析写入角色。",
+      "denial": "没有真实 membership 时写操作被拒绝。",
+      "implementation": [
+        "api_server_factory.py",
+        "services/security/principal.py"
+      ],
+      "tests": [
+        "tests/test_authorization_chain.py::AuthorizationChainTests.test_desktop_token_resolves_membership_for_writes"
+      ]
+    },
+    {
+      "id": "AUTH-003",
+      "statement": "内部 agent token 按真实 membership 获得普通权限，但不能通过 human gate。",
+      "denial": "缺少独立人工确认时返回 403，不得绕过 human gate。",
+      "implementation": [
+        "services/security/principal.py",
+        "services/security/human_action.py"
+      ],
+      "tests": [
+        "tests/test_authorization_chain.py::AuthorizationChainTests.test_internal_agent_membership_does_not_satisfy_human_gate"
+      ]
+    },
+    {
+      "id": "AUTH-004",
+      "statement": "成员降级或移除后，旧 session 中的 roles 不得覆盖实时 membership。",
+      "denial": "成员降级后原写权限立即失效，返回 403。",
+      "implementation": [
+        "services/security/principal.py",
+        "services/security/enforcement.py"
+      ],
+      "tests": [
+        "tests/test_authorization_chain.py::AuthorizationChainTests.test_demoted_membership_overrides_stale_session_roles"
+      ]
+    },
+    {
+      "id": "AUTH-005",
+      "statement": "桌面 owner bootstrap 必须显式开启，且只作用于默认工作区中的已存在用户。",
+      "denial": "未显式开启 bootstrap 或目标不是默认工作区时，不自动创建或升级 membership。",
+      "implementation": [
+        "api_server_factory.py",
+        "services/tenancy/service.py"
+      ],
+      "tests": [
+        "tests/test_authorization_chain.py::AuthorizationChainTests.test_desktop_owner_bootstrap_is_explicit_and_only_default_workspace"
+      ]
+    },
+    {
+      "id": "AUTH-006",
+      "statement": "关闭鉴权只允许显式回环开发模式，生产和非回环配置必须 fail-fast。",
+      "denial": "生产环境或非回环主机设置 SCIPAL_AUTH_REQUIRED=0 时启动失败。",
+      "implementation": "services/security/enforcement.py",
+      "tests": [
+        "tests/test_auth_configuration.py::AuthConfigurationTests.test_auth_disabled_is_rejected_in_production",
+        "tests/test_auth_configuration.py::AuthConfigurationTests.test_auth_disabled_is_rejected_on_non_loopback"
+      ]
+    },
+    {
+      "id": "AUTH-007",
+      "statement": "租户与 notes 路由按会话/工作区隔离：me/workspaces/members/role 需要登录并读取当前成员关系；成员不能添加成员；logout 清理会话；notes 仅 owner 可改删（跨用户 404）。",
+      "denial": "未登录仍可访问租户端点、成员可添加成员、跨用户可改删 notes、或 logout 未清理会话时失败。",
+      "implementation": [
+        "routes/tenancy.py",
+        "routes/notes.py"
+      ],
+      "tests": [
+        "tests/test_tenancy_routes.py::TenancyRouteTests.test_login_and_me",
+        "tests/test_tenancy_routes.py::TenancyRouteTests.test_unauthenticated_me",
+        "tests/test_tenancy_routes.py::TenancyRouteTests.test_create_workspace_and_list",
+        "tests/test_tenancy_routes.py::TenancyRouteTests.test_owner_can_add_member",
+        "tests/test_tenancy_routes.py::TenancyRouteTests.test_member_cannot_add_member",
+        "tests/test_tenancy_routes.py::TenancyRouteTests.test_role_actions",
+        "tests/test_tenancy_routes.py::TenancyRouteTests.test_logout",
+        "tests/test_notes_routes.py::NotesRouteTests.test_cannot_update_other_users_note",
+        "tests/test_notes_routes.py::NotesRouteTests.test_delete_note_and_cross_user_denied"
+      ]
+    }
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "tenancy.login"},
+    {"method": "POST", "endpoint": "tenancy.logout"},
+    {"method": "GET", "endpoint": "tenancy.me"},
+    {"method": "POST", "endpoint": "tenancy.switch_workspace"},
+    {"method": "GET", "endpoint": "tenancy.workspaces"},
+    {"method": "POST", "endpoint": "tenancy.create"},
+    {"method": "GET", "endpoint": "tenancy.members"},
+    {"method": "POST", "endpoint": "tenancy.add"},
+    {"method": "GET", "endpoint": "tenancy.role"},
+    {"method": "GET", "endpoint": "notes.notes_list"},
+    {"method": "POST", "endpoint": "notes.notes_create"},
+    {"method": "PUT", "endpoint": "notes.notes_update"},
+    {"method": "DELETE", "endpoint": "notes.notes_delete"},
+    {"method": "POST", "endpoint": "_desktop_session"}
+  ],
+  "non_goals": [
+    "服务 token 的显式角色语义（不继承到其他工作区）。",
+    "对象级 ACL 的全部资源类型。",
+    "租户 schema 分表与迁移执行。"
+  ],
+  "defaults": {
+    "SCIPAL_AUTH_REQUIRED": "fail-closed（默认开启）",
+    "SCIPAL_DESKTOP_BOOTSTRAP_OWNER": "默认关闭",
+    "SCIPAL_HUMAN_ACTION_TOKEN": "非 user 的 human-gated 操作需要独立人工令牌"
+  },
+  "migration": null
+}

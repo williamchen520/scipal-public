@@ -252,7 +252,11 @@ class QAService:
                 }
 
         # P1: NC/ND/unknown passages must not leave for a cloud provider.
-        retrieval_result = filter_env_for_cloud(retrieval_result, self.llm.provider)
+        retrieval_result = filter_env_for_cloud(
+            retrieval_result,
+            self.llm.provider,
+            getattr(self.llm, "host", ""),
+        )
 
         # Step 2: build envelope from the retrieval already done in Step 1.
         logger.info("📦 Step 2: Building evidence envelope...")
@@ -375,6 +379,8 @@ class QAService:
                 os.environ.get("SCIPAL_GROUNDING_MIN_RATIO", "0.5")
             ),
         )
+        semantic = None
+        llm_grounding = None
         if os.environ.get("SCIPAL_GROUNDED_ANSWER") == "1" and not grounding["grounded"]:
             logger.warning(f"Ungrounded answer: {grounding}")
             return {
@@ -387,14 +393,13 @@ class QAService:
                 "answer_status": "insufficient",
                 "refused": True,
                 "grounding": grounding,
-            "semantic_grounding": semantic,
-            "llm_grounding": llm_grounding,
+                "semantic_grounding": semantic,
+                "llm_grounding": llm_grounding,
                 "llm_provider": self.llm.provider,
                 "llm_model": self.llm.model,
             }
 
         # Step 5: 构建来源详情
-        semantic = None
         if os.environ.get("SCIPAL_SEMANTIC_GROUNDING") == "1":
             from services.qa.semantic_grounding import get_semantic_grounder
 
@@ -425,7 +430,6 @@ class QAService:
                     "llm_model": self.llm.model,
                 }
 
-        llm_grounding = None
         if os.environ.get("SCIPAL_LLM_GROUNDING") == "1":
             from services.qa.llm_grounding import check as llm_grounding_check
 
@@ -584,6 +588,7 @@ class QAService:
                 source_info = {
                     "citation_id": cite["raw"],
                     "type": cite["type"],
+                    "fallback": bool(cite.get("fallback")),
                     "paper_id": item.get("paper_id", ""),
                     "paper_title": item.get("paper_title", item.get("title", "")),
                     "text": item.get("text", item.get("caption", item.get("content", ""))),

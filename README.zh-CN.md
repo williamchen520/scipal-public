@@ -149,6 +149,9 @@ API 地址为 `http://127.0.0.1:5000`，Vue workbench 地址为
 `http://127.0.0.1:5173`。只启动 API 可用
 `python scripts/dev.py up --no-web`。数据库 DSN 和 migration 仍需按环境配置。
 
+API 默认只监听 `127.0.0.1`。需要局域网或容器访问时，请显式设置
+`SCIPAL_HOST=0.0.0.0`（容器 compose 文件已显式设置）。
+
 第一次使用？请阅读 [研究员用户指南](docs/guides/USER-GUIDE.md)。
 
 Personal 运维：[Personal Runbook](docs/ops/Personal-Runbook.md)。  
@@ -159,7 +162,7 @@ Personal 运维：[Personal Runbook](docs/ops/Personal-Runbook.md)。
 
 - **Personal Edition baseline：** `personal-baseline-2026-12-18`（`7fcb834e`），见 [Personal baseline 架构](docs/architecture/assets/personal-baseline-architecture.svg)、[发布说明](docs/releases/Personal-Baseline-2026-12-18.md) 和 [completion review](docs/audits/Personal-Baseline-Completion-Review.md)。该 tag 是协议/模块 baseline，不表示所有生产路径均已端到端接线。
 - **工程化治理：** E1–E16 全部完成（PR #2151–#2166），见 [工程化复盘表](docs/plans/2026-12-26-engineering-retrospective.xlsx)。
-- **验证快照（2026-12-27）：** 456 endpoint paths · 470 route+method · 42 blueprint groups · 150 locked migrations · 2957 unit/integration tests（0 skipped）；本地合并门禁通过。
+- **验证快照（2026-12-31）：** 462 endpoint paths · 476 route+method · 43 blueprint groups · 156 locked migrations · 3790 unit/integration tests（77 skipped）；默认套件与环境套件分开统计。未运行 PostgreSQL/运行环境套件时，环境测试会显示为 skipped；发布前需运行 `scripts/run_tests.py --require-test-db`。实际数量由 `reports/test-suite-map.json` 生成。
 
 完整交付证据、已知边界和非目标见 [状态、边界与验证](docs/status/README.zh-CN.md)。不要把“模块/协议已实现并测试”等同于“每条生产路径都已完整接线”。
 

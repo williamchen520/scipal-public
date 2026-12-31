@@ -1,0 +1,10 @@
+{
+  "schema": "scipal.source_snapshot.v1",
+  "distribution": "limma",
+  "version": "4.1.5",
+  "origin": "Bioconductor Git source snapshot",
+  "source_repo": "https://git.bioconductor.org/packages/limma",
+  "source_commit": "f1a5262ecd203a9cdc1269467c4a28932bb067bf",
+  "license": "GPL (>=2)",
+  "note": "NAMESPACE and three pure base-R source files from limma 4.1.5; DESCRIPTION and full package/C sources omitted to keep the golden subset minimal. The image only needs R/testthat; functions are sourced directly by the tests."
+}

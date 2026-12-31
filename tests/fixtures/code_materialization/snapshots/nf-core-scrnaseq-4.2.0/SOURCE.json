@@ -1,0 +1,10 @@
+{
+  "schema": "scipal.source_snapshot.v1",
+  "distribution": "nf-core-scrnaseq",
+  "version": "4.2.0",
+  "origin": "pinned git source snapshot",
+  "source_repo": "https://github.com/nf-core/scrnaseq",
+  "source_commit": "1136d995c7a6477de437bc8581cbb7bf34905ed9",
+  "license": "MIT",
+  "note": "main.nf, local parse_cellrangermulti_samplesheet module, its Python helper and real barcode samplesheet from the pinned nf-core/scrnaseq checkout; repository docs/CI/config/tests omitted."
+}

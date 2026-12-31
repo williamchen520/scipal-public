@@ -144,6 +144,7 @@ class AgenticSearcher:
         top_paragraphs = kwargs.get("top_paragraphs", 6)
         top_figures = kwargs.get("top_figures", 3)
         paper_id = kwargs.get("paper_id")
+        allowed_paper_ids = kwargs.get("allowed_paper_ids")
 
         # Extract key entities upfront
         entities = extract_key_entities(query)
@@ -151,7 +152,8 @@ class AgenticSearcher:
         # Hop 0: initial retrieval
         result = self.retriever.retrieve(
             query, paper_id=paper_id,
-            top_paragraphs=top_paragraphs, top_figures=top_figures)
+            top_paragraphs=top_paragraphs, top_figures=top_figures,
+            allowed_paper_ids=allowed_paper_ids)
 
         # Collect all retrieved text for coverage check
         all_text = self._collect_text(result)
@@ -193,7 +195,8 @@ class AgenticSearcher:
                     sub_result = self.retriever.retrieve(
                         sq, paper_id=paper_id,
                         top_paragraphs=top_paragraphs,
-                        top_figures=top_figures)
+                        top_figures=top_figures,
+                        allowed_paper_ids=allowed_paper_ids)
                 except Exception:
                     continue
 

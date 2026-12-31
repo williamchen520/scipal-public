@@ -113,10 +113,82 @@
       "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
     },
     {
+      "id": "test_bioagent_real_service_e2e_pg.BioAgentRealServiceE2EPGTest.test_local_code_to_approved_release_and_audit",
+      "file": "tests/test_bioagent_real_service_e2e_pg.py",
+      "class": "BioAgentRealServiceE2EPGTest",
+      "test": "test_local_code_to_approved_release_and_audit",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
       "id": "test_code_capability_e2e_pg.CodeCapabilityE2EPGTest.test_proposal_to_approved_release_audit_sequence",
       "file": "tests/test_code_capability_e2e_pg.py",
       "class": "CodeCapabilityE2EPGTest",
       "test": "test_proposal_to_approved_release_audit_sequence",
+      "suite": "env-pg",
+      "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
+    },
+    {
+      "id": "test_code_materialization_anndata_goldens.AnndataPartialEditGoldenIntegrationTests.test_real_materialization_sandbox_and_harness_replay",
+      "file": "tests/test_code_materialization_anndata_goldens.py",
+      "class": "AnndataPartialEditGoldenIntegrationTests",
+      "test": "test_real_materialization_sandbox_and_harness_replay",
+      "suite": "env-runtime",
+      "condition": "env_gated(_ANNDATA_GOLDENS_INTEGRATION, 'set SCIPAL_ANNDATA_GOLDENS=1 in an environment with Docker to run anndata golden replay')"
+    },
+    {
+      "id": "test_code_materialization_bio_goldens.BioPartialEditGoldenIntegrationTests.test_real_materialization_sandbox_and_harness_replay",
+      "file": "tests/test_code_materialization_bio_goldens.py",
+      "class": "BioPartialEditGoldenIntegrationTests",
+      "test": "test_real_materialization_sandbox_and_harness_replay",
+      "suite": "env-runtime",
+      "condition": "env_gated(_BIO_GOLDENS_INTEGRATION, 'set SCIPAL_BIO_GOLDENS=1 in an environment with Docker to run bio golden replay')"
+    },
+    {
+      "id": "test_code_materialization_goldens.PartialEditGoldenIntegrationTests.test_real_materialization_sandbox_and_harness_replay",
+      "file": "tests/test_code_materialization_goldens.py",
+      "class": "PartialEditGoldenIntegrationTests",
+      "test": "test_real_materialization_sandbox_and_harness_replay",
+      "suite": "env-runtime",
+      "condition": "env_gated(_H57_INTEGRATION, 'set SCIPAL_H57_GOLDENS=1 in an environment with Docker to run golden replay')"
+    },
+    {
+      "id": "test_code_materialization_nextflow_goldens.NextflowPartialEditGoldenIntegrationTests.test_full_pipeline_materialization_sandbox_and_harness_replay",
+      "file": "tests/test_code_materialization_nextflow_goldens.py",
+      "class": "NextflowPartialEditGoldenIntegrationTests",
+      "test": "test_full_pipeline_materialization_sandbox_and_harness_replay",
+      "suite": "e2e",
+      "condition": "env_gated(_NEXTFLOW_GOLDENS_INTEGRATION, 'set SCIPAL_NEXTFLOW_GOLDENS=1 in an environment with Docker to run Nextflow golden replay')"
+    },
+    {
+      "id": "test_code_materialization_nextflow_goldens.NextflowPartialEditGoldenIntegrationTests.test_real_materialization_sandbox_and_harness_replay",
+      "file": "tests/test_code_materialization_nextflow_goldens.py",
+      "class": "NextflowPartialEditGoldenIntegrationTests",
+      "test": "test_real_materialization_sandbox_and_harness_replay",
+      "suite": "e2e",
+      "condition": "env_gated(_NEXTFLOW_GOLDENS_INTEGRATION, 'set SCIPAL_NEXTFLOW_GOLDENS=1 in an environment with Docker to run Nextflow golden replay')"
+    },
+    {
+      "id": "test_code_materialization_r_bioconductor_goldens.RBioconductorPartialEditGoldenIntegrationTests.test_real_materialization_sandbox_and_harness_replay",
+      "file": "tests/test_code_materialization_r_bioconductor_goldens.py",
+      "class": "RBioconductorPartialEditGoldenIntegrationTests",
+      "test": "test_real_materialization_sandbox_and_harness_replay",
+      "suite": "env-runtime",
+      "condition": "env_gated(_R_GOLDENS_INTEGRATION, 'set SCIPAL_R_BIO_GOLDENS=1 in an environment with Docker to run R golden replay')"
+    },
+    {
+      "id": "test_code_materialization_r_goldens.RPartialEditGoldenIntegrationTests.test_real_materialization_sandbox_and_harness_replay",
+      "file": "tests/test_code_materialization_r_goldens.py",
+      "class": "RPartialEditGoldenIntegrationTests",
+      "test": "test_real_materialization_sandbox_and_harness_replay",
+      "suite": "env-runtime",
+      "condition": "env_gated(_R_GOLDENS_INTEGRATION, 'set SCIPAL_R_GOLDENS=1 in an environment with Docker to run R golden replay')"
+    },
+    {
+      "id": "test_code_materializations_pg.CodeMaterializationPGTest.test_materialization_persists_validation_harness_and_freeze",
+      "file": "tests/test_code_materializations_pg.py",
+      "class": "CodeMaterializationPGTest",
+      "test": "test_materialization_persists_validation_harness_and_freeze",
       "suite": "env-pg",
       "condition": "env_gated(_pg_configured(), 'PostgreSQL DSN not configured')"
     },
@@ -231,6 +303,14 @@
       "test": "test_minimal_pdf_text",
       "suite": "env-runtime",
       "condition": "env_gated(os.environ.get('SCIPAL_DOCLING_TEST') == '1', 'set SCIPAL_DOCLING_TEST=1 to run docling integration')"
+    },
+    {
+      "id": "test_harness_real_pg.HarnessRealPGTest.test_trial_run_trace_roundtrip",
+      "file": "tests/test_harness_real_pg.py",
+      "class": "HarnessRealPGTest",
+      "test": "test_trial_run_trace_roundtrip",
+      "suite": "env-pg",
+      "condition": "env_gated(os.environ.get('SCIPAL_CORE_DSN') or os.environ.get('SCIPAL_PG_DSN'), 'PostgreSQL DSN not configured')"
     },
     {
       "id": "test_journal_optimizer.JournalOptimizerTests.test_real_pdf_title_extraction",

@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 from flask import Blueprint, jsonify, request
 
+from services.qa.evidence_sets import get_evidence_set, register_evidence_set
 from services.qa.verify import verify_answer
 from services.search.context_expander import ContextExpander
 from services.tenancy.web import resolve_workspace
@@ -130,7 +131,7 @@ def build_evidence_blueprint(
             fallback = get_fallback_retriever() if get_fallback_retriever else None
             if fallback is None:
                 log.exception("evidence search failed")
-                return jsonify({"error": str(exc)[:300]}), 500
+                return jsonify({"error": "evidence search unavailable"}), 500
             log.warning("evidence backend failed; falling back to unified: %s", exc)
             try:
                 bundle = fallback.to_evidence_json(
@@ -142,7 +143,7 @@ def build_evidence_blueprint(
                     bundle = _fts_bundle(query, top_k, workspace_id)
                 except Exception as fts_exc:  # noqa: BLE001
                     log.exception("evidence FTS fallback failed")
-                    return jsonify({"error": str(fts_exc)[:300]}), 503
+                    return jsonify({"error": "evidence search unavailable"}), 503
         raw_audit = data.get("audit")
         requested = "" if raw_audit is None else str(raw_audit).strip().lower()
         audit_mode = os.environ.get("SCIPAL_EVIDENCE_AUDIT", "").strip().lower()
@@ -164,6 +165,13 @@ def build_evidence_blueprint(
             bundle["audit"] = audit
             if errors and audit_mode == "required":
                 return jsonify({"error": "audit validation failed", "audit": audit}), 503
+        try:
+            evidence_set_id = register_evidence_set(bundle.get("evidence") or [])
+        except Exception:  # noqa: BLE001 - retrieval still usable without verify token
+            log.exception("evidence set registration failed")
+            evidence_set_id = None
+        if evidence_set_id:
+            bundle["evidence_set_id"] = evidence_set_id
         return jsonify(bundle)
 
     @bp.route("/evidence/context", methods=["GET"])
@@ -219,11 +227,27 @@ def build_evidence_blueprint(
         answer = data.get("answer", "")
         if not answer.strip():
             return jsonify({"error": "缺少 answer"}), 400
+        evidence_set_id = str(data.get("evidence_set_id") or "").strip()
+        if not evidence_set_id:
+            return jsonify(
+                {
+                    "error": (
+                        "缺少 evidence_set_id；请先调用 /api/evidence/search "
+                        "并使用返回的 evidence_set_id"
+                    )
+                }
+            ), 400
+        evidence = get_evidence_set(evidence_set_id)
+        if not evidence:
+            return jsonify({"error": "evidence set not found or expired"}), 404
+        # Caller-provided evidence/evidence_ids are deliberately ignored: only
+        # the server-issued snapshot can define the allowed citation set.
         report = verify_answer(
             answer,
-            evidence_ids=data.get("evidence_ids") or [],
-            evidence=data.get("evidence") or None,
+            evidence_ids=[item["evidence_id"] for item in evidence],
+            evidence=evidence,
         )
+        report["evidence_set_id"] = evidence_set_id
         return jsonify(report)
 
     return bp

@@ -1,0 +1,17 @@
+# R golden execution image.
+#
+# Base image scipal-app:latest at build time:
+#   sha256:567f2b8d75a5522ee846a7adf43b33d139db12060e2462df8ca33e19c607db5f
+# Debian package set installed below:
+#   r-base-core 4.5.0-3, r-cran-testthat 3.2.3-1, r-cran-dplyr 1.1.4-4
+#
+# Build from the repository root:
+#   docker build -f deploy/Dockerfile.r-goldens -t scipal-r-goldens:r-4.5.0 deploy
+# Built golden image digest:
+#   sha256:05d232d3ac066d50b9411b4d2d193cbb7f85a714127fe40a32945aa34b91f615
+FROM scipal-app:latest
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      r-base-core r-cran-testthat r-cran-dplyr \
+ && rm -rf /var/lib/apt/lists/*

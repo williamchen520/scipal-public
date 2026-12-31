@@ -140,19 +140,22 @@ data/protocols_io_cache/      # Protocols.io API 缓存
 
 ### 每次修改代码后必须同步更新：
 1. **docs/Research_Logs_Index.md** — 新增调研/实验档案时加一行
-2. **tests/** — 增加或更新对应测试，并运行 `python -m unittest discover -s tests -p "test_*.py"`
-3. **self_check.py** — 增加对应检查项
+2. **tests/** — 增加或更新对应测试；按变更范围运行定向测试，合并前按 `docs/协作规范.md` 跑全量与门禁
+3. **相关门禁/生成物** — 若改动架构、路由、契约或前端边界，运行 `scripts/validate_arch.py`、`scripts/precheck_*.py`、`scripts/generate_all.py --check` 等对应检查；`self_check.py` 已移除，不再新增该文件检查项
 
 ### 不能做的事：
-- 不要引入多智能体架构（有精确数据库不需要）
+- 不要在应用进程内引入第二套自治多智能体编排；外部 DSH/MCP Agent 只能作为受控客户端，通过现有鉴权、human gate 和审批链访问核心 API
 - 不要修改检索层接口来适配新数据（数据层自己适配）
 - 不要删除已保存的 7 章节大纲模板
 - 不要在综述生成流程里加关系抽取/冲突检测
 - 不要把 Protocols.io 数据下载到本地建库（直接 API 调用）
 
 ### Git 提交规范：
-- commit message 格式：`V33.x: 简要描述`
-- 推送到 Gitee：`https://gitee.com/williamsucas/sci-pal`
+- commit message 使用 Conventional Commits：`fix:` / `feat:` / `test:` / `docs:` / `chore:`，后接简要描述（不再强制 `V33.x:` 前缀）
+- 修改 `ARCHITECTURE.json` 的提交必须经人类批准并包含 `[APPROVED_BY_HUMAN]`
+- 推送到 Gitee 私有开发镜像：`https://gitee.com/williamsucas/sci-pal`；
+  公开快照：`https://gitee.com/williamsucas/sci-pal-public`（只读，不作为开发分支）；
+  合并到 `dev`/`main` 仍需人类明确批准
 
 ## 启动方式
 
@@ -163,6 +166,12 @@ cd D:\sciPal
 python api_server.py
 # 访问 http://127.0.0.1:5000
 ```
+
+## 能力边界（2026-12 审计复核）
+
+- “独立仲裁”目前是冲突检测 + 人工工单/审批流程，不是自动裁决器；AI 只整理证据，最终裁决由人类完成。
+- 架构中不少能力是协议/模块实现（服务、契约、schema、runner），不一定已端到端接入生产运行时；对外表述以实际路由与接线为准。
+- 默认套件与环境套件分开统计：环境测试在默认运行中显示为 skipped，发布前需显式运行 PostgreSQL/运行环境套件。
 
 ## 已知问题和注意事项
 

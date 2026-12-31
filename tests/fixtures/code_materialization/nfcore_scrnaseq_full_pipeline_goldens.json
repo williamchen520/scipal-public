@@ -1,0 +1,927 @@
+{
+  "schema": "scipal.nextflow_full_pipeline_goldens.v1",
+  "contract_version": "2026-12-29.1",
+  "source_snapshot": {
+    "dist_snapshot": "tests/fixtures/code_materialization/snapshots/nf-core-scrnaseq-4.2.0-pipeline",
+    "distribution": "nf-core-scrnaseq",
+    "version": "4.2.0",
+    "source_commit": "1136d995c7a6477de437bc8581cbb7bf34905ed9",
+    "tree_sha256": "sha256:88b753c5316a9b28f233e429d2a6c76c194c711e340ae51d6e22f22c0bb72297",
+    "file_count": 158,
+    "files": [
+      {
+        "path": "assets/cellranger_barcodes_samplesheet.csv",
+        "sha256": "1a408ad70258911391da15b00f7a19f2ec42a25cdb60d0823b96764881143e38",
+        "size": 610
+      },
+      {
+        "path": "assets/cellranger_barcodes_samplesheet_rat.csv",
+        "sha256": "da4d9e74ff39115e22fcc1dfbf0c550aaa1ec62a6d588b8a25093bffc001dc03",
+        "size": 415
+      },
+      {
+        "path": "assets/cellranger_barcodes_test_duplicate_id.csv",
+        "sha256": "1b86d1e060771fc222f8b2bd3b9420fcd2064d80672890f5f695a8642c0a48a6",
+        "size": 180
+      },
+      {
+        "path": "assets/cellranger_barcodes_test_invalid_cmo.csv",
+        "sha256": "8379fd7e39a8fb96fe566d9de5b3ebc72073877f1b1e00bd913680744bd51edb",
+        "size": 141
+      },
+      {
+        "path": "assets/cellranger_barcodes_test_invalid_ocm.csv",
+        "sha256": "45e9900a3ff7eb8e9c0a9b8e811f9dc45ea3e179a2ce54f01be59eec8eafcf2d",
+        "size": 141
+      },
+      {
+        "path": "assets/cellranger_barcodes_test_missing_barcode.csv",
+        "sha256": "14494afe21f96bb63ebd11100f3db8f026699a5ca1ebaed135a34ac99db9acf2",
+        "size": 225
+      },
+      {
+        "path": "assets/cellranger_barcodes_test_mixed_types.csv",
+        "sha256": "65f4b8b329625d3b4ab5e6865c3811e8fdb970f047d46002e9fa76f010d91cc9",
+        "size": 151
+      },
+      {
+        "path": "assets/cellranger_barcodes_test_multiplexed_id_with_spaces.csv",
+        "sha256": "64f793d7aa51a02043239cd033a2f2ed54fa13f582c67709ddf677c058875028",
+        "size": 142
+      },
+      {
+        "path": "assets/cellranger_barcodes_test_sample_with_spaces.csv",
+        "sha256": "2025e8143aaf3bbb2f50d4b3aa538e244ae53b7d837f5a92bbe2ce1bd0dbc7e0",
+        "size": 132
+      },
+      {
+        "path": "assets/cellranger_barcodes_test_unknown_sample.csv",
+        "sha256": "9487ad1c5fa78b616fcc09bd73a9d2799952474c1b1d311d1dbda2a293fdf7aa",
+        "size": 159
+      },
+      {
+        "path": "assets/cellrangerarc_samplesheet.csv",
+        "sha256": "951cdd95768c4ddec568e5efb9f37ef0e18f4e7c6ce32d2f6ccfd496ffea436f",
+        "size": 1210
+      },
+      {
+        "path": "assets/cellrangermulti_samplesheet.csv",
+        "sha256": "da556acf717e8e5ff3538b42854409f35251837c286650e6c104b83e9a92c658",
+        "size": 5435
+      },
+      {
+        "path": "assets/cellrangermulti_samplesheet_rat.csv",
+        "sha256": "edffa20e7ca4f967c0e8160467db4d47dd34a941c8e62d88b28e2d9951f2a471",
+        "size": 2733
+      },
+      {
+        "path": "assets/email_template.html",
+        "sha256": "83bd5e5b717034065301ba71c221327a09709fb3dcf5bf84ad8581d727a415a1",
+        "size": 2508
+      },
+      {
+        "path": "assets/email_template.txt",
+        "sha256": "6e9a57d64373f2d2192ab839034c162ae8ad13b1513df726e79f895381029ee3",
+        "size": 1137
+      },
+      {
+        "path": "assets/EMPTY",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      {
+        "path": "assets/fb_reference.csv",
+        "sha256": "167c46e917b3879b7b5416eba04a33388d624a1dce481e211a8bdfff0022aaf7",
+        "size": 874
+      },
+      {
+        "path": "assets/methods_description_template.yml",
+        "sha256": "e59672e497f1339fbaaa82062a1121b9424c9d94c1a174d96cc1e9421379a91e",
+        "size": 3145
+      },
+      {
+        "path": "assets/multiqc_config.yml",
+        "sha256": "c2ba657b66c242046915e21694ed412f768aed292aa5a863d9164646ddead86a",
+        "size": 560
+      },
+      {
+        "path": "assets/nf-core-scrnaseq_logo_light.png",
+        "sha256": "2f5d971b5536e46b454d3f78c2fbf598519305d57b07b6baa63f84e8828e48fc",
+        "size": 79069
+      },
+      {
+        "path": "assets/protocols.json",
+        "sha256": "33d0653366c45a10ce23941a6a7af7ebd6863d400f919ee065b362bf00cdd422",
+        "size": 2545
+      },
+      {
+        "path": "assets/samplesheet.csv",
+        "sha256": "5bc2f8b8ef878d97f72e2af17128267d4804f7a27964de51acda82099b22653c",
+        "size": 827
+      },
+      {
+        "path": "assets/schema_cellranger_multi_barcodes.json",
+        "sha256": "5df853a2290e482df7e34a39637dc72146969332b77f2bcc15872c0d823ddddf",
+        "size": 1763
+      },
+      {
+        "path": "assets/schema_input.json",
+        "sha256": "45fd3d71c34c6f7afe26b0ef84593ad2e303ad08688bff74172f68aba72758c5",
+        "size": 2167
+      },
+      {
+        "path": "assets/sendmail_template.txt",
+        "sha256": "77af2781a0b35fd76901eb5782359f3292ad3c84f7268e7c0072d36f653a9a3f",
+        "size": 1161
+      },
+      {
+        "path": "bin/check_cellrangermulti.py",
+        "sha256": "acf5f4519a8d59f3dd591333f97f750aebc6521ff73be920fa4d0f367039d601",
+        "size": 3240
+      },
+      {
+        "path": "bin/filter_gtf_for_genes_in_genome.py",
+        "sha256": "e877d3e2cac60d622526d17218f56047fecaa4b6b5df92c7b8408c4ca6b82460",
+        "size": 2675
+      },
+      {
+        "path": "bin/generate_lib_csv.py",
+        "sha256": "906bb3a8b75cbec9e3029bc62f733e4880ac63973b8bc256ce3b18f48704006f",
+        "size": 1470
+      },
+      {
+        "path": "bin/postprocessing.r",
+        "sha256": "0009723fafe1d3dc4bb821d626e35e52d31a6fa770d422c68478b020baf1fcff",
+        "size": 1872
+      },
+      {
+        "path": "bin/t2g.py",
+        "sha256": "b3b2ef0338a2686f3b2d186d0b98212def8c288e94662a3924ecacdfa7e04888",
+        "size": 3823
+      },
+      {
+        "path": "conf/base.config",
+        "sha256": "a20592ad7d3d3ff448f2d4c2e8271252f8d13edc8d1997d3bbc6b6936ffe36fa",
+        "size": 2426
+      },
+      {
+        "path": "conf/containers_conda_lock_files_amd64.config",
+        "sha256": "3afb00175dea929fc8fff659a484802987b983e4fbbe1c13b89c8cefd894fff2",
+        "size": 246
+      },
+      {
+        "path": "conf/containers_conda_lock_files_arm64.config",
+        "sha256": "80a30417c214d75be33c44262cadc81f4eb6c273a17000aeb4d625ab9ab903b4",
+        "size": 246
+      },
+      {
+        "path": "conf/containers_docker_amd64.config",
+        "sha256": "b17a70527fbf8c30025021be0c9beb0b1def8edae5539a22a6450fb6f476c3f5",
+        "size": 228
+      },
+      {
+        "path": "conf/containers_docker_arm64.config",
+        "sha256": "f24763cab24582b00709c848edc44333f2cd6e2b9cce9093aa9d68075d8bece7",
+        "size": 228
+      },
+      {
+        "path": "conf/containers_singularity_https_amd64.config",
+        "sha256": "f01e24f21a9edf9fd476814c30c9869e25ff8f3b48b074ecfcf96fbdbc37c907",
+        "size": 381
+      },
+      {
+        "path": "conf/containers_singularity_https_arm64.config",
+        "sha256": "d33c8af60ef253c0d292a45e8ed5ffaabf3c618edb4a57183f076561f3e108f6",
+        "size": 381
+      },
+      {
+        "path": "conf/containers_singularity_oras_amd64.config",
+        "sha256": "2340529bce77bfab05fd624db2d8452564c3f494c05db4bcd28746b8bceb8cee",
+        "size": 242
+      },
+      {
+        "path": "conf/containers_singularity_oras_arm64.config",
+        "sha256": "2110f67a962e1d4abccf78089b4d72f11e6510f66aa3cf5eebe93165a06e1abf",
+        "size": 242
+      },
+      {
+        "path": "conf/igenomes.config",
+        "sha256": "a41bc9ed5e8d84b2980cf779adc2a055f034cd248fbf3aef3fb124dd097a7e10",
+        "size": 36875
+      },
+      {
+        "path": "conf/igenomes_ignored.config",
+        "sha256": "4eaa67a2d5906c50a45c225b7c022b24f18bce862fa5a4cb6b42341ed46b16bd",
+        "size": 401
+      },
+      {
+        "path": "conf/modules.config",
+        "sha256": "2af9de7e6db40028d0ea39d5267f9285b80949e4e98de4b1a0b3c618556fa7a4",
+        "size": 8759
+      },
+      {
+        "path": "conf/test.config",
+        "sha256": "61cb2d235794f7732ea9895e22c18feb573902502512157072f8e5489e1ddfab",
+        "size": 1458
+      },
+      {
+        "path": "conf/test_cellranger_multi.config",
+        "sha256": "199f90eb46f99939f0e8e9ca16f4b7a202149201fd71b114828da2463711f630",
+        "size": 2573
+      },
+      {
+        "path": "conf/test_full.config",
+        "sha256": "af14cca0a5c567ea12a3714dd9ef86d30e0f5ddc98d830d8d5527e5cdeadf909",
+        "size": 955
+      },
+      {
+        "path": "lib/Utils.groovy",
+        "sha256": "7f08a86c2404b6f656c078e86c7a1907e518d8075e96fe287d9c15e1d2a73703",
+        "size": 941
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "caf95a0a699bf82a6fe4b1c68095d3bdfdfe4b1b98997113aa6a692b3232a076",
+        "size": 1077
+      },
+      {
+        "path": "main.nf",
+        "sha256": "4fd0fdaedd3c55e2c808cf0cf305914fdd57bb3bd747b51f99b2f6f0f5c923ca",
+        "size": 5594
+      },
+      {
+        "path": "modules/local/anndatar_convert/environment.yml",
+        "sha256": "ef46bd214c3d9200684552d1eec6cefdf5002c8b24c6a5e4872ec02a78dcee1b",
+        "size": 347
+      },
+      {
+        "path": "modules/local/anndatar_convert/main.nf",
+        "sha256": "c72b99fabc0d382102e520f570d78a1746df674e3d7d9306bfed8649397cfb9c",
+        "size": 1077
+      },
+      {
+        "path": "modules/local/anndatar_convert/templates/anndatar_convert.R",
+        "sha256": "204cb8b9f63a0cec8c51c7ac887c4ebd297b559b8b59c2e4079be398af2c36b5",
+        "size": 1108
+      },
+      {
+        "path": "modules/local/concat_h5ad/main.nf",
+        "sha256": "1151db7cbcc0456811234462fa843e957026a5715e226e4cdde607f8b69c0ce1",
+        "size": 733
+      },
+      {
+        "path": "modules/local/concat_h5ad/templates/concat_h5ad.py",
+        "sha256": "4226c6f8ff944dc1fbd8367d98c9cd809b99a087178284ec2e2041e910def2ea",
+        "size": 2189
+      },
+      {
+        "path": "modules/local/gffread_transcriptome/main.nf",
+        "sha256": "592f8da8ae34be0aef8d1f2b0a6157f8f4e49271dedf094e3411ed093d43ed15",
+        "size": 941
+      },
+      {
+        "path": "modules/local/gtf_gene_filter/main.nf",
+        "sha256": "5957f90dc5bc6bcd172f4c852f36899773776554d716cb7bd23fe8b540642035",
+        "size": 1026
+      },
+      {
+        "path": "modules/local/mtx_to_h5ad/main.nf",
+        "sha256": "14b7b250a6cea9a5827bde5a9f93e492201a3a0822226025ae9719bf40563838",
+        "size": 1163
+      },
+      {
+        "path": "modules/local/mtx_to_h5ad/templates/mtx_to_h5ad_cellranger.py",
+        "sha256": "9d9033f6b7e34c49226bded704e1cd158914b178a76fd5985df0de6f21ec4396",
+        "size": 2466
+      },
+      {
+        "path": "modules/local/mtx_to_h5ad/templates/mtx_to_h5ad_kallisto.py",
+        "sha256": "d9970dc29a4c08ac60c34db8f4809b6a6365a024398360b62f1565a8c1904ac2",
+        "size": 7263
+      },
+      {
+        "path": "modules/local/mtx_to_h5ad/templates/mtx_to_h5ad_simpleaf.py",
+        "sha256": "3d4fbe01427dd017b69627accea7e12953baf2d59b0feb6b401baf9d87505191",
+        "size": 2789
+      },
+      {
+        "path": "modules/local/mtx_to_h5ad/templates/mtx_to_h5ad_star.py",
+        "sha256": "d7862181615379bf56b89bfcc3417df85aca3d222622579eb14effd052d07baa",
+        "size": 3410
+      },
+      {
+        "path": "modules/local/parse_cellrangermulti_samplesheet/main.nf",
+        "sha256": "836aa8a0447d6bf5512d7843fc09730289937ea56fa7c33dcf94e9814cef2246",
+        "size": 955
+      },
+      {
+        "path": "modules/local/star_align/main.nf",
+        "sha256": "ad100b8e029c86fe3b28ac2414f5b083fb35510758573d6b5b07e93eb42aa078",
+        "size": 4914
+      },
+      {
+        "path": "modules/local/star_genomeparams_upgrade/environment.yml",
+        "sha256": "3f15b00283980bf9c8a25bd63ab3b364f7fc537e4a566c40758e90a1b0dd2a0b",
+        "size": 206
+      },
+      {
+        "path": "modules/local/star_genomeparams_upgrade/main.nf",
+        "sha256": "7a25e165ef2f0367482c9ea0113145423b31ec097edd8f957e449d2876fe5a51",
+        "size": 1972
+      },
+      {
+        "path": "modules/local/star_genomeparams_upgrade/meta.yml",
+        "sha256": "a04bd1916ffea8c4bbdaaa78f25daffafd6d49f3bf52fe7c9c4e8cf812414e61",
+        "size": 2932
+      },
+      {
+        "path": "modules/nf-core/anndata/barcodes/environment.yml",
+        "sha256": "d324dc8d5f1c7b4791ce4e4125594a70de3503498934fbc0d440856238eefe89",
+        "size": 302
+      },
+      {
+        "path": "modules/nf-core/anndata/barcodes/main.nf",
+        "sha256": "05581e0a7afb740ea14e86101baf4755d2726e433b8cbcfa353d8e118f9047da",
+        "size": 1236
+      },
+      {
+        "path": "modules/nf-core/anndata/barcodes/meta.yml",
+        "sha256": "e12c560e4cd8589253e407b196f617c4b508291a73af7a90d5480d8bfdbf2816",
+        "size": 2167
+      },
+      {
+        "path": "modules/nf-core/anndata/barcodes/templates/barcodes.py",
+        "sha256": "9b5c79851ffca24e4e768b46b677ff0fdf9c03356af7dfb29378ad2c9a22d5c3",
+        "size": 444
+      },
+      {
+        "path": "modules/nf-core/cellbender/removebackground/environment.yml",
+        "sha256": "228ccb8c5f4288f51551827b9202d1afd3587c931e653208583d64f4e778d02c",
+        "size": 241
+      },
+      {
+        "path": "modules/nf-core/cellbender/removebackground/main.nf",
+        "sha256": "e0a043ae2f4da5690f30f30abaf12c8c02a537f398eb78007299ce2caf588dac",
+        "size": 2310
+      },
+      {
+        "path": "modules/nf-core/cellbender/removebackground/meta.yml",
+        "sha256": "3099420be3a3abe61871aa89c304b1232c4dc4fad8d5d1674b66c96529736cab",
+        "size": 5146
+      },
+      {
+        "path": "modules/nf-core/cellranger/count/main.nf",
+        "sha256": "6bec977fa5d9482f63600784d900651550e20eb8c85bdd1f7633b1205950b9b3",
+        "size": 1480
+      },
+      {
+        "path": "modules/nf-core/cellranger/count/meta.yml",
+        "sha256": "0bfcecfaadfff5fafd79c83a8a9a2bafe8856da7eb27ba08922e34c766279e3d",
+        "size": 3294
+      },
+      {
+        "path": "modules/nf-core/cellranger/count/README.md",
+        "sha256": "d79c91c3da89e81b3926b7e5dd659d5fe85ae2cdfcc4857807e622cffe684faf",
+        "size": 6128
+      },
+      {
+        "path": "modules/nf-core/cellranger/count/templates/cellranger_count.py",
+        "sha256": "4254922b9e64495188179211bc5de71776a47fc1f83333ee45fb4a5970ecd442",
+        "size": 2786
+      },
+      {
+        "path": "modules/nf-core/cellranger/mkgtf/main.nf",
+        "sha256": "ea85701457ba34a59fc6a9a42802f8a008ef8aa8cb043afd997610cb52b6a03b",
+        "size": 1264
+      },
+      {
+        "path": "modules/nf-core/cellranger/mkgtf/meta.yml",
+        "sha256": "0be8a44c7247fede90e5ba7c8bffc923125856c3e6771fb565906668da417ce2",
+        "size": 1953
+      },
+      {
+        "path": "modules/nf-core/cellranger/mkref/main.nf",
+        "sha256": "897ff81c69f3fb99ac1225ac5139494d7c45ef7dc85657c036c3fad71f64d849",
+        "size": 1619
+      },
+      {
+        "path": "modules/nf-core/cellranger/mkref/meta.yml",
+        "sha256": "d3d0112ea08768ad2a3d745984b05b157dabe0fdecefe7607f6770dc9c016604",
+        "size": 2175
+      },
+      {
+        "path": "modules/nf-core/cellranger/mkvdjref/main.nf",
+        "sha256": "887c5d53094f8b734e6298870329a0b932c54cbee6440e352a79b65839a14d18",
+        "size": 1895
+      },
+      {
+        "path": "modules/nf-core/cellranger/mkvdjref/meta.yml",
+        "sha256": "3d6487ea5ce687d4344a8e785723d6b8d380bf3d041626492502d528e27aaad1",
+        "size": 2716
+      },
+      {
+        "path": "modules/nf-core/cellranger/multi/main.nf",
+        "sha256": "95bedaa6d875c230f26641baff4623cc412a121fe88e8b4c14eafa29837706f4",
+        "size": 12143
+      },
+      {
+        "path": "modules/nf-core/cellranger/multi/meta.yml",
+        "sha256": "c76df166a67b592ae406769620955ba9bcb53ceedfd7ea8081b3eb4580a5e58d",
+        "size": 7205
+      },
+      {
+        "path": "modules/nf-core/cellranger/multi/templates/cellranger_multi.py",
+        "sha256": "dfe0e196648c0b292c5ac9fbff5bce268b5700b97cc24cfeadbb63cd398807ef",
+        "size": 6496
+      },
+      {
+        "path": "modules/nf-core/cellrangerarc/count/main.nf",
+        "sha256": "c89e42bf3520583da503c60ef27dc4a0618b99adad3e257d0d160f2b3df94f99",
+        "size": 2801
+      },
+      {
+        "path": "modules/nf-core/cellrangerarc/count/meta.yml",
+        "sha256": "57dabbd941222d1f2b5bf38182fac47c4079f0a9288e0438ad2843b1fa7d3251",
+        "size": 3095
+      },
+      {
+        "path": "modules/nf-core/cellrangerarc/Dockerfile",
+        "sha256": "9a54be3b7d657aae8c562e4901bc51713f5d318ca171461b43a560312fa6c1cd",
+        "size": 1076
+      },
+      {
+        "path": "modules/nf-core/cellrangerarc/mkgtf/main.nf",
+        "sha256": "b41a3a1bb2f82aa6a91506bae62695878fe8b4ffaefad4cfa4f5a92201634660",
+        "size": 1362
+      },
+      {
+        "path": "modules/nf-core/cellrangerarc/mkgtf/meta.yml",
+        "sha256": "c3f5a5e11bcb26e6e930687359e38f702663a5fd5910d4be08c1493969fda8fb",
+        "size": 2374
+      },
+      {
+        "path": "modules/nf-core/cellrangerarc/mkref/main.nf",
+        "sha256": "7a40e9d4c2832b45ae5227beda563721153d0526b13d180832020bc2a65dccd6",
+        "size": 3383
+      },
+      {
+        "path": "modules/nf-core/cellrangerarc/mkref/meta.yml",
+        "sha256": "4e6966642f23551f5385704cda1dd24e4b4a6f376a82fc29a74c2757ba255f6f",
+        "size": 3081
+      },
+      {
+        "path": "modules/nf-core/cellrangerarc/README.md",
+        "sha256": "d2d825a70ba9d03d4c91e0c973f74372e723ff5dcc47473a5de6c6f8156ac216",
+        "size": 1086
+      },
+      {
+        "path": "modules/nf-core/fastqc/.conda-lock/linux_amd64-bd-5cb1a2fa2f18c7c2_1.txt",
+        "sha256": "aba10048af3b93956b77f47129aba8889b94806bd5278017a59cb0008ac3829d",
+        "size": 29921
+      },
+      {
+        "path": "modules/nf-core/fastqc/.conda-lock/linux_arm64-bd-e455e32f745abe68_1.txt",
+        "sha256": "422351623c68ec755fc80037a8da63dde7e05f984bc67e27cb478706346dd8f4",
+        "size": 29190
+      },
+      {
+        "path": "modules/nf-core/fastqc/environment.yml",
+        "sha256": "97b011d57e671a1ed2fbf71f3ffe686197f145bced8cbf7954c97bc510492aad",
+        "size": 206
+      },
+      {
+        "path": "modules/nf-core/fastqc/main.nf",
+        "sha256": "1c4dcb7cd15d46c39cbe9263fbf6e50e08b3331a9bd8402827e9612c8091f6ec",
+        "size": 2385
+      },
+      {
+        "path": "modules/nf-core/fastqc/meta.yml",
+        "sha256": "c153ee332f03d2d067bb407f380632a6a417de1fc019081e2f7e5679af37f354",
+        "size": 3710
+      },
+      {
+        "path": "modules/nf-core/gawk/environment.yml",
+        "sha256": "3f15b00283980bf9c8a25bd63ab3b364f7fc537e4a566c40758e90a1b0dd2a0b",
+        "size": 206
+      },
+      {
+        "path": "modules/nf-core/gawk/main.nf",
+        "sha256": "cd8dbd4c4da359761f5ca07bb8ed711710cffc9767cf2a349328fc6c110b0b5d",
+        "size": 2390
+      },
+      {
+        "path": "modules/nf-core/gawk/meta.yml",
+        "sha256": "34ed30a6aa7cd1f4451504781d07aec18c238059bb795d816d3a434a3557803e",
+        "size": 2875
+      },
+      {
+        "path": "modules/nf-core/gffread/environment.yml",
+        "sha256": "2f1b89accc998b6086af1c2052d335bc30169582b9369ab13cd2dd0d4a8dbd0b",
+        "size": 207
+      },
+      {
+        "path": "modules/nf-core/gffread/main.nf",
+        "sha256": "34424be079a950cc2c93066dea0a94b245622edb57639bcf93ec9950eecfb3e1",
+        "size": 2466
+      },
+      {
+        "path": "modules/nf-core/gffread/meta.yml",
+        "sha256": "e689e0260433a86e385eccd816cff7f84b926e64f00768125591d40e59d1574e",
+        "size": 3256
+      },
+      {
+        "path": "modules/nf-core/gunzip/environment.yml",
+        "sha256": "744c448dd17c4da5cfd257c470309e2de7e6d1adcbbb74c9f7fbc0ae4db6a452",
+        "size": 342
+      },
+      {
+        "path": "modules/nf-core/gunzip/main.nf",
+        "sha256": "8b23dad59f8f269b38d8262a035ab3384bb4edde93af3b412743d08ecfe3ab0d",
+        "size": 1685
+      },
+      {
+        "path": "modules/nf-core/gunzip/meta.yml",
+        "sha256": "216b014df4f884b6b2adf7ac36792f5618942a86b03575fcf2ee8d463204c03a",
+        "size": 1896
+      },
+      {
+        "path": "modules/nf-core/kallistobustools/count/environment.yml",
+        "sha256": "69e9d9e70fc9ffb269bf1467e09818e3c187b7c412803be24c5bed9bc2a7ca13",
+        "size": 209
+      },
+      {
+        "path": "modules/nf-core/kallistobustools/count/main.nf",
+        "sha256": "80b763b27322e6c9517f737e30336411befb6405e5cf2a66a99feddbee3755c6",
+        "size": 1937
+      },
+      {
+        "path": "modules/nf-core/kallistobustools/count/meta.yml",
+        "sha256": "f608d1c04527c6a5c0d7071b6eb2fb29caf837b13fcc6b6c999bee859debc556",
+        "size": 2565
+      },
+      {
+        "path": "modules/nf-core/kallistobustools/ref/environment.yml",
+        "sha256": "c5312b99018dffc25a261db05ceb7c9cee935837a676f112867474f331b27075",
+        "size": 242
+      },
+      {
+        "path": "modules/nf-core/kallistobustools/ref/main.nf",
+        "sha256": "951fbc0babde0187e5010d5c805d4dc49caab563685536f35865e474f325d7c7",
+        "size": 2665
+      },
+      {
+        "path": "modules/nf-core/kallistobustools/ref/meta.yml",
+        "sha256": "84e74712bec16f55473aac7fad206d81c560ac0746eaa7435f39e57fa01739a6",
+        "size": 2213
+      },
+      {
+        "path": "modules/nf-core/multiqc/.conda-lock/linux_amd64-bd-c1f4a7982b743963_1.txt",
+        "sha256": "674d54defd3ad0f0b519270102ccce52c5a76b1309ce26572fb5cdd5fbd3cad9",
+        "size": 55179
+      },
+      {
+        "path": "modules/nf-core/multiqc/.conda-lock/linux_amd64-bd-db7c73dae76bc9e6_1.txt",
+        "sha256": "de21cfcc740823165459e777928a39fd08bddb9e5a8f7e24165602b34b59f2c6",
+        "size": 14149
+      },
+      {
+        "path": "modules/nf-core/multiqc/.conda-lock/linux_arm64-bd-40bf3b435e89dc22_1.txt",
+        "sha256": "8e3762d9c30902bc08a6f46f353a23c75f5969893652878c9cf21f8651be1d1a",
+        "size": 54630
+      },
+      {
+        "path": "modules/nf-core/multiqc/.conda-lock/linux_arm64-bd-d167b8012595a136_1.txt",
+        "sha256": "0d4f4ee4c17431aff65d8988041eacb4020e157633c41c40f79585a133ced37b",
+        "size": 14357
+      },
+      {
+        "path": "modules/nf-core/multiqc/environment.yml",
+        "sha256": "9095e4cc35fc5b87f862200761f629ff2710bee78962e16d752627b9e87b5ae3",
+        "size": 205
+      },
+      {
+        "path": "modules/nf-core/multiqc/main.nf",
+        "sha256": "d8e6765dc9e8110619c2c019461d7393ba85c11a564a9a3e5f4ada1558de93f9",
+        "size": 2010
+      },
+      {
+        "path": "modules/nf-core/multiqc/meta.yml",
+        "sha256": "d263f376213b33053f4a25a8fb795b8fb95bd953f84d78089ba9f8c3b68ea3f1",
+        "size": 4500
+      },
+      {
+        "path": "modules/nf-core/qcatch/environment.yml",
+        "sha256": "1069bc7444553ea4668d55a42820f1ad7a5a9fc60ca23d32ef1e6c2b4e9772b4",
+        "size": 268
+      },
+      {
+        "path": "modules/nf-core/qcatch/main.nf",
+        "sha256": "218cc7d2c27ab10b87e60fbf756ae7cd7b57e119d9a1ec18e1f76d11899decc4",
+        "size": 1704
+      },
+      {
+        "path": "modules/nf-core/qcatch/meta.yml",
+        "sha256": "0815e685732312721d951924754d81eeaa067a77d6d1600f5059c3162d394cfc",
+        "size": 3379
+      },
+      {
+        "path": "modules/nf-core/simpleaf/index/environment.yml",
+        "sha256": "5fd3868e6f9465a53d5159c02b7096ea206c6d04861b9f6edbf0a2bc3a5d9e01",
+        "size": 297
+      },
+      {
+        "path": "modules/nf-core/simpleaf/index/main.nf",
+        "sha256": "b2d0dc904c21ee4c46732fa6b6757f5eaa6c0dbaa9e931217837bd586399a605",
+        "size": 3973
+      },
+      {
+        "path": "modules/nf-core/simpleaf/index/meta.yml",
+        "sha256": "8f3eeafe484d4ead706043ae48ceda9ea152116f9233c85e9705af0031f543eb",
+        "size": 3773
+      },
+      {
+        "path": "modules/nf-core/simpleaf/quant/environment.yml",
+        "sha256": "5fd3868e6f9465a53d5159c02b7096ea206c6d04861b9f6edbf0a2bc3a5d9e01",
+        "size": 297
+      },
+      {
+        "path": "modules/nf-core/simpleaf/quant/main.nf",
+        "sha256": "bb19b759f6d1b720b8f6c91b0c43fdde89600e11132220e89bf8d8a371ee2fe8",
+        "size": 6615
+      },
+      {
+        "path": "modules/nf-core/simpleaf/quant/meta.yml",
+        "sha256": "305d65f9bf88bbf55f7576408002fed8371f0ab1b70020bdcfa169a5f5d11aee",
+        "size": 5086
+      },
+      {
+        "path": "modules/nf-core/star/genomegenerate/environment.yml",
+        "sha256": "e862d3131e774d8b39afeab0f2ee2fa3b8e5e6be2b47c1000d9fa0d573a715c5",
+        "size": 288
+      },
+      {
+        "path": "modules/nf-core/star/genomegenerate/main.nf",
+        "sha256": "f77c1e779991af98b49125acbb699746350e2ddb5900eadbb0863159ceede2f9",
+        "size": 3158
+      },
+      {
+        "path": "modules/nf-core/star/genomegenerate/meta.yml",
+        "sha256": "1818981b05ecd3c188acf0bf21e9576a245dcadae109585e77804d5cb0e5f7a9",
+        "size": 3454
+      },
+      {
+        "path": "modules/nf-core/unzip/environment.yml",
+        "sha256": "08c144d02d3b483dc047df231243ac0960ad0b8f145a97addd1e0ef1abba5b8b",
+        "size": 207
+      },
+      {
+        "path": "modules/nf-core/unzip/main.nf",
+        "sha256": "ee7b5256c06e64d435e2dff86cf1031c0c697fbc3ffc2ae43637f59b0ca51cbf",
+        "size": 1556
+      },
+      {
+        "path": "modules/nf-core/unzip/meta.yml",
+        "sha256": "edeffc24ced2bef460b5819abaf7163a9b7590aca2caa44c2c017549951c316d",
+        "size": 1439
+      },
+      {
+        "path": "nextflow.config",
+        "sha256": "4060e97b75d2fb8036728b8d526e050bd8e7aa892d63310995e297e134630aba",
+        "size": 13227
+      },
+      {
+        "path": "nextflow_schema.json",
+        "sha256": "2f77f4bef724c94e0e69a41b2c012406551259aa6da50648be7384b5a4e15700",
+        "size": 31427
+      },
+      {
+        "path": "README.md",
+        "sha256": "3d1dabb0693a1bfbefc4299ae0d983002116de7541be19a87ac272e6f6ca1b2d",
+        "size": 7819
+      },
+      {
+        "path": "SOURCE.json",
+        "sha256": "2f0bf9c1e5983ae9137cc7b98ae716ece334b05e7d779035dc358fa575e0677a",
+        "size": 604
+      },
+      {
+        "path": "subworkflows/local/align_cellranger/main.nf",
+        "sha256": "7acb802ee9a89e4bd6d0ce0bf6d3bd995820c6de49b3bc988a184b4fadd44b99",
+        "size": 2372
+      },
+      {
+        "path": "subworkflows/local/align_cellrangerarc/main.nf",
+        "sha256": "2d215a77a1b20ad985a4b1d700ff3db794826acc3a9e6d328cd7daa98c1598df",
+        "size": 3169
+      },
+      {
+        "path": "subworkflows/local/align_cellrangermulti/main.nf",
+        "sha256": "12b9ca57d462e2041506b385be4e44ce5e959a2155e59543aeef54d358000258",
+        "size": 12951
+      },
+      {
+        "path": "subworkflows/local/fastqc/main.nf",
+        "sha256": "95466c78073f9765326451db8f0c4c2f9abfc060f911a4389154608854ba64ba",
+        "size": 778
+      },
+      {
+        "path": "subworkflows/local/h5ad_conversion/main.nf",
+        "sha256": "6dbcf4c292965f129093d45f418ee6060a8298c05c0f02385438fe5b3392f98e",
+        "size": 972
+      },
+      {
+        "path": "subworkflows/local/kallisto_bustools/main.nf",
+        "sha256": "c3119ad63063553b0c33987d2b3d3c9160eecf90b801363b633424da1d8d6b61",
+        "size": 2226
+      },
+      {
+        "path": "subworkflows/local/prepare_genome/main.nf",
+        "sha256": "3b3442db24f393987fbdcf3c128fc287e89c1a819741b83fc49ea15c9a23d33f",
+        "size": 2534
+      },
+      {
+        "path": "subworkflows/local/simpleaf/main.nf",
+        "sha256": "461196697e3a27c0379c95dc0e32327a695bd28a9d5fb24bd63b5d1cbc62b83b",
+        "size": 5259
+      },
+      {
+        "path": "subworkflows/local/starsolo/main.nf",
+        "sha256": "726ef9f9d55e7de39f1891434dc79896c351c4da656926b8eecc26fa6a8e5770",
+        "size": 3452
+      },
+      {
+        "path": "subworkflows/local/utils_nfcore_scrnaseq_pipeline/main.nf",
+        "sha256": "ceff5ccb6f92fd9dd1a498c740b93fa0b72e019f0da01ebc15c52855b04a77bb",
+        "size": 19564
+      },
+      {
+        "path": "subworkflows/nf-core/h5ad_removebackground_barcodes_cellbender_anndata/main.nf",
+        "sha256": "dc7a774425f7fce24ac30d8e18d2ed6552edb9ffa902436f13e2458b4da97ed6",
+        "size": 633
+      },
+      {
+        "path": "subworkflows/nf-core/h5ad_removebackground_barcodes_cellbender_anndata/meta.yml",
+        "sha256": "7b38eeea786422ccfe2e59d6d5ba0b23fc6babcbc88698ad87e263e8ec370c65",
+        "size": 992
+      },
+      {
+        "path": "subworkflows/nf-core/utils_nextflow_pipeline/main.nf",
+        "sha256": "a9d87d5b81cca9c189afbc4d1e682fbe6612a43e645371a8878963f94db41c69",
+        "size": 4044
+      },
+      {
+        "path": "subworkflows/nf-core/utils_nextflow_pipeline/meta.yml",
+        "sha256": "5e50eeb6625bb90b2f19066274a52f1ca66f3878d5c53da3ea9ad34254f2514d",
+        "size": 1042
+      },
+      {
+        "path": "subworkflows/nf-core/utils_nfcore_pipeline/main.nf",
+        "sha256": "ccc3a5f841f3eac3f00ad0e570d90533581e9b8b16c6266f36de97d3c34f6898",
+        "size": 14952
+      },
+      {
+        "path": "subworkflows/nf-core/utils_nfcore_pipeline/meta.yml",
+        "sha256": "b1316cb30340d9df482e26a26befd589dae1e5ddb607d6737d3ebe8040eac46f",
+        "size": 606
+      },
+      {
+        "path": "subworkflows/nf-core/utils_nfschema_plugin/main.nf",
+        "sha256": "125f86789095f28ff201b1b18195308b9173d1c8afe9d7e9b06851142707a996",
+        "size": 2746
+      },
+      {
+        "path": "subworkflows/nf-core/utils_nfschema_plugin/meta.yml",
+        "sha256": "f5b363f4b0709f18e6726f36714834b30d724c5cb7c105f7c5e111b72e2fd9cd",
+        "size": 1227
+      },
+      {
+        "path": "workflows/scrnaseq.nf",
+        "sha256": "0579d006efc478106ef15735985e9b3d6f92746e4e36ec19571403a2e50d3eac",
+        "size": 18050
+      }
+    ]
+  },
+  "image": {
+    "tag": "scipal-nextflow-goldens:nf-test-0.9.5-nxf-25.10.4",
+    "digest": "sha256:aef337e4315c9325d51e97c0851663f646c831cc75b0dae1fc5464a20a6e1187",
+    "base_tag": "nextflow/nextflow:25.10.4",
+    "base_digest": "sha256:95df9c353ec6cac0d3a6627f1363da53fceef9e570526b0bed2c1c01de279dc4",
+    "nextflow": "25.10.4",
+    "nf_test": "0.9.5",
+    "nf_schema": "2.5.1"
+  },
+  "cases": [
+    {
+      "id": "full_pipeline_stub_kallisto",
+      "category": "function_fix",
+      "title": "fix full scrnaseq stub-mode run (empty versions YAML, stub output suffix, bin script invocation)",
+      "updates": [
+        {
+          "target_path": "subworkflows/nf-core/utils_nfcore_pipeline/main.nf",
+          "base_sha256": "ccc3a5f841f3eac3f00ad0e570d90533581e9b8b16c6266f36de97d3c34f6898",
+          "diff": "--- a/subworkflows/nf-core/utils_nfcore_pipeline/main.nf\n+++ b/subworkflows/nf-core/utils_nfcore_pipeline/main.nf\n@@ -79,7 +79,9 @@\n //\n def processVersionsFromYAML(yaml_file) {\n     def yaml = new org.yaml.snakeyaml.Yaml()\n-    def versions = yaml.load(yaml_file).collectEntries { k, v -> [k.tokenize(':')[-1], v] }\n+    def loaded = yaml.load(yaml_file)\n+    if (loaded == null) return \"\"\n+    def versions = loaded.collectEntries { k, v -> [k.tokenize(':')[-1], v] }\n     return yaml.dumpAsMap(versions).trim()\n }\n \n",
+          "max_changed_lines": 12,
+          "expected": {
+            "new_sha256": "d3f92212e8b8a765b304d59ae8c629e81379e2c9bb03c668c7b295904bf5b45c",
+            "hunks": 1,
+            "lines_added": 3,
+            "lines_removed": 1
+          }
+        },
+        {
+          "target_path": "modules/local/anndatar_convert/main.nf",
+          "base_sha256": "c72b99fabc0d382102e520f570d78a1746df674e3d7d9306bfed8649397cfb9c",
+          "diff": "--- a/modules/local/anndatar_convert/main.nf\n+++ b/modules/local/anndatar_convert/main.nf\n@@ -28,7 +28,7 @@\n \n     stub:\n     \"\"\"\n-    touch ${meta.id}_${meta.input_type}_matrix.Rds\n+    touch ${meta.id}_${meta.input_type}_matrix.rds\n     touch versions.yml\n     \"\"\"\n }\n",
+          "max_changed_lines": 12,
+          "expected": {
+            "new_sha256": "6753432605189b2582df8f12e7fc7608318777f3be812c83c526e582c839035c",
+            "hunks": 1,
+            "lines_added": 1,
+            "lines_removed": 1
+          }
+        },
+        {
+          "target_path": "modules/local/gtf_gene_filter/main.nf",
+          "base_sha256": "5957f90dc5bc6bcd172f4c852f36899773776554d716cb7bd23fe8b540642035",
+          "diff": "--- a/modules/local/gtf_gene_filter/main.nf\n+++ b/modules/local/gtf_gene_filter/main.nf\n@@ -25,7 +25,7 @@\n \n     script: // filter_gtf_for_genes_in_genome.py is bundled with the pipeline, in nf-core/rnaseq/bin/\n     \"\"\"\n-    filter_gtf_for_genes_in_genome.py \\\\\n+    python3 ${projectDir}/bin/filter_gtf_for_genes_in_genome.py \\\\\n         --gtf $gtf \\\\\n         --fasta $fasta \\\\\n         -o ${fasta.baseName}_genes.gtf\n",
+          "max_changed_lines": 12,
+          "expected": {
+            "new_sha256": "68d8625c88ab57198d3855d0c6235bbcae9a2930cf0851f7313f7ed437a68450",
+            "hunks": 1,
+            "lines_added": 1,
+            "lines_removed": 1
+          }
+        }
+      ],
+      "added_files": [
+        {
+          "path": "bio_entry.nf",
+          "content": "#!/usr/bin/env nextflow\n\nworkflow {\n    println(\"bio-nf-full-entry-ok\")\n}\n",
+          "sha256": "34a1f87f5a32e54f93ca224a832c5a28f414b7ca4d7d80ab65f4b6cca20b517b",
+          "size": 74
+        },
+        {
+          "path": "nf-test.config",
+          "content": "config {\n    testsDir = \".\"\n    workDir = System.getenv(\"NFT_WORKDIR\") ?: \".nf-test\"\n    configFile = \"tests/golden_data/golden.config\"\n}\n",
+          "sha256": "834b72817c72c529f4b854514ed3b21347eb568f5f186b215237b96893c37cc5",
+          "size": 138
+        },
+        {
+          "path": "tests/test_full_pipeline.nf.test",
+          "content": "nextflow_pipeline {\n    name \"Test full scrnaseq pipeline in stub mode\"\n    script \"main.nf\"\n\n    test(\"stub pipeline completes with kallisto\") {\n        options \"-stub\"\n\n        then {\n            assert workflow.success\n            assert workflow.trace.succeeded().size() == 9\n        }\n    }\n}\n",
+          "sha256": "9ed4e8e5b2b61e567a3c34ba25f0df3e155475950a856d9d963ee4235295459d",
+          "size": 298
+        },
+        {
+          "path": "tests/golden_data/golden.config",
+          "content": "params {\n    input = \"/tmp/ws/tests/golden_data/samplesheet.csv\"\n    fasta = \"/tmp/ws/tests/golden_data/tiny.fa\"\n    gtf = \"/tmp/ws/tests/golden_data/tiny.gtf\"\n    aligner = \"kallisto\"\n    protocol = \"10XV2\"\n    outdir = \"/tmp/ws/golden_out\"\n    skip_cellbender = true\n    skip_qcatch = true\n    igenomes_ignore = true\n    igenomes_base = \"/tmp/ws/tests/golden_data\"\n}\n\nprocess {\n    resourceLimits = [ cpus: 1, memory: '256.MB', time: '1.h' ]\n}\n",
+          "sha256": "34c1edd9f7cf62162e5c4afae6928d976827e614406cb856ba3dba23400c7c27",
+          "size": 446
+        },
+        {
+          "path": "tests/golden_data/samplesheet.csv",
+          "content": "sample,fastq_1,fastq_2\nS1,/tmp/ws/tests/golden_data/S1_R1.fastq.gz,/tmp/ws/tests/golden_data/S1_R2.fastq.gz\n",
+          "sha256": "3e7d58bc39bd825043b4cdd969a894347472246df868b4ed0abcbf53ac6b7df8",
+          "size": 108
+        },
+        {
+          "path": "tests/golden_data/tiny.fa",
+          "content": ">chr1\nACGTACGTACGTACGTACGTACGTACGTACGT\n",
+          "sha256": "3c81a3ebfcf8d6d39a50d2e05cbb6b27a6d6218fb1fc89c9681ff46bd1923100",
+          "size": 39
+        },
+        {
+          "path": "tests/golden_data/tiny.gtf",
+          "content": "chr1\ttest\tgene\t1\t30\t.\t+\t.\tgene_id \"G1\"; gene_name \"G1\";\n",
+          "sha256": "e3c19198dce6ea410faf5cc64d5920eec7cd352681ded942d3b70a1e7beb666e",
+          "size": 56
+        },
+        {
+          "path": "tests/golden_data/S1_R1.fastq.gz",
+          "content": "@read1\nACGTACGT\n+\nIIIIIIII\n",
+          "sha256": "b546cac7e21bfd5fcb5b591b1528fceb4e7edc5d92c0032a00d682723a6bcb04",
+          "size": 27
+        },
+        {
+          "path": "tests/golden_data/S1_R2.fastq.gz",
+          "content": "@read1\nACGTACGT\n+\nIIIIIIII\n",
+          "sha256": "b546cac7e21bfd5fcb5b591b1528fceb4e7edc5d92c0032a00d682723a6bcb04",
+          "size": 27
+        }
+      ],
+      "expected": {
+        "changed_file_count": 3,
+        "unchanged_file_count": 155,
+        "test_status": "passed",
+        "entrypoint_target": "bio_entry.nf",
+        "run_command": [
+          "nextflow",
+          "run",
+          "bio_entry.nf"
+        ],
+        "entry_marker": "bio-nf-full-entry-ok",
+        "test_path": "tests/test_full_pipeline.nf.test"
+      }
+    }
+  ]
+}

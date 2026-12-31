@@ -206,6 +206,36 @@ class BioCodeContractTest(unittest.TestCase):
         self.assertIn("Failure logs:", proposal.task)
         self.assertEqual(proposal.files[0]["path"], "src/a.py")
 
+    def test_repair_searches_with_original_task_and_keeps_logs_in_prompt(self):
+        queries: list[str] = []
+        prompts: list[str] = []
+        completion = json.dumps({
+            "summary": "fixes normalize",
+            "files": [{
+                "path": "src/a.py",
+                "content": "def normalize(x):\n    return x\n",
+            }],
+            "citations": ["E1"],
+        })
+
+        def search(query: str, top_k: int):
+            queries.append(query)
+            return HITS
+
+        def complete(system: str, user: str):
+            prompts.append(user)
+            return completion
+
+        provider = LocalCodeAuthoringProvider(search, complete)
+        proposal = provider.repair(CodeRepairRequest(
+            task="fix normalize",
+            logs="TypeError: x is None",
+            target_paths=("src/a.py",),
+        ))
+        self.assertEqual(queries, ["fix normalize"])
+        self.assertIn("Failure logs:", proposal.task)
+        self.assertIn("TypeError: x is None", prompts[0])
+
     def test_empty_evidence_raises(self):
         provider = LocalCodeAuthoringProvider(
             lambda query, top_k: [], lambda system, user: "",
@@ -240,6 +270,29 @@ class BioCodeContractTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"SCIPAL_BIO_CODE_PROVIDER": "dsh"}):
             provider = build_code_authoring_provider(fake_search)
         self.assertEqual(provider.provider, "dsh")
+
+    def test_local_provider_ignores_configured_but_unavailable_dsh(self):
+        completion = json.dumps({
+            "summary": "adds normalize",
+            "files": [{
+                "path": "src/a.py",
+                "content": "def normalize(x):\n    return x\n",
+            }],
+            "citations": ["E1"],
+        })
+        with mock.patch.dict(os.environ, {
+            "SCIPAL_BIO_CODE_PROVIDER": "",
+            "SCIPAL_DSH_ACP_COMMAND": "dsh-not-installed-on-this-host",
+        }):
+            provider = build_code_authoring_provider(
+                fake_search, lambda system, user: completion,
+            )
+        self.assertIsInstance(provider, LocalCodeAuthoringProvider)
+        self.assertEqual(provider.provider, "local_model")
+        proposal = provider.propose(CodeAuthoringRequest(
+            task="add normalize", target_paths=("src/a.py",),
+        ))
+        self.assertEqual(proposal.files[0]["path"], "src/a.py")
 
 
 if __name__ == "__main__":

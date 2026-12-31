@@ -67,12 +67,15 @@ def fetch_biorxiv(doi: str, server: str = "biorxiv") -> Dict[str, Any] | None:
     }
 
 
-def download_pdf(url: str, target: Path | str, timeout: int = 120) -> Path:
+def download_pdf(url: str, target: Path | str, timeout: int = 30) -> Path:
+    """Download a PDF through the public-URL-only, manual-redirect fetcher."""
+    from services.online.ingest import _fetch
+
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
-    response = requests.get(url, timeout=timeout)
-    response.raise_for_status()
-    target.write_bytes(response.content)
+    bounded = max(1.0, min(float(timeout), 30.0))
+    content, _ = _fetch(url, timeout=bounded)
+    target.write_bytes(content)
     return target
 
 

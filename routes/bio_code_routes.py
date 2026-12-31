@@ -1,10 +1,45 @@
 """Bio code workspace, derivation, release, and approval routes."""
 from __future__ import annotations
 
+from contracts.public_error import public_error
+
+
 def register_routes(bp, context, error, _bio) -> None:
     # route group
     def workspace_error(exc: _bio.CodeWorkspaceError):
-        return _bio.jsonify({"error": str(exc), "code": exc.code}), 400
+        payload, status = public_error({"error": str(exc), "code": exc.code}, 400)
+        return _bio.jsonify(payload), status
+
+    def materialization_error(exc):
+        status = 400
+        if exc.code in {
+            "derivation_not_found", "materialization_not_found",
+            "workspace_not_found",
+        }:
+            status = 404
+        elif exc.code in {
+            "derivation_not_candidate", "workspace_closed",
+            "materialization_rejected", "validation_not_passed",
+        }:
+            status = 409
+        elif exc.code in {
+            "attestation_secret_required", "code_snapshot_dsn_required",
+            "harness_unavailable",
+        }:
+            status = 503
+        payload, status = public_error(
+            {"error": str(exc), "code": exc.code},
+            status,
+            fallback="materialization request failed",
+        )
+        return _bio.jsonify(payload), status
+
+    def materialization_api():
+        from services.runtime.code_materializations import (
+            CodeMaterializationError,
+            CodeMaterializationRegistry,
+        )
+        return CodeMaterializationRegistry, CodeMaterializationError
 
     @bp.post("/api/bio/code-workspaces")
     def code_workspaces_create():
@@ -52,7 +87,20 @@ def register_routes(bp, context, error, _bio) -> None:
         try:
             registry = _bio.CodeWorkspaceRegistry()
             proposal = payload.get("proposal")
-            if isinstance(proposal, dict) and not payload.get("patch"):
+            patch_proposal = payload.get("patch_proposal")
+            if (
+                isinstance(patch_proposal, dict)
+                and not payload.get("patch")
+                and not payload.get("proposal")
+            ):
+                row = registry.create_candidate_from_patch_proposal(
+                    workspace_id,
+                    user_id,
+                    code_workspace_id,
+                    patch_proposal,
+                    notes=str(payload.get("notes") or ""),
+                )
+            elif isinstance(proposal, dict) and not payload.get("patch"):
                 row = registry.create_candidate_from_proposal(
                     workspace_id,
                     user_id,
@@ -65,6 +113,86 @@ def register_routes(bp, context, error, _bio) -> None:
         except _bio.CodeWorkspaceError as exc:
             return workspace_error(exc)
         return _bio.jsonify(row), 201
+
+    @bp.post("/api/bio/code-derivations/<derivation_id>/materialize")
+    def code_derivation_materialize(derivation_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        _bio.require_human_action()
+        payload = _bio.request.get_json(silent=True) or {}
+        registry_type, materialization_error_type = materialization_api()
+        try:
+            row = registry_type().materialize(
+                workspace_id, user_id, derivation_id, payload
+            )
+        except materialization_error_type as exc:
+            return materialization_error(exc)
+        return _bio.jsonify(row), 201
+
+    @bp.get("/api/bio/code-derivations/<derivation_id>/materializations")
+    def code_derivation_materializations_list(derivation_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        registry_type, _error_type = materialization_api()
+        return _bio.jsonify({
+            "materializations": registry_type().list_for_derivation(
+                workspace_id, derivation_id
+            )
+        })
+
+    @bp.get("/api/bio/code-materializations/<materialization_id>")
+    def code_materialization_detail(materialization_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        registry_type, _error_type = materialization_api()
+        row = registry_type().get(workspace_id, materialization_id)
+        if row is None:
+            return error("code materialization not found", 404)
+        return _bio.jsonify(row)
+
+    @bp.post("/api/bio/code-materializations/<materialization_id>/validate")
+    def code_materialization_validate(materialization_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        _bio.require_human_action()
+        payload = _bio.request.get_json(silent=True) or {}
+        registry_type, materialization_error_type = materialization_api()
+        try:
+            row = registry_type().validate(
+                workspace_id, user_id, materialization_id, payload
+            )
+        except materialization_error_type as exc:
+            return materialization_error(exc)
+        return _bio.jsonify(row)
+
+    @bp.post("/api/bio/code-materializations/<materialization_id>/harness")
+    def code_materialization_harness(materialization_id: str):
+        user_id, workspace_id = context()
+        if not user_id:
+            return error("authentication required", 401)
+        if not workspace_id:
+            return error("workspace access denied", 403)
+        _bio.require_human_action()
+        registry_type, materialization_error_type = materialization_api()
+        try:
+            row = registry_type().record_harness(
+                workspace_id, user_id, materialization_id
+            )
+        except materialization_error_type as exc:
+            return materialization_error(exc)
+        return _bio.jsonify(row)
 
     @bp.get("/api/bio/code-derivations/<derivation_id>")
     def code_derivations_detail(derivation_id: str):
@@ -81,7 +209,8 @@ def register_routes(bp, context, error, _bio) -> None:
 
     def tool_release_error(exc: _bio.ToolReleaseError):
         status = 404 if exc.code in {"tool_release_not_found", "derivation_not_found"} else 400
-        return _bio.jsonify({"error": str(exc), "code": exc.code}), status
+        payload, status = public_error({"error": str(exc), "code": exc.code}, status)
+        return _bio.jsonify(payload), status
 
     @bp.post("/api/bio/tool-releases")
     def tool_releases_create():
@@ -152,7 +281,8 @@ def register_routes(bp, context, error, _bio) -> None:
                     "approval_workspace_mismatch",
                 } else 400
             )
-            return _bio.jsonify({"error": str(exc), "code": exc.code}), status
+            payload, status = public_error({"error": str(exc), "code": exc.code}, status)
+            return _bio.jsonify(payload), status
         return _bio.jsonify(record.as_dict())
 
     @bp.post("/api/bio/tool-releases/<tool_id>/<version>/approve")
@@ -168,11 +298,27 @@ def register_routes(bp, context, error, _bio) -> None:
             payload.get("approval_id") or _bio.request.headers.get("X-SCIPAL-Approval-Id") or ""
         )
         approval_scope = str(payload.get("approval_scope") or "")
+        registry = _bio.ToolReleaseRegistry()
         try:
-            row = _bio.ToolReleaseRegistry().approve(
-                workspace_id, user_id, tool_id, version,
-                approval_id=approval_id, approval_scope=approval_scope,
-            )
+            try:
+                row = registry.approve(
+                    workspace_id, user_id, tool_id, version,
+                    approval_id=approval_id, approval_scope=approval_scope,
+                )
+            except _bio.ToolReleaseError as exc:
+                # Legacy rows have no derivation/SBOM evidence and cannot pass
+                # the normal draft gate.  Let the existing human-gated approve
+                # endpoint promote them only through the explicit legacy path;
+                # the approval ticket must use the adopt_legacy action.
+                current = registry.get(workspace_id, tool_id, version)
+                if exc.code != "not_draft" or not current or str(
+                    current.get("release_status") or ""
+                ) != "legacy":
+                    raise
+                row = registry.adopt_legacy(
+                    workspace_id, user_id, tool_id, version,
+                    approval_id=approval_id, approval_scope=approval_scope,
+                )
         except _bio.ToolReleaseError as exc:
             return tool_release_error(exc)
         return _bio.jsonify(row)
@@ -188,6 +334,3 @@ def register_routes(bp, context, error, _bio) -> None:
         if row is None:
             return error("tool release not found", 404)
         return _bio.jsonify(row)
-
-
-

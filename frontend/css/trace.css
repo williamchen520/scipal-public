@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; margin: 24px; color: #222; }
+    input { padding: 6px 8px; width: 520px; }
+    button { padding: 6px 14px; }
+    .meta { margin: 12px 0; color: #555; }
+    .sentence { background: #f4f6f8; padding: 12px; border-left: 4px solid #4a90d9; }
+    .links li { margin: 6px 0; }
+    img { max-width: 100%; border: 1px solid #ddd; margin-top: 12px; }
+    code { background: #eee; padding: 2px 4px; }

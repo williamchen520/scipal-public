@@ -1,3 +1,4 @@
+-- # sql_guard: allow-file
 CREATE EXTENSION IF NOT EXISTS vector;
 
 --
@@ -180,6 +181,20 @@ CREATE TABLE public.papers (
     workspace_id text DEFAULT 'ws_default'::text,
     search_vector tsvector GENERATED ALWAYS AS (to_tsvector('english'::regconfig, ((COALESCE(title, ''::text) || ' '::text) || COALESCE(abstract, ''::text)))) STORED,
     duplicate_of text
+);
+
+
+--
+-- Name: paper_flags; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.paper_flags (
+    paper_id text NOT NULL,
+    flag_type text NOT NULL,
+    source text NOT NULL,
+    detail text,
+    checked_at text,
+    PRIMARY KEY (paper_id, flag_type, source)
 );
 
 
@@ -658,5 +673,3 @@ CREATE INDEX summaries_search_idx ON public.summaries USING gin (search_vector);
 --
 -- PostgreSQL database dump complete
 --
-
-

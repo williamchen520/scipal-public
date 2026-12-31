@@ -1,0 +1,30 @@
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f5f6f8; color: #202124; }
+    header { padding: 18px 24px; background: #fff; border-bottom: 1px solid #e3e5e8; }
+    header a { color: #1a5fb4; text-decoration: none; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 18px; }
+    .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input { padding: 9px 11px; border: 1px solid #cfd3d8; border-radius: 7px; font: inherit; }
+    #query { flex: 1; min-width: 260px; }
+    select { padding: 9px 11px; border: 1px solid #cfd3d8; border-radius: 7px; font: inherit; background: #fff; }
+    #path_filter { min-width: 220px; }
+    button { padding: 9px 16px; border: 0; border-radius: 7px; background: #1a5fb4; color: #fff; cursor: pointer; }
+    .muted { color: #6b7280; font-size: 13px; }
+    .error { color: #b42318; white-space: pre-wrap; }
+    .hit { border-top: 1px solid #eef0f3; padding: 12px 0; }
+    .pill { background: #eef2f8; color: #1a5fb4; border-radius: 99px; padding: 2px 8px; font-size: 12px; }
+    pre { white-space: pre-wrap; background: #f7f8fa; padding: 8px; border-radius: 6px; font-size: 12px; }
+    .tree { max-height: 420px; overflow: auto; font-size: 13px; line-height: 1.7; }
+    .tree details { margin-left: 10px; }
+    .tree summary { cursor: pointer; color: #374151; }
+    .tree button { background: transparent; color: #1a5fb4; padding: 0 4px; text-align: left; border-radius: 4px; }
+    .tree button:hover { background: #eef2f8; }
+    .identity {
+      margin: 0 0 14px; padding: 10px 12px; border-radius: 9px;
+      background: #eef2f8; border: 1px solid #d7e0ee;
+      color: #374151; font-size: 13px; line-height: 1.6;
+    }
+    .identity strong { color: #1a5fb4; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { text-align: left; padding: 6px; border-top: 1px solid #eef0f3; vertical-align: top; }
+    th { color: #6b7280; font-weight: 600; }

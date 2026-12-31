@@ -1,0 +1,46 @@
+# Nextflow / nf-test / nf-schema golden execution image.
+#
+# Base image nextflow/nextflow:25.10.4 at build time:
+#   sha256:95df9c353ec6cac0d3a6627f1363da53fceef9e570526b0bed2c1c01de279dc4
+# Tool versions:
+#   Nextflow 25.10.4, nf-test 0.9.5, nf-schema 2.5.1
+#
+# Build from the repository root:
+#   docker build -f deploy/Dockerfile.nextflow-goldens \
+#     -t scipal-nextflow-goldens:nf-test-0.9.5-nxf-25.10.4 deploy
+FROM nextflow/nextflow:25.10.4
+
+# The H5.5 sandbox is offline and read-only; keep the Nextflow one-jar in the
+# image so the runner can copy it into its writable /tmp NXF_HOME.
+RUN mkdir -p /opt/nextflow-dist \
+ && curl -fsSL -o /opt/nextflow-dist/nextflow-25.10.4-one.jar \
+      https://www.nextflow.io/releases/v25.10.4/nextflow-25.10.4-one.jar \
+ && echo "9897f09ee7116bdf3c6beb202210380e2daead237af07078e8b0bf97c29b7a66  /opt/nextflow-dist/nextflow-25.10.4-one.jar" \
+      | sha256sum -c -
+
+# nf-core/scrnaseq 4.2.0 requires Nextflow >=25.10.4 and nf-schema 2.5.1.
+# Install the plugin at build time so the H5.5 sandbox stays offline.
+RUN mkdir -p /opt/nextflow-plugins \
+ && NXF_HOME=/opt/nextflow-plugins nextflow plugin install nf-schema@2.5.1 \
+ && test -d /opt/nextflow-plugins/plugins/nf-schema-2.5.1 \
+ && rm -rf /opt/nextflow-plugins/framework /opt/nextflow-plugins/tmp
+
+RUN curl -fsSL -o /tmp/nf-test.tar.gz \
+      https://github.com/askimed/nf-test/releases/download/v0.9.5/nf-test-0.9.5.tar.gz \
+ && echo "b7679eb90cdc9642bfa89e9634db02ce6e699de53ad35ef0e2f4847634fc1641  /tmp/nf-test.tar.gz" \
+      | sha256sum -c - \
+ && python3 -c "import tarfile; tarfile.open('/tmp/nf-test.tar.gz').extractall('/tmp/nf-test')" \
+ && cp /tmp/nf-test/nf-test /usr/local/bin/nf-test \
+ && cp /tmp/nf-test/nf-test.jar /usr/local/bin/nf-test.jar \
+ && chmod +x /usr/local/bin/nf-test \
+ && rm -rf /tmp/nf-test /tmp/nf-test.tar.gz
+
+# Stub-mode nf-core pipeline goldens exercise process discovery and stubbed
+# output wiring; some nf-core stub blocks only probe a tool version. Keep
+# tiny version shims in the image (clearly test-only) so the pipeline stub
+# graph can run offline without the full bioinformatics toolchain.
+RUN ln -sf "$(which python3)" /usr/local/bin/python \
+ && printf '#!/bin/sh\necho "kb_python 0.28.2"\n' > /usr/local/bin/kb \
+ && chmod +x /usr/local/bin/kb \
+ && printf '#!/bin/sh\necho "multiqc, version 1.34"\n' > /usr/local/bin/multiqc \
+ && chmod +x /usr/local/bin/multiqc

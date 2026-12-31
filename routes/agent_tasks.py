@@ -8,6 +8,7 @@ from typing import Any
 
 from flask import Blueprint, jsonify, request
 
+from contracts.public_error import public_error
 from services.db.pg_pool import core_connection
 from services.scheduler.task_trace import reconstruct, trace_event
 from services.scheduler.project_quota import (
@@ -36,7 +37,8 @@ TERMINAL = {"completed", "failed", "cancelled"}
 
 
 def _error(message: str, code: int = 400) -> tuple[Any, int]:
-    return jsonify({"error": message}), code
+    payload, status = public_error({"error": message}, code)
+    return jsonify(payload), status
 
 
 def _json(value: Any) -> Any:

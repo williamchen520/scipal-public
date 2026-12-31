@@ -1,13 +1,17 @@
 """Bio step, checkpoint, validation, and sampling routes."""
 from __future__ import annotations
 
+from contracts.public_error import public_error
+
+
 def register_routes(bp, context, error, _bio) -> None:
     # route group
     def bio_step_error(exc: _bio.BioStepError):
         status = 404 if exc.code in {"run_not_found", "step_not_found", "checkpoint_not_found"} else 409 if exc.code in {
             "step_gate_required", "step_gate_not_required", "step_not_awaiting_review", "step_not_pending"
         } else 400
-        return _bio.jsonify({"error": str(exc), "code": exc.code}), status
+        payload, status = public_error({"error": str(exc), "code": exc.code}, status)
+        return _bio.jsonify(payload), status
 
     @bp.get("/api/bio/runs/<run_id>/steps")
     def bio_run_steps_list(run_id: str):
@@ -86,7 +90,8 @@ def register_routes(bp, context, error, _bio) -> None:
             "case_not_found", "data_asset_not_found", "sampling_plan_not_found", "sampling_manifest_not_found",
             "run_not_found", "validation_not_found",
         } else 409 if code in {"validation_not_awaiting_approval"} else 400
-        return _bio.jsonify({"error": str(exc), "code": code}), status
+        payload, status = public_error({"error": str(exc), "code": code}, status)
+        return _bio.jsonify(payload), status
 
     @bp.post("/api/bio/cases/<case_id>/sampling-plans")
     def bio_sampling_plan_create(case_id: str):
@@ -183,6 +188,5 @@ def register_routes(bp, context, error, _bio) -> None:
         except _bio.ValidationError as exc:
             return bio_validation_error(exc)
         return _bio.jsonify(row)
-
 
 

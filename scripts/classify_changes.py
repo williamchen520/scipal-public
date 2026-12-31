@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import os
 import subprocess
@@ -61,6 +62,79 @@ COLDSTART_PATHS = (
     "tests/test_clean_machine_smoke.py",
 )
 
+# PRE-002 v2 initial high-risk surfaces. Keep this list intentionally narrow:
+# a path change here should require human review, not because a diff is large.
+RISK_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "GATE_SELF",
+        (
+            ".githooks/*",
+            ".github/workflows/*",
+            "scripts/precheck_*.py",
+            "scripts/local_merge_gate.py",
+            "scripts/local_ci.py",
+            "scripts/run_tests*.py",
+            "scripts/classify_changes.py",
+            "scripts/sdd_falsify.py",
+        ),
+    ),
+    (
+        "AUTH_SECURITY",
+        (
+            "services/security/*",
+            "services/tenancy/*",
+            "services/governance/*",
+            "services/user/*",
+            "scripts/check_dsh_secret_exposure.py",
+        ),
+    ),
+    (
+        "DATA_SCHEMA",
+        (
+            "deploy/sql/*",
+            "deploy/migrations.lock.json",
+            "scripts/apply_pg_migration.py",
+            "scripts/migration_*.py",
+            "scripts/schema_migration_guard.py",
+        ),
+    ),
+    (
+        "PUBLIC_CONTRACT",
+        (
+            "routes/*",
+            "api_server*.py",
+            "mcp_server/*",
+            "contract/*",
+            "ARCHITECTURE.json",
+            "ARCH_CONTRACT.json",
+            "docs/api/openapi.json",
+            "spec_exec/*",
+        ),
+    ),
+    (
+        "EXECUTION_BOUNDARY",
+        (
+            "scripts/code_sandbox.py",
+            "scripts/sandbox_worker.py",
+            "services/runtime/sandbox_client.py",
+            "services/runtime/code_attestation.py",
+            "services/runtime/process_job.py",
+            "services/harness/*",
+        ),
+    ),
+    (
+        "DEPLOY_DEPENDENCY",
+        (
+            "deploy/*",
+            "Dockerfile*",
+            "*/Dockerfile*",
+            "requirements*.txt",
+            "requirements*.lock",
+            "requirements-contract.txt",
+        ),
+    ),
+)
+
 
 def classify(paths: list[str]) -> dict[str, bool]:
     clean = [p.replace("\\", "/") for p in paths if p]
@@ -89,6 +163,66 @@ def classify(paths: list[str]) -> dict[str, bool]:
         "coldstart_paths": coldstart_paths,
         "paths": clean,
     }
+
+
+def _clean_paths(paths: list[str]) -> list[str]:
+    return sorted({str(path).replace("\\", "/") for path in paths if str(path)})
+
+
+def classify_risk(paths: list[str]) -> dict[str, object]:
+    """Classify a PR diff against the PRE-002 v2 high-risk surfaces."""
+    matches: list[dict[str, str]] = []
+    classes: set[str] = set()
+    for path in _clean_paths(paths):
+        for risk_class, patterns in RISK_RULES:
+            for pattern in patterns:
+                if fnmatch.fnmatchcase(path, pattern):
+                    classes.add(risk_class)
+                    matches.append({
+                        "class": risk_class,
+                        "path": path,
+                        "pattern": pattern,
+                    })
+                    break
+    return {
+        "classes": sorted(classes),
+        "matches": sorted(
+            matches,
+            key=lambda item: (item["class"], item["path"], item["pattern"]),
+        ),
+    }
+
+
+def changed_modules(paths: list[str]) -> list[str]:
+    """Return deterministic module buckets for review-cost reporting."""
+    modules: set[str] = set()
+    for path in _clean_paths(paths):
+        parts = path.split("/")
+        if len(parts) >= 3 and parts[0] in {"services", "plugins", "packages", "code_rag"}:
+            modules.add("/".join(parts[:2]))
+        elif len(parts) == 1:
+            modules.add(parts[0])
+        else:
+            modules.add(parts[0])
+    return sorted(modules)
+
+
+def is_test_path(path: str) -> bool:
+    """Return true for test source paths used by the v2 size breakdown."""
+    norm = str(path or "").replace("\\", "/")
+    if Path(norm).suffix.lower() not in {
+        ".py", ".r", ".rmd", ".qmd", ".nf", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx",
+    }:
+        return False
+    name = norm.rsplit("/", 1)[-1].lower()
+    parts = norm.lower().split("/")
+    return (
+        norm.lower().startswith("tests/")
+        or name.startswith(("test_", "test-"))
+        or name.endswith(("_test.py", "_test.r", ".test.nf"))
+        or ".test." in name
+        or any(part in {"tests", "test", "nf-test"} for part in parts[:-1])
+    )
 
 
 def _paths(base: str) -> list[str]:

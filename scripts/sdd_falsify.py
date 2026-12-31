@@ -2,7 +2,7 @@
 """SDD pipeline falsification self-check.
 
 Runs four deterministic blasts in a temporary git repo:
-  1. threshold boundaries (300 / 500 / stock 200)
+  1. v2 risk classification, approvals, test integrity and retired legacy aliases
   2. local / CI / DSH environment consistency
   3. destructive mutation + atomic rollback
   4. gate rc semantics: 0 normal, 1 hit, 2 internal error
@@ -26,7 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent
 WARN_LINES = 300
 BLOCK_LINES = 500
 STOCK_HIGH_LINES = 200
+DEFAULT_POLICY = "v2"
 GATE_SCRIPTS = ("precheck_change_size.py", "precheck_stock_module.py")
+COPY_SCRIPTS = GATE_SCRIPTS + ("classify_changes.py",)
 
 
 def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -49,7 +51,7 @@ def setup_repo(root: Path) -> Path:
     (repo / "scripts").mkdir(parents=True)
     (repo / "services").mkdir()
     (repo / "tests").mkdir()
-    for name in GATE_SCRIPTS:
+    for name in COPY_SCRIPTS:
         shutil.copy2(ROOT / "scripts" / name, repo / "scripts" / name)
     (repo / "services" / "mod.py").write_text("\n".join(f"v{i} = {i}" for i in range(5)) + "\n", encoding="utf-8")
     (repo / "tests" / "test_mod.py").write_text(
@@ -65,6 +67,7 @@ def setup_repo(root: Path) -> Path:
 
 def stage_file(repo: Path, rel: str, lines: int) -> None:
     path = repo / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(f"x{i} = {i}" for i in range(lines)) + "\n", encoding="utf-8")
     git(repo, "add", rel)
 
@@ -76,30 +79,79 @@ def run_gate(repo: Path, script: str, args: list[str], env: dict[str, str] | Non
 
 def threshold_blast(repo: Path) -> list[dict]:
     checks = []
-    for lines, expected_rc, expected in [
-        (299, 0, "NORMAL"),
-        (300, 0, "WARN"),
-        (499, 0, "WARN"),
-        (500, 1, "BLOCK"),
-    ]:
-        stage_file(repo, "bulk.py", lines)
-        rc, output = run_gate(repo, "precheck_change_size.py", ["--staged"])
-        ok = rc == expected_rc and f"level={expected}" in output and f"total_effective={lines}" in output
-        checks.append({"case": f"size_{lines}", "ok": ok, "rc": rc, "expected_rc": expected_rc})
-        git(repo, "reset", "-q", "--", "bulk.py")
-        (repo / "bulk.py").unlink(missing_ok=True)
-    with (repo / "services" / "mod.py").open("a", encoding="utf-8") as handle:
-        handle.write("\n" + "\n".join(f"extra{i} = {i}" for i in range(STOCK_HIGH_LINES)) + "\n")
-    git(repo, "add", "services/mod.py")
+    # Legacy rollback aliases are retired: argparse must reject them (rc 2).
+    for alias in (
+        ["--staged", "--legacy-size-gate"],
+        ["--staged", "--policy", "v1"],
+    ):
+        rc, output = run_gate(repo, "precheck_change_size.py", alias)
+        checks.append({
+            "case": "legacy_alias_rejected:" + " ".join(alias[1:]),
+            "ok": rc == 2 and (
+                "unrecognized arguments" in output or "invalid choice" in output
+            ),
+            "rc": rc,
+            "expected_rc": 2,
+        })
+
+    # v2 default: size is a report, not a line-count block.
+    stage_file(repo, "bulk.py", 700)
     rc, output = run_gate(repo, "precheck_change_size.py", ["--staged"])
     checks.append({
-        "case": "stock_200_high",
-        "ok": rc == 0 and "HIGH_RISK" in output and "HIGH" in output,
+        "case": "v2_size_700",
+        "ok": rc == 0 and "risk_level=NONE" in output and "decision=WARN" in output,
         "rc": rc,
         "expected_rc": 0,
     })
-    git(repo, "reset", "-q", "--", "services/mod.py")
-    git(repo, "checkout", "--", "services/mod.py")
+    git(repo, "reset", "-q", "--", "bulk.py")
+    (repo / "bulk.py").unlink(missing_ok=True)
+
+    # v2 high-risk path requires approval under --enforce-risk.
+    stage_file(repo, "services/security/authz.py", 50)
+    rc, output = run_gate(
+        repo, "precheck_change_size.py",
+        ["--staged", "--enforce-risk"],
+    )
+    checks.append({
+        "case": "v2_auth_requires_approval",
+        "ok": rc == 1 and "risk_classes=AUTH_SECURITY" in output and "decision=BLOCK" in output,
+        "rc": rc,
+        "expected_rc": 1,
+    })
+    rc, output = run_gate(
+        repo, "precheck_change_size.py",
+        ["--staged", "--enforce-risk"],
+        {
+            "GITHUB_ACTIONS": "true",
+            "SCIPAL_HUMAN_APPROVAL_LABEL": "1",
+        },
+    )
+    checks.append({
+        "case": "v2_auth_approved",
+        "ok": rc == 0 and "approval_source=github_label" in output and "decision=PASS" in output,
+        "rc": rc,
+        "expected_rc": 0,
+    })
+    git(repo, "reset", "-q", "--", "services/security/authz.py")
+    (repo / "services" / "security" / "authz.py").unlink(missing_ok=True)
+
+    # v2 test integrity: removing a test is a review signal.
+    test_path = repo / "tests" / "test_mod.py"
+    original = test_path.read_text(encoding="utf-8")
+    test_path.write_text("from services.mod import v0\n", encoding="utf-8")
+    git(repo, "add", "tests/test_mod.py")
+    rc, output = run_gate(
+        repo, "precheck_change_size.py",
+        ["--staged", "--enforce-risk"],
+    )
+    checks.append({
+        "case": "v2_test_integrity",
+        "ok": rc == 1 and "TEST_INTEGRITY" in output and "risk_level=REVIEW_REQUIRED" in output,
+        "rc": rc,
+        "expected_rc": 1,
+    })
+    git(repo, "reset", "-q", "--", "tests/test_mod.py")
+    test_path.write_text(original, encoding="utf-8")
     return checks
 
 
@@ -136,9 +188,19 @@ def semantics_blast(root: Path) -> dict:
     (repo / "normal.py").unlink(missing_ok=True)
     rc, _ = run_gate(repo, "precheck_change_size.py", ["--files", "../outside.py"])
     checks.append({"case": "error", "ok": rc == 2, "rc": rc, "expected_rc": 2})
-    stage_file(repo, "hit.py", BLOCK_LINES)
-    rc, _ = run_gate(repo, "precheck_change_size.py", ["--staged"])
-    checks.append({"case": "block", "ok": rc == 1, "rc": rc, "expected_rc": 1})
+    stage_file(repo, "services/security/hit.py", 10)
+    rc, _ = run_gate(
+        repo, "precheck_change_size.py",
+        ["--staged", "--enforce-risk"],
+    )
+    checks.append({
+        "case": "risk_block",
+        "ok": rc == 1,
+        "rc": rc,
+        "expected_rc": 1,
+    })
+    git(repo, "reset", "-q", "--", "services/security/hit.py")
+    (repo / "services" / "security" / "hit.py").unlink(missing_ok=True)
     return {"ok": all(item["ok"] for item in checks), "checks": checks}
 
 
@@ -155,8 +217,19 @@ def rule_consistency() -> dict:
     rules = (ROOT / ".dsh_rules").read_text(encoding="utf-8")
     checks = {
         "thresholds": values == expected,
+        "default_v2": f'DEFAULT_POLICY = "{DEFAULT_POLICY}"' in source,
+        "legacy_aliases_removed": (
+            "--legacy-size-gate" not in source
+            and "legacy_size_gate" not in source
+            and 'choices=("v2",)' in source
+        ),
         "hook_wired": all(name in hook for name in GATE_SCRIPTS),
-        "ci_wired": "precheck_change_size.py" in workflow and "precheck_stock_module.py" in workflow,
+        "ci_wired": (
+            "precheck_change_size.py" in workflow
+            and "precheck_stock_module.py" in workflow
+            and "--policy v2" in workflow
+            and "--enforce-risk" in workflow
+        ),
         "rule_present": "PRE-002" in rules and "PRE-006" in rules,
     }
     return {"ok": all(checks.values()), "checks": checks, "thresholds": values}
@@ -175,7 +248,7 @@ def write_report(report: dict, markdown_path: Path, json_path: Path) -> None:
         "## Rule consistency",
         f"- {report['rule_consistency']}",
         "",
-        "## Threshold blast",
+        "## Risk and legacy retirement blast",
     ]
     for item in report["thresholds"]:
         lines.append(f"- {item['case']}: ok={item['ok']} rc={item['rc']} expected={item['expected_rc']}")

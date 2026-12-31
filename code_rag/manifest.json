@@ -9,10 +9,15 @@
     "code_search",
     "code_trace",
     "code_context",
+    "code_full_file",
+    "code_edit_context",
+    "code_patch_proposal",
+    "code_materializer",
+    "code_sandbox_validation",
     "code_status",
     "bioviz_search"
   ],
   "status": "alpha",
   "writes": false,
-  "notes": "P1 skeleton only; indexing and search are not implemented yet."
+  "notes": "Retrieval, context, trace, H5.1 full-file reads, H5.2 edit context, H5.3 patch validation, H5.4 deterministic materialization and H5.5 hardened sandbox validation are available; materializer and validator write only their explicit local outputs; see README."
 }

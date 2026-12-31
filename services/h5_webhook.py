@@ -5,6 +5,8 @@ import hashlib
 import hmac
 import time
 
+from services.security.compare import safe_equals
+
 WINDOW_SECONDS = 300
 
 
@@ -31,6 +33,6 @@ def verify(
     expected = "sha256=" + hmac.new(
         secret.encode("utf-8"), timestamp.encode("ascii") + b"." + raw, hashlib.sha256
     ).hexdigest()
-    if not hmac.compare_digest(signature, expected):
+    if not safe_equals(signature, expected):
         return False, "signature mismatch"
     return True, "ok"

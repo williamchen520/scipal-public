@@ -6,6 +6,7 @@ from typing import Any
 
 from flask import Blueprint, jsonify, request, session
 
+from contracts.public_error import public_error
 from services.platform.libraries import (
     LibraryError,
     create_library,
@@ -35,7 +36,8 @@ def build_libraries_blueprint(*, db_path: str = str(DATABASE_PATH)) -> Blueprint
         return authorize(user_id, workspace_id, action, db_path=db)
 
     def _error(message: str, status: int = 400):
-        return jsonify({"error": message}), status
+        payload, code = public_error({"error": message}, status)
+        return jsonify(payload), code
 
     @bp.get("/api/libraries")
     def list_all():

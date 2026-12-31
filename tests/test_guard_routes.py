@@ -48,6 +48,28 @@ class GuardRoutesTests(unittest.TestCase):
     def test_short_text_rejected(self) -> None:
         self.assertEqual(self.client.post("/api/guard/check", json={"text": "hi"}).status_code, 400)
 
+    def test_long_text_rejected(self) -> None:
+        self.assertEqual(
+            self.client.post(
+                "/api/guard/check", json={"text": "x" * 200_001}
+            ).status_code,
+            400,
+        )
+
+    def test_check_failure_returns_500(self) -> None:
+        class BadGuard:
+            def check(self, text):
+                raise RuntimeError("boom")
+
+        app = Flask(__name__)
+        app.register_blueprint(
+            build_guard_blueprint(get_guard=BadGuard, log=app.logger)
+        )
+        response = app.test_client().post(
+            "/api/guard/check", json={"text": "EGFR is a receptor " * 3}
+        )
+        self.assertEqual(response.status_code, 500)
+
     def test_stats(self) -> None:
         body = self.client.get("/api/guard/stats").get_json()
         self.assertEqual(body["entries"], 2)

@@ -19,9 +19,12 @@ from services.db.tenant_pilot import set_search_path
 from services.governance.audit import append_audit, new_event
 from services.runtime.code_attestation import (
     attestation_secret,
+    canonical_materialization_result,
     canonical_result,
     canonical_result_sha256,
+    materialization_result_sha256,
     proposal_sha256_from_patch,
+    verify_materialization_result,
     verify_result,
 )
 from services.runtime.code_parameters import (
@@ -544,6 +547,70 @@ class CodeWorkspaceRegistry:
             },
         )
 
+    def create_candidate_from_patch_proposal(
+        self,
+        workspace_id: str,
+        actor: str,
+        code_workspace_id: str,
+        proposal: dict[str, Any],
+        *,
+        notes: str = "",
+    ) -> dict[str, Any]:
+        """Record an H5.3 minimal-patch proposal as an untested candidate."""
+        if not isinstance(proposal, dict):
+            raise CodeWorkspaceError(
+                "patch proposal must be an object", "invalid_patch_proposal"
+            )
+        base = proposal.get("base")
+        changes = proposal.get("changes")
+        if (
+            not isinstance(base, dict)
+            or not str(base.get("library_id") or "").strip()
+            or not str(base.get("snapshot_id") or "").strip()
+            or not isinstance(changes, list)
+            or not changes
+        ):
+            raise CodeWorkspaceError(
+                "patch proposal requires base library/snapshot and changes",
+                "invalid_patch_proposal",
+            )
+        workspace = self.store.get_workspace(workspace_id, code_workspace_id)
+        if workspace is None:
+            raise CodeWorkspaceError("code workspace not found", "workspace_not_found")
+        if workspace.get("status") != "open":
+            raise CodeWorkspaceError("code workspace is not open", "workspace_closed")
+        if str(base.get("snapshot_id") or "") != str(workspace.get("base_snapshot_id") or ""):
+            raise CodeWorkspaceError(
+                "patch proposal base snapshot does not match code workspace",
+                "base_snapshot_mismatch",
+            )
+        patch = json.dumps(
+            proposal,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        digest = "sha256:" + hashlib.sha256(patch.encode("utf-8")).hexdigest()
+        derivation = CodeDerivation(
+            workspace_id=workspace_id,
+            derivation_id=str(proposal.get("derivation_id") or ("deriv_" + uuid.uuid4().hex[:16])),
+            code_workspace_id=code_workspace_id,
+            base_snapshot_id=str(workspace.get("base_snapshot_id") or ""),
+            base_tool_release=str(workspace.get("base_tool_release") or ""),
+            patch_hash=digest,
+            patch_text=patch,
+            test_status="not_run",
+            tests=[],
+            sbom=proposal.get("sbom") if isinstance(proposal.get("sbom"), dict) else {},
+            notes=notes or str(proposal.get("notes") or ""),
+            status="candidate",
+            created_by=actor,
+            code_digest=digest,
+            environment_digest=environment_code_digest(base),
+            evidence_digest=evidence_refs_digest(proposal.get("evidence_refs") or ()),
+        )
+        return self.store.save_derivation(derivation, actor) or derivation.to_dict()
+
     def list_derivations(self, workspace_id: str, code_workspace_id: str) -> list[dict[str, Any]]:
         return self.store.list_derivations(workspace_id, code_workspace_id)
 
@@ -619,6 +686,65 @@ class CodeWorkspaceRegistry:
             "attestation": result.get("attestation") or {},
             "canonical_json": canonical_result(result),
             "canonical_sha256": canonical_result_sha256(result),
+        }]
+        return self.store.update_derivation_test(
+            workspace_id, derivation_id, test_status, tests, "sandbox"
+        )
+
+    def record_materialization_validation(
+        self,
+        workspace_id: str,
+        derivation_id: str,
+        result: dict[str, Any],
+        *,
+        patch_hash: str,
+        secret: str | None = None,
+    ) -> dict[str, Any]:
+        """Apply an H5.5 signed sandbox validation to a candidate derivation."""
+        derivation = self.store.get_derivation(workspace_id, derivation_id)
+        if derivation is None:
+            raise CodeWorkspaceError("code derivation not found", "derivation_not_found")
+        if derivation.get("status") != "candidate":
+            raise CodeWorkspaceError("derivation is not a candidate", "derivation_not_candidate")
+        configured = attestation_secret() if secret is None else str(secret)
+        if not configured:
+            raise CodeWorkspaceError(
+                "sandbox attestation secret not configured",
+                "attestation_secret_required",
+            )
+        if not verify_materialization_result(
+            result, patch_hash=patch_hash, secret=configured
+        ):
+            raise CodeWorkspaceError(
+                "invalid materialization attestation", "invalid_attestation"
+            )
+        sandbox_status = str(result.get("status") or "")
+        if sandbox_status == "passed":
+            test_status = "passed"
+        elif sandbox_status == "failed":
+            test_status = "failed"
+        else:
+            raise CodeWorkspaceError(
+                f"unsupported materialization status: {sandbox_status}",
+                "invalid_sandbox_status",
+            )
+        tests = [{
+            "kind": "materialization",
+            "status": sandbox_status,
+            "failure_code": str(result.get("failure_code") or ""),
+            "patch_hash": patch_hash,
+            "bundle_id": str(result.get("bundle_id") or ""),
+            "bundle_hash": str(result.get("bundle_hash") or ""),
+            "image": str(result.get("image") or ""),
+            "image_id": str(result.get("image_id") or ""),
+            "artifacts": result.get("artifacts") or [],
+            "attestation": result.get("attestation") or {},
+            "canonical_json": canonical_materialization_result(
+                result, patch_hash=patch_hash
+            ),
+            "canonical_sha256": materialization_result_sha256(
+                result, patch_hash=patch_hash
+            ),
         }]
         return self.store.update_derivation_test(
             workspace_id, derivation_id, test_status, tests, "sandbox"

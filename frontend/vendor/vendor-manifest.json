@@ -1,28 +1,12 @@
 {
   "assets": [
     {
-      "name": "pdf.min.js",
-      "version": "3.11.174",
-      "license": "Apache-2.0",
-      "author": "Mozilla Foundation",
-      "source": "https://github.com/mozilla/pdf.js",
-      "sha256": "86791280654fb3403853a2e3a39212941fd1c4af0c7e3608ae8f85cead458be0"
-    },
-    {
-      "name": "pdf.worker.min.js",
-      "version": "3.11.174",
-      "license": "Apache-2.0",
-      "author": "Mozilla Foundation",
-      "source": "https://github.com/mozilla/pdf.js",
-      "sha256": "6195a19b81679dfb8fbd6c387aa37cf212c83f02628d768d142925fddc3d88fb"
-    },
-    {
       "name": "csl_styles/apa.csl",
       "version": "snapshot",
       "license": "CC-BY-SA-3.0",
       "author": "Citation Style Language contributors",
       "source": "https://github.com/citation-style-language/styles",
-      "sha256": "c8bfa285972c3c65b0e7b59cdd1d47c210942295cf8c858123ecb4c3dd81b745"
+      "sha256": "ba829554db3ab4a413c234b898580227c16a5ccb62c033f85da2062fdc1256cc"
     },
     {
       "name": "csl_styles/nature.csl",
@@ -30,7 +14,7 @@
       "license": "CC-BY-SA-3.0",
       "author": "Citation Style Language contributors",
       "source": "https://github.com/citation-style-language/styles",
-      "sha256": "ed3daa6a84e7e2223f597854841fc1aa0645bb08ab256c80e3d0bf2561af8ca7"
+      "sha256": "600d5141a92512da9b0fb33fee516fb126bc093bb2ab9ff48282a26a2f25b836"
     },
     {
       "name": "csl_styles/vancouver.csl",
@@ -38,7 +22,7 @@
       "license": "CC-BY-SA-3.0",
       "author": "Citation Style Language contributors",
       "source": "https://github.com/citation-style-language/styles",
-      "sha256": "30c63e286b4c5ba18d21061c94583126518092d00a5e60f6924c5f8d18b7bf54"
+      "sha256": "3bcebfe5ac07cba3d17716e77e6ded213435fba77ceb28a55e8e39f1eb9d2dfd"
     },
     {
       "name": "pdf.min.mjs",
@@ -55,6 +39,14 @@
       "author": "Mozilla Foundation",
       "source": "https://github.com/mozilla/pdf.js",
       "sha256": "094d2c8f779f6bc19d81bca80711748a63b4a95ffa79a5b67f9fcc6cd8c85e3b"
+    },
+    {
+      "name": "purify.min.js",
+      "version": "3.5.2",
+      "license": "Apache-2.0",
+      "author": "Cure53 and other contributors",
+      "source": "https://github.com/cure53/DOMPurify",
+      "sha256": "4393b00a2550753ce7ea2b54034f88d9a0759242af9d28c4315823ee52aaf4f9"
     },
     {
       "name": "vue.esm-browser.prod.js",

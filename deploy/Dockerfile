@@ -9,16 +9,20 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential libgl1 libglib2.0-0 \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 scipal \
+    && useradd --system --uid 10001 --gid scipal --home-dir /app --shell /usr/sbin/nologin scipal
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN mkdir -p data documents documents_xml logs
+RUN mkdir -p data documents documents_xml logs && chown -R scipal:scipal /app
 COPY deploy/entrypoint.sh /usr/local/bin/scipal-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/scipal-entrypoint.sh && chmod +x /usr/local/bin/scipal-entrypoint.sh
+
+USER scipal
 
 EXPOSE 5000
 

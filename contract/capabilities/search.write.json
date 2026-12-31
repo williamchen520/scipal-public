@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "search.write",
+  "title": "Federated, hybrid and online search endpoints",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "search_index",
+    "online_search"
+  ],
+  "actions": [
+    "federated_search",
+    "hybrid_search",
+    "online_search"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "search.federated_search"},
+    {"method": "POST", "endpoint": "search.hybrid_search"},
+    {"method": "POST", "endpoint": "search.online_search"}
+  ],
+  "invariants": [
+    {
+      "id": "SEARCH-001",
+      "statement": "federated_search 需要非空 q（400）且 library_scope 仅 own/main/bench（非法 400）；需要可解析 workspace（否则 401）；返回 total/results 并把 scopes/quota 传给检索器；检索器异常映射 500。",
+      "denial": "缺 q、非法 scope、无 workspace 仍检索、或检索器异常未 500 时失败。",
+      "implementation": "routes/search.py",
+      "tests": [
+        "tests/test_federated_routes.py::FederatedRouteTests.test_federated_get",
+        "tests/test_federated_routes.py::FederatedRouteTests.test_federated_post",
+        "tests/test_federated_routes.py::FederatedRouteTests.test_missing_query",
+        "tests/test_federated_routes.py::FederatedRouteTests.test_invalid_scope",
+        "tests/test_federated_routes.py::FederatedRouteTests.test_federated_retriever_error_returns_500",
+        "tests/test_search_routes_hybrid.py::HybridRouteTests.test_hybrid_and_federated_require_workspace"
+      ]
+    },
+    {
+      "id": "SEARCH-002",
+      "statement": "hybrid_search 需要非空 q（400）；需要可解析 workspace（否则 401）；返回检索器的 counts/buckets 结果；检索器异常映射 500。",
+      "denial": "缺 q、无 workspace 仍检索、或检索器异常未 500 时失败。",
+      "implementation": "routes/search.py",
+      "tests": [
+        "tests/test_search_routes_hybrid.py::HybridRouteTests.test_post_returns_retriever_result",
+        "tests/test_search_routes_hybrid.py::HybridRouteTests.test_get_works_too",
+        "tests/test_search_routes_hybrid.py::HybridRouteTests.test_missing_query_returns_400",
+        "tests/test_search_routes_hybrid.py::HybridRouteTests.test_retriever_error_returns_500",
+        "tests/test_search_routes_hybrid.py::HybridRouteTests.test_hybrid_and_federated_require_workspace"
+      ]
+    },
+    {
+      "id": "SEARCH-003",
+      "statement": "online_search 需要非空 q（400）；返回 total/pubmed_count/pmc_count/papers；在线检索器异常映射 500。",
+      "denial": "缺 q 仍检索、或在线检索器异常未 500 时失败。",
+      "implementation": "routes/search.py",
+      "tests": [
+        "tests/test_search_routes_hybrid.py::OnlineRouteTests.test_online_search_counts_sources",
+        "tests/test_search_routes_hybrid.py::OnlineRouteTests.test_online_search_requires_query_and_maps_error"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖检索器/在线检索内部的排序、索引与网络调用实现。",
+    "不覆盖 search_downloads 下载/历史端点（见 search_downloads.write）。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "q": "POST/GET 均必填",
+    "library_scope": "own/main/bench 子集，默认 main,bench",
+    "workspace": "hybrid/federated 需要 resolve_workspace；无则 401",
+    "errors": "检索器异常统一 500 文案"
+  },
+  "migration": null
+}

@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "id": "papers_actions.write",
+  "title": "Paper actions: annotations, review, enrichment, code links, evidence, supplementary files and imports",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "paper",
+    "paper_annotation",
+    "paper_code_link",
+    "paper_review",
+    "paper_evidence",
+    "paper_supplementary"
+  ],
+  "actions": [
+    "delete_paper",
+    "annotate_pdf",
+    "create_paper_annotation",
+    "update_paper_annotation",
+    "delete_paper_annotation",
+    "add_paper_code_link",
+    "bind_paper_code_link",
+    "validate_paper_code_link",
+    "extract_paper_code_links",
+    "post_paper_enrich",
+    "get_paper_evidence",
+    "post_paper_publish",
+    "build_replication_plan",
+    "post_paper_review",
+    "upload_supplementary_file",
+    "delete_supplementary_file",
+    "link_supplementary_file",
+    "import_paper",
+    "parse_local_paper",
+    "parse_local_paper_async"
+  ],
+  "routes": [
+    {"method": "DELETE", "endpoint": "papers_actions.delete_paper"},
+    {"method": "POST", "endpoint": "papers_actions.annotate_pdf"},
+    {"method": "POST", "endpoint": "papers_actions.create_paper_annotation"},
+    {"method": "PATCH", "endpoint": "papers_actions.update_paper_annotation"},
+    {"method": "DELETE", "endpoint": "papers_actions.delete_paper_annotation"},
+    {"method": "POST", "endpoint": "papers_actions.add_paper_code_link"},
+    {"method": "POST", "endpoint": "papers_actions.bind_paper_code_link"},
+    {"method": "POST", "endpoint": "papers_actions.validate_paper_code_link"},
+    {"method": "POST", "endpoint": "papers_actions.extract_paper_code_links"},
+    {"method": "POST", "endpoint": "papers_actions.post_paper_enrich"},
+    {"method": "POST", "endpoint": "papers_actions.get_paper_evidence"},
+    {"method": "POST", "endpoint": "papers_actions.post_paper_publish"},
+    {"method": "POST", "endpoint": "papers_actions.build_replication_plan"},
+    {"method": "POST", "endpoint": "papers_actions.post_paper_review"},
+    {"method": "POST", "endpoint": "papers_actions.upload_supplementary_file"},
+    {"method": "DELETE", "endpoint": "papers_actions.delete_supplementary_file"},
+    {"method": "POST", "endpoint": "papers_actions.link_supplementary_file"},
+    {"method": "POST", "endpoint": "papers_actions.import_paper"},
+    {"method": "POST", "endpoint": "papers_actions.parse_local_paper"},
+    {"method": "POST", "endpoint": "papers_actions.parse_local_paper_async"}
+  ],
+  "invariants": [
+    {
+      "id": "PAPERSACTIONS-001",
+      "statement": "delete_paper 仅允许上传者删除（无上传者的历史行按工作区放行，否则 403）；缺失返回 404；成功后删除 papers 行及 documents/documents_xml 缓存文件并返回 files_removed。",
+      "denial": "非上传者可删除、缺失返回 200、或成功未删除缓存文件时失败。",
+      "implementation": "routes/papers_actions_pdf.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_delete_paper_owner_and_files",
+        "tests/test_delete_paper.py::DeletePaperTest.test_delete_removes_pdf_and_xml"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-002",
+      "statement": "annotate_pdf 要求 page/type/rect（否则 400）；paper 不存在 404；按 action 调用 PdfAnnotator 增加/删除注释，失败 500，成功 200。",
+      "denial": "缺参仍处理、失败仍 200、或未委托 annotator 时失败。",
+      "implementation": "routes/papers_actions_annotations.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_annotate_pdf_add_delete_and_errors",
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_annotate_unknown_paper_returns_404"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-003",
+      "statement": "paper 注释 CRUD：create 201、update/delete 200；AnnotationNotFound 404、AnnotationConflict 409、AnnotationError 400；created_by 取 session 用户名或 user_id（否则 authenticated）。",
+      "denial": "异常映射错误、成功状态码不符、或 created_by 取客户端值时失败。",
+      "implementation": "routes/papers_actions_review.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_paper_annotation_crud_and_error_mapping"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-004",
+      "statement": "code-links/extract 委托 extract_and_store 并返回 200；手工新增 code-link 要求 url（400），ValueError 400，成功 201 并透传 license/commit/status。",
+      "denial": "缺 url 仍创建、ValueError 未 400、或成功状态码不符时失败。",
+      "implementation": "routes/papers_actions_reader.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_code_link_extract_and_manual_add"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-005",
+      "statement": "validate_link 成功 200、非 validated 422、缺失 KeyError 404；bind 要求 library_id（400），KeyError 404、ValueError 400、LookupError 409、RuntimeError 503，成功 201。",
+      "denial": "状态映射错误、缺 library_id 仍绑定、或异常未映射时失败。",
+      "implementation": "routes/papers_actions_reader.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_code_link_validate_and_bind_mapping"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-006",
+      "statement": "enrich 委托 enrich_paper，成功 200；EnrichError 含 not found 映射 404、其余 400；未知异常映射 502。",
+      "denial": "异常状态码错误或成功未委托时失败。",
+      "implementation": "routes/papers_actions_review.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_enrich_success_and_error_mapping"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-007",
+      "statement": "evidence 要求 query 非空（400）且 top_k 可转整数（否则 400）；委托 paper_evidence(paper_id, query, top_k) 并返回结果。",
+      "denial": "缺 query 或非法 top_k 仍处理、或未透传参数时失败。",
+      "implementation": "routes/papers_actions_reader.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_evidence_requires_query_and_delegates"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-008",
+      "statement": "review POST 委托 set_decision（reviewer 取 session，不取客户端），publish 委托 publish；ReviewError 均映射 409，成功 200。",
+      "denial": "异常未 409、成功未委托、或 reviewer 取客户端值时失败。",
+      "implementation": "routes/papers_actions_review.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_review_and_publish_mapping"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-009",
+      "statement": "replication-plan 要求 target（400）；ValueError 400；replication_plan 返回 status=blocked 时映射 409，否则 200。",
+      "denial": "缺 target 仍生成、blocked 仍 200、或 ValueError 未 400 时失败。",
+      "implementation": "routes/papers_actions_reader.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_replication_plan_requires_target_and_maps_status"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-010",
+      "statement": "supplementary：上传要求 file 且非空文件名（400），入库失败 500 并清理文件；删除缺失 404、失败 500、成功 200 可按 delete_file 删文件；link 要求 filename（400），缺失文件 404，成功 200。",
+      "denial": "缺文件仍成功、入库/删除失败未映射、或文件清理缺失时失败。",
+      "implementation": "routes/papers_actions_supplementary.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_supplementary_upload_delete_and_link"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-011",
+      "statement": "import 要求 paper 字段与非空文件名（400）；保存正文 PDF 与可选多份 supplementary 到 documents 并去重命名，返回文件名、大小与 supplementary_count。",
+      "denial": "缺正文仍成功、补充材料未保存、或返回计数错误时失败。",
+      "implementation": "routes/papers_actions_supplementary.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_import_saves_paper_and_supplementary_files",
+        "tests/test_papers_downloads_routes.py::PapersDownloadTests.test_import_without_file_returns_400"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-012",
+      "statement": "parse 校验 filename 必填、禁止路径穿越、仅 .pdf、必须为普通文件（400/404）；已解析直接返回 already_parsed；未解析委托 parse_and_store，成功返回 parsed，ParseStoreError 映射 500。",
+      "denial": "非法文件名仍处理、已解析未短路、或未解析未委托 parse_and_store 时失败。",
+      "implementation": "routes/papers_actions_parse.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_parse_validates_and_returns_already_parsed"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-013",
+      "statement": "parse_async 校验 filename/路径穿越/后缀/普通文件（400/404）、要求工作区（401）；并发达 PARSE_MAX_CONCURRENT 返回 429 且不建任务；否则创建 parse_paper 任务并立即返回 task_id。",
+      "denial": "非法文件名仍建任务、超限仍建任务、或成功响应缺 task_id 时失败。",
+      "implementation": "routes/papers_actions_parse.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_parse_async_validates_and_returns_task"
+      ]
+    },
+    {
+      "id": "PAPERSACTIONS-014",
+      "statement": "所有带 paper_id 的 papers_actions 路由共享守卫：缺少工作区访问返回 401，paper 不在当前工作区返回 404。",
+      "denial": "无工作区仍可访问、或跨工作区 paper 可访问时失败。",
+      "implementation": "routes/papers_actions.py",
+      "tests": [
+        "tests/test_papers_actions_write_routes.py::PapersActionsWriteRouteTests.test_paper_routes_require_workspace_and_paper_scope"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 papers_actions 读取/导出/下载端点与 PDF 渲染、xlsx/docx 解析实现。",
+    "不覆盖 PdfAnnotator、DatabaseWriter、docling 解析器与 code-links 抽取算法内部实现。",
+    "不覆盖真实 PostgreSQL 事务/迁移与真实 PDF 解析耗时。"
+  ],
+  "defaults": {
+    "created_by": "session username -> user_id -> authenticated",
+    "reviewer": "session username -> user_id -> authenticated",
+    "annotate_action": "默认 add，可 delete",
+    "annotation_kind": "默认 highlight",
+    "annotation_color": "默认 yellow",
+    "code_link_status": "默认 candidate",
+    "parse_grobid": "默认 auto",
+    "parse_file_ext": "仅 .pdf",
+    "parse_max_concurrent": "PARSE_MAX_CONCURRENT"
+  },
+  "migration": null
+}

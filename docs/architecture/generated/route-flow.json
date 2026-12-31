@@ -3,7 +3,7 @@
     "do_not_edit": true,
     "generated_by": "scripts/export_code_graph.py",
     "source": "docs/architecture/generated/routes.json + AST imports + SQL literals",
-    "source_sha256": "189c0cbace44e8011a7f31b70058f31bbe58623f6094fa1942c8685d70e5d239"
+    "source_sha256": "a4d9e959b9c7d8ebca48479a24220be747f4c3d9b48c0ac60245cb8c40e9ac74"
   },
   "limits": [
     "Static AST imports only; no runtime dispatch.",
@@ -133,6 +133,9 @@
         "services.runtime.async_tasks",
         "services.runtime.llm_gate",
         "services.search.agentic_search",
+        "services.security.enforcement",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
         "services.tenancy.scoping",
         "services.tenancy.web"
       ],
@@ -151,6 +154,9 @@
         "services.runtime.async_tasks",
         "services.runtime.llm_gate",
         "services.search.agentic_search",
+        "services.security.enforcement",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
         "services.tenancy.scoping",
         "services.tenancy.web"
       ],
@@ -169,6 +175,9 @@
         "services.runtime.async_tasks",
         "services.runtime.llm_gate",
         "services.search.agentic_search",
+        "services.security.enforcement",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
         "services.tenancy.scoping",
         "services.tenancy.web"
       ],
@@ -1039,6 +1048,7 @@
       "rule": "/api/auth/login",
       "service_modules": [
         "services.security.authorization",
+        "services.security.login_limiter",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -1054,6 +1064,7 @@
       "rule": "/api/auth/logout",
       "service_modules": [
         "services.security.authorization",
+        "services.security.login_limiter",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -1069,6 +1080,7 @@
       "rule": "/api/auth/me",
       "service_modules": [
         "services.security.authorization",
+        "services.security.login_limiter",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -1084,6 +1096,7 @@
       "rule": "/api/auth/workspace",
       "service_modules": [
         "services.security.authorization",
+        "services.security.login_limiter",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -1119,6 +1132,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1156,6 +1170,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1193,6 +1208,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1230,6 +1246,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1267,6 +1284,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1304,6 +1322,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1341,6 +1360,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1378,6 +1398,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1415,6 +1436,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1452,6 +1474,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1489,6 +1512,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1526,6 +1550,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1563,6 +1588,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1600,6 +1626,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1637,6 +1664,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1674,6 +1702,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1711,6 +1740,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1748,6 +1778,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1785,6 +1816,197 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.bio",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "bio",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "bio.code_derivation_materializations_list",
+      "method": "GET",
+      "rule": "/api/bio/code-derivations/<derivation_id>/materializations",
+      "service_modules": [
+        "services.experiments.bio_runs",
+        "services.governance.approvals",
+        "services.runtime.bio_cases",
+        "services.runtime.bio_evidence",
+        "services.runtime.bio_incidents",
+        "services.runtime.bio_sampling",
+        "services.runtime.bio_steps",
+        "services.runtime.bio_validation",
+        "services.runtime.code_workspaces",
+        "services.runtime.execution_api_contract",
+        "services.runtime.execution_sites",
+        "services.runtime.external_execution",
+        "services.runtime.operations",
+        "services.runtime.platform_audit_report",
+        "services.runtime.platform_readiness",
+        "services.runtime.provider_health",
+        "services.runtime.site_jobs",
+        "services.runtime.tool_contracts",
+        "services.runtime.tool_inspection_memory",
+        "services.runtime.tool_inspector",
+        "services.runtime.tool_releases",
+        "services.security.enforcement",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.bio",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "bio",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "bio.code_derivation_materialize",
+      "method": "POST",
+      "rule": "/api/bio/code-derivations/<derivation_id>/materialize",
+      "service_modules": [
+        "services.experiments.bio_runs",
+        "services.governance.approvals",
+        "services.runtime.bio_cases",
+        "services.runtime.bio_evidence",
+        "services.runtime.bio_incidents",
+        "services.runtime.bio_sampling",
+        "services.runtime.bio_steps",
+        "services.runtime.bio_validation",
+        "services.runtime.code_workspaces",
+        "services.runtime.execution_api_contract",
+        "services.runtime.execution_sites",
+        "services.runtime.external_execution",
+        "services.runtime.operations",
+        "services.runtime.platform_audit_report",
+        "services.runtime.platform_readiness",
+        "services.runtime.provider_health",
+        "services.runtime.site_jobs",
+        "services.runtime.tool_contracts",
+        "services.runtime.tool_inspection_memory",
+        "services.runtime.tool_inspector",
+        "services.runtime.tool_releases",
+        "services.security.enforcement",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.bio",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "bio",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "bio.code_materialization_detail",
+      "method": "GET",
+      "rule": "/api/bio/code-materializations/<materialization_id>",
+      "service_modules": [
+        "services.experiments.bio_runs",
+        "services.governance.approvals",
+        "services.runtime.bio_cases",
+        "services.runtime.bio_evidence",
+        "services.runtime.bio_incidents",
+        "services.runtime.bio_sampling",
+        "services.runtime.bio_steps",
+        "services.runtime.bio_validation",
+        "services.runtime.code_workspaces",
+        "services.runtime.execution_api_contract",
+        "services.runtime.execution_sites",
+        "services.runtime.external_execution",
+        "services.runtime.operations",
+        "services.runtime.platform_audit_report",
+        "services.runtime.platform_readiness",
+        "services.runtime.provider_health",
+        "services.runtime.site_jobs",
+        "services.runtime.tool_contracts",
+        "services.runtime.tool_inspection_memory",
+        "services.runtime.tool_inspector",
+        "services.runtime.tool_releases",
+        "services.security.enforcement",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.bio",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "bio",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "bio.code_materialization_harness",
+      "method": "POST",
+      "rule": "/api/bio/code-materializations/<materialization_id>/harness",
+      "service_modules": [
+        "services.experiments.bio_runs",
+        "services.governance.approvals",
+        "services.runtime.bio_cases",
+        "services.runtime.bio_evidence",
+        "services.runtime.bio_incidents",
+        "services.runtime.bio_sampling",
+        "services.runtime.bio_steps",
+        "services.runtime.bio_validation",
+        "services.runtime.code_workspaces",
+        "services.runtime.execution_api_contract",
+        "services.runtime.execution_sites",
+        "services.runtime.external_execution",
+        "services.runtime.operations",
+        "services.runtime.platform_audit_report",
+        "services.runtime.platform_readiness",
+        "services.runtime.provider_health",
+        "services.runtime.site_jobs",
+        "services.runtime.tool_contracts",
+        "services.runtime.tool_inspection_memory",
+        "services.runtime.tool_inspector",
+        "services.runtime.tool_releases",
+        "services.security.enforcement",
+        "services.security.human_action",
+        "services.security.principal",
+        "services.tenancy.web"
+      ],
+      "source_module": "routes.bio",
+      "tables": [
+        "experiment_runs"
+      ]
+    },
+    {
+      "blueprint": "bio",
+      "confidence": "direct-import+sql-literal",
+      "endpoint": "bio.code_materialization_validate",
+      "method": "POST",
+      "rule": "/api/bio/code-materializations/<materialization_id>/validate",
+      "service_modules": [
+        "services.experiments.bio_runs",
+        "services.governance.approvals",
+        "services.runtime.bio_cases",
+        "services.runtime.bio_evidence",
+        "services.runtime.bio_incidents",
+        "services.runtime.bio_sampling",
+        "services.runtime.bio_steps",
+        "services.runtime.bio_validation",
+        "services.runtime.code_workspaces",
+        "services.runtime.execution_api_contract",
+        "services.runtime.execution_sites",
+        "services.runtime.external_execution",
+        "services.runtime.operations",
+        "services.runtime.platform_audit_report",
+        "services.runtime.platform_readiness",
+        "services.runtime.provider_health",
+        "services.runtime.site_jobs",
+        "services.runtime.tool_contracts",
+        "services.runtime.tool_inspection_memory",
+        "services.runtime.tool_inspector",
+        "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1822,6 +2044,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1859,6 +2082,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1896,6 +2120,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1933,6 +2158,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -1970,6 +2196,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2007,6 +2234,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2044,6 +2272,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2081,6 +2310,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2118,6 +2348,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2155,6 +2386,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2192,6 +2424,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2229,6 +2462,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2266,6 +2500,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2303,6 +2538,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2340,6 +2576,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2377,6 +2614,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2414,6 +2652,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2451,6 +2690,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2488,6 +2728,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2525,6 +2766,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2562,6 +2804,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2599,6 +2842,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2636,6 +2880,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2673,6 +2918,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2710,6 +2956,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2747,6 +2994,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2784,6 +3032,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2821,6 +3070,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2858,6 +3108,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2895,6 +3146,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2932,6 +3184,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -2969,6 +3222,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3006,6 +3260,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3043,6 +3298,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3080,6 +3336,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3117,6 +3374,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3154,6 +3412,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3191,6 +3450,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3228,6 +3488,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3265,6 +3526,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3302,6 +3564,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3339,6 +3602,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3376,6 +3640,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3413,6 +3678,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3450,6 +3716,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3487,6 +3754,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3524,6 +3792,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3561,6 +3830,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3598,6 +3868,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3635,6 +3906,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3672,6 +3944,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3709,6 +3982,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3746,6 +4020,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3783,6 +4058,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3820,6 +4096,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3857,6 +4134,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3894,6 +4172,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3931,6 +4210,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -3968,6 +4248,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4005,6 +4286,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4042,6 +4324,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4079,6 +4362,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4116,6 +4400,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4153,6 +4438,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4190,6 +4476,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4227,6 +4514,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4264,6 +4552,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4301,6 +4590,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4338,6 +4628,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4375,6 +4666,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4412,6 +4704,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4449,6 +4742,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4486,6 +4780,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4523,6 +4818,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4560,6 +4856,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -4597,6 +4894,7 @@
         "services.runtime.tool_inspection_memory",
         "services.runtime.tool_inspector",
         "services.runtime.tool_releases",
+        "services.security.enforcement",
         "services.security.human_action",
         "services.security.principal",
         "services.tenancy.web"
@@ -5590,6 +5888,16 @@
       "tables": []
     },
     {
+      "blueprint": "_desktop_session",
+      "confidence": "route-only",
+      "endpoint": "_desktop_session",
+      "method": "POST",
+      "rule": "/api/desktop/session",
+      "service_modules": [],
+      "source_module": null,
+      "tables": []
+    },
+    {
       "blueprint": "domain_packs",
       "confidence": "direct-import",
       "endpoint": "domain_packs.packs",
@@ -5661,6 +5969,7 @@
         "services.audit.queue",
         "services.audit.retrieval_audit",
         "services.db.pg_pool",
+        "services.qa.evidence_sets",
         "services.qa.verify",
         "services.search.context_expander",
         "services.tenancy.web"
@@ -5682,6 +5991,7 @@
         "services.audit.queue",
         "services.audit.retrieval_audit",
         "services.db.pg_pool",
+        "services.qa.evidence_sets",
         "services.qa.verify",
         "services.search.context_expander",
         "services.tenancy.web"
@@ -5703,6 +6013,7 @@
         "services.audit.queue",
         "services.audit.retrieval_audit",
         "services.db.pg_pool",
+        "services.qa.evidence_sets",
         "services.qa.verify",
         "services.search.context_expander",
         "services.tenancy.web"
@@ -6103,7 +6414,8 @@
       "rule": "/api/health",
       "service_modules": [
         "services.db.fallback_stats",
-        "services.db.pg_pool"
+        "services.db.pg_pool",
+        "services.security.compare"
       ],
       "source_module": "routes.core",
       "tables": []
@@ -7944,6 +8256,9 @@
         "services.runtime.async_tasks",
         "services.runtime.llm_gate",
         "services.search.agentic_search",
+        "services.security.enforcement",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
         "services.tenancy.scoping",
         "services.tenancy.web"
       ],
@@ -7962,6 +8277,9 @@
         "services.runtime.async_tasks",
         "services.runtime.llm_gate",
         "services.search.agentic_search",
+        "services.security.enforcement",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
         "services.tenancy.scoping",
         "services.tenancy.web"
       ],
@@ -7980,6 +8298,9 @@
         "services.runtime.async_tasks",
         "services.runtime.llm_gate",
         "services.search.agentic_search",
+        "services.security.enforcement",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
         "services.tenancy.scoping",
         "services.tenancy.web"
       ],
@@ -9045,7 +9366,8 @@
       "rule": "/api/retrieve",
       "service_modules": [
         "services.db.fallback_stats",
-        "services.db.pg_pool"
+        "services.db.pg_pool",
+        "services.security.compare"
       ],
       "source_module": "routes.core",
       "tables": []
@@ -9058,7 +9380,8 @@
       "rule": "/api/retrieve",
       "service_modules": [
         "services.db.fallback_stats",
-        "services.db.pg_pool"
+        "services.db.pg_pool",
+        "services.security.compare"
       ],
       "source_module": "routes.core",
       "tables": []
@@ -9085,7 +9408,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9124,7 +9448,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9163,7 +9488,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9202,7 +9528,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9241,7 +9568,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9280,7 +9608,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9319,7 +9648,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9358,7 +9688,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9397,7 +9728,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9436,7 +9768,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9475,7 +9808,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9514,7 +9848,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9553,7 +9888,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9592,7 +9928,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9631,7 +9968,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9670,7 +10008,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9709,7 +10048,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9748,7 +10088,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9787,7 +10128,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9826,7 +10168,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9865,7 +10208,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9904,7 +10248,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9943,7 +10288,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -9982,7 +10328,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -10021,7 +10368,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -10060,7 +10408,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -10099,7 +10448,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -10138,7 +10488,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -10177,7 +10528,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -10216,7 +10568,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -10255,7 +10608,8 @@
         "services.review.prisma_svg",
         "services.review.report",
         "services.review.risk_of_bias",
-        "services.security.human_action"
+        "services.security.human_action",
+        "services.security.principal"
       ],
       "source_module": "routes.systematic_review",
       "tables": [
@@ -10281,7 +10635,8 @@
       "service_modules": [
         "services.review.review_repository",
         "services.security.object_acl",
-        "services.security.principal"
+        "services.security.principal",
+        "services.security.request_scope"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -10297,7 +10652,8 @@
       "service_modules": [
         "services.review.review_repository",
         "services.security.object_acl",
-        "services.security.principal"
+        "services.security.principal",
+        "services.security.request_scope"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -10314,7 +10670,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10330,7 +10689,8 @@
       "service_modules": [
         "services.review.review_repository",
         "services.security.object_acl",
-        "services.security.principal"
+        "services.security.principal",
+        "services.security.request_scope"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -10347,7 +10707,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10364,7 +10727,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10381,7 +10747,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10397,7 +10766,8 @@
       "service_modules": [
         "services.review.review_repository",
         "services.security.object_acl",
-        "services.security.principal"
+        "services.security.principal",
+        "services.security.request_scope"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -10414,7 +10784,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10431,7 +10804,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10448,7 +10824,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10465,7 +10844,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10482,7 +10864,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10499,7 +10884,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10515,7 +10903,8 @@
       "service_modules": [
         "services.review.review_repository",
         "services.security.object_acl",
-        "services.security.principal"
+        "services.security.principal",
+        "services.security.request_scope"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -10532,7 +10921,10 @@
         "services.papers.lookup",
         "services.review.review_generator",
         "services.runtime.async_tasks",
-        "services.runtime.llm_gate"
+        "services.runtime.llm_gate",
+        "services.security.login_limiter",
+        "services.security.request_rate_limit",
+        "services.security.request_scope"
       ],
       "source_module": "routes.review_actions",
       "tables": [
@@ -10548,7 +10940,8 @@
       "service_modules": [
         "services.review.review_repository",
         "services.security.object_acl",
-        "services.security.principal"
+        "services.security.principal",
+        "services.security.request_scope"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -10564,7 +10957,8 @@
       "service_modules": [
         "services.review.review_repository",
         "services.security.object_acl",
-        "services.security.principal"
+        "services.security.principal",
+        "services.security.request_scope"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -10580,7 +10974,8 @@
       "service_modules": [
         "services.review.review_repository",
         "services.security.object_acl",
-        "services.security.principal"
+        "services.security.principal",
+        "services.security.request_scope"
       ],
       "source_module": "routes.reviews",
       "tables": [
@@ -10889,6 +11284,7 @@
       "method": "GET",
       "rule": "/api/tasks",
       "service_modules": [
+        "services.review.task_common",
         "services.security.principal"
       ],
       "source_module": "routes.tasks",
@@ -10901,6 +11297,7 @@
       "method": "GET",
       "rule": "/api/tasks/<task_id>",
       "service_modules": [
+        "services.review.task_common",
         "services.security.principal"
       ],
       "source_module": "routes.tasks",
@@ -10913,6 +11310,7 @@
       "method": "GET",
       "rule": "/api/tasks/<task_id>/events",
       "service_modules": [
+        "services.review.task_common",
         "services.security.principal"
       ],
       "source_module": "routes.tasks",
@@ -10928,6 +11326,7 @@
         "services.audit.queue",
         "services.audit.retrieval_audit",
         "services.db.pg_pool",
+        "services.qa.evidence_sets",
         "services.qa.verify",
         "services.search.context_expander",
         "services.tenancy.web"
@@ -10946,9 +11345,12 @@
       "method": "POST",
       "rule": "/api/watch/items/<int:item_id>/feedback",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -10970,9 +11372,12 @@
       "method": "POST",
       "rule": "/api/watch/items/<int:item_id>/read",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -10994,9 +11399,12 @@
       "method": "GET",
       "rule": "/api/watch/profiles",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11018,9 +11426,12 @@
       "method": "POST",
       "rule": "/api/watch/profiles",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11042,9 +11453,12 @@
       "method": "DELETE",
       "rule": "/api/watch/profiles/<int:profile_id>",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11066,9 +11480,12 @@
       "method": "GET",
       "rule": "/api/watch/profiles/<int:profile_id>",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11090,9 +11507,12 @@
       "method": "PUT",
       "rule": "/api/watch/profiles/<int:profile_id>",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11114,9 +11534,12 @@
       "method": "POST",
       "rule": "/api/watch/profiles/<int:profile_id>/discover",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11138,9 +11561,12 @@
       "method": "GET",
       "rule": "/api/watch/profiles/<int:profile_id>/journals",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11162,9 +11588,12 @@
       "method": "PUT",
       "rule": "/api/watch/profiles/<int:profile_id>/journals",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11186,9 +11615,12 @@
       "method": "GET",
       "rule": "/api/watch/profiles/<int:profile_id>/latest",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11210,9 +11642,12 @@
       "method": "POST",
       "rule": "/api/watch/profiles/<int:profile_id>/run",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11234,9 +11669,12 @@
       "method": "GET",
       "rule": "/api/watch/profiles/<int:profile_id>/runs",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11258,9 +11696,12 @@
       "method": "GET",
       "rule": "/api/watch/runs/<int:run_id>",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11282,9 +11723,12 @@
       "method": "GET",
       "rule": "/api/watch/runs/<int:run_id>/digest.md",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11306,9 +11750,12 @@
       "method": "GET",
       "rule": "/api/watch/runs/<int:run_id>/latest",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11330,9 +11777,12 @@
       "method": "POST",
       "rule": "/api/watch/runs/<int:run_id>/read-all",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11354,9 +11804,12 @@
       "method": "GET",
       "rule": "/api/watch/topics",
       "service_modules": [
+        "services.security.request_scope",
         "services.watch.discovery",
+        "services.watch.errors",
         "services.watch.pg_read",
         "services.watch.pg_store",
+        "services.watch.profile_config",
         "services.watch.repo",
         "services.watch.runner"
       ],
@@ -11392,6 +11845,7 @@
       "rule": "/api/workspaces",
       "service_modules": [
         "services.security.authorization",
+        "services.security.login_limiter",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11407,6 +11861,7 @@
       "rule": "/api/workspaces",
       "service_modules": [
         "services.security.authorization",
+        "services.security.login_limiter",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11422,6 +11877,7 @@
       "rule": "/api/workspaces/<workspace_id>/members",
       "service_modules": [
         "services.security.authorization",
+        "services.security.login_limiter",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11437,6 +11893,7 @@
       "rule": "/api/workspaces/<workspace_id>/members",
       "service_modules": [
         "services.security.authorization",
+        "services.security.login_limiter",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11452,6 +11909,7 @@
       "rule": "/api/workspaces/<workspace_id>/role",
       "service_modules": [
         "services.security.authorization",
+        "services.security.login_limiter",
         "services.security.principal",
         "services.tenancy",
         "services.tenancy.web"
@@ -11463,12 +11921,12 @@
   "stats": {
     "by_confidence": {
       "direct-import": 159,
-      "direct-import+sql-literal": 294,
-      "route-only": 17
+      "direct-import+sql-literal": 299,
+      "route-only": 18
     },
-    "mapped_to_module": 455,
-    "routes": 470,
-    "with_service": 453,
-    "with_table": 294
+    "mapped_to_module": 460,
+    "routes": 476,
+    "with_service": 458,
+    "with_table": 299
   }
 }

@@ -215,6 +215,7 @@ class AuthorizationEnforcementTest(unittest.TestCase):
             frozenset({
                 ("POST", "tenancy.login", "/api/auth/login"),
                 ("POST", "webhooks.h5_digest", "/api/webhooks/h5-digest"),
+                ("POST", "_desktop_session", "/api/desktop/session"),
             }),
         )
         self.assertTrue(is_public_mutation("POST", "tenancy.login", "/api/auth/login"))
@@ -447,7 +448,7 @@ class AuthorizationMatrixTests(unittest.TestCase):
         with (root / "docs/plans/authorization/authorization-inventory.csv").open(encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
         high = [row for row in rows if row.get("risk") == "high"]
-        self.assertEqual(len(high), 202)
+        self.assertEqual(len(high), 205)
         owner = Principal(user_id="owner", memberships={"ws": "owner"})
         viewer = Principal(user_id="viewer", memberships={"ws": "viewer"})
         for row in high:

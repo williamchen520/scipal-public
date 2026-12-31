@@ -201,6 +201,21 @@
           "limit": 1
         }
       }
+    },
+    {
+      "server": "scipal-harness",
+      "script": "mcp_server/harness_server.py",
+      "tools": [
+        "harness_cancel_run",
+        "harness_evaluate_run",
+        "harness_get_run",
+        "harness_get_trace",
+        "harness_get_trial",
+        "harness_list_trials",
+        "harness_replay_run",
+        "harness_submit_trial"
+      ],
+      "smoke": null
     }
   ]
 }

@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "id": "artifacts.write",
+  "title": "Artifact create, scope, promote, release and revisions",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "artifact",
+    "artifact_revision",
+    "artifact_release"
+  ],
+  "actions": [
+    "create",
+    "set_scope",
+    "promote",
+    "release",
+    "create_revision",
+    "restore_revision"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "artifacts.create_artifact"},
+    {"method": "POST", "endpoint": "artifacts.set_artifact_scope"},
+    {"method": "POST", "endpoint": "artifacts.promote_artifact"},
+    {"method": "POST", "endpoint": "artifacts.artifact_release"},
+    {"method": "POST", "endpoint": "artifacts.artifact_revision_create"},
+    {"method": "POST", "endpoint": "artifacts.artifact_revision_restore"}
+  ],
+  "invariants": [
+    {
+      "id": "ARTIFACT-001",
+      "statement": "创建 artifact 必须有非空 content（缺失 400）并经过 human action；成功创建 draft manifest、写入 payload、设置 storage_ref 并追加 created 事件，返回 201。",
+      "denial": "空 content 被接受、未写 payload/storage_ref 或未追加事件时失败。",
+      "implementation": "routes/artifacts.py",
+      "tests": [
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_create_artifact_requires_content_and_creates_draft"
+      ]
+    },
+    {
+      "id": "ARTIFACT-002",
+      "statement": "promote 与 set_scope 必须经过绑定审批：action=artifact.promote/artifact.scope、target_type=artifact、target_id=artifact_id、target_digest=manifest content_hash、scope 为请求值；auth-required 模式下缺审批 403。",
+      "denial": "审批未绑定目标/digest/scope、或 auth-required 模式下无审批仍写入时失败。",
+      "implementation": "routes/artifacts.py",
+      "tests": [
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_promote_requires_bound_approval_in_auth_required_mode",
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_promote_passes_bound_target_to_approval_helper",
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_set_scope_binds_approval"
+      ]
+    },
+    {
+      "id": "ARTIFACT-003",
+      "statement": "release 必须经过 human action 并调用 approve_release（target/note/actor），成功返回 201；publication gate 拒绝返回 409，其它校验错误返回 400。",
+      "denial": "未经 human action 或 publication gate 失败仍释放、或错误状态码不符时失败。",
+      "implementation": "routes/artifacts.py",
+      "tests": [
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_release_approves_with_human_action",
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_release_maps_gate_failure_to_409"
+      ]
+    },
+    {
+      "id": "ARTIFACT-004",
+      "statement": "artifact revision：创建必须有非空 content 且经过 human action，分配下一个 revision 并保存 payload 返回 201；恢复要求 revision payload 存在（缺失 404），恢复后替换当前 payload 与 content_hash。",
+      "denial": "空 content 仍创建 revision、revision 编号不递增、或缺失 revision 仍恢复时失败。",
+      "implementation": "routes/artifacts.py",
+      "tests": [
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_revision_create_and_restore",
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_restore_missing_revision_returns_404"
+      ]
+    },
+    {
+      "id": "ARTIFACT-005",
+      "statement": "带 artifact_id 的端点共享对象 owner 守卫：跨 workspace 或不可见 artifact 返回 404；可见 owner 返回 200。",
+      "denial": "跨 workspace 可读写 artifact、或可见 owner 被拒时失败。",
+      "implementation": "routes/artifacts.py",
+      "tests": [
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_other_workspace_is_404",
+        "tests/test_artifacts_ownership.py::ArtifactOwnershipTest.test_same_owner_is_200"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 artifact 读取/列表/导出/PDF 访问端点。",
+    "不覆盖 publication gate 的内部判定与 release 存储实现。",
+    "不覆盖 PostgreSQL 真实事务/并发与迁移回滚。"
+  ],
+  "defaults": {
+    "storage_mode": "默认 classified",
+    "scope": "默认 working",
+    "state": "新建为 draft",
+    "human_gate": "create/revision/release 需 human action；promote/scope 需绑定 human approval"
+  },
+  "migration": null
+}

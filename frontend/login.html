@@ -1,48 +1,22 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SciPal · 登录</title>
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      background: #0b1020; color: #e2e8f0;
-      font-family: system-ui, "Microsoft YaHei", sans-serif;
-    }
-    .card {
-      width: min(420px, calc(100vw - 32px)); padding: 36px 32px;
-      background: #131c31; border: 1px solid #1e3a5f; border-radius: 18px;
-      box-shadow: 0 18px 60px rgba(0,0,0,.35);
-    }
-    h1 { margin: 0 0 6px; font-size: 26px; color: #f5c542; }
-    p { margin: 0 0 24px; color: #94a3b8; font-size: 14px; }
-    label { display: block; margin: 14px 0 6px; font-size: 13px; color: #cbd5e1; }
-    input {
-      width: 100%; padding: 11px 12px; border-radius: 9px;
-      border: 1px solid #27405f; background: #0f1a2e; color: #e2e8f0;
-      font-size: 15px; outline: none;
-    }
-    input:focus { border-color: #38bdf8; }
-    button {
-      width: 100%; margin-top: 22px; padding: 12px; border: 0; border-radius: 9px;
-      background: #f5c542; color: #111827; font-weight: 700; font-size: 15px;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .6; cursor: wait; }
-    .error { min-height: 20px; margin-top: 12px; color: #f87171; font-size: 13px; }
-    .hint { margin-top: 18px; color: #64748b; font-size: 12px; line-height: 1.6; }
-    code { color: #7dd3fc; }
-  </style>
+  <link rel="stylesheet" href="/css/login.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
   <main class="card">
     <h1>SciPal</h1>
     <p>登录到课题组工作区</p>
-    <p style="color:#cbd5e1;font-size:13px;line-height:1.6">
-      <strong style="color:#f5c542">Personal Owner / Maintainer</strong> ·
+    <p class="u-color-cbd5e1 u-font-size-13px u-line-height-1-6">
+      <strong class="u-color-f5c542">Personal Owner / Maintainer</strong> ·
       本机 Personal 版由你持有 Owner 与 Maintainer 身份；这是个人研究工作区，
       不是 Enterprise 团队审批后台。
     </p>

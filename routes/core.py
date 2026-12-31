@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import os
+import logging
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, session
 
 from config.settings import APP_VERSION
+from services.security.compare import safe_equals
+
+LOGGER = logging.getLogger(__name__)
 
 
 def _parse_filters(source) -> Optional[Dict]:
@@ -34,11 +39,28 @@ def _parse_filters(source) -> Optional[Dict]:
     return filters if filters else None
 
 
+def _health_details_allowed() -> bool:
+    """Authenticated sessions or service/API tokens may see readiness details."""
+    if session.get("user_id"):
+        return True
+    internal = request.headers.get("X-SCIPAL-Internal-Token", "")
+    expected_internal = os.environ.get("SCIPAL_INTERNAL_TOKEN", "").strip()
+    if expected_internal and safe_equals(internal, expected_internal):
+        return True
+    bearer = request.headers.get("Authorization", "")
+    api_token = os.environ.get("SCIPAL_API_TOKEN", "").strip()
+    if bearer.startswith("Bearer ") and api_token:
+        return safe_equals(bearer[7:].strip(), api_token)
+    return False
+
+
 def build_core_blueprint(*, db_path: Path, get_retriever: Callable[[], Any]) -> Blueprint:
     bp = Blueprint("core", __name__)
 
     @bp.get("/api/health")
     def health():
+        if not _health_details_allowed():
+            return jsonify({"status": "ok"})
         from services.db.fallback_stats import snapshot as fallback_snapshot
         from services.db.pg_pool import pool_status
 
@@ -46,7 +68,7 @@ def build_core_blueprint(*, db_path: Path, get_retriever: Callable[[], Any]) -> 
             {
                 "status": "ok",
                 "service": "sci-pal",
-        "version": APP_VERSION,
+                "version": APP_VERSION,
                 "db_exists": Path(db_path).exists(),
                 "pg_pool": pool_status(),
                 "pg_fallbacks": fallback_snapshot(),
@@ -82,6 +104,7 @@ def build_core_blueprint(*, db_path: Path, get_retriever: Callable[[], Any]) -> 
             )
             return jsonify(result)
         except Exception as exc:  # noqa: BLE001
-            return jsonify({"error": f"Retrieval failed: {str(exc)}"}), 500
+            LOGGER.exception("retrieval failed")
+            return jsonify({"error": "Retrieval failed"}), 500
 
     return bp

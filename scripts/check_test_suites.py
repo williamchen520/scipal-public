@@ -148,10 +148,10 @@ def _write_manifest() -> int:
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_text(json.dumps(_manifest(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"TEST_SUITES_WRITTEN {MANIFEST}")
-    return _check(report=False)
+    return _check(report=True)
 
 
-def _check(*, report: bool = True) -> int:
+def _check(*, report: bool = True, verify_report: bool = False) -> int:
     errors: list[str] = []
     if not MANIFEST.is_file():
         print(f"TEST_SUITES_FAILED missing {MANIFEST}")
@@ -208,6 +208,15 @@ def _check(*, report: bool = True) -> int:
             ) + "\n",
             encoding="utf-8",
         )
+    elif verify_report:
+        if not REPORT.is_file():
+            errors.append(f"missing {REPORT}")
+        else:
+            recorded = json.loads(REPORT.read_text(encoding="utf-8"))
+            if int(recorded.get("default_tests", -1)) != len(discovered):
+                errors.append(
+                    f"report default_tests {recorded.get('default_tests')} != {len(discovered)}"
+                )
     if errors:
         for error in errors:
             print(f"TEST_SUITES_FAILED {error}")
@@ -227,10 +236,18 @@ def main() -> int:
     group.add_argument("--write", action="store_true", help="rewrite tests/test_suites.json")
     group.add_argument("--check", action="store_true", help="validate the manifest")
     parser.add_argument("--no-report", action="store_true")
+    parser.add_argument(
+        "--verify-report",
+        action="store_true",
+        help="with --check, verify report matches discovered tests without rewriting it",
+    )
     args = parser.parse_args()
     if args.write:
         return _write_manifest()
-    return _check(report=not args.no_report)
+    return _check(
+        report=not (args.no_report or args.verify_report),
+        verify_report=args.verify_report,
+    )
 
 
 if __name__ == "__main__":

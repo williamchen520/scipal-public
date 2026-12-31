@@ -35,7 +35,7 @@
    - **退出码 1** → 还有 serverName 冲突，脚本会列出**具体行区间**，回去删
    - **退出码 2** → bundle 自身不合法，先别装，把输出发给 CodeBuddy
 
-   脚本会自动把 profile 备份到 `tests/backups/cordis.patch.yml.<时间戳>.bak`（仓库内，git 之外唯一的安全副本）。
+   脚本会在运行时按需把当前 profile 备份到 `tests/backups/cordis.patch.yml.<时间戳>.bak`（该目录被 `.gitignore` 忽略）；仓库不保留历史备份。
 
 ---
 
@@ -169,7 +169,7 @@ mcp__scipal-generate__generate_review
 ```
 
 > **为什么是 18 而不是 22**：旧的单进程 `scipal` server（5 个工具）已经不再挂载，
-> `mcp_server/scipal_server.py` 只作为回退入口留在仓库里。`selftest.py` 会跑 3 个文件、
+> `mcp_server/scipal_server.py` 已删除，不再作为回退入口。`selftest.py` 运行当前 server、
 > 断言 **27 项**（含 legacy 的 5 个工具），**那是自检覆盖，不是挂载数**——别拿它当期望值。
 
 ### 4.2 进程数硬判据
@@ -200,5 +200,6 @@ mcp__scipal-generate__generate_review
 
 见 `README.md` 的「还原（改坏了怎么办）」一节。
 
-**不要**整体还原 `tests/cordis.patch.yml.bak`（297 B）—— 会抹掉账户状态与界面偏好。
-优先用 `tests/backups/` 里带时间戳的最新备份。
+仓库不再保留历史 `cordis.patch.yml` 备份。需要恢复时先运行 `scripts/precheck_dsh_bundle.py`，
+脚本会按需生成当前 profile 的快照；只把它作为当前配置的参考，**不要整体覆盖 profile**
+（会丢失账户状态与界面偏好）。

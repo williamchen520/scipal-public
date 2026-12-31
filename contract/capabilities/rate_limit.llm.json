@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "id": "rate_limit.llm",
+  "title": "Shared LLM endpoint rate limiting",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "service_token",
+    "internal_agent"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "qa",
+    "agentic_search",
+    "review"
+  ],
+  "actions": [
+    "ask",
+    "agentic_search",
+    "outline",
+    "generate"
+  ],
+  "invariants": [
+    {
+      "id": "RATE-001",
+      "statement": "配置了共享 PostgreSQL 限流存储时，QA/多跳/综述限流委托共享 store，scope 为 llm_rate。",
+      "denial": "共享 store 被配置时仍使用进程内计数，导致多 worker 阈值放大。",
+      "implementation": "services/security/request_rate_limit.py",
+      "tests": [
+        "tests/test_request_rate_limit.py::SharedWindowRateLimiterTests.test_uses_shared_store_when_configured"
+      ]
+    },
+    {
+      "id": "RATE-002",
+      "statement": "共享限流存储不可用时 fail-closed 返回 503，不回退到进程内计数。",
+      "denial": "存储异常被静默吞掉或降级为本地限流时失败。",
+      "implementation": [
+        "services/security/request_rate_limit.py",
+        "routes/qa.py",
+        "routes/review_actions.py"
+      ],
+      "tests": [
+        "tests/test_request_rate_limit.py::SharedWindowRateLimiterTests.test_shared_store_unavailable_is_propagated",
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_qa_rate_limit_store_unavailable_returns_503"
+      ]
+    },
+    {
+      "id": "RATE-003",
+      "statement": "无共享 store（无 DSN 或测试配置为内存）时保留本地窗口限流回退。",
+      "denial": "无共享 store 时请求被无故拒绝或无限放行。",
+      "implementation": "services/security/request_rate_limit.py",
+      "tests": [
+        "tests/test_request_rate_limit.py::SharedWindowRateLimiterTests.test_no_shared_store_uses_local_fallback"
+      ]
+    },
+    {
+      "id": "RATE-004",
+      "statement": "限流按入口 bucket + 操作者隔离，超限返回 429，且不影响其他 bucket；覆盖 QA ask/ask_async/outline 以及 agentic search（GET/POST/异步）与 review search_and_assign/generate（GET/POST）/generate_async。",
+      "denial": "不同入口或操作者互相误伤，或超限不返回 429。",
+      "implementation": [
+        "services/security/request_rate_limit.py",
+        "routes/qa.py",
+        "routes/review_actions.py"
+      ],
+      "tests": [
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_qa_ask_rate_limited_but_other_bucket_remains",
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_review_outline_rate_limited",
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_agentic_search_get_rate_limited",
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_agentic_search_post_rate_limited",
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_agentic_search_async_rate_limited",
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_review_search_and_assign_rate_limited",
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_review_generate_get_rate_limited",
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_review_generate_post_rate_limited",
+        "tests/test_request_rate_limit.py::HeavyEndpointRateLimitTests.test_review_generate_async_rate_limited"
+      ]
+    }
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "qa.qa_ask"},
+    {"method": "POST", "endpoint": "qa.qa_ask_async"},
+    {"method": "GET", "endpoint": "qa.agentic_search"},
+    {"method": "POST", "endpoint": "qa.agentic_search"},
+    {"method": "POST", "endpoint": "qa.agentic_search_async"},
+    {"method": "GET", "endpoint": "review_actions.generate_outline"},
+    {"method": "POST", "endpoint": "review_actions.generate_outline"},
+    {"method": "POST", "endpoint": "review_actions.search_and_assign_route"},
+    {"method": "GET", "endpoint": "review_actions.generate_review"},
+    {"method": "POST", "endpoint": "review_actions.generate_review"},
+    {"method": "POST", "endpoint": "review_actions.generate_review_async"}
+  ],
+  "non_goals": [
+    "不定义全局限流窗口大小或所有端点的阈值。",
+    "不覆盖登录限流（另有独立契约/测试）。"
+  ],
+  "defaults": {
+    "shared_store_scope": "llm_rate",
+    "shared_store_unavailable": "503 fail-closed",
+    "no_shared_store": "进程内窗口回退"
+  },
+  "migration": null
+}

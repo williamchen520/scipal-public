@@ -135,15 +135,19 @@ def main(argv: list[str] | None = None) -> int:
                 errors.append(
                     f"test counter {sorted(test_counts)} != ran {summary['tests_run']}"
                 )
-            for rel, fields in docs.items():
-                if "test" in fields:
-                    match = re.search(
-                        r"(\d+) unit/integration tests \((\d+) skipped\)", _read(rel),
-                    )
-                    if match and int(match.group(2)) != int(summary["tests_skipped"]):
-                        errors.append(
-                            f"{rel}: skipped {match.group(2)} != {summary['tests_skipped']}"
+            # The DB-backed release run executes environment-gated tests, so its
+            # skipped count intentionally differs from the default-suite snapshot
+            # in the docs.  The total test count above is still checked exactly.
+            if not summary.get("require_test_db"):
+                for rel, fields in docs.items():
+                    if "test" in fields:
+                        match = re.search(
+                            r"(\d+) unit/integration tests \((\d+) skipped\)", _read(rel),
                         )
+                        if match and int(match.group(2)) != int(summary["tests_skipped"]):
+                            errors.append(
+                                f"{rel}: skipped {match.group(2)} != {summary['tests_skipped']}"
+                            )
 
     if errors:
         for error in errors:

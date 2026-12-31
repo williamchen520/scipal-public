@@ -51,7 +51,7 @@ Personal baseline 入口：
 | BO Lab 插件（W1） | --- | [Bayes-Lab-Plugin.md](Bayes-Lab-Plugin.md) |
 | Bio Agent 门禁决策表 | agentplugins/sdk/contracts.py | [Bio-Agent-Gate-Decision.md](Bio-Agent-Gate-Decision.md) |
 | CI Enforcement | GitHub Free private repository: branch protection / rulesets unavailable | [CI-Enforcement.md](CI-Enforcement.md) |
-| PRE-002 Change Size Gate | PRE-002 runs with PRE-006 at pre-commit and in arch-guard. | [Change-Size-Precheck.md](Change-Size-Precheck.md) |
+| PRE-002 Change Risk Gate (v2) | Size is report-only; path and test-integrity risk are enforced at PR/local merge gate. | [Change-Size-Precheck.md](Change-Size-Precheck.md) |
 | 引用完整性插件 | --- | [Citation-Integrity-Plugin.md](Citation-Integrity-Plugin.md) |
 | Claim Evidence Audit | GET /api/claims/<claimid>/evidence-audit audits the stored sentence evidence | [Claim-Evidence-Audit.md](Claim-Evidence-Audit.md) |
 | Claim Sign-off Artifact | A formal claim can emit an independent sign-off artifact from Claims. | [Claim-Signoff.md](Claim-Signoff.md) |

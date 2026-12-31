@@ -16,7 +16,7 @@ Werkzeug==3.1.9
 sentence-transformers==6.1.0
 
 # PDF å¤„ç†ï¼ˆæµè§ˆå™¨åŽŸç”Ÿæ¸²æŸ“ + å…ƒæ•°æ®æå–ï¼‰
-PyMuPDF==1.24.10
+PyMuPDF==1.28.2
 
 # HTTP è¯·æ±‚ï¼ˆLLM API è°ƒç”¨ã€Zotero/Crossref/NCBI æŸ¥è¯¢ï¼‰
 requests==2.34.2

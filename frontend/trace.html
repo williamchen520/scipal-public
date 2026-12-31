@@ -1,31 +1,39 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <title>SciPal 句子溯源</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 24px; color: #222; }
-    input { padding: 6px 8px; width: 520px; }
-    button { padding: 6px 14px; }
-    .meta { margin: 12px 0; color: #555; }
-    .sentence { background: #f4f6f8; padding: 12px; border-left: 4px solid #4a90d9; }
-    .links li { margin: 6px 0; }
-    img { max-width: 100%; border: 1px solid #ddd; margin-top: 12px; }
-    code { background: #eee; padding: 2px 4px; }
-  </style>
+  <link rel="stylesheet" href="/css/trace.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
   <h2>句子溯源（sentence → page/bbox → 引用/图表）</h2>
   <p>
     <input id="paper" placeholder="paper_id">
     <input id="sentence" placeholder="sentence_id">
-    <button onclick="load()">查看</button>
+    <button data-action-click="load">查看</button>
   </p>
   <div class="meta" id="meta"></div>
   <div class="sentence" id="sentence-text"></div>
   <ul class="links" id="links"></ul>
   <img id="crop" alt="句子区域" hidden>
   <script>
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+    function safeUrl(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+      try {
+        const url = new URL(raw, window.location.origin);
+        if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+        return url.href;
+      } catch { return ""; }
+    }
     async function load() {
       const paper = document.getElementById('paper').value.trim();
       const sentence = document.getElementById('sentence').value.trim();
@@ -38,7 +46,7 @@
       links.innerHTML = '';
       crop.hidden = true;
       try {
-        const r = await fetch(`/api/papers/${paper}/trace?sentence_id=${encodeURIComponent(sentence)}`);
+        const r = await fetch(`/api/papers/${encodeURIComponent(paper)}/trace?sentence_id=${encodeURIComponent(sentence)}`);
         const data = await r.json();
         if (!r.ok) throw new Error(data.error || r.statusText);
         meta.textContent =
@@ -50,12 +58,13 @@
           const label = link.target_type === 'citation'
             ? (d.title || d.raw_text || link.target_id)
             : (d.fig_number || d.table_number || link.target_id);
-          li.innerHTML = `<code>${link.target_type}</code> ${label}
-            <small>（${link.source}，置信度 ${link.confidence}）</small>`;
+          li.innerHTML = `<code>${esc(link.target_type)}</code> ${esc(label)}
+            <small>（${esc(link.source)}，置信度 ${esc(link.confidence)}）</small>`;
           links.appendChild(li);
         }
-        if (data.image_url && data.bbox) {
-          crop.src = data.image_url;
+        const imageUrl = safeUrl(data.image_url);
+        if (imageUrl && data.bbox) {
+          crop.src = imageUrl;
           crop.hidden = false;
         }
       } catch (e) {

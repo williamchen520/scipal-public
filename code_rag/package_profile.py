@@ -81,6 +81,7 @@ def _file_manifests(root: Path) -> tuple[dict[str, str], ...]:
 
 def _requirement(value: str, source: str) -> dict[str, str] | None:
     text = value.split("#", 1)[0].strip()
+    text = text.split(";", 1)[0].strip()
     if not text:
         return None
     name, version = text, ""
@@ -342,9 +343,18 @@ def build_package_profile(
 
     r_fields = _r_fields(root / "DESCRIPTION") if (root / "DESCRIPTION").is_file() else {}
     r_deps = [
-        {"name": name, "version": "", "source": "DESCRIPTION"}
+        {
+            "name": name,
+            "version": "",
+            "source": (
+                "DESCRIPTION-suggests"
+                if field == "Suggests"
+                else "DESCRIPTION"
+            ),
+        }
         for field in R_DEP_FIELDS
         for name in _split_r_deps(r_fields.get(field, ""))
+        if not (field == "Depends" and name == "R")
     ]
     nf_name, nf_version = _nextflow_manifest(root)
     nextflow_api = _nextflow_public_api(root)

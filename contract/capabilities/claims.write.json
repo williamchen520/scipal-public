@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "id": "claims.write",
+  "title": "Claim writes: decision, evidence, search/interrogate, note, disposition, scope and reanchor",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "claim",
+    "claim_evidence",
+    "claim_disposition",
+    "claim_scope"
+  ],
+  "actions": [
+    "decide",
+    "add_evidence",
+    "reanchor",
+    "search",
+    "interrogate",
+    "note",
+    "set_disposition",
+    "set_scope"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "claims.decision"},
+    {"method": "POST", "endpoint": "claims.set_disposition_route"},
+    {"method": "POST", "endpoint": "claims.evidence"},
+    {"method": "POST", "endpoint": "claims.reanchor_evidence"},
+    {"method": "POST", "endpoint": "claims.interrogate"},
+    {"method": "POST", "endpoint": "claims.note"},
+    {"method": "POST", "endpoint": "claims.set_scope"},
+    {"method": "POST", "endpoint": "claims.search"}
+  ],
+  "invariants": [
+    {
+      "id": "CLAIM-001",
+      "statement": "decision 只接受 accept/revise/reject/contest（非法 400），需 human action；服务层强制 formal gate 与 arbitration（未解决阻断、接受时开启仲裁 case 一次）。",
+      "denial": "非法 decision 被接受、绕过 human action、或 formal/arbitration 规则未执行时失败。",
+      "implementation": "routes/claims.py",
+      "tests": [
+        "tests/test_claim_ownership.py::ClaimWriteRouteTests.test_decision_validates_and_delegates",
+        "tests/test_claims_pg_write.py::ClaimsPGWriteTests.test_decide_requires_formal",
+        "tests/test_claims_pg_write.py::ClaimsPGWriteTests.test_accept_opens_arbitration_once"
+      ]
+    },
+    {
+      "id": "CLAIM-002",
+      "statement": "evidence 写需要非空 sentence_id（缺失 400），成功返回 201；服务层合法的 relation 被写入、非法 relation 抛 ValueError。",
+      "denial": "缺 sentence_id 仍写入、或非法 relation 被接受时失败。",
+      "implementation": "routes/claims.py",
+      "tests": [
+        "tests/test_claim_ownership.py::ClaimWriteRouteTests.test_evidence_requires_sentence_and_returns_201",
+        "tests/test_claims_pg_write.py::ClaimsPGWriteTests.test_add_evidence",
+        "tests/test_claims_pg_write.py::ClaimsPGWriteTests.test_invalid_relation"
+      ]
+    },
+    {
+      "id": "CLAIM-003",
+      "statement": "search 与 interrogate 只接受 support/oppose（非法 400）；interrogate limit 上限为 8；服务层 ValueError 映射 404。",
+      "denial": "非法 direction 被接受、limit 超过 8、或缺失 claim 未映射 404 时失败。",
+      "implementation": "routes/claims.py",
+      "tests": [
+        "tests/test_claim_ownership.py::ClaimWriteRouteTests.test_search_and_interrogate_validate_direction"
+      ]
+    },
+    {
+      "id": "CLAIM-004",
+      "statement": "note 需要非空 note（缺失 400）；成功调用 add_note；服务层 ValueError 映射 404。",
+      "denial": "空 note 被接受、或缺失 claim 未映射 404 时失败。",
+      "implementation": "routes/claims.py",
+      "tests": [
+        "tests/test_claim_ownership.py::ClaimWriteRouteTests.test_note_requires_text_and_returns_200"
+      ]
+    },
+    {
+      "id": "CLAIM-005",
+      "statement": "disposition 归一化只接受 A/B/C（大小写与空白容错，空值非法）；路由需 human action，成功返回 201 与 disposition，非法 choice 400。",
+      "denial": "非法 choice 被接受、或 disposition 未返回 ok/disposition 时失败。",
+      "implementation": "routes/claims.py",
+      "tests": [
+        "tests/test_claim_ownership.py::ClaimWriteRouteTests.test_set_disposition_returns_201",
+        "tests/test_claim_disposition.py::ClaimDispositionTest.test_valid_choices",
+        "tests/test_claim_disposition.py::ClaimDispositionTest.test_invalid_choice"
+      ]
+    },
+    {
+      "id": "CLAIM-006",
+      "statement": "set_scope 需 human action 与 PostgreSQL 后端（否则 409）；formal 必须通过 formal_gate，失败不更新；working 不调用 gate。",
+      "denial": "非 PG 后端仍设 scope、formal gate 失败仍更新、或 working 误调用 gate 时失败。",
+      "implementation": "routes/claims.py",
+      "tests": [
+        "tests/test_claim_ownership.py::ClaimWriteRouteTests.test_set_scope_requires_postgres_and_delegates",
+        "tests/test_claim_scope_gate.py::ClaimScopeGateTest.test_formal_rejected_when_gate_fails",
+        "tests/test_claim_scope_gate.py::ClaimScopeGateTest.test_formal_accepted_when_gate_passes",
+        "tests/test_claim_scope_gate.py::ClaimScopeGateTest.test_working_does_not_call_gate"
+      ]
+    },
+    {
+      "id": "CLAIM-007",
+      "statement": "reanchor 需 human action 与非空 sentence_id（缺失 400）；非 PostgreSQL 后端返回 400；apply_candidate 的 ValueError 映射 400。",
+      "denial": "缺 sentence_id 仍 reanchor、或非 PG 后端仍成功时失败。",
+      "implementation": "routes/claims.py",
+      "tests": [
+        "tests/test_claim_ownership.py::ClaimWriteRouteTests.test_reanchor_requires_sentence_id_and_postgres"
+      ]
+    },
+    {
+      "id": "CLAIM-008",
+      "statement": "claim 写路由共享对象 ACL：不存在/跨工作区的 claim 返回 404；可见 owner 的写请求通过。",
+      "denial": "跨工作区可写 claim、或可见 owner 被拒时失败。",
+      "implementation": "routes/claims.py",
+      "tests": [
+        "tests/test_claim_ownership.py::ClaimOwnershipTest.test_other_workspace_is_404",
+        "tests/test_claim_ownership.py::ClaimWriteRouteTests.test_write_route_other_workspace_is_404"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 claim 读取/证据审计投影与正式门禁读取端点。",
+    "不覆盖 claim 服务内部仲裁算法与 PostgreSQL 真实事务/迁移。",
+    "不覆盖 claims 搜索/问答的模型实现。"
+  ],
+  "defaults": {
+    "decision": "accept/revise/reject/contest",
+    "direction": "support 或 oppose；interrogate limit<=8",
+    "disposition": "A/B/C",
+    "scope": "formal 需 formal gate；非 PG 后端返回 409/400",
+    "human_gate": "decision/disposition/scope/reanchor 需 human action"
+  },
+  "migration": null
+}

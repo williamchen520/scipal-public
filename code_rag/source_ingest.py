@@ -1,23 +1,37 @@
 """B5: materialize GitHub/Zenodo/zip/package sources into a local snapshot.
 
 The materializer never writes to the code DB. It produces a pinned local repo
-plus license/SBOM metadata; code_rag.ingest is the indexing step.
+plus license/SBOM metadata; code_rag.ingest is the indexing step.  This is a
+CLI-only path and must receive trusted input; external URLs are still checked
+for SSRF/redirect safety and option-like refs/locations are rejected.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
-import urllib.request
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlparse
 
 from code_rag.source_meta import build_sbom, detect_license
+from utils.safe_url import UnsafeUrlError, open_public_url, resolve_public_target
+
+SAFE_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@+-]{0,199}$")
+SAFE_VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+!-]{0,127}$")
+SAFE_COMMIT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9:._-]{0,200}$")
+SAFE_PACKAGE_RE = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?:\[[A-Za-z0-9,._-]+\])?$"
+)
+MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024
+MAX_REDIRECTS = 5
 
 
 class SourceIngestError(ValueError):
@@ -101,15 +115,91 @@ def _root(path: Path) -> Path:
     return path
 
 
+def _safe_option(value: str, *, field: str, pattern: re.Pattern) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if text.startswith("-") or ".." in text or not pattern.fullmatch(text):
+        raise SourceIngestError(f"invalid {field}: {value!r}")
+    return text
+
+
+def _safe_location(kind: str, location: str) -> str:
+    text = str(location or "").strip()
+    if not text or "\x00" in text or text.startswith("-"):
+        raise SourceIngestError(f"invalid location: {location!r}")
+    if kind == "github":
+        parsed = urlparse(text)
+        try:
+            port = parsed.port
+        except ValueError as exc:
+            raise SourceIngestError("github location has an invalid port") from exc
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.hostname.lower() != "github.com"
+            or parsed.username
+            or parsed.password
+            or port not in {None, 443}
+            or not parsed.path.strip("/")
+        ):
+            raise SourceIngestError(
+                "github location must be an https://github.com/owner/repo URL"
+            )
+    elif kind == "zenodo":
+        parsed = urlparse(text)
+        if parsed.scheme not in {"https", "http"} or not parsed.hostname:
+            raise SourceIngestError(f"invalid URL: {location!r}")
+    elif kind == "package" and not SAFE_PACKAGE_RE.fullmatch(text):
+        raise SourceIngestError(f"invalid package name: {location!r}")
+    return text
+
+
 def _download(url: str, target: Path) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(url, timeout=120) as response, target.open("wb") as output:
-        shutil.copyfileobj(response, output)
+    try:
+        with open_public_url(
+            url,
+            timeout=120,
+            follow_redirects=True,
+            max_redirects=MAX_REDIRECTS,
+        ) as response:
+            if not 200 <= response.status < 300:
+                raise SourceIngestError(f"download failed: HTTP {response.status}")
+            with target.open("wb") as output:
+                total = 0
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > MAX_DOWNLOAD_BYTES:
+                        raise SourceIngestError("download is too large")
+                    output.write(chunk)
+    except UnsafeUrlError as exc:
+        raise SourceIngestError(str(exc)) from exc
     return target
 
 
 def _git_commit(path: Path) -> str:
     return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
+
+
+def _pinned_git_env(host: str, port: int, ip: str) -> dict[str, str]:
+    """Return a subprocess environment that pins git's HTTPS connection."""
+    env = os.environ.copy()
+    address = f"[{ip}]" if ":" in ip else ip
+    try:
+        count = int(env.get("GIT_CONFIG_COUNT", "0") or "0")
+    except ValueError:
+        count = 0
+    env["GIT_CONFIG_COUNT"] = str(count + 2)
+    env[f"GIT_CONFIG_KEY_{count}"] = "http.curloptResolve"
+    env[f"GIT_CONFIG_VALUE_{count}"] = f"{host}:{port}:{address}"
+    env[f"GIT_CONFIG_KEY_{count + 1}"] = "http.followRedirects"
+    env[f"GIT_CONFIG_VALUE_{count + 1}"] = "false"
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    return env
 
 
 def materialize_source(
@@ -124,6 +214,12 @@ def materialize_source(
     kind = str(source_type or "").strip().lower()
     if kind not in {"github", "zenodo", "zip", "package"}:
         raise SourceIngestError(f"unsupported source_type: {source_type}")
+    location = _safe_location(kind, location)
+    ref = _safe_option(ref, field="ref", pattern=SAFE_REF_RE)
+    package_version = _safe_option(
+        package_version, field="package_version", pattern=SAFE_VERSION_RE,
+    )
+    commit = _safe_option(commit, field="commit", pattern=SAFE_COMMIT_RE)
     root = Path(work_dir).expanduser().resolve()
     root.mkdir(parents=True, exist_ok=True)
     destination = Path(tempfile.mkdtemp(prefix=kind + "_", dir=root))
@@ -150,12 +246,22 @@ def materialize_source(
         source_ref = ref
         commit_sha = commit or archive_sha
     elif kind == "github":
+        try:
+            host, port, ip = resolve_public_target(location)
+        except UnsafeUrlError as exc:
+            raise SourceIngestError(str(exc)) from exc
         repo_path = destination
         command = ["git", "clone", "--depth", "1"]
         if ref:
-            command += ["--branch", ref]
-        command += [location, str(repo_path)]
-        subprocess.run(command, check=True, capture_output=True, text=True)
+            command += [f"--branch={ref}"]
+        command += ["--", location, str(repo_path)]
+        subprocess.run(
+            command,
+            check=True,
+            capture_output=True,
+            text=True,
+            env=_pinned_git_env(host, port, ip),
+        )
         source_ref = ref
         commit_sha = commit or _git_commit(repo_path)
     else:
@@ -163,7 +269,10 @@ def materialize_source(
         package_dir.mkdir()
         target = location if not package_version else f"{location}=={package_version}"
         subprocess.run(
-            [sys.executable, "-m", "pip", "download", "--no-deps", "--dest", str(package_dir), target],
+            [
+                sys.executable, "-m", "pip", "download", "--no-deps",
+                "--dest", str(package_dir), "--", target,
+            ],
             check=True, capture_output=True, text=True,
         )
         archives = sorted(package_dir.iterdir())

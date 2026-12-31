@@ -29,6 +29,18 @@ class BioReportRouteTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["report_id"], "report_1")
 
+    def test_create_report(self):
+        payload = {"case_id": "case_1", "title": "QC"}
+        with mock.patch("routes.bio.resolve_workspace", return_value="ws_1"), \
+             mock.patch("routes.bio.BioCaseRegistry") as registry:
+            registry.return_value.create_report.return_value = {"report_id": "report_1"}
+            response = self.client.post("/api/bio/reports", json=payload)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json["report_id"], "report_1")
+        registry.return_value.create_report.assert_called_once_with(
+            "ws_1", "u1", payload
+        )
+
     def test_report_review_requires_human_action(self):
         with mock.patch("routes.bio.require_human_action", side_effect=Forbidden("human required")):
             response = self.client.post("/api/bio/reports/report_1/review", json={"verdict": "supported"})

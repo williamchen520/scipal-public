@@ -56,6 +56,7 @@ class FakeTaskManager:
 def make_app():
     tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
     app = Flask(__name__)
+    app.secret_key = "test-secret"
     app.register_blueprint(
         build_core_blueprint(db_path=Path(tmp.name) / "x.db", get_retriever=lambda: FakeRetriever())
     )
@@ -76,9 +77,13 @@ class CoreAndQaRouteTests(unittest.TestCase):
 
     def test_health(self) -> None:
         body = self.client.get("/api/health").get_json()
-        self.assertEqual(body["status"], "ok")
-        self.assertEqual(body["version"], APP_VERSION)
-        self.assertIn("db_exists", body)
+        self.assertEqual(body, {"status": "ok"})
+        with self.client.session_transaction() as sess:
+            sess["user_id"] = "tester"
+        detail = self.client.get("/api/health").get_json()
+        self.assertEqual(detail["status"], "ok")
+        self.assertEqual(detail["version"], APP_VERSION)
+        self.assertIn("db_exists", detail)
 
     def test_retrieve_requires_q(self) -> None:
         self.assertEqual(self.client.post("/api/retrieve", json={}).status_code, 400)
@@ -86,6 +91,23 @@ class CoreAndQaRouteTests(unittest.TestCase):
     def test_retrieve_returns_result(self) -> None:
         body = self.client.post("/api/retrieve", json={"q": "sepsis"}).get_json()
         self.assertEqual(body["query"], "sepsis")
+
+    def test_retrieve_get_and_failure(self) -> None:
+        body = self.client.get("/api/retrieve?q=sepsis").get_json()
+        self.assertEqual(body["query"], "sepsis")
+        self.assertEqual(self.client.get("/api/retrieve").status_code, 400)
+
+        def fail():
+            raise RuntimeError("boom")
+
+        app = Flask(__name__)
+        app.register_blueprint(
+            build_core_blueprint(db_path=Path("unused"), get_retriever=fail)
+        )
+        response = app.test_client().post(
+            "/api/retrieve", json={"q": "sepsis"}
+        )
+        self.assertEqual(response.status_code, 500)
 
     def test_qa_ask(self) -> None:
         response = self.client.post("/api/qa/ask", json={"question": "what?"})

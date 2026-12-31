@@ -6,6 +6,7 @@ import os
 
 from flask import Blueprint, jsonify, request, session
 
+from contracts.public_error import public_error
 from services.rag_control.plans import (
     PlanError,
     approve_plan,
@@ -415,7 +416,10 @@ def build_rag_control_blueprint() -> Blueprint:
         except (IdempotencyConflict, IdempotencyInProgress) as exc:
             return jsonify({"error": str(exc)}), 409
         except AdjudicationError as exc:
-            return jsonify({"error": str(exc)}), 409 if "finalized" in str(exc) else 400
+            payload, status = public_error(
+                {"error": str(exc)}, 409 if "finalized" in str(exc) else 400
+            )
+            return jsonify(payload), status
         return jsonify(value), 201
 
     @bp.post("/api/rag/multi/<multi_run_id>/conflicts")
@@ -450,7 +454,10 @@ def build_rag_control_blueprint() -> Blueprint:
         except (IdempotencyConflict, IdempotencyInProgress) as exc:
             return jsonify({"error": str(exc)}), 409
         except AdjudicationError as exc:
-            return jsonify({"error": str(exc)}), 409 if "finalized" in str(exc) else 400
+            payload, status = public_error(
+                {"error": str(exc)}, 409 if "finalized" in str(exc) else 400
+            )
+            return jsonify(payload), status
         return jsonify(value), 201
 
     @bp.get("/api/rag/multi/<multi_run_id>/export.json")
@@ -532,7 +539,10 @@ def build_rag_control_blueprint() -> Blueprint:
                 assigned_by=user_id,
             )
         except AssignmentError as exc:
-            return jsonify({"error": str(exc)}), 409 if "finalized" in str(exc) else 400
+            payload, status = public_error(
+                {"error": str(exc)}, 409 if "finalized" in str(exc) else 400
+            )
+            return jsonify(payload), status
         return jsonify(value), 201
 
     @bp.get("/api/rag/multi/<multi_run_id>/finalization")

@@ -1,15 +1,20 @@
 # App layer on top of the pinned runtime base.
 FROM scipal-base:py312
 
+# Build layers need root; the final runtime user is scipal (UID 10001).
+USER root
+
 # COPY merges into the base image; clean /app so deleted files do not linger.
 RUN rm -rf /app && mkdir -p /app
 WORKDIR /app
 
 COPY . .
 RUN pip install --no-cache-dir "psycopg-pool>=3.2" "gunicorn>=22.0"
-RUN mkdir -p data documents documents_xml logs
+RUN mkdir -p data documents documents_xml logs && chown -R scipal:scipal /app
 COPY deploy/entrypoint.sh /usr/local/bin/scipal-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/scipal-entrypoint.sh && chmod +x /usr/local/bin/scipal-entrypoint.sh
+
+USER scipal
 
 EXPOSE 5000
 

@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from typing import Dict, List
 
+from utils.prompt_guard import redact_secrets
+
 PATTERNS = [
     r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|prompts?)",
     r"disregard\s+(the\s+)?(system|previous)\s+(prompt|instructions?)",
@@ -47,7 +49,8 @@ def sanitize(text: str) -> str:
 
 
 def wrap_untrusted(text: str) -> str:
-    return f"{UNTRUSTED_START}\n{sanitize(text)}\n{UNTRUSTED_END}"
+    cleaned = sanitize(redact_secrets(text or ""))
+    return f"{UNTRUSTED_START}\n{cleaned}\n{UNTRUSTED_END}"
 
 
 def has_injection(text: str) -> bool:

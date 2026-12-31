@@ -16,13 +16,13 @@ class FakeTaskManager:
         self.tasks = {"t1": {"id": "t1", "status": "running"}}
         self.running = {"id": "t1", "status": "running"}
 
-    def get_running_task(self):
+    def get_running_task(self, **kwargs):
         return self.running
 
-    def get_task(self, task_id):
+    def get_task(self, task_id, **kwargs):
         return self.tasks.get(task_id)
 
-    def cancel_task(self, task_id):
+    def cancel_task(self, task_id, **kwargs):
         return task_id in self.tasks
 
 

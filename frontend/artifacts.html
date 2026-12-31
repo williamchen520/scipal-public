@@ -1,50 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script src="/src/csrf.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/src/trusted-types.js"></script>
+  <script src="/src/legacy-events.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SciPal · Artifact Center</title>
-  <style>
-    :root { color-scheme: dark; --bg:#0b1020; --panel:#131c31; --line:#1e3a5f; --text:#e2e8f0; --muted:#94a3b8; --gold:#f5c542; --blue:#38bdf8; --red:#f87171; --green:#4ade80; --orange:#fb923c; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Microsoft YaHei",sans-serif; }
-    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0f1a2e; position:sticky; top:0; z-index:5; }
-    h1 { margin:0; font-size:18px; color:var(--gold); }
-    a { color:var(--blue); text-decoration:none; }
-    main { max-width:1320px; margin:0 auto; padding:20px 18px 60px; }
-    .grid { display:grid; grid-template-columns:380px 1fr; gap:18px; align-items:start; }
-    .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
-    .stack { display:flex; flex-direction:column; gap:8px; }
-    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    button { padding:8px 13px; border:0; border-radius:8px; background:var(--gold); color:#111827; font-weight:700; cursor:pointer; }
-    button.secondary { background:#1e3a5f; color:var(--text); }
-    button.small { padding:5px 9px; font-size:12px; }
-    button:disabled { opacity:.45; cursor:not-allowed; }
-    input, select, textarea { padding:7px 9px; border-radius:7px; border:1px solid #27405f; background:#0f1a2e; color:var(--text); font:inherit; }
-    input[type=password] { width:200px; }
-    textarea { width:100%; min-height:48px; }
-    .muted { color:var(--muted); font-size:13px; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; font-size:12px; }
-    .pill.draft { background:#713f12; color:#fde68a; }
-    .pill.accepted, .pill.formal { background:#14532d; color:#86efac; }
-    .pill.deprecated { background:#7f1d1d; color:#fecaca; }
-    .pill.working { background:#78350f; color:#fde68a; }
-    .pill.private { background:#1e3a5f; color:#bae6fd; }
-    .pill.classified { background:#312e81; color:#c7d2fe; }
-    .pill.ephemeral { background:#334155; color:#cbd5e1; }
-    .item { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; cursor:pointer; }
-    .item:hover, .item.active { border-color:var(--gold); }
-    .item .meta { color:var(--muted); font-size:12px; margin-top:4px; }
-    .kv { display:grid; grid-template-columns:150px 1fr; gap:4px 10px; font-size:13px; }
-    .kv div:nth-child(odd) { color:var(--muted); }
-    .checks { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; font-size:13px; margin:8px 0; }
-    .ok { color:var(--green); } .bad { color:var(--red); }
-    .status { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0f1a2e; font-size:13px; }
-    .status.ok { border-color:var(--green); } .status.bad { border-color:var(--red); }
-    pre { white-space:pre-wrap; word-break:break-word; background:#0b1020; border:1px solid var(--line); padding:10px; border-radius:8px; font-size:12px; max-height:360px; overflow:auto; }
-    .hidden { display:none !important; }
-    @media (max-width:1000px) { .grid, .checks { grid-template-columns:1fr; } }
-  </style>
+  <link rel="stylesheet" href="/css/artifacts.css">
+  <link rel="stylesheet" href="/css/inline-utilities.css">
 </head>
 <body>
 <header>
@@ -54,23 +19,23 @@
 <main>
   <div class="grid">
     <section class="panel">
-      <div class="row" style="justify-content:space-between"><h2>Artifacts</h2><button class="secondary small" onclick="loadArtifacts()">刷新</button></div>
-      <div class="row" style="margin:8px 0">
+      <div class="row u-justify-content-space-between"><h2>Artifacts</h2><button class="secondary small" data-action-click="loadArtifacts">刷新</button></div>
+      <div class="row u-margin-8px-0">
         <select id="state-filter"><option value="all">全部 state</option><option>draft</option><option>accepted</option><option>deprecated</option></select>
         <select id="scope-filter"><option value="all">全部 scope</option><option>working</option><option>formal</option></select>
         <select id="class-filter"><option value="all">全部 class</option><option>claim</option><option>claim_signoff</option><option>assessment</option><option>code</option><option>dataset</option><option>other</option></select>
       </div>
-      <details style="margin:8px 0">
-        <summary class="muted" style="cursor:pointer">新建 artifact</summary>
-        <div class="stack" style="margin-top:8px">
+      <details class="u-margin-8px-0">
+        <summary class="muted u-cursor-pointer">新建 artifact</summary>
+        <div class="stack u-margin-top-8px">
           <div class="row">
             <select id="new-class"><option>other</option><option>claim</option><option>claim_signoff</option><option>assessment</option><option>code</option><option>dataset</option></select>
             <select id="new-mode"><option>classified</option><option>private</option><option>ephemeral</option></select>
             <select id="new-scope"><option>working</option><option>formal</option></select>
           </div>
           <input id="new-claims" placeholder="source claim ids, comma separated">
-          <textarea id="new-content" placeholder="artifact content (JSON / text)" style="min-height:100px"></textarea>
-          <button class="secondary" onclick="createArtifact()">创建 artifact</button>
+          <textarea id="new-content" placeholder="artifact content (JSON / text)" class="u-min-height-100px"></textarea>
+          <button class="secondary" data-action-click="createArtifact">创建 artifact</button>
         </div>
       </details>
       <div class="stack" id="artifacts"><p class="muted">加载中…</p></div>
@@ -79,11 +44,11 @@
     <section class="panel">
       <div id="empty" class="muted">选择一个 artifact。</div>
       <div id="detail" class="hidden">
-        <div class="row" style="justify-content:space-between">
+        <div class="row u-justify-content-space-between">
           <h2 id="artifact-id"></h2>
           <div class="row"><span class="pill" id="scope-pill"></span><span class="pill" id="state-pill"></span><span class="pill" id="mode-pill"></span></div>
         </div>
-        <div class="kv" style="margin-top:10px">
+        <div class="kv u-margin-top-10px">
           <div>class</div><div id="artifact-class"></div>
           <div>owner</div><div id="owner"></div>
           <div>content_hash</div><div id="hash"></div>
@@ -99,29 +64,29 @@
 
         <h3>Deliverables</h3>
         <div class="row">
-          <button class="secondary" onclick="downloadRendition('pdf')">PDF</button>
-          <button class="secondary" onclick="downloadRendition('markdown')">Markdown</button>
-          <button class="secondary" onclick="downloadRendition('docx')">DOCX</button>
-          <button class="secondary" onclick="downloadRendition('kb')">KB bundle</button>
+          <button class="secondary" data-action-click="downloadRendition" data-arg="pdf">PDF</button>
+          <button class="secondary" data-action-click="downloadRendition" data-arg="markdown">Markdown</button>
+          <button class="secondary" data-action-click="downloadRendition" data-arg="docx">DOCX</button>
+          <button class="secondary" data-action-click="downloadRendition" data-arg="kb">KB bundle</button>
         </div>
-        <div class="row" style="margin-top:8px">
+        <div class="row u-margin-top-8px">
           <select id="release-target"><option>external</option><option>pdf</option><option>kb</option><option>docx</option></select>
           <input id="release-note" placeholder="release note (required)">
-          <button onclick="approveRelease()">记录 release approval</button>
+          <button data-action-click="approveRelease">记录 release approval</button>
         </div>
         <div class="status" id="release-status">release 未检查</div>
 
-        <div class="row" style="justify-content:space-between"><h3 style="margin:0">版本历史</h3><div class="row"><button class="secondary small" onclick="exportArtifactMetadata()">导出元数据 JSON</button><input id="metadata-file" type="file" accept=".json,application/json" style="width:auto"><button class="secondary small" onclick="validateArtifactMetadata()">校验元数据</button></div></div>
+        <div class="row u-justify-content-space-between"><h3 class="u-margin-0">版本历史</h3><div class="row"><button class="secondary small" data-action-click="exportArtifactMetadata">导出元数据 JSON</button><input id="metadata-file" type="file" accept=".json,application/json" class="u-width-auto"><button class="secondary small" data-action-click="validateArtifactMetadata">校验元数据</button></div></div>
         <div class="status hidden" id="metadata-check"></div>
         <div class="status hidden" id="bundle-preview"></div>
-        <div class="row"><button class="secondary" onclick="snapshotCurrent()">快照当前 payload</button><button class="secondary" onclick="exportRevisionHistory()">导出修订历史</button><button class="secondary" onclick="exportBundle()">导出 bundle</button><input id="bundle-file" type="file" accept=".json,application/json" style="width:auto"><button class="secondary" onclick="previewBundle()">预览 bundle</button><button class="secondary hidden" id="bundle-confirm" onclick="importBundle()">确认导入 bundle</button></div>
-        <div class="row" style="margin-top:8px">
+        <div class="row"><button class="secondary" data-action-click="snapshotCurrent">快照当前 payload</button><button class="secondary" data-action-click="exportRevisionHistory">导出修订历史</button><button class="secondary" data-action-click="exportBundle">导出 bundle</button><input id="bundle-file" type="file" accept=".json,application/json" class="u-width-auto"><button class="secondary" data-action-click="previewBundle">预览 bundle</button><button class="secondary hidden" id="bundle-confirm" data-action-click="importBundle">确认导入 bundle</button></div>
+        <div class="row u-margin-top-8px">
           <select id="rev-a"></select>
           <select id="rev-b"></select>
-          <button class="secondary" onclick="compareRevisions()">对比 revision</button>
+          <button class="secondary" data-action-click="compareRevisions">对比 revision</button>
         </div>
         <pre id="rev-diff" class="hidden"></pre>
-        <div class="list" id="revisions" style="margin-top:8px"><p class="muted">加载中…</p></div>
+        <div class="list u-margin-top-8px" id="revisions"><p class="muted">加载中…</p></div>
 
         <h3>来源链</h3>
         <div class="status" id="source-chain">未检查</div>
@@ -130,20 +95,20 @@
         <div class="list" id="history-timeline"><p class="muted">加载中…</p></div>
 
         <h3>Payload</h3>
-        <div class="row"><button class="secondary" onclick="previewPayload()">预览</button><a id="download-link" class="muted" href="#" download>下载</a></div>
+        <div class="row"><button class="secondary" data-action-click="previewPayload">预览</button><a id="download-link" class="muted" href="#" download>下载</a></div>
         <pre id="payload-preview" class="hidden"></pre>
 
         <h3>Human actions</h3>
         <div class="row">
-          <button class="secondary" onclick="setFormal()">设为 formal</button>
-          <button class="secondary" onclick="loadPublication()">刷新 gate</button>
-          <button onclick="promoteArtifact()">promote accepted</button>
+          <button class="secondary" data-action-click="setFormal">设为 formal</button>
+          <button class="secondary" data-action-click="loadPublication">刷新 gate</button>
+          <button data-action-click="promoteArtifact">promote accepted</button>
         </div>
-        <div class="row" style="margin-top:8px">
+        <div class="row u-margin-top-8px">
           <select id="storage-mode"><option>classified</option><option>private</option></select>
           <input id="promote-claims" placeholder="source claim ids, comma separated">
         </div>
-        <div class="status" id="action-status" style="margin-top:8px">未执行动作</div>
+        <div class="status u-margin-top-8px" id="action-status">未执行动作</div>
       </div>
     </section>
   </div>
@@ -159,9 +124,8 @@ function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 function token() {
-  return ($("human-token").value || sessionStorage.getItem("scipal-human-token") || "").trim();
+  return $("human-token").value.trim();
 }
-$("human-token").addEventListener("change", () => sessionStorage.setItem("scipal-human-token", token()));
 
 async function api(path, options = {}) {
   const headers = Object.assign({}, options.headers || {});
@@ -185,10 +149,13 @@ function render() {
     (cls === "all" || a.artifact_class === cls)
   );
   $("artifacts").innerHTML = rows.length ? rows.map((a) => `
-    <div class="item" onclick="loadArtifact('${esc(a.artifact_id)}')">
+    <div class="item" data-artifact="${esc(a.artifact_id)}">
       <div><strong>${esc(a.artifact_class)}</strong> <span class="muted">${esc(a.artifact_id)}</span></div>
       <div class="meta">${pill(a.scope)} ${pill(a.state)} ${pill(a.storage_mode)}</div>
     </div>`).join("") : '<p class="muted">没有匹配的 artifact。</p>';
+  $("artifacts").querySelectorAll("[data-artifact]").forEach((el) => {
+    el.addEventListener("click", () => loadArtifact(el.dataset.artifact));
+  });
   $("count-pill").textContent = `${rows.length}/${all.length}`;
 }
 
@@ -293,6 +260,57 @@ async function loadPublication() {
   }
 }
 
+async function downloadRendition(kind) {
+  if (!current) return;
+  try {
+    const res = await fetch(
+      `/api/artifacts/${encodeURIComponent(current.artifact_id)}/${encodeURIComponent(kind)}`
+    );
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || res.statusText);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = kind === "markdown"
+      ? `${current.artifact_id}.md`
+      : kind === "kb"
+        ? `${current.artifact_id}-kb.zip`
+        : `${current.artifact_id}.${kind}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { showActionError(e); }
+}
+
+async function approveRelease() {
+  if (!current) return;
+  const note = $("release-note").value.trim();
+  if (!note) {
+    $("release-status").textContent = "release note is required";
+    $("release-status").className = "status bad";
+    return;
+  }
+  try {
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/release`, {
+      method: "POST",
+      body: JSON.stringify({
+        target: $("release-target").value,
+        note,
+      }),
+    });
+    $("release-status").textContent = `release approved: ${body.release.release_id}`;
+    $("release-status").className = "status ok";
+    await loadPublication();
+  } catch (e) {
+    $("release-status").textContent = e.message;
+    $("release-status").className = "status bad";
+  }
+}
+
 function b64encode(text) {
   return btoa(unescape(encodeURIComponent(text)));
 }
@@ -309,7 +327,7 @@ async function exportBundle() {
     const currentRes = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/payload`);
     if (!currentRes.ok) throw new Error("current payload unavailable");
     const revisionPayloads = await Promise.all(revisionRows.map(async (rev) => {
-      const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${rev.revision}/payload`);
+      const res = await fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${encodeURIComponent(rev.revision)}/payload`);
       if (!res.ok) throw new Error(`revision r${rev.revision} payload unavailable`);
       return {revision: rev.revision, note: rev.note || "", media_type: rev.media_type, content_base64: b64encode(await res.text())};
     }));
@@ -349,7 +367,7 @@ async function previewBundle() {
     el.classList.remove("hidden");
     el.className = "status";
     el.innerHTML = `将创建 working artifact<br>class: <strong>${esc(meta.artifact_class || "other")}</strong><br>` +
-      `revisions: ${revisions.length}<br>` +
+      `revisions: ${esc(revisions.length)}<br>` +
       `current payload: ${data.current ? "yes" : "no"}`;
     $("bundle-confirm").classList.remove("hidden");
   } catch (e) { showActionError(e); }
@@ -472,7 +490,7 @@ async function validateArtifactMetadata() {
     el.className = `status ${issues.length ? "bad" : "ok"}`;
     el.innerHTML = issues.length
       ? `校验失败：<br>${issues.map(esc).join("<br>")}`
-      : `校验通过：${revisions.length} revisions，manifest 一致`;
+      : `校验通过：${esc(revisions.length)} revisions，manifest 一致`;
   } catch (e) { showActionError(e); }
 }
 
@@ -511,16 +529,19 @@ async function loadRevisions() {
   try {
     const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions`);
     const rows = body.revisions || [];
-    $("rev-a").innerHTML = rows.map((r) => `<option value="${r.revision}">r${r.revision}</option>`).join("");
-    $("rev-b").innerHTML = rows.map((r) => `<option value="${r.revision}" ${r === rows[rows.length - 1] ? "selected" : ""}>r${r.revision}</option>`).join("");
+    $("rev-a").innerHTML = rows.map((r) => `<option value="${esc(r.revision)}">r${esc(r.revision)}</option>`).join("");
+    $("rev-b").innerHTML = rows.map((r) => `<option value="${esc(r.revision)}" ${r === rows[rows.length - 1] ? "selected" : ""}>r${esc(r.revision)}</option>`).join("");
     $("revisions").innerHTML = rows.length ? rows.map((r) => `
       <div class="item">
-        <strong>r${r.revision}</strong> <span class="muted">${esc(r.media_type)} · ${r.size_bytes} bytes</span>
+        <strong>r${esc(r.revision)}</strong> <span class="muted">${esc(r.media_type)} · ${esc(r.size_bytes)} bytes</span>
         <div class="meta">${esc(r.content_hash)} · ${esc(r.created_by)} · ${esc(r.created_at)}</div>
         ${r.note ? `<div class="meta">note: ${esc(r.note)}</div>` : ""}
-        <a href="/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${r.revision}/payload">下载 r${r.revision}</a>
-        <button class="secondary small" onclick="restoreRevision(${r.revision})">恢复为当前</button>
+        <a href="/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${encodeURIComponent(r.revision)}/payload">下载 r${esc(r.revision)}</a>
+        <button class="secondary small" data-restore-revision="${esc(r.revision)}">恢复为当前</button>
       </div>`).join("") : '<p class="muted">还没有 revision 快照。</p>';
+    $("revisions").querySelectorAll("[data-restore-revision]").forEach((btn) => {
+      btn.addEventListener("click", () => restoreRevision(btn.dataset.restoreRevision));
+    });
   } catch (e) {
     $("revisions").innerHTML = `<p class="status bad">${esc(e.message)}</p>`;
   }
@@ -530,7 +551,7 @@ async function restoreRevision(revision) {
   if (!current) return;
   if (!confirm(`恢复 r${revision} 为当前 payload？这会更新 manifest content_hash。`)) return;
   try {
-    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${revision}/restore`, {
+    const body = await api(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${encodeURIComponent(revision)}/restore`, {
       method: "POST", body: JSON.stringify({actor: "human"})
     });
     $("action-status").textContent = `restored r${body.restored_revision}`;
@@ -546,8 +567,8 @@ async function compareRevisions() {
   if (!a || !b) return showActionError(new Error("需要两个 revision"));
   try {
     const [ra, rb] = await Promise.all([
-      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${a}/payload`),
-      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${b}/payload`),
+      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${encodeURIComponent(a)}/payload`),
+      fetch(`/api/artifacts/${encodeURIComponent(current.artifact_id)}/revisions/${encodeURIComponent(b)}/payload`),
     ]);
     if (!ra.ok || !rb.ok) throw new Error("revision payload 读取失败");
     const ta = await ra.text();

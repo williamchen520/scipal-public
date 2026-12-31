@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "libraries.write",
+  "title": "Platform library registry create and delete",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user"
+  ],
+  "entrypoints": [
+    "http"
+  ],
+  "resources": [
+    "library"
+  ],
+  "actions": [
+    "create",
+    "delete"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "libraries.create"},
+    {"method": "DELETE", "endpoint": "libraries.remove"}
+  ],
+  "invariants": [
+    {
+      "id": "LIBRARY-001",
+      "statement": "create 需要可解析 workspace（否则 401）、write 权限（否则 403）与登录 user；kind=code 必须提供 config.repo_url（否则 400）；服务层 LibraryError 映射 400；成功返回 201 与 library。",
+      "denial": "无 workspace/权限仍创建、code library 缺 repo_url 被接受、或错误未 400 时失败。",
+      "implementation": "routes/libraries.py",
+      "tests": [
+        "tests/test_libraries_routes.py::LibraryRouteTests.test_create_code_library",
+        "tests/test_libraries_routes.py::LibraryRouteTests.test_code_library_requires_repo_url",
+        "tests/test_libraries_routes.py::LibraryRouteTests.test_create_requires_workspace_and_write_permission",
+        "tests/test_libraries_routes.py::LibraryRouteTests.test_create_maps_library_error_to_400"
+      ]
+    },
+    {
+      "id": "LIBRARY-002",
+      "statement": "delete 需要可解析 workspace（否则 401）与 manage_workspace 权限（否则 403）；library 必须存在且属于当前 workspace（否则 404）；成功删除返回 200 ok+library_id。",
+      "denial": "无管理权限仍删除、跨 workspace library 被删除、或成功未返回 ok 时失败。",
+      "implementation": "routes/libraries.py",
+      "tests": [
+        "tests/test_libraries_routes.py::LibraryRouteTests.test_delete_requires_manage_workspace_and_deletes_owned_library"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 library 列表/详情读取端点与创建/删除存储实现。",
+    "不覆盖 code_libraries 代理写操作（见 code_libraries.write）。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "visibility": "默认 private",
+    "permissions": "create 需要 write；delete 需要 manage_workspace",
+    "code_config": "kind=code 必须 config.repo_url",
+    "errors": "LibraryError -> 400；无 workspace 401；无权限 403"
+  },
+  "migration": null
+}

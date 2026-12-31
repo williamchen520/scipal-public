@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "id": "bio.write",
+  "title": "Bio workbench writes: cases, runs, steps, code materialization, tool governance, incidents and platform operations",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "bio_tool",
+    "bio_run",
+    "bio_site",
+    "bio_data_asset",
+    "bio_site_job",
+    "bio_operation",
+    "bio_case",
+    "bio_task_graph",
+    "bio_report",
+    "bio_review",
+    "bio_observation",
+    "bio_decision_trace",
+    "bio_code_workspace",
+    "bio_code_derivation",
+    "bio_code_materialization",
+    "bio_tool_release",
+    "bio_approval",
+    "bio_tool_contract",
+    "bio_inspection_episode",
+    "bio_inspection_skill",
+    "bio_incident",
+    "bio_repair",
+    "bio_step",
+    "bio_checkpoint",
+    "bio_sampling_plan",
+    "bio_sampling_manifest",
+    "bio_validation"
+  ],
+  "actions": [
+    "tools_create",
+    "runs_create",
+    "sites_create",
+    "data_assets_create",
+    "schedule",
+    "site_runner_token",
+    "site_jobs_create",
+    "site_jobs_claim",
+    "site_jobs_complete",
+    "operation_retry",
+    "operation_cancel",
+    "bio_cases_create",
+    "bio_task_graphs_create",
+    "bio_task_graphs_approve",
+    "bio_case_mode_set",
+    "bio_reports_create",
+    "bio_reviews_create",
+    "bio_observations_create",
+    "bio_decision_traces_create",
+    "bio_report_review",
+    "bio_report_signoff",
+    "bio_run_review_create",
+    "bio_computed_evidence",
+    "code_workspaces_create",
+    "code_derivations_create",
+    "code_derivation_materialize",
+    "code_materialization_validate",
+    "code_materialization_harness",
+    "tool_releases_create",
+    "tool_releases_approve",
+    "tool_releases_retire",
+    "approvals_create",
+    "approvals_revoke",
+    "tool_contract_create",
+    "tool_contract_submit",
+    "tool_contract_approve",
+    "tool_contract_deprecate",
+    "tool_contract_retire",
+    "tool_contract_inspect",
+    "tool_inspection_episode_feedback",
+    "tool_inspection_skill_propose",
+    "tool_inspection_skill_review",
+    "bio_incident_create",
+    "bio_incident_close",
+    "bio_repair_create",
+    "bio_incident_resume",
+    "bio_repair_approve",
+    "bio_run_steps_initialize",
+    "bio_run_step_approve",
+    "bio_run_branch_create",
+    "bio_sampling_plan_create",
+    "bio_sampling_manifest_create",
+    "bio_validation_create",
+    "bio_validation_approve",
+    "bio_platform_refresh_providers"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "bio.tools_create"},
+    {"method": "POST", "endpoint": "bio.runs_create"},
+    {"method": "POST", "endpoint": "bio.sites_create"},
+    {"method": "POST", "endpoint": "bio.data_assets_create"},
+    {"method": "POST", "endpoint": "bio.schedule"},
+    {"method": "POST", "endpoint": "bio.site_runner_token"},
+    {"method": "POST", "endpoint": "bio.site_jobs_create"},
+    {"method": "POST", "endpoint": "bio.site_jobs_claim"},
+    {"method": "POST", "endpoint": "bio.site_jobs_complete"},
+    {"method": "POST", "endpoint": "bio.operation_retry"},
+    {"method": "POST", "endpoint": "bio.operation_cancel"},
+    {"method": "POST", "endpoint": "bio.bio_cases_create"},
+    {"method": "POST", "endpoint": "bio.bio_task_graphs_create"},
+    {"method": "POST", "endpoint": "bio.bio_task_graphs_approve"},
+    {"method": "POST", "endpoint": "bio.bio_case_mode_set"},
+    {"method": "POST", "endpoint": "bio.bio_reports_create"},
+    {"method": "POST", "endpoint": "bio.bio_reviews_create"},
+    {"method": "POST", "endpoint": "bio.bio_observations_create"},
+    {"method": "POST", "endpoint": "bio.bio_decision_traces_create"},
+    {"method": "POST", "endpoint": "bio.bio_report_review"},
+    {"method": "POST", "endpoint": "bio.bio_report_signoff"},
+    {"method": "POST", "endpoint": "bio.bio_run_review_create"},
+    {"method": "POST", "endpoint": "bio.bio_computed_evidence"},
+    {"method": "POST", "endpoint": "bio.code_workspaces_create"},
+    {"method": "POST", "endpoint": "bio.code_derivations_create"},
+    {"method": "POST", "endpoint": "bio.code_derivation_materialize"},
+    {"method": "POST", "endpoint": "bio.code_materialization_validate"},
+    {"method": "POST", "endpoint": "bio.code_materialization_harness"},
+    {"method": "POST", "endpoint": "bio.tool_releases_create"},
+    {"method": "POST", "endpoint": "bio.tool_releases_approve"},
+    {"method": "POST", "endpoint": "bio.tool_releases_retire"},
+    {"method": "POST", "endpoint": "bio.approvals_create"},
+    {"method": "POST", "endpoint": "bio.approvals_revoke"},
+    {"method": "POST", "endpoint": "bio.tool_contract_create"},
+    {"method": "POST", "endpoint": "bio.tool_contract_submit"},
+    {"method": "POST", "endpoint": "bio.tool_contract_approve"},
+    {"method": "POST", "endpoint": "bio.tool_contract_deprecate"},
+    {"method": "POST", "endpoint": "bio.tool_contract_retire"},
+    {"method": "POST", "endpoint": "bio.tool_contract_inspect"},
+    {"method": "POST", "endpoint": "bio.tool_inspection_episode_feedback"},
+    {"method": "POST", "endpoint": "bio.tool_inspection_skill_propose"},
+    {"method": "POST", "endpoint": "bio.tool_inspection_skill_review"},
+    {"method": "POST", "endpoint": "bio.bio_incident_create"},
+    {"method": "POST", "endpoint": "bio.bio_incident_close"},
+    {"method": "POST", "endpoint": "bio.bio_repair_create"},
+    {"method": "POST", "endpoint": "bio.bio_incident_resume"},
+    {"method": "POST", "endpoint": "bio.bio_repair_approve"},
+    {"method": "POST", "endpoint": "bio.bio_run_steps_initialize"},
+    {"method": "POST", "endpoint": "bio.bio_run_step_approve"},
+    {"method": "POST", "endpoint": "bio.bio_run_branch_create"},
+    {"method": "POST", "endpoint": "bio.bio_sampling_plan_create"},
+    {"method": "POST", "endpoint": "bio.bio_sampling_manifest_create"},
+    {"method": "POST", "endpoint": "bio.bio_validation_create"},
+    {"method": "POST", "endpoint": "bio.bio_validation_approve"},
+    {"method": "POST", "endpoint": "bio.bio_platform_refresh_providers"}
+  ],
+  "invariants": [
+    {
+      "id": "BIO-001",
+      "statement": "tools/runs 创建要求已认证（否则 401）与可用工作区（否则 403）；委托 register_tool/create_bio_run；执行 API v1 envelope 经适配后 201，错误码保留（unsupported_api_version 400、workspace_mismatch 403），响应通过契约校验。",
+      "denial": "未认证仍写入、workspace_mismatch 未 403、错误码丢失、或成功响应未校验时失败。",
+      "implementation": "routes/bio.py",
+      "tests": [
+        "tests/test_bio_routes.py::BioRouteTest.test_requires_authentication",
+        "tests/test_bio_routes.py::BioRouteTest.test_register_tool",
+        "tests/test_bio_routes.py::BioRouteTest.test_create_run",
+        "tests/test_bio_routes.py::BioRouteTest.test_create_run_accepts_execution_api_v1_envelope",
+        "tests/test_bio_routes.py::BioRouteTest.test_create_run_external_api_error_preserves_code",
+        "tests/test_bio_routes.py::BioRouteTest.test_create_run_external_accepts_waiting_human_status",
+        "tests/test_bio_routes.py::BioRouteTest.test_create_run_external_workspace_mismatch_preserves_code"
+      ]
+    },
+    {
+      "id": "BIO-002",
+      "statement": "sites/data-assets 创建委托 SiteRegistry.register_site/register_data_asset（成功 201）；schedule 委托 schedule 并返回 {ok:true,...}；SiteRegistryError 映射 400 并保留 code。",
+      "denial": "领域错误未 400/code 丢失、成功状态码不符、或未委托 registry 时失败。",
+      "implementation": "routes/bio.py",
+      "tests": [
+        "tests/test_bio_routes.py::BioRouteTest.test_register_site",
+        "tests/test_bio_routes.py::BioRouteTest.test_register_data_asset",
+        "tests/test_bio_routes.py::BioRouteTest.test_schedule_denial_returns_code"
+      ]
+    },
+    {
+      "id": "BIO-003",
+      "statement": "site runner token 要求 site 存在（否则 404）并返回 201；site-jobs 入队 201；claim 使用 X-SCIPAL-Runner-Token（无效 401）；complete 委托 SiteJobRegistry；SiteJobError 映射 401/404/400。",
+      "denial": "无效 runner token 可领取、缺失 site 仍签发、或错误映射不符时失败。",
+      "implementation": "routes/bio.py",
+      "tests": [
+        "tests/test_bio_site_jobs_routes.py::BioSiteJobRouteTest.test_issue_runner_token",
+        "tests/test_bio_site_jobs_routes.py::BioSiteJobRouteTest.test_issue_runner_token_missing_site",
+        "tests/test_bio_site_jobs_routes.py::BioSiteJobRouteTest.test_create_site_job",
+        "tests/test_bio_site_jobs_routes.py::BioSiteJobRouteTest.test_claim_with_runner_token",
+        "tests/test_bio_site_jobs_routes.py::BioSiteJobRouteTest.test_claim_invalid_token",
+        "tests/test_bio_site_jobs_routes.py::BioSiteJobRouteTest.test_complete_site_job"
+      ]
+    },
+    {
+      "id": "BIO-004",
+      "statement": "operation retry 需要 human action；operations retry/cancel 委托 OperationRegistry，冲突映射 409，成功返回 registry 结果。",
+      "denial": "非人类可重试、冲突未 409、或未委托 registry 时失败。",
+      "implementation": "routes/bio.py",
+      "tests": [
+        "tests/test_bio_operations_routes.py::BioOperationRouteTest.test_retry_requires_human",
+        "tests/test_bio_operations_routes.py::BioOperationRouteTest.test_retry_operation",
+        "tests/test_bio_operations_routes.py::BioOperationRouteTest.test_retry_conflict",
+        "tests/test_bio_operations_routes.py::BioOperationRouteTest.test_cancel_operation",
+        "tests/test_bio_operations_routes.py::BioOperationRouteTest.test_cancel_not_possible"
+      ]
+    },
+    {
+      "id": "BIO-005",
+      "statement": "bio case 与 task-graph 创建委托 BioCaseRegistry（201）；task-graph approve 与 case mode set 需要 human action（403）；BioCaseError 按 code 映射 404/409/400。",
+      "denial": "非人类可审批/切模式、领域错误映射错误、或成功状态码不符时失败。",
+      "implementation": "routes/bio_case_routes.py",
+      "tests": [
+        "tests/test_bio_case_routes.py::BioCaseRouteTest.test_create_case",
+        "tests/test_bio_case_routes.py::BioCaseRouteTest.test_create_task_graph",
+        "tests/test_bio_case_routes.py::BioCaseRouteTest.test_approve_requires_human_action",
+        "tests/test_bio_case_routes.py::BioCaseRouteTest.test_approve_task_graph",
+        "tests/test_bio_modes.py::BioModeRouteTest.test_mode_change_requires_human_action",
+        "tests/test_bio_modes.py::BioModeRouteTest.test_mode_change"
+      ]
+    },
+    {
+      "id": "BIO-006",
+      "statement": "reports/reviews/observations/decision-traces 创建委托 BioCaseRegistry（201）；report review 与 signoff 需要 human action，未 reviewed 的 signoff 映射 409；run review 强制 subject_type=run。",
+      "denial": "未审查仍 signoff、review 未走 human gate、subject_type 可被客户端伪造、或成功状态码不符时失败。",
+      "implementation": "routes/bio_case_routes.py",
+      "tests": [
+        "tests/test_bio_case_routes.py::BioCaseRouteTest.test_observation",
+        "tests/test_bio_case_routes.py::BioCaseRouteTest.test_create_review",
+        "tests/test_bio_case_routes.py::BioCaseRouteTest.test_create_decision_trace",
+        "tests/test_bio_report_routes.py::BioReportRouteTest.test_create_report",
+        "tests/test_bio_report_routes.py::BioReportRouteTest.test_report_review_requires_human_action",
+        "tests/test_bio_report_routes.py::BioReportRouteTest.test_report_review",
+        "tests/test_bio_report_routes.py::BioReportRouteTest.test_signoff_requires_reviewed",
+        "tests/test_bio_run_detail_routes.py::BioRunDetailRouteTest.test_create_review_injects_run_subject"
+      ]
+    },
+    {
+      "id": "BIO-007",
+      "statement": "computed-evidence 要求 claim_id（400）、run 存在（404）；经 attach_computed_from_run(actor=user) 写入，成功 201，BioEvidenceError 映射 400 并保留 code。",
+      "denial": "缺 claim_id 仍写入、缺失 run 未 404、或未以 actor 写入时失败。",
+      "implementation": "routes/bio_case_routes.py",
+      "tests": [
+        "tests/test_bio_evidence.py::BioEvidenceRouteTest.test_route",
+        "tests/test_bio_evidence.py::BioEvidenceRouteTest.test_claim_required",
+        "tests/test_bio_evidence.py::BioEvidenceTest.test_attach_uses_existing_claim_write_path"
+      ]
+    },
+    {
+      "id": "BIO-008",
+      "statement": "code workspace/derivation 创建委托 CodeWorkspaceRegistry（201）；materialize 需要 human action；validate/harness 委托 materialization registry 并按 400/404/409/503 映射错误。",
+      "denial": "非人类可物化、错误状态码不符、或成功未返回记录时失败。",
+      "implementation": "routes/bio_code_routes.py",
+      "tests": [
+        "tests/test_bio_code_workspaces_routes.py::CodeWorkspaceRouteTest.test_create_workspace",
+        "tests/test_bio_code_workspaces_routes.py::CodeWorkspaceRouteTest.test_create_workspace_error_code",
+        "tests/test_bio_code_workspaces_routes.py::CodeWorkspaceRouteTest.test_create_derivation",
+        "tests/test_bio_code_workspaces_routes.py::CodeWorkspaceRouteTest.test_create_candidate_from_proposal",
+        "tests/test_bio_code_materialization_routes.py::CodeMaterializationRouteTest.test_create_derivation_from_h5_patch_proposal",
+        "tests/test_bio_code_materialization_routes.py::CodeMaterializationRouteTest.test_materialize_route_requires_human_and_returns_record",
+        "tests/test_bio_code_materialization_routes.py::CodeMaterializationRouteTest.test_materialize_route_rejects_non_human",
+        "tests/test_bio_code_materialization_routes.py::CodeMaterializationRouteTest.test_validation_and_harness_routes",
+        "tests/test_bio_code_materialization_routes.py::CodeMaterializationRouteTest.test_materialization_error_status_mapping"
+      ]
+    },
+    {
+      "id": "BIO-009",
+      "statement": "tool release 创建/审批/退役与 approval 创建/撤销需要 human action；approval_id 透传递；ToolReleaseError/ApprovalError 映射 400 并保留 code。",
+      "denial": "非人类可审批/退役/撤销、approval_id 丢失、或错误码丢失时失败。",
+      "implementation": "routes/bio_code_routes.py",
+      "tests": [
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_create_release",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_create_release_requires_human_action",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_create_passes_freeze_approval_id",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_approve_requires_human_action",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_approve_success",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_approve_passes_approval_id",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_create_approval_requires_human_action",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_create_approval",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_revoke_approval",
+        "tests/test_platform_rollback_ops.py::RetireRouteTest.test_release_retire_requires_human",
+        "tests/test_platform_rollback_ops.py::RetireRouteTest.test_contract_and_release_retire"
+      ]
+    },
+    {
+      "id": "BIO-010",
+      "statement": "tool contract create/submit/approve/deprecate/retire 按生命周期委托 ToolContractRegistry，approve/deprecate/retire 需要 human action；inspect 记录检查 episode 并返回 draft 需人工审查状态。",
+      "denial": "非人类可审批/退役、状态机错误未映射、或 inspect 未记录 episode 时失败。",
+      "implementation": "routes/bio_governance_routes.py",
+      "tests": [
+        "tests/test_bio_tool_contracts_routes.py::ToolContractRouteTest.test_create_list_detail",
+        "tests/test_bio_tool_contracts_routes.py::ToolContractRouteTest.test_submit",
+        "tests/test_bio_tool_contracts_routes.py::ToolContractRouteTest.test_approve_requires_human",
+        "tests/test_bio_tool_contracts_routes.py::ToolContractRouteTest.test_approve_and_deprecate",
+        "tests/test_platform_rollback_ops.py::RetireRouteTest.test_contract_retire_requires_human",
+        "tests/test_platform_rollback_ops.py::RetireRouteTest.test_contract_and_release_retire",
+        "tests/test_tool_inspection_memory.py::ToolInspectionMemoryRouteTest.test_inspect_records_episode"
+      ]
+    },
+    {
+      "id": "BIO-011",
+      "statement": "inspection episode feedback 与 skill review 需要 human action；feedback 仅允许 draft 状态（否则 409 并保留 code）；skill propose 返回 201；反馈/审查会写入 BioCaseRegistry review，verdict 由 skill/episode 状态决定。",
+      "denial": "非 draft 可反馈、非人类可审查、verdict 错误、或未写 review 时失败。",
+      "implementation": "routes/bio_governance_routes.py",
+      "tests": [
+        "tests/test_tool_inspection_memory.py::ToolInspectionMemoryRouteTest.test_episode_feedback_requires_human",
+        "tests/test_tool_inspection_memory.py::ToolInspectionMemoryRouteTest.test_episode_feedback_rejects_non_draft_status",
+        "tests/test_tool_inspection_memory.py::ToolInspectionMemoryRouteTest.test_episode_feedback_records_cause_and_review",
+        "tests/test_tool_inspection_memory.py::ToolInspectionMemoryRouteTest.test_skill_proposal_and_review_requires_human"
+      ]
+    },
+    {
+      "id": "BIO-012",
+      "statement": "incident report/repair create 委托 IncidentRegistry（201）；repair approve、incident close/resume 需要 human action；IncidentError 按 code 映射 404/409/400。",
+      "denial": "非人类可关闭/恢复/批准修复、错误映射不符、或成功状态码不符时失败。",
+      "implementation": "routes/bio_governance_routes.py",
+      "tests": [
+        "tests/test_bio_incidents.py::IncidentRouteTest.test_create_incident",
+        "tests/test_bio_incidents.py::IncidentRouteTest.test_repair_create",
+        "tests/test_bio_incidents.py::IncidentRouteTest.test_repair_approve_requires_human",
+        "tests/test_bio_incidents.py::IncidentRouteTest.test_repair_approve_close_and_resume",
+        "tests/test_bio_incidents.py::IncidentRouteTest.test_close_requires_human",
+        "tests/test_bio_incidents.py::IncidentRouteTest.test_resume_requires_human"
+      ]
+    },
+    {
+      "id": "BIO-013",
+      "statement": "run steps 初始化与 branch 创建委托 BioStepRegistry；step approve 需要 human action；BioStepError 按 code 映射 404/409/400。",
+      "denial": "非人类可批准步骤、状态错误未 409、或成功状态码不符时失败。",
+      "implementation": "routes/bio_step_routes.py",
+      "tests": [
+        "tests/test_bio_steps_routes.py::BioStepRouteTest.test_initialize_steps",
+        "tests/test_bio_steps_routes.py::BioStepRouteTest.test_approve_requires_human_action",
+        "tests/test_bio_steps_routes.py::BioStepRouteTest.test_approve",
+        "tests/test_bio_steps_routes.py::BioStepRouteTest.test_branch",
+        "tests/test_bio_steps_routes.py::BioStepRouteTest.test_step_error_mapping"
+      ]
+    },
+    {
+      "id": "BIO-014",
+      "statement": "sampling plan/manifest 与 validation record 创建委托 registry（201）；validation approve 需要 human action，非法状态转换映射 409。",
+      "denial": "非人类可批准、非法转换未 409、或成功状态码不符时失败。",
+      "implementation": "routes/bio_step_routes.py",
+      "tests": [
+        "tests/test_bio_sampling_validation_routes.py::BioSamplingValidationRouteTest.test_create_list_sampling_plan",
+        "tests/test_bio_sampling_validation_routes.py::BioSamplingValidationRouteTest.test_create_list_manifest",
+        "tests/test_bio_sampling_validation_routes.py::BioSamplingValidationRouteTest.test_create_validation",
+        "tests/test_bio_sampling_validation_routes.py::BioSamplingValidationRouteTest.test_approval_requires_human_action",
+        "tests/test_bio_sampling_validation_routes.py::BioSamplingValidationRouteTest.test_approval",
+        "tests/test_bio_sampling_validation_routes.py::BioSamplingValidationRouteTest.test_invalid_transition_maps_to_conflict"
+      ]
+    },
+    {
+      "id": "BIO-015",
+      "statement": "platform refresh-providers 要求已认证与工作区，委托 refresh_provider_health 并返回结果。",
+      "denial": "未认证可刷新、未委托刷新实现、或响应不符时失败。",
+      "implementation": "routes/bio_governance_routes.py",
+      "tests": [
+        "tests/test_provider_health.py::ProviderHealthRouteTest.test_route"
+      ]
+    },
+    {
+      "id": "BIO-016",
+      "statement": "所有 human-gated 写端点（approve、signoff、retire、close、resume、feedback、mode change、materialize）统一通过 require_human_action；非人类身份返回 403，不执行业务写入。",
+      "denial": "agent/worker 可绕过 human gate 执行审批、退役、关闭、恢复或反馈时失败。",
+      "implementation": "routes/bio.py",
+      "tests": [
+        "tests/test_bio_case_routes.py::BioCaseRouteTest.test_approve_requires_human_action",
+        "tests/test_bio_report_routes.py::BioReportRouteTest.test_report_review_requires_human_action",
+        "tests/test_bio_modes.py::BioModeRouteTest.test_mode_change_requires_human_action",
+        "tests/test_bio_operations_routes.py::BioOperationRouteTest.test_retry_requires_human",
+        "tests/test_bio_sampling_validation_routes.py::BioSamplingValidationRouteTest.test_approval_requires_human_action",
+        "tests/test_bio_steps_routes.py::BioStepRouteTest.test_approve_requires_human_action",
+        "tests/test_bio_tool_contracts_routes.py::ToolContractRouteTest.test_approve_requires_human",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_create_release_requires_human_action",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_approve_requires_human_action",
+        "tests/test_bio_tool_release_routes.py::ToolReleaseRouteTest.test_create_approval_requires_human_action",
+        "tests/test_tool_inspection_memory.py::ToolInspectionMemoryRouteTest.test_episode_feedback_requires_human",
+        "tests/test_tool_inspection_memory.py::ToolInspectionMemoryRouteTest.test_skill_proposal_and_review_requires_human",
+        "tests/test_bio_incidents.py::IncidentRouteTest.test_repair_approve_requires_human",
+        "tests/test_bio_incidents.py::IncidentRouteTest.test_close_requires_human",
+        "tests/test_bio_incidents.py::IncidentRouteTest.test_resume_requires_human",
+        "tests/test_platform_rollback_ops.py::RetireRouteTest.test_contract_retire_requires_human",
+        "tests/test_platform_rollback_ops.py::RetireRouteTest.test_release_retire_requires_human",
+        "tests/test_bio_code_materialization_routes.py::CodeMaterializationRouteTest.test_materialize_route_rejects_non_human"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖 bio 读取/列表/详情/报告导出端点与 registry/registry 存储实现内部。",
+    "不覆盖 PostgreSQL 事务/迁移、真实工具执行、真实代码物化与外部服务调用。",
+    "不覆盖前端 bio 工作台渲染。"
+  ],
+  "defaults": {
+    "authentication": "session user_id 或 principal user_id",
+    "workspace": "resolve_workspace(db_path)",
+    "human_gate": "require_human_action",
+    "human_error": "403 Forbidden",
+    "error_payload": "public_error 映射，保留 code",
+    "truncation": "各 registry 默认值"
+  },
+  "migration": null
+}

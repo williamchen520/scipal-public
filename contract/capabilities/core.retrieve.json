@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "core.retrieve",
+  "title": "Core retrieval endpoint",
+  "owner": "project-owner",
+  "status": "active",
+  "identities": [
+    "local_user",
+    "internal_agent",
+    "service_token"
+  ],
+  "entrypoints": [
+    "http",
+    "mcp"
+  ],
+  "resources": [
+    "retrieval_result"
+  ],
+  "actions": [
+    "retrieve"
+  ],
+  "routes": [
+    {"method": "POST", "endpoint": "core.retrieve"}
+  ],
+  "invariants": [
+    {
+      "id": "RETRIEVE-001",
+      "statement": "/api/retrieve 支持 GET 与 POST；q 必填（缺失 400）；成功返回查询结果；检索器异常映射 500。",
+      "denial": "缺 q 仍检索、GET/POST 结果缺失、或检索器异常未 500 时失败。",
+      "implementation": "routes/core.py",
+      "tests": [
+        "tests/test_core_qa_routes.py::CoreAndQaRouteTests.test_retrieve_requires_q",
+        "tests/test_core_qa_routes.py::CoreAndQaRouteTests.test_retrieve_returns_result",
+        "tests/test_core_qa_routes.py::CoreAndQaRouteTests.test_retrieve_get_and_failure"
+      ]
+    }
+  ],
+  "non_goals": [
+    "不覆盖检索器实现、排序与数据库查询。",
+    "不覆盖 health 端点与 QA/agentic 路由。",
+    "不覆盖 PostgreSQL 真实事务/迁移。"
+  ],
+  "defaults": {
+    "q": "GET query 或 POST json 必填",
+    "top_paragraphs": "默认 6",
+    "top_figures": "默认 3",
+    "errors": "缺 q 400；检索器异常 500"
+  },
+  "migration": null
+}

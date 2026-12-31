@@ -1,4 +1,5 @@
-# Push branches to GitHub (main) and Gitee (mirror)
+# Push branches to GitHub (private main) and the Gitee private dev mirror.
+# This script must never target the public snapshot repositories.
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/push_all.ps1
 
 $ErrorActionPreference = "Stop"
@@ -44,6 +45,19 @@ Ensure-Remote -Name "origin" -Url $defaults.origin
 
 Write-Host "==> fetch GitHub"
 Invoke-GitWithRetry -GitArgs @("fetch", "github") -Label "fetch github"
+
+Write-Host "==> fetch Gitee"
+Invoke-GitWithRetry -GitArgs @("fetch", "origin") -Label "fetch gitee"
+
+# Gitee was rewritten and rebuilt on 2026-12-31. Until GitHub history is
+# migrated to the same rewritten base, github/dev is not an ancestor-safe
+# source for Gitee. Refuse instead of relying on a remote rejection or an
+# accidental force-push to reintroduce the old public history.
+Write-Host "==> verify Gitee can fast-forward from github/dev"
+& git -C $repo merge-base --is-ancestor origin/dev github/dev
+if ($LASTEXITCODE -ne 0) {
+    throw "Gitee origin/dev is not an ancestor of github/dev. Refusing to mirror old GitHub history over rewritten Gitee history; migrate/rewrite the GitHub remote first."
+}
 
 Write-Host "==> GitHub: DSH-dev mirror of dev"
 Invoke-GitWithRetry -GitArgs @("push", "github", "github/dev:DSH-dev") -Label "push github DSH-dev"

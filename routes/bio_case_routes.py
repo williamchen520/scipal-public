@@ -1,11 +1,15 @@
 """Bio case, report, review, and read-model routes."""
 from __future__ import annotations
 
+from contracts.public_error import public_error
+
+
 def register_routes(bp, context, error, _bio) -> None:
     # route group
     def bio_case_error(exc: _bio.BioCaseError):
         status = 404 if exc.code in {"case_not_found", "task_graph_not_approvable", "report_not_found"} else 409 if exc.code in {"report_signed", "report_not_reviewed"} else 400
-        return _bio.jsonify({"error": str(exc), "code": exc.code}), status
+        payload, status = public_error({"error": str(exc), "code": exc.code}, status)
+        return _bio.jsonify(payload), status
 
     @bp.post("/api/bio/cases")
     def bio_cases_create():
@@ -371,6 +375,5 @@ def register_routes(bp, context, error, _bio) -> None:
         except _bio.BioCaseError as exc:
             return bio_case_error(exc)
         return _bio.jsonify(row)
-
 
 
