@@ -194,8 +194,8 @@ If you use SciPal in research, please cite the archived software release:
 ```text
 Concept DOI: 10.5281/zenodo.24753778
 Concept URL: https://doi.org/10.5281/zenodo.24753778
-Current archived release DOI: 10.5281/zenodo.25687510
-Current archived release URL: https://doi.org/10.5281/zenodo.25687510
+Current archived release DOI: 10.5281/zenodo.25833916
+Current archived release URL: https://doi.org/10.5281/zenodo.25833916
 ```
 
 Machine-readable citation metadata is available in

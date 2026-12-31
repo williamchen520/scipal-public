@@ -7,11 +7,11 @@
 
 ```text
 VERSION:       V33.97
-Tag:           v33.97-research-preview（2026-12-29 创建并推送 GitHub / Gitee）
+Tag:           v33.97-research-preview（2026-12-29 创建并推送 GitHub / Gitee；保留为原发布 tag）
 Concept DOI:   10.5281/zenodo.24753778
-当前已归档 DOI: 10.5281/zenodo.25687510（Zenodo version v0.1.5-preview，2026-12-27）
-V33.97 归档 DOI: 待本次发布归档后回填（不覆写已发布 DOI）
-Source commit: f82d54f6ec7aa1f3c1a7529b2d780db3b02fbca0
+V33.97 归档 DOI: 10.5281/zenodo.25833916（2026-12-31）
+旧归档 DOI:    10.5281/zenodo.25687510（v0.1.5-preview，2026-12-27；不覆写）
+Source commit: 88d7ff1f1babad5d8c97def5a3500fb7a83c164c
 ```
 
 ## 主题
@@ -93,7 +93,7 @@ manifest: dist/scipal-V33.97-manifest.json
 
 ```text
 research preview，不是生产服务；不用于临床或受监管决策
-V33.97 的 Zenodo 归档 DOI 尚未发布；当前已归档版本仍是 v0.1.5-preview
+V33.97 已归档为 10.5281/zenodo.25833916；旧 v0.1.5-preview 记录保持不变
 TES/HPC 真实硬件验证仍暂停（仅 pre-research）
 legacy-size-gate 退场计划在本 release 之后单独执行
 DSH 是可选外部 agent runtime；Harness 控制面属于 SciPal

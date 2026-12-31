@@ -12,7 +12,7 @@ Candidate build:  V33.98
 Current VERSION:  V33.97（本候选未修改）
 Baseline dev:     fa9da2c3
 Tag:              未创建
-Zenodo DOI:       未变更（当前已归档 v0.1.5-preview / 10.5281/zenodo.25687510）
+Zenodo DOI:       当前已归档 V33.97 / 10.5281/zenodo.25833916
 Source commit:    待正式发布时固定
 ```
 

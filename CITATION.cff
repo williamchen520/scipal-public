@@ -1,11 +1,10 @@
-# NOTE: V33.97 has not been re-archived on Zenodo. Do not bind the old
-# v0.1.5-preview DOI (25687510) to this version; a new version DOI must be
-# created by the account holder after release approval.
 cff-version: 1.2.0
 message: "If you use this software, please cite this metadata."
 title: "SciPal: an auditable scientific RAG and evidence workbench"
 type: software
 version: "V33.97"
+date-released: 2026-12-31
+doi: 10.5281/zenodo.25833916
 license: "AGPL-3.0-only"
 repository-code: "https://gitee.com/williamsucas/sci-pal-public"
 abstract: >-

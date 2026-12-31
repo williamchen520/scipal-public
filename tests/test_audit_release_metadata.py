@@ -63,7 +63,8 @@ class ReleaseMetadataTests(unittest.TestCase):
         text = Path("CITATION.cff").read_text(encoding="utf-8")
         self.assertNotIn('doi: "10.5281/zenodo.25687510"', text)
         self.assertNotIn('url: "https://doi.org/10.5281/zenodo.25687510"', text)
-        self.assertNotIn("date-released", text)
+        self.assertIn('doi: 10.5281/zenodo.25833916', text)
+        self.assertIn("date-released: 2026-12-31", text)
 
     def test_release_scan_flags_generic_hex_key(self) -> None:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
